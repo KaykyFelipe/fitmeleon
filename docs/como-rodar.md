@@ -11,7 +11,9 @@ npm install
 ```
 
 ## 3. Criar o projeto no Firebase (uma vez)
-1. No Console do Firebase, crie um projeto (ex.: `fitmeleon-dev`).
+O projeto de desenvolvimento já existe: **`fitmeleon-a08e3`** (dono: Kayky). Quem desenvolve pede acesso a ele em **Configurações → Usuários e permissões**. Os passos abaixo ficam como registro, ou para criar o projeto de lançamento:
+
+1. No Console do Firebase, crie um projeto.
 2. **Firestore Database** → Criar banco → modo produção → local **`southamerica-east1` (São Paulo)**.
 3. **Authentication** → Começar → ative **E-mail/senha** (é o acesso de teste da versão 1).
 4. **Storage** → Começar → mesmo local. O Storage e as Cloud Functions pedem o plano **Blaze** (paga pelo uso, com cota grátis).
@@ -21,9 +23,9 @@ npm install
 ## 4. Publicar as regras de segurança
 ```bash
 npx firebase login
-npx firebase use --add          # escolha o projeto criado
 npx firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
+O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do projeto não é segredo: ele também aparece no `.env` e no próprio app.
 
 ## 5. Ver o app
 - **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador.
