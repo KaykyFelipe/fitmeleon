@@ -9,6 +9,8 @@
 | 22/12/2026 | O projeto não usa mais OpenMausBot nem agentes separados; SOULs e skills saíram do repositório. Mudanças chegam como pull request. | Cliente |
 | 22/12/2026 | Login com Google entra agora só no navegador, na tela de acesso de teste. No celular, chega na etapa 6, junto com Entrar com a Apple. | Cliente aceitou a recomendação |
 | 22/12/2026 | Ao criar a conta, a pessoa precisa aceitar os Termos de Uso e a Política de Privacidade do app. | Cliente |
+| 22/12/2026 | As telas antes do login seguem o mapa de 13 blocos, com animação a cada passagem, no estilo do vídeo de inspiração, mas com textos, desenhos e identidade próprios. Entram todas de uma vez. | Cliente |
+| 22/12/2026 | A autorização para dados do corpo vem antes das perguntas de altura, peso e alergias, e dá para pular. | Proposta apresentada ao cliente antes da escolha |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

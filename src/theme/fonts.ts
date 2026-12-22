@@ -1,3 +1,4 @@
+import { CaveatBrush_400Regular } from '@expo-google-fonts/caveat-brush';
 import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
 import {
   SpaceGrotesk_500Medium,
@@ -5,8 +6,9 @@ import {
   SpaceGrotesk_700Bold,
 } from '@expo-google-fonts/space-grotesk';
 
-/** Space Grotesk em títulos e números, Inter no resto. */
+/** Space Grotesk em títulos e números, Inter no resto. A escrita à mão aparece só no onboarding. */
 export const fontAssets = {
+  CaveatBrush_400Regular,
   Inter_400Regular,
   Inter_500Medium,
   Inter_600SemiBold,
@@ -22,4 +24,6 @@ export const fonts = {
   title: 'SpaceGrotesk_700Bold',
   titleMedium: 'SpaceGrotesk_600SemiBold',
   number: 'SpaceGrotesk_500Medium',
+  /** Escrita à mão, só no onboarding. */
+  handwriting: 'CaveatBrush_400Regular',
 } as const;

@@ -72,6 +72,12 @@ service cloud.firestore {
         allow read, write: if isUser(uid);
       }
 
+      // Respostas do onboarding (`onboarding`) e dados do corpo (`body`): só o dono, nunca no perfil público.
+      match /private/{docId} {
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid) && docId in ['onboarding', 'body'];
+      }
+
       // Consentimentos: o dono cria e só pode registrar a retirada; nada é apagado.
       match /consents/{consentId} {
         allow read: if isUser(uid);

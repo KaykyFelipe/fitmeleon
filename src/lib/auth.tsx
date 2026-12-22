@@ -28,9 +28,8 @@ type AuthState = {
 const AuthContext = createContext<AuthState | null>(null);
 
 /**
- * Acesso simples para testes (versão 1): e-mail e senha do Firebase Authentication,
+ * E-mail e senha do Firebase Authentication,
  * mais o Google no navegador.
- * A tela de login desenhada (v6 e v7) volta na etapa 6.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);

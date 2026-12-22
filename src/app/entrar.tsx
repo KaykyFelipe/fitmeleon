@@ -1,0 +1,60 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRouter } from 'expo-router';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AccountForm } from '@/components/account-form';
+import { Chameleon } from '@/components/onboarding/chameleon';
+import { TextButton } from '@/components/onboarding/controls';
+import { Glow } from '@/components/onboarding/glow';
+import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
+import { Reveal } from '@/components/onboarding/reveal';
+import { useDraft } from '@/onboarding/draft';
+import { colors, fonts, MIN_TOUCH } from '@/theme';
+
+/** Para quem já tem conta. */
+export default function EntrarScreen() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { unfinish } = useDraft();
+
+  return (
+    <View style={styles.screen}>
+      <Glow color={colors.action} />
+      <KeyboardAvoidingView style={[styles.column, { paddingTop: insets.top + 8 }]} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
+        <Pressable
+          style={styles.back}
+          onPress={() => (router.canGoBack() ? router.back() : router.replace('/boas-vindas'))}
+          accessibilityRole="button"
+          accessibilityLabel="Voltar">
+          <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
+        </Pressable>
+        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} keyboardShouldPersistTaps="handled">
+          <Reveal pop style={styles.center}>
+            <Chameleon size={104} look={{ x: 0, y: 0.9 }} />
+          </Reveal>
+          <View style={styles.center}>
+            <WriteOn text="que bom te ver" size={26} color={colors.textSecondary} delay={250} />
+            <Reveal index={2}>
+              <Text style={styles.title} accessibilityRole="header">
+                Entre na sua conta
+              </Text>
+            </Reveal>
+            <TailUnderline delay={700} width={150} />
+          </View>
+          <AccountForm mode="entrar" onSubmit={unfinish} />
+          <TextButton label="Ainda não tenho conta" onPress={() => router.replace('/onboarding')} />
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
+  column: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
+  back: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: 8, alignItems: 'center', justifyContent: 'center' },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, gap: 22 },
+  center: { alignItems: 'center' },
+  title: { fontFamily: fonts.title, fontSize: 28, lineHeight: 36, color: colors.text },
+});
