@@ -14,7 +14,9 @@ mkdir -p "$PASTA"; cp -r "$AQUI/motor/." "$PASTA/"; cp -r "$AQUI/marcas/$MARCA/.
 if [ -n "$EX" ]; then rm -rf "$PASTA/scenes"; cp -r "$AQUI/exemplos/$EX/." "$PASTA/"; fi
 chmod -R u+w "$PASTA"; cd "$PASTA"
 [ -f package.json ] || echo '{"name":"video","private":true}' > package.json
-npm i --no-audit --no-fund --silent gsap@3 three@0 $(cat fontes.txt 2>/dev/null || true) & P1=$!
+# O Playwright só entra se ainda não houver um instalado, para não trocar a versão que já combina com o navegador
+PW=""; node -e "require.resolve('playwright')" 2>/dev/null || PW=playwright
+npm i --no-audit --no-fund --silent gsap@3 three@0 $PW $(cat fontes.txt 2>/dev/null || true) & P1=$!
 bash preparar.sh $([ $REMIX = 1 ] && echo --remix) & P2=$!
 wait $P1; wait $P2
 echo "projeto em $PWD (marca $MARCA${EX:+, exemplo $EX})"
