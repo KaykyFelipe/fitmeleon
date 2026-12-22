@@ -5,8 +5,9 @@ import { card } from '@/components/profile/card';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { colors, fonts } from '@/theme';
+import { sameName } from '@/workouts/catalog';
 import { suggestions } from '@/workouts/exercises';
-import { bestLoads, EMPTY_EXERCISE, EMPTY_SET, onlyDecimal, onlyDigits, sameName, type ExerciseForm, type SetForm } from '@/workouts/form';
+import { bestLoads, EMPTY_EXERCISE, EMPTY_SET, onlyDecimal, onlyDigits, type ExerciseForm, type SetForm } from '@/workouts/form';
 import { AddButton, IconButton, Input, NameInput } from './fields';
 
 type Props = { value: ExerciseForm[]; onChange: (v: ExerciseForm[]) => void; history: Activity[]; color: string };

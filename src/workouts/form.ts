@@ -1,4 +1,6 @@
 import type { Activity, Move, Wod, WorkoutSet } from '@/profile/types';
+// Caminho com extensão: os testes rodam no Node.
+import { sameName } from './catalog.ts';
 
 /**
  * Registro manual de treino (docs/especificacao.md, seção 3). Lógica pura, sem tela nem banco.
@@ -92,10 +94,6 @@ export function formProblem(f: WorkoutForm): string | null {
   if (f.modality === 'crossfit' && !f.title.trim() && used.length === 0) return 'Dê um nome ao WOD ou coloque um movimento.';
   return null;
 }
-
-/** Compara nomes sem ligar para maiúscula, acento ou espaço a mais. */
-export const sameName = (name: string) =>
-  name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
 
 /** Maior carga de cada exercício nos treinos anteriores. */
 export function bestLoads(activities: Activity[]): Map<string, number> {

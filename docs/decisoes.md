@@ -12,10 +12,12 @@
 | 22/12/2026 | As telas antes do login seguem o mapa de 13 blocos, com animação a cada passagem, no estilo do vídeo de inspiração, mas com textos, desenhos e identidade próprios. Entram todas de uma vez. | Cliente |
 | 22/12/2026 | A autorização para dados do corpo vem antes das perguntas de altura, peso e alergias, e dá para pular. | Proposta apresentada ao cliente antes da escolha |
 | 22/12/2026 | O pós-login segue o vídeo do protótipo, um pull request por vez: Perfil e Resumo, Atividades, Medalhas, Conexões de saúde. Ficam a chama e as medalhas 3D no lugar da folha e das medalhas planas do vídeo. | Cliente aceitou a recomendação |
+| 22/12/2026 | A aba Treinos deixa de ser só um formulário. Cada treino pinta o corpo com a cor da modalidade, com biblioteca de exercícios animada, fichas A, B e C, treino ao vivo e evolução por exercício. Os aplicativos concorrentes serviram de inspiração para as funções; desenho, textos e animações são próprios. Entra em três pull requests: corpo e exercícios, fichas e treino ao vivo, evolução. | Cliente aprovou o protótipo |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
+| Quem revisa o catálogo de exercícios e os movimentos do boneco? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |

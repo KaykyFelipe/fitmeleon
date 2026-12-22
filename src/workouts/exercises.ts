@@ -1,27 +1,17 @@
 import type { Activity } from '@/profile/types';
-import { sameName } from './form';
+import { EXERCISES, sameName } from './catalog';
 
-/** Nomes comuns para sugerir enquanto a pessoa digita. Ela pode escrever qualquer outro. */
-const GYM = [
-  'Supino reto', 'Supino inclinado', 'Supino com halteres', 'Crucifixo', 'Crossover', 'Flexão', 'Desenvolvimento', 'Elevação lateral', 'Elevação frontal',
-  'Puxada na frente', 'Barra fixa', 'Remada curvada', 'Remada baixa', 'Remada unilateral', 'Face pull', 'Encolhimento', 'Rosca direta', 'Rosca alternada',
-  'Rosca martelo', 'Rosca Scott', 'Tríceps na polia', 'Tríceps testa', 'Tríceps francês', 'Mergulho', 'Agachamento livre', 'Agachamento búlgaro', 'Hack',
-  'Leg press', 'Cadeira extensora', 'Mesa flexora', 'Cadeira flexora', 'Levantamento terra', 'Stiff', 'Elevação pélvica', 'Cadeira abdutora',
-  'Cadeira adutora', 'Panturrilha em pé', 'Panturrilha sentada', 'Abdominal', 'Prancha',
-];
-const MOVES = [
-  'Burpee', 'Thruster', 'Agachamento', 'Agachamento com salto', 'Wall ball', 'Kettlebell swing', 'Box jump', 'Double under', 'Barra fixa', 'Toes to bar',
-  'Muscle up', 'Handstand push up', 'Flexão', 'Snatch', 'Clean', 'Clean and jerk', 'Levantamento terra', 'Deadlift', 'Afundo', 'Mountain climber',
-  'Polichinelo', 'Prancha', 'Abdominal', 'Sit up', 'Corrida', 'Remo', 'Corda',
-];
-
-/** Até quatro sugestões: primeiro o que a pessoa já usou, depois a lista comum. */
+/** Até quatro sugestões enquanto a pessoa digita: primeiro o que ela já usou, depois o catálogo. */
 export function suggestions(kind: 'gym' | 'moves', typed: string, activities: Activity[]): string[] {
   const used = activities.flatMap((a) => (kind === 'gym' ? a.sets.map((s) => s.exercise) : a.moves.map((m) => m.name)));
+  // No WOD e em casa valem também os exercícios de academia, depois dos funcionais.
+  const functional = EXERCISES.filter((e) => e.kind === 'functional');
+  const gym = EXERCISES.filter((e) => e.kind === 'gym');
+  const known = (kind === 'gym' ? gym : [...functional, ...gym]).map((e) => e.name);
   const query = sameName(typed);
   const seen = new Set<string>([query]);
   const found: string[] = [];
-  for (const name of [...used, ...(kind === 'gym' ? GYM : MOVES)]) {
+  for (const name of [...used, ...known]) {
     const key = sameName(name);
     if (seen.has(key) || !key.includes(query)) continue;
     seen.add(key);
