@@ -6,11 +6,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { firebase } from '@/lib/firebase';
 import { MODALITY_ORDER } from './stats';
 import { DEMO_PROFILE, demoActivities, useDemo } from './demo';
-import type { Activity, Profile } from './types';
+import { WOD_FORMATS, type Activity, type Profile } from './types';
 
 /** Bastam para o gráfico e para a sequência; acima disso, o servidor vai guardar os totais prontos (etapa 4). */
 const MAX_ACTIVITIES = 1000;
 
+const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+const list = (v: unknown): DocumentData[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
 const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Um registro incompleto não pode derrubar a tela: sem data ou modalidade conhecida, ele fica de fora. */
@@ -21,19 +23,33 @@ function toActivity(id: string, d: DocumentData): Activity | null {
   return {
     id,
     modality,
-    title: typeof d.title === 'string' ? d.title : '',
+    title: text(d.title),
     startAt,
     durationS: num(d.durationS) ?? 0,
     calories: num(d.calories),
     run: d.run ? { distanceM: num(d.run.distanceM) ?? 0, elevationM: num(d.run.elevationM) } : null,
-    sets: Array.isArray(d.sets) ? d.sets.map((s: DocumentData) => ({ reps: num(s?.reps) ?? 0, weightKg: num(s?.weightKg) ?? 0 })) : [],
-    wod: d.wod ? { name: String(d.wod.name ?? ''), record: d.wod.record === true } : null,
+    sets: list(d.sets).map((s) => ({
+      exercise: text(s.exercise),
+      reps: num(s.reps) ?? 0,
+      weightKg: num(s.weightKg) ?? 0,
+      record: s.record === true,
+    })),
+    wod: d.wod
+      ? {
+          name: text(d.wod.name),
+          format: WOD_FORMATS.find((f) => f === d.wod.format) ?? 'Outro',
+          result: text(d.wod.result),
+          rx: d.wod.rx === true,
+          record: d.wod.record === true,
+        }
+      : null,
+    moves: list(d.moves).map((m) => ({ name: text(m.name), reps: num(m.reps) })),
   };
 }
 
 const toProfile = (d: DocumentData): Profile => ({
-  name: typeof d.name === 'string' ? d.name : '',
-  bio: typeof d.bio === 'string' ? d.bio : '',
+  name: text(d.name),
+  bio: text(d.bio),
   privateAccount: d.privateAccount === true,
   followers: num(d.counts?.followers) ?? 0,
   following: num(d.counts?.following) ?? 0,

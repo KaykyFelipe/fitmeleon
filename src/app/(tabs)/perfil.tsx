@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { StreakCard } from '@/components/profile/streak-card';
 import { WeekCard } from '@/components/profile/week-card';
 import { SlidingTabs } from '@/components/sliding-tabs';
+import { ActivityList } from '@/components/workouts/activity-list';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, useMyProfile, useOnboardingName } from '@/profile/data';
@@ -19,17 +20,19 @@ import { colors, fonts } from '@/theme';
 const TABS = ['Resumo', 'Atividades', 'Medalhas'] as const;
 type Tab = (typeof TABS)[number];
 
-const SOON: Record<Exclude<Tab, 'Resumo'>, string> = {
-  Atividades: 'Seus treinos vão aparecer aqui, do mais novo ao mais antigo.',
-  Medalhas: 'As 12 medalhas vão aparecer aqui, com o que falta para ganhar cada uma.',
-};
-
 export default function PerfilScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
   const { user } = useAuth();
   const demo = useDemo();
   const [tab, setTab] = useState<Tab>('Resumo');
+  // Outra tela pode pedir uma aba, como depois de salvar um treino. `vez` muda a cada pedido.
+  const { aba, vez } = useLocalSearchParams<{ aba?: string; vez?: string }>();
+  const [answered, setAnswered] = useState<string | undefined>();
+  if (vez !== answered) {
+    setAnswered(vez);
+    setTab(TABS.find((t) => t === aba) ?? 'Resumo');
+  }
   const [signal] = useState(createScrollSignal);
   const [now, setNow] = useState(() => new Date());
   const profile = useMyProfile(user?.uid);
@@ -77,11 +80,13 @@ export default function PerfilScreen() {
             <View style={styles.tabs}>
               <SlidingTabs tabs={TABS} active={tab} onChange={setTab} />
             </View>
-            {tab !== 'Resumo' ? (
+            {tab === 'Medalhas' ? (
               <View style={[card.box, styles.soon]}>
-                <Text style={styles.soonTitle}>{tab} em breve</Text>
-                <Text style={[card.text, styles.center]}>{SOON[tab]}</Text>
+                <Text style={styles.soonTitle}>Medalhas em breve</Text>
+                <Text style={[card.text, styles.center]}>As 12 medalhas vão aparecer aqui, com o que falta para ganhar cada uma.</Text>
               </View>
+            ) : activities.status === 'ready' && tab === 'Atividades' ? (
+              <ActivityList key={demo ? 'exemplo' : 'real'} activities={activities.value} now={now} />
             ) : activities.status === 'ready' ? (
               <View key={demo ? 'exemplo' : 'real'} style={styles.cards}>
                 <WeekCard activities={activities.value} now={now} />
