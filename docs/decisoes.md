@@ -15,6 +15,9 @@
 | 22/12/2026 | A aba Treinos deixa de ser só um formulário. Cada treino pinta o corpo com a cor da modalidade, com biblioteca de exercícios animada, fichas A, B e C, treino ao vivo e evolução por exercício. Os aplicativos concorrentes serviram de inspiração para as funções; desenho, textos e animações são próprios. Entra em três pull requests: corpo e exercícios, fichas e treino ao vivo, evolução. | Cliente aprovou o protótipo |
 | 22/12/2026 | As sugestões de exercício mostram o boneco fazendo o movimento, porque muita gente não sabe o nome. | Cliente |
 | 22/12/2026 | Academia abre no treino ao vivo, com as réguas de carga e repetições do protótipo para marcar as séries. O registro à mão vira a segunda opção. O treino ao vivo entra antes das fichas, em um pull request próprio. | Cliente aprovou a tela; a divisão é proposta do desenvolvimento |
+| 22/12/2026 | O app ganha a aparência em neon do vídeo "físico", com as funções do vídeo "app perfeito": pastas de treino, nova ficha, passos, calorias, Evolução, Dieta, Medalhas e perfil em mosaico. Entra em doze pull requests, um por vez, começando pela base visual e pelas pastas. | Cliente aprovou o plano |
+| 22/12/2026 | Cor do dia: a barra de abas acende na cor do último treino de hoje. Vai ter opção de desligar em Configurações. | Cliente aprovou o plano |
+| 22/12/2026 | A letra à mão passa a valer também nos carimbos de conquista, como "recorde!". Antes era só do onboarding. | Cliente aprovou o plano |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

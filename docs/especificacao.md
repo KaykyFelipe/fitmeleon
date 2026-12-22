@@ -247,11 +247,25 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | Linha divisória | `#22252a` |
 | Texto secundário | `#a4a9ae` |
 | Verde do logo | `#1fa85a` |
+| Tubo apagado, só desenho | `#2b2f35` |
+| Contorno de controle desligado | `#6b727b` |
 
-- **Fontes:** Space Grotesk em títulos e números, Inter no resto. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
+- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding e nos carimbos de conquista. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
-- **Barra inferior:** pílula com cinco ícones, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque.
+- **Barra inferior:** pílula com cinco ícones, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque. Um tubo de neon desliza até a aba ativa.
+- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes.
+
+### Neon
+
+O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento importante tem dois estados: **vidro apagado** e **gás aceso**, na cor da modalidade.
+
+- O que acende o tubo é um dado real: um passo, uma série, um treino, uma refeição.
+- Um neon grande por tela. O resto é cartão escuro e texto branco.
+- Neon é título curto, contorno, número do momento e conquista. Texto de leitura, lista, formulário e aviso são sempre chapados.
+- Tela vazia é o mesmo desenho, apagado, com uma frase que diz como acender.
+- Cor nunca vem sozinha: sempre com ícone ou nome.
+- As peças ficam em `src/components/neon`. Todas aparecem na **Vitrine** (Configurações, só no desenvolvimento), acesas, apagadas e sem movimento.
 
 ### Movimento
 
@@ -261,13 +275,19 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
 | Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
 | Novo post | Sobe de baixo em 420 ms |
-| Barrinha das abas | Desliza em 350 ms |
+| Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
+| Linha que se desenha | 800 ms |
+| Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
+| Pasta | A frente tomba 62°, com mola, e a luz sai de dentro |
+| Barrinha das abas de texto e tubo da barra inferior | Deslizam em 320 ms. O tubo estica no caminho |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
 | Sequência | O número sobe de 0 em 900 ms e os dias surgem em cascata |
 | Troca de aba | Uma tela se dissolve na outra |
 
-Com "Reduzir movimento" ligado no celular, as animações são trocadas por transições simples.
+Os tempos ficam em `src/theme/motion.ts`. A animação nunca faz a pessoa esperar. O app tem três vibrações: toque, seleção e sucesso.
+
+Com "Reduzir movimento" ligado no celular, os tubos já aparecem acesos e as animações são trocadas por transições simples.
 
 ## 6. Dados (Cloud Firestore) — Proposta
 
@@ -334,6 +354,8 @@ Garmin Connect: depois da versão 1
 |---|---|---|
 | App | Expo SDK 58, TypeScript, Expo Router | Versão estável hoje (58.1). O SDK 59 está em beta |
 | Animações | Reanimated e Gesture Handler | A mola do + e o gráfico que se desenha |
+| Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
+| Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |

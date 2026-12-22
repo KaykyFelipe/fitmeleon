@@ -1,0 +1,31 @@
+import { withSequence, withTiming } from 'react-native-reanimated';
+
+/** Tempos das animações, em milissegundos (docs/especificacao.md, seção 5). Nenhuma tela inventa o seu. */
+export const TIME = {
+  /** Botão e cartão que afundam ao toque. */
+  touch: 90,
+  /** Tubo apagando. */
+  fade: 180,
+  /** Troca de aba, de tela e de estado. */
+  swap: 320,
+  /** Linha que se desenha: percurso, gráfico, contorno. */
+  trace: 800,
+  /** Número subindo. */
+  count: 900,
+} as const;
+
+/** Mola de pasta, papel, cartão e botão. */
+export const SPRING = { damping: 14, stiffness: 170 } as const;
+
+/** Intervalo entre itens que entram em sequência. Use em até oito itens. */
+export const STAGGER = 60;
+
+/** Tubo ligando: acende, falha duas vezes e firma. Nunca em ciclo, para não virar luz piscando. */
+export const ignite = () =>
+  withSequence(
+    withTiming(1, { duration: 35 }),
+    withTiming(0.12, { duration: 35 }),
+    withTiming(0.8, { duration: 40 }),
+    withTiming(0.25, { duration: 25 }),
+    withTiming(1, { duration: 280 }),
+  );

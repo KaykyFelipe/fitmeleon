@@ -49,3 +49,6 @@ example
 
 # logs dos emuladores do Firebase
 *-debug.log
+
+# motor de desenho do navegador, copiado por `npm run web`
+public/canvaskit.wasm

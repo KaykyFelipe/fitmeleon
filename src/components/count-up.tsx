@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Text, type StyleProp, type TextStyle } from 'react-native';
 
 import { useReduceMotion } from '@/lib/motion';
+import { TIME } from '@/theme';
 
 type Props = { to: number; format?: (n: number) => string; style?: StyleProp<TextStyle> };
 
@@ -14,7 +15,7 @@ export function CountUp({ to, format = String, style }: Props) {
     let frame = 0;
     const start = Date.now();
     const tick = () => {
-      const p = Math.min(1, (Date.now() - start) / 900);
+      const p = Math.min(1, (Date.now() - start) / TIME.count);
       setValue(Math.round(to * (1 - (1 - p) ** 2)));
       if (p < 1) frame = requestAnimationFrame(tick);
     };
