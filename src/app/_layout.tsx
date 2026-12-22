@@ -18,9 +18,9 @@ const theme = {
 };
 
 function RootNavigator() {
-  const { user, loading } = useAuth();
+  const { user, loading, terms } = useAuth();
   const [fontsLoaded] = useFonts(fontAssets);
-  const ready = fontsLoaded && !loading;
+  const ready = fontsLoaded && !loading && !(user && terms === 'loading');
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -30,16 +30,25 @@ function RootNavigator() {
 
   // Sem Firebase configurado, as abas abrem com um aviso no Perfil, para dar para ver o visual.
   const signedIn = !isFirebaseConfigured || Boolean(user);
+  const mustAccept = Boolean(user) && terms !== 'accepted';
+  // Sem um destino explícito, o Expo Router pode cair nos textos legais, que ficam sempre liberados.
+  const entry = !signedIn ? 'acesso-teste' : mustAccept ? 'aceite' : '(tabs)';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && !mustAccept} redirectTo={entry}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prova-saude" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
+      <Stack.Protected guard={mustAccept} redirectTo={entry}>
+        <Stack.Screen name="aceite" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn} redirectTo={entry}>
         <Stack.Screen name="acesso-teste" />
       </Stack.Protected>
+      {/* Textos legais: abertos para todos, com ou sem conta. */}
+      <Stack.Screen name="termos" />
+      <Stack.Screen name="privacidade" />
     </Stack>
   );
 }
