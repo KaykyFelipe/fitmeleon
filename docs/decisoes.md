@@ -13,6 +13,8 @@
 | 22/12/2026 | A autorização para dados do corpo vem antes das perguntas de altura, peso e alergias, e dá para pular. | Proposta apresentada ao cliente antes da escolha |
 | 22/12/2026 | O pós-login segue o vídeo do protótipo, um pull request por vez: Perfil e Resumo, Atividades, Medalhas, Conexões de saúde. Ficam a chama e as medalhas 3D no lugar da folha e das medalhas planas do vídeo. | Cliente aceitou a recomendação |
 | 22/12/2026 | A aba Treinos deixa de ser só um formulário. Cada treino pinta o corpo com a cor da modalidade, com biblioteca de exercícios animada, fichas A, B e C, treino ao vivo e evolução por exercício. Os aplicativos concorrentes serviram de inspiração para as funções; desenho, textos e animações são próprios. Entra em três pull requests: corpo e exercícios, fichas e treino ao vivo, evolução. | Cliente aprovou o protótipo |
+| 22/12/2026 | As sugestões de exercício mostram o boneco fazendo o movimento, porque muita gente não sabe o nome. | Cliente |
+| 22/12/2026 | Academia abre no treino ao vivo, com as réguas de carga e repetições do protótipo para marcar as séries. O registro à mão vira a segunda opção. O treino ao vivo entra antes das fichas, em um pull request próprio. | Cliente aprovou a tela; a divisão é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

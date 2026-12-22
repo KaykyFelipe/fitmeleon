@@ -19,10 +19,11 @@ import { useMyActivities } from '@/profile/data';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
 import { EXERCISES } from '@/workouts/catalog';
 import { MANUAL, type ManualModality } from '@/workouts/form';
+import { hasLiveSession } from '@/workouts/live-store';
 import { openDrafts } from '@/workouts/save';
 
 const HINT: Record<ManualModality, string> = {
-  gym: 'Exercícios, séries e cargas',
+  gym: 'Ao vivo: marque cada série',
   crossfit: 'WOD e resultado',
   home: 'Exercícios e tempo',
 };
@@ -44,8 +45,9 @@ export default function TreinosScreen() {
       let alive = true;
       setNow(new Date());
       const timer = setTimeout(signal.emit, 300);
-      (uid ? openDrafts(uid) : Promise.resolve([])).then((d) => {
-        if (alive) setDrafts(d);
+      // Na academia, o que se continua é o treino ao vivo; o registro à mão fica dentro dele.
+      (uid ? Promise.all([openDrafts(uid), hasLiveSession(uid)]) : Promise.resolve([[], false] as const)).then(([open, live]) => {
+        if (alive) setDrafts([...open.filter((m) => m !== 'gym'), ...(live ? (['gym'] as const) : [])]);
       });
       return () => {
         alive = false;
@@ -79,7 +81,7 @@ export default function TreinosScreen() {
         <BodyCard activities={list} now={now} />
 
         <Text style={styles.section} accessibilityRole="header">
-          Registrar treino
+          Treinar
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.cards}>
           {MANUAL.map((m, i) => {
@@ -94,9 +96,9 @@ export default function TreinosScreen() {
                     main ? { width: 216, backgroundColor: color, borderColor: color } : { borderColor: draft ? color : colors.cardBorder },
                     pressed && styles.pressed,
                   ]}
-                  onPress={() => router.push({ pathname: '/registrar-treino', params: { tipo: m } })}
+                  onPress={() => (main ? router.push('/treino-ao-vivo') : router.push({ pathname: '/registrar-treino', params: { tipo: m } }))}
                   accessibilityRole="button"
-                  accessibilityLabel={`${draft ? 'Continuar' : 'Registrar'} ${modalityLabel(m)}`}>
+                  accessibilityLabel={`${draft ? 'Continuar' : main ? 'Treinar' : 'Registrar'} ${modalityLabel(m)}`}>
                   <View style={styles.watermark}>
                     <MaterialCommunityIcons name={MODALITY_ICON[m]} size={112} color={main ? '#8a57f0' : `${color}30`} />
                   </View>

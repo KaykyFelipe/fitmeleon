@@ -8,7 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
 
 /** Arrastar com encaixe em índices de 0 a `count - 1`, a cada `spacing` pontos. */
-function useSnapDrag(axis: 'x' | 'y', count: number, spacing: number, index: number, onIndex: (i: number) => void) {
+export function useSnapDrag(axis: 'x' | 'y', count: number, spacing: number, index: number, onIndex: (i: number) => void) {
   const offset = useSharedValue(index * spacing);
   const start = useSharedValue(0);
   const max = (count - 1) * spacing;
