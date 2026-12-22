@@ -6,11 +6,13 @@ import { colors, fonts } from '@/theme';
 import { suggestions } from '@/workouts/exercises';
 import { EMPTY_MOVE, onlyDigits, type MoveForm } from '@/workouts/form';
 import { AddButton, IconButton, Input, NameInput } from './fields';
+import { useMoveClock } from './move-figure';
 
 type Props = { title: string; value: MoveForm[]; onChange: (v: MoveForm[]) => void; history: Activity[]; color: string };
 
 /** Movimentos do WOD ou do treino em casa, com o total de repetições. */
 export function MovesEditor({ title, value, onChange, history, color }: Props) {
+  const clock = useMoveClock();
   const change = (i: number, patch: Partial<MoveForm>) => onChange(value.map((m, j) => (j === i ? { ...m, ...patch } : m)));
 
   return (
@@ -20,14 +22,15 @@ export function MovesEditor({ title, value, onChange, history, color }: Props) {
         <Text style={styles.hint}>As repetições são a soma do treino inteiro. Pode deixar em branco.</Text>
       </View>
       {value.map((move, i) => (
-        <View key={i} style={styles.row}>
-          <NameInput
-            value={move.name}
-            onChange={(name) => change(i, { name })}
-            suggest={(typed) => suggestions('moves', typed, history)}
-            placeholder="Movimento"
-            accessibilityLabel={`Movimento ${i + 1}`}
-          />
+        <NameInput
+          key={i}
+          value={move.name}
+          onChange={(name) => change(i, { name })}
+          suggest={(typed) => suggestions('moves', typed, history)}
+          color={color}
+          clock={clock}
+          placeholder="Movimento"
+          accessibilityLabel={`Movimento ${i + 1}`}>
           <Input
             style={styles.reps}
             value={move.reps}
@@ -38,7 +41,7 @@ export function MovesEditor({ title, value, onChange, history, color }: Props) {
             accessibilityLabel={`Repetições do movimento ${i + 1}`}
           />
           {value.length > 1 && <IconButton icon="close" label={`Tirar movimento ${i + 1}`} onPress={() => onChange(value.filter((_, j) => j !== i))} />}
-        </View>
+        </NameInput>
       ))}
       <AddButton label="Mais um movimento" color={color} onPress={() => onChange([...value, EMPTY_MOVE])} />
     </View>
@@ -48,6 +51,5 @@ export function MovesEditor({ title, value, onChange, history, color }: Props) {
 const styles = StyleSheet.create({
   title: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-  row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   reps: { width: 76, textAlign: 'center', fontFamily: fonts.titleMedium },
 });

@@ -1,22 +1,31 @@
 import type { Activity } from '@/profile/types';
-import { EXERCISES, sameName } from './catalog';
+// Caminhos com extensão: os testes rodam no Node.
+import { EXERCISES, sameName, searchExercises } from './catalog.ts';
+import { MUSCLES } from './muscles.ts';
 
-/** Até quatro sugestões enquanto a pessoa digita: primeiro o que ela já usou, depois o catálogo. */
+const MAX = 6;
+
+/**
+ * Sugestões enquanto a pessoa digita: primeiro o que ela já usou, depois o catálogo pelo nome e, por último, pelo
+ * músculo ou equipamento ("costas", "polia"), para quem não sabe como o exercício se chama.
+ */
 export function suggestions(kind: 'gym' | 'moves', typed: string, activities: Activity[]): string[] {
   const used = activities.flatMap((a) => (kind === 'gym' ? a.sets.map((s) => s.exercise) : a.moves.map((m) => m.name)));
   // No WOD e em casa valem também os exercícios de academia, depois dos funcionais.
-  const functional = EXERCISES.filter((e) => e.kind === 'functional');
-  const gym = EXERCISES.filter((e) => e.kind === 'gym');
-  const known = (kind === 'gym' ? gym : [...functional, ...gym]).map((e) => e.name);
+  const mine = (list: typeof EXERCISES) => {
+    const gym = list.filter((e) => e.kind === 'gym');
+    return (kind === 'gym' ? gym : [...list.filter((e) => e.kind === 'functional'), ...gym]).map((e) => e.name);
+  };
   const query = sameName(typed);
+  const byName = [...used, ...mine(EXERCISES)].filter((name) => sameName(name).includes(query));
   const seen = new Set<string>([query]);
   const found: string[] = [];
-  for (const name of [...used, ...known]) {
+  for (const name of [...byName, ...mine(searchExercises({ text: typed }, MUSCLES))]) {
     const key = sameName(name);
-    if (seen.has(key) || !key.includes(query)) continue;
+    if (seen.has(key)) continue;
     seen.add(key);
     found.push(name);
-    if (found.length === 4) break;
+    if (found.length === MAX) break;
   }
   return found;
 }

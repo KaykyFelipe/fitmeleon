@@ -146,7 +146,7 @@ A aba Treinos tem três partes: o corpo pintado pelos treinos, o registro de cad
 | Crossfit | Formato, movimentos com o total de repetições, resultado, RX ou adaptado e se foi recorde |
 | Casa | Exercícios com o total de repetições e calorias, se souber |
 
-- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca.
+- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca, cada um com o boneco fazendo o movimento. Vale digitar o músculo ou o equipamento. O exercício escolhido mostra o boneco, e o toque nele abre a página do exercício.
 - **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 

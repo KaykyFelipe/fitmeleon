@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { Activity } from '../profile/types.ts';
 import { bodyPaint, lastDays } from './body-paint.ts';
 import { EXERCISES, findExercise, searchExercises } from './catalog.ts';
+import { suggestions } from './exercises.ts';
 import { BONES, FIGURE_BOX, figureFrame, moveBox, MOVES, type MoveId, type MoveShape } from './figure.ts';
 import { BODY, MUSCLE_IDS, MUSCLES } from './muscles.ts';
 
@@ -31,6 +32,16 @@ test('busca por nome, músculo e equipamento', () => {
   assert.ok(chest.slice(firstHelper).every((e) => e.primary !== 'chest'));
   assert.ok(searchExercises({ equipment: 'Polia' }, MUSCLES).every((e) => e.equipment === 'Polia'));
   assert.equal(searchExercises({ text: 'zzz' }, MUSCLES).length, 0);
+});
+
+test('sugestões: o que a pessoa já usou vem antes, e o músculo também encontra', () => {
+  const history = [act({ sets: sets('Supino do João', 1) })];
+  assert.equal(suggestions('gym', 'supino', history)[0], 'Supino do João');
+  assert.equal(suggestions('gym', '', []).length, 6);
+  const back = suggestions('gym', 'costas', []);
+  assert.ok(back.length > 3 && back.every((n) => findExercise(n)?.primary === 'back'));
+  assert.equal(findExercise(suggestions('moves', 'costas', [])[0])?.kind, 'functional');
+  assert.deepEqual(suggestions('gym', 'Stiff', []), []);
 });
 
 test('boneco: ossos não esticam e nada sai do quadro', () => {
