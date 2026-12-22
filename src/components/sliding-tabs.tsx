@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+
+import { useReduceMotion } from '@/lib/motion';
+import { colors, fonts, MIN_TOUCH } from '@/theme';
+
+type Props<T extends string> = { tabs: readonly T[]; active: T; onChange: (tab: T) => void };
+
+const BAR = 48;
+
+/** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 350 ms. */
+export function SlidingTabs<T extends string>({ tabs, active, onChange }: Props<T>) {
+  const reduce = useReduceMotion();
+  const [width, setWidth] = useState(0);
+  const index = tabs.indexOf(active);
+  const position = useSharedValue(index);
+
+  useEffect(() => {
+    position.set(withTiming(index, { duration: reduce ? 0 : 350, easing: Easing.out(Easing.cubic) }));
+  }, [index, position, reduce]);
+
+  const tabWidth = width / tabs.length;
+  const bar = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * tabWidth + (tabWidth - BAR) / 2 }] }));
+
+  return (
+    <View style={styles.tabs} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {tabs.map((tab) => (
+        <Pressable key={tab} onPress={() => onChange(tab)} accessibilityRole="tab" aria-selected={tab === active} style={styles.tab}>
+          <Text style={[styles.text, tab === active && styles.textActive]}>{tab}</Text>
+        </Pressable>
+      ))}
+      {width > 0 && <Animated.View style={[styles.bar, bar]} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row' },
+  tab: { flex: 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  text: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.textSecondary },
+  textActive: { fontFamily: fonts.bodySemiBold, color: colors.text },
+  bar: { position: 'absolute', left: 0, bottom: 0, width: BAR, height: 3, borderRadius: 2, backgroundColor: colors.action },
+});

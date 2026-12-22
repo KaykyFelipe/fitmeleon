@@ -1,116 +1,112 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Link, router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ModalityRing } from '@/components/modality-ring';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
+import { card } from '@/components/profile/card';
+import { ProfileHeader } from '@/components/profile/profile-header';
+import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
+import { StreakCard } from '@/components/profile/streak-card';
+import { WeekCard } from '@/components/profile/week-card';
+import { SlidingTabs } from '@/components/sliding-tabs';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
+import { useMyActivities, useMyProfile, useOnboardingName } from '@/profile/data';
+import { useDemo } from '@/profile/demo';
+import { colors, fonts } from '@/theme';
 
-/** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
-const RING = [MODALITIES.run.color, MODALITIES.gym.color, MODALITIES.crossfit.color, MODALITIES.home.color];
+const TABS = ['Resumo', 'Atividades', 'Medalhas'] as const;
+type Tab = (typeof TABS)[number];
+
+const SOON: Record<Exclude<Tab, 'Resumo'>, string> = {
+  Atividades: 'Seus treinos vão aparecer aqui, do mais novo ao mais antigo.',
+  Medalhas: 'As 12 medalhas vão aparecer aqui, com o que falta para ganhar cada uma.',
+};
 
 export default function PerfilScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
-  const { user, signOut } = useAuth();
+  const { user } = useAuth();
+  const demo = useDemo();
+  const [tab, setTab] = useState<Tab>('Resumo');
+  const [signal] = useState(createScrollSignal);
+  const [now, setNow] = useState(() => new Date());
+  const profile = useMyProfile(user?.uid);
+  const activities = useMyActivities(user?.uid);
+  const onboardingName = useOnboardingName(user?.uid);
+
+  // A aba fica aberta de um dia para o outro: ao voltar, "hoje" precisa ser hoje.
+  useFocusEffect(
+    useCallback(() => {
+      setNow(new Date());
+      // Escondido atrás de outra tela, o gráfico não sabia que já dava para ser visto.
+      const timer = setTimeout(signal.emit, 300);
+      return () => clearTimeout(timer);
+    }, [signal]),
+  );
+
+  const saved = profile.status === 'ready' ? profile.value : undefined;
+  const waiting = isFirebaseConfigured && (profile.status === 'loading' || activities.status === 'loading');
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: bottom }]}>
-      <View style={styles.header}>
-        <ModalityRing size={AVATAR + 12} colors={RING}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{(user?.email ?? '?').charAt(0).toUpperCase()}</Text>
+    <ScrollSignal.Provider value={signal}>
+      <ScrollView
+        style={styles.screen}
+        scrollEventThrottle={32}
+        onScroll={signal.emit}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: bottom + 8 }]}>
+        {!isFirebaseConfigured && !demo && (
+          <View style={card.box}>
+            <Text style={card.title}>Firebase não configurado</Text>
+            <Text style={card.text}>
+              Copie o arquivo .env.example para .env, preencha com os dados do projeto e reinicie o app.
+            </Text>
           </View>
-        </ModalityRing>
-        <Text style={styles.name}>{user?.email ?? 'Sem conta'}</Text>
-        <Text style={styles.secondary}>Resumo, atividades e medalhas chegam nas etapas 2 e 4.</Text>
-      </View>
+        )}
 
-      {!isFirebaseConfigured && (
-        <View style={styles.card}>
-          <Text style={styles.cardTitle}>Firebase não configurado</Text>
-          <Text style={[styles.secondary, styles.left]}>
-            Copie o arquivo .env.example para .env, preencha com os dados do projeto e reinicie o app.
-          </Text>
-        </View>
-      )}
-
-      <Pressable
-        style={styles.linkRow}
-        onPress={() => router.push('/prova-saude')}
-        accessibilityRole="button">
-        <MaterialCommunityIcons name="heart-pulse" size={22} color={MODALITIES.run.color} />
-        <View style={styles.flex}>
-          <Text style={styles.cardTitle}>Conexões de saúde</Text>
-          <Text style={[styles.secondary, styles.left]}>Prova: ler uma corrida com percurso</Text>
-        </View>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
-      </Pressable>
-
-      <View style={styles.legal}>
-        <Link href="/termos" style={styles.legalLink}>
-          Termos de Uso
-        </Link>
-        <Link href="/privacidade" style={styles.legalLink}>
-          Política de Privacidade
-        </Link>
-      </View>
-
-      {user && (
-        <Pressable style={styles.button} onPress={signOut} accessibilityRole="button">
-          <Text style={styles.buttonText}>Sair da conta de teste</Text>
-        </Pressable>
-      )}
-    </ScrollView>
+        {waiting ? (
+          <ActivityIndicator style={styles.loading} color={colors.action} accessibilityLabel="Carregando o perfil" />
+        ) : (
+          <>
+            <ProfileHeader
+              name={saved?.name || onboardingName}
+              profile={saved}
+              activityCount={activities.status === 'ready' ? activities.value.length : null}
+            />
+            <View style={styles.tabs}>
+              <SlidingTabs tabs={TABS} active={tab} onChange={setTab} />
+            </View>
+            {tab !== 'Resumo' ? (
+              <View style={[card.box, styles.soon]}>
+                <Text style={styles.soonTitle}>{tab} em breve</Text>
+                <Text style={[card.text, styles.center]}>{SOON[tab]}</Text>
+              </View>
+            ) : activities.status === 'ready' ? (
+              <View key={demo ? 'exemplo' : 'real'} style={styles.cards}>
+                <WeekCard activities={activities.value} now={now} />
+                <StreakCard activities={activities.value} now={now} />
+              </View>
+            ) : (
+              <View style={[card.box, styles.soon]}>
+                <Text style={styles.soonTitle}>Não deu para carregar seus treinos</Text>
+                <Text style={[card.text, styles.center]}>Confira a internet. Eles aparecem aqui assim que a conexão voltar.</Text>
+              </View>
+            )}
+          </>
+        )}
+      </ScrollView>
+    </ScrollSignal.Provider>
   );
 }
 
-const AVATAR = 88;
-
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 16, gap: 16 },
-  header: { alignItems: 'center', gap: 8 },
-  avatar: {
-    width: AVATAR,
-    height: AVATAR,
-    borderRadius: AVATAR / 2,
-    backgroundColor: colors.card,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { fontFamily: fonts.title, fontSize: 32, color: colors.text },
-  name: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
-  secondary: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
-  left: { textAlign: 'left' },
-  flex: { flex: 1, gap: 2 },
-  linkRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    minHeight: 64,
-    paddingHorizontal: 16,
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-  },
-  card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, padding: 16, gap: 6 },
-  cardTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
-  legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 24 },
-  legalLink: { fontFamily: fonts.body, fontSize: 14, lineHeight: MIN_TOUCH, color: colors.textSecondary, textDecorationLine: 'underline' },
-  button: {
-    minHeight: MIN_TOUCH,
-    borderRadius: MIN_TOUCH / 2,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
+  content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  loading: { marginTop: 160 },
+  tabs: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
+  cards: { gap: 14 },
+  soon: { alignItems: 'center', paddingVertical: 32, gap: 6 },
+  soonTitle: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text, textAlign: 'center' },
+  center: { textAlign: 'center' },
 });

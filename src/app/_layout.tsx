@@ -44,6 +44,8 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn && !mustAccept} redirectTo={entry}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prova-saude" />
+        <Stack.Screen name="editar-perfil" />
+        <Stack.Screen name="configuracoes" />
       </Stack.Protected>
       <Stack.Protected guard={mustAccept} redirectTo={entry}>
         <Stack.Screen name="aceite" />
