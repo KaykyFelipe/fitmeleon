@@ -29,6 +29,7 @@ O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do
 
 ## 5. Ver o app
 - **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador. Se o computador estiver com as animações desligadas, o app também desliga as dele; para vê-las mesmo assim, use `EXPO_PUBLIC_FORCE_MOTION=1` no `.env`.
+- **Perfil cheio, com dados de exemplo:** Perfil → engrenagem → **Dados de exemplo**. Só aparece no desenvolvimento, vale até recarregar e não grava nada.
 - **No celular:** as bibliotecas de saúde não rodam no Expo Go, então o app precisa de uma versão de desenvolvimento:
   ```bash
   npx eas-cli@latest login

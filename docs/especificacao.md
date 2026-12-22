@@ -105,6 +105,14 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
+**Estado atual (22/12/2026):** cabeçalho, Resumo, Editar perfil e Configurações estão prontos. Falta:
+- **Atividades e Medalhas:** as abas existem, mas ainda avisam que chegam em breve.
+- **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
+- **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
+- **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
+
+**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
+
 ### Conexões de saúde
 Mostra a fonte conectada e seis grupos de dados: Treinos, Distância e rotas, Frequência cardíaca, Passos e energia ativa, Peso e medidas, Sono. Os dois últimos começam desligados.
 
@@ -140,6 +148,7 @@ Volume é a soma de repetições × carga de todas as séries.
 - **Semanas seguidas:** o número da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
 - **Dias seguidos e recorde:** o texto menor. O dia de hoje sem treino ainda não quebra a contagem.
 - **Refeição não conta** para a sequência.
+- **Onde é calculado:** por enquanto no aparelho, a partir das 1.000 atividades mais recentes da própria pessoa. Os totais vistos por outras pessoas e as medalhas serão do servidor (etapa 4).
 - **Grade do mês:** cada dia recebe a cor do treino. Com dois treinos no dia, vale o mais longo. Hoje tem borda branca.
 
 ### Feed
@@ -207,7 +216,9 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | Novo post | Sobe de baixo em 420 ms |
 | Barrinha das abas | Desliza em 350 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
-| Gráfico | A linha se desenha e a semana atual ganha destaque |
+| Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
+| Sequência | O número sobe de 0 em 900 ms e os dias surgem em cascata |
+| Troca de aba | Uma tela se dissolve na outra |
 
 Com "Reduzir movimento" ligado no celular, as animações são trocadas por transições simples.
 

@@ -11,6 +11,7 @@
 | 22/12/2026 | Ao criar a conta, a pessoa precisa aceitar os Termos de Uso e a Política de Privacidade do app. | Cliente |
 | 22/12/2026 | As telas antes do login seguem o mapa de 13 blocos, com animação a cada passagem, no estilo do vídeo de inspiração, mas com textos, desenhos e identidade próprios. Entram todas de uma vez. | Cliente |
 | 22/12/2026 | A autorização para dados do corpo vem antes das perguntas de altura, peso e alergias, e dá para pular. | Proposta apresentada ao cliente antes da escolha |
+| 22/12/2026 | O pós-login segue o vídeo do protótipo, um pull request por vez: Perfil e Resumo, Atividades, Medalhas, Conexões de saúde. Ficam a chama e as medalhas 3D no lugar da folha e das medalhas planas do vídeo. | Cliente aceitou a recomendação |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
