@@ -11,9 +11,9 @@ import { WOD_FORMATS, type Activity, type Profile } from './types';
 /** Bastam para o gráfico e para a sequência; acima disso, o servidor vai guardar os totais prontos (etapa 4). */
 const MAX_ACTIVITIES = 1000;
 
-const text = (v: unknown): string => (typeof v === 'string' ? v : '');
-const list = (v: unknown): DocumentData[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
-const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+export const text = (v: unknown): string => (typeof v === 'string' ? v : '');
+export const list = (v: unknown): DocumentData[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
+export const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
 /** Um registro incompleto não pode derrubar a tela: sem data ou modalidade conhecida, ele fica de fora. */
 function toActivity(id: string, d: DocumentData): Activity | null {
@@ -44,6 +44,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
         }
       : null,
     moves: list(d.moves).map((m) => ({ name: text(m.name), reps: num(m.reps) })),
+    planId: text(d.planId) || null,
   };
 }
 
@@ -55,11 +56,11 @@ const toProfile = (d: DocumentData): Profile => ({
   following: num(d.counts?.following) ?? 0,
 });
 
-type Loaded<T> = { uid: string; value: T } | { uid: string; error: true };
+export type Loaded<T> = { uid: string; value: T } | { uid: string; error: true };
 export type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T };
 
 /** O que foi lido de uma conta nunca aparece em outra. */
-function remote<T>(state: Loaded<T> | null, uid: string | undefined): Remote<T> {
+export function remote<T>(state: Loaded<T> | null, uid: string | undefined): Remote<T> {
   if (!state || state.uid !== uid) return { status: 'loading' };
   return 'error' in state ? { status: 'error' } : { status: 'ready', value: state.value };
 }

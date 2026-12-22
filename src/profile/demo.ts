@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { WorkoutModality } from '@/theme';
+import type { Plan } from '@/workouts/plans';
 import type { Activity, Profile } from './types';
 
 /**
@@ -37,6 +38,15 @@ export const DEMO_PROFILE: Profile = {
 const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala' };
 const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];
 
+const plan = (letter: string, name: string, exercises: string[]): Plan => ({ id: `demo-${letter}`, letter, name, exercises: exercises.map((e) => ({ name: e, sets: 4, reps: 10 })) });
+
+/** Os treinos de academia de exemplo são da ficha A: a próxima da vez é a B. */
+export const DEMO_PLANS: Plan[] = [
+  plan('A', 'Costas e bíceps', EXERCISES),
+  plan('B', 'Peito, ombro e tríceps', ['Supino reto', 'Desenvolvimento', 'Elevação lateral', 'Tríceps na polia']),
+  plan('C', 'Pernas', ['Agachamento livre', 'Leg press', 'Cadeira extensora']),
+];
+
 const PATTERN: (WorkoutModality | null)[] = ['run', 'gym', 'crossfit', 'home', 'gym', 'run', 'run', 'gym', 'home', 'crossfit', 'gym', 'run', null];
 
 export function demoActivities(now: Date): Activity[] {
@@ -64,6 +74,7 @@ export function demoActivities(now: Date): Activity[] {
           : modality === 'home'
             ? [{ name: 'Agachamento', reps: 75 }, { name: 'Flexão', reps: 50 }]
             : [],
+      planId: modality === 'gym' ? 'demo-A' : null,
     });
   }
   return list;

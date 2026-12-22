@@ -49,6 +49,8 @@ function RootNavigator() {
         <Stack.Screen name="registrar-treino" />
         {/* O arrasto das réguas não pode virar o gesto de voltar do iPhone. */}
         <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="ficha/[id]" />
+        <Stack.Screen name="editar-ficha" />
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="exercicios" />
         <Stack.Screen name="exercicio/[id]" />

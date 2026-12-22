@@ -31,7 +31,7 @@ Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. 
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Menu do + (seis tipos de post) → Novo post (publica e volta ao feed).
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Treinos**: registrar academia, WOD ou treino em casa, e os três últimos treinos.
+- **Treinos**: corpo pintado, fichas A, B e C → ficha aberta → treino ao vivo; registrar WOD ou treino em casa; biblioteca de exercícios; os três últimos treinos.
 - **Dieta e Evolução**: telas ainda não desenhadas.
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
@@ -117,7 +117,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-A aba Treinos tem quatro partes: o corpo pintado pelos treinos, o treino de academia ao vivo, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+A aba Treinos tem cinco partes: o corpo pintado pelos treinos, as fichas, o treino de academia ao vivo, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
 
 **Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Cada músculo fica da cor da modalidade que mais trabalhou ele: roxo de Academia, azul de Corrida, vermelho de Crossfit e verde de Casa.
 
@@ -144,7 +144,17 @@ A aba Treinos tem quatro partes: o corpo pintado pelos treinos, o treino de acad
 - **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, com limite de 10 horas.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
-**Próximas partes da aba:** fichas A, B e C; depois, a evolução de cada exercício.
+**Fichas.** Cada ficha é uma pasta em neon com letra, nome e exercícios. É por ela que a pessoa separa a academia em A, B e C.
+
+- **Próxima da vez:** vem primeiro e fica acesa, com "Próxima" escrito. É a que segue a última feita, na ordem das letras, e depois da última volta para a primeira. Treino sem ficha não muda a vez. A pessoa pode treinar qualquer uma.
+- **Letras:** de A a G, até sete fichas. Uma ficha nova ocupa a primeira letra livre. Apagar a A não muda o nome da B.
+- **Criar e editar:** nome, até 20 exercícios, séries (1 a 12), repetições (1 a 100) e ordem. Os exercícios são escolhidos pelo boneco ou vêm do último treino. Sem nome, a ficha recebe o dos músculos. O que não foi salvo fica guardado no aparelho.
+- **Abrir:** a pasta tomba e os três primeiros exercícios saem em leque. A lista mostra séries, repetições e a maior carga da última vez.
+- **Treinar:** começa o treino ao vivo com as séries e repetições da ficha. A carga não fica na ficha: vem da última vez. Se houver outro treino aberto, ele só é apagado com confirmação.
+- **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
+- O app não sugere fichas prontas: isso precisa de um profissional de educação física.
+
+**Próxima parte da aba:** a evolução de cada exercício.
 
 **Registro**
 
@@ -296,8 +306,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo | o dono | o dono |
+| `users/{uid}/plans/{id}` | ficha de treino: letra (A a G), nome, modalidade, exercícios (nome, séries, repetições), datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |

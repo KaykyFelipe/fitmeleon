@@ -5,35 +5,16 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Chip, Cta, TextButton } from '@/components/onboarding/controls';
+import { Cta, TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
-import { findExercise, sameName } from '@/workouts/catalog';
-import { count, relativeDay } from '@/workouts/describe';
-import { suggestions } from '@/workouts/exercises';
+import { count } from '@/workouts/describe';
 import { addItems, doneSets, finish, goTo, lastWorkout, MAX_SETS, nextIndex, removeItem, setTarget, start, type LiveSession } from '@/workouts/live';
-import { MUSCLES, type Muscle } from '@/workouts/muscles';
-import { ExerciseOption, optionGrid } from '../exercise-option';
-import { AddButton, IconButton, Input } from '../fields';
-import { MoveFigure } from '../move-figure';
-
-const FILTERS: Muscle[] = ['chest', 'back', 'shoulders', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs'];
-
-function Thumb({ name, color, clock }: { name: string; color: string; clock: SharedValue<number> }) {
-  const exercise = findExercise(name);
-  return (
-    <View style={styles.thumb}>
-      {exercise ? (
-        <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={60} height={54} clock={clock} />
-      ) : (
-        <MaterialCommunityIcons name="dumbbell" size={24} color={colors.textSecondary} />
-      )}
-    </View>
-  );
-}
+import { ExercisePicker, LastWorkoutCard, Thumb } from '../exercise-picker';
+import { IconButton } from '../fields';
 
 type Props = {
   session: LiveSession;
@@ -50,7 +31,6 @@ type Props = {
 export function ExerciseList({ session, history, formDraft, color, clock, apply, onDiscard }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const [query, setQuery] = useState('');
   const [discarding, setDiscarding] = useState(false);
 
   const { items } = session;
@@ -59,17 +39,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
   const open = nextIndex(session) !== null;
   const last = items.length === 0 ? lastWorkout(history) : null;
 
-  const chosen = new Set(items.map((i) => sameName(i.name)));
-  const found = suggestions('gym', query, history, { max: 8 + chosen.size, exact: true });
-  const options = found.filter((n) => !chosen.has(sameName(n))).slice(0, 8);
-  const typed = query.trim();
-  const isMuscle = FILTERS.some((m) => MUSCLES[m] === query);
-  const custom = typed.length > 1 && !isMuscle && !chosen.has(sameName(typed)) && !found.some((n) => sameName(n) === sameName(typed));
-
-  const add = (names: string[]) => {
-    apply((s) => addItems(s, names, history));
-    setQuery('');
-  };
+  const add = (names: string[]) => apply((s) => addItems(s, names, history));
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -78,22 +48,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
         {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
 
         {last && (
-          <Pressable style={({ pressed }) => [card.box, { borderColor: color }, pressed && styles.pressed]} onPress={() => add(last.names)} accessibilityRole="button">
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <Text style={styles.name}>Repetir o último treino</Text>
-                <Text style={card.text}>
-                  {last.activity.title}, {relativeDay(last.activity.startAt, new Date()).toLowerCase()}. {count(last.names.length, 'exercício', 'exercícios')}.
-                </Text>
-              </View>
-              <MaterialCommunityIcons name="repeat" size={24} color={color} />
-            </View>
-            <View style={styles.thumbs}>
-              {last.names.slice(0, 4).map((n) => (
-                <Thumb key={n} name={n} color={color} clock={clock} />
-              ))}
-            </View>
-          </Pressable>
+          <LastWorkoutCard title="Repetir o último treino" last={last} color={color} clock={clock} onPress={() => add(last.names)} />
         )}
 
         {items.map((item, i) => (
@@ -134,18 +89,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
         <Text style={styles.section} accessibilityRole="header">
           {items.length === 0 ? 'Escolher exercícios' : 'Colocar mais um'}
         </Text>
-        <Input value={query} onChangeText={setQuery} maxLength={60} placeholder="Nome, músculo ou equipamento" accessibilityLabel="Procurar exercício" />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.bleed} contentContainerStyle={styles.chips}>
-          {FILTERS.map((m) => (
-            <Chip key={m} single label={MUSCLES[m]} selected={query === MUSCLES[m]} onPress={() => setQuery(query === MUSCLES[m] ? '' : MUSCLES[m])} color={color} />
-          ))}
-        </ScrollView>
-        <View style={optionGrid}>
-          {options.map((n) => (
-            <ExerciseOption key={n} name={n} color={color} clock={clock} onPress={() => add([n])} />
-          ))}
-        </View>
-        {custom && <AddButton label={`Usar “${typed}”`} onPress={() => add([typed])} color={color} />}
+        <ExercisePicker chosen={items.map((i) => i.name)} history={history} color={color} clock={clock} onPick={(n) => add([n])} />
 
         {!running && (
           <TextButton
@@ -183,15 +127,10 @@ const styles = StyleSheet.create({
   content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, gap: 12 },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  pressed: { opacity: 0.7 },
-  thumbs: { flexDirection: 'row', gap: 8 },
-  thumb: { width: 64, height: 60, borderRadius: 14, backgroundColor: '#0f1112', alignItems: 'center', justifyContent: 'center' },
   item: { padding: 10, gap: 0 },
   name: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   tools: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH },
   target: { minWidth: 62, fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text, textAlign: 'center' },
   section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },
-  bleed: { marginHorizontal: -16, flexGrow: 0 },
-  chips: { gap: 8, paddingHorizontal: 16 },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.divider },
 });
