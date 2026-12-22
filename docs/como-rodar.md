@@ -15,7 +15,7 @@ O projeto de desenvolvimento já existe: **`fitmeleon-a08e3`** (dono: Kayky). Qu
 
 1. No Console do Firebase, crie um projeto.
 2. **Firestore Database** → Criar banco → modo produção → local **`southamerica-east1` (São Paulo)**.
-3. **Authentication** → Começar → ative **E-mail/senha** (é o acesso de teste da versão 1).
+3. **Authentication** → Começar → ative **E-mail/senha** (é o acesso de teste da versão 1) e **Google** (usado só no navegador por enquanto; pede um nome público e um e-mail de suporte).
 4. **Storage** → Começar → mesmo local. O Storage e as Cloud Functions pedem o plano **Blaze** (paga pelo uso, com cota grátis).
 5. **Configurações do projeto → Seus apps → Web (`</>`)** → registre um app e copie a configuração.
 6. Copie `.env.example` para `.env` e preencha com esses valores.

@@ -18,7 +18,7 @@ Público inicial: quem já treina e combina modalidades (corrida, academia, cros
 | Corrida | Importar do celular ou do relógio, com percurso no mapa | Gravar a corrida ao vivo pelo app |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | Painel completo de evolução |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
-| Conta | Acesso simples para testes | Tela de login desenhada (v6 e v7), em pausa |
+| Conta | Acesso simples para testes: e-mail e senha, e Google no navegador | Tela de login desenhada (v6 e v7), em pausa. Google e Apple no celular, na etapa 6 |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
 O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
@@ -305,7 +305,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.
 5. **Explorar e segurança.** Busca, sugestões, denúncia, bloqueio, exclusão de conta, consentimentos e avisos.
    - Pronto quando: todas as linhas da tabela de Privacidade e lojas estão atendidas.
-6. **Login e teste fechado.** Retomar a tela de login e distribuir para os primeiros testadores.
+6. **Login e teste fechado.** Retomar a tela de login, incluir Google e Apple no celular e distribuir para os primeiros testadores.
    - Pronto quando: 12 pessoas usaram o app por 14 dias e os erros graves foram corrigidos.
 
 Depois da versão 1: gravar corrida ao vivo, Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.
