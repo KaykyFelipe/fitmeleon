@@ -136,6 +136,14 @@ export function streak(activities: Activity[], now: Date): Streak {
   return { weeks: countBack(weeks, startOfWeek(now), 7), days: countBack(days, startOfDay(now), 1), record };
 }
 
+/** Modalidade do último treino de hoje: é ela que dá a cor do dia ao app. */
+export function todayModality(activities: Activity[], now: Date): WorkoutModality | null {
+  const today = dayKey(now);
+  let last: Activity | null = null;
+  for (const a of activities) if (dayKey(a.startAt) === today && (!last || a.startAt > last.startAt)) last = a;
+  return last?.modality ?? null;
+}
+
 export type DayCell = { day: number; modality: WorkoutModality | null; today: boolean; future: boolean };
 
 /** Grade do mês, de segunda a domingo; `null` são os espaços antes do dia 1. Com dois treinos no dia, vale o mais longo. */

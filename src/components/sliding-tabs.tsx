@@ -3,13 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { colors, fonts, MIN_TOUCH, TIME } from '@/theme';
 
 type Props<T extends string> = { tabs: readonly T[]; active: T; onChange: (tab: T) => void };
 
 const BAR = 48;
 
-/** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 350 ms. */
+/** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 320 ms. */
 export function SlidingTabs<T extends string>({ tabs, active, onChange }: Props<T>) {
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
@@ -17,7 +17,7 @@ export function SlidingTabs<T extends string>({ tabs, active, onChange }: Props<
   const position = useSharedValue(index);
 
   useEffect(() => {
-    position.set(withTiming(index, { duration: reduce ? 0 : 350, easing: Easing.out(Easing.cubic) }));
+    position.set(withTiming(index, { duration: reduce ? 0 : TIME.swap, easing: Easing.out(Easing.cubic) }));
   }, [index, position, reduce]);
 
   const tabWidth = width / tabs.length;

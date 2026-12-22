@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chartData, formatHours, monthGrid, niceTop, startOfWeek, streak, weekNumbers } from './stats.ts';
+import { chartData, formatHours, monthGrid, niceTop, startOfWeek, streak, todayModality, weekNumbers } from './stats.ts';
 import type { Activity } from './types.ts';
 
 // Terça-feira.
@@ -86,4 +86,13 @@ test('grade do mês: começa na segunda e vale o treino mais longo', () => {
 test('tempo', () => {
   assert.equal(formatHours(0), '0min');
   assert.equal(formatHours(6540), '1h49');
+});
+
+test('a cor do dia vem do último treino de hoje', () => {
+  assert.equal(todayModality([], now), null);
+  assert.equal(todayModality([at(1)], now), null);
+  const early = at(0, { modality: 'gym' });
+  const late = at(0, { modality: 'home', startAt: new Date(2026, 11, 22, 12) });
+  assert.equal(todayModality([early, late], now), 'home');
+  assert.equal(todayModality([late, early], now), 'home');
 });

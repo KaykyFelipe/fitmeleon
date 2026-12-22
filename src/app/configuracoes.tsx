@@ -56,6 +56,7 @@ export default function ConfiguracoesScreen() {
                 />
               }
             />
+            <Row icon="lightbulb-on-outline" label="Vitrine" hint="Só no desenvolvimento. As peças em neon, em todos os estados." onPress={() => router.push('/vitrine')} />
           </View>
         )}
         {user && (

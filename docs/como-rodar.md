@@ -29,13 +29,15 @@ O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do
 
 ## 5. Ver o app
 - **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador. Se o computador estiver com as animações desligadas, o app também desliga as dele; para vê-las mesmo assim, use `EXPO_PUBLIC_FORCE_MOTION=1` no `.env`.
+  O neon é desenhado pelo Skia, que no navegador precisa do arquivo `public/canvaskit.wasm`. O `npm run web` copia esse arquivo sozinho. Se abrir o app com `npx expo start` e apertar `w`, rode antes `npx setup-skia-web public`.
+- **Peças em neon:** Configurações → **Vitrine**, só no desenvolvimento. Mostra cada peça acesa, apagada e sem movimento.
 - **Perfil cheio, com dados de exemplo:** Perfil → engrenagem → **Dados de exemplo**. Só aparece no desenvolvimento, vale até recarregar e não grava nada.
 - **No celular:** as bibliotecas de saúde não rodam no Expo Go, então o app precisa de uma versão de desenvolvimento:
   ```bash
   npx eas-cli@latest login
   npx eas-cli@latest build --profile development --platform ios      # ou android
   ```
-  Instale o app gerado no celular e depois rode `npx expo start` para carregar o código.
+  Instale o app gerado no celular e depois rode `npx expo start` para carregar o código. Quando um pull request traz uma biblioteca nativa nova, como o Skia e o `expo-haptics`, gere e instale de novo.
 - **Testar a leitura da saúde:** siga `docs/prova-saude.md`.
 
 ## 6. Verificações

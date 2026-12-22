@@ -52,6 +52,7 @@ function RootNavigator() {
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="exercicios" />
         <Stack.Screen name="exercicio/[id]" />
+        <Stack.Screen name="vitrine" />
       </Stack.Protected>
       <Stack.Protected guard={mustAccept} redirectTo={entry}>
         <Stack.Screen name="aceite" />
