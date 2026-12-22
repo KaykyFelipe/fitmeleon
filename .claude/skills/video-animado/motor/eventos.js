@@ -1,0 +1,2 @@
+// Lista os momentos com som que as cenas registraram com evento(nome, T) e grava eventos.json para a trilha usar.
+const { servidor, abrir } = require('./navegador'); (async () => { const s = await servidor(), { cfg, fechar } = await abrir(s.url); require('fs').writeFileSync('eventos.json', JSON.stringify(cfg.eventos)); const g = {}; for (const e of cfg.eventos) (g[e.nome] ??= []).push(e.t); for (const n in g) console.log(n + ':', g[n].join(' ')); console.log(cfg.eventos.length + ' eventos em eventos.json'); await fechar(); s.fechar(); process.exit(0); })();
