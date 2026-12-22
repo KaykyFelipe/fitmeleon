@@ -1,0 +1,186 @@
+rules_version = '2';
+
+// Regras de acesso do Fitmeleon (docs/especificacao.md, seções 6 e 9).
+// O servidor (Cloud Functions, SDK Admin) não passa por estas regras: é ele quem grava
+// contadores, sequência, medalhas, linha do tempo e o percurso público.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function doc(coll, id) {
+      return /databases/$(database)/documents/$(coll)/$(id);
+    }
+
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function blockedEitherWay(a, b) {
+      return exists(doc('blocks', a + '_' + b)) || exists(doc('blocks', b + '_' + a));
+    }
+
+    function followsAccepted(follower, followee) {
+      let f = doc('follows', follower + '_' + followee);
+      return exists(f) && get(f).data.status == 'accepted';
+    }
+
+    function canSeePost(post) {
+      return signedIn()
+        && !blockedEitherWay(request.auth.uid, post.authorId)
+        && (post.authorId == request.auth.uid
+            || post.visibility == 'public'
+            || followsAccepted(request.auth.uid, post.authorId));
+    }
+
+    function canSeeProfileDetails(uid) {
+      return isUser(uid)
+        || (signedIn()
+            && !blockedEitherWay(request.auth.uid, uid)
+            && (get(doc('users', uid)).data.privateAccount == false
+                || followsAccepted(request.auth.uid, uid)));
+    }
+
+    // ---------- Perfis ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isUser(uid)
+        && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
+        && request.resource.data.privateAccount is bool;
+      // Contadores e data de criação são do servidor.
+      allow update: if isUser(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt']);
+      allow delete: if false; // a exclusão de conta é feita pelo servidor
+
+      // Atividades, percurso completo, refeições e conexões de saúde: só o dono.
+      match /activities/{activityId} {
+        allow read, write: if isUser(uid);
+        match /route/{routeDoc} {
+          allow read, write: if isUser(uid);
+        }
+      }
+      match /meals/{mealId} {
+        allow read, write: if isUser(uid);
+      }
+      match /healthConnections/{source} {
+        allow read, write: if isUser(uid);
+      }
+
+      // Consentimentos: o dono cria e só pode registrar a retirada; nada é apagado.
+      match /consents/{consentId} {
+        allow read: if isUser(uid);
+        allow create: if isUser(uid) && request.resource.data.withdrawnAt == null;
+        allow update: if isUser(uid) && changedOnly(['withdrawnAt']) && resource.data.withdrawnAt == null;
+        allow delete: if false;
+      }
+
+      // Calculados pelo servidor.
+      match /stats/{statsDoc} {
+        allow read: if canSeeProfileDetails(uid);
+        allow write: if false;
+      }
+      match /medalsEarned/{medalId} {
+        allow read: if signedIn();
+        allow write: if false;
+      }
+      match /feed/{postId} {
+        allow read: if isUser(uid);
+        allow write: if false;
+      }
+    }
+
+    // ---------- Seguir ----------
+    // id do documento: {seguidor}_{seguido}
+    match /follows/{followId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.followerId == request.auth.uid
+        && followId == request.auth.uid + '_' + request.resource.data.followeeId
+        && request.resource.data.followeeId != request.auth.uid
+        && !blockedEitherWay(request.auth.uid, request.resource.data.followeeId)
+        && request.resource.data.status ==
+             (get(doc('users', request.resource.data.followeeId)).data.privateAccount ? 'pending' : 'accepted');
+      // Só quem é seguido aceita um pedido.
+      allow update: if isUser(resource.data.followeeId)
+        && changedOnly(['status'])
+        && resource.data.status == 'pending'
+        && request.resource.data.status == 'accepted';
+      allow delete: if isUser(resource.data.followerId) || isUser(resource.data.followeeId);
+    }
+
+    // ---------- Posts ----------
+    match /posts/{postId} {
+      allow get: if canSeePost(resource.data);
+      // Listas (Para você, perfil) só trazem posts públicos ou os da própria pessoa.
+      // Posts "Só seguidores" chegam pela linha do tempo (users/{uid}/feed) e são lidos com get.
+      // Pessoas bloqueadas são filtradas no app nas listas.
+      allow list: if signedIn()
+        && (resource.data.visibility == 'public' || resource.data.authorId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'progress']
+        && request.resource.data.visibility in ['public', 'followers']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 2000
+        && request.resource.data.likeCount == 0
+        && request.resource.data.commentCount == 0
+        && request.resource.data.publicRoute == null
+        && request.resource.data.createdAt == request.time;
+      allow update: if isUser(resource.data.authorId)
+        && changedOnly(['text', 'place', 'visibility', 'media'])
+        && request.resource.data.visibility in ['public', 'followers'];
+      allow delete: if isUser(resource.data.authorId);
+
+      match /likes/{likerId} {
+        allow read: if canSeePost(get(doc('posts', postId)).data);
+        allow create: if isUser(likerId) && canSeePost(get(doc('posts', postId)).data);
+        allow delete: if isUser(likerId);
+      }
+
+      match /comments/{commentId} {
+        allow read: if canSeePost(get(doc('posts', postId)).data);
+        allow create: if signedIn()
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time
+          && canSeePost(get(doc('posts', postId)).data);
+        allow delete: if isUser(resource.data.authorId)
+          || isUser(get(doc('posts', postId)).data.authorId);
+      }
+    }
+
+    // ---------- Catálogos fixos ----------
+    match /exercises/{exerciseId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /medals/{medalId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    // ---------- Bloqueios e denúncias ----------
+    // id do bloqueio: {quem bloqueia}_{bloqueado}
+    match /blocks/{blockId} {
+      allow read: if isUser(resource.data.blockerId) || isUser(resource.data.blockedId);
+      allow create: if signedIn()
+        && request.resource.data.blockerId == request.auth.uid
+        && blockId == request.auth.uid + '_' + request.resource.data.blockedId;
+      allow delete: if isUser(resource.data.blockerId);
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.status == 'open';
+      allow read, update, delete: if false;
+    }
+  }
+}

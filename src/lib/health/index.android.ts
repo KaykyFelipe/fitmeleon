@@ -1,0 +1,87 @@
+import {
+  ExerciseType,
+  getSdkStatus,
+  initialize,
+  readRecords,
+  requestExerciseRoute,
+  requestPermission,
+  SdkAvailabilityStatus,
+} from 'react-native-health-connect';
+
+import type { HealthService, ImportedRun, RouteStatus } from './types';
+
+const RUN_TYPES: number[] = [ExerciseType.RUNNING, ExerciseType.RUNNING_TREADMILL];
+
+let initialized = false;
+async function ensureInitialized() {
+  if (!initialized) initialized = await initialize();
+  return initialized;
+}
+
+export const health: HealthService = {
+  source: 'health_connect',
+
+  availability: async () => {
+    const status = await getSdkStatus();
+    if (status === SdkAvailabilityStatus.SDK_AVAILABLE) return 'available';
+    if (status === SdkAvailabilityStatus.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) return 'needs_update';
+    return 'unavailable';
+  },
+
+  requestAccess: async () => {
+    if (!(await ensureInitialized())) return false;
+    const granted = await requestPermission([
+      { accessType: 'read', recordType: 'ExerciseSession' },
+      { accessType: 'read', recordType: 'Distance' },
+      { accessType: 'read', recordType: 'TotalCaloriesBurned' },
+    ]);
+    return granted.some((p) => 'recordType' in p && p.recordType === 'ExerciseSession');
+  },
+
+  // Sem permissão extra, o Health Connect só entrega os últimos 30 dias.
+  readRecentRuns: async (days) => {
+    if (!(await ensureInitialized())) return [];
+    const startTime = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
+    const endTime = new Date().toISOString();
+
+    const { records } = await readRecords('ExerciseSession', {
+      timeRangeFilter: { operator: 'between', startTime, endTime },
+    });
+
+    const runs: ImportedRun[] = [];
+    for (const session of records.filter((r) => RUN_TYPES.includes(r.exerciseType))) {
+      const range = { operator: 'between' as const, startTime: session.startTime, endTime: session.endTime };
+      const [distance, calories] = await Promise.all([
+        readRecords('Distance', { timeRangeFilter: range }).catch(() => ({ records: [] })),
+        readRecords('TotalCaloriesBurned', { timeRangeFilter: range }).catch(() => ({ records: [] })),
+      ]);
+      const distanceM = distance.records.reduce((sum, r) => sum + r.distance.inMeters, 0);
+      const kcal = calories.records.reduce((sum, r) => sum + r.energy.inKilocalories, 0);
+
+      const routeResult = session.exerciseRoute;
+      const routeStatus: RouteStatus =
+        routeResult?.type === 'DATA' ? 'data' : routeResult?.type === 'CONSENT_REQUIRED' ? 'consent_required' : 'none';
+
+      runs.push({
+        source: 'health_connect',
+        externalId: session.metadata?.id ?? `${session.startTime}`,
+        recordedBy: session.metadata?.dataOrigin ?? null,
+        startAt: new Date(session.startTime),
+        durationS: (Date.parse(session.endTime) - Date.parse(session.startTime)) / 1000,
+        distanceM: distanceM > 0 ? distanceM : null,
+        calories: kcal > 0 ? kcal : null,
+        route: routeStatus === 'data' ? (routeResult?.route ?? []).map((l) => ({ lat: l.latitude, lng: l.longitude })) : [],
+        routeStatus,
+      });
+    }
+    return runs.sort((a, b) => b.startAt.getTime() - a.startAt.getTime());
+  },
+
+  // O percurso gravado por outro app pede autorização da pessoa, uma corrida por vez, e só com o app aberto.
+  requestRoute: async (run) => {
+    const locations = await requestExerciseRoute(run.externalId);
+    return locations.map((l) => ({ lat: l.latitude, lng: l.longitude }));
+  },
+};
+
+export type * from './types';

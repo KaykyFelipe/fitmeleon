@@ -1,0 +1,44 @@
+# Como rodar o Fitmeleon
+
+## 1. Pré-requisitos
+- Node.js 22 ou superior.
+- Conta no [Firebase](https://console.firebase.google.com) e no [Expo](https://expo.dev) (para gerar o app de desenvolvimento).
+- Para rodar os testes das regras do banco: Java 25 ou superior (exigência do emulador do Firebase).
+
+## 2. Instalar
+```bash
+npm install
+```
+
+## 3. Criar o projeto no Firebase (uma vez)
+1. No Console do Firebase, crie um projeto (ex.: `fitmeleon-dev`).
+2. **Firestore Database** → Criar banco → modo produção → local **`southamerica-east1` (São Paulo)**.
+3. **Authentication** → Começar → ative **E-mail/senha** (é o acesso de teste da versão 1).
+4. **Storage** → Começar → mesmo local. O Storage e as Cloud Functions pedem o plano **Blaze** (paga pelo uso, com cota grátis).
+5. **Configurações do projeto → Seus apps → Web (`</>`)** → registre um app e copie a configuração.
+6. Copie `.env.example` para `.env` e preencha com esses valores.
+
+## 4. Publicar as regras de segurança
+```bash
+npx firebase login
+npx firebase use --add          # escolha o projeto criado
+npx firebase deploy --only firestore:rules,firestore:indexes,storage
+```
+
+## 5. Ver o app
+- **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador.
+- **No celular:** as bibliotecas de saúde não rodam no Expo Go, então o app precisa de uma versão de desenvolvimento:
+  ```bash
+  npx eas-cli@latest login
+  npx eas-cli@latest build --profile development --platform ios      # ou android
+  ```
+  Instale o app gerado no celular e depois rode `npx expo start` para carregar o código.
+- **Testar a leitura da saúde:** siga `docs/prova-saude.md`.
+
+## 6. Verificações
+```bash
+npm run typecheck     # tipos do TypeScript
+npm run lint          # padrões de código
+npm run test:unit     # funções de percurso (corte de 200 m, polyline do Mapbox)
+npm run test:rules    # regras do Firestore no emulador (precisa de Java 25)
+```
