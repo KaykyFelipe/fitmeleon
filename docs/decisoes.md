@@ -20,6 +20,7 @@
 | 22/12/2026 | A letra à mão passa a valer também nos carimbos de conquista, como "recorde!". Antes era só do onboarding. | Cliente aprovou o plano |
 | 22/12/2026 | As fichas A, B e C são feitas nesta frente de trabalho, com as pastas em neon da base visual, e deixam de fazer parte da frente do neon. | Cliente |
 | 22/12/2026 | Até sete fichas (A a G), com a próxima da vez acesa. A ficha guarda séries e repetições; a carga vem da última vez. O app não sugere fichas prontas. | Proposta do desenvolvimento |
+| 22/12/2026 | A evolução por exercício fica na página do exercício e na aba Treinos, com carga, 1RM estimado (Epley, até 12 repetições) e volume. A aba Evolução continua para o painel geral. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -49,6 +49,10 @@ export const DEMO_PLANS: Plan[] = [
 
 const PATTERN: (WorkoutModality | null)[] = ['run', 'gym', 'crossfit', 'home', 'gym', 'run', 'run', 'gym', 'home', 'crossfit', 'gym', 'run', null];
 
+/** Carga de exemplo: sobe aos poucos, com um dia mais fraco de vez em quando. */
+const load = (ago: number, exercise: number) => Math.round(([48, 42, 45, 16][exercise] * (1 - ago * 0.0045 - (ago % 5 === 0 ? 0.05 : 0))) / 2) * 2;
+const heaviestBefore = (ago: number, exercise: number) => Math.max(...Array.from({ length: 84 - ago }, (_, i) => (PATTERN[(ago + 1 + i) % PATTERN.length] === 'gym' ? load(ago + 1 + i, exercise) : 0)));
+
 export function demoActivities(now: Date): Activity[] {
   const list: Activity[] = [];
   const weekday = (now.getDay() + 6) % 7;
@@ -66,7 +70,7 @@ export function demoActivities(now: Date): Activity[] {
       durationS: Math.round((modality === 'home' ? 1500 : 2700) * wave),
       calories: Math.round(320 * wave),
       run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave) } : null,
-      sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: 10, weightKg: Math.round(26 * wave), record: ago === 1 && i === 3 })) : [],
+      sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: [12, 10, 10, 8][i % 4], weightKg: load(ago, i >> 2), record: i % 4 === 0 && ago < 70 && load(ago, i >> 2) > heaviestBefore(ago, i >> 2) })) : [],
       wod: modality === 'crossfit' ? { name: '21-15-9', format: 'For Time', result: '8:42', rx: true, record: ago < 7 } : null,
       moves:
         modality === 'crossfit'

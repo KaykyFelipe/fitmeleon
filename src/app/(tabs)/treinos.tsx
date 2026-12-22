@@ -14,6 +14,7 @@ import { BodyCard } from '@/components/workouts/body-card';
 import { DaysCard } from '@/components/workouts/days-card';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { PlansSection } from '@/components/workouts/plans-section';
+import { ProgressSection } from '@/components/workouts/progress/progress-section';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
@@ -116,6 +117,7 @@ export default function TreinosScreen() {
         <Text style={card.text}>Corrida não se registra à mão: ela vai chegar pela saúde do celular, com o percurso.</Text>
 
         {list.length > 0 && <DaysCard activities={list} now={now} />}
+        <ProgressSection activities={list} />
 
         <Pressable style={({ pressed }) => [card.box, styles.library, pressed && styles.pressed]} onPress={() => router.push('/exercicios')} accessibilityRole="button">
           <View style={styles.flex}>

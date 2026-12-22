@@ -15,6 +15,11 @@ export function relativeDay(date: Date, now: Date): string {
   if (days === 0) return 'Hoje';
   if (days === 1) return 'Ontem';
   if (days > 1 && days < 7) return WEEKDAYS[date.getDay()];
+  return shortDate(date, now);
+}
+
+/** "16 dez", com o ano quando não é o de hoje. */
+export function shortDate(date: Date, now: Date): string {
   const year = date.getFullYear() === now.getFullYear() ? '' : ` de ${date.getFullYear()}`;
   return `${date.getDate()} ${MONTHS[date.getMonth()]}${year}`;
 }

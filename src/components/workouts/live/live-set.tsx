@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { ZoomIn, type SharedValue } from 'react-native-reanimated';
@@ -12,6 +11,7 @@ import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { kg as kgText } from '@/workouts/describe';
 import { clockText, heaviest, lastSets, MAX_KG, MAX_REPS, MAX_SETS, type LiveSession } from '@/workouts/live';
+import { openExercise } from '@/workouts/open-exercise';
 import { MoveFigure } from '../move-figure';
 import { Dial } from './dial';
 import { LoadArt } from './load-art';
@@ -82,15 +82,7 @@ export function LiveSet({ session, history, color, clock, onClose, onUndo, onLis
         <View style={styles.bar}>
           <RoundButton icon="close" label="Sair. O treino fica guardado" onPress={onLeave} />
           <Clock since={session.startedAt ?? 0} />
-          {exercise ? (
-            <RoundButton
-              icon="chart-line"
-              label={`Última vez e como se faz: ${item.name}`}
-              onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: exercise.id } })}
-            />
-          ) : (
-            <View style={styles.gap} />
-          )}
+          <RoundButton icon="chart-line" label={`Evolução e como se faz: ${item.name}`} onPress={() => openExercise(item.name)} />
         </View>
         <View style={styles.segments} accessible accessibilityLabel={`Exercício ${session.at + 1} de ${session.items.length}`}>
           {session.items.map((x, i) => (
@@ -175,7 +167,6 @@ const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   clock: { fontFamily: fonts.title, fontSize: 20, color: colors.text, fontVariant: ['tabular-nums'] },
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 22, borderWidth: 1, borderColor: colors.cardBorder, alignItems: 'center', justifyContent: 'center' },
-  gap: { width: MIN_TOUCH },
   pressed: { opacity: 0.6 },
   segments: { flexDirection: 'row', gap: 5 },
   segment: { flex: 1, height: 5, borderRadius: 3, backgroundColor: colors.cardBorder, overflow: 'hidden' },
