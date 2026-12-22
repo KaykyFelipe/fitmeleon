@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -52,6 +52,15 @@ export default function PerfilScreen() {
         <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
       </Pressable>
 
+      <View style={styles.legal}>
+        <Link href="/termos" style={styles.legalLink}>
+          Termos de Uso
+        </Link>
+        <Link href="/privacidade" style={styles.legalLink}>
+          Política de Privacidade
+        </Link>
+      </View>
+
       {user && (
         <Pressable style={styles.button} onPress={signOut} accessibilityRole="button">
           <Text style={styles.buttonText}>Sair da conta de teste</Text>
@@ -93,6 +102,8 @@ const styles = StyleSheet.create({
   },
   card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, padding: 16, gap: 6 },
   cardTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
+  legal: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: 24 },
+  legalLink: { fontFamily: fonts.body, fontSize: 14, lineHeight: MIN_TOUCH, color: colors.textSecondary, textDecorationLine: 'underline' },
   button: {
     minHeight: MIN_TOUCH,
     borderRadius: MIN_TOUCH / 2,

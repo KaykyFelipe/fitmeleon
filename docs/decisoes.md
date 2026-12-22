@@ -8,6 +8,7 @@
 | 22/12/2026 | O servidor é o Firebase, no lugar do Supabase sugerido na especificação original. | Cliente |
 | 22/12/2026 | O projeto não usa mais OpenMausBot nem agentes separados; SOULs e skills saíram do repositório. Mudanças chegam como pull request. | Cliente |
 | 22/12/2026 | Login com Google entra agora só no navegador, na tela de acesso de teste. No celular, chega na etapa 6, junto com Entrar com a Apple. | Cliente aceitou a recomendação |
+| 22/12/2026 | Ao criar a conta, a pessoa precisa aceitar os Termos de Uso e a Política de Privacidade do app. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
@@ -15,4 +16,6 @@
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |
+| Quem é o responsável legal pelo app e qual o contato de privacidade? | Preencher nome ou razão social e e-mail em `src/legal/documents.ts` antes de chamar testadores de fora. |
+| Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |

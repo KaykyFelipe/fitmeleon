@@ -9,12 +9,15 @@ import {
 } from 'firebase/auth';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { watchTerms, type TermsStatus } from './consent';
 import { firebase, isFirebaseConfigured } from './firebase';
 
 type AuthState = {
   /** Ainda descobrindo se há sessão salva. */
   loading: boolean;
   user: User | null;
+  /** Situação do aceite dos termos da pessoa logada. */
+  terms: TermsStatus;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   /** Abre a janela do Google. Só funciona no navegador; no celular o login com Google chega na etapa 6. */
@@ -32,6 +35,8 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [termsOf, setTermsOf] = useState<{ uid: string; status: TermsStatus } | null>(null);
+  const uid = user?.uid;
 
   useEffect(() => {
     if (!isFirebaseConfigured) return;
@@ -41,9 +46,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
+  useEffect(() => {
+    if (!uid) return;
+    return watchTerms(uid, (status) => setTermsOf({ uid, status }));
+  }, [uid]);
+
   const value: AuthState = {
     loading,
     user,
+    // O aceite de uma conta nunca vale para outra.
+    terms: termsOf && termsOf.uid === uid ? termsOf.status : 'loading',
     signIn: async (email, password) => {
       await signInWithEmailAndPassword(firebase().auth, email.trim(), password);
     },

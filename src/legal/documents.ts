@@ -1,0 +1,165 @@
+/**
+ * Textos legais do app. RASCUNHO: precisa de revisão de um advogado antes do lançamento.
+ *
+ * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
+ */
+export const LEGAL_VERSION = '2026-12-22';
+export const LEGAL_DATE = '22 de dezembro de 2026';
+
+/** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). */
+const CONTACT = '[e-mail de contato, a definir]';
+const OWNER = '[nome ou razão social do responsável, a definir]';
+
+export type LegalSection = { title: string; paragraphs: string[] };
+export type LegalDocument = { title: string; intro: string; sections: LegalSection[] };
+
+export const TERMS: LegalDocument = {
+  title: 'Termos de Uso',
+  intro: 'Estas são as regras para usar o Fitmeleon. Ao aceitar, você concorda com elas.',
+  sections: [
+    {
+      title: '1. O que é o Fitmeleon',
+      paragraphs: [
+        'O Fitmeleon é um app para registrar treinos e refeições e compartilhar sua evolução com outras pessoas.',
+        `O responsável pelo app é ${OWNER}.`,
+        'O app está em fase de testes. Recursos podem mudar, falhar ou ser retirados.',
+      ],
+    },
+    {
+      title: '2. Quem pode usar',
+      paragraphs: [
+        'Você precisa ter 18 anos ou mais.',
+        'Use dados verdadeiros no cadastro e proteja seu acesso. Se notar uso indevido da sua conta, avise pelo contato no fim deste texto.',
+      ],
+    },
+    {
+      title: '3. Saúde e segurança',
+      paragraphs: [
+        'O Fitmeleon não é um serviço médico. Ele não faz diagnóstico, não prescreve treino nem dieta e não substitui profissionais de saúde, educação física ou nutrição.',
+        'Consulte um profissional antes de começar ou mudar treinos e alimentação, principalmente se você tem alguma condição de saúde. Pare e procure ajuda se sentir dor, tontura ou mal-estar.',
+        'Distâncias, calorias e outros números são estimativas e podem ter erros.',
+      ],
+    },
+    {
+      title: '4. O que você publica',
+      paragraphs: [
+        'O que você publica continua sendo seu. Você autoriza o Fitmeleon, sem custo, a guardar, adaptar o formato e mostrar esse conteúdo dentro do app, para as pessoas que você escolheu. A autorização termina quando você apaga o conteúdo.',
+        'Publique só o que você tem direito de usar e respeite a imagem das pessoas que aparecem nas suas fotos e vídeos.',
+      ],
+    },
+    {
+      title: '5. O que não é permitido',
+      paragraphs: [
+        'Assédio, ameaça, discriminação, nudez, violência, golpes, spam ou se passar por outra pessoa.',
+        'Incentivar transtornos alimentares, automutilação ou o uso de substâncias ilegais.',
+        'Tentar acessar dados de outras pessoas, burlar a segurança ou coletar dados do app de forma automática.',
+      ],
+    },
+    {
+      title: '6. Moderação',
+      paragraphs: [
+        'Podemos remover conteúdo e suspender ou encerrar contas que descumpram estes termos. Sempre que possível, vamos informar o motivo, e você pode pedir uma revisão pelo contato.',
+      ],
+    },
+    {
+      title: '7. Preço',
+      paragraphs: [
+        'O Fitmeleon é gratuito nesta versão. Se surgir um plano pago, ele será opcional e o preço será mostrado antes da contratação.',
+      ],
+    },
+    {
+      title: '8. Encerrar a conta',
+      paragraphs: [
+        'Você pode deixar de usar o app quando quiser e pedir a exclusão da conta pelo contato no fim deste texto.',
+      ],
+    },
+    {
+      title: '9. Responsabilidade',
+      paragraphs: [
+        'Trabalhamos para manter o app funcionando, mas não garantimos que ele fique sempre disponível ou livre de erros. Nada nestes termos retira direitos que a lei garante a você, como os do Código de Defesa do Consumidor.',
+      ],
+    },
+    {
+      title: '10. Mudanças e lei aplicável',
+      paragraphs: [
+        'Se estes termos mudarem, o app mostra a nova versão e pede um novo aceite.',
+        'Valem as leis do Brasil. Você pode recorrer à Justiça da cidade onde mora.',
+      ],
+    },
+    { title: '11. Contato', paragraphs: [`Dúvidas, denúncias e pedidos: ${CONTACT}.`] },
+  ],
+};
+
+export const PRIVACY: LegalDocument = {
+  title: 'Política de Privacidade',
+  intro:
+    'Aqui explicamos quais dados o Fitmeleon usa, para quê e quais são os seus direitos pela Lei Geral de Proteção de Dados (LGPD).',
+  sections: [
+    {
+      title: '1. Quem cuida dos seus dados',
+      paragraphs: [`O controlador dos dados é ${OWNER}. Contato para assuntos de privacidade: ${CONTACT}.`],
+    },
+    {
+      title: '2. Dados que usamos',
+      paragraphs: [
+        'Conta: e-mail e, se você entrar com o Google, também nome e foto da conta Google. Sua senha é protegida pelo Firebase Authentication e nós não temos acesso a ela.',
+        'Perfil e conteúdo: nome, bio, foto, posts, comentários, curtidas e quem você segue.',
+        'Treinos e refeições: o que você registra no app.',
+        'Saúde: treinos, percursos, distância e calorias do Apple Saúde ou do Health Connect, só se você conectar.',
+        'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
+      ],
+    },
+    {
+      title: '3. Para que usamos',
+      paragraphs: [
+        'Para criar e manter sua conta, mostrar suas atividades e seu conteúdo e fazer o app funcionar, conforme os Termos de Uso.',
+        'Para proteger o app e as pessoas contra fraude e abuso e para cumprir obrigações da lei.',
+        'Não vendemos seus dados e não usamos dados de saúde em anúncios.',
+      ],
+    },
+    {
+      title: '4. Dados de saúde',
+      paragraphs: [
+        'Dados de saúde são sensíveis. Aceitar esta política não autoriza a leitura deles: o app pede uma permissão separada quando você escolhe conectar, e você pode retirá-la a qualquer momento.',
+        'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
+      ],
+    },
+    {
+      title: '5. Quem pode ver',
+      paragraphs: [
+        'Seu perfil básico pode ser visto por quem tem conta no app. Cada post aparece para todos ou só para seus seguidores, como você escolher.',
+        'Fotos e vídeos de posts podem ser abertos por qualquer pessoa com conta que tenha o link direto do arquivo.',
+        'Em corridas publicadas, o mapa esconde o começo e o fim do percurso.',
+      ],
+    },
+    {
+      title: '6. Com quem compartilhamos',
+      paragraphs: [
+        'Com empresas que fazem o app funcionar: Google Firebase (contas, banco de dados e arquivos), Mapbox (mapas) e Expo (avisos no celular). Elas recebem só o necessário para o serviço.',
+        'Com autoridades, quando a lei obrigar.',
+        'O banco de dados e os arquivos ficam em São Paulo. Algumas dessas empresas podem tratar dados, como os de login, em outros países.',
+      ],
+    },
+    {
+      title: '7. Por quanto tempo',
+      paragraphs: [
+        'Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, apagamos os dados, menos os que a lei mandar guardar.',
+      ],
+    },
+    {
+      title: '8. Seus direitos',
+      paragraphs: [
+        'Você pode pedir confirmação de uso, acesso, correção, cópia ou exclusão dos seus dados, saber com quem foram compartilhados e retirar um consentimento.',
+        `Para isso, escreva para ${CONTACT}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).`,
+      ],
+    },
+    {
+      title: '9. Idade mínima',
+      paragraphs: ['O Fitmeleon é para maiores de 18 anos. Se soubermos que uma conta é de alguém mais novo, ela será encerrada.'],
+    },
+    {
+      title: '10. Mudanças',
+      paragraphs: ['Se esta política mudar, o app mostra a nova versão e registra uma nova confirmação.'],
+    },
+  ],
+};

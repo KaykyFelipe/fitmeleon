@@ -18,9 +18,9 @@ const theme = {
 };
 
 function RootNavigator() {
-  const { user, loading } = useAuth();
+  const { user, loading, terms } = useAuth();
   const [fontsLoaded] = useFonts(fontAssets);
-  const ready = fontsLoaded && !loading;
+  const ready = fontsLoaded && !loading && !(user && terms === 'loading');
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -30,16 +30,23 @@ function RootNavigator() {
 
   // Sem Firebase configurado, as abas abrem com um aviso no Perfil, para dar para ver o visual.
   const signedIn = !isFirebaseConfigured || Boolean(user);
+  const mustAccept = Boolean(user) && terms !== 'accepted';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={signedIn}>
+      <Stack.Protected guard={signedIn && !mustAccept}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prova-saude" />
+      </Stack.Protected>
+      <Stack.Protected guard={mustAccept}>
+        <Stack.Screen name="aceite" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="acesso-teste" />
       </Stack.Protected>
+      {/* Textos legais: abertos para todos, com ou sem conta. */}
+      <Stack.Screen name="termos" />
+      <Stack.Screen name="privacidade" />
     </Stack>
   );
 }
