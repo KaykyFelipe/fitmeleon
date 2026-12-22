@@ -9,7 +9,7 @@ import type { Activity } from './types';
 export const WEEKS = 12;
 export const MODALITY_ORDER: WorkoutModality[] = ['run', 'gym', 'crossfit', 'home'];
 
-const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const startOfDay = (d: Date) => addDays(d, 0);
 const dayKey = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 
@@ -65,7 +65,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
   }
 }
 
-const CHART: Record<WorkoutModality, { unit: string; measure: (list: Activity[]) => number }> = {
+export const CHART: Record<WorkoutModality, { unit: string; measure: (list: Activity[]) => number }> = {
   run: { unit: 'km', measure: (l) => total(l, (a) => a.run?.distanceM ?? 0) / 1000 },
   gym: { unit: 't', measure: (l) => total(l, volumeKg) / 1000 },
   crossfit: { unit: 'WODs', measure: (l) => l.length },
