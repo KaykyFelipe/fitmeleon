@@ -1,0 +1,324 @@
+# Fitmeleon — especificação da versão 1
+
+Baseada em "Fitmeleon: documentação para desenvolvimento" (Diego, 22/12/2026), com as decisões de `docs/decisoes.md` aplicadas e o servidor trocado de Supabase para Firebase.
+
+O Fitmeleon é um app de treino e dieta com feed social, em que cada modalidade tem a sua cor. A versão 1 constrói o que aparece no vídeo v4: feed, novo post, perfil, medalhas e conexão com a saúde do celular. A referência visual é o v4, com duas trocas pedidas depois dele: chama no lugar da folha na sequência e medalhas 3D de metal. O canvas já mostra a chama e as medalhas 3D, então ele é mais atual que o vídeo v4.
+
+O que está marcado como **Proposta** preenche algo que o protótipo não define e pode ser mudado.
+
+## 1. Escopo
+
+Público inicial: quem já treina e combina modalidades (corrida, academia, crossfit e treino em casa).
+
+| Área | Entra na versão 1 | Fica para depois |
+|---|---|---|
+| Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
+| Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
+| Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
+| Corrida | Importar do celular ou do relógio, com percurso no mapa | Gravar a corrida ao vivo pelo app |
+| Perfil | Resumo, atividades, medalhas, seguidores e seguindo | Painel completo de evolução |
+| Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
+| Conta | Acesso simples para testes | Tela de login desenhada (v6 e v7), em pausa |
+| Negócio | Tudo grátis | Premium e personal de verdade |
+
+O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
+
+## 2. Mapa do app
+
+Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. Explorar é a terceira aba do topo do Início.
+
+- **Início** → Feed (Para você, Seguindo, Explorar) → Menu do + (seis tipos de post) → Novo post (publica e volta ao feed).
+- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
+- **Treinos, Dieta e Evolução**: telas ainda não desenhadas.
+
+Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
+
+## 3. Telas
+
+### Início
+- **Topo fixo:** logo, mensagens, notificações com ponto verde e as abas Para você, Seguindo e Explorar. A barrinha verde desliza até a aba ativa. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
+- **Todo post tem:** foto do autor com aro na cor da modalidade, nome, tempo, tipo e detalhe, menu "…", curtir com número, comentar com número e compartilhar.
+- **Curtir:** o coração se preenche com a cor da modalidade.
+- **Botão +:** some ao rolar para baixo e volta com mola ao rolar para cima.
+
+| Tipo | O que o post mostra | Ação própria |
+|---|---|---|
+| Refeição | Foto 4:5, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
+| Corrida | Título, distância, ritmo, tempo, mapa, local, recorde | Ver splits |
+| Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios, recorde | Copiar treino |
+| Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Nenhuma |
+| Casa | Duração, exercícios, dias seguidos | Nenhuma |
+| Progresso | Fotos de antes e depois, período | Nenhuma |
+
+O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de Clubes e sai da versão 1.
+
+### Explorar
+O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em alta perto de você e Quem combina com você. **Proposta:** a versão 1 entrega busca de pessoas, posts em alta e sugestões de quem seguir. Os desafios ficam para a etapa seguinte.
+
+### Menu do + e Novo post
+1. O toque no + abre o fundo desfocado com a pergunta "Que cor tem seu dia hoje?".
+2. As opções sobem em cascata: Refeição, Treino, Corrida, Crossfit, Casa e Progresso.
+3. A escolha abre o Novo post já com o tipo marcado. O tipo não é perguntado de novo.
+4. A tela tem só texto, foto ou vídeo, câmera e local. O botão Postar usa a cor do tipo.
+5. O post publicado aparece no topo do feed.
+
+| Tipo | Texto de convite |
+|---|---|
+| Refeição | O que tem no prato hoje? |
+| Treino | Como foi o treino? |
+| Corrida | Como foi a corrida? |
+| Crossfit | Qual foi o WOD de hoje? |
+| Casa | O que rolou no treino em casa? |
+| Progresso | Conta sua evolução |
+
+**Decidido:** a pessoa registra séries, WOD ou macros nas abas Treinos e Dieta. O Novo post anexa sozinho a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, com um "x" para tirar. Sem atividade, o post sai só com texto e foto.
+
+**Decidido:** no primeiro post, o app pergunta quem pode ver ("Todos" ou "Só seguidores") e lembra a escolha, que pode ser trocada a cada post.
+
+### Perfil
+- **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
+- **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama e a grade do mês.
+- **Atividades:** lista com miniatura, título, tipo, data e números principais.
+- **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
+
+**Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
+
+### Conexões de saúde
+Mostra a fonte conectada e seis grupos de dados: Treinos, Distância e rotas, Frequência cardíaca, Passos e energia ativa, Peso e medidas, Sono. Os dois últimos começam desligados.
+
+Dois ajustes em relação ao protótipo:
+- O seletor iPhone / Android some. O app mostra só o sistema do próprio celular.
+- No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. A Apple não informa ao app se a leitura foi negada. Sem dados recebidos, o texto deve ser "Nenhum dado recebido", com atalho para o app Saúde.
+
+### Telas que faltam desenhar
+- Treinos: registrar séries, WOD e treino em casa
+- Dieta: registrar refeição e macros
+- Evolução: o destino de "Ver todo o seu progresso"
+- Comentários, notificações e detalhe da atividade com splits
+- Editar perfil, configurações, denunciar e bloquear
+- Estados de carregando, vazio, sem internet e erro
+
+## 4. Regras de funcionamento
+
+As medidas do gráfico e os critérios das medalhas vêm do protótipo. As outras regras desta seção são **Proposta**.
+
+### Esta semana e gráfico
+A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, e o último é a semana atual.
+
+| Modalidade | Três números | Medida do gráfico |
+|---|---|---|
+| Corrida | Distância, tempo, elevação | km |
+| Academia | Volume, tempo, séries | toneladas |
+| Crossfit | WODs, tempo, recordes | WODs |
+| Casa | Treinos, tempo, calorias | minutos |
+
+Volume é a soma de repetições × carga de todas as séries.
+
+### Sequência
+- **Semanas seguidas:** o número da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
+- **Dias seguidos e recorde:** o texto menor. O dia de hoje sem treino ainda não quebra a contagem.
+- **Refeição não conta** para a sequência.
+- **Grade do mês:** cada dia recebe a cor do treino. Com dois treinos no dia, vale o mais longo. Hoje tem borda branca.
+
+### Feed
+- **Seguindo:** posts de quem a pessoa segue, do mais novo ao mais antigo.
+- **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, curtidas, comentários e novidade. Uma fórmula simples basta no começo.
+- Pessoas bloqueadas somem dos dois lados.
+
+### Atividades importadas
+- Nada importado é publicado sozinho. A pessoa sempre toca em Postar.
+- Dois registros da mesma modalidade com horários sobrepostos são a mesma atividade. Fica o que tem percurso e mais dados.
+
+### Medalhas
+
+| Medalha | Critério | Metal |
+|---|---|---|
+| Primeiro Km | Correr 1 km | Bronze |
+| Língua Rápida | Correr 5 km de uma vez | Prata |
+| 10K na Pele | Correr 10 km de uma vez | Ouro |
+| Meia Camaleão | Correr 21 km de uma vez | Platina |
+| Primeira Anilha | 1º treino de academia | Bronze |
+| Tonelada | 1.000 kg de volume num treino | Ouro |
+| Primeiro WOD | 1º treino de crossfit | Bronze |
+| Cem Burpees | 100 burpees num treino | Prata |
+| Sala Vira Box | 1º treino em casa | Bronze |
+| Prato Colorido | 7 refeições registradas | Prata |
+| Sete Dias Verdes | 7 dias seguidos treinando | Prata |
+| Camaleão Completo | Corrida, academia, crossfit e casa na mesma semana | Platina |
+
+- O servidor confere as medalhas a cada atividade nova. Cada medalha é ganha uma vez, com a data da atividade.
+- Medalha ganha não é retirada se a atividade for apagada.
+- A próxima medalha é a bloqueada com maior porcentagem concluída.
+- Cem Burpees depende de registro manual, porque os apps de saúde não contam burpees.
+
+## 5. Identidade visual
+
+O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão + e a aba ativa.
+
+| Uso | Cor |
+|---|---|
+| Casa e ações gerais | `#3ecb74` |
+| Corrida | `#3d8bff` |
+| Crossfit | `#ff5140` |
+| Academia | `#a071ff` |
+| Dieta e refeição | `#ff9d2e` |
+| Progresso | `#ffffff` |
+| Fundo | `#0b0c0d` |
+| Cartão | `#16181a` |
+| Borda do cartão | `#2a2d30` |
+| Linha divisória | `#22252a` |
+| Texto secundário | `#a4a9ae` |
+| Verde do logo | `#1fa85a` |
+
+- **Fontes:** Space Grotesk em títulos e números, Inter no resto. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
+- **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
+- **Área de toque:** no mínimo 44 × 44.
+- **Barra inferior:** pílula com cinco ícones, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque.
+
+### Movimento
+
+| Momento | Comportamento |
+|---|---|
+| + some e volta | 450 ms com mola, curva (.34, 1.56, .64, 1) |
+| + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
+| Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
+| Novo post | Sobe de baixo em 420 ms |
+| Barrinha das abas | Desliza em 350 ms |
+| Medalha aberta | Gira no eixo vertical em 700 ms |
+| Gráfico | A linha se desenha e a semana atual ganha destaque |
+
+Com "Reduzir movimento" ligado no celular, as animações são trocadas por transições simples.
+
+## 6. Dados (Cloud Firestore) — Proposta
+
+A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e um post pode não ter atividade. O Firestore guarda documentos em coleções, sem junções; por isso o post leva uma cópia dos números que mostra.
+
+| Coleção | Guarda | Quem lê | Quem escreve |
+|---|---|---|---|
+| `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, movimentos, resultado, RX ou adaptado), id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}/route/full` | percurso completo | o dono | o dono |
+| `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
+| `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
+| `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
+| `users/{uid}/healthConnections/{fonte}` | fonte, dados ligados, última sincronização | o dono | o dono |
+| `users/{uid}/consents/{id}` | finalidade, versão do texto, data, retirada | o dono | o dono (sem apagar) |
+| `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
+| `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
+| `posts/{id}` | autor (cópia de nome e foto), tipo, texto, local, quem pode ver, cópia da atividade ou refeição anexada (sem batimento), mídias, percurso público cortado, curtidas, comentários, data | conforme a visibilidade | o autor; o servidor atualiza contadores e percurso |
+| `posts/{id}/likes/{uid}` | data | quem vê o post | a própria pessoa |
+| `posts/{id}/comments/{id}` | autor, texto, data | quem vê o post | o autor do comentário |
+| `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
+| `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
+| `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
+| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | ninguém pelo app | quem denuncia cria |
+
+- Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
+- Horários em UTC, com o fuso do perfil para calcular semana e sequência.
+- O id da atividade importada é `origem_códigoExterno`, para a mesma atividade não entrar duas vezes.
+- Sequência, totais semanais e medalhas são calculados no servidor (Cloud Functions) a partir das atividades.
+- "Seguindo" usa uma linha do tempo por pessoa (`users/{uid}/feed`), preenchida pelo servidor quando alguém publica. "Para você" consulta os posts públicos dos últimos 7 dias.
+- Peso, sono e batimentos nunca saem da área privada da pessoa e não são copiados para posts.
+
+## 7. Integrações
+
+Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, porque depende de aprovação.
+
+| Fonte | O que traz | Limite que afeta o app |
+|---|---|---|
+| Apple Saúde | Treinos, percurso, batimentos, passos, energia, peso, sono | O percurso pode chegar depois do treino, então o app precisa atualizar o mapa mais tarde |
+| Health Connect | Os mesmos grupos, incluindo o que o Samsung Health envia | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
+| Garmin, versão 1 | Treino e batimentos, pela saúde do celular | O Garmin não envia o percurso ao Apple Saúde. A corrida entra sem mapa |
+| Garmin, depois | Atividade completa, e o treino do dia enviado ao relógio | Exige cadastro como empresa |
+
+- **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
+- **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
+- **Mapas reais:** no feed, imagem estática do Mapbox no estilo escuro, com o percurso em `#3d8bff`. No detalhe, mapa interativo com splits. O nome do local vem do ponto de partida, por exemplo "Parque Ibirapuera, São Paulo".
+- **Bibliotecas:** `react-native-healthkit` no iPhone e `react-native-health-connect` no Android. O código publicado das duas já traz leitura de percurso. Falta provar em aparelhos reais, e essa é a primeira tarefa técnica.
+
+## 8. Tecnologia
+
+Um código só para iPhone e Android, com Expo e React Native, e o Firebase no servidor.
+
+```
+Celular: Saúde do sistema (Apple Saúde, Health Connect) → App Fitmeleon (Expo) ← Mapbox
+                                     ↕ cada pessoa só lê o que pode ver (Security Rules)
+Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, percurso público, avisos)
+                                     → Expo Push (avisos no celular)
+Garmin Connect: depois da versão 1
+```
+
+| Parte | Escolha | Motivo |
+|---|---|---|
+| App | Expo SDK 58, TypeScript, Expo Router | Versão estável hoje (58.1). O SDK 59 está em beta |
+| Animações | Reanimated e Gesture Handler | A mola do + e o gráfico que se desenha |
+| Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
+| Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
+| Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
+| Mapa | Mapbox | Imagem estática no feed e mapa interativo só no detalhe |
+| Avisos | Expo Push | Um caminho só para os dois sistemas |
+
+O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
+
+### Custo inicial dos serviços
+
+| Serviço | Grátis até | Observação |
+|---|---|---|
+| Firebase, plano Spark | Firestore com 1 GiB, 50 mil leituras e 20 mil gravações por dia; Authentication | Cloud Functions e novos buckets do Storage exigem o plano Blaze (paga pelo uso, com cota grátis). Conferir valores na página de preços do Firebase antes de ativar |
+| Mapbox no app | 25 mil usuários por mês | US$ 4 por mil usuários |
+| Mapbox, imagem estática | 50 mil imagens por mês | US$ 1 por mil imagens |
+
+## 9. Privacidade e lojas
+
+Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específico e destacado, separado dos termos de uso.
+
+| Exigência | Origem | No app |
+|---|---|---|
+| Filtro de conteúdo, denúncia, bloqueio e contato | Apple 1.2 | Menu "…" de cada post e perfil |
+| Excluir a conta dentro do app | Apple 5.1.1 | Configurações |
+| Não usar dado de saúde em anúncios | Apple 5.1.3 e Google | Nenhuma ferramenta de anúncio recebe esses dados |
+| Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
+| Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
+| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Incluir Entrar com a Apple quando o login voltar |
+| 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
+
+Regras de segurança (**Proposta**):
+- O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
+- As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
+- Fotos perdem os dados de localização antes de subir.
+- A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
+- Peso, sono e batimentos são sempre privados.
+
+A alimentação fica em registro e orientação geral, sem dieta individual. Conteúdo de treino e dieta deve ser validado por profissionais com CREF e CRN. Um advogado deve revisar os termos antes do lançamento.
+
+## 10. Ordem de construção
+
+Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risco técnico, o percurso vindo da saúde, logo no início.
+
+1. **Base e prova da saúde.** Projeto, cores, fontes, barra inferior, banco e acesso de teste. Um protótipo lê uma corrida com percurso.
+   - Pronto quando: uma corrida real aparece com mapa num iPhone e num Android.
+2. **Perfil e atividades.** Perfil, lista de atividades, importação e registro manual de séries, WOD, casa e refeição.
+   - Pronto quando: um treino registrado aparece na lista sem duplicar.
+3. **Feed e Novo post.** Seis tipos de post, menu do +, fotos, curtir, comentar, seguir e as abas Para você e Seguindo.
+   - Pronto quando: duas contas conseguem postar, seguir uma à outra e comentar.
+4. **Resumo e medalhas.** Esta semana, gráfico de 12 semanas, sequência com chama e as 12 medalhas 3D.
+   - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.
+5. **Explorar e segurança.** Busca, sugestões, denúncia, bloqueio, exclusão de conta, consentimentos e avisos.
+   - Pronto quando: todas as linhas da tabela de Privacidade e lojas estão atendidas.
+6. **Login e teste fechado.** Retomar a tela de login e distribuir para os primeiros testadores.
+   - Pronto quando: 12 pessoas usaram o app por 14 dias e os erros graves foram corrigidos.
+
+Depois da versão 1: gravar corrida ao vivo, Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.
+
+## 11. Arquivos do projeto
+
+| Material | Onde está |
+|---|---|
+| Telas editáveis | Canvas do app: Início, Perfil e Conexões de saúde |
+| Vídeo de referência | Fitmeleon app v4.mp4 |
+| Chama e medalhas 3D | Fitmeleon app v5.mp4 |
+| Menu do + e Novo post | Fitmeleon app v2.mp4 |
+| 12 medalhas em PNG, 800 × 1100 | Fitmeleon medalhas v2.zip |
+| Logos e ícones por modalidade, em SVG e PNG | Fitmeleon logos v4.zip |
+
+Preços, limites e regras das lojas foram consultados em dezembro de 2026.
