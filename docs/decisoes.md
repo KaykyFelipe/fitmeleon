@@ -18,6 +18,8 @@
 | 22/12/2026 | O app ganha a aparência em neon do vídeo "físico", com as funções do vídeo "app perfeito": pastas de treino, nova ficha, passos, calorias, Evolução, Dieta, Medalhas e perfil em mosaico. Entra em doze pull requests, um por vez, começando pela base visual e pelas pastas. | Cliente aprovou o plano |
 | 22/12/2026 | Cor do dia: a barra de abas acende na cor do último treino de hoje. Vai ter opção de desligar em Configurações. | Cliente aprovou o plano |
 | 22/12/2026 | A letra à mão passa a valer também nos carimbos de conquista, como "recorde!". Antes era só do onboarding. | Cliente aprovou o plano |
+| 22/12/2026 | As fichas A, B e C são feitas nesta frente de trabalho, com as pastas em neon da base visual, e deixam de fazer parte da frente do neon. | Cliente |
+| 22/12/2026 | Até sete fichas (A a G), com a próxima da vez acesa. A ficha guarda séries e repetições; a carga vem da última vez. O app não sugere fichas prontas. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

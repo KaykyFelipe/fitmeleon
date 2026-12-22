@@ -13,13 +13,15 @@ import { ActivityRow, MODALITY_ICON } from '@/components/workouts/activity-row';
 import { BodyCard } from '@/components/workouts/body-card';
 import { DaysCard } from '@/components/workouts/days-card';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { PlansSection } from '@/components/workouts/plans-section';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
 import { EXERCISES } from '@/workouts/catalog';
 import { MANUAL, type ManualModality } from '@/workouts/form';
-import { hasLiveSession } from '@/workouts/live-store';
+import { openLiveSession } from '@/workouts/live-store';
+import { useMyPlans } from '@/workouts/plan-store';
 import { openDrafts } from '@/workouts/save';
 
 const HINT: Record<ManualModality, string> = {
@@ -36,6 +38,7 @@ export default function TreinosScreen() {
   const { user } = useAuth();
   const uid = user?.uid;
   const activities = useMyActivities(uid);
+  const plans = useMyPlans(uid);
   const [signal] = useState(createScrollSignal);
   const [drafts, setDrafts] = useState<ManualModality[]>([]);
   const [now, setNow] = useState(() => new Date());
@@ -46,7 +49,7 @@ export default function TreinosScreen() {
       setNow(new Date());
       const timer = setTimeout(signal.emit, 300);
       // Na academia, o que se continua é o treino ao vivo; o registro à mão fica dentro dele.
-      (uid ? Promise.all([openDrafts(uid), hasLiveSession(uid)]) : Promise.resolve([[], false] as const)).then(([open, live]) => {
+      (uid ? Promise.all([openDrafts(uid), openLiveSession(uid)]) : Promise.resolve([[], null] as const)).then(([open, live]) => {
         if (alive) setDrafts([...open.filter((m) => m !== 'gym'), ...(live ? (['gym'] as const) : [])]);
       });
       return () => {
@@ -79,6 +82,7 @@ export default function TreinosScreen() {
 
         {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
         <BodyCard activities={list} now={now} />
+        <PlansSection plans={plans} history={list} now={now} />
 
         <Text style={styles.section} accessibilityRole="header">
           Treinar

@@ -68,6 +68,18 @@ service cloud.firestore {
       match /meals/{mealId} {
         allow read, write: if isUser(uid);
       }
+      // Fichas de treino: só o dono, com letra de A a G e lista de exercícios de tamanho razoável.
+      match /plans/{planId} {
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid)
+          && request.resource.data.letter in ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 40
+          && request.resource.data.exercises is list
+          && request.resource.data.exercises.size() > 0
+          && request.resource.data.exercises.size() <= 20;
+      }
       match /healthConnections/{source} {
         allow read, write: if isUser(uid);
       }

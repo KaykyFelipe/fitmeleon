@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/count-up';
@@ -12,11 +12,11 @@ import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
-import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { Papers } from '@/components/workouts/folder-papers';
+import { useMoveClock } from '@/components/workouts/move-figure';
 import { StillContext, useReduceMotion } from '@/lib/motion';
 import { MODALITY_ORDER } from '@/profile/stats';
 import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, type WorkoutModality } from '@/theme';
-import { findExercise } from '@/workouts/catalog';
 
 /** Desenhos de exemplo. Nas telas, o traço vem sempre de um dado da pessoa. */
 const LAP = 'M40 118C18 92 34 52 70 40C104 28 128 52 164 40C206 26 262 34 272 72C282 108 246 112 236 132C224 158 180 150 150 142C112 132 64 148 40 118Z';
@@ -44,25 +44,6 @@ function Option({ label, value, onChange }: { label: string; value: boolean; onC
   );
 }
 
-type PaperProps = { index: number; name: string; open: SharedValue<number>; width: number; color: string; clock: ReturnType<typeof useMoveClock> };
-
-function Paper({ index, name, open, width, color, clock }: PaperProps) {
-  const exercise = findExercise(name);
-  const side = index - (PAPERS.length - 1) / 2;
-  const fan = useAnimatedStyle(() => {
-    const p = open.get();
-    return { transform: [{ translateX: side * width * 0.31 * p }, { translateY: (1 - p) * 34 - p * (width * 0.24 - Math.abs(side) * 14) }, { rotate: `${side * 9 * p}deg` }] };
-  });
-  return (
-    <Animated.View style={[styles.paper, { left: width * 0.34, top: width * 0.12 }, fan]}>
-      {exercise && <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={86} height={74} clock={clock} />}
-      <Text style={styles.paperName} numberOfLines={2}>
-        {name}
-      </Text>
-    </Animated.View>
-  );
-}
-
 function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: boolean; width: number }) {
   const reduce = useReduceMotion();
   const clock = useMoveClock();
@@ -76,9 +57,7 @@ function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: 
     <View style={{ paddingTop: folderHeight(width) * 0.62 }}>
       <Tap onPress={toggle} accessibilityLabel={opened ? 'Fechar a pasta' : 'Abrir a pasta'}>
         <Folder tab="A" name="Peito e tríceps" meta="3 exercícios · Última vez: há 3 dias" modality={modality} width={width} lit={lit} open={open}>
-          {PAPERS.map((name, i) => (
-            <Paper key={name} index={i} name={name} open={open} width={width} color={MODALITIES[modality].color} clock={clock} />
-          ))}
+          <Papers names={PAPERS} open={open} width={width} color={MODALITIES[modality].color} clock={clock} />
         </Folder>
       </Tap>
     </View>
@@ -187,8 +166,4 @@ const styles = StyleSheet.create({
   center: { alignSelf: 'center' },
   number: { fontFamily: fonts.title, fontSize: 38, color: colors.text },
   numberSmall: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
-  paper: {
-    position: 'absolute', width: 116, height: 124, borderRadius: 14, borderWidth: 1, borderColor: colors.glassStrong, backgroundColor: colors.card, alignItems: 'center', padding: 8,
-  },
-  paperName: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 15, color: colors.text, textAlign: 'center' },
 });

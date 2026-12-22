@@ -9,7 +9,7 @@ import { dayId, hasContent, MANUAL, newForm, type ManualModality, type WorkoutFo
 /** Sem internet, o Firestore espera para sempre: depois disso a tela avisa em vez de ficar girando. */
 const TIMEOUT_MS = 10_000;
 
-function withTimeout(work: Promise<void>): Promise<void> {
+export function withTimeout(work: Promise<void>): Promise<void> {
   let timer: ReturnType<typeof setTimeout>;
   const late = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new Error('tempo esgotado')), TIMEOUT_MS);

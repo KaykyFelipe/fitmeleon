@@ -16,8 +16,11 @@ async function read(uid: string): Promise<LiveSession | null> {
   }
 }
 
-/** Tem um treino ao vivo pela metade neste aparelho? */
-export const hasLiveSession = async (uid: string) => (await read(uid)) !== null;
+/** O treino ao vivo pela metade neste aparelho, se houver. */
+export const openLiveSession = read;
+
+/** Guarda um treino já montado, por cima do que houver. A tela do treino ao vivo abre nele. */
+export const putLiveSession = (uid: string, session: LiveSession) => AsyncStorage.setItem(key(uid), JSON.stringify(session));
 
 /** Sessão guardada no aparelho a cada passo: fechar o app no meio do treino não perde nada. */
 export function useLiveSession(uid: string | undefined) {

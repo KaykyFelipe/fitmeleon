@@ -24,6 +24,8 @@ export type Activity = {
   wod: Wod | null;
   /** Movimentos do WOD ou do treino em casa. */
   moves: Move[];
+  /** Ficha usada no treino ao vivo. */
+  planId?: string | null;
 };
 
 /** Perfil público de `users/{uid}`. Só existe depois que a pessoa salva em Editar perfil. */

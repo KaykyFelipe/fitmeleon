@@ -61,6 +61,21 @@ describe('dados privados', () => {
     await assertFails(getDoc(doc(db('bia'), 'users/ana/activities/a1/route/full')));
     await assertFails(getDoc(doc(db('bia'), 'users/ana/meals/m1')));
   });
+  test('fichas de treino: só o dono lê, grava e apaga, com letra e exercícios válidos', async () => {
+    const plan = { letter: 'A', name: 'Peito e tríceps', modality: 'gym', exercises: [{ name: 'Supino reto', sets: 4, reps: 10 }] };
+    const mine = doc(db('ana'), 'users/ana/plans/p1');
+    await assertSucceeds(setDoc(mine, plan));
+    await assertSucceeds(updateDoc(mine, { name: 'Peito' }));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/plans/p1')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/plans/p2'), plan));
+    await assertFails(deleteDoc(doc(db('bia'), 'users/ana/plans/p1')));
+    await assertFails(updateDoc(mine, { letter: 'Z' }));
+    await assertFails(updateDoc(mine, { name: '' }));
+    await assertFails(updateDoc(mine, { exercises: [] }));
+    await assertFails(updateDoc(mine, { exercises: Array.from({ length: 21 }, () => plan.exercises[0]) }));
+    await assertSucceeds(getDocs(collection(db('ana'), 'users/ana/plans')));
+    await assertSucceeds(deleteDoc(mine));
+  });
   test('respostas do onboarding e dados do corpo só o dono lê e grava', async () => {
     await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/private/body'), { weightKg: 70 }));
     await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/private/onboarding'), { goal: 'manter' }));

@@ -24,6 +24,8 @@ export type LiveItem = {
 export type LiveSession = {
   /** Salvar duas vezes grava no mesmo lugar, sem duplicar. */
   id: string;
+  /** Ficha que montou o treino, se foi uma. */
+  planId: string | null;
   phase: 'list' | 'live' | 'end';
   title: string;
   startedAt: number | null;
@@ -42,7 +44,7 @@ const REST = { min: 15, max: 600 };
 const MAX_SECONDS = 600 * 60;
 
 export const newSession = (id: string): LiveSession => ({
-  id, phase: 'list', title: '', startedAt: null, lastAt: null, items: [], at: 0, rest: null, restS: 60,
+  id, planId: null, phase: 'list', title: '', startedAt: null, lastAt: null, items: [], at: 0, rest: null, restS: 60,
 });
 
 const START: Record<Equipment, { kg: number; step: number }> = {
@@ -105,7 +107,9 @@ export const setTarget = (s: LiveSession, i: number, target: number) =>
 export function removeItem(s: LiveSession, i: number): LiveSession {
   if (!s.items[i] || s.items[i].done.length > 0) return s;
   const items = s.items.filter((_, j) => j !== i);
-  return { ...s, items, at: Math.max(0, Math.min(items.length - 1, i < s.at ? s.at - 1 : s.at)) };
+  // Lista esvaziada é outro treino: não conta mais para a ficha.
+  const plan = items.length === 0 ? { planId: null, title: '' } : {};
+  return { ...s, ...plan, items, at: Math.max(0, Math.min(items.length - 1, i < s.at ? s.at - 1 : s.at)) };
 }
 
 const isOpen = (item: LiveItem) => item.done.length < item.target;
@@ -161,11 +165,13 @@ export function isRecord(s: LiveSession, name: string, kg: number, history: Acti
   return kg > Math.max(best, ...s.items.filter((i) => sameName(i.name) === key).flatMap((i) => i.done.map((d) => d.kg)));
 }
 
-/** "Peito e tríceps", pelos músculos dos exercícios feitos. */
-export function defaultTitle(s: LiveSession): string {
-  const muscles = s.items.filter((i) => i.done.length > 0).map((i) => findExercise(i.name)?.primary).filter((m) => m !== undefined);
-  return joinNames([...new Set(muscles)].slice(0, 3).map((m) => MUSCLES[m])) || 'Treino de academia';
+/** "Peito e tríceps", pelos músculos dos exercícios. Vazio quando nenhum está no catálogo. */
+export function muscleTitle(names: string[]): string {
+  const muscles = names.map((n) => findExercise(n)?.primary).filter((m) => m !== undefined);
+  return joinNames([...new Set(muscles)].slice(0, 3).map((m) => MUSCLES[m]));
 }
+
+export const defaultTitle = (s: LiveSession): string => muscleTitle(s.items.filter((i) => i.done.length > 0).map((i) => i.name)) || 'Treino de academia';
 
 /** Só chame com pelo menos uma série feita. */
 export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activity, 'id'> {
@@ -183,7 +189,7 @@ export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activ
     end,
   );
   // A pessoa treinou com o relógio ligado: vale o horário exato, não o arredondado do registro à mão.
-  return { ...activity, startAt, durationS };
+  return { ...activity, startAt, durationS, planId: s.planId };
 }
 
 export const BAR_KG = 20;
