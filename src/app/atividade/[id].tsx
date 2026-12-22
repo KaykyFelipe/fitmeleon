@@ -1,0 +1,197 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { TextButton } from '@/components/onboarding/controls';
+import { card } from '@/components/profile/card';
+import { modalityLabel } from '@/components/profile/modality-picker';
+import { ScreenHeader } from '@/components/profile/screen-header';
+import { ModalityIcon } from '@/components/workouts/activity-row';
+import { useAuth } from '@/lib/auth';
+import { useMyActivities } from '@/profile/data';
+import { useDemo } from '@/profile/demo';
+import { formatHours, MONTHS } from '@/profile/stats';
+import type { Activity, WorkoutSet } from '@/profile/types';
+import { colors, fonts, MODALITIES } from '@/theme';
+import { kg, pace, volumeKg } from '@/workouts/describe';
+import { deleteWorkout } from '@/workouts/save';
+
+const DANGER = '#ff7a6b';
+
+function numbers(a: Activity): { label: string; value: string }[] {
+  const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
+  if (a.run) {
+    list.unshift({ label: 'Distância', value: `${(a.run.distanceM / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km` });
+    if (a.run.distanceM > 0) list.push({ label: 'Ritmo', value: pace(a.run.distanceM, a.durationS) });
+    if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
+  }
+  if (a.modality === 'gym') list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(a.sets.length) });
+  if (a.wod) {
+    if (a.wod.result) list.unshift({ label: 'Resultado', value: a.wod.result });
+    list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
+  }
+  if (a.calories !== null) list.push({ label: 'Calorias', value: `${a.calories} kcal` });
+  return list;
+}
+
+/** Séries seguidas do mesmo exercício ficam juntas, na ordem em que foram feitas. */
+function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[] }[] {
+  const groups: { name: string; sets: WorkoutSet[] }[] = [];
+  for (const s of sets) {
+    const last = groups[groups.length - 1];
+    if (last?.name === s.exercise) last.sets.push(s);
+    else groups.push({ name: s.exercise, sets: [s] });
+  }
+  return groups;
+}
+
+const Record = ({ color }: { color: string }) => (
+  <View style={[styles.record, { backgroundColor: color }]}>
+    <MaterialCommunityIcons name="trophy" size={13} color={colors.onColor} />
+    <Text style={styles.recordText}>Recorde</Text>
+  </View>
+);
+
+export default function AtividadeScreen() {
+  const insets = useSafeAreaInsets();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
+  const demo = useDemo();
+  const activities = useMyActivities(user?.uid);
+  const [step, setStep] = useState<'idle' | 'confirm' | 'deleting' | 'error'>('idle');
+
+  const activity = activities.status === 'ready' ? activities.value.find((a) => a.id === id) : undefined;
+
+  if (!activity) {
+    return (
+      <View style={styles.screen}>
+        <ScreenHeader title="Atividade" />
+        {activities.status === 'loading' || step === 'deleting' ? (
+          <ActivityIndicator style={styles.loading} color={colors.action} />
+        ) : (
+          <Text style={[card.text, styles.missing]}>
+            {activities.status === 'error' ? 'Não deu para carregar. Confira a internet.' : 'Esta atividade não existe mais.'}
+          </Text>
+        )}
+      </View>
+    );
+  }
+
+  const { color } = MODALITIES[activity.modality];
+  const d = activity.startAt;
+
+  const remove = async () => {
+    if (!user) return;
+    setStep('deleting');
+    try {
+      await deleteWorkout(user.uid, activity.id);
+      if (router.canGoBack()) router.back();
+      else router.replace('/perfil');
+    } catch {
+      setStep('error');
+    }
+  };
+
+  return (
+    <View style={styles.screen}>
+      <ScreenHeader title={modalityLabel(activity.modality)} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <View style={styles.top}>
+          <ModalityIcon modality={activity.modality} size={60} />
+          <View style={styles.flex}>
+            <Text style={styles.title} accessibilityRole="header">
+              {activity.title || modalityLabel(activity.modality)}
+            </Text>
+            <Text style={card.text}>
+              {d.getDate()} de {MONTHS[d.getMonth()].toLowerCase()} de {d.getFullYear()}
+            </Text>
+          </View>
+        </View>
+
+        <View style={[card.box, styles.numbers]}>
+          {numbers(activity).map((n) => (
+            <View key={n.label} style={styles.number}>
+              <Text style={styles.label}>{n.label}</Text>
+              <Text style={styles.value}>{n.value}</Text>
+            </View>
+          ))}
+          {activity.wod?.record && <Record color={color} />}
+        </View>
+
+        {byExercise(activity.sets).map((g, i) => (
+          <View key={i} style={card.box}>
+            <Text style={styles.exercise}>{g.name}</Text>
+            {g.sets.map((s, j) => (
+              <View key={j} style={styles.line}>
+                <Text style={[styles.index, { color }]}>{j + 1}</Text>
+                <Text style={styles.set}>
+                  {s.reps} {s.weightKg > 0 ? `× ${kg(s.weightKg)}` : s.reps === 1 ? 'repetição' : 'repetições'}
+                </Text>
+                {s.record && <Record color={color} />}
+              </View>
+            ))}
+          </View>
+        ))}
+
+        {activity.moves.length > 0 && (
+          <View style={card.box}>
+            <Text style={styles.exercise}>{activity.modality === 'crossfit' ? 'Movimentos' : 'Exercícios'}</Text>
+            {activity.moves.map((m, i) => (
+              <View key={i} style={styles.line}>
+                <Text style={[styles.set, styles.flex]}>{m.name}</Text>
+                {m.reps !== null && <Text style={styles.reps}>{m.reps.toLocaleString('pt-BR')} reps</Text>}
+              </View>
+            ))}
+          </View>
+        )}
+
+        {!demo &&
+          (step === 'idle' ? (
+            <TextButton label="Apagar treino" onPress={() => setStep('confirm')} />
+          ) : (
+            <View style={card.box}>
+              <Text style={styles.exercise}>Apagar este treino?</Text>
+              <Text style={card.text} accessibilityRole={step === 'error' ? 'alert' : undefined}>
+                {step === 'error'
+                  ? 'Não deu para apagar. Confira a internet e tente de novo.'
+                  : 'Ele sai da lista, do gráfico e da sua sequência. Não dá para desfazer.'}
+              </Text>
+              <View style={styles.actions}>
+                <Pressable style={[card.outline, styles.flex]} onPress={() => setStep('idle')} disabled={step === 'deleting'} accessibilityRole="button">
+                  <Text style={card.outlineText}>Manter</Text>
+                </Pressable>
+                <Pressable style={[card.outline, styles.flex, styles.danger]} onPress={remove} disabled={step === 'deleting'} accessibilityRole="button">
+                  <Text style={[card.outlineText, { color: DANGER }]}>{step === 'deleting' ? 'Apagando…' : 'Apagar'}</Text>
+                </Pressable>
+              </View>
+            </View>
+          ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: colors.background },
+  loading: { marginTop: 120 },
+  missing: { textAlign: 'center', marginTop: 80 },
+  content: { paddingHorizontal: 16, paddingTop: 8, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  flex: { flex: 1 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  title: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 14, columnGap: 24 },
+  number: { gap: 2 },
+  label: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
+  value: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
+  exercise: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
+  line: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 },
+  index: { width: 20, fontFamily: fonts.titleMedium, fontSize: 15 },
+  set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
+  reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
+  record: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
+  recordText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.onColor },
+  actions: { flexDirection: 'row', gap: 10 },
+  danger: { borderColor: DANGER },
+});

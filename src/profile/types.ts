@@ -1,5 +1,16 @@
 import type { WorkoutModality } from '@/theme';
 
+/** Uma série de um exercício. `record`: carga maior que todas as anteriores da pessoa nesse exercício. */
+export type WorkoutSet = { exercise: string; reps: number; weightKg: number; record: boolean };
+
+/** Movimento de WOD ou de treino em casa, com o total de repetições, se a pessoa informou. */
+export type Move = { name: string; reps: number | null };
+
+export const WOD_FORMATS = ['For Time', 'AMRAP', 'EMOM', 'Outro'] as const;
+export type WodFormat = (typeof WOD_FORMATS)[number];
+
+export type Wod = { name: string; format: WodFormat; result: string; rx: boolean; record: boolean };
+
 /** Atividade de `users/{uid}/activities` (docs/especificacao.md, seção 6). Peso em kg, distância em metros, tempo em segundos. */
 export type Activity = {
   id: string;
@@ -9,8 +20,10 @@ export type Activity = {
   durationS: number;
   calories: number | null;
   run: { distanceM: number; elevationM: number | null } | null;
-  sets: { reps: number; weightKg: number }[];
-  wod: { name: string; record: boolean } | null;
+  sets: WorkoutSet[];
+  wod: Wod | null;
+  /** Movimentos do WOD ou do treino em casa. */
+  moves: Move[];
 };
 
 /** Perfil público de `users/{uid}`. Só existe depois que a pessoa salva em Editar perfil. */

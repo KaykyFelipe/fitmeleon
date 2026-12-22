@@ -31,7 +31,8 @@ Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. 
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Menu do + (seis tipos de post) → Novo post (publica e volta ao feed).
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Treinos, Dieta e Evolução**: telas ainda não desenhadas.
+- **Treinos**: registrar academia, WOD ou treino em casa, e os três últimos treinos.
+- **Dieta e Evolução**: telas ainda não desenhadas.
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
 
@@ -105,13 +106,29 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-**Estado atual (22/12/2026):** cabeçalho, Resumo, Editar perfil e Configurações estão prontos. Falta:
-- **Atividades e Medalhas:** as abas existem, mas ainda avisam que chegam em breve.
+**Estado atual (22/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
+- **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
+- **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com a importação da saúde.
+- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Editar e ver splits ficam para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
 - **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
+
+### Treinos
+A aba Treinos abre o registro de cada modalidade. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+
+| Modalidade | O que a pessoa informa |
+|---|---|
+| Todas | Nome (opcional), dia (hoje até 6 dias atrás) e duração |
+| Academia | Exercícios e, em cada um, séries com repetições e carga. Carga vazia é peso do corpo |
+| Crossfit | Formato, movimentos com o total de repetições, resultado, RX ou adaptado e se foi recorde |
+| Casa | Exercícios com o total de repetições e calorias, se souber |
+
+- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou.
+- **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
+- **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
 ### Conexões de saúde
 Mostra a fonte conectada e seis grupos de dados: Treinos, Distância e rotas, Frequência cardíaca, Passos e energia ativa, Peso e medidas, Sono. Os dois últimos começam desligados.
@@ -121,10 +138,9 @@ Dois ajustes em relação ao protótipo:
 - No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. A Apple não informa ao app se a leitura foi negada. Sem dados recebidos, o texto deve ser "Nenhum dado recebido", com atalho para o app Saúde.
 
 ### Telas que faltam desenhar
-- Treinos: registrar séries, WOD e treino em casa
 - Dieta: registrar refeição e macros
 - Evolução: o destino de "Ver todo o seu progresso"
-- Comentários, notificações e detalhe da atividade com splits
+- Comentários, notificações e splits no detalhe da atividade
 - Editar perfil, configurações, denunciar e bloquear
 - Estados de carregando, vazio, sem internet e erro
 
@@ -143,6 +159,8 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Casa | Treinos, tempo, calorias | minutos |
 
 Volume é a soma de repetições × carga de todas as séries.
+
+**Recorde de carga (Proposta):** vale quando a carga passa a maior já registrada naquele exercício em treinos anteriores. Só a série mais pesada do treino leva o selo, e a primeira vez no exercício não conta. No crossfit, a própria pessoa marca o recorde. O selo é decidido ao salvar: apagar um treino antigo não refaz os selos dos outros.
 
 ### Sequência
 - **Semanas seguidas:** o número da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
@@ -229,7 +247,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, movimentos, resultado, RX ou adaptado), id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |

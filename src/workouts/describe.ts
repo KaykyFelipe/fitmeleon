@@ -1,0 +1,56 @@
+// Caminho direto: os testes rodam no Node, que não conhece o atalho `@/`.
+import { formatHours } from '../profile/stats.ts';
+import type { Activity } from '@/profile/types';
+
+/** Textos das atividades na lista e no detalhe. */
+
+const WEEKDAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const MONTHS = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/** Hoje, Ontem, o dia da semana até 6 dias atrás e, depois, a data. */
+export function relativeDay(date: Date, now: Date): string {
+  const days = Math.round((midnight(now) - midnight(date)) / 86_400_000);
+  if (days === 0) return 'Hoje';
+  if (days === 1) return 'Ontem';
+  if (days > 1 && days < 7) return WEEKDAYS[date.getDay()];
+  const year = date.getFullYear() === now.getFullYear() ? '' : ` de ${date.getFullYear()}`;
+  return `${date.getDate()} ${MONTHS[date.getMonth()]}${year}`;
+}
+
+export const volumeKg = (a: Activity) => a.sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
+export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
+export const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
+
+export function pace(meters: number, seconds: number): string {
+  const total = Math.round(seconds / (meters / 1000));
+  return `${Math.floor(total / 60)}'${String(total % 60).padStart(2, '0')}"/km`;
+}
+
+/** Linha de números embaixo do título: os mais importantes de cada modalidade. */
+export function activityLine(a: Activity): string {
+  const time = formatHours(a.durationS);
+  const parts: (string | false)[] = (() => {
+    switch (a.modality) {
+      case 'run': {
+        const meters = a.run?.distanceM ?? 0;
+        return [
+          meters > 0 && `${(meters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`,
+          time,
+          meters > 0 && a.durationS > 0 && pace(meters, a.durationS),
+        ];
+      }
+      case 'gym': {
+        const records = a.sets.filter((s) => s.record).length;
+        const volume = Math.round(volumeKg(a));
+        return [time, volume > 0 ? kg(volume) : count(a.sets.length, 'série', 'séries'), records > 0 && count(records, 'recorde', 'recordes')];
+      }
+      case 'crossfit':
+        return [a.wod?.result || time, a.moves.map((m) => m.name).join(' e ') || false, a.wod ? (a.wod.rx ? 'RX' : 'Adaptado') : false];
+      case 'home':
+        return [time, a.moves.length > 0 && count(a.moves.length, 'exercício', 'exercícios'), a.calories !== null && `${a.calories} kcal`];
+    }
+  })();
+  return parts.filter(Boolean).join(' · ');
+}

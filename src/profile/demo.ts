@@ -34,6 +34,9 @@ export const DEMO_PROFILE: Profile = {
   following: 312,
 };
 
+const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala' };
+const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];
+
 const PATTERN: (WorkoutModality | null)[] = ['run', 'gym', 'crossfit', 'home', 'gym', 'run', 'run', 'gym', 'home', 'crossfit', 'gym', 'run', null];
 
 export function demoActivities(now: Date): Activity[] {
@@ -48,13 +51,19 @@ export function demoActivities(now: Date): Activity[] {
     list.push({
       id: `demo-${ago}`,
       modality,
-      title: 'Exemplo',
+      title: TITLES[modality],
       startAt: new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago, 6, 40),
       durationS: Math.round((modality === 'home' ? 1500 : 2700) * wave),
       calories: Math.round(320 * wave),
       run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave) } : null,
-      sets: modality === 'gym' ? Array.from({ length: 17 }, () => ({ reps: 10, weightKg: Math.round(26 * wave) })) : [],
-      wod: modality === 'crossfit' ? { name: '21-15-9', record: ago < 7 } : null,
+      sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: 10, weightKg: Math.round(26 * wave), record: ago === 1 && i === 3 })) : [],
+      wod: modality === 'crossfit' ? { name: '21-15-9', format: 'For Time', result: '8:42', rx: true, record: ago < 7 } : null,
+      moves:
+        modality === 'crossfit'
+          ? [{ name: 'Thruster 40 kg', reps: 45 }, { name: 'Barra fixa', reps: 45 }]
+          : modality === 'home'
+            ? [{ name: 'Agachamento', reps: 75 }, { name: 'Flexão', reps: 50 }]
+            : [],
     });
   }
   return list;

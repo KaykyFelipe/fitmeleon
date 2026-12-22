@@ -10,7 +10,7 @@ import type { Activity } from './types.ts';
 const now = new Date(2026, 11, 22, 15);
 const at = (daysAgo: number, patch: Partial<Activity> = {}): Activity => ({
   id: String(daysAgo), modality: 'run', title: '', startAt: new Date(2026, 11, 22 - daysAgo, 7), durationS: 1800,
-  calories: null, run: null, sets: [], wod: null, ...patch,
+  calories: null, run: null, sets: [], wod: null, moves: [], ...patch,
 });
 
 test('a semana vai de segunda a domingo', () => {
@@ -26,12 +26,12 @@ test('corrida: soma só a semana atual e a própria modalidade', () => {
 });
 
 test('academia: volume é repetições vezes carga', () => {
-  const list = [at(1, { modality: 'gym', sets: [{ reps: 10, weightKg: 100 }, { reps: 5, weightKg: 100 }] })];
+  const list = [at(1, { modality: 'gym', sets: [10, 5].map((reps) => ({ exercise: 'Supino', reps, weightKg: 100, record: false })) })];
   assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['1,5 t', '30min', '2']);
 });
 
 test('crossfit conta recordes e casa conta calorias', () => {
-  const list = [at(0, { modality: 'crossfit', wod: { name: 'Fran', record: true } }), at(1, { modality: 'home', calories: 210 })];
+  const list = [at(0, { modality: 'crossfit', wod: { name: 'Fran', format: 'For Time', result: '', rx: true, record: true } }), at(1, { modality: 'home', calories: 210 })];
   assert.deepEqual(weekNumbers(list, 'crossfit', now).map((n) => n.value), ['1', '30min', '1']);
   assert.deepEqual(weekNumbers(list, 'home', now).map((n) => n.value), ['1', '30min', '210']);
 });
