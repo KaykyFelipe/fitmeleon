@@ -91,6 +91,8 @@ Dois ajustes em relação ao protótipo:
 - No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. A Apple não informa ao app se a leitura foi negada. Sem dados recebidos, o texto deve ser "Nenhum dado recebido", com atalho para o app Saúde.
 
 ### Telas que faltam desenhar
+O guia para desenhar todas as telas, com propostas para as que faltam, está em `docs/guia-de-telas.md`.
+
 - Treinos: registrar séries, WOD e treino em casa
 - Dieta: registrar refeição e macros
 - Evolução: o destino de "Ver todo o seu progresso"

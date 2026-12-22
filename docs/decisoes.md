@@ -9,6 +9,7 @@
 | 22/12/2026 | O projeto não usa mais OpenMausBot nem agentes separados; SOULs e skills saíram do repositório. Mudanças chegam como pull request. | Cliente |
 | 22/12/2026 | Login com Google entra agora só no navegador, na tela de acesso de teste. No celular, chega na etapa 6, junto com Entrar com a Apple. | Cliente aceitou a recomendação |
 | 22/12/2026 | Ao criar a conta, a pessoa precisa aceitar os Termos de Uso e a Política de Privacidade do app. | Cliente |
+| 22/12/2026 | Os desenhos das telas serão feitos no Gemini, a partir de `docs/guia-de-telas.md`, antes de melhorar a tela de login. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
