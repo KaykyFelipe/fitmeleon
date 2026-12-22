@@ -117,7 +117,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-A aba Treinos tem cinco partes: o corpo pintado pelos treinos, as fichas, o treino de academia ao vivo, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o treino de academia ao vivo, a evolução por exercício, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
 
 **Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Cada músculo fica da cor da modalidade que mais trabalhou ele: roxo de Academia, azul de Corrida, vermelho de Crossfit e verde de Casa.
 
@@ -133,7 +133,7 @@ A aba Treinos tem cinco partes: o corpo pintado pelos treinos, as fichas, o trei
 
 **Tempo de treino.** Barras dos últimos 7 dias, na cor da modalidade, com a diferença para os 7 dias anteriores.
 
-**Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e as séries da última vez. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+**Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
 **Treino ao vivo.** É o que abre ao tocar em Academia. O registro à mão continua disponível dentro dele, para quem já treinou.
 
@@ -154,7 +154,15 @@ A aba Treinos tem cinco partes: o corpo pintado pelos treinos, as fichas, o trei
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
-**Próxima parte da aba:** a evolução de cada exercício.
+**Evolução por exercício.** Conta os treinos de academia. A aba mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
+
+- **Gráfico:** um ponto por treino, nos últimos 12, com linha em neon. Tocar num ponto mostra o dia e a série. O eixo não começa em zero e traz os valores escritos.
+- **Medidas:** carga (a maior do treino), 1RM estimado e volume (soma de carga × repetições). Exercício feito sempre sem carga mostra repetições: a maior série e o total do treino.
+- **1RM estimado:** fórmula de Epley, carga × (1 + repetições ÷ 30), arredondada de meio em meio quilo, só com séries de até 12 repetições. A tela avisa que é uma conta, não um teste nem uma carga para tentar sem ajuda.
+- **Recorde:** passar de tudo o que veio antes naquela medida. A primeira vez e o empate não contam. No gráfico, o ponto é branco, com legenda.
+- **Seus melhores:** o maior número de cada medida, com o dia.
+- **Últimos treinos:** as séries de cada dia, com barra proporcional a carga × repetições. O dia abre o treino.
+- Exercício escrito pela pessoa também tem evolução, sem desenho.
 
 **Registro**
 

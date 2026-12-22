@@ -1,89 +1,98 @@
 import { useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Empty } from '@/components/neon';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { BodyMap, type BodyColors } from '@/components/workouts/body-map';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { ExerciseProgress } from '@/components/workouts/progress/exercise-progress';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { colors, fonts, MODALITIES } from '@/theme';
-import { EXERCISES, findExercise } from '@/workouts/catalog';
-import { joinNames, kg, relativeDay } from '@/workouts/describe';
+import { EXERCISES } from '@/workouts/catalog';
+import { joinNames } from '@/workouts/describe';
 import { MUSCLES, sideOf } from '@/workouts/muscles';
+import { trained } from '@/workouts/progress';
+
+/** Largura reservada para o corpo, ao lado do boneco. */
+const BODY = 100;
+/** O gráfico apagado: uma linha que sobe. */
+const CLIMB = 'M4 54C20 50 26 40 40 42S62 30 74 30S98 12 116 6';
 
 export default function ExercicioScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const clock = useMoveClock();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, nome } = useLocalSearchParams<{ id: string; nome?: string }>();
   const { user } = useAuth();
   const activities = useMyActivities(user?.uid);
-  const exercise = EXERCISES.find((e) => e.id === id);
+  const [now] = useState(() => new Date());
 
-  if (!exercise) {
+  const exercise = EXERCISES.find((e) => e.id === id);
+  const history = activities.status === 'ready' ? trained(activities.value).find((t) => t.id === id) : undefined;
+  // Exercício que a pessoa escreveu: não tem desenho, mas tem evolução.
+  const name = exercise?.name ?? history?.name ?? nome;
+  const { color } = MODALITIES.gym;
+
+  if (!name) {
     return (
       <View style={styles.screen}>
         <ScreenHeader title="Exercício" fallback="/exercicios" />
-        <Text style={[card.text, styles.missing]}>Este exercício não existe no catálogo.</Text>
+        {activities.status === 'loading' ? (
+          <ActivityIndicator style={styles.missing} color={colors.action} />
+        ) : (
+          <Text style={[card.text, styles.missing]}>
+            {activities.status === 'error' ? 'Não deu para carregar. Confira a internet.' : 'Este exercício não está no catálogo nem nos seus treinos.'}
+          </Text>
+        )}
       </View>
     );
   }
 
-  const color = MODALITIES.gym.color;
-  const colored: BodyColors = { [exercise.primary]: { color, level: 1 } };
-  exercise.secondary.forEach((m) => (colored[m] = { color, level: 0.45 }));
-
-  // A lista vem da mais nova para a mais antiga.
-  const history = activities.status === 'ready' ? activities.value : [];
-  const last = history.find((a) => a.sets.some((s) => findExercise(s.exercise)?.id === exercise.id));
-  const sets = last?.sets.filter((s) => findExercise(s.exercise)?.id === exercise.id) ?? [];
+  const colored: BodyColors = exercise ? { [exercise.primary]: { color, level: 1 } } : {};
+  exercise?.secondary.forEach((m) => (colored[m] = { color, level: 0.45 }));
+  const stage = Math.min(300, Math.min(width, 560) - 32 - BODY);
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={exercise.name} fallback="/exercicios" />
+      <ScreenHeader title={name} fallback="/exercicios" />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={styles.stage} accessible accessibilityRole="image" accessibilityLabel={`Boneco fazendo ${exercise.name}`}>
-          <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={300} height={240} clock={clock} />
-        </View>
-
-        <View style={[card.box, styles.muscles]}>
-          <BodyMap side={sideOf(exercise.primary)} height={190} colored={colored} cascade />
-          <View style={styles.facts}>
-            <View>
-              <Text style={styles.label}>Principal</Text>
-              <Text style={[styles.main, { color }]}>{MUSCLES[exercise.primary]}</Text>
-            </View>
-            {exercise.secondary.length > 0 && (
-              <View>
-                <Text style={styles.label}>Ajudam</Text>
-                <Text style={styles.value}>{joinNames(exercise.secondary.map((m) => MUSCLES[m]))}</Text>
+        {exercise ? (
+          <>
+            <View style={styles.stage}>
+              <View accessible accessibilityRole="image" accessibilityLabel={`Boneco fazendo ${exercise.name}`}>
+                <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={stage} height={190} clock={clock} />
               </View>
-            )}
+              <BodyMap side={sideOf(exercise.primary)} height={190} colored={colored} cascade />
+            </View>
             <View>
-              <Text style={styles.label}>Equipamento</Text>
-              <Text style={styles.value}>{exercise.equipment}</Text>
+              <Text style={styles.main}>{MUSCLES[exercise.primary]}</Text>
+              <Text style={card.text}>
+                {exercise.secondary.length > 0 && `${exercise.secondary.length > 1 ? 'Ajudam' : 'Ajuda'}: ${joinNames(exercise.secondary.map((m) => MUSCLES[m])).toLowerCase()}. `}
+                Equipamento: {exercise.equipment.toLowerCase()}.
+              </Text>
             </View>
-          </View>
-        </View>
-
-        {last && (
-          <View style={card.box}>
-            <Text style={card.title} accessibilityRole="header">
-              Sua última vez
-            </Text>
-            <Text style={card.text}>{relativeDay(last.startAt, new Date())}</Text>
-            <View style={styles.sets}>
-              {sets.map((s, i) => (
-                <View key={i} style={styles.set}>
-                  <Text style={styles.setText}>{s.weightKg > 0 ? `${kg(s.weightKg)} × ${s.reps}` : `${s.reps} rep.`}</Text>
-                </View>
-              ))}
-            </View>
-          </View>
+          </>
+        ) : (
+          <Text style={card.text}>Exercício que você escreveu. Ele não tem desenho.</Text>
         )}
 
-        <Text style={card.text}>Desenho ilustrativo. Na dúvida sobre a execução, procure um profissional de educação física.</Text>
+        {history ? (
+          <ExerciseProgress sessions={history.sessions} color={color} now={now} />
+        ) : activities.status === 'error' ? (
+          <Text style={card.text}>Não deu para carregar a sua evolução. Confira a internet.</Text>
+        ) : (
+          activities.status === 'ready' && (
+            <View style={card.box}>
+              <Empty path={CLIMB} box={[0, 0, 120, 60]} title="Sua evolução começa aqui" text="Faça este exercício em um treino de academia para acender o gráfico." />
+            </View>
+          )
+        )}
+
+        {exercise && <Text style={card.text}>Desenho ilustrativo. Na dúvida sobre a execução, procure um profissional de educação física.</Text>}
       </ScrollView>
     </View>
   );
@@ -93,13 +102,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   missing: { textAlign: 'center', padding: 32 },
-  stage: { alignItems: 'center', paddingVertical: 8 },
-  muscles: { flexDirection: 'row', alignItems: 'center', gap: 20 },
-  facts: { flex: 1, gap: 14 },
-  label: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
-  main: { fontFamily: fonts.title, fontSize: 24 },
-  value: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 21, color: colors.text },
-  sets: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  set: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, backgroundColor: colors.divider },
-  setText: { fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text },
+  stage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  main: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30, color: colors.text },
 });

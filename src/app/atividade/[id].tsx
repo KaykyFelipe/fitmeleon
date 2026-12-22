@@ -9,13 +9,15 @@ import { card } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { ModalityIcon } from '@/components/workouts/activity-row';
+import { Record } from '@/components/workouts/progress/record';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
 import type { Activity, WorkoutSet } from '@/profile/types';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
 import { kg, pace, volumeKg } from '@/workouts/describe';
+import { openExercise } from '@/workouts/open-exercise';
 import { deleteWorkout } from '@/workouts/save';
 
 const DANGER = '#ff7a6b';
@@ -46,13 +48,6 @@ function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[] }[] 
   }
   return groups;
 }
-
-const Record = ({ color }: { color: string }) => (
-  <View style={[styles.record, { backgroundColor: color }]}>
-    <MaterialCommunityIcons name="trophy" size={13} color={colors.onColor} />
-    <Text style={styles.recordText}>Recorde</Text>
-  </View>
-);
 
 export default function AtividadeScreen() {
   const insets = useSafeAreaInsets();
@@ -122,7 +117,14 @@ export default function AtividadeScreen() {
 
         {byExercise(activity.sets).map((g, i) => (
           <View key={i} style={card.box}>
-            <Text style={styles.exercise}>{g.name}</Text>
+            <Pressable
+              style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+              onPress={() => openExercise(g.name)}
+              accessibilityRole="button"
+              accessibilityLabel={`${g.name}: ver evolução`}>
+              <Text style={[styles.exercise, styles.flex]}>{g.name}</Text>
+              <MaterialCommunityIcons name="chart-line" size={20} color={colors.textSecondary} />
+            </Pressable>
             {g.sets.map((s, j) => (
               <View key={j} style={styles.line}>
                 <Text style={[styles.index, { color }]}>{j + 1}</Text>
@@ -186,12 +188,12 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   value: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
   exercise: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginVertical: -10 },
+  pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 },
   index: { width: 20, fontFamily: fonts.titleMedium, fontSize: 15 },
   set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
-  record: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  recordText: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: colors.onColor },
   actions: { flexDirection: 'row', gap: 10 },
   danger: { borderColor: DANGER },
 });

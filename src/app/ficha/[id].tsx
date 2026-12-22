@@ -18,13 +18,13 @@ import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, MODALITIES, SPRING } from '@/theme';
-import { findExercise } from '@/workouts/catalog';
 import { count, kg } from '@/workouts/describe';
 import { heaviest, lastSets, start, type LiveSession } from '@/workouts/live';
 import { openLiveSession, putLiveSession } from '@/workouts/live-store';
 import { useMyPlans } from '@/workouts/plan-store';
 import { planMeta, planSession, type Plan } from '@/workouts/plans';
 import { newId } from '@/workouts/save';
+import { openExercise } from '@/workouts/open-exercise';
 
 const { color } = MODALITIES.gym;
 
@@ -124,15 +124,13 @@ export default function FichaScreen() {
           <TextButton label="Editar ficha" onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })} />
         </View>
         {plan.exercises.map((e, i) => {
-          const known = findExercise(e.name);
           const best = heaviest(lastSets(history, e.name));
           return (
             <Pressable
               key={`${i}-${e.name}`}
               style={({ pressed }) => [card.box, styles.row, pressed && styles.pressed]}
-              disabled={!known}
-              onPress={() => known && router.push({ pathname: '/exercicio/[id]', params: { id: known.id } })}
-              accessibilityRole={known ? 'button' : undefined}>
+              onPress={() => openExercise(e.name)}
+              accessibilityRole="button">
               <Thumb name={e.name} color={color} clock={clock} />
               <View style={styles.flex}>
                 <Text style={styles.name}>{e.name}</Text>
@@ -141,7 +139,7 @@ export default function FichaScreen() {
                   {best && best.kg > 0 ? ` · Última vez: ${kg(best.kg)}` : ''}
                 </Text>
               </View>
-              {known && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
+              <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
             </Pressable>
           );
         })}
