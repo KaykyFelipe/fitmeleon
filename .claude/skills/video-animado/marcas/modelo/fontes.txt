@@ -1,0 +1,1 @@
+@fontsource/sora @fontsource/figtree @fontsource/caveat-brush

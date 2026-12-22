@@ -1,0 +1,6 @@
+/* Fontes do Google pelo npm: ponha o pacote em fontes.txt (ou npm i) e aponte o arquivo aqui. */
+@font-face{font-family:Titulo;font-weight:700;src:url(node_modules/@fontsource/sora/files/sora-latin-700-normal.woff2)}
+@font-face{font-family:Texto;font-weight:400;src:url(node_modules/@fontsource/figtree/files/figtree-latin-400-normal.woff2)}
+@font-face{font-family:Texto;font-weight:600;src:url(node_modules/@fontsource/figtree/files/figtree-latin-600-normal.woff2)}
+@font-face{font-family:Mao;src:url(node_modules/@fontsource/caveat-brush/files/caveat-brush-latin-400-normal.woff2)}
+:root{--titulo:Titulo;--texto:Texto;--mao:Mao;--fundo:#101216;--tinta:#ffffff;--sub:#a6adb8;--cartao:#191c22;--borda:#2c313a;--sobre-cor:#101216}

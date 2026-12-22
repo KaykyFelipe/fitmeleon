@@ -1,0 +1,8 @@
+@font-face{font-family:SG;font-weight:500;src:url(assets/SpaceGrotesk_500Medium.ttf)}
+@font-face{font-family:SG;font-weight:600;src:url(assets/SpaceGrotesk_600SemiBold.ttf)}
+@font-face{font-family:SG;font-weight:700;src:url(assets/SpaceGrotesk_700Bold.ttf)}
+@font-face{font-family:Inter;font-weight:400;src:url(assets/Inter_400Regular.ttf)}
+@font-face{font-family:Inter;font-weight:500;src:url(assets/Inter_500Medium.ttf)}
+@font-face{font-family:Inter;font-weight:600;src:url(assets/Inter_600SemiBold.ttf)}
+@font-face{font-family:Hand;src:url(assets/CaveatBrush_400Regular.ttf)}
+:root{--titulo:SG;--texto:Inter;--mao:Hand;--fundo:#0b0c0d;--tinta:#ffffff;--sub:#a4a9ae;--cartao:#16181a;--borda:#2a2d30;--sobre-cor:#0b0c0d}
