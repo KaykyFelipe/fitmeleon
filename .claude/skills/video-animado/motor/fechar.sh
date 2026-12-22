@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")"; NOME="${1:?uso: bash fechar.sh nome-do-video [partes|rascunho]}"; DIR="${2:-partes}"; SAIDA="$NOME.mp4"
 ler() { python3 -c "import json;print(json.load(open('$DIR/info.json'))['$1'])"; }
 DUR=$(ler duracao); FPS=$(ler fps); L=$(ler largura); A=$(ler altura)
-LISTA=$(mktemp); for f in "$DIR"/p*.mp4; do echo "file '$PWD/$f'"; done > "$LISTA"
+# pwd -W dá o caminho do Windows (D:/...), que o ffmpeg entende; nos outros sistemas vale o pwd comum
+RAIZ=$(pwd -W 2>/dev/null || pwd); LISTA=$(mktemp); for f in "$DIR"/p*.mp4; do echo "file '$RAIZ/$f'"; done > "$LISTA"
 if [ -f trilha.wav ]; then
   I=$(ffmpeg -hide_banner -nostats -i trilha.wav -af ebur128=framelog=quiet -f null - 2>&1 | awk '/ I:/{print $2}'); G=$(python3 -c "print(round(-14-($I),2))")
   ffmpeg -y -v error -f concat -safe 0 -i "$LISTA" -i trilha.wav -map 0:v -map 1:a -c:v copy -af "volume=${G}dB,alimiter=limit=0.84:level=false" -c:a aac -b:a 256k -ar 48000 -t "$DUR" -movflags +faststart "$SAIDA"
