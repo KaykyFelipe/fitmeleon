@@ -7,10 +7,12 @@
 | 22/12/2026 | A versão 1 só importa corridas da saúde do celular. Gravar a corrida ao vivo pelo app vem logo depois da versão 1. | Cliente aceitou a recomendação |
 | 22/12/2026 | O servidor é o Firebase, no lugar do Supabase sugerido na especificação original. | Cliente |
 | 22/12/2026 | O projeto não usa mais OpenMausBot nem agentes separados; SOULs e skills saíram do repositório. Mudanças chegam como pull request. | Cliente |
+| 22/12/2026 | Login com Google entra agora só no navegador, na tela de acesso de teste. No celular, chega na etapa 6, junto com Entrar com a Apple. | Cliente aceitou a recomendação |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
+| Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |
