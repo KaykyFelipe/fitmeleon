@@ -117,7 +117,27 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-A aba Treinos abre o registro de cada modalidade. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+A aba Treinos tem três partes: o corpo pintado pelos treinos, o registro de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+
+**Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Cada músculo fica da cor da modalidade que mais trabalhou ele: roxo de Academia, azul de Corrida, vermelho de Crossfit e verde de Casa.
+
+| Modalidade | O que pinta | Cor cheia com |
+|---|---|---|
+| Academia | O músculo principal conta 1 por série; os que ajudam, metade | 12 séries |
+| Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km |
+| Crossfit e Casa | Uma vez por treino, pelos movimentos informados | 2 treinos |
+
+- Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
+- Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
+- Tocar num músculo mostra o que foi feito e leva aos exercícios dele.
+
+**Tempo de treino.** Barras dos últimos 7 dias, na cor da modalidade, com a diferença para os 7 dias anteriores.
+
+**Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e as séries da última vez. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+
+**Próximas partes da aba:** fichas A, B e C com treino ao vivo; depois, a evolução de cada exercício.
+
+**Registro**
 
 | Modalidade | O que a pessoa informa |
 |---|---|
@@ -126,7 +146,7 @@ A aba Treinos abre o registro de cada modalidade. Corrida não se registra à m�
 | Crossfit | Formato, movimentos com o total de repetições, resultado, RX ou adaptado e se foi recorde |
 | Casa | Exercícios com o total de repetições e calorias, se souber |
 
-- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou.
+- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca.
 - **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
