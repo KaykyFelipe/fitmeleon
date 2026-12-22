@@ -23,6 +23,12 @@ export const volumeKg = (a: Activity) => a.sets.reduce((sum, s) => sum + s.reps 
 export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
 export const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
 
+/** "Ombros, tríceps e lombar" */
+export function joinNames(names: string[]): string {
+  const text = names.map((n, i) => (i ? n.toLowerCase() : n));
+  return text.length < 2 ? text.join('') : `${text.slice(0, -1).join(', ')} e ${text[text.length - 1]}`;
+}
+
 export function pace(meters: number, seconds: number): string {
   const total = Math.round(seconds / (meters / 1000));
   return `${Math.floor(total / 60)}'${String(total % 60).padStart(2, '0')}"/km`;

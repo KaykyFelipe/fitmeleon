@@ -117,7 +117,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-A aba Treinos tem três partes: o corpo pintado pelos treinos, o registro de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+A aba Treinos tem quatro partes: o corpo pintado pelos treinos, o treino de academia ao vivo, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
 
 **Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Cada músculo fica da cor da modalidade que mais trabalhou ele: roxo de Academia, azul de Corrida, vermelho de Crossfit e verde de Casa.
 
@@ -135,7 +135,16 @@ A aba Treinos tem três partes: o corpo pintado pelos treinos, o registro de cad
 
 **Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e as séries da última vez. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
-**Próximas partes da aba:** fichas A, B e C com treino ao vivo; depois, a evolução de cada exercício.
+**Treino ao vivo.** É o que abre ao tocar em Academia. O registro à mão continua disponível dentro dele, para quem já treinou.
+
+- **Montagem:** a pessoa repete o último treino de academia ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
+- **Durante:** um exercício por vez, com o boneco, a última vez, as séries e duas réguas, de carga e de repetições. Na barra, o desenho monta as anilhas de cada lado, contando uma barra de 20 kg. "Fechei a série" marca o que está nas réguas. Dá para desfazer, fazer série extra, trocar a ordem e incluir exercício no meio.
+- **Descanso:** começa sozinho, com 60 segundos. A tela enche de roxo e esvazia com o tempo. Ajustar em 15 segundos vale para os próximos descansos. O celular vibra no fim, com o app aberto.
+- **Recorde:** aparece na hora em que a carga passa de todas as anteriores naquele exercício. A primeira vez no exercício não conta.
+- **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, com limite de 10 horas.
+- **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
+
+**Próximas partes da aba:** fichas A, B e C; depois, a evolução de cada exercício.
 
 **Registro**
 

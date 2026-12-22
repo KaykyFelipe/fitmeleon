@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { CountUp } from '@/components/count-up';
 import { Flame } from '@/components/onboarding/art';
 import { useReduceMotion } from '@/lib/motion';
 import { monthGrid, MONTHS, streak } from '@/profile/stats';
@@ -13,25 +14,6 @@ import { modalityLabel } from './modality-picker';
 import { WhenSeen } from './seen';
 
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
-
-/** Sobe de 0 até o valor em 0,9 s. */
-function CountUp({ to }: { to: number }) {
-  const reduce = useReduceMotion();
-  const [value, setValue] = useState(0);
-  useEffect(() => {
-    if (reduce) return;
-    let frame = 0;
-    const start = Date.now();
-    const tick = () => {
-      const p = Math.min(1, (Date.now() - start) / 900);
-      setValue(Math.round(to * (1 - (1 - p) ** 2)));
-      if (p < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [reduce, to]);
-  return <Text style={styles.count}>{reduce ? to : value}</Text>;
-}
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
@@ -76,7 +58,7 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
                     <Flame size={78} />
                   </Animated.View>
                 )}
-                <View style={styles.countBox}>{seen && <CountUp to={weeks} />}</View>
+                <View style={styles.countBox}>{seen && <CountUp to={weeks} style={styles.count} />}</View>
               </View>
               <Text style={styles.weeks}>{plural(weeks, 'semana', 'semanas')}</Text>
               <Text style={styles.days}>

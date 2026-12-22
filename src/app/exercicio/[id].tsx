@@ -10,14 +10,8 @@ import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { colors, fonts, MODALITIES } from '@/theme';
 import { EXERCISES, findExercise } from '@/workouts/catalog';
-import { kg, relativeDay } from '@/workouts/describe';
+import { joinNames, kg, relativeDay } from '@/workouts/describe';
 import { MUSCLES, sideOf } from '@/workouts/muscles';
-
-/** "Ombros, tríceps e lombar" */
-function join(names: string[]): string {
-  const text = names.map((n, i) => (i ? n.toLowerCase() : n));
-  return text.length < 2 ? text.join('') : `${text.slice(0, -1).join(', ')} e ${text[text.length - 1]}`;
-}
 
 export default function ExercicioScreen() {
   const insets = useSafeAreaInsets();
@@ -63,7 +57,7 @@ export default function ExercicioScreen() {
             {exercise.secondary.length > 0 && (
               <View>
                 <Text style={styles.label}>Ajudam</Text>
-                <Text style={styles.value}>{join(exercise.secondary.map((m) => MUSCLES[m]))}</Text>
+                <Text style={styles.value}>{joinNames(exercise.secondary.map((m) => MUSCLES[m]))}</Text>
               </View>
             )}
             <View>

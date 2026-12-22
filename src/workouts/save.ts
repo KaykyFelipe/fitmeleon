@@ -29,7 +29,7 @@ export function saveWorkout(uid: string, id: string, activity: Omit<Activity, 'i
 export const deleteWorkout = (uid: string, id: string) => withTimeout(deleteDoc(activityDoc(uid, id)));
 
 const draftKey = (uid: string, modality: ManualModality) => `fitmeleon.treino.${uid}.${modality}`;
-const newId = () => `manual_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+export const newId = () => `manual_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
 
 async function readDraft(uid: string, modality: ManualModality): Promise<WorkoutForm | null> {
   try {

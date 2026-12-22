@@ -8,6 +8,7 @@ import type { IconName } from '@/components/onboarding/controls';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { MUSCLES } from '@/workouts/muscles';
+import { ExerciseOption, optionGrid } from './exercise-option';
 import { MoveFigure } from './move-figure';
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -77,41 +78,28 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
             <MoveFigure move={chosen.move} load={chosen.load} muscle={chosen.primary} color={color} width={92} height={74} clock={clock} />
           </View>
           <View style={styles.chosenText}>
-            <Text style={styles.optionText}>{MUSCLES[chosen.primary]}</Text>
+            <Text style={styles.chosenName}>{MUSCLES[chosen.primary]}</Text>
             <Text style={styles.label}>{chosen.equipment}</Text>
           </View>
           <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
         </Pressable>
       )}
       {options.length > 0 && (
-        <View style={styles.options}>
-          {options.map((o) => {
-            const exercise = findExercise(o);
-            return (
-              <Pressable
-                key={o}
-                style={({ pressed }) => [styles.option, pressed && { borderColor: color }]}
-                // Um toque demorado não pode perder a sugestão no meio do caminho.
-                onPressIn={() => clearTimeout(closing.current)}
-                onPress={() => {
-                  onChange(o);
-                  setOpen(false);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={exercise ? `Usar ${o}. ${MUSCLES[exercise.primary]}, ${exercise.equipment}` : `Usar ${o}`}>
-                <View style={styles.figure}>
-                  {exercise ? (
-                    <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={104} height={68} clock={clock} />
-                  ) : (
-                    <MaterialCommunityIcons name="dumbbell" size={26} color={colors.textSecondary} />
-                  )}
-                </View>
-                <Text style={[styles.optionText, styles.optionName]} numberOfLines={2}>
-                  {o}
-                </Text>
-              </Pressable>
-            );
-          })}
+        <View style={optionGrid}>
+          {options.map((o) => (
+            <ExerciseOption
+              key={o}
+              name={o}
+              color={color}
+              clock={clock}
+              // Um toque demorado não pode perder a sugestão no meio do caminho.
+              onPressIn={() => clearTimeout(closing.current)}
+              onPress={() => {
+                onChange(o);
+                setOpen(false);
+              }}
+            />
+          ))}
         </View>
       )}
     </View>
@@ -145,15 +133,7 @@ const styles = StyleSheet.create({
   name: { gap: 8 },
   nameRow: { flexDirection: 'row', gap: 8 },
   nameField: { flex: 1, minWidth: 0 },
-  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  // Duas por linha: em três, nomes como Desenvolvimento quebram no meio. O máximo mantém todas do mesmo tamanho.
-  option: {
-    flexGrow: 1, flexBasis: '45%', maxWidth: '49%', gap: 2, padding: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.cardBorder,
-    backgroundColor: '#0f1112',
-  },
-  figure: { height: 70, alignItems: 'center', justifyContent: 'center' },
-  optionText: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text },
-  optionName: { textAlign: 'center' },
+  chosenName: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text },
   chosen: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 8, borderRadius: 14, backgroundColor: '#0f1112' },
   chosenFigure: { width: 100, height: 82, alignItems: 'center', justifyContent: 'center' },
   chosenText: { flex: 1, gap: 2 },
