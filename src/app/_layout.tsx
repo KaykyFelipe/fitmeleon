@@ -5,9 +5,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
+import { FORCE_MOTION } from '@/lib/motion';
+import { DraftProvider } from '@/onboarding/draft';
+import { useSaveOnboarding } from '@/onboarding/save';
 import { colors, fontAssets } from '@/theme';
 
 SplashScreen.preventAutoHideAsync();
@@ -20,6 +24,7 @@ const theme = {
 function RootNavigator() {
   const { user, loading, terms } = useAuth();
   const [fontsLoaded] = useFonts(fontAssets);
+  useSaveOnboarding();
   const ready = fontsLoaded && !loading && !(user && terms === 'loading');
 
   useEffect(() => {
@@ -32,7 +37,7 @@ function RootNavigator() {
   const signedIn = !isFirebaseConfigured || Boolean(user);
   const mustAccept = Boolean(user) && terms !== 'accepted';
   // Sem um destino explícito, o Expo Router pode cair nos textos legais, que ficam sempre liberados.
-  const entry = !signedIn ? 'acesso-teste' : mustAccept ? 'aceite' : '(tabs)';
+  const entry = !signedIn ? 'boas-vindas' : mustAccept ? 'aceite' : '(tabs)';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
@@ -44,7 +49,9 @@ function RootNavigator() {
         <Stack.Screen name="aceite" />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo={entry}>
-        <Stack.Screen name="acesso-teste" />
+        <Stack.Screen name="boas-vindas" />
+        <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="entrar" options={{ animation: 'fade' }} />
       </Stack.Protected>
       {/* Textos legais: abertos para todos, com ou sem conta. */}
       <Stack.Screen name="termos" />
@@ -58,8 +65,11 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
       <ThemeProvider value={theme}>
         <AuthProvider>
-          <StatusBar style="light" />
-          <RootNavigator />
+          <DraftProvider>
+            <StatusBar style="light" />
+            {FORCE_MOTION && <ReducedMotionConfig mode={ReduceMotion.Never} />}
+            <RootNavigator />
+          </DraftProvider>
         </AuthProvider>
       </ThemeProvider>
     </GestureHandlerRootView>

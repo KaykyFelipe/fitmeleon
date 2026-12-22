@@ -15,7 +15,7 @@ O projeto de desenvolvimento já existe: **`fitmeleon-a08e3`** (dono: Kayky). Qu
 
 1. No Console do Firebase, crie um projeto.
 2. **Firestore Database** → Criar banco → modo produção → local **`southamerica-east1` (São Paulo)**.
-3. **Authentication** → Começar → ative **E-mail/senha** (é o acesso de teste da versão 1) e **Google** (usado só no navegador por enquanto; pede um nome público e um e-mail de suporte).
+3. **Authentication** → Começar → ative **E-mail/senha** (criar conta e entrar) e **Google** (usado só no navegador por enquanto; pede um nome público e um e-mail de suporte).
 4. **Storage** → Começar → mesmo local. O Storage e as Cloud Functions pedem o plano **Blaze** (paga pelo uso, com cota grátis).
 5. **Configurações do projeto → Seus apps → Web (`</>`)** → registre um app e copie a configuração.
 6. Copie `.env.example` para `.env` e preencha com esses valores.
@@ -28,7 +28,7 @@ npx firebase deploy --only firestore:rules,firestore:indexes,storage
 O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do projeto não é segredo: ele também aparece no `.env` e no próprio app.
 
 ## 5. Ver o app
-- **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador.
+- **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador. Se o computador estiver com as animações desligadas, o app também desliga as dele; para vê-las mesmo assim, use `EXPO_PUBLIC_FORCE_MOTION=1` no `.env`.
 - **No celular:** as bibliotecas de saúde não rodam no Expo Go, então o app precisa de uma versão de desenvolvimento:
   ```bash
   npx eas-cli@latest login

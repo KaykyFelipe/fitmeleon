@@ -61,6 +61,16 @@ describe('dados privados', () => {
     await assertFails(getDoc(doc(db('bia'), 'users/ana/activities/a1/route/full')));
     await assertFails(getDoc(doc(db('bia'), 'users/ana/meals/m1')));
   });
+  test('respostas do onboarding e dados do corpo só o dono lê e grava', async () => {
+    await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/private/body'), { weightKg: 70 }));
+    await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/private/onboarding'), { goal: 'manter' }));
+    await assertSucceeds(getDoc(doc(db('ana'), 'users/ana/private/body')));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/private/body')));
+    await assertFails(getDoc(doc(db(null), 'users/ana/private/onboarding')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/private/body'), { weightKg: 1 }));
+    await assertFails(setDoc(doc(db('ana'), 'users/ana/private/outro'), { x: 1 }));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'users/ana/private/body')));
+  });
   test('ninguém grava sequência nem medalhas pelo app', async () => {
     await assertFails(setDoc(doc(db('ana'), 'users/ana/stats/current'), { streakWeeks: 99 }));
     await assertFails(setDoc(doc(db('ana'), 'users/ana/medalsEarned/meia-camaleao'), { at: 1 }));

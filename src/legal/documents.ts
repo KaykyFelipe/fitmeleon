@@ -3,7 +3,7 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-22';
+export const LEGAL_VERSION = '2026-12-22.2';
 export const LEGAL_DATE = '22 de dezembro de 2026';
 
 /** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). */
@@ -104,6 +104,8 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         'Conta: e-mail e, se você entrar com o Google, também nome e foto da conta Google. Sua senha é protegida pelo Firebase Authentication e nós não temos acesso a ela.',
         'Perfil e conteúdo: nome, bio, foto, posts, comentários, curtidas e quem você segue.',
+        'Perguntas iniciais: nome completo, data de nascimento, sexo, por onde você nos conheceu, objetivo, modalidades, experiência, rotina de treino, refeições e preferências de alimentação.',
+        'Corpo, só se você autorizar: silhueta, altura, peso, meta de peso, ritmo e alergias.',
         'Treinos e refeições: o que você registra no app.',
         'Saúde: treinos, percursos, distância e calorias do Apple Saúde ou do Health Connect, só se você conectar.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
@@ -118,9 +120,10 @@ export const PRIVACY: LegalDocument = {
       ],
     },
     {
-      title: '4. Dados de saúde',
+      title: '4. Dados de saúde e do corpo',
       paragraphs: [
-        'Dados de saúde são sensíveis. Aceitar esta política não autoriza a leitura deles: o app pede uma permissão separada quando você escolhe conectar, e você pode retirá-la a qualquer momento.',
+        'Dados de saúde são sensíveis. Aceitar esta política não autoriza o uso deles: o app pede uma permissão separada antes de perguntar sobre o seu corpo e quando você escolhe conectar a saúde do celular. Você pode recusar, continuar usando o app e retirar a permissão a qualquer momento.',
+        'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app.',
         'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
       ],
     },

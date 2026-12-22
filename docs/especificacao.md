@@ -18,12 +18,14 @@ Público inicial: quem já treina e combina modalidades (corrida, academia, cros
 | Corrida | Importar do celular ou do relógio, com percurso no mapa | Gravar a corrida ao vivo pelo app |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | Painel completo de evolução |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
-| Conta | Acesso simples para testes: e-mail e senha, e Google no navegador | Tela de login desenhada (v6 e v7), em pausa. Google e Apple no celular, na etapa 6 |
+| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
 O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
 
 ## 2. Mapa do app
+
+Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
 Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. Explorar é a terceira aba do topo do Início.
 
@@ -32,6 +34,26 @@ Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. 
 - **Treinos, Dieta e Evolução**: telas ainda não desenhadas.
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
+
+### 2.1 Perguntas iniciais (onboarding)
+
+Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa e a tela muda de cor: verde no começo, a cor da última modalidade escolhida e laranja na comida. Quatro aberturas de parte seguem sozinhas depois de 2,7 segundos, ou com um toque.
+
+| Parte | Telas |
+|---|---|
+| Quem é você? | Nome e sobrenome, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
+| Aonde quer chegar? | Objetivo, **autorização para dados do corpo**, silhueta (dá para pular), altura, peso, meta, ritmo, projeção |
+| Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e duração, lugar, dia a dia |
+| E no prato? | Refeições; estilo, restrições e alergias |
+| Final | Lembretes, conexão de saúde, criar conta |
+
+- **Dados do corpo:** a autorização vem antes das perguntas e é separada dos termos. Sem ela, silhueta, altura, peso, meta, ritmo, projeção e alergias não aparecem.
+- **Telas que somem:** sem objetivo de peso (Manter, Ainda não sei), não há meta, ritmo nem projeção. Quem só corre não vê a tela de músculos.
+- **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
+- **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
+- **Idade:** menores de 18 anos não passam da tela de nascimento.
+- **Saúde e lembretes:** a escolha feita aqui é guardada. O pedido do celular para ler a saúde só abre depois de a conta existir e o consentimento estar registrado. Os lembretes ainda não são enviados (etapa 5).
+- As respostas ainda não mudam nada dentro do app: usar para treino e dieta fica para depois.
 
 ## 3. Telas
 
@@ -202,7 +224,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | fonte, dados ligados, última sincronização | o dono | o dono |
-| `users/{uid}/consents/{id}` | finalidade, versão do texto, data, retirada | o dono | o dono (sem apagar) |
+| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
+| `users/{uid}/private/body` | silhueta, altura, peso, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo` | o dono | o dono |
+| `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
 | `posts/{id}` | autor (cópia de nome e foto), tipo, texto, local, quem pode ver, cópia da atividade ou refeição anexada (sem batimento), mídias, percurso público cortado, curtidas, comentários, data | conforme a visibilidade | o autor; o servidor atualiza contadores e percurso |
@@ -284,6 +308,8 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
 
+**Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
+
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
@@ -307,7 +333,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.
 5. **Explorar e segurança.** Busca, sugestões, denúncia, bloqueio, exclusão de conta, consentimentos e avisos.
    - Pronto quando: todas as linhas da tabela de Privacidade e lojas estão atendidas.
-6. **Login e teste fechado.** Retomar a tela de login, incluir Google e Apple no celular e distribuir para os primeiros testadores.
+6. **Login e teste fechado.** Incluir Google e Apple no celular e distribuir para os primeiros testadores.
    - Pronto quando: 12 pessoas usaram o app por 14 dias e os erros graves foram corrigidos.
 
 Depois da versão 1: gravar corrida ao vivo, Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.

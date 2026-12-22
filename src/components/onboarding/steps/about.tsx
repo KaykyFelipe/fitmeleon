@@ -1,0 +1,208 @@
+import { useEffect } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+
+import { useReduceMotion } from '@/lib/motion';
+import { ageOn, daysInMonth, firstName, isFullName, MIN_AGE } from '@/onboarding/flow';
+import { SEXES, SOURCES } from '@/onboarding/options';
+import { colors, fonts, MODALITIES } from '@/theme';
+import { Flame, Initial, Medal } from '../art';
+import { OptionCard } from '../controls';
+import { Wheel, WHEEL_HEIGHT, WHEEL_ROW } from '../dials';
+import { TailUnderline, WriteOn } from '../handwriting';
+import { Reveal } from '../reveal';
+import { Step, useStep } from '../step';
+
+export function NameStep() {
+  const { answers, set, next, color } = useStep();
+  const typed = answers.name.trim().length > 0;
+  const complete = isFullName(answers.name);
+  return (
+    <Step eyebrow="Prazer, eu sou o Fitmeleon" title="E você, como se chama?" cta={complete ? `Sou ${firstName(answers.name)}` : 'Continuar'}>
+      <Reveal index={2}>
+        <TextInput
+          style={[styles.input, { borderColor: typed ? color : colors.cardBorder }]}
+          placeholder="Nome e sobrenome"
+          placeholderTextColor={colors.textSecondary}
+          accessibilityLabel="Nome e sobrenome"
+          autoCapitalize="words"
+          autoComplete="name"
+          maxLength={80}
+          returnKeyType="next"
+          value={answers.name}
+          onChangeText={(name) => set({ name })}
+          onSubmitEditing={() => complete && next()}
+        />
+        <Text style={styles.hint}>{typed && !complete ? 'Falta o sobrenome.' : ' '}</Text>
+      </Reveal>
+    </Step>
+  );
+}
+
+const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const OLDEST = 100;
+
+export function BirthStep() {
+  const { answers, set, today } = useStep();
+  const { day, month, year } = answers.birth;
+  const age = ageOn(answers.birth, today);
+  const lastYear = today.getFullYear();
+  const days = Array.from({ length: daysInMonth(month, year) }, (_, i) => String(i + 1).padStart(2, '0'));
+  const years = Array.from({ length: OLDEST + 1 }, (_, i) => String(lastYear - OLDEST + i));
+  // 31 de janeiro → fevereiro: o dia cai para o último do mês.
+  const change = (patch: Partial<typeof answers.birth>) => {
+    const birth = { ...answers.birth, ...patch };
+    set({ birth: { ...birth, day: Math.min(birth.day, daysInMonth(birth.month, birth.year)) } });
+  };
+
+  return (
+    <Step eyebrow={`Boa, ${firstName(answers.name)}!`} title="Quando você nasceu?" cta={age >= MIN_AGE ? `Tenho ${age} anos` : 'Continuar'} scroll={false}>
+      <Reveal index={2}>
+        <View style={styles.wheels}>
+          <View style={styles.wheelBand} pointerEvents="none" />
+          <Wheel key={`dia-${days.length}`} label="Dia" items={days} index={day - 1} onChange={(i) => change({ day: i + 1 })} />
+          <Wheel label="Mês" items={MONTHS} index={month - 1} onChange={(i) => change({ month: i + 1 })} />
+          <Wheel label="Ano" items={years} index={year - (lastYear - OLDEST)} onChange={(i) => change({ year: lastYear - OLDEST + i })} />
+        </View>
+        <Text style={styles.hint}>{age < MIN_AGE ? 'O Fitmeleon é para maiores de 18 anos.' : ' '}</Text>
+      </Reveal>
+    </Step>
+  );
+}
+
+export function SexStep() {
+  const { answers, set, color } = useStep();
+  return (
+    <Step eyebrow="Para os números fazerem sentido" title="Qual é o seu sexo?" cta="Continuar">
+      <View style={styles.list}>
+        {SEXES.map((o, i) => (
+          <Reveal key={o.value} index={i + 2}>
+            <OptionCard {...o} color={color} selected={answers.sex === o.value} onPress={() => set({ sex: o.value })} />
+          </Reveal>
+        ))}
+      </View>
+    </Step>
+  );
+}
+
+export function SourceStep() {
+  const { answers, set, color } = useStep();
+  const reply = SOURCES.find((o) => o.value === answers.source)?.reply;
+  return (
+    <Step eyebrow="Curiosidade nossa" title="Por onde você chegou?" cta={reply ?? 'Continuar'}>
+      <View style={styles.list}>
+        {SOURCES.map((o, i) => (
+          <Reveal key={o.value} index={i + 2}>
+            <OptionCard label={o.label} icon={o.icon} color={color} selected={answers.source === o.value} onPress={() => set({ source: o.value })} />
+          </Reveal>
+        ))}
+      </View>
+    </Step>
+  );
+}
+
+// ---------- Sequência ----------
+
+const PALETTE = [MODALITIES.run.color, MODALITIES.gym.color, MODALITIES.home.color, MODALITIES.crossfit.color];
+/** Ordem "embaralhada" fixa, para a grade parecer um ano de verdade. */
+const cellColor = (i: number) => PALETTE[(i * 7 + Math.floor(i / 3)) % PALETTE.length]!;
+
+function WeekCell({ index }: { index: number }) {
+  const reduce = useReduceMotion();
+  const on = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (!reduce) on.set(withDelay(650 + index * 32, withTiming(1, { duration: 260 })));
+  }, [index, on, reduce]);
+  const style = useAnimatedStyle(() => ({ opacity: on.get(), transform: [{ scale: 0.4 + on.get() * 0.6 }] }));
+  return (
+    <View style={styles.cell}>
+      <Animated.View style={[styles.cellFill, { backgroundColor: cellColor(index) }, style]} />
+    </View>
+  );
+}
+
+export function StreakStep() {
+  return (
+    <Step eyebrow="Um ano tem 52 semanas" title="Um treino por semana já mantém a chama" cta="Gostei disso">
+      <Reveal index={2} pop style={styles.center}>
+        <Flame />
+      </Reveal>
+      <Reveal index={3}>
+        <View style={styles.grid} accessible accessibilityLabel="Grade com as 52 semanas do ano se enchendo de cor">
+          {Array.from({ length: 52 }, (_, i) => (
+            <WeekCell key={i} index={i} />
+          ))}
+        </View>
+      </Reveal>
+      <View style={styles.medals}>
+        <Medal metal="bronze" ribbon={MODALITIES.run.color} delay={1500} />
+        <Medal metal="prata" ribbon={MODALITIES.home.color} delay={1750} />
+        <Medal metal="platina" ribbon={MODALITIES.gym.color} delay={2000} />
+      </View>
+      <WriteOn text="e tem medalha no caminho" size={22} color={colors.textSecondary} delay={2500} />
+    </Step>
+  );
+}
+
+// ---------- Comunidade ----------
+
+const FRIENDS = [
+  { name: 'Rafael', letter: 'R', text: 'Fechou o treino de pernas', color: MODALITIES.gym.color, tilt: '-2deg' },
+  { name: 'Bia', letter: 'B', text: 'WOD em 6:48, RX', color: MODALITIES.crossfit.color, tilt: '1.5deg' },
+  { name: 'Caio', letter: 'C', text: '4 dias seguidos em casa', color: MODALITIES.home.color, tilt: '-1deg' },
+];
+
+export function CommunityStep() {
+  const { color } = useStep();
+  return (
+    <Step eyebrow="E ninguém precisa ir sozinho" title="Treinar com companhia é outra coisa" cta="Quero entrar nessa">
+      <View style={styles.feed}>
+        {FRIENDS.map((f, i) => (
+          <Reveal key={f.name} delay={250 + i * 330} pop>
+            <View style={[styles.post, { transform: [{ rotate: f.tilt }], borderColor: `${f.color}66` }]}>
+              <Initial letter={f.letter} color={f.color} />
+              <View style={styles.flex}>
+                <Text style={styles.postName}>{f.name}</Text>
+                <Text style={styles.postText}>{f.text}</Text>
+              </View>
+              <Reveal delay={700 + i * 330} pop>
+                <Text style={[styles.heart, { color: f.color }]}>♥</Text>
+              </Reveal>
+            </View>
+          </Reveal>
+        ))}
+      </View>
+      <View style={styles.center}>
+        <WriteOn text="cada um na sua cor" size={26} delay={1700} />
+        <TailUnderline color={color} delay={2400} width={170} />
+      </View>
+    </Step>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  center: { alignItems: 'center' },
+  list: { gap: 10 },
+  input: {
+    minHeight: 60, borderRadius: 16, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16,
+    fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.text, textAlign: 'center', outlineStyle: 'solid', outlineWidth: 0,
+  },
+  hint: { marginTop: 10, minHeight: 20, fontFamily: fonts.body, fontSize: 14, color: '#ff9d2e', textAlign: 'center' },
+  wheels: { flexDirection: 'row', height: WHEEL_HEIGHT },
+  wheelBand: {
+    position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: 14,
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder,
+  },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, width: 13 * 18 + 12 * 6, alignSelf: 'center' },
+  cell: { width: 18, height: 18, borderRadius: 5, backgroundColor: colors.divider, overflow: 'hidden' },
+  cellFill: { flex: 1, borderRadius: 5 },
+  medals: { flexDirection: 'row', justifyContent: 'center', gap: 22 },
+  feed: { gap: 12 },
+  post: {
+    flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 18, borderWidth: 1.5, backgroundColor: colors.card,
+  },
+  postName: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
+  postText: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
+  heart: { fontSize: 24 },
+});
