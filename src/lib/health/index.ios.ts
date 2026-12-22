@@ -1,0 +1,89 @@
+import {
+  isHealthDataAvailableAsync,
+  queryWorkoutSamples,
+  requestAuthorization,
+  WorkoutActivityType,
+  type Quantity,
+} from '@kingstinct/react-native-healthkit';
+
+import type { HealthService, ImportedRun } from './types';
+
+const READ_TYPES = [
+  'HKWorkoutTypeIdentifier',
+  'HKWorkoutRouteTypeIdentifier',
+  'HKQuantityTypeIdentifierDistanceWalkingRunning',
+  'HKQuantityTypeIdentifierActiveEnergyBurned',
+] as const;
+
+/** Converte uma quantidade de distância do HealthKit para metros. */
+function toMeters(q: Quantity | undefined): number | null {
+  if (!q) return null;
+  switch (q.unit) {
+    case 'm':
+      return q.quantity;
+    case 'km':
+      return q.quantity * 1000;
+    case 'mi':
+      return q.quantity * 1609.344;
+    case 'ft':
+      return q.quantity * 0.3048;
+    default:
+      return null;
+  }
+}
+
+/** Converte energia para kcal. */
+function toKcal(q: Quantity | undefined): number | null {
+  if (!q) return null;
+  if (q.unit === 'kcal' || q.unit === 'Cal') return q.quantity;
+  if (q.unit === 'kJ') return q.quantity / 4.184;
+  return null;
+}
+
+/** Converte duração para segundos. */
+function toSeconds(q: Quantity): number {
+  if (q.unit === 'min') return q.quantity * 60;
+  if (q.unit === 'hr') return q.quantity * 3600;
+  return q.quantity;
+}
+
+export const health: HealthService = {
+  source: 'apple_health',
+
+  availability: async () => ((await isHealthDataAvailableAsync()) ? 'available' : 'unavailable'),
+
+  // A Apple não diz ao app se a leitura foi negada: `true` só significa que a pergunta foi feita.
+  requestAccess: () => requestAuthorization({ toRead: READ_TYPES }),
+
+  readRecentRuns: async (days) => {
+    const startDate = new Date(Date.now() - days * 24 * 3600 * 1000);
+    const workouts = await queryWorkoutSamples({
+      limit: 50,
+      ascending: false,
+      filter: { workoutActivityType: WorkoutActivityType.running, date: { startDate } },
+    });
+
+    const runs: ImportedRun[] = [];
+    for (const workout of workouts) {
+      // O percurso pode chegar depois do treino (sincronização do relógio); sem ele, a corrida entra sem mapa.
+      const routes = await workout.getWorkoutRoutes().catch(() => []);
+      const route = routes.flatMap((r) => r.locations.map((l) => ({ lat: l.latitude, lng: l.longitude })));
+      runs.push({
+        source: 'apple_health',
+        externalId: workout.uuid,
+        recordedBy: workout.sourceRevision?.source?.name ?? null,
+        startAt: workout.startDate,
+        durationS: toSeconds(workout.duration),
+        distanceM: toMeters(workout.totalDistance),
+        calories: toKcal(workout.totalEnergyBurned),
+        route,
+        routeStatus: route.length > 1 ? 'data' : 'none',
+      });
+    }
+    return runs;
+  },
+
+  requestRoute: async (run) => run.route,
+};
+
+export type * from './types';

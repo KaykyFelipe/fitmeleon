@@ -33,10 +33,12 @@ npx firebase deploy --only firestore:rules,firestore:indexes,storage
   npx eas-cli@latest build --profile development --platform ios      # ou android
   ```
   Instale o app gerado no celular e depois rode `npx expo start` para carregar o código.
+- **Testar a leitura da saúde:** siga `docs/prova-saude.md`.
 
 ## 6. Verificações
 ```bash
 npm run typecheck     # tipos do TypeScript
 npm run lint          # padrões de código
+npm run test:unit     # funções de percurso (corte de 200 m, polyline do Mapbox)
 npm run test:rules    # regras do Firestore no emulador (precisa de Java 25)
 ```

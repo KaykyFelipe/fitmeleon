@@ -1,3 +1,5 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -38,6 +40,18 @@ export default function PerfilScreen() {
         </View>
       )}
 
+      <Pressable
+        style={styles.linkRow}
+        onPress={() => router.push('/prova-saude')}
+        accessibilityRole="button">
+        <MaterialCommunityIcons name="heart-pulse" size={22} color={MODALITIES.run.color} />
+        <View style={styles.flex}>
+          <Text style={styles.cardTitle}>Conexões de saúde</Text>
+          <Text style={[styles.secondary, styles.left]}>Prova: ler uma corrida com percurso</Text>
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
+      </Pressable>
+
       {user && (
         <Pressable style={styles.button} onPress={signOut} accessibilityRole="button">
           <Text style={styles.buttonText}>Sair da conta de teste</Text>
@@ -65,6 +79,18 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
   secondary: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
   left: { textAlign: 'left' },
+  flex: { flex: 1, gap: 2 },
+  linkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 64,
+    paddingHorizontal: 16,
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.cardBorder,
+  },
   card: { backgroundColor: colors.card, borderRadius: 16, borderWidth: 1, borderColor: colors.cardBorder, padding: 16, gap: 6 },
   cardTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
   button: {
