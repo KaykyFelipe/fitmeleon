@@ -234,7 +234,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 - **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
 - **Mapas reais:** no feed, imagem estática do Mapbox no estilo escuro, com o percurso em `#3d8bff`. No detalhe, mapa interativo com splits. O nome do local vem do ponto de partida, por exemplo "Parque Ibirapuera, São Paulo".
-- **Bibliotecas:** `react-native-healthkit` no iPhone e `react-native-health-connect` no Android. O código publicado das duas já traz leitura de percurso. Falta provar em aparelhos reais, e essa é a primeira tarefa técnica.
+- **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
 ## 8. Tecnologia
 
