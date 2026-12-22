@@ -1,0 +1,25 @@
+import { Inter_400Regular, Inter_500Medium, Inter_600SemiBold } from '@expo-google-fonts/inter';
+import {
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+} from '@expo-google-fonts/space-grotesk';
+
+/** Space Grotesk em títulos e números, Inter no resto. */
+export const fontAssets = {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_600SemiBold,
+  SpaceGrotesk_700Bold,
+};
+
+export const fonts = {
+  body: 'Inter_400Regular',
+  bodyMedium: 'Inter_500Medium',
+  bodySemiBold: 'Inter_600SemiBold',
+  title: 'SpaceGrotesk_700Bold',
+  titleMedium: 'SpaceGrotesk_600SemiBold',
+  number: 'SpaceGrotesk_500Medium',
+} as const;
