@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,14 +23,15 @@ type Props = {
   color: string;
   clock: SharedValue<number>;
   apply: (change: (s: LiveSession) => LiveSession) => void;
-  onDiscard: () => void;
+  /** Seta de voltar no meio do treino. */
+  onBack: () => void;
+  onCancel: () => void;
 };
 
 /** Montagem do treino e, no meio dele, a lista para trocar de exercício, mudar as séries ou terminar. */
-export function ExerciseList({ session, history, formDraft, color, clock, apply, onDiscard }: Props) {
+export function ExerciseList({ session, history, formDraft, color, clock, apply, onBack, onCancel }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const [discarding, setDiscarding] = useState(false);
 
   const { items } = session;
   const running = session.startedAt !== null;
@@ -43,7 +43,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenHeader title={running ? 'Exercícios do treino' : 'Treino ao vivo'} fallback="/treinos" />
+      <ScreenHeader title={running ? 'Exercícios do treino' : 'Treino ao vivo'} fallback="/treinos" onBack={running ? onBack : undefined} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
 
@@ -68,7 +68,9 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
                 <Text style={styles.name}>{item.name}</Text>
                 {running && (
                   <Text style={[card.text, item.done.length >= item.target && { color }]}>
-                    {item.done.length >= item.target ? 'Feito' : `${item.done.length} de ${count(item.target, 'série', 'séries')}`}
+                    {item.done.length >= item.target
+                      ? 'Feito'
+                      : `${item.skipped ? 'Pulado · ' : ''}${item.done.length} de ${count(item.target, 'série', 'séries')}`}
                   </Text>
                 )}
               </View>
@@ -97,23 +99,16 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
             onPress={() => router.replace({ pathname: '/registrar-treino', params: { tipo: 'gym' } })}
           />
         )}
-        {(running || items.length > 0) && (
-          <TextButton
-            label={discarding ? 'Toque de novo para apagar este treino' : 'Descartar treino'}
-            onPress={() => {
-              if (discarding) onDiscard();
-              setDiscarding(!discarding);
-            }}
-          />
-        )}
+        {(running || items.length > 0) && <TextButton label={running ? 'Cancelar treino' : 'Descartar lista'} onPress={onCancel} />}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        {running && !open && made === 0 && <Text style={card.text}>Você pulou todos os exercícios. Toque em um deles para fazer ou coloque mais um.</Text>}
         {running && open && made > 0 && <TextButton label="Terminar treino agora" onPress={() => apply(finish)} />}
         {running && !open && made > 0 ? (
           <Cta label="Terminar treino" onPress={() => apply(finish)} color={color} />
         ) : (
-          <Cta label={running ? 'Voltar ao treino' : 'Começar treino'} onPress={() => apply((s) => start(s, Date.now()))} disabled={items.length === 0} color={color} />
+          <Cta label={running ? 'Voltar ao treino' : 'Começar treino'} onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
         )}
       </View>
     </KeyboardAvoidingView>

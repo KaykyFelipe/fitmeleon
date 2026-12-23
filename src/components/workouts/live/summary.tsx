@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,8 +11,8 @@ import { colors, fonts } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { sameName } from '@/workouts/catalog';
 import { kg, volumeKg } from '@/workouts/describe';
-import { bestLoads } from '@/workouts/form';
-import { defaultTitle, sessionActivity, type LiveSession } from '@/workouts/live';
+import { bestLoads, onlyDigits, parseNumber } from '@/workouts/form';
+import { defaultTitle, MAX_MINUTES, sessionActivity, type LiveSession } from '@/workouts/live';
 import { BodyMap, type BodyColors } from '../body-map';
 import { Field, Input } from '../fields';
 
@@ -23,14 +24,18 @@ type Props = {
   disabled: boolean;
   message: string | null;
   onTitle: (title: string) => void;
+  onMinutes: (minutes: number) => void;
   onBack: () => void;
   onSave: () => void;
 };
 
 /** Fim do treino: o corpo ganha a cor do que foi feito hoje. */
-export function Summary({ session, history, color, saving, disabled, message, onTitle, onBack, onSave }: Props) {
+export function Summary({ session, history, color, saving, disabled, message, onTitle, onMinutes, onBack, onSave }: Props) {
   const insets = useSafeAreaInsets();
   const activity = { id: session.id, ...sessionActivity(session, history) };
+  const minutes = String(Math.round(activity.durationS / 60));
+  /** O que está sendo digitado. Campo vazio ou fora do limite não muda a duração. */
+  const [typing, setTyping] = useState<string | null>(null);
   const paint = bodyPaint([activity], activity.startAt);
   const strongest = Math.max(0.01, ...[...paint.values()].map((p) => p.level));
   const colored: BodyColors = {};
@@ -78,6 +83,22 @@ export function Summary({ session, history, color, saving, disabled, message, on
           ))}
         <Field label="Nome do treino">
           <Input value={session.title} onChangeText={onTitle} maxLength={60} placeholder={defaultTitle(session)} accessibilityLabel="Nome do treino" />
+        </Field>
+        <Field label="Duração em minutos">
+          <Input
+            value={typing ?? minutes}
+            onChangeText={(t) => {
+              const text = onlyDigits(t);
+              setTyping(text);
+              const n = parseNumber(text, MAX_MINUTES);
+              if (n) onMinutes(n);
+            }}
+            onBlur={() => setTyping(null)}
+            inputMode="numeric"
+            maxLength={3}
+            accessibilityLabel="Duração em minutos"
+          />
+          <Text style={card.text}>Ligou o app depois de começar? Corrija aqui.</Text>
         </Field>
         <TextButton label="Ainda não acabei" onPress={onBack} disabled={saving} />
       </ScrollView>

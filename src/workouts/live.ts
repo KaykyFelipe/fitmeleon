@@ -19,6 +19,8 @@ export type LiveItem = {
   reps: number;
   /** De quanto em quanto a régua de carga anda. */
   step: number;
+  /** A pessoa pulou. As séries já feitas continuam valendo, e dá para voltar nele. */
+  skipped?: boolean;
 };
 
 export type LiveSession = {
@@ -33,18 +35,32 @@ export type LiveSession = {
   lastAt: number | null;
   items: LiveItem[];
   at: number;
-  rest: { endsAt: number; total: number } | null;
+  /** `left` é quanto falta, em milissegundos, com o descanso pausado. */
+  rest: { endsAt: number; total: number; left?: number | null } | null;
   restS: number;
+  /** Treino pausado desde quando. */
+  pausedAt: number | null;
+  /** Tempo parado que já não conta. */
+  pausedMs: number;
+  /** `pausedMs` na hora da última série: pausa depois dela não encurta o treino. */
+  lastPausedMs: number;
+  /** Última vez que a pessoa marcou algo ou disse que está treinando. */
+  activeAt: number | null;
+  /** Duração corrigida à mão no fim, em minutos. */
+  minutes: number | null;
 };
 
 export const MAX_KG = 500;
 export const MAX_REPS = 100;
 export const MAX_SETS = 12;
 const REST = { min: 15, max: 600 };
-const MAX_SECONDS = 600 * 60;
+export const MAX_MINUTES = 600;
+/** Sem marcar nada por este tempo, o app pergunta se ele conta. */
+export const IDLE_MS = 20 * 60_000;
 
 export const newSession = (id: string): LiveSession => ({
   id, planId: null, phase: 'list', title: '', startedAt: null, lastAt: null, items: [], at: 0, rest: null, restS: 60,
+  pausedAt: null, pausedMs: 0, lastPausedMs: 0, activeAt: null, minutes: null,
 });
 
 const START: Record<Equipment, { kg: number; step: number }> = {
@@ -112,7 +128,7 @@ export function removeItem(s: LiveSession, i: number): LiveSession {
   return { ...s, ...plan, items, at: Math.max(0, Math.min(items.length - 1, i < s.at ? s.at - 1 : s.at)) };
 }
 
-const isOpen = (item: LiveItem) => item.done.length < item.target;
+const isOpen = (item: LiveItem) => !item.skipped && item.done.length < item.target;
 
 /** O exercício atual, se ainda falta série; senão, o próximo com série por fazer. `null` quando acabou. */
 export function nextIndex(s: LiveSession): number | null {
@@ -125,20 +141,25 @@ export function nextIndex(s: LiveSession): number | null {
 
 export const doneSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + item.done.length, 0);
 
-export const goTo = (s: LiveSession, i: number): LiveSession => (s.items[i] ? { ...s, phase: 'live', at: i, rest: null } : s);
+/** Voltar a um exercício pulado desfaz o pulo. */
+export const goTo = (s: LiveSession, i: number): LiveSession =>
+  s.items[i] ? { ...patchItem(s, i, { skipped: false }), phase: 'live', at: i, rest: null } : s;
 
 /** Começa ou volta ao treino. */
 export function start(s: LiveSession, now: number): LiveSession {
   const next = nextIndex(s);
-  return next === null ? s : { ...goTo(s, next), startedAt: s.startedAt ?? now };
+  return next === null ? s : { ...goTo(s, next), startedAt: s.startedAt ?? now, activeAt: now };
 }
+
+/** O que muda sempre que uma série é marcada. A duração corrigida à mão deixa de valer. */
+const marked = (s: LiveSession, now: number) => ({ lastAt: now, lastPausedMs: s.pausedMs, activeAt: now, minutes: null });
 
 /** Fecha a série com o que está nas réguas. O descanso começa; depois da última série, o treino termina. */
 export function closeSet(s: LiveSession, now: number): LiveSession {
   const item = s.items[s.at];
-  if (!item || s.rest || item.done.length >= MAX_SETS) return s;
+  if (!item || s.rest || s.pausedAt !== null || item.done.length >= MAX_SETS) return s;
   const done = [...item.done, { reps: item.reps, kg: item.kg }];
-  const next = { ...patchItem(s, s.at, { done, target: Math.max(item.target, done.length) }), lastAt: now };
+  const next = { ...patchItem(s, s.at, { done, target: Math.max(item.target, done.length) }), ...marked(s, now) };
   return nextIndex(next) === null ? { ...next, phase: 'end' } : { ...next, rest: { endsAt: now + s.restS * 1000, total: s.restS } };
 }
 
@@ -151,8 +172,78 @@ export const endRest = (s: LiveSession): LiveSession => ({ ...s, rest: null, at:
 export function changeRest(s: LiveSession, seconds: number, now: number): LiveSession {
   if (!s.rest) return s;
   const restS = Math.min(REST.max, Math.max(REST.min, s.restS + seconds));
+  if (typeof s.rest.left === 'number') {
+    const left = Math.max(0, s.rest.left + (restS - s.restS) * 1000);
+    return { ...s, restS, rest: { ...s.rest, left, total: Math.max(restS, left / 1000) } };
+  }
   const endsAt = Math.max(now, s.rest.endsAt + (restS - s.restS) * 1000);
   return { ...s, restS, rest: { endsAt, total: Math.max(restS, (endsAt - now) / 1000) } };
+}
+
+/** Para só o descanso. O tempo de treino continua contando. */
+export const pauseRest = (s: LiveSession, now: number): LiveSession =>
+  s.rest && typeof s.rest.left !== 'number' ? { ...s, rest: { ...s.rest, left: Math.max(0, s.rest.endsAt - now) } } : s;
+
+export const resumeRest = (s: LiveSession, now: number): LiveSession =>
+  s.rest && typeof s.rest.left === 'number' ? { ...s, rest: { ...s.rest, endsAt: now + s.rest.left, left: null } } : s;
+
+/** Para o relógio do treino, e o do descanso junto. */
+export const pause = (s: LiveSession, now: number): LiveSession =>
+  s.startedAt === null || s.pausedAt !== null ? s : { ...pauseRest(s, now), pausedAt: now };
+
+export const resume = (s: LiveSession, now: number): LiveSession =>
+  s.pausedAt === null ? s : { ...resumeRest(s, now), pausedAt: null, pausedMs: s.pausedMs + Math.max(0, now - s.pausedAt), activeAt: now };
+
+/** Tempo de treino, sem o que ficou parado. */
+export const elapsedMs = (s: LiveSession, now: number): number =>
+  s.startedAt === null ? 0 : Math.max(0, (s.pausedAt ?? now) - s.startedAt - s.pausedMs);
+
+/** Há quanto tempo a pessoa não marca nada, em milissegundos. Pausado ou ainda não começado, zero. */
+export const idleMs = (s: LiveSession, now: number): number =>
+  s.startedAt === null || s.pausedAt !== null || s.phase === 'end' ? 0 : Math.max(0, now - (s.activeAt ?? s.lastAt ?? s.startedAt));
+
+/** Resposta a "descontar esse tempo?". */
+export const settleIdle = (s: LiveSession, discount: boolean, now: number): LiveSession => ({
+  ...s, pausedMs: s.pausedMs + (discount ? idleMs(s, now) : 0), activeAt: now,
+});
+
+/** Depois de pular ou anotar: o próximo exercício, o fim do treino ou, sem nenhuma série feita, a lista. */
+function moveOn(s: LiveSession): LiveSession {
+  const next = nextIndex(s);
+  if (next !== null) return { ...s, at: next, rest: null };
+  return { ...s, phase: doneSets(s) > 0 ? 'end' : 'list', rest: null };
+}
+
+/** Pular por hoje. O que já foi feito no exercício continua valendo. */
+export const skipItem = (s: LiveSession, now: number): LiveSession =>
+  moveOn({ ...patchItem(s, s.at, { skipped: isOpen(s.items[s.at]) }), activeAt: now });
+
+/** Tem outro exercício por fazer além do atual. */
+export const canDefer = (s: LiveSession): boolean => s.items.some((item, i) => i !== s.at && isOpen(item));
+
+/** Aparelho ocupado: o exercício vai para o fim da fila. */
+export function deferItem(s: LiveSession, now: number): LiveSession {
+  if (!canDefer(s)) return s;
+  const items = [...s.items.filter((_, i) => i !== s.at), s.items[s.at]];
+  return moveOn({ ...s, items, at: s.at === items.length - 1 ? 0 : s.at, activeAt: now });
+}
+
+/** As séries que faltam no exercício atual, como a pessoa fez da última vez. É o ponto de partida para anotar à mão. */
+export function missingSets(s: LiveSession, history: Activity[]): DoneSet[] {
+  const item = s.items[s.at];
+  const last = lastSets(history, item.name);
+  const from = item.done.length;
+  return Array.from({ length: Math.max(1, item.target - from) }, (_, i) => last[from + i] ?? last[last.length - 1] ?? { reps: item.reps, kg: item.kg });
+}
+
+/** Quantas séries ainda cabem no exercício atual. */
+export const roomFor = (s: LiveSession): number => MAX_SETS - s.items[s.at].done.length;
+
+/** Séries feitas sem marcar na hora. Entram junto das já marcadas, e o exercício fica feito. */
+export function logSets(s: LiveSession, sets: DoneSet[], now: number): LiveSession {
+  if (!s.items[s.at] || sets.length === 0) return s;
+  const done = [...s.items[s.at].done, ...sets].slice(0, MAX_SETS);
+  return moveOn({ ...patchItem(s, s.at, { done, target: done.length, skipped: false }), ...marked(s, now) });
 }
 
 export const finish = (s: LiveSession): LiveSession => (doneSets(s) > 0 ? { ...s, phase: 'end', rest: null } : s);
@@ -173,11 +264,23 @@ export function muscleTitle(names: string[]): string {
 
 export const defaultTitle = (s: LiveSession): string => muscleTitle(s.items.filter((i) => i.done.length > 0).map((i) => i.name)) || 'Treino de musculação';
 
+/** Duração em segundos: a corrigida à mão ou a do relógio, do começo até a última série. */
+export function durationOf(s: LiveSession): number {
+  if (s.minutes !== null) return s.minutes * 60;
+  const end = s.lastAt ?? s.startedAt ?? 0;
+  const worked = end - (s.startedAt ?? end) - s.lastPausedMs;
+  return Math.min(MAX_MINUTES * 60, Math.max(60, Math.round(worked / 1000)));
+}
+
+export const setMinutes = (s: LiveSession, minutes: number): LiveSession => ({ ...s, minutes: Math.min(MAX_MINUTES, Math.max(1, minutes)) });
+
 /** Só chame com pelo menos uma série feita. */
 export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activity, 'id'> {
   const end = new Date(s.lastAt ?? s.startedAt ?? 0);
-  const startAt = new Date(s.startedAt ?? end);
-  const durationS = Math.min(MAX_SECONDS, Math.max(60, Math.round((end.getTime() - startAt.getTime()) / 1000)));
+  const durationS = durationOf(s);
+  // Ligou o app atrasado e aumentou a duração: o treino começou antes do relógio.
+  const extra = Math.max(0, durationS - durationOf({ ...s, minutes: null }));
+  const startAt = new Date((s.startedAt ?? end.getTime()) - extra * 1000);
   const activity = toActivity(
     {
       ...newForm('gym', s.id, end),

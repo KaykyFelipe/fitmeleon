@@ -170,9 +170,14 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
 - **Durante:** um exercício por vez, com o boneco, a última vez, as séries e duas réguas, de carga e de repetições. Na barra, o desenho monta as anilhas de cada lado, contando uma barra de 20 kg. "Fechei a série" marca o que está nas réguas. Dá para desfazer, fazer série extra, trocar a ordem e incluir exercício no meio.
-- **Descanso:** começa sozinho, com 60 segundos. A tela enche de roxo e esvazia com o tempo. Ajustar em 15 segundos vale para os próximos descansos. O celular vibra no fim, com o app aberto.
+- **Descanso:** começa sozinho, com 60 segundos. A tela enche de roxo e esvazia com o tempo. Ajustar em 15 segundos vale para os próximos descansos. Pausar para só o descanso, e a onda fica onde está; o tempo de treino continua. O celular vibra no fim, com o app aberto.
 - **Recorde:** aparece na hora em que a carga passa de todas as anteriores naquele exercício. A primeira vez no exercício não conta.
-- **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, com limite de 10 horas.
+- **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, sem as pausas, com limite de 10 horas. Dá para corrigir os minutos antes de salvar; aumentar faz o treino começar mais cedo.
+- **Parar:** o "X" e o voltar do celular abrem um pop-up com continuar, pausar, terminar e salvar o que foi feito, ou cancelar.
+- **Pausar:** o relógio para, mesmo com o app fechado, e só volta quando a pessoa toca em Continuar treino. Também há um botão de pausa ao lado do tempo.
+- **Cancelar:** pede confirmação e diz quantas séries se perdem. A ficha continua, para começar de novo.
+- **Pular exercício:** um pop-up com o nome dele oferece três caminhos. "Já fiz" abre as séries que faltam, preenchidas com a última vez, para corrigir e marcar. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar pela lista.
+- **Esqueceu ligado:** depois de 20 minutos sem marcar nada, o app pergunta se desconta esse tempo.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
 **Minhas fichas.** Cada ficha é uma pasta, e a pessoa dá o nome que quiser: "Segunda-feira", "A", "Perna pesada". As pastas de cada tipo têm orelha e marca próprias: halter, relevo do percurso, kettlebell e casa.

@@ -5,8 +5,9 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import {
-  addItems, changeRest, clockText, closeSet, defaultTitle, doneSets, endRest, finish, goTo, heaviest, isRecord, lastSets, lastWorkout, newSession,
-  nextIndex, platesFor, removeItem, sessionActivity, setDial, setTarget, start, undoSet, type LiveSession,
+  addItems, canDefer, changeRest, clockText, closeSet, defaultTitle, deferItem, doneSets, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord,
+  lastSets, lastWorkout, logSets, missingSets, newSession, nextIndex, pause, pauseRest, platesFor, removeItem, resume, resumeRest, sessionActivity, setDial,
+  setMinutes, setTarget, settleIdle, skipItem, start, undoSet, type LiveSession,
 } from './live.ts';
 
 const T0 = new Date(2026, 11, 22, 19, 0).getTime();
@@ -109,6 +110,85 @@ test('treino que passa da meia-noite começa no dia certo e tem limite', () => {
 test('repetir o último treino mantém a ordem', () => {
   assert.deepEqual(lastWorkout(history)?.names, ['Supino reto', 'Rosca alternada']);
   assert.equal(lastWorkout([]), null);
+});
+
+test('pausar para o relógio e a duração não conta o tempo parado', () => {
+  let s = pause(set(session(['Stiff']), min(10)), min(12));
+  assert.equal(elapsedMs(s, min(40)), 12 * 60_000);
+  assert.equal(pause(s, min(20)), s, 'pausar de novo não muda nada');
+  assert.equal(closeSet(s, min(20)), s, 'pausado não marca série');
+  s = resume(s, min(42));
+  assert.equal(elapsedMs(s, min(45)), 15 * 60_000);
+  s = finish(set(s, min(50)));
+  assert.equal(sessionActivity(s, []).durationS, 20 * 60);
+  // Pausa depois da última série não encurta o treino.
+  s = resume(pause({ ...s, phase: 'live' }, min(51)), min(90));
+  assert.equal(sessionActivity(finish(s), []).durationS, 20 * 60);
+});
+
+test('pausar o treino no descanso congela os dois', () => {
+  let s = pause(closeSet(session(['Stiff']), T0), T0 + 20_000);
+  assert.equal(s.rest?.left, 40_000);
+  s = resume(s, min(30));
+  assert.deepEqual([s.rest?.endsAt, s.rest?.left], [min(30) + 40_000, null]);
+});
+
+test('pausar só o descanso: 15 segundos ainda valem e o treino segue contando', () => {
+  let s = pauseRest(closeSet(session(['Stiff']), T0), T0 + 20_000);
+  s = changeRest(s, 15, min(5));
+  assert.deepEqual([s.rest?.left, s.restS, elapsedMs(s, min(5))], [55_000, 75, 5 * 60_000]);
+  s = resumeRest(s, min(6));
+  assert.deepEqual([s.rest?.endsAt, s.rest?.left], [min(6) + 55_000, null]);
+});
+
+test('esqueceu de pausar: dá para descontar o tempo parado', () => {
+  const s = set(session(['Stiff']), min(5));
+  assert.equal(idleMs(s, min(50)), 45 * 60_000);
+  assert.equal(idleMs(pause(s, min(6)), min(50)), 0);
+  const less = settleIdle(s, true, min(50));
+  assert.deepEqual([elapsedMs(less, min(50)), idleMs(less, min(50))], [5 * 60_000, 0]);
+  assert.equal(elapsedMs(settleIdle(s, false, min(50)), min(50)), 50 * 60_000);
+});
+
+test('pular: segue para o próximo, guarda o que foi feito e dá para voltar', () => {
+  let s = skipItem(set(session(['Supino reto', 'Stiff']), min(1)), min(2));
+  assert.deepEqual([s.at, s.items[0].skipped, doneSets(s)], [1, true, 1]);
+  assert.equal(nextIndex(goTo(s, 0)), 0, 'voltar desfaz o pulo');
+  s = skipItem(s, min(3));
+  assert.equal(s.phase, 'end', 'nada falta e há série feita');
+  const none = skipItem(session(['Stiff']), min(1));
+  assert.deepEqual([none.phase, nextIndex(none)], ['list', null]);
+});
+
+test('deixar para o final muda só a ordem', () => {
+  let s = set(session(['Supino reto', 'Stiff', 'Hack']), min(1));
+  s = deferItem(s, min(2));
+  assert.deepEqual([s.items.map((i) => i.name), s.at, s.items[2].done.length], [['Stiff', 'Hack', 'Supino reto'], 0, 1]);
+  // Do último da fila, volta para o primeiro que falta.
+  s = deferItem(goTo(s, 2), min(3));
+  assert.deepEqual([s.items[2].name, s.at], ['Supino reto', 0]);
+  const only = session(['Stiff']);
+  assert.equal(canDefer(only), false);
+  assert.equal(deferItem(only, min(1)), only);
+});
+
+test('já fiz: as séries que faltam vêm da última vez e entram junto das marcadas', () => {
+  let s = session(['Supino reto', 'Stiff'], history);
+  assert.deepEqual(missingSets(s, history), [{ reps: 10, kg: 40 }, { reps: 8, kg: 42.5 }]);
+  s = set(s, min(1));
+  assert.deepEqual(missingSets(s, history), [{ reps: 8, kg: 42.5 }]);
+  s = logSets(s, [{ reps: 8, kg: 45 }, { reps: 6, kg: 45 }], min(2));
+  assert.deepEqual([s.items[0].done.length, s.items[0].target, s.at, s.rest], [3, 3, 1, null]);
+  assert.equal(logSets(goTo(s, 1), [{ reps: 10, kg: 20 }], min(3)).phase, 'end');
+});
+
+test('duração corrigida: aumentar começa o treino mais cedo, e série nova desfaz', () => {
+  const s = finish(set(session(['Stiff']), min(30)));
+  const more = sessionActivity(setMinutes(s, 45), []);
+  assert.deepEqual([more.durationS, more.startAt.getTime()], [45 * 60, min(-15)]);
+  const less = sessionActivity(setMinutes(s, 20), []);
+  assert.deepEqual([less.durationS, less.startAt.getTime()], [20 * 60, T0]);
+  assert.equal(closeSet(goTo(setMinutes(s, 45), 0), min(31)).minutes, null);
 });
 
 test('anilhas e relógio', () => {

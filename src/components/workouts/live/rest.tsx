@@ -1,12 +1,13 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, Vibration, View } from 'react-native';
-import Animated, { Easing, SlideInDown, SlideOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, SlideInDown, SlideOutDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
-import { Cta } from '@/components/onboarding/controls';
+import { Cta, type IconName } from '@/components/onboarding/controls';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts } from '@/theme';
+import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { clockText, type LiveSession } from '@/workouts/live';
 
 /** Uma onda que se repete a cada 400 unidades: andar meia largura volta ao mesmo desenho. */
@@ -17,22 +18,26 @@ type Props = {
   next: string;
   color: string;
   onChange: (seconds: number) => void;
+  onPause: () => void;
+  onResume: () => void;
   onEnd: () => void;
+  onStop: () => void;
 };
 
-/** Descanso: a tela enche da cor do treino e esvazia junto com o tempo. */
-export function Rest({ rest, next, color, onChange, onEnd }: Props) {
+/** Descanso: a tela enche da cor do treino e esvazia junto com o tempo. Pausado, a onda para onde está. */
+export function Rest({ rest, next, color, onChange, onPause, onResume, onEnd, onStop }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
   const { endsAt, total } = rest;
   const [now, setNow] = useState(Date.now);
-  const left = Math.max(0, endsAt - now);
+  const paused = typeof rest.left === 'number';
+  const left = rest.left ?? Math.max(0, endsAt - now);
 
   const tick = useEffectEvent(() => {
     const time = Date.now();
     setNow(time);
-    if (time < endsAt) return;
+    if (paused || time < endsAt) return;
     // Ao voltar para o app muito depois, o aviso já não serve.
     if (time - endsAt < 3000) Vibration.vibrate(400);
     onEnd();
@@ -46,14 +51,30 @@ export function Rest({ rest, next, color, onChange, onEnd }: Props) {
   const drift = useSharedValue(0);
   useEffect(() => {
     if (reduce) return;
-    const ms = Math.max(0, endsAt - Date.now());
-    level.set(withTiming(Math.min(1, ms / 1000 / total), { duration: 200 }, () => {
+    const ms = rest.left ?? Math.max(0, endsAt - Date.now());
+    if (paused) {
+      level.set(withTiming(Math.min(1, ms / 1000 / total), { duration: 200 }));
+      return;
+    }
+    level.set(withTiming(Math.min(1, ms / 1000 / total), { duration: 200 }, (done) => {
+      // Interrompida por uma pausa ou por mais 15 segundos, quem manda é a animação nova.
+      if (!done) return;
       level.set(withTiming(0, { duration: Math.max(0, ms - 200), easing: Easing.linear }));
     }));
-  }, [endsAt, level, reduce, total]);
+  }, [endsAt, level, paused, reduce, rest.left, total]);
   useEffect(() => {
-    if (!reduce) drift.set(withRepeat(withTiming(1, { duration: 3200, easing: Easing.linear }), -1));
-  }, [drift, reduce]);
+    if (reduce) return;
+    if (paused) cancelAnimation(drift);
+    else {
+      // Volta a andar de onde parou.
+      const from = drift.get() % 1;
+      drift.set(withTiming(1, { duration: 3200 * (1 - from), easing: Easing.linear }, (done) => {
+        if (!done) return;
+        drift.set(0);
+        drift.set(withRepeat(withTiming(1, { duration: 3200, easing: Easing.linear }), -1));
+      }));
+    }
+  }, [drift, paused, reduce]);
   // Sem movimento, o nível desce aos passos do relógio.
   useEffect(() => {
     if (reduce) level.set(Math.min(1, left / 1000 / total));
@@ -76,10 +97,14 @@ export function Rest({ rest, next, color, onChange, onEnd }: Props) {
         </Svg>
       </Animated.View>
 
+      <Pressable
+        style={({ pressed }) => [styles.stop, { top: insets.top + 8 }, pressed && styles.pressed]} onPress={onStop} accessibilityRole="button" accessibilityLabel="Parar o treino">
+        <MaterialCommunityIcons name="close" size={20} color={colors.text} />
+      </Pressable>
       <View style={[styles.content, { paddingTop: insets.top + 72, paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.top}>
           <Text style={styles.title} accessibilityRole="header">
-            Descanso
+            {paused ? 'Descanso pausado' : 'Descanso'}
           </Text>
           <Text style={styles.next}>{next}</Text>
         </View>
@@ -89,6 +114,11 @@ export function Rest({ rest, next, color, onChange, onEnd }: Props) {
         <View style={styles.actions}>
           <View style={styles.row}>
             <Adjust label="−15 s" spoken="Descansar 15 segundos a menos" onPress={() => onChange(-15)} />
+            {paused ? (
+              <Adjust icon="play" label="Continuar" spoken="Continuar descanso" onPress={onResume} />
+            ) : (
+              <Adjust icon="pause" label="Pausar" spoken="Pausar descanso" onPress={onPause} />
+            )}
             <Adjust label="+15 s" spoken="Descansar 15 segundos a mais" onPress={() => onChange(15)} />
           </View>
           <Cta label="Pular descanso" onPress={onEnd} color={colors.text} />
@@ -98,10 +128,13 @@ export function Rest({ rest, next, color, onChange, onEnd }: Props) {
   );
 }
 
-function Adjust({ label, spoken, onPress }: { label: string; spoken: string; onPress: () => void }) {
+function Adjust({ icon, label, spoken, onPress }: { icon?: IconName; label: string; spoken: string; onPress: () => void }) {
   return (
-    <Pressable style={({ pressed }) => [styles.adjust, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}>
-      <Text style={styles.adjustText}>{label}</Text>
+    <Pressable style={({ pressed }) => [styles.adjust, icon && styles.wide, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}>
+      {icon && <MaterialCommunityIcons name={icon} size={20} color={colors.text} />}
+      <Text style={styles.adjustText} numberOfLines={1}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -109,6 +142,10 @@ function Adjust({ label, spoken, onPress }: { label: string; spoken: string; onP
 const styles = StyleSheet.create({
   screen: { ...StyleSheet.absoluteFill, zIndex: 5, overflow: 'hidden', backgroundColor: colors.background },
   liquid: { position: 'absolute', top: 0, left: 0 },
+  stop: {
+    position: 'absolute', left: 16, zIndex: 1, width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 22, borderWidth: 1, borderColor: '#ffffff66', alignItems: 'center',
+    justifyContent: 'center', backgroundColor: colors.background,
+  },
   content: { flex: 1, justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16 },
   top: { alignItems: 'center', gap: 6 },
   title: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
@@ -116,8 +153,13 @@ const styles = StyleSheet.create({
   clock: { fontFamily: fonts.title, fontSize: 108, lineHeight: 120, color: colors.text, fontVariant: ['tabular-nums'] },
   long: { fontSize: 84 },
   actions: { width: '100%', maxWidth: 528, gap: 12 },
-  row: { flexDirection: 'row', gap: 12 },
-  adjust: { flex: 1, minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#ffffff66', backgroundColor: colors.background },
+  row: { flexDirection: 'row', gap: 8 },
+  adjust: {
+    flex: 1, flexDirection: 'row', gap: 4, minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#ffffff66',
+    backgroundColor: colors.background,
+  },
+  /** "Continuar" cabe inteiro também em tela estreita. */
+  wide: { flex: 1.7 },
   pressed: { opacity: 0.75 },
   adjustText: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
 });

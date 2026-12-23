@@ -10,7 +10,7 @@ import type { Activity } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { kg as kgText } from '@/workouts/describe';
-import { clockText, heaviest, lastSets, MAX_KG, MAX_REPS, MAX_SETS, type LiveSession } from '@/workouts/live';
+import { clockText, elapsedMs, heaviest, lastSets, MAX_KG, MAX_REPS, MAX_SETS, type LiveSession } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { MoveFigure } from '../move-figure';
 import { Dial } from './dial';
@@ -20,16 +20,21 @@ const number = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits:
 /** Um número a cada 10 kg na régua de 2,5; nas mais finas, a cada 5 kg ou menos. */
 const major = (step: number) => (step === 2.5 ? 4 : step === 0.01 ? 100 : 5 / step);
 
-function Clock({ since }: { since: number }) {
+/** O tempo de treino, com o botão de pausar ao lado. */
+function Clock({ session, onPause }: { session: LiveSession; onPause: () => void }) {
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
     return () => clearInterval(timer);
   }, []);
+  const text = clockText(elapsedMs(session, now));
   return (
-    <Text style={styles.clock} accessibilityRole="timer" accessibilityLabel={`Tempo de treino: ${clockText(now - since)}`}>
-      {clockText(now - since)}
-    </Text>
+    <View style={styles.time}>
+      <Text style={styles.clock} accessibilityRole="timer" accessibilityLabel={`Tempo de treino: ${text}`}>
+        {text}
+      </Text>
+      <RoundButton icon="pause" label="Pausar treino" onPress={onPause} />
+    </View>
   );
 }
 
@@ -41,9 +46,9 @@ function RoundButton({ icon, label, onPress }: { icon: IconName; label: string; 
   );
 }
 
-function SmallButton({ icon, label, onPress, disabled }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
+function SmallButton({ icon, label, spoken, onPress, disabled }: { icon: IconName; label: string; spoken: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable style={[styles.small, disabled && styles.off]} onPress={onPress} disabled={disabled} accessibilityRole="button">
+    <Pressable style={[styles.small, disabled && styles.off]} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={spoken}>
       <MaterialCommunityIcons name={icon} size={18} color={colors.textSecondary} />
       <Text style={styles.smallText}>{label}</Text>
     </Pressable>
@@ -58,11 +63,14 @@ type Props = {
   onClose: (set: { kg: number; reps: number }) => void;
   onUndo: () => void;
   onList: () => void;
-  onLeave: () => void;
+  onPause: () => void;
+  onSkip: () => void;
+  /** O "X": pergunta se é para pausar, terminar ou cancelar. */
+  onStop: () => void;
 };
 
-/** Um exercício por vez. Use `key` com a posição dele: as réguas começam no que está guardado para o exercício. */
-export function LiveSet({ session, history, color, clock, onClose, onUndo, onList, onLeave }: Props) {
+/** Um exercício por vez. Use `key` com a posição e o nome dele: as réguas começam no que está guardado para o exercício. */
+export function LiveSet({ session, history, color, clock, onClose, onUndo, onList, onPause, onSkip, onStop }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
@@ -80,8 +88,8 @@ export function LiveSet({ session, history, color, clock, onClose, onUndo, onLis
     <View style={styles.screen}>
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <View style={styles.bar}>
-          <RoundButton icon="close" label="Sair. O treino fica guardado" onPress={onLeave} />
-          <Clock since={session.startedAt ?? 0} />
+          <RoundButton icon="close" label="Parar o treino" onPress={onStop} />
+          <Clock session={session} onPause={onPause} />
           <RoundButton icon="chart-line" label={`Evolução e como se faz: ${item.name}`} onPress={() => openExercise(item.name)} />
         </View>
         <View style={styles.segments} accessible accessibilityLabel={`Exercício ${session.at + 1} de ${session.items.length}`}>
@@ -150,8 +158,9 @@ export function LiveSet({ session, history, color, clock, onClose, onUndo, onLis
         </View>
 
         <View style={styles.more}>
-          <SmallButton icon="undo" label="Desfazer série" onPress={onUndo} disabled={made === 0} />
-          <SmallButton icon="format-list-bulleted" label="Exercícios" onPress={onList} />
+          <SmallButton icon="undo" label="Desfazer" spoken="Desfazer série" onPress={onUndo} disabled={made === 0} />
+          <SmallButton icon="skip-next" label="Pular" spoken={`Pular ${item.name}`} onPress={onSkip} />
+          <SmallButton icon="format-list-bulleted" label="Exercícios" spoken="Exercícios do treino" onPress={onList} />
         </View>
         <Cta label={made >= item.target ? 'Fechei uma série extra' : 'Fechei a série'} onPress={() => onClose({ kg, reps })} disabled={made >= MAX_SETS} color={color} />
       </View>
@@ -165,6 +174,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   top: { ...column, paddingHorizontal: 16, gap: 12, paddingBottom: 4 },
   bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  /** A folga da esquerda tem o tamanho do botão: o tempo fica no centro da tela. */
+  time: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: MIN_TOUCH + 8 },
   clock: { fontFamily: fonts.title, fontSize: 20, color: colors.text, fontVariant: ['tabular-nums'] },
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 22, borderWidth: 1, borderColor: colors.cardBorder, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
@@ -183,8 +194,8 @@ const styles = StyleSheet.create({
   onColor: { color: colors.onColor },
   current: { color: colors.text },
   dials: { flexDirection: 'row', gap: 14 },
-  more: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', gap: 8 },
-  small: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: MIN_TOUCH, paddingHorizontal: 12 },
+  more: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap' },
+  small: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: MIN_TOUCH, paddingHorizontal: 8 },
   smallText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.text },
   off: { opacity: 0.35 },
   footer: { ...column, paddingHorizontal: 16, gap: 10 },
