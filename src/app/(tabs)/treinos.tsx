@@ -103,6 +103,8 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
     router.push(workoutScreen(sport));
   };
   const show = (plan: Plan) => router.push({ pathname: '/ficha/[id]', params: { id: plan.id } });
+  // Só a musculação guarda carga, e a evolução da ficha é a da carga.
+  const evolve = sport === 'gym' ? (plan: Plan) => router.push({ pathname: '/evolucao-ficha/[id]', params: { id: plan.id } }) : undefined;
   const play = async (plan: Plan) => {
     // Sem conta não há onde guardar, e um treino já aberto só dá lugar com confirmação: a ficha explica os dois.
     if (!uid || open) return show(plan);
@@ -156,7 +158,7 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
           {plans.status === 'error' ? (
             <Text style={card.text}>Não deu para carregar suas fichas. Confira a internet.</Text>
           ) : mine.length > 0 ? (
-            <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} />
+            <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} onHold={evolve} />
           ) : (
             ready && (
               <View>

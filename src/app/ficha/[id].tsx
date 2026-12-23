@@ -12,14 +12,13 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { Thumb } from '@/components/workouts/exercise-picker';
 import { Papers, PAPERS_ABOVE } from '@/components/workouts/folder-papers';
+import { LastSets } from '@/components/workouts/last-sets';
 import { useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, GLIDE, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
-import { count, kg } from '@/workouts/describe';
-import { heaviest, lastSets } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { exerciseText, planMeta, type Plan, type PlanExercise } from '@/workouts/plans';
@@ -34,17 +33,15 @@ const WORDS: Record<WorkoutModality, { list: string; begin: string | null }> = {
   run: { list: 'Partes da corrida', begin: null },
 };
 
-/** "4 séries de 10 · Última vez: 60 kg", "45 repetições", "6 × 400 m" */
-function detail({ modality, rounds, format }: Plan, e: PlanExercise, history: Activity[]): string {
+/** "45 repetições em cada round", "6 × 400 m" */
+function detail({ modality, rounds, format }: Plan, e: PlanExercise): string {
   if (modality === 'run') return exerciseText(modality, e);
   const each = (rounds ?? 1) > 1 || format === 'AMRAP' || format === 'EMOM';
-  if (modality !== 'gym') return [exerciseText(modality, e), e.reps > 0 && each && 'em cada round'].filter(Boolean).join(' ');
-  const best = heaviest(lastSets(history, e.name));
-  return `${count(e.sets, 'série', 'séries')} de ${e.reps}${best && best.kg > 0 ? ` · Última vez: ${kg(best.kg)}` : ''}`;
+  return [exerciseText(modality, e), e.reps > 0 && each && 'em cada round'].filter(Boolean).join(' ');
 }
 
 /** A pasta abre sozinha ao entrar; tocar nela fecha e abre. */
-function OpenFolder({ plan, history, meta, clock }: { plan: Plan; history: Activity[]; meta: string; clock: ReturnType<typeof useMoveClock> }) {
+function OpenFolder({ plan, history, meta, clock, onHold }: { plan: Plan; history: Activity[]; meta: string; clock: ReturnType<typeof useMoveClock>; onHold?: () => void }) {
   const width = Math.min(useWindowDimensions().width - 32, 338);
   const reduce = useReduceMotion();
   const [opened, setOpened] = useState(true);
@@ -59,7 +56,7 @@ function OpenFolder({ plan, history, meta, clock }: { plan: Plan; history: Activ
   };
   return (
     <View style={styles.folder}>
-      <Tap onPress={toggle} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta ${plan.name}`}>
+      <Tap onPress={toggle} onLongPress={onHold} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta ${plan.name}`}>
         <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={HEIGHT} side={0} nameSize={30} open={open}>
           <Papers plan={plan} history={history} open={open} width={width} clock={clock} />
         </Folder>
@@ -77,6 +74,7 @@ function Ready({ plan, uid, activities }: ReadyProps) {
   const [other, setOther] = useState<{ planId: string | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [now] = useState(() => new Date());
   const { modality } = plan;
 
   useFocusEffect(
@@ -93,9 +91,11 @@ function Ready({ plan, uid, activities }: ReadyProps) {
   const { color } = MODALITIES[plan.modality];
   const words = WORDS[plan.modality];
   const history = activities.status === 'ready' ? activities.value : [];
-  const meta = planMeta(plan, history, new Date());
+  const meta = planMeta(plan, history, now);
   // Um treino já aberto só dá lugar a esta ficha com confirmação.
   const mine = other?.planId === plan.id;
+
+  const evolve = () => router.push({ pathname: '/evolucao-ficha/[id]', params: { id: plan.id } });
 
   const begin = async () => {
     if (!uid) return;
@@ -113,25 +113,33 @@ function Ready({ plan, uid, activities }: ReadyProps) {
         title={plan.name}
         fallback="/treinos"
         right={
-          <Pressable
-            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-            onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })}
-            accessibilityRole="button"
-            accessibilityLabel="Editar ficha">
-            <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
-          </Pressable>
+          <View style={styles.actions}>
+            {modality === 'gym' && (
+              <Pressable style={({ pressed }) => [styles.edit, pressed && styles.pressed]} onPress={evolve} accessibilityRole="button" accessibilityLabel="Evolução da ficha">
+                <MaterialCommunityIcons name="chart-bar" size={23} color={colors.text} />
+              </Pressable>
+            )}
+            <Pressable
+              style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+              onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })}
+              accessibilityRole="button"
+              accessibilityLabel="Editar ficha">
+              <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
+            </Pressable>
+          </View>
         }
       />
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.meta}>{meta}</Text>
-        <OpenFolder plan={plan} history={history} meta={meta} clock={clock} />
+        <OpenFolder plan={plan} history={history} meta={meta} clock={clock} onHold={modality === 'gym' ? evolve : undefined} />
 
         <Text style={[card.title, styles.list]} accessibilityRole="header">
           {words.list}
         </Text>
         {plan.exercises.map((e, i) => {
           const run = plan.modality === 'run';
-          const line = detail(plan, e, history);
+          if (modality === 'gym') return <LastSets key={`${i}-${e.name}`} exercise={e} index={i} history={history} now={now} color={color} clock={clock} onOpen={() => openExercise(e.name)} />;
+          const line = detail(plan, e);
           return (
             <Pressable
               key={`${i}-${e.name}`}
@@ -203,6 +211,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
+  actions: { flexDirection: 'row' },
   edit: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   content: { ...column, paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
   meta: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
