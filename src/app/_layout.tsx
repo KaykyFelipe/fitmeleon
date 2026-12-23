@@ -51,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
         {/* A pasta tocada sobe em Treinos e abre aqui: a tela se dissolve em vez de deslizar. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />
+        <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="editar-ficha" />
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="exercicios" />

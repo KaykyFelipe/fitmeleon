@@ -47,6 +47,8 @@
 | 23/12/2026 | O treino ao vivo passa a ser uma tabela de séries, com a última vez ao lado do que será feito hoje, no lugar das réguas de um exercício por vez. | Cliente aprovou a proposta em imagem |
 | 23/12/2026 | Na mesma tabela: teclado do próprio app, descanso em uma barra que não tapa as séries e treino que só termina ao tocar em Concluir. | Cliente aprovou a proposta em imagem |
 | 23/12/2026 | Com histórico, as repetições também vêm da última vez. As da ficha valem só na primeira vez do exercício. | Proposta do desenvolvimento |
+| 23/12/2026 | A pasta aberta mostra as séries da última vez de cada exercício, e segurar a pasta abre a evolução da ficha. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | A evolução da ficha também abre por um botão, porque segurar é um gesto escondido e difícil para quem usa leitor de tela. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

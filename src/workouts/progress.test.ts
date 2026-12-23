@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
-import { bestPoint, bestSet, exerciseId, metricsOf, oneRm, pointsOf, scaleOf, trained } from './progress.ts';
+import { bestPoint, bestSet, exerciseId, metricsOf, oneRm, planProgress, pointsOf, scaleOf, trained } from './progress.ts';
 
 const done = (day: number, ...sets: [string, number, number][]): Activity => ({
   id: `a${day}`, modality: 'gym', title: 'Treino', startAt: new Date(2026, 11, day, 19), durationS: 3600, calories: null, run: null, wod: null, moves: [],
@@ -64,4 +64,36 @@ test('as linhas do gráfico são números redondos e contêm todos os pontos', (
     assert.ok(lines[0] >= 0 && lines[0] <= Math.min(...v) && lines[lines.length - 1] >= Math.max(...v), String(v));
     assert.ok(lines.length >= 3 && lines.length <= 5, `${v}: ${lines}`);
   }
+});
+
+const plan = { id: 'ficha', exercises: [{ name: 'Supino reto' }, { name: 'Barra fixa' }, { name: 'Stiff' }, { name: 'supino  reto' }] };
+const withPlan = (a: Activity, planId: string | null = 'ficha'): Activity => ({ ...a, planId });
+
+test('evolução da ficha: só os treinos dela, do mais antigo ao mais novo, com a mudança do primeiro ao último', () => {
+  const p = planProgress(plan, [
+    withPlan(done(16, ['Supino reto', 10, 50], ['Supino reto', 8, 55], ['Barra fixa', 9, 0])),
+    withPlan(done(12, ['Supino reto', 10, 90]), 'outra'),
+    withPlan(done(9, ['Supino reto', 10, 42.5])),
+    withPlan(done(2, ['Supino reto', 10, 40], ['Barra fixa', 6, 0])),
+  ]);
+  assert.deepEqual(p.workouts.map((w) => [w.id, w.value]), [['a2', 400], ['a9', 425], ['a16', 940]]);
+  assert.equal(p.unit, 'kg');
+  assert.equal(p.change, 135);
+  // Exercício repetido na ficha conta uma vez, e o que nunca foi feito não aparece.
+  assert.deepEqual(p.exercises, [{ name: 'Supino reto', unit: 'kg', from: 40, to: 55 }, { name: 'Barra fixa', unit: 'rep.', from: 6, to: 9 }]);
+});
+
+test('evolução da ficha: no máximo seis treinos, e sem carga conta repetições', () => {
+  const list = [1, 2, 3, 4, 5, 6, 7, 8].map((d) => withPlan(done(d, ['Barra fixa', d, 0])));
+  const p = planProgress(plan, list);
+  assert.deepEqual(p.workouts.map((w) => w.value), [3, 4, 5, 6, 7, 8]);
+  assert.equal(p.unit, 'rep.');
+  assert.equal(p.change, 167);
+});
+
+test('evolução da ficha: com um treino ou nenhum não há o que comparar', () => {
+  const one = planProgress(plan, [withPlan(done(5, ['Stiff', 10, 30]))]);
+  assert.equal(one.change, null);
+  assert.deepEqual(one.exercises, [{ name: 'Stiff', unit: 'kg', from: null, to: 30 }]);
+  assert.deepEqual(planProgress(plan, []), { workouts: [], unit: 'kg', change: null, exercises: [] });
 });

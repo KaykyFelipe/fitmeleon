@@ -33,9 +33,9 @@ const ACTION: Record<WorkoutModality, { icon: IconName; label: string }> = {
   run: { icon: 'arrow-right', label: 'Abrir' },
 };
 
-type ItemProps = { plan: Plan; depth: number; pile: number; order: number; meta: string; width: number; picked: string | null; onOpen: () => void; onPlay: () => void };
+type ItemProps = { plan: Plan; depth: number; pile: number; order: number; meta: string; width: number; picked: string | null; onOpen: () => void; onPlay: () => void; onHold?: () => void };
 
-function Item({ plan, depth, pile, order, meta, width, picked, onOpen, onPlay }: ItemProps) {
+function Item({ plan, depth, pile, order, meta, width, picked, onOpen, onPlay, onHold }: ItemProps) {
   const reduce = useReduceMotion();
   const enter = useSharedValue(reduce ? 1 : 0);
   const leave = useSharedValue(0);
@@ -62,7 +62,7 @@ function Item({ plan, depth, pile, order, meta, width, picked, onOpen, onPlay }:
   const { icon, label } = ACTION[plan.modality];
   return (
     <Animated.View style={[styles.item, { top: order * STEP }, place]}>
-      <Tap onPress={onOpen} accessibilityLabel={`Ficha ${plan.name}. ${front ? 'Próxima da vez. ' : ''}${modalityLabel(plan.modality)}. ${meta}`}>
+      <Tap onPress={onOpen} onLongPress={onHold} accessibilityHint={onHold && 'Segure para ver a evolução'} accessibilityLabel={`Ficha ${plan.name}. ${front ? 'Próxima da vez. ' : ''}${modalityLabel(plan.modality)}. ${meta}`}>
         <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={height} depth={depth} side={sideAt(depth, pile)} gap={front ? PLAY + 12 : width - 12 - earLeft(sideAt(depth - 1, pile), width)} />
       </Tap>
       {front && (
@@ -85,10 +85,12 @@ type Props = {
   width: number;
   onOpen: (plan: Plan) => void;
   onPlay: (plan: Plan) => void;
+  /** Segurar a pasta. */
+  onHold?: (plan: Plan) => void;
 };
 
 /** As fichas em uma pilha de pastas, com a próxima da vez na frente. */
-export function FolderStack({ plans, history, now, width, onOpen, onPlay }: Props) {
+export function FolderStack({ plans, history, now, width, onOpen, onPlay, onHold }: Props) {
   const reduce = useReduceMotion();
   const [picked, setPicked] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -114,6 +116,7 @@ export function FolderStack({ plans, history, now, width, onOpen, onPlay }: Prop
         <Item
           key={plan.id} plan={plan} depth={pile.length - 1 - order} pile={pile.length} order={order} meta={planMeta(plan, history, now)} width={width} picked={picked}
           onOpen={() => open(plan)} onPlay={() => (plan.modality === 'run' ? open(plan) : onPlay(plan))}
+          onHold={onHold && (() => !picked && onHold(plan))}
         />
       ))}
     </View>

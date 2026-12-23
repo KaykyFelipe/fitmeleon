@@ -96,3 +96,45 @@ export function scaleOf(values: number[], whole = false): number[] {
   if (low === high) [low, high] = [Math.max(0, low - 1), high + 1];
   return Array.from({ length: high - low + 1 }, (_, i) => Math.round((low + i) * step * 1000) / 1000);
 }
+
+/** Quantos treinos de uma ficha entram no gráfico dela. */
+export const PLAN_POINTS = 6;
+
+export type PlanProgress = {
+  /** Do mais antigo ao mais novo: carga total do treino ou, sem carga nenhuma, o total de repetições. */
+  workouts: { id: string; at: Date; value: number }[];
+  /** `rep.` só quando nenhum destes treinos teve carga. */
+  unit: 'kg' | 'rep.';
+  /** Quanto o último mudou em relação ao primeiro destes treinos, em porcentagem. `null` com menos de dois. */
+  change: number | null;
+  /** Na ordem da ficha: a maior carga no primeiro e no último destes treinos em que o exercício apareceu. Sem carga, a maior série. `from` é `null` quando só apareceu uma vez. */
+  exercises: { name: string; unit: 'kg' | 'rep.'; from: number | null; to: number }[];
+};
+
+/** Evolução de uma ficha de musculação, pelos últimos treinos feitos com ela. */
+export function planProgress(plan: { id: string; exercises: { name: string }[] }, activities: Activity[]): PlanProgress {
+  const done = activities
+    .filter((a) => a.planId === plan.id && a.sets.length > 0)
+    .sort((a, b) => b.startAt.getTime() - a.startAt.getTime())
+    .slice(0, PLAN_POINTS)
+    .reverse();
+  const sum = (a: Activity, value: (s: WorkoutSet) => number) => a.sets.reduce((n, s) => n + value(s), 0);
+  const loaded = done.some((a) => a.sets.some((s) => s.weightKg > 0));
+  const workouts = done.map((a) => ({ id: a.id, at: a.startAt, value: Math.round(sum(a, (s) => (loaded ? s.weightKg * s.reps : s.reps))) }));
+  // Um treino sem carga no meio dos outros não serve de começo para a conta.
+  const [first, last] = [workouts[0], workouts[workouts.length - 1]];
+  const change = workouts.length > 1 && first.value > 0 ? Math.round((last.value / first.value - 1) * 100) : null;
+
+  const seen = new Set<string>();
+  const exercises = plan.exercises.flatMap(({ name }) => {
+    const id = exerciseId(name);
+    if (seen.has(id)) return [];
+    seen.add(id);
+    const times = done.map((a) => a.sets.filter((s) => exerciseId(s.exercise) === id)).filter((sets) => sets.length > 0);
+    if (times.length === 0) return [];
+    const heavy = times.some((sets) => sets.some((s) => s.weightKg > 0));
+    const best = (sets: WorkoutSet[]) => Math.max(...sets.map((s) => (heavy ? s.weightKg : s.reps)));
+    return [{ name, unit: heavy ? ('kg' as const) : ('rep.' as const), from: times.length > 1 ? best(times[0]) : null, to: best(times[times.length - 1]) }];
+  });
+  return { workouts, unit: loaded || done.length === 0 ? 'kg' : 'rep.', change, exercises };
+}

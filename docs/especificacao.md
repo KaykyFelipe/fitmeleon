@@ -197,7 +197,8 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 | Crossfit | Formato (For Time, AMRAP, EMOM ou outro) e movimentos, com o total de repetições, que pode ficar em branco |
 | Casa | Rounds (1 a 20) e exercícios, com as repetições de cada round |
 
-- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, com a maior carga da última vez.
+- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições.
+- **Evolução da ficha:** só na Musculação. Segurar a pasta, na aba Treinos ou na ficha aberta, abre a evolução dela; o botão de gráfico na ficha faz o mesmo. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
 - **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro: a pessoa corre com o relógio ou o app que já usa.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.

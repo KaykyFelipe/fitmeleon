@@ -8,8 +8,8 @@ import { SPRING, TIME } from '@/theme';
 
 type Props = Omit<PressableProps, 'style' | 'children'> & { style?: StyleProp<ViewStyle>; children?: ReactNode };
 
-/** Toque padrão de botão e cartão: afunda um pouco, volta com mola e vibra de leve. */
-export function Tap({ style, onPress, children, ...props }: Props) {
+/** Toque padrão de botão e cartão: afunda um pouco, volta com mola e vibra de leve. Segurar, quando faz alguma coisa, também vibra. */
+export function Tap({ style, onPress, onLongPress, children, ...props }: Props) {
   const reduce = useReduceMotion();
   const pressed = useSharedValue(0);
   const sink = useAnimatedStyle(() => ({ transform: [{ scale: 1 - pressed.get() * 0.04 }] }));
@@ -22,7 +22,14 @@ export function Tap({ style, onPress, children, ...props }: Props) {
       onPress={(event) => {
         haptic.tap();
         onPress?.(event);
-      }}>
+      }}
+      onLongPress={
+        onLongPress &&
+        ((event) => {
+          haptic.select();
+          onLongPress(event);
+        })
+      }>
       <Animated.View style={[style, sink]}>{children}</Animated.View>
     </Pressable>
   );
