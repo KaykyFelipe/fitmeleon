@@ -2,9 +2,10 @@ import type { Activity, WodFormat } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { sameName } from './catalog.ts';
+import { blockAt, blocksOf, canJoin, fromBlocks, MAX_DROPS, MAX_TOGETHER, seriesOf, spliced } from './combos.ts';
 import { count } from './describe.ts';
 import { newForm, type ManualModality, type WorkoutForm } from './form.ts';
-import { madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveSession } from './live.ts';
+import { madeSeries, madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveItem, type LiveSession } from './live.ts';
 
 /** Fichas de treino, até sete de cada tipo (docs/especificacao.md, seção 3). Lógica pura, sem tela nem banco. */
 
@@ -15,7 +16,16 @@ import { madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type Li
  * - Casa: `reps` é o de cada round.
  * - Corrida: `sets` vezes `meters`, em metros.
  */
-export type PlanExercise = { name: string; sets: number; reps: number; meters?: number };
+export type PlanExercise = {
+  name: string;
+  sets: number;
+  reps: number;
+  meters?: number;
+  /** Bi-set, só na musculação: feito junto com o exercício de cima. */
+  joined?: boolean;
+  /** Drop-set, só na musculação: quantas vezes a carga baixa em cada série. Pode ser mais curta que o número de séries. */
+  drops?: number[];
+};
 
 /** Documento de `users/{uid}/plans`. A carga não fica na ficha: ela vem da última vez que a pessoa fez o exercício. */
 export type Plan = {
@@ -113,20 +123,65 @@ export function newPlanExercise(name: string, modality: WorkoutModality = 'gym')
   return { name: name.trim(), sets: 1, reps: modality === 'home' ? 10 : 0 };
 }
 
-/** Exercícios de um treino já feito, na ordem, com o número de séries e as repetições da primeira. */
+/** Exercícios de um treino já feito, na ordem, com o número de séries, as repetições da primeira, o bi-set e o drop-set. */
 export function exercisesFrom(activity: Activity): PlanExercise[] {
   const found = new Map<string, PlanExercise>();
   for (const s of activity.sets) {
     const key = sameName(s.exercise);
     const e = found.get(key);
-    if (e) e.sets = clamp(e.sets + 1, MAX_SETS);
-    else found.set(key, { name: s.exercise, sets: 1, reps: clamp(s.reps, MAX_REPS) });
+    if (!e) found.set(key, { name: s.exercise, sets: 1, reps: clamp(s.reps, MAX_REPS), ...(s.joined && { joined: true }) });
+    else if (s.drop) e.drops = dropped(e, e.sets - 1, (e.drops?.[e.sets - 1] ?? 0) + 1);
+    else e.sets = clamp(e.sets + 1, MAX_SETS);
   }
   return [...found.values()].slice(0, MAX_PLAN_EXERCISES);
 }
 
-export const changeExercise = (list: PlanExercise[], i: number, patch: Partial<Pick<PlanExercise, 'sets' | 'reps'>>): PlanExercise[] =>
-  list.map((e, j) => (j === i ? { ...e, sets: clamp(patch.sets ?? e.sets, MAX_SETS), reps: clamp(patch.reps ?? e.reps, MAX_REPS) } : e));
+/** A lista de drop-sets com a série `i` mudada. */
+const dropped = ({ sets, drops = [] }: PlanExercise, i: number, n: number): number[] =>
+  Array.from({ length: sets }, (_, k) => (k === i ? Math.min(MAX_DROPS, n) : (drops[k] ?? 0)));
+
+/** Mudar o número de séries. O drop-set que só existe na última continua na última. */
+export function changeExercise(list: PlanExercise[], i: number, patch: Partial<Pick<PlanExercise, 'sets' | 'reps'>>): PlanExercise[] {
+  return list.map((e, j) => {
+    if (j !== i) return e;
+    const next = { ...e, sets: clamp(patch.sets ?? e.sets, MAX_SETS), reps: clamp(patch.reps ?? e.reps, MAX_REPS) };
+    if (!e.drops || next.sets === e.sets) return next;
+    const last = e.drops[e.sets - 1] ?? 0;
+    const others = e.drops.slice(0, e.sets - 1);
+    return { ...next, drops: others.every((n) => n === 0) ? dropped({ ...next, drops: [] }, next.sets - 1, last) : dropped(next, -1, 0) };
+  });
+}
+
+const hasDrops = (e: PlanExercise) => Boolean(e.drops?.some((n) => n > 0));
+
+/** "Drop-set na última série", "Drop-set na 1ª e 3ª séries". `null` sem nenhum. */
+export function dropText(e: PlanExercise): string | null {
+  if (!hasDrops(e)) return null;
+  const at = Array.from({ length: e.sets }, (_, k) => k).filter((k) => (e.drops?.[k] ?? 0) > 0);
+  if (at.length === e.sets) return e.sets === 1 ? 'Drop-set' : 'Drop-set em todas as séries';
+  if (at.length === 1 && at[0] === e.sets - 1) return 'Drop-set na última série';
+  const names = at.map((k) => `${k + 1}ª`);
+  return names.length === 1 ? `Drop-set na ${names[0]} série` : `Drop-set na ${names.slice(0, -1).join(', ')} e ${names[names.length - 1]} séries`;
+}
+
+/** Liga o drop-set na última série, ou tira todos. */
+export const toggleDrop = (list: PlanExercise[], i: number): PlanExercise[] =>
+  list.map((e, j) => (j === i ? { ...e, drops: hasDrops(e) ? [] : dropped(e, e.sets - 1, 1) } : e));
+
+/** Dá para fazer o exercício junto com o de cima, ou ele já é. */
+export const canJoinUp = (list: PlanExercise[], i: number): boolean => {
+  const blocks = blocksOf(list);
+  const mine = blockAt(list, i);
+  return i > 0 && (Boolean(list[i]?.joined) || canJoin(blocks[mine - 1], blocks[mine]));
+};
+
+/** Junta com o exercício de cima, ou separa dele. */
+export const toggleJoin = (list: PlanExercise[], i: number): PlanExercise[] =>
+  canJoinUp(list, i) ? list.map((e, j) => (j === i ? { ...e, joined: !e.joined } : e)) : list;
+
+/** Quem fazia bi-set com ele fica sozinho, e não junto com o de cima. */
+export const removeExercise = (list: PlanExercise[], i: number): PlanExercise[] =>
+  fromBlocks(list, blocksOf(list).map((b) => b.filter((k) => k !== i)).filter((b) => b.length > 0));
 
 /** Repetições de um movimento do WOD. Vazio, ou zero, é "sem número". */
 export const setTotal = (list: PlanExercise[], i: number, reps: number): PlanExercise[] =>
@@ -141,8 +196,15 @@ export const stepMeters = (list: PlanExercise[], i: number, up: boolean): PlanEx
     return { ...e, meters: Math.min(50_000, Math.max(100, now + (up ? step : -step))) };
   });
 
-export const moveUp = (list: PlanExercise[], i: number): PlanExercise[] =>
-  i > 0 && i < list.length ? [...list.slice(0, i - 1), list[i], list[i - 1], ...list.slice(i + 1)] : list;
+/** Dentro do bi-set, troca com o de cima. O primeiro dele, ou um exercício sozinho, sobe com o bloco inteiro. */
+export function moveUp(list: PlanExercise[], i: number): PlanExercise[] {
+  if (i <= 0 || i >= list.length) return list;
+  const blocks = blocksOf(list);
+  const mine = blockAt(list, i);
+  const at = blocks[mine].indexOf(i);
+  if (at > 0) return fromBlocks(list, blocks.map((b, k) => (k === mine ? spliced(b, at - 1, 2, i, b[at - 1]) : b)));
+  return fromBlocks(list, spliced(blocks, mine - 1, 2, blocks[mine], blocks[mine - 1]));
+}
 
 /** Nome para quem não escreveu nenhum: a distância na corrida e, no resto, os músculos ("Peito e tríceps"). */
 export const suggestedName = (exercises: PlanExercise[], modality: WorkoutModality = 'gym'): string =>
@@ -153,7 +215,7 @@ export const planSession = (plan: Plan, id: string, history: Activity[]): LiveSe
   ...newSession(id),
   planId: plan.id,
   title: plan.name,
-  items: plan.exercises.map((e) => newItem(e.name, history, e)),
+  items: plan.exercises.map((e): LiveItem => ({ ...newItem(e.name, history, e), ...(e.joined && { joined: true }) })),
 });
 
 /** O nome não basta para achar um exercício: a ficha pode ter o mesmo duas vezes. */
@@ -167,51 +229,120 @@ function keyed<T extends { name: string }>(list: T[]): Map<string, T> {
   return found;
 }
 
-/** O que o treino teve de diferente da ficha. `left` são os novos que não cabem nela. */
-export type PlanChanges = { order: boolean; added: PlanExercise[]; left: string[] };
+/** Em que bloco cada um está. */
+function placesOf(list: { name: string; joined?: boolean }[]): Map<string, number> {
+  const keys = [...keyed(list).keys()];
+  return new Map(blocksOf(list).flatMap((block, n) => block.map((i): [string, number] => [keys[i], n])));
+}
 
-/** Exercícios feitos hoje que a ficha não tem, com as séries e as repetições de hoje. */
+/** O que o treino teve de diferente da ficha. */
+export type PlanChanges = {
+  order: boolean;
+  /** Fez junto o que a ficha tem separado, ou o contrário. `size` é o do maior bloco. */
+  joined: { how: 'new' | 'split'; size: number } | null;
+  /** Exercícios com drop-set que a ficha não tem. */
+  drops: string[];
+  added: PlanExercise[];
+  /** Os novos que não cabem na ficha. */
+  left: string[];
+};
+
+/** Quais mudanças vão para a ficha. A ordem e o bi-set andam juntos: um não faz sentido sem o outro. */
+export type Accept = { order: boolean; drops: boolean; added: boolean };
+
+/** Exercícios feitos hoje que a ficha não tem, com as séries, as repetições e o drop-set de hoje. */
 function newOnes(plan: Plan, s: LiveSession): Map<string, PlanExercise> {
   const mine = keyed(plan.exercises);
   const found = new Map<string, PlanExercise>();
   for (const [key, item] of keyed(s.items)) {
     const made = madeSets(item);
-    if (!mine.has(key) && made.length > 0) found.set(key, { name: item.name, sets: clamp(made.length, MAX_SETS), reps: clamp(made[0].reps, MAX_REPS) });
+    if (mine.has(key) || made.length === 0) continue;
+    const drops = seriesOf(item.sets).filter((serie) => serie.some((r) => r.done)).map((serie) => serie.filter((r) => r.done).length - 1);
+    found.set(key, { name: item.name, sets: clamp(madeSeries(item), MAX_SETS), reps: clamp(made[0].reps, MAX_REPS), ...(drops.some((n) => n > 0) && { drops }) });
   }
   return found;
 }
 
-/** Tirar um exercício do treino não conta como mudança: vale só para o dia. */
+/** O drop-set da ficha mais o que foi feito hoje. Série a mais que a ficha não tem conta como a última. */
+function withDrops(e: PlanExercise, item: LiveItem): PlanExercise {
+  let next = e;
+  seriesOf(item.sets).forEach((serie, k) => {
+    const at = Math.min(k, e.sets - 1);
+    const made = serie.filter((r) => r.drop && r.done).length;
+    if (made > (next.drops?.[at] ?? 0)) next = { ...next, drops: dropped(next, at, made) };
+  });
+  return next;
+}
+
+/** Tirar ou pular no treino, exercício ou drop-set, não conta como mudança: vale só para o dia. */
 export function planChanges(plan: Plan, s: LiveSession): PlanChanges {
   const mine = keyed(plan.exercises);
   const today = keyed(s.items);
   const fresh = [...newOnes(plan, s).values()];
   const room = Math.max(0, MAX_PLAN_EXERCISES - plan.exercises.length);
+  const both = [...mine.keys()].filter((k) => today.has(k));
+  const [then, now] = [placesOf(plan.exercises), placesOf(s.items)];
+  const pairs = (places: Map<string, number>) => both.map((k) => both.filter((o) => places.get(o) === places.get(k)));
+  const [old, current] = [pairs(then), pairs(now)];
+  const more = current.some((block, i) => block.some((k) => !old[i].includes(k)));
+  const less = old.some((block, i) => block.some((k) => !current[i].includes(k)));
   return {
-    order: [...today.keys()].filter((k) => mine.has(k)).join() !== [...mine.keys()].filter((k) => today.has(k)).join(),
+    order: [...today.keys()].filter((k) => mine.has(k)).join() !== both.join(),
+    joined: more ? { how: 'new', size: Math.max(...current.map((b) => b.length)) } : less ? { how: 'split', size: Math.max(...old.map((b) => b.length)) } : null,
+    drops: both.filter((k) => withDrops(mine.get(k)!, today.get(k)!) !== mine.get(k)).map((k) => mine.get(k)!.name),
     added: fresh.slice(0, room),
     left: fresh.slice(room).map((e) => e.name),
   };
 }
 
-/** Os exercícios da ficha com as mudanças que a pessoa aceitou. O que não está nos dois lugares entra depois de quem vinha antes dele; o novo que ficou no fim do treino vai para o fim. */
-export function updatedExercises(plan: Plan, s: LiveSession, accept: { order: boolean; added: boolean }): PlanExercise[] {
+/** Tem algo para perguntar no fim do treino. */
+export const hasChanges = (c: PlanChanges): boolean => c.order || c.joined !== null || c.drops.length > 0 || c.added.length > 0;
+
+/**
+ * Os exercícios da ficha com as mudanças que a pessoa aceitou. O que não está nos dois lugares entra depois de quem vinha antes dele;
+ * o novo que ficou no fim do treino vai para o fim. Quem entra não separa um bi-set.
+ */
+export function updatedExercises(plan: Plan, s: LiveSession, accept: Accept): PlanExercise[] {
   const mine = keyed(plan.exercises);
-  const today = [...keyed(s.items).keys()];
-  const fresh = [...newOnes(plan, s)].slice(0, Math.max(0, MAX_PLAN_EXERCISES - mine.size));
+  const items = keyed(s.items);
+  const today = [...items.keys()];
+  const [then, now] = [placesOf(plan.exercises), placesOf(s.items)];
+  const fresh = accept.added ? [...newOnes(plan, s)].slice(0, Math.max(0, MAX_PLAN_EXERCISES - mine.size)) : [];
+  /** Onde os dois aparecem na ficha e no treino, vale o que a pessoa escolheu. */
+  const together = (a: string, b: string) => {
+    const same = (places: Map<string, number>) => (places.has(a) && places.has(b) ? places.get(a) === places.get(b) : undefined);
+    return (accept.order ? (same(now) ?? same(then)) : (same(then) ?? same(now))) ?? false;
+  };
   const result = accept.order ? today.filter((k) => mine.has(k)) : [...mine.keys()];
   const place = (key: string, order: string[]) => {
     if (result.includes(key)) return;
-    const before = order.slice(0, order.indexOf(key)).findLast((k) => result.includes(k));
-    result.splice(before === undefined ? 0 : result.indexOf(before) + 1, 0, key);
+    const here = order.indexOf(key);
+    const known = (k: string) => result.includes(k);
+    const before = order.slice(0, here).filter(known);
+    const pair = before.findLast((k) => together(k, key));
+    const next = order.slice(here + 1).find((k) => known(k) && together(k, key));
+    if (pair !== undefined || next !== undefined) {
+      result.splice(pair !== undefined ? result.indexOf(pair) + 1 : result.indexOf(next!), 0, key);
+      return;
+    }
+    let at = before.length === 0 ? 0 : result.indexOf(before[before.length - 1]) + 1;
+    while (at > 0 && at < result.length && together(result[at - 1], result[at])) at++;
+    result.splice(at, 0, key);
   };
   for (const key of mine.keys()) place(key, [...mine.keys()]);
-  const all = new Map([...mine, ...(accept.added ? fresh : [])]);
-  for (const [key] of accept.added ? fresh : []) {
-    if (today.slice(today.indexOf(key)).some((k) => result.includes(k))) place(key, today);
+  for (const [key] of fresh) {
+    if (today.slice(today.indexOf(key)).some((k) => result.includes(k)) || result.some((k) => together(k, key))) place(key, today);
     else result.push(key);
   }
-  return result.map((k) => all.get(k)!);
+  const all = new Map([...mine, ...fresh]);
+  const list = result.map((k) => (accept.drops && mine.has(k) && items.has(k) ? withDrops(all.get(k)!, items.get(k)!) : all.get(k)!));
+  const blocks: number[][] = [];
+  result.forEach((key, i) => {
+    const block = blocks[blocks.length - 1];
+    if (block && block.length < MAX_TOGETHER && block.every((k) => together(result[k], key))) block.push(i);
+    else blocks.push([i]);
+  });
+  return fromBlocks(list, blocks);
 }
 
 /**

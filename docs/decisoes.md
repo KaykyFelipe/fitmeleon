@@ -59,6 +59,11 @@
 | 23/12/2026 | A Política de Privacidade cita a localização em caminhada, pedalada e trilha, e todos aceitam os textos de novo. | Proposta do desenvolvimento |
 | 23/12/2026 | No treino ao vivo, segurar um exercício e arrastar muda a ordem, e dá para adicionar exercícios durante o treino. No fim, o app pergunta se a ficha deve ser atualizada com a nova ordem e os novos exercícios. | Cliente |
 | 23/12/2026 | Na mesma pergunta: a ordem e os exercícios novos podem ser aceitos separados, e pular ou tirar um exercício no dia não tira da ficha. Subir e Descer ficam nas opções, para quem não consegue arrastar. | Proposta do desenvolvimento |
+| 23/12/2026 | Bi-set no treino ao vivo: soltar um exercício em cima de outro junta os dois em um cartão, e o descanso só começa no fim da volta. Tri-set é igual, com três. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Drop-set no treino ao vivo: um botão abre a linha de baixo com 20% menos carga, sem descanso. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | No fim do treino, a pergunta que já existia também leva o bi-set e o drop-set para a ficha, e na próxima vez eles já vêm montados. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Drop-set não conta como série nova nos números, no corpo e na evolução, mas soma no volume. São no máximo três exercícios juntos e quatro drop-sets por série. | Proposta do desenvolvimento |
+| 23/12/2026 | Juntar e separar também ficam nas opções do exercício, para quem não consegue arrastar, e o editor da ficha liga e desliga o bi-set e o drop-set. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

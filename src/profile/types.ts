@@ -2,7 +2,16 @@ import type { WorkoutModality } from '@/theme';
 import type { RunKind } from '@/workouts/run-kinds';
 
 /** Uma série de um exercício. `record`: carga maior que todas as anteriores da pessoa nesse exercício. */
-export type WorkoutSet = { exercise: string; reps: number; weightKg: number; record: boolean };
+export type WorkoutSet = {
+  exercise: string;
+  reps: number;
+  weightKg: number;
+  record: boolean;
+  /** Drop-set: baixou a carga e seguiu, sem descansar. Não conta como série nova. */
+  drop?: boolean;
+  /** Bi-set: feito junto com o exercício que vem antes na lista. */
+  joined?: boolean;
+};
 
 /** Movimento de WOD ou de treino em casa, com o total de repetições, se a pessoa informou. */
 export type Move = { name: string; reps: number | null };

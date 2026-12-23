@@ -4,11 +4,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
+import { comboText } from './describe.ts';
 import { formProblem, toActivity } from './form.ts';
-import { addItems, markAll, moveItem, removeItem, sessionActivity, start, toggleRow, type LiveSession } from './live.ts';
+import { addDrop, addItems, addRow, joinBlocks, markAll, moveBlock, removeItem, sessionActivity, splitItem, start, toggleRow, type LiveSession } from './live.ts';
 import {
-  changeExercise, daysAgo, exercisesFrom, exerciseText, freeLetter, moveUp, newPlanExercise, ofSport, planChanges, planForm, planMeta, planSession, rotation, setTotal, stepMeters,
-  suggestedName, updatedExercises, type Plan,
+  canJoinUp, changeExercise, daysAgo, dropText, exercisesFrom, exerciseText, freeLetter, hasChanges, moveUp, newPlanExercise, ofSport, planChanges, planForm, planMeta, planSession,
+  removeExercise, rotation, setTotal, stepMeters, suggestedName, toggleDrop, toggleJoin, updatedExercises, type Plan,
 } from './plans.ts';
 
 const NOW = new Date(2026, 11, 22, 19);
@@ -106,23 +107,24 @@ test('a ficha de WOD ou de casa vira um registro preenchido, com as repetições
 test('fim do treino: o que mudou em relação à ficha', () => {
   const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
   const names = (list: { name: string }[]) => list.map((e) => e.name.split(' ')[0]).join(' ');
-  const all = { order: true, added: true };
+  const all = { order: true, drops: true, added: true };
+  const none = { order: false, joined: null, drops: [], added: [], left: [] };
   let s: LiveSession = start(planSession(abc, 'm1', []), 0);
-  assert.deepEqual(planChanges(abc, s), { order: false, added: [], left: [] });
+  assert.deepEqual(planChanges(abc, s), none);
 
   // Adicionado só conta se foi feito, com as séries e as repetições de hoje.
   s = addItems(s, ['Rosca alternada', 'Hack'], []);
   assert.deepEqual(planChanges(abc, s).added, []);
-  s = moveItem(toggleRow(toggleRow(s, 3, 0, 1), 3, 1, 2), 3, 1, 3);
-  assert.deepEqual(planChanges(abc, s), { order: false, added: [{ name: 'Rosca alternada', sets: 2, reps: 10 }], left: [] });
+  s = moveBlock(toggleRow(toggleRow(s, 3, 0, 1), 3, 1, 2), 3, 1, 3);
+  assert.deepEqual(planChanges(abc, s), { ...none, added: [{ name: 'Rosca alternada', sets: 2, reps: 10 }] });
   assert.equal(names(updatedExercises(abc, s, all)), 'Supino Rosca Stiff Remada');
 
   // Ordem e exercício novo podem ser aceitos separados. As séries e as repetições da ficha não mudam.
-  s = moveItem(s, 3, 0, 4);
+  s = moveBlock(s, 3, 0, 4);
   assert.equal(planChanges(abc, s).order, true);
   assert.equal(names(updatedExercises(abc, s, all)), 'Remada Supino Rosca Stiff');
-  assert.equal(names(updatedExercises(abc, s, { order: true, added: false })), 'Remada Supino Stiff');
-  assert.equal(names(updatedExercises(abc, s, { order: false, added: true })), 'Supino Rosca Stiff Remada');
+  assert.equal(names(updatedExercises(abc, s, { ...all, added: false })), 'Remada Supino Stiff');
+  assert.equal(names(updatedExercises(abc, s, { ...all, order: false })), 'Supino Rosca Stiff Remada');
   assert.deepEqual(updatedExercises(abc, s, all)[0], { name: 'Remada baixa', sets: 3, reps: 10 });
 });
 
@@ -130,11 +132,11 @@ test('fim do treino: tirar hoje não tira da ficha, e ela não passa do limite',
   const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
   const s = removeItem(start(planSession(abc, 'm1', []), 0), 1);
   assert.equal(planChanges(abc, s).order, false);
-  const swapped = moveItem(s, 1, 0, 1);
-  assert.deepEqual(updatedExercises(abc, swapped, { order: true, added: true }).map((e) => e.name), ['Remada baixa', 'Supino reto', 'Stiff']);
+  const swapped = moveBlock(s, 1, 0, 1);
+  assert.deepEqual(updatedExercises(abc, swapped, { order: true, drops: true, added: true }).map((e) => e.name), ['Remada baixa', 'Supino reto', 'Stiff']);
   // Novo no fim do treino vai para o fim da ficha, mesmo com o último dela tirado hoje.
   const last = markAll(addItems(removeItem(start(planSession(abc, 'm1', []), 0), 2), ['Hack'], []), 2, 1);
-  assert.deepEqual(updatedExercises(abc, last, { order: true, added: true }).map((e) => e.name), ['Supino reto', 'Stiff', 'Remada baixa', 'Hack']);
+  assert.deepEqual(updatedExercises(abc, last, { order: true, drops: true, added: true }).map((e) => e.name), ['Supino reto', 'Stiff', 'Remada baixa', 'Hack']);
   // O mesmo exercício duas vezes na ficha é um lugar para cada.
   const twice = plan('A', 'Supino reto', 'Stiff', 'Supino reto');
   assert.equal(planChanges(twice, start(planSession(twice, 'm1', []), 0)).order, false);
@@ -142,7 +144,101 @@ test('fim do treino: tirar hoje não tira da ficha, e ela não passa do limite',
   let big = addItems(start(planSession(full, 'm1', []), 0), ['Hack', 'Stiff'], []);
   big = markAll(markAll(big, 19, 1), 20, 2);
   assert.deepEqual([planChanges(full, big).added.map((e) => e.name), planChanges(full, big).left], [['Hack'], ['Stiff']]);
-  assert.equal(updatedExercises(full, big, { order: true, added: true }).length, 20);
+  assert.equal(updatedExercises(full, big, { order: true, drops: true, added: true }).length, 20);
+});
+
+/** "A+B C": os que se fazem juntos. */
+const shape = (list: { name: string; joined?: boolean }[]) => list.map((e, i) => `${i === 0 ? '' : e.joined ? '+' : ' '}${e.name[0]}`).join('');
+const withPairs = (id: string, ...joined: number[]): Plan => {
+  const p = plan('A', ...id.split(''));
+  return { ...p, exercises: p.exercises.map((e, i) => (joined.includes(i) ? { ...e, joined: true } : e)) };
+};
+const ALL = { order: true, drops: true, added: true };
+
+test('a ficha com bi-set e drop-set já começa montada', () => {
+  const p = withPairs('ABC', 1);
+  p.exercises[0] = { ...p.exercises[0], sets: 3, drops: [0, 0, 2] };
+  const s = planSession(p, 'm1', []);
+  assert.equal(shape(s.items), 'A+B C');
+  assert.deepEqual(s.items[0].sets.map((r) => [r.kg, Boolean(r.drop)]), [[5, false], [5, false], [5, false], [4, true], [3, true]]);
+  // Com histórico, cada carga é a da última vez; o drop-set que não estava lá é calculado.
+  const past = { ...done(21, 'A'), sets: [['A', 10, 50], ['A', 8, 50], ['A', 6, 50], ['A', 5, 42]].map(([exercise, reps, weightKg], i) => ({ exercise: String(exercise), reps: Number(reps), weightKg: Number(weightKg), record: false, ...(i === 3 && { drop: true }) })) };
+  assert.deepEqual(planSession(p, 'm2', [past]).items[0].sets.map((r) => [r.kg, r.reps]), [[50, 10], [50, 8], [50, 6], [42, 5], [34, 5]]);
+  // A ficha manda: sem drop-set nela, o da última vez não volta.
+  assert.equal(planSession(withPairs('A'), 'm3', [past]).items[0].sets.length, 3);
+});
+
+test('fim do treino: o bi-set vai para a ficha junto com a ordem', () => {
+  const abcd = withPairs('ABCD');
+  let s: LiveSession = start(planSession(abcd, 'm1', []), 0);
+  s = joinBlocks(s, 3, 1, 1);
+  assert.deepEqual(planChanges(abcd, s), { order: true, joined: { how: 'new', size: 2 }, drops: [], added: [], left: [] });
+  assert.equal(shape(updatedExercises(abcd, s, ALL)), 'A B+D C');
+  assert.equal(shape(updatedExercises(abcd, s, { ...ALL, order: false })), 'A B C D');
+  // Vizinhos: só a ligação muda. Separar também é mudança.
+  const near = joinBlocks(start(planSession(abcd, 'm1', []), 0), 1, 0, 1);
+  assert.deepEqual([planChanges(abcd, near).order, shape(updatedExercises(abcd, near, ALL))], [false, 'A+B C D']);
+  const tied = withPairs('ABCD', 1);
+  const apart = splitItem(start(planSession(tied, 'm1', []), 0), 1, 1);
+  assert.deepEqual([planChanges(tied, apart).joined, shape(updatedExercises(tied, apart, ALL))], [{ how: 'split', size: 2 }, 'A B C D']);
+  // Tirar ou pular um dos dois hoje não desfaz o bi-set da ficha.
+  const without = removeItem(start(planSession(tied, 'm1', []), 0), 0);
+  assert.equal(hasChanges(planChanges(tied, without)), false);
+  assert.equal(shape(updatedExercises(tied, moveBlock(without, 2, 0, 1), ALL)), 'D A+B C');
+  // O que foi tirado hoje volta sem separar o bi-set novo.
+  const hole = joinBlocks(removeItem(start(planSession(abcd, 'm1', []), 0), 1), 1, 0, 1);
+  assert.equal(shape(updatedExercises(abcd, hole, ALL)), 'A+C B D');
+});
+
+test('fim do treino: exercício novo entra junto com quem ele foi feito', () => {
+  const abc = withPairs('ABC');
+  let s: LiveSession = joinBlocks(addItems(start(planSession(abc, 'm1', []), 0), ['Novo'], []), 3, 1, 1);
+  s = toggleRow(s, 2, 0, 2);
+  assert.deepEqual([planChanges(abc, s).order, planChanges(abc, s).joined, shape(updatedExercises(abc, s, ALL))], [false, null, 'A B+N C']);
+  assert.equal(shape(updatedExercises(abc, s, { ...ALL, order: false })), 'A B+N C');
+  assert.equal(shape(updatedExercises(abc, s, { ...ALL, added: false })), 'A B C');
+});
+
+test('fim do treino: drop-set feito vai para a ficha; o que não foi feito não tira nada dela', () => {
+  const ab = withPairs('AB');
+  let s: LiveSession = start(planSession(ab, 'm1', []), 0);
+  s = addDrop(toggleRow(toggleRow(s, 0, 0, 1), 0, 1, 2), 0, 1, 2);
+  assert.equal(hasChanges(planChanges(ab, s)), false, 'ainda não baixou');
+  s = toggleRow(s, 0, 2, 3);
+  assert.deepEqual(planChanges(ab, s).drops, ['A']);
+  const [a] = updatedExercises(ab, s, ALL);
+  assert.deepEqual([a.drops, dropText(a), updatedExercises(ab, s, { ...ALL, drops: false })[0]], [[0, 1, 0], 'Drop-set na 2ª série', ab.exercises[0]]);
+  const saved = { ...ab, exercises: updatedExercises(ab, s, ALL) };
+  assert.equal(hasChanges(planChanges(saved, start(planSession(saved, 'm2', []), 0))), false);
+  // Série a mais, só para o drop-set: na ficha ele fica na última.
+  let extra = addRow(start(planSession(ab, 'm1', []), 0), 0);
+  extra = toggleRow(addDrop(toggleRow(extra, 0, 3, 1), 0, 3, 1), 0, 4, 2);
+  assert.deepEqual(updatedExercises(ab, extra, ALL)[0].drops, [0, 0, 1]);
+});
+
+test('editar a ficha: juntar, separar, subir e tirar', () => {
+  const { exercises: list } = withPairs('ABCD');
+  const pair = toggleJoin(list, 1);
+  const tri = toggleJoin(pair, 2);
+  assert.deepEqual([shape(pair), shape(tri), canJoinUp(tri, 3), canJoinUp(tri, 0), shape(toggleJoin(tri, 3)), shape(toggleJoin(tri, 1))], ['A+B C D', 'A+B+C D', false, false, 'A+B+C D', 'A B+C D']);
+  assert.deepEqual([shape(moveUp(pair, 1)), shape(moveUp(pair, 2)), shape(moveUp(toggleJoin(list, 3), 2))], ['B+A C D', 'C A+B D', 'A C+D B']);
+  assert.deepEqual([shape(removeExercise(pair, 0)), shape(removeExercise(tri, 1))], ['B C D', 'A+C D']);
+  const drop = toggleDrop(list, 0);
+  assert.deepEqual([drop[0].drops, dropText(drop[0]), dropText(toggleDrop(drop, 0)[0]), dropText(list[0])], [[0, 0, 1], 'Drop-set na última série', null, null]);
+  assert.deepEqual([changeExercise(drop, 0, { sets: 4 })[0].drops, changeExercise(drop, 0, { sets: 2 })[0].drops], [[0, 0, 0, 1], [0, 1]]);
+  const some = [{ ...list[0], drops: [1, 0, 2] }];
+  assert.deepEqual([changeExercise(some, 0, { sets: 2 })[0].drops, dropText(some[0]), dropText({ ...some[0], drops: [1, 1, 1] })], [[1, 0], 'Drop-set na 1ª e 3ª séries', 'Drop-set em todas as séries']);
+});
+
+test('ficha montada pelo último treino traz o bi-set e o drop-set', () => {
+  const one = (exercise: string, more = {}) => ({ exercise, reps: 10, weightKg: 20, record: false, ...more });
+  const list = exercisesFrom({ ...done(21, null), sets: [one('A'), one('A'), one('A', { drop: true }), one('A', { drop: true }), one('B', { joined: true }), one('B', { joined: true })] });
+  assert.deepEqual(list, [{ name: 'A', sets: 2, reps: 10, drops: [0, 2] }, { name: 'B', sets: 2, reps: 10, joined: true }]);
+});
+
+test('com quem o exercício se faz junto', () => {
+  const list = withPairs('ABCD', 1, 2).exercises;
+  assert.deepEqual(list.map((_, i) => comboText(list, i)), ['Tri-set com b e c', 'Tri-set com a e c', 'Tri-set com a e b', null]);
 });
 
 test('distância anda de 100 em 100 m até 1 km e depois de meio em meio', () => {

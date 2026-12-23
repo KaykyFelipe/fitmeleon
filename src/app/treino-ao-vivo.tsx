@@ -15,10 +15,10 @@ import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { colors, MODALITIES } from '@/theme';
-import { addItems, doneSets, finish, IDLE_MS, idleMs, madeSets, nextIndex, resume, sessionActivity, setMinutes, type LiveSession } from '@/workouts/live';
+import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession } from '@/workouts/live-store';
 import { savePlan, useMyPlans } from '@/workouts/plan-store';
-import { planChanges, type PlanExercise } from '@/workouts/plans';
+import { hasChanges, planChanges, type PlanExercise } from '@/workouts/plans';
 import { openDrafts, saveWorkout } from '@/workouts/save';
 
 const color = MODALITIES.gym.color;
@@ -27,9 +27,8 @@ const IDLE_CHECK_MS = 15_000;
 
 /** "Depois: série 2 de Supino reto" */
 function nextText(s: LiveSession): string {
-  const i = nextIndex(s);
-  const item = i === null ? undefined : s.items[i];
-  return item ? `Depois: série ${madeSets(item).length + 1} de ${item.name}` : '';
+  const next = turn(s);
+  return next ? `Depois: ${rowName(s.items[next.item], next.row).toLowerCase()} de ${s.items[next.item].name}` : '';
 }
 
 /** A tela não apaga enquanto a pessoa treina. */
@@ -168,6 +167,7 @@ export default function TreinoAoVivoScreen() {
             onStop={() => setPopup(stopPopup(session))}
             onFinish={conclude}
             onMenu={(item) => setPopup({ kind: 'item', item })}
+            onDrop={(item) => setPopup({ kind: 'drop', item })}
             onRest={() => setPopup({ kind: 'rest' })}
             onAdd={() => setAdding(true)}
           />
@@ -207,7 +207,7 @@ export default function TreinoAoVivoScreen() {
           onTitle={(title) => apply((s) => ({ ...s, title }))}
           onMinutes={(minutes) => apply((s) => setMinutes(s, minutes))}
           onBack={() => apply((s) => ({ ...s, phase: 'live' }))}
-          onSave={() => (changes && (changes.order || changes.added.length > 0) ? setAsking(true) : save(null))}
+          onSave={() => (changes && hasChanges(changes) ? setAsking(true) : save(null))}
         />
       )}
       {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}

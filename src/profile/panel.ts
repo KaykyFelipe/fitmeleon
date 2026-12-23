@@ -208,7 +208,7 @@ export function muscleSets(activities: Activity[], span: Span): Map<Muscle, numb
     if (a.modality !== 'gym') continue;
     for (const s of a.sets) {
       const e = findExercise(s.exercise);
-      if (e) for (const m of new Set([e.primary, ...e.secondary])) sets.set(m, (sets.get(m) ?? 0) + 1);
+      if (e && !s.drop) for (const m of new Set([e.primary, ...e.secondary])) sets.set(m, (sets.get(m) ?? 0) + 1);
     }
   }
   return new Map([...sets].sort((a, b) => b[1] - a[1]));

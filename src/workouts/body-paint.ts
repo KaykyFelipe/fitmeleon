@@ -40,7 +40,8 @@ function worked(a: Activity): Map<Muscle, Work> {
   } else if (a.modality === 'gym') {
     for (const s of a.sets) {
       const e = findExercise(s.exercise);
-      if (!e) continue;
+      // Drop-set é a mesma série.
+      if (!e || s.drop) continue;
       add(e.primary, 1, 1);
       e.secondary.forEach((m) => add(m, 1, HELPER));
     }

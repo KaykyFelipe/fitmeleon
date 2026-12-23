@@ -3,9 +3,11 @@ import { StyleSheet, View } from 'react-native';
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { formatHours } from '@/profile/stats';
-import { count } from '@/workouts/describe';
+import { blockAt, blocksOf, comboName } from '@/workouts/combos';
+import { count, joinNames } from '@/workouts/describe';
 import {
-  allSets, canDefer, canRemoveRow, deferItem, doneSets, elapsedMs, finish, madeSets, markAll, moveItem, pause, removeItem, removeRow, setRest, settleIdle, skipItem, type LiveSession,
+  addDrop, allSets, canDefer, canPair, canRemoveDrop, canRemoveRow, deferItem, doneSets, dropSpots, elapsedMs, finish, joinBlocks, madeSets, markAll, moveBlock, pause, removeDrop,
+  removeItem, removeRow, setRest, settleIdle, skipItem, splitItem, type LiveSession,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { restText } from './exercise-card';
@@ -19,6 +21,8 @@ export type Popup =
   | { kind: 'cancel' | 'finish' | 'rest' }
   /** Opções de um exercício, pelo lugar dele na lista. */
   | { kind: 'item'; item: number }
+  /** Em qual série baixar a carga. */
+  | { kind: 'drop'; item: number }
   /** `idle` é há quanto tempo nada é marcado. */
   | { kind: 'idle'; idle: number };
 
@@ -96,21 +100,30 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
       const item = session.items[i];
       const open = item.sets.some((r) => !r.done);
       const size = session.items.length;
-      /** O pop-up continua aberto: dá para subir ou descer vários lugares. */
+      const blocks = blocksOf(session.items);
+      const mine = blockAt(session.items, i);
+      const names = (b: number) => blocks[b].filter((k) => k !== i).map((k) => session.items[k].name);
+      const combo = comboName(blocks[mine].length).toLowerCase();
+      /** Para quem não arrasta: junta com o próximo ou, se não der, com o de cima. */
+      const other = [mine + 1, mine - 1].find((b) => canPair(session, mine, b));
+      /** O pop-up continua aberto: dá para subir ou descer vários lugares. O bi-set anda inteiro. */
       const move = (label: string, to: number) =>
-        session.items[to] && (
+        blocks[to] && (
           <View style={styles.half}>
             <DialogOption
               label={label}
               onPress={() => {
-                apply((s) => moveItem(s, i, to, Date.now()));
-                show({ kind: 'item', item: to });
+                apply((s) => moveBlock(s, mine, to, Date.now()));
+                show({ kind: 'item', item: i + (to > mine ? 1 : -1) * blocks[to].length });
               }}
             />
           </View>
         );
       return (
-        <Dialog title={item.name} text={size > 1 ? `${i + 1}º de ${size} exercícios` : undefined} onClose={close}>
+        <Dialog
+          title={item.name}
+          text={size > 1 ? `${i + 1}º de ${size} exercícios${blocks[mine].length > 1 ? `, em ${combo} com ${joinNames(names(mine)).toLowerCase()}` : ''}` : undefined}
+          onClose={close}>
           <DialogOption
             label="Evolução e como se faz"
             onPress={() => {
@@ -119,16 +132,50 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
             }}
           />
           {open && <DialogOption label="Já fiz: marcar todas as séries" onPress={() => answer((s, now) => markAll(s, i, now))} />}
-          {size > 1 && (
+          {blocks.length > 1 && (
             <View style={styles.pair}>
-              {move('Subir', i - 1)}
-              {move('Descer', i + 1)}
+              {move('Subir', mine - 1)}
+              {move('Descer', mine + 1)}
             </View>
           )}
+          {other !== undefined && (
+            <DialogOption
+              label={`Fazer ${comboName(blocks[mine].length + blocks[other].length).toLowerCase()} com ${joinNames(names(other)).toLowerCase()}`}
+              onPress={() => answer((s, now) => joinBlocks(s, Math.max(mine, other), Math.min(mine, other), now))}
+            />
+          )}
+          {blocks[mine].length > 1 && <DialogOption label={`Separar do ${combo}`} onPress={() => answer((s, now) => splitItem(s, i, now))} />}
           {canDefer(session, i) && <DialogOption label="Deixar para o final" onPress={() => answer((s, now) => deferItem(s, i, now))} />}
-          {open && !item.skipped && <DialogOption label="Pular por hoje" onPress={() => answer((s, now) => skipItem(s, i, now))} />}
           {!item.skipped && canRemoveRow(item) && <DialogOption label="Tirar a última série" onPress={() => answer((s) => removeRow(s, i))} />}
-          {madeSets(item).length === 0 && <DialogOption label="Tirar do treino" onPress={() => answer((s) => removeItem(s, i))} />}
+          {!item.skipped && canRemoveDrop(item) && <DialogOption label="Tirar o drop-set" onPress={() => answer((s) => removeDrop(s, i))} />}
+          <View style={styles.pair}>
+            {open && !item.skipped && (
+              <View style={styles.half}>
+                <DialogOption label="Pular por hoje" onPress={() => answer((s, now) => skipItem(s, i, now))} />
+              </View>
+            )}
+            {madeSets(item).length === 0 && (
+              <View style={styles.half}>
+                <DialogOption label="Tirar do treino" onPress={() => answer((s) => removeItem(s, i))} />
+              </View>
+            )}
+          </View>
+          <TextButton label="Voltar" onPress={close} />
+        </Dialog>
+      );
+    }
+    case 'drop': {
+      const spots = dropSpots(session, popup.item);
+      const many = new Set(spots.map((s) => s.item)).size > 1;
+      return (
+        <Dialog title="Drop-set em qual série?" text="A carga baixa 20%, e você segue sem descansar." onClose={close}>
+          {spots.map(({ item, series, now }) => (
+            <DialogOption
+              key={`${item}-${series}`}
+              label={`${now ? `Agora, na série ${series + 1}` : 'Na última série'}${many ? ` de ${session.items[item].name.toLowerCase()}` : ''}`}
+              onPress={() => answer((s, at) => addDrop(s, item, series, at))}
+            />
+          ))}
           <TextButton label="Voltar" onPress={close} />
         </Dialog>
       );

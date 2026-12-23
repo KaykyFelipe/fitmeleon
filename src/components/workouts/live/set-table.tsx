@@ -13,15 +13,17 @@ import type { Activity } from '@/profile/types';
 import { colors, fonts, mix, MIN_TOUCH, STAGGER } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { findExercise, sameName } from '@/workouts/catalog';
+import { blockAt, blocksOf } from '@/workouts/combos';
 import { kg as kgText } from '@/workouts/describe';
 import { bestLoads, parseNumber } from '@/workouts/form';
 import {
-  addRow, allSets, changeRest, clockText, doneSets, elapsedMs, endRest, goTo, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS, moveItem, nextIndex, pause, pauseRest,
-  resumeRest, sessionActivity, setRow, toggleRow, type LiveSession,
+  addDrop, addRound, allSets, canPair, changeRest, clockText, doneSets, dropSpots, elapsedMs, endRest, goTo, joinBlocks, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS,
+  moveBlock, pause, pauseRest, resumeRest, rowName, rowsInOrder, sessionActivity, setRow, skipGo, toggleRow, turn as turnOf, type LiveSession, type Place,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { BodyMap, type BodyColors } from '../body-map';
-import { ExerciseCard, ROW, rowTop, type Editing, type Field } from './exercise-card';
+import { ExerciseCard, lineTop, ROW, type Editing, type Field } from './exercise-card';
+import { GoBar } from './go-bar';
 import { Keypad } from './keypad';
 import { Reorder, type Held } from './reorder';
 import { RestBar } from './rest-bar';
@@ -83,6 +85,8 @@ type Props = {
   onStop: () => void;
   onFinish: () => void;
   onMenu: (item: number) => void;
+  /** Dá para fazer drop-set em mais de uma série: pergunta qual. */
+  onDrop: (item: number) => void;
   onRest: () => void;
   onAdd: () => void;
 };
@@ -90,7 +94,7 @@ type Props = {
 const GAP = 12;
 
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
-export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onRest, onAdd }: Props) {
+export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
@@ -99,34 +103,45 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   /** A altura de cada cartão, até onde a lista já rolou e quanto dela aparece. */
   const heights = useRef(new Map<string, number>());
+  /** Onde começa a tabela dentro de cada cartão. */
+  const tables = useRef(new Map<string, number>());
   const scrolled = useRef(0);
   const [seen, setSeen] = useState(0);
   const [held, setHeld] = useState<Held | null>(null);
   const drag = useSharedValue(0);
 
-  const { items } = session;
+  const { items, go } = session;
+  /** Cada cartão é um bloco: um exercício ou um bi-set. */
+  const blocks = blocksOf(items);
   /** O mesmo exercício pode entrar duas vezes, e a ordem pode mudar. */
-  const keys = items.map((item, i) => `${items.slice(0, i).filter((x) => x.name === item.name).length}-${item.name}`);
-  const topOf = (i: number) => keys.slice(0, i).reduce((y, k) => y + (heights.current.get(k) ?? 0) + GAP, 0);
-  const show = (i: number) => scroll.current?.scrollTo({ y: Math.max(0, topOf(i) - 8), animated: !reduce });
-  const current = nextIndex(session);
+  const keys = blocks.map(([i]) => `${items.slice(0, i).filter((x) => x.name === items[i].name).length}-${items[i].name}`);
+  const topOf = (b: number) => keys.slice(0, b).reduce((y, k) => y + (heights.current.get(k) ?? 0) + GAP, 0);
+  const show = (b: number) => scroll.current?.scrollTo({ y: Math.max(0, topOf(b) - 8), animated: !reduce });
+  const spot = turnOf(session);
+  const current = spot === null ? null : blockAt(items, spot.item);
   const turn = current === null ? null : keys[current];
   const best = bestLoads(history);
   const row = editing ? items[editing.item]?.sets[editing.row] : undefined;
 
-  /** Rola só o necessário para a linha do teclado ficar à vista. */
-  const reveal = useEffectEvent(() => {
-    if (!editing) return;
-    const top = topOf(editing.item) + rowTop(editing.row);
+  /** Rola só o necessário para a linha ficar à vista. */
+  const reveal = ({ item, row: at }: Place) => {
+    const b = blockAt(items, item);
+    const lines = rowsInOrder(session, item);
+    const k = lines.findIndex((l) => l.item === item && l.row === at);
+    if (k < 0) return;
+    const top = topOf(b) + (tables.current.get(keys[b]) ?? 0) + lineTop(lines, k, blocks[b].length > 1);
     const y = scrolled.current;
     const to = top + ROW + 12 > y + seen ? top + ROW + 12 - seen : top - 12 < y ? top - 12 : y;
     if (to !== y) scroll.current?.scrollTo({ y: Math.max(0, to), animated: !reduce });
+  };
+  const revealField = useEffectEvent(() => {
+    if (editing) reveal(editing);
   });
   useEffect(() => {
-    reveal();
+    revealField();
   }, [editing?.item, editing?.row, seen]);
 
-  // Terminado um exercício, o próximo vem para o alto da tela, depois de dar tempo de ver a última série acender.
+  // Terminado um cartão, o próximo vem para o alto da tela, depois de dar tempo de ver a última série acender.
   const before = useRef(turn);
   const follow = useEffectEvent(() => {
     before.current = turn;
@@ -138,14 +153,23 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
     return () => clearTimeout(timer);
   }, [turn]);
 
+  // Dentro do bi-set, e no drop-set, a próxima linha não pode ficar escondida. O que é para já aparece logo.
+  const followRow = useEffectEvent(() => {
+    if (spot && turn === before.current && !editing && !held && (go || blocks[current ?? 0].length > 1)) reveal(spot);
+  });
+  useEffect(() => {
+    const timer = setTimeout(followRow, 320);
+    return () => clearTimeout(timer);
+  }, [spot?.item, spot?.row, seen]);
+
   // Depois que os cartões se arrumam, fica à vista o que acabou de entrar ou de mudar de lugar. Se a vez mudou junto, é ela que aparece.
-  const [moved, setMoved] = useState<{ item: number } | null>(null);
+  const [moved, setMoved] = useState<{ block: number } | null>(null);
   const size = useRef(items.length);
   const bring = useEffectEvent(() => {
     const more = items.length - size.current;
     size.current = items.length;
-    if (more > 0) show(items.length - 1);
-    else if (more === 0 && moved) show(current !== null && turn !== before.current ? current : moved.item);
+    if (more > 0) show(blocks.length - 1);
+    else if (more === 0 && moved) show(current !== null && turn !== before.current ? current : moved.block);
   });
   useEffect(() => {
     const timer = setTimeout(bring, 220);
@@ -164,7 +188,7 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
     return () => handler.remove();
   }, [close, typing]);
 
-  const field = (item: number, at: number, name: Field) =>
+  const field = ({ item, row: at }: Place, name: Field) =>
     setEditing(editing?.item === item && editing.row === at && editing.field === name ? null : { item, row: at, field: name, typed: null });
 
   const type = (typed: string) => {
@@ -184,32 +208,45 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
     apply((s) => setRow(s, editing.item, editing.row, { [editing.field]: s.items[editing.item].sets[editing.row][editing.field] + by }));
   };
 
-  const grab = (item: number, y: number) => {
-    if (items.length < 2) return;
+  const grab = (block: number, y: number) => {
+    if (blocks.length < 2) return;
     haptic.tap();
     close();
-    setHeld({ item, y: topOf(item) - scrolled.current + y, released: null });
+    setHeld({ item: block, y: topOf(block) - scrolled.current + y, released: null });
   };
   const release = (done: boolean) => setHeld((h) => h && { ...h, released: done ? 'done' : 'canceled' });
-  const place = (to: number) => {
+  const place = (to: number, onto: number | null) => {
     if (!held) return;
+    const from = held.item;
     setHeld(null);
-    if (to === held.item) return;
-    apply((s) => moveItem(s, held.item, to, Date.now()));
-    setMoved({ item: to });
+    if (onto !== null) {
+      haptic.success();
+      apply((s) => joinBlocks(s, from, onto, Date.now()));
+      setMoved({ block: onto > from ? onto - 1 : onto });
+    } else if (to !== from) {
+      apply((s) => moveBlock(s, from, to, Date.now()));
+      setMoved({ block: to });
+    }
   };
 
-  const check = (item: number, at: number) => {
+  const check = ({ item, row: at }: Place) => {
     if (items[item].sets[at].done) haptic.tap();
     else haptic.success();
     close();
     apply((s) => toggleRow(s, item, at, Date.now()));
   };
+  const drop = (item: number) => {
+    close();
+    const spots = dropSpots(session, item);
+    if (spots.length > 1) return onDrop(item);
+    haptic.tap();
+    apply((s) => addDrop(s, spots[0].item, spots[0].series, Date.now()));
+  };
   const next = () => {
     if (!editing || !row) return;
     if (editing.field === 'kg') setEditing({ ...editing, field: 'reps', typed: null });
     else if (row.done) close();
-    else check(editing.item, editing.row);
+    else check(editing);
   };
 
   const finished = current === null && doneSets(session) > 0;
@@ -249,43 +286,47 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
             scrolled.current = e.nativeEvent.contentOffset.y;
           }}
           onLayout={(e) => setSeen(e.nativeEvent.layout.height)}>
-          {items.map((item, i) => {
-            const old = best.get(sameName(item.name));
-            return (
-              <Animated.View
-                key={keys[i]}
-                entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(i, 5) * STAGGER)}
-                layout={reduce ? undefined : LinearTransition.duration(200)}
-                onLayout={(e) => {
-                  heights.current.set(keys[i], e.nativeEvent.layout.height);
-                }}>
-                <ExerciseCard
-                  item={item}
-                  last={lastTime(history, item.name)}
-                  now={now}
-                  restS={session.restS}
-                  current={i === current}
-                  record={old !== undefined && madeSets(item).some((r) => r.kg > old)}
-                  editing={editing?.item === i ? editing : null}
-                  color={color}
-                  clock={clock}
-                  drag={drag}
-                  onGrab={(y) => grab(i, y)}
-                  onRelease={release}
-                  onField={(at, name) => field(i, at, name)}
-                  onCheck={(at) => check(i, at)}
-                  onAdd={() => apply((s) => addRow(s, i))}
-                  onRest={onRest}
-                  onMenu={() => {
-                    close();
-                    onMenu(i);
-                  }}
-                  onOpen={() => openExercise(item.name)}
-                  onReturn={() => apply((s) => goTo(s, i))}
-                />
-              </Animated.View>
-            );
-          })}
+          {blocks.map((block, b) => (
+            <Animated.View
+              key={keys[b]}
+              entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(b, 5) * STAGGER)}
+              layout={reduce ? undefined : LinearTransition.duration(200)}
+              onLayout={(e) => {
+                heights.current.set(keys[b], e.nativeEvent.layout.height);
+              }}>
+              <ExerciseCard
+                members={block.map((i) => {
+                  const item = items[i];
+                  const old = best.get(sameName(item.name));
+                  return { item, at: i, last: lastTime(history, item.name), record: old !== undefined && madeSets(item).some((r) => r.kg > old) };
+                })}
+                lines={rowsInOrder(session, block[0])}
+                now={now}
+                restS={session.restS}
+                turn={b === current ? spot : null}
+                editing={editing}
+                color={color}
+                clock={clock}
+                drag={drag}
+                onGrab={(y) => grab(b, y)}
+                onRelease={release}
+                onTable={(y) => {
+                  tables.current.set(keys[b], y);
+                }}
+                onField={field}
+                onCheck={check}
+                onAdd={() => apply((s) => addRound(s, block[0]))}
+                onDrop={dropSpots(session, block[0]).length > 0 ? () => drop(block[0]) : null}
+                onRest={onRest}
+                onMenu={(i) => {
+                  close();
+                  onMenu(i);
+                }}
+                onOpen={openExercise}
+                onReturn={(i) => apply((s) => goTo(s, i))}
+              />
+            </Animated.View>
+          ))}
           <Tap
             style={[styles.more, { borderColor: mix(color, colors.background, 0.5) }]}
             onPress={() => {
@@ -295,12 +336,19 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
             <MaterialCommunityIcons name="plus" size={20} color={colors.text} />
             <Text style={styles.moreText}>Adicionar exercício</Text>
           </Tap>
-          {items.length > 1 && <Text style={styles.hint}>Para mudar a ordem, segure o nome do exercício e arraste.</Text>}
+          {blocks.length > 1 && (
+            <Text style={styles.hint}>Para mudar a ordem, segure o nome do exercício e arraste. Para fazer bi-set, solte em cima de outro.</Text>
+          )}
         </ScrollView>
-        {held && <Reorder items={items} held={held} drag={drag} color={color} clock={clock} onDone={place} />}
+        {held && (
+          <Reorder
+            blocks={blocks.map((b) => b.map((i) => items[i]))} held={held} joinable={blocks.map((_, b) => canPair(session, held.item, b))} drag={drag} color={color}
+            clock={clock} onDone={place}
+          />
+        )}
       </View>
 
-      {(session.rest || (finished && !typing)) && (
+      {(session.rest || go || (finished && !typing)) && (
         <View style={[styles.footer, { paddingBottom: typing ? 6 : insets.bottom + 12 }]}>
           {session.rest ? (
             <RestBar
@@ -312,6 +360,11 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
               onResume={() => apply((s) => resumeRest(s, Date.now()))}
               onEnd={() => apply(endRest)}
             />
+          ) : go ? (
+            <GoBar
+              key={`${go.item}-${go.row}`} go={go} items={items} color={color} slim={typing} onShow={() => reveal(go)}
+              onSkip={() => apply((s) => skipGo(s, Date.now()))}
+            />
           ) : (
             <Cta label="Concluir treino" icon="check-bold" onPress={onFinish} color={color} />
           )}
@@ -320,7 +373,7 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
       {editing && row && (
         <Keypad
           field={editing.field}
-          title={`Série ${editing.row + 1} de ${items[editing.item].name}`}
+          title={`${rowName(items[editing.item], editing.row)} de ${items[editing.item].name}`}
           kg={row.kg}
           step={items[editing.item].step}
           equipment={findExercise(items[editing.item].name)?.equipment}

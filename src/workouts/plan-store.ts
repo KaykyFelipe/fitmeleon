@@ -9,6 +9,7 @@ import { WOD_FORMATS, type Activity } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 import { start } from './live';
 import { openLiveSession, putLiveSession } from './live-store';
+import { MAX_DROPS } from './combos';
 import { byLetter, planForm, planSession, type Plan, type PlanExercise } from './plans';
 import { newId, openDraft, putDraft, withTimeout } from './save';
 import { SPORTS } from './sports';
@@ -18,7 +19,11 @@ function toPlan(id: string, d: DocumentData): Plan | null {
   const exercises = list(d.exercises)
     .map((e): PlanExercise => {
       const meters = num(e.meters);
-      return { name: text(e.name), sets: num(e.sets) ?? 1, reps: num(e.reps) ?? 0, ...(meters !== null && { meters }) };
+      const drops = Array.isArray(e.drops) ? e.drops.map((n) => Math.min(MAX_DROPS, Math.max(0, num(n) ?? 0))) : [];
+      return {
+        name: text(e.name), sets: num(e.sets) ?? 1, reps: num(e.reps) ?? 0, ...(meters !== null && { meters }), ...(e.joined === true && { joined: true }),
+        ...(drops.some((n) => n > 0) && { drops }),
+      };
     })
     .filter((e) => e.name);
   if (!text(d.letter) || exercises.length === 0) return null;
