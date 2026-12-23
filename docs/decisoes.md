@@ -23,6 +23,8 @@
 | 22/12/2026 | A evolução por exercício fica na página do exercício e na aba Treinos, com carga, 1RM estimado (Epley, até 12 repetições) e volume. A aba Evolução continua para o painel geral. | Proposta do desenvolvimento |
 | 22/12/2026 | O painel da aba Evolução entra na versão 1. | Cliente |
 | 22/12/2026 | O painel mostra 4 semanas, 12 semanas ou 12 meses: cauda do camaleão com os dias de treino, tempo por modalidade, agora e antes, recordes e músculos. Peso, passos e sono esperam a conexão de saúde. | Proposta do desenvolvimento |
+| 22/12/2026 | O peso pode ser registrado à mão, sem esperar a conexão de saúde. | Cliente |
+| 22/12/2026 | Um peso por dia, sempre privado e só com a autorização dos dados do corpo, conferida também na regra do Firestore. O gráfico usa médias nos períodos longos e não diz se subir ou descer é bom. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

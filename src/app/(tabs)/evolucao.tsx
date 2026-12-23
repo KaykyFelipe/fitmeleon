@@ -8,6 +8,7 @@ import { MusclesCard } from '@/components/evolution/muscles-card';
 import { RecordsCard } from '@/components/evolution/records-card';
 import { TailHero } from '@/components/evolution/tail-hero';
 import { TimeCard } from '@/components/evolution/time-card';
+import { WeightCard } from '@/components/evolution/weight-card';
 import { Tail } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
@@ -16,16 +17,20 @@ import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { useMyActivities } from '@/profile/data';
+import { useMyActivities, type Remote } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { periodOf, PERIODS, within, type PeriodId } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
+import type { WeightLog } from '@/profile/weight';
+import { useMyWeights } from '@/profile/weight-store';
 import { colors, fonts } from '@/theme';
 
 const LABELS = PERIODS.map((p) => p.label);
 const UNLIT = Array<null>(28).fill(null);
 
-function Panel({ activities, now }: { activities: Activity[]; now: Date }) {
+type PanelProps = { activities: Activity[]; weights: Remote<WeightLog | null>; now: Date };
+
+function Panel({ activities, weights, now }: PanelProps) {
   const [id, setId] = useState<PeriodId>('4s');
   const period = periodOf(id, now);
   const { label } = PERIODS.find((p) => p.value === id) ?? PERIODS[0];
@@ -47,6 +52,7 @@ function Panel({ activities, now }: { activities: Activity[]; now: Date }) {
         ) : (
           <Cta label="Ir para Treinos" onPress={() => router.navigate('/treinos')} />
         )}
+        <WeightCard weights={weights} period={period} now={now} />
       </View>
     </>
   );
@@ -59,6 +65,7 @@ export default function EvolucaoScreen() {
   const { user } = useAuth();
   const demo = useDemo();
   const activities = useMyActivities(user?.uid);
+  const weights = useMyWeights(user?.uid);
   const [signal] = useState(createScrollSignal);
   const [now, setNow] = useState(() => new Date());
 
@@ -92,16 +99,20 @@ export default function EvolucaoScreen() {
             <Text style={[card.text, styles.center]}>Confira a internet. Sua evolução aparece aqui assim que a conexão voltar.</Text>
           </View>
         ) : list.length === 0 ? (
-          <View style={styles.empty}>
-            <Tail pieces={UNLIT} width={220} />
-            <View style={styles.words}>
-              <Text style={styles.messageTitle}>Sua cauda ainda está apagada</Text>
-              <Text style={[card.text, styles.center]}>Cada dia de treino acende um pedaço dela, na cor do que você treinou.</Text>
+          <>
+            <View style={styles.empty}>
+              <Tail pieces={UNLIT} width={220} />
+              <View style={styles.words}>
+                <Text style={styles.messageTitle}>Sua cauda ainda está apagada</Text>
+                <Text style={[card.text, styles.center]}>Cada dia de treino acende um pedaço dela, na cor do que você treinou.</Text>
+              </View>
+              <Cta label="Fazer o primeiro treino" onPress={() => router.navigate('/treinos')} />
             </View>
-            <Cta label="Fazer o primeiro treino" onPress={() => router.navigate('/treinos')} />
-          </View>
+            {/* Dá para acompanhar o peso antes do primeiro treino. */}
+            <WeightCard weights={weights} period={periodOf('4s', now)} now={now} />
+          </>
         ) : (
-          <Panel key={demo ? 'exemplo' : 'real'} activities={list} now={now} />
+          <Panel key={demo ? 'exemplo' : 'real'} activities={list} weights={weights} now={now} />
         )}
       </ScrollView>
     </ScrollSignal.Provider>

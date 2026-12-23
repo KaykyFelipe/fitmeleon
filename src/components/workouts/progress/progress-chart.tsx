@@ -9,15 +9,16 @@ import { useReduceMotion } from '@/lib/motion';
 import { smoothPath } from '@/lib/smooth-path';
 import { colors, fonts, TIME } from '@/theme';
 import { shortDate } from '@/workouts/describe';
-import { scaleOf, type Point } from '@/workouts/progress';
 
 const HEIGHT = 176;
+/** Com as datas embaixo: serve para guardar o lugar do gráfico antes de ele aparecer. */
+export const PROGRESS_HEIGHT = HEIGHT + 18;
 const TOP = 16;
 const BOTTOM = 14;
 const LEFT = 14;
 const AXIS = 54;
 
-/** A linha acende e corre do primeiro ao último treino. */
+/** A linha acende e corre do primeiro ao último ponto. */
 function NeonLine({ path, width, color }: { path: string; width: number; color: string }) {
   const light = useLight(true);
   const filled = useFlow(1);
@@ -28,28 +29,38 @@ function NeonLine({ path, width, color }: { path: string; width: number; color: 
   );
 }
 
-type Props = {
-  points: Point[];
-  color: string;
-  /** Repetição não se divide: a escala só usa números inteiros. */
-  whole: boolean;
-  now: Date;
-  selected: number;
-  onSelect: (index: number) => void;
-  /** O que o leitor de tela diz de cada treino. */
-  describe: (point: Point) => string;
+export type ChartPoint = {
+  id: string;
+  at: Date;
+  value: number;
+  record?: boolean;
+  /** Lugar na largura, de 0 a 1. Sem ele, os pontos ficam a distâncias iguais. */
+  pos?: number;
 };
 
-/** Um ponto por treino. Tocar, ou passar o mouse, mostra os números daquele dia. Use `key` com a medida para a linha se desenhar de novo. */
-export function ProgressChart({ points, color, whole, now, selected, onSelect, describe }: Props) {
+type Props = {
+  points: ChartPoint[];
+  color: string;
+  /** Linhas do eixo, de baixo para cima. */
+  lines: number[];
+  now: Date;
+  /** Texto das duas pontas; sem ele, é o dia. */
+  edgeName?: (at: Date) => string;
+  selected: number;
+  onSelect: (index: number) => void;
+  /** O que o leitor de tela diz de cada ponto. */
+  describe: (point: ChartPoint, index: number) => string;
+};
+
+/** Um ponto por treino ou por registro de peso. Tocar, ou passar o mouse, mostra os números daquele dia. Use `key` com a medida para a linha se desenhar de novo. */
+export function ProgressChart({ points, color, lines, now, edgeName = (at) => shortDate(at, now), selected, onSelect, describe }: Props) {
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
-  const lines = scaleOf(points.map((p) => p.value), whole);
   const [low, high] = [lines[0], lines[lines.length - 1]];
   const plot = width - LEFT - AXIS;
   const y = (v: number) => HEIGHT - BOTTOM - ((v - low) / (high - low)) * (HEIGHT - BOTTOM - TOP);
-  const at = points.map((p, i) => ({ x: LEFT + (points.length > 1 ? (i * plot) / (points.length - 1) : plot / 2), y: y(p.value) }));
-  // Cada treino é dono da faixa até a metade do caminho para o vizinho: dá para acertar sem mirar no ponto.
+  const at = points.map((p, i) => ({ x: LEFT + plot * (p.pos ?? (points.length > 1 ? i / (points.length - 1) : 0.5)), y: y(p.value) }));
+  // Cada ponto é dono da faixa até a metade do caminho para o vizinho: dá para acertar sem mirar no ponto.
   const edge = (i: number) => (i <= 0 ? 0 : i >= at.length ? LEFT + plot + 12 : (at[i - 1].x + at[i].x) / 2);
   const mark = at[selected];
 
@@ -80,7 +91,7 @@ export function ProgressChart({ points, color, whole, now, selected, onSelect, d
               const size = i === selected ? 16 : points[i].record ? 12 : 9;
               return (
                 <Animated.View
-                  key={points[i].session.id}
+                  key={points[i].id}
                   entering={reduce ? undefined : FadeIn.duration(TIME.fade).delay((i / at.length) * TIME.trace)}
                   pointerEvents="none"
                   style={[
@@ -93,12 +104,12 @@ export function ProgressChart({ points, color, whole, now, selected, onSelect, d
             })}
             {at.map((_, i) => (
               <Pressable
-                key={points[i].session.id}
+                key={points[i].id}
                 style={[styles.hit, { left: edge(i), width: edge(i + 1) - edge(i) }]}
                 onPress={() => pick(i)}
                 onHoverIn={() => onSelect(i)}
                 accessibilityRole="button"
-                accessibilityLabel={describe(points[i])}
+                accessibilityLabel={describe(points[i], i)}
                 aria-selected={i === selected}
               />
             ))}
@@ -107,8 +118,8 @@ export function ProgressChart({ points, color, whole, now, selected, onSelect, d
       </View>
       {points.length > 1 && (
         <View style={styles.dates}>
-          <Text style={styles.date}>{shortDate(points[0].session.at, now)}</Text>
-          <Text style={styles.date}>{shortDate(points[points.length - 1].session.at, now)}</Text>
+          <Text style={styles.date}>{edgeName(points[0].at)}</Text>
+          <Text style={styles.date}>{edgeName(points[points.length - 1].at)}</Text>
         </View>
       )}
     </View>

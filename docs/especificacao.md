@@ -17,7 +17,7 @@ Público inicial: quem já treina e combina modalidades (corrida, academia, cros
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Importar do celular ou do relógio, com percurso no mapa | Gravar a corrida ao vivo pelo app |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
-| Evolução | Painel por período: dias de treino, tempo, comparação, recordes e músculos | Peso e medidas, passos, sono |
+| Evolução | Painel por período: dias de treino, tempo, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
 | Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
@@ -188,8 +188,16 @@ A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o trein
 - **Agora e antes:** dias com treino, tempo e a medida de cada modalidade, ao lado do período anterior. O anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta.
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), corrida mais longa e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
 - **Músculos na academia:** em quantas séries cada músculo trabalhou, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
+- **Peso:** último cartão, com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
 - **Sem treino:** a mesma cauda, apagada, com o caminho para Treinos.
-- **Fica para depois:** peso e medidas, passos e sono, que dependem da conexão de saúde.
+- **Fica para depois:** medidas do corpo, meta de peso no gráfico, e passos, sono e peso da balança, que dependem da conexão de saúde.
+
+### Peso
+Aberta em "Registrar peso", na Evolução.
+
+- **Autorização:** quem pulou os dados do corpo ao criar a conta autoriza aqui, antes de qualquer número. Sem autorização, nada é pedido nem guardado.
+- **Registro:** um por dia, de hoje até 6 dias atrás, digitando ou na régua, de 0,1 em 0,1, na unidade escolhida no onboarding. A régua começa no último peso. Aceita de 35 a 250 kg.
+- **Seus registros:** cada um com a diferença para o anterior. Tocar corrige, mesmo os antigos; a lixeira pede confirmação e apaga. O peso informado ao criar a conta é o primeiro da lista e também pode ser apagado.
 
 ### Conexões de saúde
 Mostra a fonte conectada e seis grupos de dados: Treinos, Distância e rotas, Frequência cardíaca, Passos e energia ativa, Peso e medidas, Sono. Os dois últimos começam desligados.
@@ -335,7 +343,8 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | fonte, dados ligados, última sincronização | o dono | o dono |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
-| `users/{uid}/private/body` | silhueta, altura, peso, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo` | o dono | o dono |
+| `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
+| `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |

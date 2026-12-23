@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
 import type { WorkoutModality } from '@/theme';
+import { dayId } from '@/workouts/form';
 import type { Plan } from '@/workouts/plans';
 import type { Activity, Profile } from './types';
+import type { Weight } from './weight';
 
 /**
  * Dados de exemplo, só no desenvolvimento, para ver o Perfil cheio como no protótipo.
@@ -88,4 +90,15 @@ export function demoActivities(now: Date): Activity[] {
     });
   }
   return list;
+}
+
+/** Peso de exemplo: desce devagar, sobe e desce de um registro para o outro, e tem semanas sem nenhum. */
+export function demoWeights(now: Date): Weight[] {
+  return Array.from({ length: DAYS }, (_, i) => DAYS - 1 - i)
+    .filter((ago) => ago % 4 === 1 && !(ago > 60 && ago < 75))
+    .map((ago) => ({
+      day: dayId(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago)),
+      weightKg: Math.round((74.2 + ago * 0.022 + Math.sin(ago * 2.3) * 0.5) * 10) / 10,
+      start: ago === DAYS - 3,
+    }));
 }
