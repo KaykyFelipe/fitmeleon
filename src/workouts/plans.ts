@@ -148,12 +148,12 @@ export const moveUp = (list: PlanExercise[], i: number): PlanExercise[] =>
 export const suggestedName = (exercises: PlanExercise[], modality: WorkoutModality = 'gym'): string =>
   (modality === 'run' ? (exercises.length > 0 ? `Corrida de ${distance(totalMeters(exercises))}` : '') : muscleTitle(exercises.map((e) => e.name))).slice(0, MAX_PLAN_NAME);
 
-/** Treino ao vivo montado pela ficha: séries e repetições dela, carga da última vez. */
+/** Treino ao vivo montado pela ficha: o número de séries é dela, e a carga e as repetições são da última vez. Na primeira vez, as repetições são as da ficha. */
 export const planSession = (plan: Plan, id: string, history: Activity[]): LiveSession => ({
   ...newSession(id),
   planId: plan.id,
   title: plan.name,
-  items: plan.exercises.map((e) => ({ ...newItem(e.name, history), target: e.sets, reps: e.reps })),
+  items: plan.exercises.map((e) => newItem(e.name, history, e)),
 });
 
 /**

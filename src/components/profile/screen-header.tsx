@@ -8,15 +8,17 @@ import { colors, fonts, MIN_TOUCH } from '@/theme';
 
 /**
  * Topo das telas internas: voltar e título. `fallback` é para onde ir quando a tela foi aberta direto por um link.
- * Com `right`, o título fica no centro e a ação, na outra ponta.
+ * `onBack` troca o que a seta faz. Com `right`, o título fica no centro e a ação, na outra ponta.
  */
-export function ScreenHeader({ title, fallback = '/perfil', right }: { title: string; fallback?: Href; right?: ReactNode }) {
+export function ScreenHeader({ title, fallback = '/perfil', right, onBack }: {
+  title: string; fallback?: Href; right?: ReactNode; onBack?: () => void;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.row, { paddingTop: insets.top + 8 }]}>
       <Pressable
         style={styles.back}
-        onPress={() => (router.canGoBack() ? router.back() : router.replace(fallback))}
+        onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace(fallback)))}
         accessibilityRole="button"
         accessibilityLabel="Voltar">
         <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />

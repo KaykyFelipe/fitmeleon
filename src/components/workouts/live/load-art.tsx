@@ -3,8 +3,6 @@ import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, MODALITIES } from '@/theme';
-import type { Equipment } from '@/workouts/catalog';
-import { kg as kgText } from '@/workouts/describe';
 import { BAR_KG, platesFor } from '@/workouts/live';
 
 const PLATE: Record<number, { color: string; height: number }> = {
@@ -16,7 +14,6 @@ const PLATE: Record<number, { color: string; height: number }> = {
   1.25: { color: colors.textSecondary, height: 26 },
 };
 const STEEL = '#8b9097';
-const SLABS = 9;
 
 /** Um lado da barra. Cada anilha entra deslizando de fora para dentro. */
 function Side({ plates, left }: { plates: number[]; left: boolean }) {
@@ -47,61 +44,26 @@ function barText(kg: number): string {
   return `Barra de ${BAR_KG} kg e, de cada lado, ${parts.join(' + ')} kg`;
 }
 
-/** Desenho da carga marcada na régua, conforme o equipamento. */
-export function LoadArt({ equipment, kg }: { equipment: Equipment | undefined; kg: number }) {
-  if (equipment === 'Barra') {
-    const { plates } = platesFor(kg);
-    return (
-      <View style={styles.box}>
+/** As anilhas de cada lado, contando uma barra de 20 kg. Sem altura para o desenho, só o texto. */
+export function Barbell({ kg, art }: { kg: number; art: boolean }) {
+  const { plates } = platesFor(kg);
+  return (
+    <View style={styles.box}>
+      {art && (
         <View style={styles.art}>
           <View style={styles.bar} />
           <Side plates={plates} left />
           <View style={styles.grip} />
           <Side plates={plates} left={false} />
         </View>
-        <Text style={styles.text}>{barText(kg)}</Text>
-      </View>
-    );
-  }
-  if (equipment === 'Halteres') {
-    const head = 22 + Math.min(1, kg / 40) * 34;
-    const grow = { height: head, transitionProperty: 'height' as const, transitionDuration: 200 };
-    return (
-      <View style={[styles.box, styles.art, styles.pair]} aria-hidden>
-        {[0, 1].map((i) => (
-          <View key={i} style={styles.dumbbell}>
-            <Animated.View style={[styles.head, grow]} />
-            <View style={styles.handle} />
-            <Animated.View style={[styles.head, grow]} />
-          </View>
-        ))}
-      </View>
-    );
-  }
-  if (equipment === 'Polia' || equipment === 'Máquina') {
-    const lit = kg > 0 ? Math.max(1, Math.min(SLABS, Math.round((kg / 100) * SLABS))) : 0;
-    return (
-      <View style={[styles.box, styles.stack]} aria-hidden>
-        {Array.from({ length: SLABS }, (_, i) => (
-          <Animated.View
-            key={i}
-            style={[styles.slab, { backgroundColor: i < lit ? MODALITIES.gym.color : colors.cardBorder, transitionProperty: 'backgroundColor', transitionDuration: 180 }]}
-          />
-        ))}
-      </View>
-    );
-  }
-  // Exercício fora do catálogo: sem equipamento conhecido, o número da régua já diz tudo.
-  if (equipment !== 'Peso do corpo' && kg > 0) return null;
-  return (
-    <View style={[styles.box, styles.only]}>
-      <Text style={styles.text}>{kg > 0 ? `Peso do corpo e mais ${kgText(kg)}` : 'Só o peso do corpo'}</Text>
+      )}
+      <Text style={styles.text}>{barText(kg)}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { height: 92, alignItems: 'center', justifyContent: 'center', gap: 4 },
+  box: { alignItems: 'center', gap: 2, paddingBottom: 10 },
   art: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%', height: 66 },
   bar: { position: 'absolute', left: 0, right: 0, top: 30, height: 6, borderRadius: 3, backgroundColor: STEEL },
   grip: { width: '34%' },
@@ -111,11 +73,4 @@ const styles = StyleSheet.create({
   plate: { borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   plateText: { fontFamily: fonts.title, fontSize: 9, color: colors.onColor },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary, textAlign: 'center' },
-  pair: { gap: 28, height: 92 },
-  dumbbell: { flexDirection: 'row', alignItems: 'center' },
-  head: { width: 20, borderRadius: 6, backgroundColor: MODALITIES.gym.color },
-  handle: { width: 38, height: 8, backgroundColor: STEEL },
-  stack: { gap: 3 },
-  slab: { width: 116, height: 6, borderRadius: 3 },
-  only: { height: 44 },
 });

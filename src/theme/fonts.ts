@@ -24,6 +24,6 @@ export const fonts = {
   title: 'SpaceGrotesk_700Bold',
   titleMedium: 'SpaceGrotesk_600SemiBold',
   number: 'SpaceGrotesk_500Medium',
-  /** Escrita à mão: onboarding e carimbos de conquista. */
+  /** Escrita à mão: onboarding, carimbos de conquista e o recorde no treino ao vivo. */
   handwriting: 'CaveatBrush_400Regular',
 } as const;

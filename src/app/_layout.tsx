@@ -47,7 +47,7 @@ function RootNavigator() {
         <Stack.Screen name="editar-perfil" />
         <Stack.Screen name="configuracoes" />
         <Stack.Screen name="registrar-treino" />
-        {/* O arrasto das réguas não pode virar o gesto de voltar do iPhone. */}
+        {/* O gesto de voltar do iPhone sairia do treino sem perguntar. */}
         <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
         {/* A pasta tocada sobe em Treinos e abre aqui: a tela se dissolve em vez de deslizar. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />

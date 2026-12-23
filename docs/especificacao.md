@@ -168,11 +168,19 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 **Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
 
-- **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
-- **Durante:** um exercício por vez, com o boneco, a última vez, as séries e duas réguas, de carga e de repetições. Na barra, o desenho monta as anilhas de cada lado, contando uma barra de 20 kg. "Fechei a série" marca o que está nas réguas. Dá para desfazer, fazer série extra, trocar a ordem e incluir exercício no meio.
-- **Descanso:** começa sozinho, com 60 segundos. A tela enche de roxo e esvazia com o tempo. Ajustar em 15 segundos vale para os próximos descansos. O celular vibra no fim, com o app aberto.
-- **Recorde:** aparece na hora em que a carga passa de todas as anteriores naquele exercício. A primeira vez no exercício não conta.
-- **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, com limite de 10 horas.
+- **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida, não recomendação de carga.
+- **Durante:** uma tabela com todos os exercícios, um cartão para cada. Cada linha é uma série, com o que foi feito da última vez, a carga, as repetições e o botão de marcar. Carga e repetições já vêm da última vez, em cinza; ficam brancas quando a pessoa muda ou marca. Carga acima da última vez fica lilás.
+- **Marcar:** em qualquer ordem, e tocar de novo desmarca. O exercício da vez tem a borda roxa e, quando ele termina, o próximo sobe para o alto da tela. Dá para adicionar e tirar séries e colocar exercício no meio.
+- **Mudar os números:** tocar na carga ou nas repetições abre um teclado do próprio app, com teclas grandes, vírgula e botões de mais e menos no passo do exercício. Em exercício novo, mudar uma série muda também as de baixo que ainda não foram feitas. Na barra, o teclado mostra as anilhas de cada lado, contando uma barra de 20 kg.
+- **No alto:** duração, carga total, séries feitas e o corpo, que ganha cor a cada série marcada. Em tela com menos de 360 pontos de largura o corpo não aparece.
+- **Descanso:** começa sozinho ao marcar uma série, com 60 segundos, em uma barra embaixo que esvazia com o tempo e não tapa a tabela. Dá para tirar ou pôr 15 segundos, o que vale para os próximos descansos, pausar tocando no tempo, ou pular. O cartão do exercício também deixa escolher de 30 segundos a 3 minutos, para o treino todo. O celular vibra no fim, com o app aberto.
+- **Recorde:** a palavra "recorde!" aparece escrita à mão no cartão quando uma série marcada passa de todas as cargas anteriores naquele exercício. A primeira vez no exercício não conta.
+- **Fim:** o treino só acaba quando a pessoa toca em Concluir. Se faltam séries, um pop-up confirma. O corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, sem as pausas, com limite de 10 horas. Dá para corrigir os minutos antes de salvar; aumentar faz o treino começar mais cedo.
+- **Parar:** a seta do alto e o voltar do celular abrem um pop-up com continuar, pausar, terminar e salvar o que foi feito, ou cancelar.
+- **Pausar:** o relógio para, mesmo com o app fechado, e só volta quando a pessoa toca em Continuar treino. Tocar na duração também pausa.
+- **Cancelar:** pede confirmação e diz quantas séries se perdem. A ficha continua, para começar de novo.
+- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício e tiram a última série.
+- **Esqueceu ligado:** depois de 20 minutos sem marcar nada, o app pergunta se desconta esse tempo.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
 **Minhas fichas.** Cada ficha é uma pasta, e a pessoa dá o nome que quiser: "Segunda-feira", "A", "Perna pesada". As pastas de cada tipo têm orelha e marca próprias: halter, relevo do percurso, kettlebell e casa.
@@ -190,7 +198,7 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 | Casa | Rounds (1 a 20) e exercícios, com as repetições de cada round |
 
 - **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, com a maior carga da última vez.
-- **Começar:** na Musculação, o treino ao vivo com as séries e repetições da ficha. A carga não fica na ficha: vem da última vez. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro: a pessoa corre com o relógio ou o app que já usa.
+- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro: a pessoa corre com o relógio ou o app que já usa.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
