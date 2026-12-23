@@ -1,0 +1,43 @@
+# Gera um .ipa de iPhone sem assinatura, para o Sideloadly assinar com o Apple ID da pessoa.
+# Usado pelo perfil "sideload" do eas.json. Passo a passo em docs/instalar-no-iphone.md.
+build:
+  name: IPA sem assinatura
+  steps:
+    - eas/checkout
+    - eas/use_npm_token
+    - eas/install_node_modules
+    - eas/resolve_build_config
+    - eas/prebuild
+    - run:
+        name: Instalar pods
+        working_directory: ./ios
+        command: pod install
+    - run:
+        name: Compilar sem assinatura
+        working_directory: ./ios
+        command: |
+          set -eo pipefail
+          xcodebuild archive \
+            -workspace Fitmeleon.xcworkspace \
+            -scheme Fitmeleon \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Fitmeleon.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+    - run:
+        name: Montar o .ipa
+        working_directory: ./ios/build
+        command: |
+          set -eo pipefail
+          test -f Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app/main.jsbundle
+          mkdir -p Payload
+          ditto Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app Payload/Fitmeleon.app
+          zip -qry Fitmeleon.ipa Payload
+          ls -lh Fitmeleon.ipa
+    - eas/upload_artifact:
+        name: Enviar o .ipa
+        inputs:
+          type: application-archive
+          path: ios/build/Fitmeleon.ipa
