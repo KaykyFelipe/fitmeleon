@@ -176,6 +176,10 @@ export default function CorridaScreen() {
           demo={demo}
           onRetry={() => sendRuns(uid)}
           onDone={done}
+          onPost={() => {
+            closeRun();
+            router.replace({ pathname: '/novo-post', params: { tipo: 'run' } });
+          }}
         />
       ) : (
         <LiveRun

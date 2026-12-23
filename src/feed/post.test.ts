@@ -1,0 +1,86 @@
+/// <reference types="node" />
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import type { Activity } from '@/profile/types';
+import { attachmentOf, contentsOf, drawing, numbersOf, readyToPost, timeAgo, trimSegments } from './post.ts';
+
+const now = new Date(2026, 11, 23, 18, 0);
+const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
+const activity = (change: Partial<Activity>): Activity => ({
+  id: 'a', modality: 'gym', title: 'Costas e bíceps', startAt: ago(2), durationS: 3120, calories: 400, run: null, sets: [], wod: null, moves: [], ...change,
+});
+const set = (exercise: string, reps: number, weightKg: number) => ({ exercise, reps, weightKg, record: false });
+/** Reta para o norte, um ponto a cada 11 metros. */
+const line = (from: number, points: number) => Array.from({ length: points }, (_, i) => ({ lat: -23.5 + (from + i) * 0.0001, lng: -46.6 }));
+
+test('anexa o último treino do tipo, das últimas 24 horas e ainda não publicado', () => {
+  const list = [activity({ id: 'corrida', modality: 'run' }), activity({ id: 'postado', postId: 'p1' }), activity({ id: 'certo', startAt: ago(5) }), activity({ id: 'antigo', startAt: ago(30) })];
+  assert.equal(readyToPost(list, 'gym', now.getTime())?.id, 'certo');
+  assert.equal(readyToPost(list, 'run', now.getTime())?.id, 'corrida');
+  assert.equal(readyToPost(list, 'meal', now.getTime()), undefined);
+  assert.equal(readyToPost([list[3]], 'gym', now.getTime()), undefined);
+});
+
+test('treino que atravessou o limite conta pelo fim', () => {
+  assert.ok(readyToPost([activity({ startAt: ago(24.5), durationS: 3600 })], 'gym', now.getTime()));
+});
+
+test('o anexo não leva calorias, batimento nem o id do treino', () => {
+  const a = { ...activity({ sets: [set('Remada', 10, 60), set('Remada', 8, 70)] }), avgHeartRate: 150 };
+  const keys = Object.keys(attachmentOf(a)).sort();
+  assert.deepEqual(keys, ['distanceM', 'durationS', 'exercises', 'kind', 'modality', 'moves', 'rounds', 'sets', 'shape', 'splits', 'title', 'volumeKg', 'wod']);
+  assert.deepEqual(attachmentOf(a).exercises, [{ name: 'Remada', sets: 2, reps: 10 }]);
+});
+
+test('números de cada tipo', () => {
+  const sets = Array.from({ length: 8 }, () => set('Remada', 10, 60));
+  assert.deepEqual(numbersOf(attachmentOf(activity({ sets }))).map((n) => n.value), ['4,8 t', '52min', '8']);
+  const run = activity({ modality: 'run', durationS: 2632, run: { distanceM: 8200, elevationM: null } });
+  assert.deepEqual(numbersOf(attachmentOf(run)).map((n) => n.value).slice(0, 2), ['8,2 km', `5'21"`]);
+  const ride = activity({ modality: 'run', durationS: 3600, run: { kind: 'ride', distanceM: 25_000, elevationM: null } });
+  assert.deepEqual(numbersOf(attachmentOf(ride))[1], { value: '25,0', label: 'km/h' });
+  const wod = activity({ modality: 'crossfit', wod: { name: 'Fran', format: 'For Time', result: '8:42', rx: true, record: false } });
+  assert.deepEqual(numbersOf(attachmentOf(wod)).map((n) => n.value), ['8:42', 'RX']);
+  assert.deepEqual(numbersOf(attachmentOf(activity({ durationS: 0 }))), []);
+});
+
+test('drop-set não conta como série, e o bi-set vai junto para quem copia', () => {
+  const drop = { ...set('Rosca', 8, 16), drop: true, joined: true };
+  const a = attachmentOf(activity({ sets: [set('Remada', 10, 60), { ...set('Rosca', 10, 20), joined: true }, drop] }));
+  assert.equal(a.sets, 2);
+  assert.equal(a.volumeKg, 600 + 200 + 128);
+  assert.equal(a.exercises[1].joined, true);
+  assert.deepEqual(a.exercises[1].drops, [1]);
+});
+
+test('o corte das pontas atravessa pausas e some com percurso curto', () => {
+  const [first, second] = trimSegments([line(0, 12), line(100, 60)]);
+  // O primeiro trecho tem 122 metros: some inteiro, e o segundo perde o resto dos 200.
+  assert.equal(second, undefined);
+  assert.ok(first.length < 60 && first[0].lat > line(100, 60)[0].lat);
+  assert.deepEqual(trimSegments([line(0, 30)]), []);
+  assert.deepEqual(drawing([line(0, 30)]), []);
+  assert.deepEqual(drawing([]), []);
+});
+
+test('o desenho do percurso não guarda coordenada', () => {
+  const [path] = drawing([line(0, 200)]);
+  assert.match(path, /^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+)+$/);
+  // Em outra cidade, na mesma latitude, sai igual: não dá para saber onde foi.
+  assert.deepEqual(drawing([line(0, 200).map((p) => ({ ...p, lng: 10 }))]), [path]);
+});
+
+test('lista comprida de exercícios é resumida', () => {
+  const names = ['A', 'B', 'C', 'D', 'E'];
+  assert.equal(contentsOf(attachmentOf(activity({ sets: names.map((n) => set(n, 10, 0)) }))), 'A, B, C e mais 2');
+  assert.equal(contentsOf(attachmentOf(activity({ modality: 'home', moves: [{ name: 'flexões', reps: 50 }, { name: 'Prancha', reps: null }] }))), '50 flexões, Prancha');
+});
+
+test('há quanto tempo', () => {
+  assert.equal(timeAgo(now, now), 'agora');
+  assert.equal(timeAgo(ago(0.5), now), '30 min');
+  assert.equal(timeAgo(ago(3), now), '3 h');
+  assert.equal(timeAgo(ago(26), now), 'ontem');
+  assert.equal(timeAgo(ago(24 * 20), now), '3 dez');
+});

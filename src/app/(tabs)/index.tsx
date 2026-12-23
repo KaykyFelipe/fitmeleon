@@ -1,19 +1,28 @@
 import { router, useScrollToTop } from 'expo-router';
-import { useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { DarkMural } from '@/components/feed/dark-mural';
+import { PostCard } from '@/components/feed/post-card';
+import { Sweep } from '@/components/feed/sweep';
 import { trackHomeScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { HomeHeader, useHomeHeaderHeight, type HomeTab } from '@/components/home-header';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
+import { useFeed } from '@/feed/data';
+import { setJustPosted, useJustPosted } from '@/feed/just-posted';
+import type { Post } from '@/feed/post';
+import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
-import { colors } from '@/theme';
+import { useNow } from '@/lib/now';
+import { colors, fonts, MODALITIES, TIME } from '@/theme';
 
 const EMPTY: Record<HomeTab, { title: string; text: string }> = {
   'Para você': { title: 'Este mural está apagado', text: 'Treinou, correu ou comeu bem?\nO primeiro post acende a luz.' },
   Seguindo: { title: 'Ninguém aceso por aqui', text: 'Quando der para seguir pessoas, os posts delas acendem este mural.' },
   Explorar: { title: 'Ainda no escuro', text: 'Aqui vão ficar a busca de pessoas, os posts em alta e quem combina com você.' },
 };
+const NONE: Post[] = [];
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<HomeTab>('Para você');
@@ -21,28 +30,65 @@ export default function HomeScreen() {
   const bottom = useTabBarSpace();
   const reduce = useReduceMotion();
   const compact = useHomeCompact();
-  const feed = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { user } = useAuth();
+  const feed = useFeed(user?.uid);
+  const now = useNow(60_000);
+  const fresh = useJustPosted();
+  const list = useRef<FlatList<Post>>(null);
   const toTop = useRef<{ scrollToTop: () => void }>(null);
   // Tocar em Início com o Início aberto volta ao topo, onde a navegação aparece inteira.
-  useImperativeHandle(toTop, () => ({ scrollToTop: () => feed.current?.scrollTo({ y: 0, animated: !reduce }) }), [reduce]);
+  useImperativeHandle(toTop, () => ({ scrollToTop: () => list.current?.scrollToOffset({ offset: 0, animated: !reduce }) }), [reduce]);
   useScrollToTop(toTop);
+
+  const forYou = tab === 'Para você';
+  const posts = forYou && feed.status === 'ready' ? feed.value : NONE;
+  const lit = fresh ? posts.find((p) => p.id === fresh) : undefined;
+  const calm = useCallback(() => setJustPosted(null), []);
+
+  useEffect(() => {
+    if (!fresh) return;
+    list.current?.scrollToOffset({ offset: 0, animated: false });
+    if (reduce) calm();
+  }, [calm, fresh, reduce]);
 
   return (
     <View style={styles.screen}>
       <HomeHeader active={tab} onChange={setTab} hidden={compact} />
-      <ScrollView
-        ref={feed}
-        contentContainerStyle={[styles.content, { paddingTop: top + 36, paddingBottom: bottom }]}
+      <FlatList
+        ref={list}
+        data={posts}
+        keyExtractor={(p) => p.id}
+        renderItem={({ item, index }) => (
+          <Animated.View entering={item.id === fresh && !reduce ? FadeInDown.duration(TIME.swap).delay(200) : undefined}>
+            <PostCard post={item} uid={user?.uid} now={new Date(Math.max(now, item.at.getTime()))} delay={120 + Math.min(index, 4) * 140} />
+          </Animated.View>
+        )}
+        ListEmptyComponent={
+          forYou && feed.status === 'loading' ? (
+            <ActivityIndicator color={colors.action} style={styles.loading} />
+          ) : forYou && feed.status === 'error' ? (
+            <Text style={styles.message}>Não deu para carregar os posts. Confira a internet.</Text>
+          ) : (
+            <View style={styles.empty}>
+              <DarkMural key={tab} {...EMPTY[tab]} onLight={forYou ? () => router.push('/novo-post') : undefined} />
+            </View>
+          )
+        }
+        contentContainerStyle={{ paddingTop: top + 6, paddingBottom: bottom }}
         scrollIndicatorInsets={{ top }}
         onScroll={trackHomeScroll}
-        scrollEventThrottle={16}>
-        <DarkMural key={tab} {...EMPTY[tab]} onLight={tab === 'Para você' ? () => router.push('/novo-post') : undefined} />
-      </ScrollView>
+        scrollEventThrottle={16}
+        initialNumToRender={5}
+        windowSize={7}
+      />
+      {lit && !reduce && <Sweep color={MODALITIES[lit.type].color} onEnd={calm} />}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 16, flexGrow: 1 },
+  empty: { paddingTop: 30, paddingHorizontal: 16 },
+  loading: { marginTop: 80 },
+  message: { marginTop: 60, marginHorizontal: 32, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.textSecondary, textAlign: 'center' },
 });

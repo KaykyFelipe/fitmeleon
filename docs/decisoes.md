@@ -64,6 +64,11 @@
 | 23/12/2026 | No fim do treino, a pergunta que já existia também leva o bi-set e o drop-set para a ficha, e na próxima vez eles já vêm montados. | Cliente aprovou a proposta em imagem |
 | 23/12/2026 | Drop-set não conta como série nova nos números, no corpo e na evolução, mas soma no volume. São no máximo três exercícios juntos e quatro drop-sets por série. | Proposta do desenvolvimento |
 | 23/12/2026 | Juntar e separar também ficam nas opções do exercício, para quem não consegue arrastar, e o editor da ficha liga e desliga o bi-set e o drop-set. | Proposta do desenvolvimento |
+| 23/12/2026 | O Início sem posts vira um mural apagado, em neon, com o botão Acender o mural. A folha sai: não dizia nada sobre o app. | Pedido do cliente; o desenho foi aprovado em vídeo |
+| 23/12/2026 | Os posts misturam o X e o Fitfolio: lista contínua com fio de neon na cor do que foi feito, números por cima da foto e um raio, "dar energia", no lugar do coração. | Cliente aprovou a proposta em vídeo |
+| 23/12/2026 | A cor do post é escolhida dentro do Novo post, e a tela inteira muda com ela. O menu com fundo desfocado sai. | Cliente aprovou a proposta em vídeo |
+| 23/12/2026 | Sem servidor por enquanto: o próprio app soma energias e comentários, e as regras do banco só aceitam a conta junto com a energia ou o comentário. | Proposta do desenvolvimento |
+| 23/12/2026 | O percurso publicado é só um desenho, sem coordenadas e sem os 200 metros de cada ponta. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -53,6 +53,14 @@
       ],
       "react-native-health-connect",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "O Fitmeleon usa as fotos que você escolher para montar o seu post.",
+          "cameraPermission": "O Fitmeleon usa a câmera para você tirar a foto do seu post.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "O Fitmeleon usa sua localização para medir a distância e desenhar o percurso da atividade que você começar, mesmo com a tela apagada. O percurso fica só com você.",

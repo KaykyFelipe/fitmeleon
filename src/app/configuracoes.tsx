@@ -8,6 +8,7 @@ import type { IconName } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Toggle } from '@/components/toggle';
+import { unblock, useBlocks } from '@/feed/data';
 import { useAuth } from '@/lib/auth';
 import { setDemo, useDemo } from '@/profile/demo';
 import { colors, fonts } from '@/theme';
@@ -29,6 +30,7 @@ export default function ConfiguracoesScreen() {
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const demo = useDemo();
+  const { mine: blocked } = useBlocks(user?.uid);
 
   return (
     <View style={styles.screen}>
@@ -42,12 +44,19 @@ export default function ConfiguracoesScreen() {
           <Row icon="file-document-outline" label="Termos de Uso" onPress={() => router.push('/termos')} />
           <Row icon="shield-lock-outline" label="Política de Privacidade" onPress={() => router.push('/privacidade')} />
         </View>
+        {user && blocked.length > 0 && (
+          <View style={[card.box, styles.group]}>
+            {blocked.map((b) => (
+              <Row key={b.id} icon="account-cancel-outline" label={b.name || 'Alguém'} hint="Bloqueio seu. Toque para desbloquear" onPress={() => unblock(user.uid, b.id).catch(() => {})} />
+            ))}
+          </View>
+        )}
         {__DEV__ && (
           <View style={[card.box, styles.group]}>
             <Row
               icon="flask-outline"
               label="Dados de exemplo"
-              hint="Só no desenvolvimento. Mostra o Perfil cheio e não grava nada."
+              hint="Só no desenvolvimento. Mostra o Perfil e o mural cheios e não grava nada."
               right={
                 <Toggle
                   value={demo}

@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // Regras de acesso do Fitmeleon (docs/especificacao.md, seções 6 e 9).
-// O servidor (Cloud Functions, SDK Admin) não passa por estas regras: é ele quem grava
-// contadores, sequência, medalhas, linha do tempo e o percurso público.
+// O servidor (Cloud Functions, SDK Admin) não passa por estas regras: é ele quem vai gravar seguidores, sequência,
+// medalhas, linha do tempo e o percurso público. Energia e comentários o app conta, preso às regras de posts.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -151,6 +151,51 @@ service cloud.firestore {
 
     // ---------- Posts ----------
     match /posts/{postId} {
+      function post() {
+        return get(doc('posts', postId)).data;
+      }
+      function postAfter() {
+        return getAfter(doc('posts', postId)).data;
+      }
+
+      // Só fotos guardadas no Storage do projeto: um endereço de fora veria quem abre o feed.
+      function ownPhoto(photo) {
+        return photo.keys().hasOnly(['url', 'path', 'width', 'height'])
+          && photo.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
+          && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
+      }
+
+      // A cópia do treino só leva estes campos. Batimento, peso, calorias e coordenadas não entram nem por engano.
+      function validAttachment(a) {
+        return a == null || (a is map && a.keys().hasOnly(
+          ['modality', 'title', 'durationS', 'kind', 'distanceM', 'splits', 'shape', 'volumeKg', 'sets', 'exercises', 'moves', 'rounds', 'wod']));
+      }
+
+      function validContent(data) {
+        return data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'progress']
+          && data.visibility in ['public', 'followers']
+          && data.text is string && data.text.size() <= 2000
+          && (data.place == null || (data.place is string && data.place.size() <= 100))
+          && data.media is list && data.media.size() <= 2
+          && (data.media.size() < 1 || ownPhoto(data.media[0]))
+          && (data.media.size() < 2 || ownPhoto(data.media[1]))
+          && validAttachment(data.attachment);
+      }
+
+      // Sem servidor, quem muda o contador é o app, e só junto com a energia ou o comentário que ele conta.
+      function countsLike() {
+        let like = /databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid);
+        return changedOnly(['likeCount'])
+          && ((request.resource.data.likeCount == resource.data.likeCount + 1 && !exists(like) && existsAfter(like))
+              || (request.resource.data.likeCount == resource.data.likeCount - 1 && exists(like) && !existsAfter(like)));
+      }
+      function countsComment() {
+        let comment = /databases/$(database)/documents/posts/$(postId)/comments/$(request.resource.data.lastComment);
+        return changedOnly(['commentCount', 'lastComment'])
+          && ((request.resource.data.commentCount == resource.data.commentCount + 1 && !exists(comment) && existsAfter(comment))
+              || (request.resource.data.commentCount == resource.data.commentCount - 1 && exists(comment) && !existsAfter(comment)));
+      }
+
       allow get: if canSeePost(resource.data);
       // Listas (Para você, perfil) só trazem posts públicos ou os da própria pessoa.
       // Posts "Só seguidores" chegam pela linha do tempo (users/{uid}/feed) e são lidos com get.
@@ -158,37 +203,56 @@ service cloud.firestore {
       allow list: if signedIn()
         && (resource.data.visibility == 'public' || resource.data.authorId == request.auth.uid);
       allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['authorId', 'author', 'type', 'text', 'place', 'visibility', 'attachment', 'media',
+          'publicRoute', 'likeCount', 'commentCount', 'lastComment', 'createdAt'])
         && request.resource.data.authorId == request.auth.uid
-        && request.resource.data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'progress']
-        && request.resource.data.visibility in ['public', 'followers']
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 2000
+        && request.resource.data.author.keys().hasOnly(['name'])
+        && request.resource.data.author.name is string
+        && request.resource.data.author.name.size() > 0
+        && request.resource.data.author.name.size() <= 60
+        && validContent(request.resource.data)
         && request.resource.data.likeCount == 0
         && request.resource.data.commentCount == 0
+        && request.resource.data.lastComment == null
         && request.resource.data.publicRoute == null
         && request.resource.data.createdAt == request.time;
-      allow update: if isUser(resource.data.authorId)
-        && changedOnly(['text', 'place', 'visibility', 'media'])
-        && request.resource.data.visibility in ['public', 'followers'];
+      allow update: if signedIn()
+        && ((isUser(resource.data.authorId)
+              && changedOnly(['text', 'place', 'visibility', 'media'])
+              && validContent(request.resource.data))
+            || (canSeePost(resource.data) && (countsLike() || countsComment())));
       allow delete: if isUser(resource.data.authorId);
 
       match /likes/{likerId} {
-        allow read: if canSeePost(get(doc('posts', postId)).data);
-        allow create: if isUser(likerId) && canSeePost(get(doc('posts', postId)).data);
-        allow delete: if isUser(likerId);
+        allow read: if canSeePost(post());
+        allow create: if isUser(likerId)
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time
+          && canSeePost(post())
+          && postAfter().likeCount == post().likeCount + 1;
+        // Ao apagar o post, quem escreveu apaga junto o que está dentro dele.
+        allow delete: if (isUser(likerId) && postAfter().likeCount == post().likeCount - 1)
+          || (isUser(post().authorId) && !existsAfter(doc('posts', postId)));
       }
 
       match /comments/{commentId} {
-        allow read: if canSeePost(get(doc('posts', postId)).data);
+        allow read: if canSeePost(post());
         allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['authorId', 'name', 'text', 'createdAt'])
           && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 60
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
           && request.resource.data.createdAt == request.time
-          && canSeePost(get(doc('posts', postId)).data);
-        allow delete: if isUser(resource.data.authorId)
-          || isUser(get(doc('posts', postId)).data.authorId);
+          && canSeePost(post())
+          && postAfter().commentCount == post().commentCount + 1
+          && postAfter().lastComment == commentId;
+        allow delete: if (isUser(resource.data.authorId) || isUser(post().authorId))
+          && (!existsAfter(doc('posts', postId))
+              || (postAfter().commentCount == post().commentCount - 1 && postAfter().lastComment == commentId));
       }
     }
 

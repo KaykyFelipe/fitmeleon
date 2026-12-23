@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, type DocumentData } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp, setDoc, type DocumentData } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
@@ -10,13 +10,13 @@ import type { WorkoutModality } from '@/theme';
 import { start } from './live';
 import { openLiveSession, putLiveSession } from './live-store';
 import { MAX_DROPS } from './combos';
-import { byLetter, planForm, planSession, type Plan, type PlanExercise } from './plans';
+import { byLetter, freeLetter, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, ofSport, planForm, planSession, type Plan, type PlanExercise } from './plans';
 import { newId, openDraft, putDraft, withTimeout } from './save';
 import { SPORTS } from './sports';
 
-/** Ficha sem lugar ou sem exercício não pode derrubar a tela: ela fica de fora. As antigas não diziam o tipo: são de musculação. */
-function toPlan(id: string, d: DocumentData): Plan | null {
-  const exercises = list(d.exercises)
+/** Exercícios de uma ficha ou de um post. O que não serve fica de fora. */
+export const toExercises = (v: unknown): PlanExercise[] =>
+  list(v)
     .map((e): PlanExercise => {
       const meters = num(e.meters);
       const drops = Array.isArray(e.drops) ? e.drops.map((n) => Math.min(MAX_DROPS, Math.max(0, num(n) ?? 0))) : [];
@@ -26,6 +26,10 @@ function toPlan(id: string, d: DocumentData): Plan | null {
       };
     })
     .filter((e) => e.name);
+
+/** Ficha sem lugar ou sem exercício não pode derrubar a tela: ela fica de fora. As antigas não diziam o tipo: são de musculação. */
+function toPlan(id: string, d: DocumentData): Plan | null {
+  const exercises = toExercises(d.exercises);
   if (!text(d.letter) || exercises.length === 0) return null;
   return {
     id,
@@ -65,6 +69,16 @@ export const savePlan = (uid: string, { id, ...plan }: Plan, isNew: boolean) =>
   withTimeout(
     setDoc(doc(plans(uid), id), { ...plan, updatedAt: serverTimestamp(), ...(isNew && { createdAt: serverTimestamp() }) }, { merge: true }),
   );
+
+/** Vira ficha de Musculação o treino visto no post de alguém, sem as cargas. `false` quando já não cabe outra. */
+export async function copyToPlan(uid: string, name: string, exercises: PlanExercise[]): Promise<boolean> {
+  const mine = (await getDocs(plans(uid))).docs.map((d) => toPlan(d.id, d.data())).filter((p) => p !== null);
+  const letter = freeLetter(ofSport(mine, 'gym'));
+  if (!letter) return false;
+  const copy = { name: name.trim().slice(0, MAX_PLAN_NAME) || 'Treino copiado', exercises: exercises.slice(0, MAX_PLAN_EXERCISES) };
+  await savePlan(uid, { id: newId(), modality: 'gym', letter, format: null, rounds: null, ...copy }, true);
+  return true;
+}
 
 /** Os treinos feitos com a ficha continuam no histórico. */
 export const deletePlan = (uid: string, id: string) => withTimeout(deleteDoc(doc(plans(uid), id)));

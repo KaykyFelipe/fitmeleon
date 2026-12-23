@@ -30,6 +30,15 @@ Confira se as seis chaves do Firebase chegaram, porque elas entram no app na hor
 npx eas-cli@latest env:list preview
 ```
 
+Publique também as regras de acesso, uma vez e sempre que elas mudarem. Sem isso, o app não consegue postar:
+```bash
+npx firebase deploy --only firestore:rules,firestore:indexes
+```
+As fotos dos posts precisam também do Storage ativo, que pede o plano Blaze (veja `docs/como-rodar.md`). Sem ele, dá para postar sem foto:
+```bash
+npx firebase deploy --only storage
+```
+
 ## 2. Gerar o .ipa
 ```bash
 npx eas-cli@latest build --platform ios --profile sideload

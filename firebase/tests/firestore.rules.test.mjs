@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 
 let env;
 
@@ -27,9 +27,46 @@ const profile = (privateAccount = false) => ({
 });
 
 const post = (authorId, visibility) => ({
-  authorId, author: { username: authorId, name: authorId, photoUrl: null }, type: 'run', text: 'oi',
-  place: null, visibility, attachment: null, media: [], publicRoute: null, likeCount: 0, commentCount: 0,
+  authorId, author: { name: authorId }, type: 'run', text: 'oi',
+  place: null, visibility, attachment: null, media: [], publicRoute: null, likeCount: 0, commentCount: 0, lastComment: null,
 });
+const attachment = {
+  modality: 'run', title: 'Longão', durationS: 2600, kind: 'run', distanceM: 8200, splits: [320], shape: ['M0 0L9 9'], volumeKg: 0, sets: 0,
+  exercises: [], moves: [], rounds: null, wod: null,
+};
+const photo = (uid, id) => ({
+  url: 'https://firebasestorage.googleapis.com/v0/b/x/o/a.jpg', path: `users/${uid}/posts/${id}/0.jpg`, width: 10, height: 10,
+});
+
+/** Como o app faz: a energia e o contador entram juntos. `by` é quanto o contador anda. */
+const like = (uid, id, by = 1, as = uid) => {
+  const mine = db(uid);
+  const batch = writeBatch(mine);
+  batch.set(doc(mine, `posts/${id}/likes/${as}`), { createdAt: serverTimestamp() });
+  if (by) batch.update(doc(mine, `posts/${id}`), { likeCount: increment(by) });
+  return batch.commit();
+};
+const unlike = (uid, id, by = -1) => {
+  const mine = db(uid);
+  const batch = writeBatch(mine);
+  batch.delete(doc(mine, `posts/${id}/likes/${uid}`));
+  if (by) batch.update(doc(mine, `posts/${id}`), { likeCount: increment(by) });
+  return batch.commit();
+};
+const comment = (uid, id, commentId, change = {}, count = { commentCount: increment(1), lastComment: commentId }) => {
+  const mine = db(uid);
+  const batch = writeBatch(mine);
+  batch.set(doc(mine, `posts/${id}/comments/${commentId}`), { authorId: uid, name: uid, text: 'boa!', createdAt: serverTimestamp(), ...change });
+  if (count) batch.update(doc(mine, `posts/${id}`), count);
+  return batch.commit();
+};
+const uncomment = (uid, id, commentId, by = -1) => {
+  const mine = db(uid);
+  const batch = writeBatch(mine);
+  batch.delete(doc(mine, `posts/${id}/comments/${commentId}`));
+  if (by) batch.update(doc(mine, `posts/${id}`), { commentCount: increment(by), lastComment: commentId });
+  return batch.commit();
+};
 
 describe('perfis', () => {
   test('a pessoa cria o próprio perfil com contadores zerados', async () => {
@@ -163,14 +200,91 @@ describe('posts', () => {
     await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { likeCount: 1000 }));
     await assertSucceeds(updateDoc(doc(db('ana'), 'posts/p1'), { text: 'editado' }));
   });
-  test('curtir só em nome próprio e só posts visíveis', async () => {
+  test('o post só leva o que o app mostra: nada de batimento, coordenada ou foto de fora', async () => {
+    const ok = { ...post('ana', 'public'), createdAt: serverTimestamp() };
+    const create = (id, change) => setDoc(doc(db('ana'), `posts/${id}`), { ...ok, ...change });
+    await assertSucceeds(create('p1', { attachment, media: [photo('ana', 'p1'), photo('ana', 'p1')], place: 'Parque' }));
+    await assertFails(create('p2', { attachment: { ...attachment, avgHeartRate: 150 } }));
+    await assertFails(create('p3', { attachment: { ...attachment, route: [{ lat: 0, lng: 0 }] } }));
+    await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
+    await assertFails(create('p5', { media: [photo('bia', 'p5')] }));
+    await assertFails(create('p6', { media: [photo('ana', 'p6'), photo('ana', 'p6'), photo('ana', 'p6')] }));
+    await assertFails(create('p7', { author: { name: '' } }));
+    await assertFails(create('p8', { peso: 80 }));
+    await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { media: [{ ...photo('ana', 'p1'), url: 'https://outro.site/a.jpg' }] }));
+    await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { text: 'x'.repeat(2001) }));
+  });
+  test('energia: em nome próprio, uma por pessoa, só em post visível e sempre com o contador', async () => {
     await seed(async (s) => {
       await setDoc(doc(s, 'posts/pub'), post('ana', 'public'));
       await setDoc(doc(s, 'posts/fol'), post('ana', 'followers'));
     });
-    await assertSucceeds(setDoc(doc(db('bia'), 'posts/pub/likes/bia'), { at: 1 }));
-    await assertFails(setDoc(doc(db('bia'), 'posts/pub/likes/caio'), { at: 1 }));
-    await assertFails(setDoc(doc(db('bia'), 'posts/fol/likes/bia'), { at: 1 }));
+    await assertFails(like('bia', 'pub', 0));
+    await assertFails(like('bia', 'pub', 5));
+    await assertFails(like('bia', 'pub', 1, 'caio'));
+    await assertFails(like('bia', 'fol'));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub'), { likeCount: increment(1) }));
+    await assertSucceeds(like('bia', 'pub'));
+    await assertFails(like('bia', 'pub'));
+    await assertSucceeds(like('caio', 'pub'));
+    await assertFails(unlike('bia', 'pub', 0));
+    await assertSucceeds(unlike('bia', 'pub'));
+    await assertFails(unlike('bia', 'pub'));
+    const count = (await getDoc(doc(db('ana'), 'posts/pub'))).data().likeCount;
+    if (count !== 1) throw new Error(`o contador ficou em ${count}`);
+  });
+  test('comentário: em nome próprio, com texto e sempre com o contador; apaga quem escreveu ou quem fez o post', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'posts/pub'), post('ana', 'public'));
+      await setDoc(doc(s, 'posts/fol'), post('ana', 'followers'));
+    });
+    await assertFails(comment('bia', 'pub', 'c0', {}, null));
+    await assertFails(comment('bia', 'pub', 'c0', { authorId: 'caio' }));
+    await assertFails(comment('bia', 'pub', 'c0', { text: '' }));
+    await assertFails(comment('bia', 'pub', 'c0', {}, { commentCount: increment(9), lastComment: 'c0' }));
+    await assertFails(comment('bia', 'fol', 'c0'));
+    await assertSucceeds(comment('bia', 'pub', 'c1'));
+    await assertSucceeds(comment('caio', 'pub', 'c2'));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub'), { commentCount: increment(1), lastComment: 'c1' }));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub/comments/c1'), { text: 'outro' }));
+    await assertFails(uncomment('bia', 'pub', 'c2'));
+    await assertFails(uncomment('bia', 'pub', 'c1', 0));
+    await assertSucceeds(uncomment('bia', 'pub', 'c1'));
+    await assertSucceeds(uncomment('ana', 'pub', 'c2'));
+  });
+  test('apagar o post leva junto as energias e os comentários; outra pessoa não apaga', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'posts/p1'), { ...post('ana', 'public'), likeCount: 12, commentCount: 12 });
+      for (let i = 0; i < 12; i++) {
+        await setDoc(doc(s, `posts/p1/likes/u${i}`), {});
+        await setDoc(doc(s, `posts/p1/comments/c${i}`), { authorId: `u${i}`, name: 'u', text: 'oi' });
+      }
+    });
+    const wipe = (uid, withPost = true) => {
+      const mine = db(uid);
+      const batch = writeBatch(mine);
+      for (let i = 0; i < 12; i++) {
+        batch.delete(doc(mine, `posts/p1/likes/u${i}`));
+        batch.delete(doc(mine, `posts/p1/comments/c${i}`));
+      }
+      if (withPost) batch.delete(doc(mine, 'posts/p1'));
+      return batch.commit();
+    };
+    await assertFails(wipe('bia'));
+    await assertFails(wipe('ana', false));
+    await assertSucceeds(wipe('ana'));
+  });
+  test('bloquear em nome próprio, ver os próprios bloqueios e denunciar', async () => {
+    const block = { blockerId: 'bia', blockedId: 'ana', name: 'Ana', createdAt: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('bia'), 'blocks/bia_ana'), block));
+    await assertFails(setDoc(doc(db('caio'), 'blocks/bia_ana'), block));
+    await assertSucceeds(getDocs(query(collection(db('bia'), 'blocks'), where('blockerId', '==', 'bia'))));
+    await assertSucceeds(getDocs(query(collection(db('ana'), 'blocks'), where('blockedId', '==', 'ana'))));
+    await assertFails(getDocs(query(collection(db('caio'), 'blocks'), where('blockedId', '==', 'ana'))));
+    await assertFails(deleteDoc(doc(db('ana'), 'blocks/bia_ana')));
+    await assertSucceeds(deleteDoc(doc(db('bia'), 'blocks/bia_ana')));
+    await assertSucceeds(setDoc(doc(db('bia'), 'reports/r1'), { reporterId: 'bia', postId: 'p1', status: 'open' }));
+    await assertFails(setDoc(doc(db('bia'), 'reports/r2'), { reporterId: 'caio', postId: 'p1', status: 'open' }));
   });
 });
 

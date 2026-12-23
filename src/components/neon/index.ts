@@ -12,3 +12,4 @@ export { Sign } from './sign';
 export { Stamp } from './stamp';
 export { Tail, tailHeight } from './tail';
 export { Tube } from './tube';
+export { Wire } from './wire';

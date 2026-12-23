@@ -6,7 +6,8 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/count-up';
-import { Empty, Flame, Folder, GlowCard, Liquid, NeonSwitch, Ring, Sign, Stamp, Tail, Tube } from '@/components/neon';
+import { DarkMural } from '@/components/feed/dark-mural';
+import { Empty, Flame, Folder, GlowCard, Liquid, NeonSwitch, Ring, Sign, Stamp, Tail, Tube, Wire } from '@/components/neon';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
@@ -134,6 +135,16 @@ export default function VitrineScreen() {
             </View>
             <Liquid path={DROP} box={[12, 6, 76, 110]} width={64} color={color} level={on ? 0.45 : 0} on={on} style={styles.center} />
           </Section>
+          <Section title="Fio do post">
+            <View style={styles.row}>
+              {[0, 1, 2].map((i) => (
+                <Wire key={i} color={color} on={on} delay={i * 200} spark={round + i} style={styles.wire} />
+              ))}
+            </View>
+          </Section>
+          <Section title="Mural sem posts">
+            <DarkMural title="Este mural está apagado" text="O primeiro post acende a luz." color={color} onLight={() => setRound(round + 1)} />
+          </Section>
           <Section title="Cauda">
             <View style={styles.center}>
               <Tail pieces={DAYS.map((m) => m && MODALITIES[m].color)} width={230} on={on} />
@@ -173,6 +184,7 @@ const styles = StyleSheet.create({
   section: { gap: 18 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   center: { alignSelf: 'center' },
+  wire: { height: 120, marginHorizontal: 50 },
   number: { fontFamily: fonts.title, fontSize: 38, color: colors.text },
   numberSmall: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
 });

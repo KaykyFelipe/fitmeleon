@@ -22,10 +22,10 @@ const hour = (ms: number) => {
   return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void };
+type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void; onPost: () => void };
 
 /** Fim da corrida, da caminhada ou da pedalada. Ela já se salvou: a pessoa só olha e sai. */
-export function Finished({ run, history, color, sending, demo, onRetry, onDone }: Props) {
+export function Finished({ run, history, color, sending, demo, onRetry, onDone, onPost }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { session, track } = run;
@@ -102,6 +102,13 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
           <Text style={styles.statusText}>{sending ? `Salvando a ${word}` : status.text}</Text>
         </View>
         {!sending && !session.saved && !demo && <TextButton label="Tentar salvar agora" onPress={onRetry} />}
+        {/* Só depois de salva: o Novo post busca a atividade no histórico. */}
+        {session.saved && !demo && (
+          <Tap style={[styles.post, { borderColor: color }]} onPress={onPost}>
+            <MaterialCommunityIcons name="lightning-bolt" size={20} color={light} />
+            <Text style={styles.postText}>Postar</Text>
+          </Tap>
+        )}
         <Tap style={[styles.done, { backgroundColor: color }]} onPress={onDone}>
           <Text style={styles.doneText}>Concluir</Text>
         </Tap>
@@ -129,6 +136,8 @@ const styles = StyleSheet.create({
   footer: { ...column, paddingHorizontal: 16, paddingTop: 8, gap: 8 },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 24 },
   statusText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: '#dbe4f0', textAlign: 'center' },
+  post: { flexDirection: 'row', gap: 6, minHeight: 52, borderRadius: 26, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  postText: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text },
   done: { minHeight: 70, borderRadius: 35, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.onColor },
 });
