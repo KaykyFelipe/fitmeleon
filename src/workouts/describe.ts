@@ -1,6 +1,7 @@
 // Caminho direto: os testes rodam no Node, que não conhece o atalho `@/`.
 import { formatHours } from '../profile/stats.ts';
 import type { Activity } from '@/profile/types';
+import { blockAt, blocksOf, comboName, countSeries } from './combos.ts';
 import { isRide, kmh, kmhText } from './run-kinds.ts';
 
 /** Textos das atividades na lista e no detalhe. */
@@ -35,6 +36,13 @@ export function joinNames(names: string[]): string {
   return text.length < 2 ? text.join('') : `${text.slice(0, -1).join(', ')} e ${text[text.length - 1]}`;
 }
 
+/** "Bi-set com rosca direta". `null` para o exercício que se faz sozinho. */
+export function comboText(list: { name: string; joined?: boolean }[], i: number): string | null {
+  const block = blocksOf(list)[blockAt(list, i)];
+  if (!block || block.length < 2) return null;
+  return `${comboName(block.length)} com ${joinNames(block.filter((k) => k !== i).map((k) => list[k].name)).toLowerCase()}`;
+}
+
 export function pace(meters: number, seconds: number): string {
   const total = Math.round(seconds / (meters / 1000));
   return `${Math.floor(total / 60)}'${String(total % 60).padStart(2, '0')}"/km`;
@@ -62,7 +70,7 @@ export function activityLine(a: Activity): string {
       case 'gym': {
         const records = a.sets.filter((s) => s.record).length;
         const volume = Math.round(volumeKg(a));
-        return [time, volume > 0 ? kg(volume) : count(a.sets.length, 'série', 'séries'), records > 0 && count(records, 'recorde', 'recordes')];
+        return [time, volume > 0 ? kg(volume) : count(countSeries(a.sets), 'série', 'séries'), records > 0 && count(records, 'recorde', 'recordes')];
       }
       case 'crossfit':
         return [a.wod?.result || time, a.moves.map((m) => m.name).join(' e ') || false, a.wod ? (a.wod.rx ? 'RX' : 'Adaptado') : false];

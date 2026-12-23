@@ -41,6 +41,8 @@ function toActivity(id: string, d: DocumentData): Activity | null {
       reps: num(s.reps) ?? 0,
       weightKg: num(s.weightKg) ?? 0,
       record: s.record === true,
+      ...(s.drop === true && { drop: true }),
+      ...(s.joined === true && { joined: true }),
     })),
     wod: d.wod
       ? {

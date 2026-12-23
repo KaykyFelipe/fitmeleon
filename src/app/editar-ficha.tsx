@@ -22,8 +22,8 @@ import { lastWorkout } from '@/workouts/live';
 import { sportOf } from '@/workouts/open-exercise';
 import { deletePlan, savePlan, useMyPlans, usePlanDraft } from '@/workouts/plan-store';
 import {
-  changeExercise, distance, exercisesFrom, freeLetter, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveUp, newPlanExercise, ofSport, RUN_STEPS, setTotal,
-  stepMeters, suggestedName, type PlanExercise,
+  canJoinUp, changeExercise, distance, dropText, exercisesFrom, freeLetter, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveUp, newPlanExercise, ofSport,
+  removeExercise, RUN_STEPS, setTotal, stepMeters, suggestedName, toggleDrop, toggleJoin, type PlanExercise,
 } from '@/workouts/plans';
 
 /** O que muda na tela de um tipo de treino para o outro. */
@@ -201,7 +201,7 @@ export default function EditarFichaScreen() {
               <Text style={styles.name}>{e.name}</Text>
               <View style={styles.order}>
                 {i > 0 && <IconButton icon="arrow-up" label={`Subir ${e.name}`} onPress={() => change((l) => moveUp(l, i))} />}
-                <IconButton icon="trash-can-outline" label={`Tirar ${e.name}`} onPress={() => change((l) => l.filter((_, j) => j !== i))} />
+                <IconButton icon="trash-can-outline" label={`Tirar ${e.name}`} onPress={() => change((l) => removeExercise(l, i))} />
               </View>
             </View>
             <View style={styles.tools}>
@@ -229,6 +229,14 @@ export default function EditarFichaScreen() {
                 <Stepper value={e.meters ?? 0} text={distance(e.meters ?? 0)} unit="distância" of={e.name} onStep={(up) => change((l) => stepMeters(l, i, up))} />
               )}
             </View>
+            {modality === 'gym' && (
+              <View style={[styles.wrap, styles.extras]}>
+                {canJoinUp(exercises, i) && (
+                  <Chip label="Bi-set com o de cima" icon="link-variant" selected={e.joined === true} onPress={() => change((l) => toggleJoin(l, i))} color={color} />
+                )}
+                <Chip label={dropText(e) ?? 'Drop-set'} icon="arrow-down-bold" selected={dropText(e) !== null} onPress={() => change((l) => toggleDrop(l, i))} color={color} />
+              </View>
+            )}
           </Animated.View>
         ))}
         {exercises.length > 0 && (
@@ -289,6 +297,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  extras: { paddingTop: 4, paddingBottom: 2 },
   rounds: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
   total: { width: 76, textAlign: 'center', fontFamily: fonts.titleMedium },
   order: { flexDirection: 'row' },

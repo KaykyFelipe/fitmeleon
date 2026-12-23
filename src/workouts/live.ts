@@ -1,13 +1,19 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { findExercise, sameName, type Equipment } from './catalog.ts';
+import { blockAt, blocksOf, canJoin, fromBlocks, MAX_DROPS, seriesAt, seriesOf, spliced } from './combos.ts';
 import { joinNames } from './describe.ts';
 import { bestLoads, newForm, toActivity } from './form.ts';
 import { MUSCLES } from './muscles.ts';
 
 /** Treino ao vivo (docs/especificacao.md, seção 3): uma tabela por exercício, com uma linha por série. Lógica pura, sem tela nem banco. */
 
-export type DoneSet = { reps: number; kg: number };
+export type DoneSet = {
+  reps: number;
+  kg: number;
+  /** Drop-set: baixou a carga e seguiu, sem descansar. É a mesma série da linha de cima. */
+  drop?: boolean;
+};
 
 /** Uma linha da tabela. Antes de ser feita, mostra o que a pessoa pretende fazer. */
 export type SetRow = DoneSet & {
@@ -25,7 +31,12 @@ export type LiveItem = {
   fresh: boolean;
   /** A pessoa pulou. As séries já feitas continuam valendo, e dá para voltar nele. */
   skipped?: boolean;
+  /** Bi-set: uma série deste logo depois de uma do exercício de cima. */
+  joined?: boolean;
 };
+
+/** Uma linha do treino, pelo lugar do exercício e o dela nele. */
+export type Place = { item: number; row: number };
 
 export type LiveSession = {
   /** Salvar duas vezes grava no mesmo lugar, sem duplicar. */
@@ -43,6 +54,8 @@ export type LiveSession = {
   /** `left` é quanto falta, em milissegundos, com o descanso pausado. */
   rest: { endsAt: number; total: number; left?: number | null } | null;
   restS: number;
+  /** O que fazer agora, sem descansar: a carga mais baixa do drop-set ou o outro exercício do bi-set. */
+  go: Place | null;
   /** Treino pausado desde quando. */
   pausedAt: number | null;
   /** Tempo parado que já não conta. */
@@ -64,7 +77,7 @@ export const MAX_MINUTES = 600;
 export const IDLE_MS = 20 * 60_000;
 
 export const newSession = (id: string): LiveSession => ({
-  id, planId: null, phase: 'list', title: '', startedAt: null, lastAt: null, items: [], at: 0, rest: null, restS: 60,
+  id, planId: null, phase: 'list', title: '', startedAt: null, lastAt: null, items: [], at: 0, rest: null, restS: 60, go: null,
   pausedAt: null, pausedMs: 0, lastPausedMs: 0, activeAt: null, minutes: null,
 });
 
@@ -83,7 +96,7 @@ const fits = (kg: number, step: number) => Math.abs(kg / step - Math.round(kg / 
 export function lastTime(history: Activity[], name: string): { at: Date; sets: DoneSet[] } | null {
   const key = sameName(name);
   const last = history.find((a) => a.sets.some((s) => sameName(s.exercise) === key));
-  return last ? { at: last.startAt, sets: last.sets.filter((s) => sameName(s.exercise) === key).map((s) => ({ reps: s.reps, kg: s.weightKg })) } : null;
+  return last ? { at: last.startAt, sets: last.sets.filter((s) => sameName(s.exercise) === key).map((s) => ({ reps: s.reps, kg: s.weightKg, ...(s.drop && { drop: true }) })) } : null;
 }
 
 export const lastSets = (history: Activity[], name: string): DoneSet[] => lastTime(history, name)?.sets ?? [];
@@ -91,17 +104,36 @@ export const lastSets = (history: Activity[], name: string): DoneSet[] => lastTi
 export const heaviest = (sets: DoneSet[]): DoneSet | undefined =>
   sets.reduce<DoneSet | undefined>((best, s) => (!best || s.kg > best.kg || (s.kg === best.kg && s.reps > best.reps) ? s : best), undefined);
 
-/** Cada linha começa pela mesma série da última vez; sem histórico, por uma carga leve e três séries. `plan` é o que a ficha pede. */
-export function newItem(name: string, history: Activity[], plan?: { sets: number; reps: number }): LiveItem {
+/** Quanto a carga baixa no drop-set. */
+const DROP = 0.8;
+
+/** 20% mais leve, em um peso que dá para montar. As repetições são só um palpite: no drop-set, a pessoa vai até onde der. */
+function lowered({ kg, reps }: DoneSet, step: number): DoneSet {
+  const less = Math.min(Math.round((kg * DROP) / step) * step, kg - step);
+  return { kg: Math.max(0, Math.round(less * 100) / 100), reps, drop: true };
+}
+
+/**
+ * Cada linha começa pela mesma série da última vez; sem histórico, por uma carga leve e três séries. `plan` é o que a ficha pede;
+ * `drops` diz quantas vezes a carga baixa em cada série.
+ */
+export function newItem(name: string, history: Activity[], plan?: { sets: number; reps: number; drops?: number[] }): LiveItem {
   const start = START[findExercise(name)?.equipment ?? 'Outros'];
-  const last = lastSets(history, name);
-  const first = last[last.length - 1] ?? { kg: start.kg, reps: plan?.reps ?? 10 };
-  const sets = Array.from({ length: Math.min(MAX_SETS, plan?.sets ?? (last.length || 3)) }, (_, i): SetRow => {
-    const { kg, reps } = last[i] ?? first;
-    return { kg: Math.min(MAX_KG, kg), reps: Math.min(MAX_REPS, Math.max(1, reps)), done: false };
+  const last = seriesOf(lastSets(history, name));
+  const first = last[last.length - 1]?.[0] ?? { kg: start.kg, reps: plan?.reps ?? 10 };
+  const known = Array.from({ length: Math.min(MAX_SETS, plan?.sets ?? (last.length || 3)) }, (_, i) => {
+    const serie = last[i] ?? [first];
+    return plan ? serie.slice(0, 1 + (plan.drops?.[i] ?? 0)) : serie;
   });
   // Quem usa 12 kg não quer botões de 2,5 em 2,5: o passo fica menor.
-  const step = [start.step, 1, 0.5, 0.25].find((n) => sets.every((s) => fits(s.kg, n))) ?? 0.25;
+  const step = [start.step, 1, 0.5, 0.25].find((n) => known.flat().every((s) => fits(s.kg, n))) ?? 0.25;
+  const sets = known.flatMap((serie, i) => {
+    const rows = [...serie];
+    while (rows.length < 1 + Math.min(MAX_DROPS, plan?.drops?.[i] ?? 0)) rows.push(lowered(rows[rows.length - 1], step));
+    return rows.map(({ kg, reps }, k): SetRow => ({
+      kg: Math.min(MAX_KG, kg), reps: Math.min(MAX_REPS, Math.max(1, reps)), done: false, ...(k > 0 && { drop: true }),
+    }));
+  });
   return { name: name.trim(), sets, step, fresh: last.length === 0 };
 }
 
@@ -128,6 +160,13 @@ export function lastWorkout(history: Activity[]): { activity: Activity; names: s
   return { activity, names: [...names.values()] };
 }
 
+/** Repete um treino, com os exercícios que foram feitos juntos. */
+export function repeatWorkout(s: LiveSession, { activity, names }: { activity: Activity; names: string[] }, history: Activity[]): LiveSession {
+  const tied = new Set(activity.sets.filter((x) => x.joined).map((x) => sameName(x.exercise)));
+  const items = names.map((n, i): LiveItem => ({ ...newItem(n, history), ...(i > 0 && tied.has(sameName(n)) && { joined: true }) }));
+  return { ...s, items: [...s.items, ...items] };
+}
+
 const patchItem = (s: LiveSession, i: number, patch: Partial<LiveItem>): LiveSession => ({
   ...s, items: s.items.map((item, j) => (j === i ? { ...item, ...patch } : item)),
 });
@@ -135,7 +174,23 @@ const patchItem = (s: LiveSession, i: number, patch: Partial<LiveItem>): LiveSes
 const patchRow = (s: LiveSession, i: number, j: number, patch: Partial<SetRow>): LiveSession =>
   patchItem(s, i, { sets: s.items[i].sets.map((row, k) => (k === j ? { ...row, ...patch } : row)) });
 
+/** As linhas feitas, com as do drop-set. */
 export const madeSets = (item: LiveItem): SetRow[] => item.sets.filter((row) => row.done);
+
+/** "Série 4", "Drop-set da série 4" */
+export function rowName(item: LiveItem, row: number): string {
+  const { series, drop } = seriesAt(item.sets, row);
+  return drop === 0 ? `Série ${series + 1}` : `Drop-set${drop > 1 ? ` ${drop}` : ''} da série ${series + 1}`;
+}
+
+/** O que foi feito da última vez nesta mesma linha: a mesma série, com a carga baixada o mesmo número de vezes. */
+export function sameRow(last: DoneSet[], item: LiveItem, row: number): DoneSet | undefined {
+  const { series, drop } = seriesAt(item.sets, row);
+  return seriesOf(last)[series]?.[drop];
+}
+
+/** Quantas séries foram feitas. O drop-set faz parte da série dele. */
+export const madeSeries = (item: LiveItem): number => seriesOf(item.sets).filter((serie) => serie.some((row) => row.done)).length;
 
 /** Muda os números de uma linha, feita ou não. */
 export function setRow(s: LiveSession, i: number, j: number, { kg, reps }: Partial<DoneSet>): LiveSession {
@@ -145,48 +200,155 @@ export function setRow(s: LiveSession, i: number, j: number, { kg, reps }: Parti
     ...(kg !== undefined && { kg: Math.min(MAX_KG, Math.max(0, Math.round(kg * 100) / 100)) }),
     ...(reps !== undefined && { reps: Math.min(MAX_REPS, Math.max(1, Math.round(reps))) }),
   };
-  // Na primeira vez, as linhas de baixo acompanham, até a primeira já feita ou já mudada pela pessoa.
-  const stop = item.sets.findIndex((row, k) => k > j && (!item.fresh || row.done || row.own));
-  const sets = item.sets.map((row, k) => (k === j ? { ...row, ...patch, own: true } : k > j && (stop < 0 || k < stop) ? { ...row, ...patch } : row));
+  const changed = { ...item.sets[j], ...patch, own: true };
+  // Na primeira vez, as séries de baixo acompanham, até a primeira já feita ou já mudada pela pessoa.
+  let follow = item.fresh && !changed.drop;
+  let above = { row: changed, moved: patch.kg !== undefined };
+  const sets = item.sets.map((row, k) => {
+    if (k <= j) return k === j ? changed : row;
+    const free = !row.done && !row.own;
+    if (!row.drop && !free) follow = false;
+    // No drop-set, a carga continua 20% abaixo da linha de cima.
+    const moved = row.drop ? free && above.moved : follow;
+    const now = !moved ? row : row.drop ? { ...row, kg: lowered(above.row, item.step).kg } : { ...row, ...patch };
+    above = { row: { ...now, own: true }, moved: moved && patch.kg !== undefined };
+    return now;
+  });
   return patchItem(s, i, { sets });
 }
 
-/** Mais uma série, igual à de cima. */
+/** Mais uma série, igual à de cima e sem drop-set. */
 export function addRow(s: LiveSession, i: number): LiveSession {
-  const sets = s.items[i]?.sets ?? [];
-  return sets.length === 0 || sets.length >= MAX_SETS ? s : patchItem(s, i, { sets: [...sets, { ...sets[sets.length - 1], done: false }] });
+  const series = seriesOf(s.items[i]?.sets ?? []);
+  return series.length === 0 || series.length >= MAX_SETS ? s : patchItem(s, i, { sets: [...s.items[i].sets, { ...series[series.length - 1][0], done: false }] });
 }
 
-/** A última linha pode sair, se não foi feita e não é a única. */
-export const canRemoveRow = (item: LiveItem): boolean => item.sets.length > 1 && !item.sets[item.sets.length - 1].done;
+/** Os exercícios que se fazem juntos com este, e ele mesmo. */
+export const togetherWith = (s: LiveSession, i: number): number[] => blocksOf(s.items).find((b) => b.includes(i)) ?? [i];
+
+/** Mais uma volta: no bi-set, uma série de cada. */
+export const addRound = (s: LiveSession, i: number): LiveSession => togetherWith(s, i).filter((k) => !s.items[k]?.skipped).reduce(addRow, s);
+
+/** A última série pode sair, se não foi feita e não é a única. */
+export const canRemoveRow = (item: LiveItem): boolean => {
+  const series = seriesOf(item.sets);
+  return series.length > 1 && series[series.length - 1].every((row) => !row.done);
+};
 
 export const removeRow = (s: LiveSession, i: number): LiveSession =>
-  s.items[i] && canRemoveRow(s.items[i]) ? patchItem(s, i, { sets: s.items[i].sets.slice(0, -1) }) : s;
+  s.items[i] && canRemoveRow(s.items[i]) ? { ...patchItem(s, i, { sets: seriesOf(s.items[i].sets).slice(0, -1).flat() }), go: null } : s;
+
+/** Onde dá para fazer drop-set. `now`: a série acabou de ser feita, então é só baixar a carga e seguir. */
+export type DropSpot = { item: number; series: number; now: boolean };
+
+/** A série que acabou de ser feita e a última de cada exercício do bloco. Sem carga não há o que baixar. */
+export function dropSpots(s: LiveSession, i: number): DropSpot[] {
+  const block = togetherWith(s, i).filter((k) => !s.items[k].skipped);
+  const made = block.filter((k) => madeSets(s.items[k]).length > 0);
+  const recent = made.includes(s.at) ? s.at : made[made.length - 1];
+  const spots: DropSpot[] = [];
+  if (recent !== undefined) spots.push({ item: recent, series: seriesOf(s.items[recent].sets).findLastIndex((serie) => serie[0].done), now: true });
+  for (const item of block) {
+    const series = seriesOf(s.items[item].sets);
+    if (!series[series.length - 1][0].done) spots.push({ item, series: series.length - 1, now: false });
+  }
+  return spots.filter(({ item, series }) => {
+    const serie = seriesOf(s.items[item].sets)[series];
+    return serie && serie.length <= MAX_DROPS && serie[serie.length - 1].kg > 0;
+  });
+}
+
+/** Mais uma linha, com menos carga, embaixo da série. Se a série já foi feita, é para fazer agora: o descanso para. */
+export function addDrop(s: LiveSession, i: number, series: number, now: number): LiveSession {
+  const item = s.items[i];
+  const all = seriesOf(item?.sets ?? []);
+  if (!all[series] || all[series].length > MAX_DROPS || s.pausedAt !== null) return s;
+  const above = all[series][all[series].length - 1];
+  const row = all.slice(0, series + 1).flat().length;
+  const next = patchItem(s, i, { sets: spliced(item.sets, row, 0, { ...lowered(above, item.step), done: false }) });
+  if (above.done) return { ...next, at: i, rest: null, go: { item: i, row }, activeAt: now };
+  return { ...next, go: s.go?.item === i && s.go.row >= row ? { item: i, row: s.go.row + 1 } : s.go };
+}
+
+/** Da linha `from` em diante, as cargas mais baixas da mesma série que ainda não foram feitas. */
+const withoutDrops = (sets: SetRow[], from: number): SetRow[] => {
+  const end = sets.findIndex((row, k) => k >= from && !row.drop);
+  return sets.filter((row, k) => k < from || (end >= 0 && k >= end) || row.done);
+};
+
+/** O último drop-set que ainda não foi feito. */
+const openDrop = (item: LiveItem): number => {
+  const row = item.sets.findLastIndex((r) => r.drop && !r.done);
+  return row < 0 ? row : item.sets.findIndex((r, k) => !r.done && r.drop && seriesAt(item.sets, k).series === seriesAt(item.sets, row).series);
+};
+
+export const canRemoveDrop = (item: LiveItem): boolean => openDrop(item) >= 0;
+
+export const removeDrop = (s: LiveSession, i: number): LiveSession =>
+  s.items[i] && canRemoveDrop(s.items[i]) ? { ...patchItem(s, i, { sets: withoutDrops(s.items[i].sets, openDrop(s.items[i])) }), go: null } : s;
+
+/** Muda a ordem ou as ligações dos exercícios. `current` é o da vez, pelo lugar que ele tinha. */
+const arrange = (s: LiveSession, blocks: number[][], current: number): LiveSession => ({
+  ...s, items: fromBlocks(s.items, blocks), at: Math.max(0, blocks.flat().indexOf(current)), go: null,
+});
 
 /** Exercício com série feita não sai: seria perder o que a pessoa já marcou. */
 export function removeItem(s: LiveSession, i: number): LiveSession {
   if (!s.items[i] || madeSets(s.items[i]).length > 0) return s;
-  const items = s.items.filter((_, j) => j !== i);
+  const blocks = blocksOf(s.items).map((b) => b.filter((k) => k !== i)).filter((b) => b.length > 0);
   // Lista esvaziada é outro treino: não conta mais para a ficha.
-  const plan = items.length === 0 ? { planId: null, title: '' } : {};
-  return { ...s, ...plan, items, at: Math.max(0, Math.min(items.length - 1, i < s.at ? s.at - 1 : s.at)) };
+  const plan = blocks.length === 0 ? { planId: null, title: '' } : {};
+  return { ...arrange(s, blocks, i !== s.at ? s.at : i < s.items.length - 1 ? i + 1 : i - 1), ...plan };
 }
 
 const isOpen = (item: LiveItem) => !item.skipped && item.sets.some((row) => !row.done);
 
-/** O exercício atual, se ainda falta série; senão, o próximo com série por fazer. `null` quando acabou. */
-export function nextIndex(s: LiveSession): number | null {
+/**
+ * As linhas de um bloco na ordem em que se fazem: 1A, 1B, 2A, 2B, cada uma com o drop-set logo depois. `round` é a volta.
+ * Exercício pulado fica de fora.
+ */
+export function rowsInOrder(s: LiveSession, i: number): (Place & { round: number })[] {
+  const lists = togetherWith(s, i).map((item) => {
+    const { sets, skipped } = s.items[item];
+    return skipped ? [] : sets.map((_, row) => ({ item, row, round: seriesAt(sets, row).series }));
+  });
+  const rounds = Math.max(0, ...lists.flat().map((p) => p.round + 1));
+  return Array.from({ length: rounds }, (_, round) => lists.flatMap((list) => list.filter((p) => p.round === round))).flat();
+}
+
+const undone = (s: LiveSession) => ({ item, row }: Place) => !s.items[item].sets[row].done;
+
+/** A linha da vez: a que não espera descanso ou a primeira por fazer do exercício atual; feito ele, a do próximo. `null` quando acabou. */
+export function turn(s: LiveSession): Place | null {
+  if (s.go && s.items[s.go.item]?.sets[s.go.row]?.done === false) return s.go;
   for (let k = 0; k < s.items.length; k++) {
-    const i = (s.at + k) % s.items.length;
-    if (isOpen(s.items[i])) return i;
+    const next = rowsInOrder(s, (s.at + k) % s.items.length).find(undone(s));
+    if (next) return { item: next.item, row: next.row };
   }
   return null;
 }
 
-export const doneSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + madeSets(item).length, 0);
+/** O exercício da vez. `null` quando acabou. */
+export const nextIndex = (s: LiveSession): number | null => turn(s)?.item ?? null;
+
+/** Feita a linha, a próxima da mesma volta. `null`: a volta acabou, e agora sim descansa. */
+function followUp(s: LiveSession, { item, row }: Place): Place | null {
+  const order = rowsInOrder(s, item);
+  const here = order.findIndex((p) => p.item === item && p.row === row);
+  const left = order.filter((p, k) => p.round === order[here]?.round && undone(s)(p) && (k > here || p.item !== item));
+  const next = left.find((p) => order.indexOf(p) > here) ?? left[0];
+  return next ? { item: next.item, row: next.row } : null;
+}
+
+/** Depois da última série do treino não há descanso. */
+const restNow = (s: LiveSession, now: number): LiveSession => ({
+  ...s, go: null, rest: turn({ ...s, go: null }) === null ? null : { endsAt: now + s.restS * 1000, total: s.restS },
+});
+
+export const doneSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + madeSeries(item), 0);
 
 /** Séries do treino. De um exercício pulado, só contam as feitas. */
-export const allSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + (item.skipped ? madeSets(item) : item.sets).length, 0);
+export const allSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + (item.skipped ? madeSeries(item) : seriesOf(item.sets).length), 0);
 
 /** Carga somada de tudo o que já foi feito. */
 export const liveVolume = (s: LiveSession) => s.items.reduce((sum, item) => sum + madeSets(item).reduce((n, row) => n + row.kg * row.reps, 0), 0);
@@ -204,19 +366,32 @@ export function start(s: LiveSession, now: number): LiveSession {
 /** O que muda sempre que uma série é marcada. A duração corrigida à mão deixa de valer. */
 const marked = (s: LiveSession, now: number) => ({ lastAt: now, lastPausedMs: s.pausedMs, activeAt: now, minutes: null });
 
-/** Marca a série como feita, em qualquer ordem, e começa o descanso; tocar de novo desmarca. Depois da última do treino não há descanso. */
+/** Marca a linha como feita, em qualquer ordem; tocar de novo desmarca. O descanso começa, a não ser que falte algo da mesma volta. */
 export function toggleRow(s: LiveSession, i: number, j: number, now: number): LiveSession {
   const row = s.items[i]?.sets[j];
   if (!row || s.pausedAt !== null) return s;
-  if (row.done) return { ...patchRow(s, i, j, { done: false, own: true }), rest: null, activeAt: now, minutes: null };
-  const next = { ...patchRow(patchItem(s, i, { skipped: false }), i, j, { done: true }), ...marked(s, now), at: i };
-  return { ...next, rest: nextIndex(next) === null ? null : { endsAt: now + s.restS * 1000, total: s.restS } };
+  if (row.done) return { ...patchRow(s, i, j, { done: false, own: true }), rest: null, go: null, activeAt: now, minutes: null };
+  const next = { ...patchRow(patchItem(s, i, { skipped: false }), i, j, { done: true }), ...marked(s, now), at: i, go: null };
+  const go = followUp(next, { item: i, row: j });
+  return go ? { ...next, go, rest: null } : restNow(next, now);
+}
+
+/** Pular o que viria sem descanso. O drop-set não feito sai; o outro exercício do bi-set continua por fazer. */
+export function skipGo(s: LiveSession, now: number): LiveSession {
+  if (!s.go) return s;
+  const { item, row } = s.go;
+  const drop = s.items[item].sets[row].drop;
+  const next = { ...(drop ? patchItem(s, item, { sets: withoutDrops(s.items[item].sets, row) }) : s), go: null, activeAt: now };
+  const order = rowsInOrder(next, item);
+  const here = order.findIndex((p) => p.item === item && p.row === (drop ? row - 1 : row));
+  const go = order.find((p, k) => k > here && p.round === order[here]?.round && undone(next)(p));
+  return go ? { ...next, go: { item: go.item, row: go.row }, rest: null } : restNow(next, now);
 }
 
 /** Séries feitas sem marcar na hora: marca todas as que faltam no exercício, com os números que estão nas linhas. */
 export function markAll(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || s.pausedAt !== null || !s.items[i].sets.some((row) => !row.done)) return s;
-  return { ...patchItem(s, i, { sets: s.items[i].sets.map((row) => ({ ...row, done: true })), skipped: false }), ...marked(s, now), at: i, rest: null };
+  return { ...patchItem(s, i, { sets: s.items[i].sets.map((row) => ({ ...row, done: true })), skipped: false }), ...marked(s, now), at: i, rest: null, go: null };
 }
 
 export const endRest = (s: LiveSession): LiveSession => ({ ...s, rest: null });
@@ -266,38 +441,65 @@ export const settleIdle = (s: LiveSession, discount: boolean, now: number): Live
 /** Pular por hoje. O que já foi feito no exercício continua valendo. */
 export function skipItem(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || !isOpen(s.items[i])) return s;
-  const next = { ...patchItem(s, i, { skipped: true }), activeAt: now };
+  const next = { ...patchItem(s, i, { skipped: true }), go: null, activeAt: now };
   return nextIndex(next) === null ? { ...next, rest: null } : next;
 }
 
-/** Tem outro exercício por fazer além deste. */
-export const canDefer = (s: LiveSession, i: number): boolean => isOpen(s.items[i]) && s.items.some((item, k) => k !== i && isOpen(item));
+/** Tem outro exercício por fazer além deste e dos que se fazem junto com ele. */
+export function canDefer(s: LiveSession, i: number): boolean {
+  const block = togetherWith(s, i);
+  return block.some((k) => isOpen(s.items[k])) && s.items.some((item, k) => !block.includes(k) && isOpen(item));
+}
 
-/** Aparelho ocupado: o exercício vai para o fim da fila. */
+/** Aparelho ocupado: o exercício vai para o fim da fila, com os que se fazem junto. */
 export function deferItem(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || !canDefer(s, i)) return s;
-  const items = [...s.items.filter((_, k) => k !== i), s.items[i]];
-  const at = s.at > i ? s.at - 1 : s.at === i && i === items.length - 1 ? 0 : s.at;
-  return { ...s, items, at, activeAt: now };
+  const blocks = blocksOf(s.items);
+  const from = blockAt(s.items, i);
+  const current = blocks[from].includes(s.at) ? (blocks[from + 1] ?? blocks[0])[0] : s.at;
+  return { ...arrange(s, [...blocks.filter((_, k) => k !== from), blocks[from]], current), activeAt: now };
 }
 
 /**
- * Muda o exercício de lugar. O que a pessoa está fazendo continua sendo o da vez, com duas exceções: se ele mesmo desceu, a vez
- * é de quem ficou no lugar; e se outro foi posto na frente dele, é esse que ela quer fazer agora.
+ * Muda um exercício de lugar, ou o bi-set inteiro: `from` e `to` contam blocos. O que a pessoa está fazendo continua sendo o da vez,
+ * com duas exceções: se ele mesmo desceu, a vez é de quem ficou no lugar; e se outro foi posto na frente dele, é esse que ela quer fazer agora.
  */
-export function moveItem(s: LiveSession, from: number, to: number, now: number): LiveSession {
-  if (from === to || !s.items[from] || !s.items[to]) return s;
-  const items = s.items.filter((_, k) => k !== from);
-  items.splice(to, 0, s.items[from]);
-  const current = nextIndex(s) ?? s.at;
-  const at =
-    from === current || (from > current && to <= current && isOpen(s.items[from]))
-      ? Math.min(from, to)
-      : current - (from < current ? 1 : 0) + (to <= current - (from < current ? 1 : 0) ? 1 : 0);
-  return { ...s, items, at, activeAt: now };
+export function moveBlock(s: LiveSession, from: number, to: number, now: number): LiveSession {
+  const blocks = blocksOf(s.items);
+  if (from === to || !blocks[from] || !blocks[to]) return s;
+  const next = spliced(spliced(blocks, from, 1), to, 0, blocks[from]);
+  const item = nextIndex(s) ?? s.at;
+  const current = blockAt(s.items, item);
+  const ahead = from > current && to <= current && blocks[from].some((k) => isOpen(s.items[k]));
+  return { ...arrange(s, next, from === current || ahead ? next[Math.min(from, to)][0] : item), activeAt: now };
 }
 
-export const finish = (s: LiveSession): LiveSession => (doneSets(s) > 0 ? { ...s, phase: 'end', rest: null } : s);
+/** Faz sentido juntar: cabem em um bi-set ou tri-set, e os dois ainda têm o que fazer. */
+export function canPair(s: LiveSession, a: number, b: number): boolean {
+  const blocks = blocksOf(s.items);
+  const open = (k: number) => blocks[k]?.some((i) => isOpen(s.items[i]));
+  return canJoin(blocks[a], blocks[b]) && Boolean(open(a) && open(b));
+}
+
+/** Bi-set: o bloco `from` passa a ser feito junto com o `onto`, logo depois dele. Se um dos dois é o da vez, os dois passam a ser. */
+export function joinBlocks(s: LiveSession, from: number, onto: number, now: number): LiveSession {
+  const blocks = blocksOf(s.items);
+  if (!canJoin(blocks[from], blocks[onto])) return s;
+  const next = blocks.map((b, k) => (k === onto ? [...b, ...blocks[from]] : b)).filter((_, k) => k !== from);
+  return { ...arrange(s, next, nextIndex(s) ?? s.at), activeAt: now };
+}
+
+/** Desfaz o bi-set. De três, só este sai, e os outros dois continuam juntos. */
+export function splitItem(s: LiveSession, i: number, now: number): LiveSession {
+  const blocks = blocksOf(s.items);
+  const mine = blockAt(s.items, i);
+  if (!blocks[mine] || blocks[mine].length < 2) return s;
+  const rest = blocks[mine].filter((k) => k !== i);
+  const next = spliced(blocks, mine, 1, ...(blocks[mine][0] === i ? [[i], rest] : [rest, [i]]));
+  return { ...arrange(s, next, nextIndex(s) ?? s.at), activeAt: now };
+}
+
+export const finish = (s: LiveSession): LiveSession => (doneSets(s) > 0 ? { ...s, phase: 'end', rest: null, go: null } : s);
 
 /** Mais pesado do que todos os treinos anteriores e do que já foi feito hoje. A primeira vez no exercício não conta. */
 export function isRecord(s: LiveSession, name: string, kg: number, history: Activity[]): boolean {
@@ -337,7 +539,12 @@ export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activ
       ...newForm('gym', s.id, end),
       title: s.title.trim() || defaultTitle(s),
       minutes: String(Math.ceil(durationS / 60)),
-      exercises: s.items.map((i) => ({ name: i.name, sets: madeSets(i).map((d) => ({ reps: String(d.reps), kg: String(d.kg) })) })),
+      exercises: s.items.map((i, k) => ({
+        name: i.name,
+        sets: seriesOf(i.sets).flatMap((serie) => serie.filter((d) => d.done).map((d, n) => ({ reps: String(d.reps), kg: String(d.kg), ...(n > 0 && { drop: true }) }))),
+        // Só foi junto se alguma série do outro também foi feita.
+        joined: togetherWith(s, k).some((other) => other < k && madeSets(s.items[other]).length > 0),
+      })),
     },
     history,
     end,

@@ -9,8 +9,9 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
-import { count } from '@/workouts/describe';
-import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, start, type LiveSession } from '@/workouts/live';
+import { countSeries } from '@/workouts/combos';
+import { comboText, count } from '@/workouts/describe';
+import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, repeatWorkout, start, type LiveSession } from '@/workouts/live';
 import { ExercisePicker, LastWorkoutCard, Thumb } from '../exercise-picker';
 import { IconButton } from '../fields';
 
@@ -43,7 +44,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
         {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
 
         {last && (
-          <LastWorkoutCard title="Repetir o último treino" last={last} color={color} clock={clock} onPress={() => add(last.names)} />
+          <LastWorkoutCard title="Repetir o último treino" last={last} color={color} clock={clock} onPress={() => apply((s) => repeatWorkout(s, last, history))} />
         )}
 
         {items.map((item, i) => (
@@ -54,13 +55,16 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
             style={[card.box, styles.item]}>
             <View style={styles.row}>
               <Thumb name={item.name} color={color} clock={clock} />
-              <Text style={[styles.flex, styles.name]}>{item.name}</Text>
+              <View style={styles.flex}>
+                <Text style={styles.name}>{item.name}</Text>
+                {comboText(items, i) && <Text style={card.text}>{comboText(items, i)}</Text>}
+              </View>
             </View>
             <View style={styles.tools}>
               <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
-              <Text style={styles.target}>{count(item.sets.length, 'série', 'séries')}</Text>
+              <Text style={styles.target}>{count(countSeries(item.sets), 'série', 'séries')}</Text>
               <IconButton
-                icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={item.sets.length >= MAX_SETS}
+                icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={countSeries(item.sets) >= MAX_SETS}
               />
               <View style={styles.flex} />
               <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />

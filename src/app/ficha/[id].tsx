@@ -19,6 +19,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, GLIDE, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
+import { comboText } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { exerciseText, planMeta, type Plan, type PlanExercise } from '@/workouts/plans';
@@ -138,7 +139,14 @@ function Ready({ plan, uid, activities }: ReadyProps) {
         </Text>
         {plan.exercises.map((e, i) => {
           const run = plan.modality === 'run';
-          if (modality === 'gym') return <LastSets key={`${i}-${e.name}`} exercise={e} index={i} history={history} now={now} color={color} clock={clock} onOpen={() => openExercise(e.name)} />;
+          if (modality === 'gym') {
+            return (
+              <LastSets
+                key={`${i}-${e.name}`} exercise={e} combo={comboText(plan.exercises, i)} index={i} history={history} now={now} color={color} clock={clock}
+                onOpen={() => openExercise(e.name)}
+              />
+            );
+          }
           const line = detail(plan, e);
           return (
             <Pressable

@@ -157,7 +157,7 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
-| Musculação | O músculo principal conta 1 por série; os que ajudam, metade | 12 séries |
+| Musculação | O músculo principal conta 1 por série; os que ajudam, metade. Drop-set é a mesma série | 12 séries |
 | Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km a pé |
 | Pedalada | Quadríceps e glúteos; posterior da coxa e panturrilhas contam metade | 36 km |
 | Crossfit e Casa | Uma vez por treino, pelos movimentos informados | 2 treinos |
@@ -174,6 +174,9 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **Durante:** uma tabela com todos os exercícios, um cartão para cada. Cada linha é uma série, com o que foi feito da última vez, a carga, as repetições e o botão de marcar. Carga e repetições já vêm da última vez, em cinza; ficam brancas quando a pessoa muda ou marca. Carga acima da última vez fica lilás.
 - **Marcar:** em qualquer ordem, e tocar de novo desmarca. O exercício da vez tem a borda roxa e, quando ele termina, o próximo sobe para o alto da tela. Dá para adicionar e tirar séries.
 - **Mudar a ordem:** segurar o nome de um exercício por um terço de segundo encolhe os cartões em uma lista, com ele na mão. É só arrastar e soltar no lugar. As séries já feitas vão junto. Quem não consegue arrastar usa Subir e Descer nos três pontos do cartão.
+- **Bi-set:** na mesma lista, parar com o exercício em cima de outro mostra "Solte para fazer juntos". Os dois viram um cartão só, com as linhas na ordem em que se fazem: 1A, 1B, 2A, 2B. Marcada uma linha, a barra de baixo diz qual é o próximo exercício e a carga, e o descanso só começa quando a volta termina. Tri-set é igual, com três, que é o máximo. O bloco muda de lugar inteiro, e "+ Série" põe uma em cada. Passar por cima sem parar só muda a ordem. Os três pontos do cartão também juntam e separam, para quem não consegue arrastar.
+- **Drop-set:** o botão fica ao lado de "+ Série". Abre uma linha embaixo da última série feita, com 20% menos carga, no passo de peso do exercício, e as mesmas repetições. A barra de baixo manda baixar a carga, sem descanso. Dá para mudar os números e repetir, até quatro vezes por série. Se o exercício ainda está no meio, o app pergunta se é agora ou na última série. Drop-set soma no volume, mas não conta como série nova em lugar nenhum do app.
+- **Pular o que é sem descanso:** no drop-set, a linha sai e o descanso começa. No bi-set, o descanso começa, e a série do outro exercício continua por fazer.
 - **Adicionar exercício:** o botão fica embaixo do último cartão e abre a biblioteca. Um toque coloca o exercício no fim da lista, com as séries e a carga da última vez.
 - **Mudar os números:** tocar na carga ou nas repetições abre um teclado do próprio app, com teclas grandes, vírgula e botões de mais e menos no passo do exercício. Em exercício novo, mudar uma série muda também as de baixo que ainda não foram feitas. Na barra, o teclado mostra as anilhas de cada lado, contando uma barra de 20 kg.
 - **No alto:** duração, carga total, séries feitas e o corpo, que ganha cor a cada série marcada. Em tela com menos de 360 pontos de largura o corpo não aparece.
@@ -183,8 +186,8 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **Parar:** a seta do alto e o voltar do celular abrem um pop-up com continuar, pausar, terminar e salvar o que foi feito, ou cancelar.
 - **Pausar:** o relógio para, mesmo com o app fechado, e só volta quando a pessoa toca em Continuar treino. Tocar na duração também pausa.
 - **Cancelar:** pede confirmação e diz quantas séries se perdem. A ficha continua, para começar de novo.
-- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício, mudam a ordem, tiram a última série e, se nenhuma foi feita, tiram o exercício do treino.
-- **Atualizar a ficha:** se a ordem mudou ou entrou exercício novo, tocar em Salvar treino pergunta antes se isso vai para a ficha e mostra como ela fica. Quando mudaram as duas coisas, a pessoa pode aceitar só uma. "Não, foi só hoje" salva o treino e deixa a ficha igual. O exercício novo entra com as séries feitas, e só se teve ao menos uma marcada. Pular ou tirar um exercício hoje não tira da ficha. Treino sem ficha não pergunta nada.
+- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício, mudam a ordem, fazem e desfazem o bi-set, tiram a última série e o drop-set não feito e, se nenhuma foi feita, tiram o exercício do treino.
+- **Atualizar a ficha:** se a ordem ou o bi-set mudou, se teve drop-set ou se entrou exercício novo, tocar em Salvar treino pergunta antes se isso vai para a ficha e mostra como ela fica. Quando mudou mais de uma coisa, a pessoa escolhe quais vão; a ordem e o bi-set vão juntos. "Não, foi só hoje" salva o treino e deixa a ficha igual. O exercício novo entra com as séries feitas, e só se teve ao menos uma marcada. Pular ou tirar um exercício ou um drop-set hoje não tira da ficha. Treino sem ficha não pergunta nada.
 - **Esqueceu ligado:** depois de 20 minutos sem marcar nada, o app pergunta se desconta esse tempo.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
@@ -197,14 +200,14 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 | Tipo | O que a ficha guarda |
 |---|---|
-| Musculação | Exercícios, com séries (1 a 12) e repetições (1 a 100). Pode partir do último treino |
+| Musculação | Exercícios, com séries (1 a 12), repetições (1 a 100), bi-set com o de cima e drop-set. Pode partir do último treino |
 | Corrida | Partes (aquecimento, ritmo leve, ritmo forte, tiro, caminhada, desaquecimento), com vezes e distância |
 | Crossfit | Formato (For Time, AMRAP, EMOM ou outro) e movimentos, com o total de repetições, que pode ficar em branco |
 | Casa | Rounds (1 a 20) e exercícios, com as repetições de cada round |
 
-- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições.
+- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições, e diz se tem bi-set ou drop-set.
 - **Evolução da ficha:** só na Musculação. Segurar a pasta, na aba Treinos ou na ficha aberta, abre a evolução dela; o botão de gráfico na ficha faz o mesmo. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
-- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar treino.
+- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha, com o bi-set e o drop-set já montados. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar treino.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
@@ -295,7 +298,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
 
-Volume é a soma de repetições × carga de todas as séries.
+Volume é a soma de repetições × carga de todas as séries, com as do drop-set.
 
 **Recorde de carga (Proposta):** vale quando a carga passa a maior já registrada naquele exercício em treinos anteriores. Só a série mais pesada do treino leva o selo, e a primeira vez no exercício não conta. No crossfit, a própria pessoa marca o recorde. O selo é decidido ao salvar: apagar um treino antigo não refaz os selos dos outros.
 
@@ -383,6 +386,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Novo post nas outras abas | Some em 180 ms e volta com mola |
 | Opções do treino | Sobem da aba, uma a uma, com mola. No arrasto, a que está sob o dedo cresce e ganha um anel branco |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
+| Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
 | Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |
 | Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
@@ -409,9 +413,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
-| `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros), formato do WOD, rounds, datas | o dono | o dono |
+| `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série), formato do WOD, rounds, datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |

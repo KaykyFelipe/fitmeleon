@@ -10,6 +10,7 @@ import type { Activity } from '@/profile/types';
 import { colors, fonts } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { sameName } from '@/workouts/catalog';
+import { countSeries } from '@/workouts/combos';
 import { kg, volumeKg } from '@/workouts/describe';
 import { bestLoads, onlyDigits, parseNumber } from '@/workouts/form';
 import { defaultTitle, MAX_MINUTES, sessionActivity, type LiveSession } from '@/workouts/live';
@@ -46,7 +47,7 @@ export function Summary({ session, history, color, saving, disabled, message, on
   const numbers = [
     { label: 'Volume', to: Math.round(volumeKg(activity)), format: (n: number) => kg(n) },
     { label: 'Tempo', to: Math.round(activity.durationS / 60), format: (n: number) => `${n} min` },
-    { label: 'Séries', to: activity.sets.length, format: String },
+    { label: 'Séries', to: countSeries(activity.sets), format: String },
   ];
 
   return (

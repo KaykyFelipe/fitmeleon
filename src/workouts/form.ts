@@ -11,8 +11,9 @@ import { sameName } from './catalog.ts';
 export const MANUAL = ['gym', 'crossfit', 'home'] as const;
 export type ManualModality = (typeof MANUAL)[number];
 
-export type SetForm = { reps: string; kg: string };
-export type ExerciseForm = { name: string; sets: SetForm[] };
+/** `drop` e `joined` só vêm do treino ao vivo. */
+export type SetForm = { reps: string; kg: string; drop?: boolean };
+export type ExerciseForm = { name: string; sets: SetForm[]; joined?: boolean };
 export type MoveForm = { name: string; reps: string };
 
 export type WorkoutForm = {
@@ -144,6 +145,8 @@ export function toActivity(f: WorkoutForm, previous: Activity[], now: Date): Omi
       exercise: e.name.trim(),
       reps: parseNumber(s.reps, MAX.reps) ?? 0,
       weightKg: parseNumber(s.kg, MAX.kg, 2) ?? 0,
+      ...(s.drop && { drop: true }),
+      ...(e.joined && { joined: true }),
     })),
   );
   const moves: Move[] = f.moves

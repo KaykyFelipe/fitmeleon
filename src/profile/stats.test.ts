@@ -37,6 +37,11 @@ test('academia: volume é repetições vezes carga', () => {
   assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['1,5 t', '30min', '2']);
 });
 
+test('academia: drop-set soma volume, mas não é série nova', () => {
+  const list = [at(1, { modality: 'gym', sets: [100, 80, 60].map((weightKg, i) => ({ exercise: 'Supino', reps: 10, weightKg, record: false, ...(i > 0 && { drop: true }) })) })];
+  assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['2,4 t', '30min', '1']);
+});
+
 test('crossfit conta recordes e casa conta calorias', () => {
   const list = [at(0, { modality: 'crossfit', wod: { name: 'Fran', format: 'For Time', result: '', rx: true, record: true } }), at(1, { modality: 'home', calories: 210 })];
   assert.deepEqual(weekNumbers(list, 'crossfit', now).map((n) => n.value), ['1', '30min', '1']);

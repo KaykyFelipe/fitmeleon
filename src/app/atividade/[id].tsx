@@ -17,7 +17,8 @@ import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
 import type { Activity, WorkoutSet } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
-import { kg, rate, volumeKg } from '@/workouts/describe';
+import { countSeries, seriesAt } from '@/workouts/combos';
+import { comboText, kg, rate, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { useRoute } from '@/workouts/route';
 import { isRide, kindOf } from '@/workouts/run-kinds';
@@ -32,7 +33,7 @@ function numbers(a: Activity): { label: string; value: string }[] {
     if (a.run.distanceM > 0 && a.durationS > 0) list.push({ label: isRide(a) ? 'Velocidade' : 'Ritmo', value: rate(a) });
     if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
   }
-  if (a.modality === 'gym') list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(a.sets.length) });
+  if (a.modality === 'gym') list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(countSeries(a.sets)) });
   if (a.wod) {
     if (a.wod.result) list.unshift({ label: 'Resultado', value: a.wod.result });
     list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
@@ -43,12 +44,12 @@ function numbers(a: Activity): { label: string; value: string }[] {
 }
 
 /** Séries seguidas do mesmo exercício ficam juntas, na ordem em que foram feitas. */
-function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[] }[] {
-  const groups: { name: string; sets: WorkoutSet[] }[] = [];
+function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[]; joined?: boolean }[] {
+  const groups: { name: string; sets: WorkoutSet[]; joined?: boolean }[] = [];
   for (const s of sets) {
     const last = groups[groups.length - 1];
     if (last?.name === s.exercise) last.sets.push(s);
-    else groups.push({ name: s.exercise, sets: [s] });
+    else groups.push({ name: s.exercise, sets: [s], joined: s.joined });
   }
   return groups;
 }
@@ -80,6 +81,7 @@ export default function AtividadeScreen() {
   }
 
   const { color } = MODALITIES[activity.modality];
+  const exercises = byExercise(activity.sets);
   const d = activity.startAt;
 
   const remove = async () => {
@@ -128,7 +130,7 @@ export default function AtividadeScreen() {
 
         {activity.run?.splits && <SplitsCard kind={kindOf(activity)} splits={activity.run.splits} color={color} />}
 
-        {byExercise(activity.sets).map((g, i) => (
+        {exercises.map((g, i) => (
           <View key={i} style={card.box}>
             <Pressable
               style={({ pressed }) => [styles.link, pressed && styles.pressed]}
@@ -138,9 +140,19 @@ export default function AtividadeScreen() {
               <Text style={[styles.exercise, styles.flex]}>{g.name}</Text>
               <MaterialCommunityIcons name="chart-line" size={20} color={colors.textSecondary} />
             </Pressable>
+            {comboText(exercises, i) && (
+              <View style={styles.combo}>
+                <MaterialCommunityIcons name="link-variant" size={17} color={color} />
+                <Text style={[card.text, styles.flex]}>{comboText(exercises, i)}</Text>
+              </View>
+            )}
             {g.sets.map((s, j) => (
-              <View key={j} style={styles.line}>
-                <Text style={[styles.index, { color }]}>{j + 1}</Text>
+              <View key={j} style={[styles.line, s.drop && styles.drop]}>
+                {s.drop ? (
+                  <MaterialCommunityIcons style={styles.index} name="arrow-down-bold" size={17} color={color} accessibilityLabel="Drop-set" />
+                ) : (
+                  <Text style={[styles.index, { color }]}>{seriesAt(g.sets, j).series + 1}</Text>
+                )}
                 <Text style={styles.set}>
                   {s.reps} {s.weightKg > 0 ? `× ${kg(s.weightKg)}` : s.reps === 1 ? 'repetição' : 'repetições'}
                 </Text>
@@ -205,6 +217,8 @@ const styles = StyleSheet.create({
   link: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginVertical: -10 },
   pressed: { opacity: 0.7 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 28 },
+  drop: { marginLeft: 30 },
+  combo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   index: { width: 20, fontFamily: fonts.titleMedium, fontSize: 15 },
   set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },

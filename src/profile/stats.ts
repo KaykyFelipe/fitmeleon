@@ -1,5 +1,6 @@
 import type { WorkoutModality } from '@/theme';
 // Caminho com extensão: os testes rodam no Node.
+import { countSeries } from '../workouts/combos.ts';
 import { footMeters } from '../workouts/run-kinds.ts';
 import type { Activity } from './types';
 
@@ -50,7 +51,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
       return [
         { label: 'Volume', value: `${decimal(total(week, volumeKg) / 1000)} t` },
         time,
-        { label: 'Séries', value: integer(total(week, (a) => a.sets.length)) },
+        { label: 'Séries', value: integer(total(week, (a) => countSeries(a.sets))) },
       ];
     case 'crossfit':
       return [

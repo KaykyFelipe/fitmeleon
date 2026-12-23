@@ -8,6 +8,7 @@ import { useFlow } from '@/components/neon';
 import { Chip, ChipRow, TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { colors, fonts, MIN_TOUCH, STAGGER } from '@/theme';
+import { countSeries } from '@/workouts/combos';
 import { count, kg, relativeDay, shortDate } from '@/workouts/describe';
 import { bestPoint, bestSet, MAX_POINTS, METRICS, metricsOf, pointsOf, scaleOf, type Metric, type Point, type Session } from '@/workouts/progress';
 import { ProgressChart } from './progress-chart';
@@ -23,7 +24,7 @@ function origin(metric: Metric, { session }: Point): string | null {
   const set = bestSet(metric, session);
   if (metric === 'load') return set && count(set.reps, 'repetição', 'repetições');
   if (metric === 'oneRm') return set && `${kg(set.weightKg)} × ${set.reps}`;
-  return metric === 'reps' ? null : count(session.sets.length, 'série', 'séries');
+  return metric === 'reps' ? null : count(countSeries(session.sets), 'série', 'séries');
 }
 
 function change(metric: Metric, points: Point[], now: Date): string {
@@ -67,7 +68,8 @@ function History({ sessions, color, now }: { sessions: Session[]; color: string;
           </Pressable>
           {session.sets.map((s, i) => (
             <View key={i} style={styles.set}>
-              <Text style={styles.setText}>{s.weightKg > 0 ? `${kg(s.weightKg)} × ${s.reps}` : count(s.reps, 'repetição', 'repetições')}</Text>
+              {s.drop && <MaterialCommunityIcons name="arrow-down-bold" size={16} color={colors.textSecondary} accessibilityLabel="Drop-set" />}
+              <Text style={[styles.setText, s.drop && styles.dropText]}>{s.weightKg > 0 ? `${kg(s.weightKg)} × ${s.reps}` : count(s.reps, 'repetição', 'repetições')}</Text>
               <SetBar share={size(s) / biggest} color={color} delay={i * STAGGER} />
               <View style={styles.mark}>{s.record && <MaterialCommunityIcons name="trophy" size={16} color={colors.text} accessibilityLabel="Recorde" />}</View>
             </View>
@@ -188,6 +190,8 @@ const styles = StyleSheet.create({
   day: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8 },
   set: { minHeight: 30, flexDirection: 'row', alignItems: 'center', gap: 10 },
   setText: { minWidth: 92, fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text },
+  /** Com a seta, as barras continuam começando no mesmo lugar. */
+  dropText: { minWidth: 66 },
   track: { flex: 1, height: 10, borderRadius: 5, backgroundColor: colors.divider, overflow: 'hidden' },
   fill: { height: 10, borderRadius: 5 },
   /** Espaço fixo, para as barras terem sempre a mesma régua. */

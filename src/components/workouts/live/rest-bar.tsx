@@ -46,20 +46,20 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
     <Animated.View
       entering={reduce ? undefined : SlideInDown.duration(TIME.swap)}
       exiting={reduce ? undefined : SlideOutDown.duration(TIME.fade)}
-      style={[styles.bar, slim && styles.slim, { backgroundColor: mix(color, colors.background, 0.3) }]}>
+      style={[barStyles.bar, slim && barStyles.slim, { backgroundColor: mix(color, colors.background, 0.3) }]}>
       <Animated.View
-        style={[styles.fill, { backgroundColor: color, width: `${share * 100}%` }, !reduce && { transitionProperty: 'width', transitionDuration: 200, transitionTimingFunction: 'linear' }]}
+        style={[barStyles.fill, { backgroundColor: color, width: `${share * 100}%` }, !reduce && { transitionProperty: 'width', transitionDuration: 200, transitionTimingFunction: 'linear' }]}
       />
       <Pressable
-        style={[styles.time, slim && styles.line]} onPress={paused ? onResume : onPause} accessibilityRole="button"
+        style={[barStyles.time, slim && barStyles.line]} onPress={paused ? onResume : onPause} accessibilityRole="button"
         accessibilityLabel={`${paused ? 'Descanso pausado' : 'Descanso'}: ${clock}. ${paused ? 'Continuar' : 'Pausar'}`}>
-        <View style={styles.label}>
+        <View style={barStyles.label}>
           <MaterialCommunityIcons name={paused ? 'play' : 'pause'} size={15} color={colors.onColor} />
-          <Text style={styles.labelText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          <Text style={barStyles.labelText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
             {paused ? 'Pausado' : 'Descanso'}
           </Text>
         </View>
-        <Text style={[styles.clock, slim && styles.clockSlim]} maxFontSizeMultiplier={1.1}>
+        <Text style={[barStyles.clock, slim && barStyles.clockSlim]} maxFontSizeMultiplier={1.1}>
           {clock}
         </Text>
       </Pressable>
@@ -70,17 +70,18 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
   );
 }
 
-function Small({ label, spoken, onPress, strong = false }: { label: string; spoken: string; onPress: () => void; strong?: boolean }) {
+export function Small({ label, spoken, onPress, strong = false }: { label: string; spoken: string; onPress: () => void; strong?: boolean }) {
   return (
-    <Pressable style={({ pressed }) => [styles.small, strong && styles.strong, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}>
-      <Text style={[styles.smallText, strong && styles.strongText]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+    <Pressable style={({ pressed }) => [barStyles.small, strong && barStyles.strong, pressed && barStyles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}>
+      <Text style={[barStyles.smallText, strong && barStyles.strongText]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
         {label}
       </Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
+/** A barra do que vem sem descanso tem a mesma forma. */
+export const barStyles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 72, borderRadius: 36, paddingLeft: 20, paddingRight: 12, overflow: 'hidden' },
   slim: { height: 48, borderRadius: 24, paddingRight: 2 },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },

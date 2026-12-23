@@ -5,9 +5,9 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import {
-  addItems, addRow, allSets, canDefer, changeRest, clockText, defaultTitle, deferItem, doneSets, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord,
-  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveItem, newSession, nextIndex, pause, pauseRest, platesFor, removeItem, removeRow, resume, resumeRest,
-  sessionActivity, setMinutes, setRest, setRow, settleIdle, skipItem, start, toggleRow, upgradeItem, type LiveSession,
+  addDrop, addItems, addRound, addRow, allSets, canDefer, canRemoveDrop, changeRest, clockText, defaultTitle, deferItem, doneSets, dropSpots, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord, joinBlocks,
+  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, newSession, nextIndex, pause, pauseRest, platesFor, removeDrop, removeItem, removeRow, repeatWorkout, resume, resumeRest,
+  rowsInOrder,  sessionActivity, setMinutes, setRest, setRow, settleIdle, skipGo, skipItem, splitItem, start, toggleRow, turn, upgradeItem, type LiveSession,
 } from './live.ts';
 
 const T0 = new Date(2026, 11, 22, 19, 0).getTime();
@@ -200,19 +200,135 @@ test('mudar de lugar: a vez acompanha o que a pessoa quis dizer', () => {
   const now = (s: LiveSession) => s.items[nextIndex(s) ?? 0].name[0];
   const s = set(session(['A', 'B', 'C', 'D']), min(1));
   // O da vez desce: quem ficou no lugar dele assume, e a série feita vai junto.
-  const down = moveItem(s, 0, 2, min(2));
+  const down = moveBlock(s, 0, 2, min(2));
   assert.deepEqual([names(down), now(down), madeSets(down.items[2]).length, down.activeAt], ['BCAD', 'B', 1, min(2)]);
   // Outro sobe para cima do da vez: a pessoa quer fazer ele agora.
-  assert.deepEqual([names(moveItem(s, 2, 0, 0)), now(moveItem(s, 2, 0, 0))], ['CABD', 'C']);
+  assert.deepEqual([names(moveBlock(s, 2, 0, 0)), now(moveBlock(s, 2, 0, 0))], ['CABD', 'C']);
   // Mexer nos que vêm depois não muda a vez, nem quando ela não está no alto.
-  assert.deepEqual([names(moveItem(s, 3, 1, 0)), now(moveItem(s, 3, 1, 0))], ['ADBC', 'A']);
+  assert.deepEqual([names(moveBlock(s, 3, 1, 0)), now(moveBlock(s, 3, 1, 0))], ['ADBC', 'A']);
   const third = goTo(s, 2);
-  assert.deepEqual([names(moveItem(third, 0, 3, 0)), now(moveItem(third, 0, 3, 0))], ['BCDA', 'C']);
-  assert.deepEqual([names(moveItem(third, 2, 0, 0)), now(moveItem(third, 2, 0, 0))], ['CABD', 'C']);
+  assert.deepEqual([names(moveBlock(third, 0, 3, 0)), now(moveBlock(third, 0, 3, 0))], ['BCDA', 'C']);
+  assert.deepEqual([names(moveBlock(third, 2, 0, 0)), now(moveBlock(third, 2, 0, 0))], ['CABD', 'C']);
   // Pulado que sobe continua pulado.
-  const skipped = moveItem(skipItem(s, 1, 0), 1, 0, 0);
+  const skipped = moveBlock(skipItem(s, 1, 0), 1, 0, 0);
   assert.deepEqual([names(skipped), now(skipped), skipped.items[0].skipped], ['BACD', 'A', true]);
-  for (const [from, to] of [[1, 1], [0, 9], [-1, 0]]) assert.equal(moveItem(s, from, to, 0), s);
+  for (const [from, to] of [[1, 1], [0, 9], [-1, 0]]) assert.equal(moveBlock(s, from, to, 0), s);
+});
+
+/** "A+B C": os que se fazem juntos, com `*` no da vez. */
+const shape = (s: LiveSession) => s.items.map((i, k) => `${k === 0 ? '' : i.joined ? '+' : ' '}${i.name[0]}${k === nextIndex(s) ? '*' : ''}`).join('');
+const place = (s: LiveSession) => { const t = turn(s); return t && `${s.items[t.item].name[0]}${t.row + 1}`; };
+
+test('bi-set: um depois do outro, e o descanso só no fim da volta', () => {
+  let s = joinBlocks(session(['A', 'B', 'C']), 1, 0, min(1));
+  assert.equal(shape(s), 'A*+B C');
+  assert.deepEqual(rowsInOrder(s, 1).map((p) => `${p.round + 1}${s.items[p.item].name}`), ['1A', '1B', '2A', '2B', '3A', '3B']);
+  s = toggleRow(s, 0, 0, min(2));
+  assert.deepEqual([s.rest, s.go, place(s)], [null, { item: 1, row: 0 }, 'B1']);
+  s = toggleRow(s, 1, 0, min(3));
+  assert.deepEqual([s.rest?.endsAt, s.go, place(s)], [min(4), null, 'A2']);
+  // Começou a volta pelo segundo: falta o primeiro.
+  s = toggleRow(s, 1, 1, min(5));
+  assert.deepEqual([s.rest, place(s)], [null, 'A2']);
+  s = toggleRow(s, 0, 1, min(6));
+  assert.deepEqual([s.rest !== null, place(s)], [true, 'A3']);
+  // Desmarcar tira o aviso.
+  assert.equal(toggleRow(toggleRow(s, 0, 2, min(7)), 0, 2, min(7)).go, null);
+  // Pular o segundo da volta: descansa, e ele continua por fazer.
+  s = skipGo(toggleRow(s, 0, 2, min(7)), min(8));
+  assert.deepEqual([s.rest?.endsAt, s.go, place(s)], [min(9), null, 'B3']);
+  s = toggleRow(s, 1, 2, min(9));
+  assert.deepEqual([place(s), doneSets(s), allSets(s)], ['C1', 6, 9]);
+});
+
+test('bi-set: juntar, separar e mudar de lugar sem perder a ligação', () => {
+  const s = session(['A', 'B', 'C', 'D']);
+  assert.equal(shape(joinBlocks(s, 3, 1, 0)), 'A* B+D C');
+  assert.equal(shape(joinBlocks(s, 0, 2, 0)), 'B C*+A D', 'o da vez leva a vez junto, e a volta começa pelo primeiro');
+  const pair = joinBlocks(s, 1, 0, 0);
+  const tri = joinBlocks(pair, 1, 0, 0);
+  assert.equal(shape(tri), 'A*+B+C D');
+  assert.equal(joinBlocks(tri, 1, 0, 0), tri, 'até três');
+  assert.equal(joinBlocks(pair, 0, 0, 0), pair);
+  assert.deepEqual([shape(splitItem(pair, 1, 0)), shape(splitItem(tri, 0, 0)), shape(splitItem(tri, 1, 0)), shape(splitItem(tri, 2, 0))], ['A* B C D', 'A* B+C D', 'A*+C B D', 'A*+B C D']);
+  assert.equal(splitItem(s, 0, 0), s);
+  // O bloco anda inteiro.
+  assert.equal(shape(moveBlock(pair, 0, 1, 0)), 'C* A+B D');
+  assert.equal(shape(moveBlock(pair, 2, 0, 0)), 'D* A+B C');
+  assert.equal(shape(deferItem(pair, 1, 0)), 'C* D A+B');
+  // Tirar um dos dois não gruda o outro em quem não tem nada com isso.
+  assert.deepEqual([shape(removeItem(pair, 0)), shape(removeItem(pair, 1)), shape(removeItem(tri, 0))], ['B* C D', 'A* C D', 'B*+C D']);
+  assert.equal(canDefer(joinBlocks(session(['A', 'B']), 1, 0, 0), 0), false);
+  // Pulado hoje: o outro segue sozinho, com descanso.
+  const alone = toggleRow(skipItem(pair, 1, 0), 0, 0, min(1));
+  assert.deepEqual([alone.go, alone.rest !== null, shape(alone)], [null, true, 'A*+B C D']);
+  assert.deepEqual(addRound(pair, 0).items.map((i) => i.sets.length), [4, 4, 3, 3]);
+});
+
+test('drop-set: baixa 20%, sem descanso, e não conta como série nova', () => {
+  const known = [past(20, ['Remada baixa', 12, 48], ['Remada baixa', 8, 48])];
+  let s = session(['Remada baixa', 'Stiff'], known);
+  // Nenhuma feita: vai para a última série, sem mexer no que está acontecendo.
+  assert.deepEqual(dropSpots(s, 0), [{ item: 0, series: 1, now: false }]);
+  s = toggleRow(s, 0, 0, min(1));
+  assert.deepEqual(dropSpots(s, 0), [{ item: 0, series: 0, now: true }, { item: 0, series: 1, now: false }]);
+  s = toggleRow(s, 0, 1, min(2));
+  assert.deepEqual(dropSpots(s, 0), [{ item: 0, series: 1, now: true }]);
+  s = addDrop(s, 0, 1, min(2));
+  assert.deepEqual([s.items[0].sets[2], s.rest, s.go, place(s)], [{ kg: 38, reps: 8, done: false, drop: true }, null, { item: 0, row: 2 }, 'R3']);
+  s = toggleRow(setRow(s, 0, 2, { reps: 6 }), 0, 2, min(3));
+  assert.deepEqual([s.rest !== null, s.go, doneSets(s), allSets(s), liveVolume(s)], [true, null, 2, 5, 48 * 20 + 38 * 6]);
+  // De novo, em cima do que baixou. Pular tira a linha e volta ao descanso.
+  s = addDrop(s, 0, 1, min(3));
+  assert.deepEqual([s.items[0].sets[3].kg, s.rest], [30, null]);
+  s = skipGo(s, min(4));
+  assert.deepEqual([s.items[0].sets.length, s.rest?.endsAt, place(s)], [3, min(5), 'S1']);
+  assert.deepEqual(dropSpots(session(['Inventado', 'Flexão']), 1), [], 'sem carga não há o que baixar');
+});
+
+test('drop-set planejado antes: a carga acompanha a série, e as outras séries não se misturam', () => {
+  let s = addDrop(addDrop(session(['Stiff']), 0, 1, 0), 0, 1, 0);
+  const rows = (x: LiveSession) => x.items[0].sets.map((r) => `${r.drop ? '↓' : ''}${r.kg}`).join(' ');
+  assert.deepEqual([rows(s), s.go], ['20 20 ↓15 ↓12.5 20', null]);
+  assert.equal(rows(setRow(s, 0, 0, { kg: 50 })), '50 50 ↓40 ↓32.5 50', 'primeira vez: as de baixo acompanham');
+  assert.equal(rows(setRow(s, 0, 2, { kg: 10 })), '20 20 ↓10 ↓7.5 20', 'mudar a carga baixada não muda as séries');
+  assert.equal(rows(addRow(s, 0)), '20 20 ↓15 ↓12.5 20 20');
+  assert.equal(rows(removeDrop(s, 0)), '20 20 20');
+  s = toggleRow(s, 0, 1, min(1));
+  assert.deepEqual([place(s), s.rest], ['S3', null]);
+  s = toggleRow(s, 0, 2, min(1));
+  assert.equal(place(s), 'S4');
+  assert.deepEqual([rows(removeDrop(s, 0)), canRemoveDrop(removeDrop(s, 0).items[0])], ['20 20 ↓15 20', false], 'o que foi feito fica');
+  const last = addDrop(session(['Stiff']), 0, 2, 0);
+  assert.equal(rows(removeRow(last, 0)), '20 20', 'a última série sai com o drop-set dela');
+  let many = session(['Stiff']);
+  for (let i = 0; i < 9; i++) many = addDrop(many, 0, 0, 0);
+  assert.equal(many.items[0].sets.length, 7);
+});
+
+test('drop-set dentro do bi-set: baixa a carga, depois vai para o outro', () => {
+  let s = joinBlocks(session(['Stiff', 'Hack']), 1, 0, 0);
+  s = addDrop(toggleRow(s, 0, 0, min(1)), 0, 0, min(1));
+  assert.equal(place(s), 'S2');
+  assert.equal(place(skipGo(s, min(2))), 'H1', 'pular o drop-set segue para o outro exercício');
+  s = toggleRow(s, 0, 1, min(2));
+  assert.deepEqual([place(s), s.rest], ['H1', null]);
+  assert.notEqual(toggleRow(s, 1, 0, min(3)).rest, null);
+});
+
+test('bi-set e drop-set vão para o histórico e voltam no treino seguinte', () => {
+  let s = joinBlocks(session(['Supino reto', 'Stiff', 'Hack'], history), 2, 0, 0);
+  assert.equal(shape(s), 'S*+H S');
+  s = addDrop(toggleRow(s, 0, 0, min(1)), 0, 0, min(1));
+  s = finish(toggleRow(toggleRow(s, 0, 1, min(2)), 1, 0, min(3)));
+  const saved: Activity = { id: 'novo', ...sessionActivity(s, history) };
+  assert.deepEqual(saved.sets.map((x) => [x.exercise, x.weightKg, x.drop, x.joined]), [['Supino reto', 40, undefined, undefined], ['Supino reto', 32.5, true, undefined], ['Hack', 5, undefined, true]]);
+  const again = repeatWorkout(newSession('m2'), lastWorkout([saved, ...history])!, [saved, ...history]);
+  assert.equal(shape(again), 'S*+H');
+  assert.deepEqual(again.items[0].sets, [{ kg: 40, reps: 10, done: false }, { kg: 32.5, reps: 10, done: false, drop: true }]);
+  // Só um dos dois foi feito: não houve bi-set.
+  const half = finish(toggleRow(joinBlocks(session(['Stiff', 'Hack']), 1, 0, 0), 1, 0, min(1)));
+  assert.equal(sessionActivity(half, []).sets[0].joined, undefined);
 });
 
 test('já fiz: marca de uma vez as séries que faltam, com os números das linhas', () => {

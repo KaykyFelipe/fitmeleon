@@ -91,4 +91,7 @@ test('músculos: conta a série uma vez para cada músculo, sem corrida nem nome
   assert.equal(sets.get('chest'), 2);
   assert.equal(sets.get('triceps'), 2);
   assert.equal(sets.has('quads'), false);
+  const drop = gym(1, ['Supino reto', 10, 40], ['Supino reto', 8, 32]);
+  drop.sets[1].drop = true;
+  assert.equal(muscleSets([drop], periodOf('4s', now)).get('chest'), 1, 'drop-set é a mesma série');
 });

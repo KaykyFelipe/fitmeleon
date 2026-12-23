@@ -1,15 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeIn, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeIn, useAnimatedStyle, useFrameCallback, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, mix } from '@/theme';
-import { count } from '@/workouts/describe';
-import { madeSets, type LiveItem } from '@/workouts/live';
+import { comboName, seriesOf } from '@/workouts/combos';
+import { count, joinNames } from '@/workouts/describe';
+import { madeSeries, type LiveItem } from '@/workouts/live';
 import { Thumb } from '../exercise-picker';
 
 /** Quanto segurar o nome do exercício para ele sair do lugar. */
@@ -21,6 +22,15 @@ const EDGE = 76;
 /** Pontos por milissegundo com o dedo na borda. */
 const SPEED = 0.7;
 const DROP_MS = 170;
+/**
+ * O dedo entre dois lugares, medido em linhas: a partir de `OVER` ele está em cima do vizinho, e parar ali junta os dois; depois de `PAST`
+ * o vizinho sai da frente.
+ */
+const OVER = 0.32;
+const PAST = 0.85;
+/** Quem só está passando por cima não quer juntar. */
+const DWELL_MS = 170;
+const CHIP = 44;
 
 type HoldProps = {
   /** Quanto o dedo andou desde que pegou o exercício. */
@@ -53,30 +63,77 @@ export function HoldToMove({ drag, onGrab, onRelease, children }: HoldProps) {
   );
 }
 
-/** O exercício que está na mão. `y` é o dedo, a partir do alto da lista. */
+/** O que está na mão, um exercício ou um bi-set, pelo lugar na lista. `y` é o dedo, a partir do alto da lista. */
 export type Held = { item: number; y: number; released: 'done' | 'canceled' | null };
 
-type Props = { items: LiveItem[]; held: Held; drag: SharedValue<number>; color: string; clock: SharedValue<number>; onDone: (to: number) => void };
+/** Onde vai cair: no lugar `to` ou, para fazer juntos, em cima de `onto`. */
+type Spot = { to: number; onto: number | null };
 
-const progress = (item: LiveItem) => {
-  const made = madeSets(item).length;
-  return made === item.sets.length ? 'Feito' : `${item.skipped ? 'Pulado · ' : ''}${made} de ${count(item.sets.length, 'série', 'séries')}`;
+type Props = {
+  blocks: LiveItem[][];
+  held: Held;
+  /** Quais dá para fazer junto com o que está na mão. */
+  joinable: boolean[];
+  drag: SharedValue<number>;
+  color: string;
+  clock: SharedValue<number>;
+  onDone: (to: number, onto: number | null) => void;
 };
 
-/** Enquanto um exercício está na mão, os cartões viram linhas baixas, para a lista inteira caber perto do dedo. */
-export function Reorder({ items, held, drag, color, clock, onDone }: Props) {
+const nameOf = (block: LiveItem[]) => block.map((e) => e.name).join(' + ');
+
+function progress(block: LiveItem[]) {
+  const made = block.reduce((sum, e) => sum + madeSeries(e), 0);
+  const all = block.reduce((sum, e) => sum + seriesOf(e.sets).length, 0);
+  const text = made === all ? 'Feito' : `${block.every((e) => e.skipped) ? 'Pulado · ' : ''}${made} de ${count(all, 'série', 'séries')}`;
+  return block.length > 1 ? `${comboName(block.length)} · ${text}` : text;
+}
+
+/**
+ * Enquanto um exercício está na mão, os cartões viram linhas baixas, para a lista inteira caber perto do dedo. Entre dois, ele muda de lugar;
+ * em cima de um, como quem junta dois apps em uma pasta, vira bi-set.
+ */
+export function Reorder({ blocks, held, joinable, drag, color, clock, onDone }: Props) {
   const reduce = useReduceMotion();
   const { item, y, released } = held;
-  const [to, setTo] = useState(item);
+  const [spot, setSpot] = useState<Spot>({ to: item, onto: null });
   const area = useSharedValue(0);
   // A lista abre com o exercício debaixo do dedo, mesmo que as linhas de cima fiquem fora da tela.
   const scroll = useSharedValue(item * PITCH + ROW / 2 - y);
   /** De 0, na mão, a 1, encaixado. */
   const drop = useSharedValue(0);
-  const size = items.length;
+  const closing = useSharedValue(false);
+  /** Em cima de alguém, o que está na mão puxa para o encaixe, para o nome do outro aparecer: de 0 a 1. */
+  const nest = useSharedValue(0);
+  /** O lugar aberto na lista, para que lado o dedo está em cima de um vizinho, desde quando, e se já parou nele. */
+  const gap = useSharedValue(item);
+  const side = useSharedValue(0);
+  const since = useSharedValue(0);
+  const ready = useSharedValue(false);
+  const size = blocks.length;
 
-  useFrameCallback(({ timeSincePreviousFrame }) => {
-    if (drop.get() > 0) return;
+  const land = (to: number, onto: number) => {
+    setSpot({ to, onto: onto < 0 ? null : onto });
+    haptic.select();
+  };
+  const settle = (to: number, onto: number) => {
+    const end: Spot = { to, onto: onto < 0 ? null : onto };
+    setSpot(end);
+    const done = () => onDone(end.to, end.onto);
+    drop.set(
+      withTiming(1, { duration: reduce ? 1 : DROP_MS }, () => {
+        scheduleOnRN(done);
+      }),
+    );
+  };
+
+  useFrameCallback(({ timeSincePreviousFrame, timestamp }) => {
+    if (closing.get()) return;
+    if (released === 'canceled') {
+      closing.set(true);
+      scheduleOnRN(settle, item, -1);
+      return;
+    }
     const moved = drag.get();
     const finger = y + moved;
     const now = scroll.get();
@@ -85,38 +142,57 @@ export function Reorder({ items, held, drag, color, clock, onDone }: Props) {
     if (moved < -8 && finger < EDGE) scroll.set(Math.max(Math.min(now, 0), now - step * Math.min(1, (EDGE - finger) / EDGE)));
     const low = finger - (area.get() - EDGE);
     if (moved > 8 && low > 0) scroll.set(Math.min(Math.max(now, size * PITCH - area.get()), now + step * Math.min(1, low / EDGE)));
+
+    const at = Math.min(size - 1, Math.max(0, (scroll.get() + finger - ROW / 2) / PITCH));
+    let to = gap.get();
+    // Soltou no meio do caminho, sem parar em cima de ninguém: vale o lugar mais perto.
+    if (released && !ready.get()) to = Math.round(at);
+    /** Quem está na linha ao lado do lugar aberto. */
+    const beside = (way: number) => {
+      const rest = way > 0 ? to : to - 1;
+      return rest >= item ? rest + 1 : rest;
+    };
+    if (released) {
+      closing.set(true);
+      scheduleOnRN(settle, to, ready.get() ? beside(side.get()) : -1);
+      return;
+    }
+    let way = at > to ? 1 : -1;
+    while (Math.abs(at - to) > (joinable[beside(way)] ? PAST : 0.5)) {
+      to += way;
+      way = at > to ? 1 : -1;
+    }
+    const over = joinable[beside(way)] && Math.abs(at - to) >= (ready.get() ? OVER - 0.1 : OVER) ? way : 0;
+    if (over !== side.get() || to !== gap.get()) since.set(timestamp);
+    const stopped = over !== 0 && timestamp - since.get() >= DWELL_MS;
+    if (stopped !== ready.get()) nest.set(withTiming(stopped ? 1 : 0, { duration: 140 }));
+    if (to !== gap.get() || stopped !== ready.get()) scheduleOnRN(land, to, stopped ? beside(way) : -1);
+    gap.set(to);
+    side.set(over);
+    ready.set(stopped);
   });
 
-  const land = (slot: number) => {
-    setTo(slot);
-    haptic.select();
+  const { to, onto } = spot;
+  /** Sem o que está na mão, os outros se fecham; o lugar onde ele vai cair fica aberto. */
+  const slotOf = (i: number) => {
+    const rest = i > item ? i - 1 : i;
+    return rest >= to ? rest + 1 : rest;
   };
-  useAnimatedReaction(
-    () => Math.min(size - 1, Math.max(0, Math.round((scroll.get() + y + drag.get() - ROW / 2) / PITCH))),
-    (slot, before) => {
-      if (before !== null && slot !== before && drop.get() === 0) scheduleOnRN(land, slot);
-    },
-  );
-
-  const target = released === 'canceled' ? item : to;
-  const settle = useEffectEvent(() => {
-    const done = () => onDone(target);
-    drop.set(
-      withTiming(1, { duration: reduce ? 1 : DROP_MS }, () => {
-        scheduleOnRN(done);
-      }),
-    );
-  });
-  useEffect(() => {
-    if (released) settle();
-  }, [released]);
+  /** Para fazer juntos, o outro fica em cima, e o da mão embaixo dele. */
+  const upper = onto === null ? to : Math.min(to, slotOf(onto));
+  const target = onto === null ? to : upper + 1;
 
   const list = useAnimatedStyle(() => ({ transform: [{ translateY: -scroll.get() }] }));
   const hand = useAnimatedStyle(() => {
     const top = scroll.get() + y + drag.get() - ROW / 2;
     const k = drop.get();
-    return { transform: [{ translateY: top + (target * PITCH - top) * k }, { scale: 1.03 - 0.03 * k }] };
+    const n = nest.get();
+    // O encaixe é a metade de baixo do cartão que cresceu, com uma folga.
+    const place = target * PITCH - 3 * n;
+    return { transform: [{ translateY: top + (place - top) * Math.max(k, 0.6 * n) }, { scale: 1.03 - 0.07 * n - 0.03 * k * (1 - n) }] };
   });
+  // Embaixo dos dois, sem sair da tela.
+  const chip = useAnimatedStyle(() => ({ transform: [{ translateY: Math.min((upper + 2) * PITCH + 2 - scroll.get(), area.get() - CHIP - 8) }] }));
 
   return (
     <Animated.View
@@ -124,13 +200,16 @@ export function Reorder({ items, held, drag, color, clock, onDone }: Props) {
       style={styles.cover}
       onLayout={(e) => area.set(e.nativeEvent.layout.height)}
       accessibilityLiveRegion="polite"
-      accessibilityLabel={`${items[item].name}: lugar ${target + 1} de ${size}`}>
+      accessibilityLabel={
+        onto === null
+          ? `${nameOf(blocks[item])}: lugar ${to + 1} de ${size}`
+          : `Solte para fazer juntos: ${joinNames([...blocks[onto], ...blocks[item]].map((e) => e.name))}`
+      }>
       <Animated.View style={[styles.list, list]}>
-        {items.map((one, i) => {
+        {blocks.map((block, i) => {
           const mine = i === item;
-          // Sem o que está na mão, os outros se fecham; o lugar onde ele vai cair fica aberto.
-          const rest = i > item ? i - 1 : i;
-          const slot = mine ? target : rest >= target ? rest + 1 : rest;
+          const paired = i === onto;
+          const slot = mine ? target : paired ? upper : slotOf(i);
           return (
             <Animated.View
               key={i}
@@ -139,25 +218,41 @@ export function Reorder({ items, held, drag, color, clock, onDone }: Props) {
                 { borderColor: mix(color, colors.background, 0.72) },
                 mine
                   ? [styles.held, { borderColor: color, backgroundColor: mix(color, colors.background, 0.7) }, hand]
-                  : [{ transform: [{ translateY: slot * PITCH }] }, !reduce && { transitionProperty: 'transform', transitionDuration: 160 }],
+                  : [
+                      { transform: [{ translateY: slot * PITCH }] },
+                      paired && [styles.paired, { borderColor: color, backgroundColor: mix(color, colors.background, 0.84) }],
+                      !reduce && { transitionProperty: ['transform', 'height', 'backgroundColor'], transitionDuration: 160 },
+                    ],
               ]}>
-              <Text style={[styles.order, mine && styles.lit]} maxFontSizeMultiplier={1.1}>
-                {slot + 1}
-              </Text>
-              <Thumb name={one.name} color={color} clock={clock} />
-              <View style={styles.flex}>
-                <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.1}>
-                  {one.name}
+              <View style={styles.inside}>
+                <Text style={[styles.order, mine && styles.lit]} maxFontSizeMultiplier={1.1}>
+                  {slot + 1}
                 </Text>
-                <Text style={styles.text} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                  {progress(one)}
-                </Text>
+                <Thumb name={block[0].name} color={color} clock={clock} />
+                <View style={styles.flex}>
+                  <Text style={[styles.name, block.length > 1 && styles.names]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
+                    {nameOf(block)}
+                  </Text>
+                  <Text style={styles.text} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+                    {progress(block)}
+                  </Text>
+                </View>
+                <MaterialCommunityIcons name="drag-horizontal-variant" size={24} color={mine ? colors.text : colors.textSecondary} />
               </View>
-              <MaterialCommunityIcons name="drag-horizontal-variant" size={24} color={mine ? colors.text : colors.textSecondary} />
             </Animated.View>
           );
         })}
       </Animated.View>
+      {onto !== null && (
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(120)} style={[styles.chipPlace, chip]}>
+          <View style={[styles.chip, { backgroundColor: color }]}>
+            <MaterialCommunityIcons name="link-variant" size={19} color={colors.onColor} />
+            <Text style={styles.chipText} maxFontSizeMultiplier={1.1}>
+              Solte para fazer juntos
+            </Text>
+          </View>
+        </Animated.View>
+      )}
     </Animated.View>
   );
 }
@@ -167,13 +262,17 @@ const styles = StyleSheet.create({
   /** Por cima dos cartões, que continuam montados: é um deles que segura o gesto. */
   cover: { ...StyleSheet.absoluteFill, overflow: 'hidden', backgroundColor: colors.background },
   list: { width: '100%', maxWidth: 560, alignSelf: 'center' },
-  row: {
-    position: 'absolute', left: 12, right: 12, height: ROW, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 8, paddingRight: 8,
-    borderRadius: 22, borderWidth: 1.5, backgroundColor: '#131218',
-  },
+  row: { position: 'absolute', left: 12, right: 12, height: ROW, borderRadius: 22, borderWidth: 1.5, backgroundColor: '#131218' },
+  /** Cresce para receber embaixo o que está na mão. */
+  paired: { height: ROW + PITCH + 4, zIndex: 1 },
+  inside: { height: ROW - 3, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
   held: { zIndex: 2, boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)' },
   order: { width: 20, textAlign: 'center', fontFamily: fonts.title, fontSize: 17, color: colors.textSecondary },
   lit: { color: colors.text },
   name: { fontFamily: fonts.title, fontSize: 16.5, lineHeight: 20, letterSpacing: -0.2, color: colors.text },
+  names: { fontSize: 15, lineHeight: 18 },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  chipPlace: { position: 'absolute', left: 0, right: 0, top: 0, height: CHIP, alignItems: 'center', zIndex: 3 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, borderRadius: 20, paddingHorizontal: 18, boxShadow: '0 6px 18px rgba(0, 0, 0, 0.5)' },
+  chipText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
 });

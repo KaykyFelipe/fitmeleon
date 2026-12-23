@@ -1,14 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { ZoomIn, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeInUp, ZoomIn, type SharedValue } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { TailUnderline } from '@/components/onboarding/handwriting';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
-import { count, relativeDay } from '@/workouts/describe';
-import { MAX_SETS, type DoneSet, type LiveItem } from '@/workouts/live';
+import { comboName, countSeries, seriesAt } from '@/workouts/combos';
+import { count, joinNames, relativeDay } from '@/workouts/describe';
+import { MAX_SETS, rowName, sameRow, type DoneSet, type LiveItem, type Place } from '@/workouts/live';
 import { Thumb } from '../exercise-picker';
 import { HOLD_MS, HoldToMove } from './reorder';
 
@@ -18,10 +20,15 @@ export type Editing = { item: number; row: number; field: Field; typed: string |
 
 export const ROW = 48;
 const ROW_GAP = 4;
-/** Do alto do cartão até a primeira linha: serve para rolar a tela até a linha que está no teclado. */
+/** No bi-set, um respiro entre uma volta e a outra. */
+const ROUND_GAP = 10;
 const PAD = 12;
-const ABOVE_ROWS = PAD + 54 + 8 + MIN_TOUCH + 4 + 22;
-export const rowTop = (row: number) => ABOVE_ROWS + row * (ROW + ROW_GAP);
+/** A linha que liga os exercícios do bi-set. */
+const LINK = 26;
+/** Uma linha da tabela, com a volta em que ela é feita. */
+export type Line = Place & { round: number };
+/** Do alto da tabela até a linha `k`: serve para rolar a tela até ela. */
+export const lineTop = (lines: Line[], k: number, together: boolean) => k * (ROW + ROW_GAP) + (together ? lines[k].round * ROUND_GAP : 0);
 
 export const number = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 /** "2 min", "1 min 30 s", "45 s" */
@@ -29,16 +36,31 @@ export const restText = (s: number) => [s >= 60 && `${Math.floor(s / 60)} min`, 
 /** Os espaços fixos deixam a quebra só antes do ×, quando não cabe em uma linha. */
 const setText = ({ kg, reps }: DoneSet) => (kg > 0 ? `${number(kg)}\u00a0kg ×\u00a0${reps}` : `${reps}\u00a0reps`);
 
-type Props = {
+/** Quanto a carga baixou, em porcentagem, de 5 em 5: 48 para 38 kg são "20%", que é a conta que a pessoa faz. */
+function lessLoad(above: number, kg: number): number {
+  const less = above > 0 ? Math.round((1 - kg / above) * 100) : 0;
+  return less < 3 ? less : Math.round(less / 5) * 5;
+}
+
+export type Member = {
   item: LiveItem;
+  /** O lugar dele no treino. */
+  at: number;
   /** O que a pessoa fez da última vez, e quando. */
   last: { at: Date; sets: DoneSet[] } | null;
-  now: Date;
-  restS: number;
-  /** É o exercício da vez. */
-  current: boolean;
   /** Alguma série de hoje passou de tudo o que já foi feito. */
   record: boolean;
+};
+
+type Props = {
+  /** Um exercício ou, no bi-set e no tri-set, os que se fazem juntos. */
+  members: Member[];
+  /** As linhas na ordem em que se fazem. */
+  lines: Line[];
+  now: Date;
+  restS: number;
+  /** A linha da vez, se ela é deste cartão. */
+  turn: Place | null;
   editing: Editing | null;
   color: string;
   clock: SharedValue<number>;
@@ -47,65 +69,103 @@ type Props = {
   /** Segurou o nome: `y` é onde está o dedo, a partir do alto do cartão. */
   onGrab: (y: number) => void;
   onRelease: (done: boolean) => void;
-  onField: (row: number, field: Field) => void;
-  onCheck: (row: number) => void;
+  /** Onde a tabela começa, a partir do alto do cartão. */
+  onTable: (y: number) => void;
+  onField: (place: Place, field: Field) => void;
+  onCheck: (place: Place) => void;
   onAdd: () => void;
+  /** `null`: não há carga para baixar. */
+  onDrop: (() => void) | null;
   onRest: () => void;
-  onMenu: () => void;
-  onOpen: () => void;
-  onReturn: () => void;
+  onMenu: (item: number) => void;
+  onOpen: (name: string) => void;
+  onReturn: (item: number) => void;
 };
 
-/** Um exercício do treino: uma linha por série, com a última vez ao lado do que será feito hoje. */
+/** Um exercício do treino, com uma linha por série e a última vez ao lado do que será feito hoje. No bi-set, os dois dividem o cartão e as voltas. */
 export function ExerciseCard({
-  item, last, now, restS, current, record, editing, color, clock, drag, onGrab, onRelease, onField, onCheck, onAdd, onRest, onMenu, onOpen, onReturn,
+  members, lines, now, restS, turn, editing, color, clock, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn,
 }: Props) {
   const reduce = useReduceMotion();
   const light = mix(color, '#ffffff', 0.45);
   const soft = mix(color, colors.background, 0.82);
-  const next = item.sets.findIndex((r) => !r.done);
+  const together = members.length > 1;
+  const active = members.filter((m) => !m.item.skipped);
+  const names = joinNames(active.map((m) => m.item.name));
+  /** Onde começa cada exercício no cartão: segurar o segundo nome também tem que deixar a lista debaixo do dedo. */
+  const tops = useRef<number[]>([]);
 
   return (
-    <View style={[styles.card, { borderColor: current ? color : mix(color, colors.background, 0.72) }]}>
-      <View style={styles.top}>
-        <HoldToMove drag={drag} onGrab={(y) => onGrab(PAD + y)} onRelease={onRelease}>
-          {/* Segurar já é outra coisa: soltar depois não pode contar como toque e abrir a evolução. */}
-          <Pressable
-            style={styles.who} onPress={onOpen} onLongPress={() => {}} delayLongPress={HOLD_MS} accessibilityRole="button" accessibilityLabel={`Evolução e como se faz: ${item.name}`}
-            accessibilityHint="Para mudar a ordem, use as opções do exercício">
-            <Thumb name={item.name} color={color} clock={clock} />
-            <View style={styles.flex}>
-              <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
-                {item.name}
-              </Text>
-              <Text style={styles.last} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-                {last ? `Última vez: ${relativeDay(last.at, now).toLowerCase()}` : 'Primeira vez neste exercício'}
-              </Text>
+    <View style={[styles.card, { borderColor: turn ? color : mix(color, colors.background, 0.72) }]}>
+      {members.map(({ item, at, last, record }, m) => (
+        <View
+          key={at}
+          onLayout={(e) => {
+            tops.current[m] = e.nativeEvent.layout.y + (m > 0 ? LINK : 0);
+          }}>
+          {m > 0 && (
+            <View style={styles.link}>
+              <View style={[styles.linkIcon, { backgroundColor: color }]}>
+                <MaterialCommunityIcons name="link-variant" size={15} color={colors.onColor} />
+              </View>
+              {m === 1 && (
+                <Text style={[styles.linkText, { color: light }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                  {comboName(members.length)}: um logo depois do outro
+                </Text>
+              )}
             </View>
-          </Pressable>
-        </HoldToMove>
-        <Pressable style={styles.menu} onPress={onMenu} accessibilityRole="button" accessibilityLabel={`Opções de ${item.name}`}>
-          <MaterialCommunityIcons name="dots-vertical" size={24} color={colors.textSecondary} />
-        </Pressable>
-      </View>
+          )}
+          <View style={styles.top}>
+            <HoldToMove drag={drag} onGrab={(y) => onGrab((tops.current[m] ?? PAD) + y)} onRelease={onRelease}>
+              {/* Segurar já é outra coisa: soltar depois não pode contar como toque e abrir a evolução. */}
+              <Pressable
+                style={styles.who} onPress={() => onOpen(item.name)} onLongPress={() => {}} delayLongPress={HOLD_MS} accessibilityRole="button"
+                accessibilityLabel={`Evolução e como se faz: ${item.name}`} accessibilityHint="Para mudar a ordem ou fazer bi-set, use as opções do exercício">
+                <Thumb name={item.name} color={color} clock={clock} />
+                <View style={styles.flex}>
+                  <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
+                    {item.name}
+                  </Text>
+                  {together && record ? (
+                    <Text style={[styles.last, styles.best, { color: light }]} numberOfLines={1} maxFontSizeMultiplier={1.2} accessibilityRole="alert">
+                      Recorde hoje!
+                    </Text>
+                  ) : (
+                    <Text style={styles.last} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                      {last ? `Última vez: ${relativeDay(last.at, now).toLowerCase()}` : 'Primeira vez neste exercício'}
+                    </Text>
+                  )}
+                </View>
+              </Pressable>
+            </HoldToMove>
+            <Pressable style={styles.menu} onPress={() => onMenu(at)} accessibilityRole="button" accessibilityLabel={`Opções de ${item.name}`}>
+              <MaterialCommunityIcons name="dots-vertical" size={24} color={colors.textSecondary} />
+            </Pressable>
+          </View>
+          {item.skipped && (
+            <Tap style={[styles.add, { backgroundColor: soft }]} onPress={() => onReturn(at)} accessibilityLabel={`${item.name}: pulado hoje. Voltar a fazer`}>
+              <MaterialCommunityIcons name="undo" size={18} color={colors.text} />
+              <Text style={styles.addText}>Pulado hoje. Voltar a fazer</Text>
+            </Tap>
+          )}
+        </View>
+      ))}
 
-      {item.skipped ? (
-        <Tap style={[styles.add, { backgroundColor: soft }]} onPress={onReturn}>
-          <MaterialCommunityIcons name="undo" size={18} color={colors.text} />
-          <Text style={styles.addText}>Pulado hoje. Voltar a fazer</Text>
-        </Tap>
-      ) : (
+      {active.length > 0 && (
         <>
           <View style={styles.chips}>
-            <Pressable style={styles.chipTouch} onPress={onRest} accessibilityRole="button" accessibilityLabel={`Descanso de ${restText(restS)}. Mudar`}>
+            <Pressable
+              style={styles.chipTouch} onPress={onRest} accessibilityRole="button"
+              accessibilityLabel={`Descanso de ${restText(restS)}${active.length > 1 ? ', só no fim da volta' : ''}. Mudar`}>
               <View style={[styles.chip, { backgroundColor: soft }]}>
                 <MaterialCommunityIcons name="timer-outline" size={17} color={light} />
-                <Text style={styles.chipText} maxFontSizeMultiplier={1.2}>
+                <Text style={styles.chipText} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                   Descanso {restText(restS)}
+                  {active.length > 1 && ', só no fim da volta'}
                 </Text>
               </View>
             </Pressable>
-            {record && (
+            {!together && members[0].record && (
               <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(11)} style={styles.record} accessible accessibilityRole="alert" accessibilityLabel="Recorde!">
                 <Text style={styles.recordText} maxFontSizeMultiplier={1}>
                   recorde!
@@ -123,70 +183,103 @@ export function ExerciseCard({
             <View style={styles.check} />
           </View>
 
-          {item.sets.map((row, i) => {
-            const old = last?.sets[i];
-            const open = editing?.row === i ? editing : null;
-            const more = old !== undefined && row.kg > old.kg;
-            const cell = (field: Field) => {
-              const active = open?.field === field;
-              const value = field === 'kg' ? number(row.kg) : String(row.reps);
-              const spoken = field === 'kg' ? `carga ${value} quilos` : count(row.reps, 'repetição', 'repetições');
+          <View onLayout={(e) => onTable(e.nativeEvent.layout.y)}>
+            {lines.map((line, k) => {
+              const m = members.findIndex((x) => x.at === line.item);
+              const { item, last } = members[m];
+              const row = item.sets[line.row];
+              const { series, drop } = seriesAt(item.sets, line.row);
+              const old = last ? sameRow(last.sets, item, line.row) : undefined;
+              const open = editing?.item === line.item && editing.row === line.row ? editing : null;
+              const mine = turn?.item === line.item && turn.row === line.row;
+              const more = old !== undefined && row.kg > old.kg;
+              const less = drop > 0 ? lessLoad(item.sets[line.row - 1].kg, row.kg) : 0;
+              const name = rowName(item, line.row);
+              const spokenName = together ? `${name} de ${item.name}` : name;
+              const cell = (field: Field) => {
+                const active = open?.field === field;
+                const value = field === 'kg' ? number(row.kg) : String(row.reps);
+                const spoken = field === 'kg' ? `carga ${value} quilos` : count(row.reps, 'repetição', 'repetições');
+                return (
+                  <Pressable
+                    style={[
+                      styles.cell, styles[field], !row.done && { borderColor: mix(color, colors.background, 0.6) },
+                      active && { borderColor: color, borderWidth: 2.5, backgroundColor: soft },
+                    ]}
+                    onPress={() => onField(line, field)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`${spokenName}, ${spoken}. Mudar`}>
+                    <Text
+                      style={[styles.value, (row.done || row.own || active) && styles.lit, field === 'kg' && more && { color: light }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      maxFontSizeMultiplier={1.1}>
+                      {active && open.typed !== null ? open.typed || ' ' : value}
+                    </Text>
+                  </Pressable>
+                );
+              };
               return (
-                <Pressable
+                <Animated.View
+                  key={`${line.item}-${line.row}`}
+                  entering={drop > 0 && !reduce ? FadeInUp.duration(200) : undefined}
                   style={[
-                    styles.cell, styles[field], !row.done && { borderColor: mix(color, colors.background, 0.6) }, active && { borderColor: color, borderWidth: 2.5, backgroundColor: soft },
-                  ]}
-                  onPress={() => onField(i, field)}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Série ${i + 1}, ${spoken}. Mudar`}>
+                    styles.row,
+                    drop > 0 && styles.dropped,
+                    together && k > 0 && lines[k - 1].round !== line.round && styles.round,
+                    { backgroundColor: row.done ? mix(color, colors.background, 0.72) : mine ? '#ffffff0d' : 'transparent' },
+                    !reduce && { transitionProperty: 'backgroundColor', transitionDuration: 220 },
+                  ]}>
+                  {drop > 0 ? (
+                    <View style={[styles.index, styles.arrow]} aria-hidden>
+                      <MaterialCommunityIcons name="arrow-down-bold" size={19} color={light} />
+                    </View>
+                  ) : (
+                    <Text style={[styles.index, styles.order, (row.done || m % 2 === 1) && { color: light }]} maxFontSizeMultiplier={1.1}>
+                      {series + 1}
+                      {together && 'ABC'[m]}
+                    </Text>
+                  )}
                   <Text
-                    style={[styles.value, (row.done || row.own || active) && styles.lit, field === 'kg' && more && { color: light }]}
-                    numberOfLines={1}
-                    adjustsFontSizeToFit
-                    maxFontSizeMultiplier={1.1}>
-                    {active && open.typed !== null ? open.typed || ' ' : value}
+                    style={[styles.before, styles.old]} numberOfLines={2} maxFontSizeMultiplier={1.1}
+                    accessibilityLabel={old ? `Última vez: ${setText(old)}` : less > 0 ? `${less}% a menos de carga` : 'Sem última vez'}>
+                    {old ? setText(old) : less > 0 ? `−${less}%` : '–'}
                   </Text>
-                </Pressable>
+                  {cell('kg')}
+                  {cell('reps')}
+                  <Pressable
+                    style={styles.check}
+                    onPress={() => onCheck(line)}
+                    accessibilityRole="checkbox"
+                    aria-checked={row.done}
+                    accessibilityLabel={`${name} de ${item.name} feita`}>
+                    <View style={[styles.box, { backgroundColor: row.done ? color : soft }]}>
+                      <Tick key={String(row.done)} done={row.done} />
+                    </View>
+                  </Pressable>
+                </Animated.View>
               );
-            };
-            return (
-              <Animated.View
-                key={i}
-                style={[
-                  styles.row,
-                  { backgroundColor: row.done ? mix(color, colors.background, 0.72) : current && i === next ? '#ffffff0d' : 'transparent' },
-                  !reduce && { transitionProperty: 'backgroundColor', transitionDuration: 220 },
-                ]}>
-                <Text style={[styles.index, styles.order, row.done && { color: light }]} maxFontSizeMultiplier={1.1}>
-                  {i + 1}
-                </Text>
-                <Text
-                  style={[styles.before, styles.old]} numberOfLines={2} maxFontSizeMultiplier={1.1}
-                  accessibilityLabel={old ? `Última vez: ${setText(old)}` : 'Sem última vez'}>
-                  {old ? setText(old) : '–'}
-                </Text>
-                {cell('kg')}
-                {cell('reps')}
-                <Pressable
-                  style={styles.check}
-                  onPress={() => onCheck(i)}
-                  accessibilityRole="checkbox"
-                  aria-checked={row.done}
-                  accessibilityLabel={`Série ${i + 1} de ${item.name} feita`}>
-                  <View style={[styles.box, { backgroundColor: row.done ? color : soft }]}>
-                    <Tick key={String(row.done)} done={row.done} />
-                  </View>
-                </Pressable>
-              </Animated.View>
-            );
-          })}
+            })}
+          </View>
 
-          {item.sets.length < MAX_SETS && (
-            <Tap style={[styles.add, { backgroundColor: soft }]} onPress={onAdd} accessibilityLabel={`Adicionar série em ${item.name}`}>
-              <MaterialCommunityIcons name="plus" size={19} color={colors.text} />
-              <Text style={styles.addText}>Adicionar série</Text>
-            </Tap>
-          )}
+          <View style={styles.more}>
+            {active.every((x) => countSeries(x.item.sets) < MAX_SETS) && (
+              <View style={styles.flex}>
+                <Tap style={[styles.add, { backgroundColor: soft }]} onPress={onAdd} accessibilityLabel={`Adicionar série em ${names}`}>
+                  <MaterialCommunityIcons name="plus" size={19} color={colors.text} />
+                  <Text style={styles.addText}>Série</Text>
+                </Tap>
+              </View>
+            )}
+            {onDrop && (
+              <View style={styles.flex}>
+                <Tap style={[styles.add, { backgroundColor: soft }]} onPress={onDrop} accessibilityLabel={`Drop-set em ${names}`} accessibilityHint="Baixa a carga e segue sem descansar">
+                  <MaterialCommunityIcons name="arrow-down-bold" size={19} color={light} />
+                  <Text style={styles.addText}>Drop-set</Text>
+                </Tap>
+              </View>
+            )}
+          </View>
         </>
       )}
     </View>
@@ -211,6 +304,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   name: { fontFamily: fonts.title, fontSize: 19, lineHeight: 23, letterSpacing: -0.3, color: colors.text },
   last: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  best: { fontFamily: fonts.bodySemiBold },
+  link: { flexDirection: 'row', alignItems: 'center', gap: 9, height: LINK, paddingLeft: 21 },
+  linkIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  linkText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 13.5 },
   menu: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginRight: -6 },
   chips: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: MIN_TOUCH, marginTop: 8, marginBottom: 4 },
   chipTouch: { height: MIN_TOUCH, justifyContent: 'center' },
@@ -221,7 +318,10 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 22, paddingHorizontal: 4 },
   headText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.textSecondary, textAlign: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 6, height: ROW, marginBottom: ROW_GAP, paddingHorizontal: 4, borderRadius: 16 },
+  round: { marginTop: ROUND_GAP },
+  dropped: { marginLeft: 24 },
   index: { width: 32, textAlign: 'center' },
+  arrow: { width: 24, alignItems: 'center' },
   order: { fontFamily: fonts.title, fontSize: 16, color: colors.text },
   before: { flex: 1.25, minWidth: 0, textAlign: 'center' },
   old: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 18, color: colors.textSecondary },
@@ -234,5 +334,6 @@ const styles = StyleSheet.create({
   check: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   box: { width: MIN_TOUCH, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH, borderRadius: 22, marginTop: 6 },
+  more: { flexDirection: 'row', gap: 8 },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
 });
