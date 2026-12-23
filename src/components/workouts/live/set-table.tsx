@@ -160,7 +160,8 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
   };
 
   const check = (item: number, at: number) => {
-    haptic.tap();
+    if (items[item].sets[at].done) haptic.tap();
+    else haptic.success();
     close();
     apply((s) => toggleRow(s, item, at, Date.now()));
   };
