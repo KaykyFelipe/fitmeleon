@@ -62,9 +62,11 @@ export default function PostScreen() {
     setBusy(true);
     setFailed(false);
     try {
-      await addComment(uid ?? '', id, author.name, body);
+      // O comentário aparece na hora: o campo já esvazia, e o texto volta se não gravar.
       setText('');
+      await addComment(uid ?? '', id, author.name, body);
     } catch {
+      setText(body);
       setFailed(true);
     } finally {
       setBusy(false);
