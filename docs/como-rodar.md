@@ -38,6 +38,7 @@ O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do
   npx eas-cli@latest build --profile development --platform ios      # ou android
   ```
   Instale o app gerado no celular e depois rode `npx expo start` para carregar o código. Quando um pull request traz uma biblioteca nativa nova, como o Skia e o `expo-haptics`, gere e instale de novo.
+- **No iPhone sem conta paga da Apple:** siga `docs/instalar-no-iphone.md`.
 - **Testar a leitura da saúde:** siga `docs/prova-saude.md`.
 
 ## 6. Verificações

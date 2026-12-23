@@ -1,0 +1,42 @@
+# Instalar no iPhone pelo Sideloadly
+
+Gera um `.ipa` do Fitmeleon e instala no iPhone com um Apple ID comum, sem conta paga da Apple. Funciona a partir do Windows.
+
+A Apple só permite compilar app de iPhone em um Mac. Por isso a compilação roda num Mac do Expo: o projeto sai do seu computador direto para lá, e o `.ipa` volta para o seu computador. O GitHub não participa.
+
+## 1. Preparar (uma vez)
+Precisa de Node.js 22, de uma conta grátis no [Expo](https://expo.dev) e do arquivo `.env` preenchido (veja `docs/como-rodar.md`). Rode dentro da pasta do projeto:
+
+```bash
+npm install
+```
+```bash
+npx eas-cli@latest login
+```
+```bash
+npx eas-cli@latest init
+```
+O `init` liga o projeto à sua conta e grava o identificador no `app.json`.
+
+Envie as variáveis do `.env` ao Expo. O `.env` não vai junto com o projeto e, sem elas, o app abre sem conexão com o Firebase:
+```bash
+npx eas-cli@latest env:push preview --path .env
+```
+
+## 2. Gerar o .ipa
+```bash
+npx eas-cli@latest build --platform ios --profile sideload
+```
+No fim aparece um link. Abra e baixe o `.ipa`. O plano grátis dá 15 compilações de iPhone por mês, com fila.
+
+## 3. Instalar
+1. Instale o [Sideloadly](https://sideloadly.io) e, no Windows, o iTunes e o iCloud baixados do site da Apple (não os da Microsoft Store).
+2. Ligue o iPhone no cabo e toque em **Confiar**.
+3. Arraste o `.ipa` para o Sideloadly, digite o seu Apple ID e clique em **Start**.
+4. No iPhone, em **Ajustes → Privacidade e Segurança**, ligue o **Modo de Desenvolvedor** e reinicie.
+5. Em **Ajustes → Geral → VPN e Gerenciamento de Dispositivo**, confie no seu Apple ID.
+
+## Limites do Apple ID grátis
+- O app para de abrir depois de 7 dias. Instale o mesmo `.ipa` de novo, sem apagar o app, para manter os dados.
+- Até 3 apps instalados assim por iPhone.
+- **Não conte com a importação do app Saúde nem com avisos por push:** as duas dependem de permissões que entram na assinatura, e este `.ipa` sai sem assinatura. Para testar essas partes, use a versão de desenvolvimento com conta paga da Apple.

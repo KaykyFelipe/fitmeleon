@@ -8,6 +8,13 @@
     "preview": {
       "distribution": "internal"
     },
+    "sideload": {
+      "environment": "preview",
+      "withoutCredentials": true,
+      "ios": {
+        "config": "ipa-sem-assinatura.yml"
+      }
+    },
     "production": {}
   }
 }
