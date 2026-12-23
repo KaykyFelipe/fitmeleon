@@ -68,11 +68,12 @@ service cloud.firestore {
       match /meals/{mealId} {
         allow read, write: if isUser(uid);
       }
-      // Fichas de treino: só o dono, com letra de A a G e lista de exercícios de tamanho razoável.
+      // Fichas de treino: só o dono, com lugar de A a G, tipo de treino conhecido e lista de exercícios de tamanho razoável.
       match /plans/{planId} {
         allow read, delete: if isUser(uid);
         allow create, update: if isUser(uid)
           && request.resource.data.letter in ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+          && request.resource.data.modality in ['gym', 'run', 'crossfit', 'home']
           && request.resource.data.name is string
           && request.resource.data.name.size() > 0
           && request.resource.data.name.size() <= 40
@@ -94,10 +95,16 @@ service cloud.firestore {
         allow read, write: if isUser(uid);
       }
 
-      // Respostas do onboarding (`onboarding`) e dados do corpo (`body`): só o dono, nunca no perfil público.
+      // Respostas do onboarding (`onboarding`), dados do corpo (`body`) e preferências (`settings`): só o dono, nunca no
+      // perfil público. Nas preferências só cabe o último tipo de treino aberto.
       match /private/{docId} {
         allow read, delete: if isUser(uid);
-        allow create, update: if isUser(uid) && docId in ['onboarding', 'body'];
+        allow create, update: if isUser(uid)
+          && (docId in ['onboarding', 'body']
+              || (docId == 'settings'
+                  && request.resource.data.keys().hasOnly(['sport', 'sportAt'])
+                  && request.resource.data.sport in ['gym', 'run', 'crossfit', 'home']
+                  && request.resource.data.sportAt is timestamp));
       }
 
       // Consentimentos: o dono cria e só pode registrar a retirada; nada é apagado.

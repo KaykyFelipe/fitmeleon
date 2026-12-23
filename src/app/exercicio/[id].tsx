@@ -88,7 +88,7 @@ export default function ExercicioScreen() {
         ) : (
           activities.status === 'ready' && (
             <View style={card.box}>
-              <Empty path={CLIMB} box={[0, 0, 120, 60]} title="Sua evolução começa aqui" text="Faça este exercício em um treino de academia para acender o gráfico." />
+              <Empty path={CLIMB} box={[0, 0, 120, 60]} title="Sua evolução começa aqui" text="Faça este exercício em um treino de musculação para acender o gráfico." />
             </View>
           )
         )}

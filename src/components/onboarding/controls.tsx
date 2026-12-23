@@ -9,9 +9,9 @@ export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
 const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity', 'transform'] as string[], transitionDuration: 220 };
 
-type CtaProps = { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; color?: string };
+type CtaProps = { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; color?: string; icon?: IconName };
 
-export function Cta({ label, onPress, disabled = false, busy = false, color = colors.action }: CtaProps) {
+export function Cta({ label, onPress, disabled = false, busy = false, color = colors.action, icon }: CtaProps) {
   const off = disabled || busy;
   return (
     <Pressable onPress={onPress} disabled={off} accessibilityRole="button">
@@ -21,7 +21,10 @@ export function Cta({ label, onPress, disabled = false, busy = false, color = co
           {busy ? (
             <ActivityIndicator color={colors.onColor} />
           ) : (
-            <Text style={[styles.ctaText, disabled && styles.ctaTextOff]}>{label}</Text>
+            <>
+              {icon && <MaterialCommunityIcons name={icon} size={24} color={disabled ? colors.textSecondary : colors.onColor} />}
+              <Text style={[styles.ctaText, disabled && styles.ctaTextOff]}>{label}</Text>
+            </>
           )}
         </Animated.View>
       )}
@@ -116,7 +119,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  cta: { minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
+  cta: { flexDirection: 'row', gap: 8, minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   ctaText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.onColor },
   ctaTextOff: { color: colors.textSecondary },
   textButton: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },

@@ -34,6 +34,7 @@ function numbers(a: Activity): { label: string; value: string }[] {
     if (a.wod.result) list.unshift({ label: 'Resultado', value: a.wod.result });
     list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
   }
+  if (a.rounds) list.push({ label: 'Rounds', value: String(a.rounds) });
   if (a.calories !== null) list.push({ label: 'Calorias', value: `${a.calories} kcal` });
   return list;
 }

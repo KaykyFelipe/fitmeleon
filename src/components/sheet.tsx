@@ -1,0 +1,39 @@
+import type { ReactNode } from 'react';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, SlideInDown } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useReduceMotion } from '@/lib/motion';
+import { colors, fonts, TIME } from '@/theme';
+
+type Props = { visible: boolean; title: string; onClose: () => void; children: ReactNode };
+
+/** Folha que sobe de baixo, para uma escolha curta ou uma explicação. Fecha fora dela ou com o voltar do celular. */
+export function Sheet({ visible, title, onClose, children }: Props) {
+  const insets = useSafeAreaInsets();
+  const reduce = useReduceMotion();
+  return (
+    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+      <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={styles.backdrop}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
+        <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap)} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+          <View style={styles.handle} />
+          <Text style={styles.title} accessibilityRole="header">
+            {title}
+          </Text>
+          {children}
+        </Animated.View>
+      </Animated.View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(9, 10, 11, 0.8)' },
+  sheet: {
+    width: '100%', maxWidth: 560, alignSelf: 'center', gap: 14, paddingTop: 10, paddingHorizontal: 20, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+    borderWidth: 1, borderBottomWidth: 0, borderColor: '#34383d', backgroundColor: '#1a1c20',
+  },
+  handle: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.glassStrong },
+  title: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, color: colors.text },
+});

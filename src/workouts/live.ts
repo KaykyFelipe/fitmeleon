@@ -171,7 +171,7 @@ export function muscleTitle(names: string[]): string {
   return joinNames([...new Set(muscles)].slice(0, 3).map((m) => MUSCLES[m]));
 }
 
-export const defaultTitle = (s: LiveSession): string => muscleTitle(s.items.filter((i) => i.done.length > 0).map((i) => i.name)) || 'Treino de academia';
+export const defaultTitle = (s: LiveSession): string => muscleTitle(s.items.filter((i) => i.done.length > 0).map((i) => i.name)) || 'Treino de musculação';
 
 /** Só chame com pelo menos uma série feita. */
 export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activity, 'id'> {

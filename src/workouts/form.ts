@@ -19,11 +19,14 @@ export type WorkoutForm = {
   /** Criado junto com o rascunho: salvar duas vezes grava no mesmo lugar, sem duplicar. */
   id: string;
   modality: ManualModality;
+  /** Ficha de onde veio o treino, se foi uma. */
+  planId: string | null;
   title: string;
   /** Dia do treino, `aaaa-mm-dd`, no fuso do aparelho. */
   day: string;
   minutes: string;
   calories: string;
+  rounds: string;
   exercises: ExerciseForm[];
   moves: MoveForm[];
   format: Wod['format'];
@@ -40,13 +43,13 @@ export const dayId = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export const newForm = (modality: ManualModality, id: string, now: Date): WorkoutForm => ({
-  id, modality, title: '', day: dayId(now), minutes: '', calories: '', exercises: [EMPTY_EXERCISE], moves: [EMPTY_MOVE],
+  id, modality, planId: null, title: '', day: dayId(now), minutes: '', calories: '', rounds: '', exercises: [EMPTY_EXERCISE], moves: [EMPTY_MOVE],
   format: 'For Time', result: '', rx: true, record: false,
 });
 
 /** Já tem algo digitado? Só assim vale guardar o rascunho. */
 export const hasContent = (f: WorkoutForm) =>
-  Boolean(f.title || f.minutes || f.calories || f.result) ||
+  Boolean(f.title || f.minutes || f.calories || f.rounds || f.result) ||
   f.exercises.some((e) => e.name || e.sets.some((s) => s.reps || s.kg)) ||
   f.moves.some((m) => m.name || m.reps);
 
@@ -63,7 +66,7 @@ export function parseNumber(text: string, max: number, decimals = 0): number | n
 export const onlyDigits = (text: string) => text.replace(/\D/g, '');
 export const onlyDecimal = (text: string) => text.replace(/[^\d.,]/g, '').replace('.', ',').replace(/(,.*?),/g, '$1');
 
-const MAX = { minutes: 600, calories: 5000, reps: 999, kg: 999, moveReps: 9999 };
+const MAX = { minutes: 600, calories: 5000, rounds: 99, reps: 999, kg: 999, moveReps: 9999 };
 
 const usedSets = (e: ExerciseForm) => e.sets.filter((s) => s.reps || s.kg);
 
@@ -72,6 +75,7 @@ export function formProblem(f: WorkoutForm): string | null {
   const minutes = parseNumber(f.minutes, MAX.minutes);
   if (!minutes) return `Diga quanto durou, de 1 a ${MAX.minutes} minutos.`;
   if (f.calories && parseNumber(f.calories, MAX.calories) === null) return `As calorias vão até ${MAX.calories}.`;
+  if (f.rounds && !parseNumber(f.rounds, MAX.rounds)) return `Os rounds vão de 1 a ${MAX.rounds}.`;
 
   if (f.modality === 'gym') {
     const used = f.exercises.filter((e) => e.name.trim() || usedSets(e).length > 0);
@@ -128,7 +132,7 @@ function startOf(day: string, minutes: number, now: Date): Date {
   return new Date(Math.max(now.getTime() - minutes * 60_000, new Date(y, m - 1, d).getTime()));
 }
 
-const DEFAULT_TITLE: Record<ManualModality, string> = { gym: 'Treino de academia', crossfit: 'WOD', home: 'Treino em casa' };
+const DEFAULT_TITLE: Record<ManualModality, string> = { gym: 'Treino de musculação', crossfit: 'WOD', home: 'Treino em casa' };
 
 /** Só chame quando `formProblem` devolver `null`. `previous` são os treinos já salvos, para achar recordes. */
 export function toActivity(f: WorkoutForm, previous: Activity[], now: Date): Omit<Activity, 'id'> {
@@ -156,5 +160,7 @@ export function toActivity(f: WorkoutForm, previous: Activity[], now: Date): Omi
     sets: gym ? markRecords(sets, bestLoads(previous.filter((a) => a.id !== f.id && a.startAt < startAt))) : [],
     wod: f.modality === 'crossfit' ? { name: title, format: f.format, result: f.result.trim(), rx: f.rx, record: f.record } : null,
     moves: gym ? [] : moves,
+    rounds: f.modality === 'home' ? parseNumber(f.rounds, MAX.rounds) : null,
+    planId: f.planId,
   };
 }

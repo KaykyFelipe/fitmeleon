@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 import type { WorkoutModality } from '@/theme';
 import { dayId } from '@/workouts/form';
-import type { Plan } from '@/workouts/plans';
+import type { Plan, PlanExercise } from '@/workouts/plans';
 import type { Activity, Profile } from './types';
 import type { Weight } from './weight';
 
@@ -31,7 +31,7 @@ export function useDemo(): boolean {
 
 export const DEMO_PROFILE: Profile = {
   name: 'Diego',
-  bio: 'Corrida, academia e crossfit. Treinando para a primeira meia maratona.',
+  bio: 'Corrida, musculação e crossfit. Treinando para a primeira meia maratona.',
   privateAccount: false,
   followers: 1284,
   following: 312,
@@ -40,13 +40,27 @@ export const DEMO_PROFILE: Profile = {
 const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala' };
 const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];
 
-const plan = (letter: string, name: string, exercises: string[]): Plan => ({ id: `demo-${letter}`, letter, name, exercises: exercises.map((e) => ({ name: e, sets: 4, reps: 10 })) });
+const plan = (modality: WorkoutModality, letter: string, name: string, exercises: PlanExercise[], more: Partial<Plan> = {}): Plan => ({
+  id: `demo-${modality}-${letter}`, modality, letter, name, exercises, format: null, rounds: null, ...more,
+});
+const sets = (...names: string[]) => names.map((name) => ({ name, sets: 4, reps: 10 }));
+const reps = (...moves: [string, number][]) => moves.map(([name, n]) => ({ name, sets: 1, reps: n }));
+const legs = (...parts: [string, number, number][]) => parts.map(([name, times, meters]) => ({ name, sets: times, reps: 1, meters }));
 
-/** Os treinos de academia de exemplo são da ficha A: a próxima da vez é a B. */
+/** Os treinos de exemplo são da ficha B: a próxima da vez é a C. */
 export const DEMO_PLANS: Plan[] = [
-  plan('A', 'Costas e bíceps', EXERCISES),
-  plan('B', 'Peito, ombro e tríceps', ['Supino reto', 'Desenvolvimento', 'Elevação lateral', 'Tríceps na polia']),
-  plan('C', 'Pernas', ['Agachamento livre', 'Leg press', 'Cadeira extensora']),
+  plan('gym', 'A', 'Perna pesada', sets('Agachamento livre', 'Leg press', 'Cadeira extensora')),
+  plan('gym', 'B', 'A', sets(...EXERCISES)),
+  plan('gym', 'C', 'Segunda-feira', sets('Supino reto', 'Supino inclinado', 'Desenvolvimento', 'Elevação lateral', 'Tríceps na polia')),
+  plan('run', 'A', 'Longão de domingo', legs(['Ritmo leve', 1, 12000])),
+  plan('run', 'B', 'Tiros na pista', legs(['Aquecimento', 1, 2000], ['Tiro', 6, 400], ['Desaquecimento', 1, 1000])),
+  plan('run', 'C', 'Regenerativo', legs(['Ritmo leve', 1, 5000])),
+  plan('crossfit', 'A', 'Quarta', reps(['Kettlebell swing', 100], ['Box jump', 50]), { format: 'AMRAP' }),
+  plan('crossfit', 'B', 'Cindy', reps(['Barra fixa', 5], ['Flexão', 10], ['Agachamento', 15]), { format: 'AMRAP' }),
+  plan('crossfit', 'C', '21-15-9', reps(['Thruster', 45], ['Barra fixa', 45]), { format: 'For Time' }),
+  plan('home', 'A', 'Sem barulho', reps(['Prancha', 1], ['Afundo', 12]), { rounds: 4 }),
+  plan('home', 'B', 'Mobilidade', reps(['Agachamento', 10]), { rounds: 3 }),
+  plan('home', 'C', 'Antes do banho', reps(['Agachamento', 15], ['Flexão', 10], ['Mountain climber', 20]), { rounds: 5 }),
 ];
 
 const PATTERN: (WorkoutModality | null)[] = ['run', 'gym', 'crossfit', 'home', 'gym', 'run', 'run', 'gym', 'home', 'crossfit', 'gym', 'run', null];
@@ -86,7 +100,8 @@ export function demoActivities(now: Date): Activity[] {
           : modality === 'home'
             ? [{ name: 'Agachamento', reps: 75 }, { name: 'Flexão', reps: 50 }]
             : [],
-      planId: modality === 'gym' ? 'demo-A' : null,
+      rounds: modality === 'home' ? 3 + (ago % 3) : null,
+      planId: modality === 'run' ? null : `demo-${modality}-B`,
     });
   }
   return list;
@@ -102,3 +117,6 @@ export function demoWeights(now: Date): Weight[] {
       start: ago === DAYS - 3,
     }));
 }
+
+/** Passos de exemplo de um dia. Os de verdade só existem com a conexão de saúde. */
+export const demoSteps = (day: Date) => 6200 + ((day.getDate() * 1373 + day.getMonth() * 911) % 6100);

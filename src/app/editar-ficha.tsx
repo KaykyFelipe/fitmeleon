@@ -4,9 +4,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Cta, TextButton } from '@/components/onboarding/controls';
+import { Chip, Cta, TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { modalityLabel } from '@/components/profile/modality-picker';
 import { ExercisePicker, LastWorkoutCard, Thumb } from '@/components/workouts/exercise-picker';
 import { Field, IconButton, Input } from '@/components/workouts/fields';
 import { useMoveClock } from '@/components/workouts/move-figure';
@@ -14,45 +15,66 @@ import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { WOD_FORMATS, type WodFormat } from '@/profile/types';
+import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
+import { onlyDigits } from '@/workouts/form';
 import { lastWorkout } from '@/workouts/live';
+import { sportOf } from '@/workouts/open-exercise';
 import { deletePlan, savePlan, useMyPlans, usePlanDraft } from '@/workouts/plan-store';
 import {
-  changeExercise, exercisesFrom, freeLetter, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, moveUp, newPlanExercise, suggestedName, type PlanExercise,
+  changeExercise, distance, exercisesFrom, freeLetter, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveUp, newPlanExercise, ofSport, RUN_STEPS, setTotal,
+  stepMeters, suggestedName, type PlanExercise,
 } from '@/workouts/plans';
 
-const { color } = MODALITIES.gym;
+/** O que muda na tela de um tipo de treino para o outro. */
+const WORDS: Record<WorkoutModality, { example: string; first: string; more: string; tip: string }> = {
+  gym: {
+    example: 'Por exemplo: Segunda-feira, ou só A', first: 'Escolher exercícios', more: 'Colocar mais um',
+    tip: 'A carga não precisa: no treino, ela começa no que você fez da última vez.',
+  },
+  crossfit: { example: 'Por exemplo: 21-15-9', first: 'Escolher movimentos', more: 'Colocar mais um', tip: 'Pode deixar as repetições em branco.' },
+  home: { example: 'Por exemplo: Antes do banho', first: 'Escolher exercícios', more: 'Colocar mais um', tip: 'As repetições são as de cada round.' },
+  run: { example: 'Por exemplo: Longão de domingo', first: 'Montar a corrida', more: 'Colocar mais uma parte', tip: 'A corrida soma todas as partes, na ordem.' },
+};
 
-function Stepper({ value, unit, of, onChange }: { value: number; unit: string; of: string; onChange: (n: number) => void }) {
+/** `text` escreve o valor de outro jeito, como "1,5 km"; `onStep` diz só para que lado foi. */
+function Stepper({ value, unit, of, text, onChange, onStep }: {
+  value: number; unit: string; of: string; text?: string; onChange?: (n: number) => void; onStep?: (up: boolean) => void;
+}) {
+  const go = (up: boolean) => (onStep ? onStep(up) : onChange?.(value + (up ? 1 : -1)));
   return (
     <View style={styles.stepper}>
-      <IconButton icon="minus" label={`Menos ${unit} de ${of}`} onPress={() => onChange(value - 1)} />
-      <View style={styles.value} accessible accessibilityLabel={`${value} ${unit}`}>
-        <Text style={styles.number}>{value}</Text>
+      <IconButton icon="minus" label={`Menos ${unit} de ${of}`} onPress={() => go(false)} />
+      <View style={styles.value} accessible accessibilityLabel={text ? `${unit}: ${text}` : `${value} ${unit}`}>
+        <Text style={styles.number}>{text ?? value}</Text>
         <Text style={styles.unit}>{unit}</Text>
       </View>
-      <IconButton icon="plus" label={`Mais ${unit} de ${of}`} onPress={() => onChange(value + 1)} />
+      <IconButton icon="plus" label={`Mais ${unit} de ${of}`} onPress={() => go(true)} />
     </View>
   );
 }
 
-/** Cria uma ficha ou, com `id`, muda uma que já existe. */
+/** Cria uma ficha do tipo pedido ou, com `id`, muda uma que já existe. */
 export default function EditarFichaScreen() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, tipo } = useLocalSearchParams<{ id?: string; tipo?: string }>();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const uid = user?.uid;
   const demo = useDemo();
   const plans = useMyPlans(uid);
   const activities = useMyActivities(uid);
-  const { ready, draft, update, clear } = usePlanDraft(uid, id ?? 'nova');
+  const existing = plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined;
+  const modality = existing?.modality ?? sportOf(tipo);
+  const { color } = MODALITIES[modality];
+  const words = WORDS[modality];
+  const { ready, draft, update, clear } = usePlanDraft(uid, id ?? (modality === 'gym' ? 'nova' : `nova-${modality}`));
   const [state, setState] = useState<'idle' | 'saving' | 'deleting'>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
 
-  const all = plans.status === 'ready' ? plans.value : [];
+  const all = plans.status === 'ready' ? ofSport(plans.value, modality) : [];
   // Depois de salvar uma ficha nova, ela já chega na lista antes de a tela fechar.
   const saved = all.find((p) => p.id === (id ?? draft?.id));
   const letter = saved?.letter ?? freeLetter(all);
@@ -62,26 +84,34 @@ export default function EditarFichaScreen() {
     return (
       <View style={styles.screen}>
         <ScreenHeader title={id ? 'Editar ficha' : 'Nova ficha'} fallback="/treinos" />
-        {plans.status === 'loading' || (plans.status === 'ready' && !ready) ? (
+        {loading || (uid && (plans.status === 'loading' || (plans.status === 'ready' && !ready))) ? (
           <ActivityIndicator style={styles.loading} color={color} />
         ) : (
           <Text style={[card.text, styles.notice]}>
-            {plans.status === 'error'
-              ? 'Não deu para carregar suas fichas. Confira a internet e tente de novo.'
-              : missing
-                ? 'Esta ficha não existe mais.'
-                : `Você já tem ${LETTERS.length} fichas. Apague uma para criar outra.`}
+            {!uid
+              ? 'Entre na sua conta para criar e mudar fichas.'
+              : plans.status === 'error'
+                ? 'Não deu para carregar suas fichas. Confira a internet e tente de novo.'
+                : missing
+                  ? 'Esta ficha não existe mais.'
+                  : `Você já tem ${LETTERS.length} fichas de ${modalityLabel(modality)}. Apague uma para criar outra.`}
           </Text>
         )}
       </View>
     );
   }
 
-  const base = { id: saved?.id, name: saved?.name ?? '', exercises: saved?.exercises ?? [] };
-  const { name, exercises } = draft ?? base;
+  const base = {
+    id: saved?.id,
+    name: saved?.name ?? '',
+    exercises: saved?.exercises ?? [],
+    format: saved?.format ?? (modality === 'crossfit' ? ('For Time' as WodFormat) : null),
+    rounds: saved?.rounds ?? (modality === 'home' ? 3 : null),
+  };
+  const { name, exercises, format, rounds } = draft ?? base;
   const history = activities.status === 'ready' ? activities.value : [];
-  const last = exercises.length === 0 ? lastWorkout(history) : null;
-  const suggestion = suggestedName(exercises);
+  const last = modality === 'gym' && exercises.length === 0 ? lastWorkout(history) : null;
+  const suggestion = suggestedName(exercises, modality);
   const full = exercises.length >= MAX_PLAN_EXERCISES;
   const busy = state !== 'idle';
 
@@ -96,7 +126,7 @@ export default function EditarFichaScreen() {
     setState('saving');
     setMessage(null);
     try {
-      await savePlan(uid, { id: draft.id, letter, name: name.trim() || suggestion || `Ficha ${letter}`, exercises }, !saved);
+      await savePlan(uid, { id: draft.id, modality, letter, name: name.trim() || suggestion || `Ficha ${letter}`, exercises, format, rounds }, !saved);
       // Primeiro sai da tela: sem o rascunho, ela já mostraria a próxima ficha nova.
       if (id && router.canGoBack()) router.back();
       else router.dismissTo('/treinos');
@@ -125,17 +155,36 @@ export default function EditarFichaScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenHeader title={id ? `Editar ficha ${letter}` : `Nova ficha ${letter}`} fallback="/treinos" />
+      <ScreenHeader title={id ? 'Editar ficha' : `Nova ficha de ${modalityLabel(modality)}`} fallback="/treinos" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <Field label="Nome da ficha">
           <Input
             value={name}
             onChangeText={(text) => update((d) => ({ ...d, name: text }), base)}
             maxLength={MAX_PLAN_NAME}
-            placeholder={suggestion || 'Por exemplo: Peito e tríceps'}
+            placeholder={suggestion || words.example}
             accessibilityLabel="Nome da ficha"
           />
         </Field>
+
+        {modality === 'crossfit' && (
+          <Field label="Formato">
+            <View style={styles.wrap}>
+              {WOD_FORMATS.map((f) => (
+                <Chip key={f} single label={f} selected={format === f} onPress={() => update((d) => ({ ...d, format: f }), base)} color={color} />
+              ))}
+            </View>
+          </Field>
+        )}
+        {modality === 'home' && (
+          <View style={[card.box, styles.rounds]}>
+            <Text style={styles.name}>Quantos rounds</Text>
+            <Stepper
+              value={rounds ?? 1} unit="rounds" of="rounds"
+              onChange={(n) => update((d) => ({ ...d, rounds: Math.min(MAX_ROUNDS, Math.max(1, n)) }), base)}
+            />
+          </View>
+        )}
 
         {last && (
           <LastWorkoutCard title="Usar o último treino" last={last} color={color} clock={clock} onPress={() => change(() => exercisesFrom(last.activity))} />
@@ -143,31 +192,68 @@ export default function EditarFichaScreen() {
 
         {exercises.map((e, i) => (
           <Animated.View
-            key={e.name}
+            key={modality === 'run' ? `${i}-${e.name}` : e.name}
             entering={reduce ? undefined : FadeInDown.duration(260)}
             layout={reduce ? undefined : LinearTransition.duration(200)}
             style={[card.box, styles.item]}>
             <View style={styles.row}>
-              <Thumb name={e.name} color={color} clock={clock} />
+              <Thumb name={modality === 'run' ? 'Corrida' : e.name} color={color} clock={clock} />
               <Text style={styles.name}>{e.name}</Text>
-              <IconButton icon="trash-can-outline" label={`Tirar ${e.name}`} onPress={() => change((l) => l.filter((_, j) => j !== i))} />
+              <View style={styles.order}>
+                {i > 0 && <IconButton icon="arrow-up" label={`Subir ${e.name}`} onPress={() => change((l) => moveUp(l, i))} />}
+                <IconButton icon="trash-can-outline" label={`Tirar ${e.name}`} onPress={() => change((l) => l.filter((_, j) => j !== i))} />
+              </View>
             </View>
             <View style={styles.tools}>
-              <Stepper value={e.sets} unit="séries" of={e.name} onChange={(sets) => change((l) => changeExercise(l, i, { sets }))} />
-              <Stepper value={e.reps} unit="repetições" of={e.name} onChange={(reps) => change((l) => changeExercise(l, i, { reps }))} />
-              {i > 0 && <IconButton icon="arrow-up" label={`Subir ${e.name}`} onPress={() => change((l) => moveUp(l, i))} />}
+              {modality === 'crossfit' && (
+                <>
+                  <Text style={styles.reps}>Repetições</Text>
+                  <Input
+                    style={styles.total}
+                    value={e.reps > 0 ? String(e.reps) : ''}
+                    onChangeText={(t) => change((l) => setTotal(l, i, Number(onlyDigits(t)) || 0))}
+                    inputMode="numeric"
+                    maxLength={4}
+                    placeholder="reps"
+                    accessibilityLabel={`Repetições de ${e.name}`}
+                  />
+                </>
+              )}
+              {(modality === 'gym' || modality === 'run') && (
+                <Stepper value={e.sets} unit={modality === 'run' ? 'vezes' : 'séries'} of={e.name} onChange={(sets) => change((l) => changeExercise(l, i, { sets }))} />
+              )}
+              {(modality === 'gym' || modality === 'home') && (
+                <Stepper value={e.reps} unit="repetições" of={e.name} onChange={(reps) => change((l) => changeExercise(l, i, { reps }))} />
+              )}
+              {modality === 'run' && (
+                <Stepper value={e.meters ?? 0} text={distance(e.meters ?? 0)} unit="distância" of={e.name} onStep={(up) => change((l) => stepMeters(l, i, up))} />
+              )}
             </View>
           </Animated.View>
         ))}
-        {exercises.length > 0 && <Text style={card.text}>A carga não precisa: no treino, ela começa no que você fez da última vez.</Text>}
+        {exercises.length > 0 && (
+          <Text style={card.text}>{format === 'AMRAP' || format === 'EMOM' ? 'As repetições são as de cada round. Pode deixar em branco.' : words.tip}</Text>
+        )}
 
         <Text style={styles.section} accessibilityRole="header">
-          {exercises.length === 0 ? 'Escolher exercícios' : 'Colocar mais um'}
+          {exercises.length === 0 ? words.first : words.more}
         </Text>
         {full ? (
-          <Text style={card.text}>A ficha chegou ao limite de {MAX_PLAN_EXERCISES} exercícios.</Text>
+          <Text style={card.text}>A ficha chegou ao limite de {MAX_PLAN_EXERCISES} itens.</Text>
+        ) : modality === 'run' ? (
+          <View style={styles.wrap}>
+            {RUN_STEPS.map((s) => (
+              <Chip key={s.name} label={s.name} icon="plus" single selected={false} onPress={() => change((l) => [...l, newPlanExercise(s.name, 'run')])} color={color} />
+            ))}
+          </View>
         ) : (
-          <ExercisePicker chosen={exercises.map((e) => e.name)} history={history} color={color} clock={clock} onPick={(n) => change((l) => [...l, newPlanExercise(n)])} />
+          <>
+            <ExercisePicker
+              kind={modality === 'gym' ? 'gym' : 'moves'} chosen={exercises.map((e) => e.name)} history={history} color={color} clock={clock}
+              onPick={(n) => change((l) => [...l, newPlanExercise(n, modality)])}
+            />
+            <TextButton label="Ver a biblioteca de exercícios" onPress={() => router.push({ pathname: '/exercicios', params: { esporte: modality } })} />
+          </>
         )}
 
         {draft && <TextButton label={id ? 'Desfazer mudanças' : 'Começar de novo'} onPress={clear} disabled={busy} />}
@@ -202,9 +288,14 @@ const styles = StyleSheet.create({
   item: { padding: 10, gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   name: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  rounds: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
+  total: { width: 76, textAlign: 'center', fontFamily: fonts.titleMedium },
+  order: { flexDirection: 'row' },
+  reps: { flex: 1, fontFamily: fonts.body, fontSize: 15, color: colors.textSecondary, paddingLeft: 4 },
   tools: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   stepper: { flexDirection: 'row', alignItems: 'center' },
-  value: { minWidth: 40, alignItems: 'center' },
+  value: { minWidth: 52, alignItems: 'center' },
   number: { fontFamily: fonts.title, fontSize: 18, lineHeight: 22, color: colors.text },
   unit: { fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.textSecondary },
   section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },

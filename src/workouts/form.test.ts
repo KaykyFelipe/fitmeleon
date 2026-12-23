@@ -41,7 +41,7 @@ test('o que falta aparece em ordem', () => {
 test('séries e exercícios vazios não são salvos', () => {
   const a = toActivity(form('gym', { exercises: [gym(' Supino ', ['10', '22,5'], ['', '']), gym('', ['', ''])] }), [], now);
   assert.deepEqual(a.sets, [{ exercise: 'Supino', reps: 10, weightKg: 22.5, record: false }]);
-  assert.equal(a.title, 'Treino de academia');
+  assert.equal(a.title, 'Treino de musculação');
 });
 
 test('recorde: só acima do melhor anterior e só a série mais pesada', () => {

@@ -32,6 +32,15 @@
 | 22/12/2026 | No Início, rolar para baixo recolhe o topo e a barra, e ficam só Início e Novo post. Rolar para cima traz tudo de volta, mesmo no meio do feed. | Cliente |
 | 22/12/2026 | O topo do Início usa a logo em neon. As telas antes do login continuam com a branca. | Cliente |
 | 22/12/2026 | Nas outras abas a barra fica inteira, e só o botão de Novo post some ao rolar para baixo. Tocar em Início com ele aberto volta ao topo. | Proposta do desenvolvimento |
+| 23/12/2026 | Nova aba Treinos, uma tela por tipo de treino, simples e objetiva: dia no centro com setas e calendário, números do dia em círculos pequenos, fichas em pastas e Cards. Substitui a tela anterior e o botão Tipo de treino. | Cliente |
+| 23/12/2026 | A aba só se chama Treinos no primeiro contato. Depois da escolha, fica com o nome, o ícone e a cor do tipo. Segurar e arrastar troca direto, e o último tipo aberto fica salvo no banco. | Cliente |
+| 23/12/2026 | Todos os tipos têm fichas em pasta, com o nome que a pessoa quiser e um desenho diferente por tipo. A letra deixa de aparecer. | Cliente |
+| 23/12/2026 | Cards: Passos na cor do tipo aberto, com conexão ao app de saúde do celular, e Sequência em fogo, com mini gráfico. | Cliente |
+| 23/12/2026 | O corpo e a evolução por exercício vão para a aba Evolução, a biblioteca fica dentro de criar ficha, e o Novo post não aparece na aba do treino. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Passos e calorias só mostram números reais. Até a conexão de saúde existir, os lugares deles convidam a conectar e explicam o que falta. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Academia passa a se chamar Musculação em todo o app. | Cliente usou o nome no pedido; o desenvolvimento estendeu ao app |
+| 23/12/2026 | Até sete fichas de cada tipo. A ficha de Corrida é um roteiro em partes; a de Crossfit guarda o formato; a de Casa, os rounds. Crossfit e Casa abrem o registro já preenchido. | Proposta do desenvolvimento |
+| 23/12/2026 | Os tracinhos dos círculos comparam o dia com o melhor dos últimos 30 naquele tipo, e não com uma meta. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

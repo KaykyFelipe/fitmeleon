@@ -15,7 +15,7 @@ import { ShareBar } from './share-bar';
 
 const FIRST = 5;
 
-/** Séries de academia por músculo no período. Some para quem não fez academia. */
+/** Séries de musculação por músculo no período. Some para quem não fez nenhuma. */
 export function MusclesCard({ activities, period }: { activities: Activity[]; period: Period }) {
   const [tapped, setTapped] = useState<Muscle | null>(null);
   const [all, setAll] = useState(false);
@@ -38,9 +38,9 @@ export function MusclesCard({ activities, period }: { activities: Activity[]; pe
         <>
           <View style={styles.title}>
             <Text style={card.title} accessibilityRole="header">
-              Músculos na academia
+              Músculos treinados
             </Text>
-            <Text style={card.text}>Séries em que cada um trabalhou, como principal ou ajudando.</Text>
+            <Text style={card.text}>Séries de musculação em que cada um trabalhou, como principal ou ajudando.</Text>
           </View>
           <View style={styles.bodies}>
             {seen && (['front', 'back'] as const).map((side) => <BodyMap key={side} side={side} height={216} colored={colored} selected={tapped} onPress={pick} cascade />)}

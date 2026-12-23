@@ -46,6 +46,12 @@ async function readDraft(uid: string, modality: ManualModality): Promise<Workout
   }
 }
 
+/** O registro começado e não salvo daquela modalidade, se houver. */
+export const openDraft = readDraft;
+
+/** Guarda um registro já preenchido, por cima do que houver. A tela de registro abre nele. */
+export const putDraft = (uid: string, form: WorkoutForm) => AsyncStorage.setItem(draftKey(uid, form.modality), JSON.stringify(form));
+
 /** Modalidades com um treino começado e não salvo. */
 export async function openDrafts(uid: string): Promise<ManualModality[]> {
   const drafts = await Promise.all(MANUAL.map((m) => readDraft(uid, m)));

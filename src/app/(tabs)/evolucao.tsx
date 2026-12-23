@@ -16,6 +16,8 @@ import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { SlidingTabs } from '@/components/sliding-tabs';
+import { BodyCard } from '@/components/workouts/body-card';
+import { ProgressSection } from '@/components/workouts/progress/progress-section';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, type Remote } from '@/profile/data';
@@ -54,6 +56,16 @@ function Panel({ activities, weights, now }: PanelProps) {
           <Cta label="Ir treinar" onPress={() => router.navigate('/treinos')} />
         )}
         <WeightCard weights={weights} period={period} now={now} />
+      </View>
+      {/* Daqui para baixo, nada muda com o período. */}
+      <View style={styles.cards}>
+        <View>
+          <Text style={card.title} accessibilityRole="header">
+            Seu corpo nos últimos 7 dias
+          </Text>
+          <BodyCard activities={activities} now={now} />
+        </View>
+        <ProgressSection activities={activities} />
       </View>
     </>
   );

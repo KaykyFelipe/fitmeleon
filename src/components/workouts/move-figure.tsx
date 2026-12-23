@@ -13,10 +13,12 @@ import type { Muscle } from '@/workouts/muscles';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-const PROP = '#3a3f44';
-const NEAR = '#868c94';
-const FAR = '#565b61';
-const ARM = '#6a7078';
+type Look = Record<'prop' | 'near' | 'far' | 'arm' | 'weight' | 'hole', string>;
+/** Cores do boneco no fundo escuro do app e no papel branco das fichas. */
+const LOOK: Record<'dark' | 'paper', Look> = {
+  dark: { prop: '#3a3f44', near: '#868c94', far: '#565b61', arm: '#6a7078', weight: colors.text, hole: `${colors.background}66` },
+  paper: { prop: '#d3d0de', near: '#7d838b', far: '#a2a7ad', arm: '#8e949b', weight: colors.onColor, hole: 'rgba(255, 255, 255, 0.5)' },
+};
 
 /** Grossura do trecho aceso: a mesma da parte do corpo que ele cobre. */
 const LIT_WIDTH: Record<Segment, number> = { chest: 20, waist: 20, hip: 22, shoulder: 14, upper: 11, fore: 9, thigh: 13, shin: 12 };
@@ -54,10 +56,10 @@ function Line({ frame, start, part, color, width }: LineProps) {
 type WeightProps = { frame: SharedValue<Frame>; start: Frame; at: 'load' | 'load2' };
 
 /** Posições diretas, sem `transform`: no celular, o SVG nativo não anima a transformação de um grupo. */
-function Disc({ frame, start, at, r, fill, ring = false }: WeightProps & { r: number; fill: string; ring?: boolean }) {
+function Disc({ frame, start, at, r, fill, ring }: WeightProps & { r: number; fill: string; ring?: string }) {
   const animatedProps = useAnimatedProps(() => ({ cx: frame.get()[at][0], cy: frame.get()[at][1] }));
   const [cx, cy] = start[at];
-  return <AnimatedCircle cx={cx} cy={cy} r={r} fill={fill} stroke={ring ? colors.text : undefined} strokeWidth={ring ? 3 : 0} animatedProps={animatedProps} />;
+  return <AnimatedCircle cx={cx} cy={cy} r={r} fill={fill} stroke={ring} strokeWidth={ring ? 3 : 0} animatedProps={animatedProps} />;
 }
 
 function dumbbell([x, y]: readonly [number, number]): string {
@@ -69,26 +71,37 @@ function dumbbell([x, y]: readonly [number, number]): string {
   return `M${at(-6, 0)}L${at(6, 0)}M${at(-8, -5)}L${at(-8, 5)}M${at(8, -5)}L${at(8, 5)}`;
 }
 
-function Dumbbell({ frame, start, at }: WeightProps) {
+function Dumbbell({ frame, start, at, color }: WeightProps & { color: string }) {
   const animatedProps = useAnimatedProps(() => ({ d: dumbbell(frame.get()[at]) }));
-  return <AnimatedPath d={dumbbell(start[at])} stroke={colors.text} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={animatedProps} />;
+  return <AnimatedPath d={dumbbell(start[at])} stroke={color} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={animatedProps} />;
 }
 
-function Weight({ load, ...where }: WeightProps & { load: Load }) {
-  if (load === 'dumbbell') return <Dumbbell {...where} />;
-  if (load === 'ball') return <Disc {...where} r={9} fill={colors.text} />;
+function Weight({ load, look, ...where }: WeightProps & { load: Load; look: Look }) {
+  if (load === 'dumbbell') return <Dumbbell {...where} color={look.weight} />;
+  if (load === 'ball') return <Disc {...where} r={9} fill={look.weight} />;
   return (
     <>
-      <Disc {...where} r={14} fill={`${colors.background}66`} ring />
-      <Disc {...where} r={3.5} fill={colors.text} />
+      <Disc {...where} r={14} fill={look.hole} ring={look.weight} />
+      <Disc {...where} r={3.5} fill={look.weight} />
     </>
   );
 }
 
-type Props = { move: MoveId; load: Load; muscle: Muscle; color: string; width: number; height: number; clock: SharedValue<number> };
+type Props = {
+  move: MoveId;
+  load: Load;
+  muscle: Muscle;
+  color: string;
+  width: number;
+  height: number;
+  clock: SharedValue<number>;
+  /** Desenhado em papel branco. */
+  paper?: boolean;
+};
 
 /** Boneco fazendo o exercício, com o músculo principal aceso na cor da modalidade. */
-export function MoveFigure({ move, load, muscle, color, width, height, clock }: Props) {
+export function MoveFigure({ move, load, muscle, color, width, height, clock, paper = false }: Props) {
+  const look = LOOK[paper ? 'paper' : 'dark'];
   const shape: MoveShape = MOVES[move];
   const segment = SEGMENT[muscle];
   const frame = useDerivedValue(() => figureFrame(shape, clock.get(), segment));
@@ -101,18 +114,18 @@ export function MoveFigure({ move, load, muscle, color, width, height, clock }: 
 
   return (
     <Svg width={width} height={height} viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}>
-      {shape.prop && <Path d={shape.prop} stroke={PROP} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
-      {shape.cable && <Line {...line} part="cable" color={ARM} width={2} />}
-      {shape.a.ft2 && <Line {...line} part="leg2" color={FAR} width={11} />}
-      <Line {...line} part="leg" color={NEAR} width={12} />
-      <Line {...line} part="torso" color={NEAR} width={20} />
+      {shape.prop && <Path d={shape.prop} stroke={look.prop} strokeWidth={7} strokeLinecap="round" strokeLinejoin="round" fill="none" />}
+      {shape.cable && <Line {...line} part="cable" color={look.arm} width={2} />}
+      {shape.a.ft2 && <Line {...line} part="leg2" color={look.far} width={11} />}
+      <Line {...line} part="leg" color={look.near} width={12} />
+      <Line {...line} part="torso" color={look.near} width={20} />
       {!litOnArm && lit}
-      <AnimatedCircle cx={start.head[0]} cy={start.head[1]} r={11} fill={NEAR} animatedProps={head} />
-      <Line {...line} part="upper" color={FAR} width={11} />
-      <Line {...line} part="fore" color={ARM} width={9} />
+      <AnimatedCircle cx={start.head[0]} cy={start.head[1]} r={11} fill={look.near} animatedProps={head} />
+      <Line {...line} part="upper" color={look.far} width={11} />
+      <Line {...line} part="fore" color={look.arm} width={9} />
       {litOnArm && lit}
-      {load !== 'none' && <Weight {...line} at="load" load={load} />}
-      {load !== 'none' && shape.front && <Weight {...line} at="load2" load={load} />}
+      {load !== 'none' && <Weight {...line} at="load" load={load} look={look} />}
+      {load !== 'none' && shape.front && <Weight {...line} at="load2" load={load} look={look} />}
     </Svg>
   );
 }

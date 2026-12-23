@@ -24,7 +24,9 @@ export type Activity = {
   wod: Wod | null;
   /** Movimentos do WOD ou do treino em casa. */
   moves: Move[];
-  /** Ficha usada no treino ao vivo. */
+  /** Voltas completas do treino em casa, se a pessoa contou. */
+  rounds?: number | null;
+  /** Ficha usada no treino. */
   planId?: string | null;
 };
 
