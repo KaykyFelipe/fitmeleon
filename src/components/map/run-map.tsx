@@ -34,9 +34,16 @@ const dots = (points: (Point & { km?: number })[]): FeatureCollection => ({
   features: points.map((p) => ({ type: 'Feature', properties: { km: String(p.km ?? '') }, geometry: { type: 'Point', coordinates: at(p) } })),
 });
 
-/** Sem o estilo, o Mapbox não desenha nada, nem a faixa: enquanto ele não vem, aparece o desenho do percurso. */
-function useStreets(): { missing: boolean; onMapLoadingError: ComponentProps<typeof MapView>['onMapLoadingError'] } {
+type MapEvents = Pick<ComponentProps<typeof MapView>, 'onMapLoadingError' | 'onDidFinishLoadingStyle'>;
+
+/**
+ * Sem o estilo, o Mapbox não desenha nada, nem a faixa. `drawn`: mostrar o desenho do percurso por cima, até as ruas
+ * chegarem. `missing`: nem adianta ter mapa por baixo até a próxima tentativa.
+ * O desenho fica sempre no mesmo lugar da árvore: remontado a cada tentativa, ele piscaria.
+ */
+function useStreets(): { missing: boolean; drawn: boolean; events: MapEvents } {
   const [missing, setMissing] = useState(!HAS_MAP);
+  const [drawn, setDrawn] = useState(!HAS_MAP);
   useEffect(() => {
     if (!missing || !HAS_MAP) return;
     const timer = setTimeout(() => setMissing(false), RETRY_MS);
@@ -44,8 +51,14 @@ function useStreets(): { missing: boolean; onMapLoadingError: ComponentProps<typ
   }, [missing]);
   return {
     missing,
-    onMapLoadingError: (e) => {
-      if (e?.type === 'style') setMissing(true);
+    drawn,
+    events: {
+      onMapLoadingError: (e) => {
+        if (e?.type !== 'style') return;
+        setMissing(true);
+        setDrawn(true);
+      },
+      onDidFinishLoadingStyle: () => setDrawn(false),
     },
   };
 }
@@ -80,7 +93,7 @@ const KmMarks = memo(
 export function LiveMap({ segments, color, here, top, bottom, locked = false, label }: LiveMapProps) {
   const camera = useRef<Camera>(null);
   const [follow, setFollow] = useState(true);
-  const { missing, onMapLoadingError } = useStreets();
+  const { missing, drawn, events } = useStreets();
   const { lat, lng } = here;
   const { settled, tip, count } = splitRoute(segments);
   const total = segments.reduce((n, s) => n + s.length, 0);
@@ -95,51 +108,51 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
     });
   }, [bottom, follow, lat, lng, missing, top]);
 
-  if (missing) {
-    return (
-      <View style={[StyleSheet.absoluteFill, { paddingTop: top, paddingBottom: bottom }]}>
-        <RouteTail segments={segments.length > 0 ? segments : [[here]]} color={color} runner="moving" label={label} />
-      </View>
-    );
-  }
   const recenter = () => {
     camera.current?.setCamera({ zoomLevel: ZOOM, animationMode: 'easeTo', animationDuration: 300 });
     setFollow(true);
   };
   return (
     <View style={StyleSheet.absoluteFill}>
-      <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
-        <MapView
-          style={styles.fill}
-          styleURL={STYLE}
-          onMapLoadingError={onMapLoadingError}
-          projection="mercator"
-          preferredFramesPerSecond={30}
-          scaleBarEnabled={false}
-          compassEnabled={false}
-          pitchEnabled={false}
-          rotateEnabled={false}
-          scrollEnabled={!locked}
-          zoomEnabled={!locked}
-          logoPosition={{ bottom: bottom + 10, left: 14 }}
-          attributionPosition={{ bottom: bottom + 8, left: 104 }}
-          onCameraChanged={(state) => {
-            if (follow && state.gestures.isGestureActive) setFollow(false);
-          }}>
-          <Camera
-            ref={camera}
-            defaultSettings={{ centerCoordinate: [lng, lat], zoomLevel: ZOOM, padding: { paddingTop: top, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 } }}
-          />
-          <Band id="feito" segments={settled} color={color} version={count} />
-          <Band id="ponta" segments={tip} color={color} version={total} />
-          <KmMarks points={kmPoints(segments)} color={color} />
-          <ShapeSource id="aqui" shape={dots([here])}>
-            <CircleLayer id="aqui-luz" style={{ circleRadius: 24, circleColor: color, circleOpacity: 0.28 }} />
-            <CircleLayer id="aqui-ponto" style={{ circleRadius: 8, circleColor: color, circleStrokeWidth: 4, circleStrokeColor: '#ffffff' }} />
-          </ShapeSource>
-        </MapView>
-      </View>
-      {!follow && !locked && (
+      {!missing && (
+        <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
+          <MapView
+            style={styles.fill}
+            styleURL={STYLE}
+            {...events}
+            projection="mercator"
+            preferredFramesPerSecond={30}
+            scaleBarEnabled={false}
+            compassEnabled={false}
+            pitchEnabled={false}
+            rotateEnabled={false}
+            scrollEnabled={!locked}
+            zoomEnabled={!locked}
+            logoPosition={{ bottom: bottom + 10, left: 14 }}
+            attributionPosition={{ bottom: bottom + 8, left: 104 }}
+            onCameraChanged={(state) => {
+              if (follow && state.gestures.isGestureActive) setFollow(false);
+            }}>
+            <Camera
+              ref={camera}
+              defaultSettings={{ centerCoordinate: [lng, lat], zoomLevel: ZOOM, padding: { paddingTop: top, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 } }}
+            />
+            <Band id="feito" segments={settled} color={color} version={count} />
+            <Band id="ponta" segments={tip} color={color} version={total} />
+            <KmMarks points={kmPoints(segments)} color={color} />
+            <ShapeSource id="aqui" shape={dots([here])}>
+              <CircleLayer id="aqui-luz" style={{ circleRadius: 24, circleColor: color, circleOpacity: 0.28 }} />
+              <CircleLayer id="aqui-ponto" style={{ circleRadius: 8, circleColor: color, circleStrokeWidth: 4, circleStrokeColor: '#ffffff' }} />
+            </ShapeSource>
+          </MapView>
+        </View>
+      )}
+      {drawn && (
+        <View style={[StyleSheet.absoluteFill, styles.cover, { paddingTop: top, paddingBottom: bottom }]}>
+          <RouteTail segments={segments.length > 0 ? segments : [[here]]} color={color} runner="moving" label={label} />
+        </View>
+      )}
+      {!follow && !locked && !drawn && (
         <Tap style={[styles.center, { bottom: bottom + 14 }]} onPress={recenter} accessibilityLabel="Voltar para onde estou">
           <MaterialCommunityIcons name="crosshairs-gps" size={25} color={mix(color, '#ffffff', 0.42)} />
         </Tap>
@@ -151,9 +164,9 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
 /** O percurso inteiro sobre o mapa, parado: resumo e detalhe da atividade. Ocupa todo o espaço que recebe. */
 export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
-  const { missing, onMapLoadingError } = useStreets();
+  const { missing, drawn, events } = useStreets();
   const all = segments.flat();
-  if (missing || all.length === 0) return <RouteTail segments={segments} color={color} label={label} />;
+  if (all.length === 0) return null;
   const view = box && fitRoute(all, { ...box, pad: 34 });
   return (
     <View
@@ -162,37 +175,45 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
-      <MapView
-        style={styles.fill}
-        styleURL={STYLE}
-        onMapLoadingError={onMapLoadingError}
-        projection="mercator"
-        // No Android, a outra superfície não respeita os cantos redondos.
-        surfaceView={false}
-        scaleBarEnabled={false}
-        compassEnabled={false}
-        pitchEnabled={false}
-        rotateEnabled={false}
-        scrollEnabled={false}
-        zoomEnabled={false}
-        logoPosition={{ bottom: 8, left: 10 }}
-        attributionPosition={{ bottom: 6, left: 100 }}>
-        {view && <Camera centerCoordinate={at(view.center)} zoomLevel={view.zoom} animationMode="none" animationDuration={0} />}
-        <Band id="percurso" segments={segments} color={color} version={all.length} />
-        <KmMarks points={kmPoints(segments)} color={color} />
-        <ShapeSource id="largada" shape={dots([all[0]])}>
-          <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
-        </ShapeSource>
-        <ShapeSource id="chegada" shape={dots([all[all.length - 1]])}>
-          <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
-        </ShapeSource>
-      </MapView>
+      {!missing && (
+        <MapView
+          style={styles.fill}
+          styleURL={STYLE}
+          {...events}
+          projection="mercator"
+          // No Android, a outra superfície não respeita os cantos redondos.
+          surfaceView={false}
+          scaleBarEnabled={false}
+          compassEnabled={false}
+          pitchEnabled={false}
+          rotateEnabled={false}
+          scrollEnabled={false}
+          zoomEnabled={false}
+          logoPosition={{ bottom: 8, left: 10 }}
+          attributionPosition={{ bottom: 6, left: 100 }}>
+          {view && <Camera centerCoordinate={at(view.center)} zoomLevel={view.zoom} animationMode="none" animationDuration={0} />}
+          <Band id="percurso" segments={segments} color={color} version={all.length} />
+          <KmMarks points={kmPoints(segments)} color={color} />
+          <ShapeSource id="largada" shape={dots([all[0]])}>
+            <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
+          </ShapeSource>
+          <ShapeSource id="chegada" shape={dots([all[all.length - 1]])}>
+            <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
+          </ShapeSource>
+        </MapView>
+      )}
+      {drawn && (
+        <View style={[StyleSheet.absoluteFill, !missing && styles.cover]}>
+          <RouteTail segments={segments} color={color} label={label} />
+        </View>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  cover: { backgroundColor: colors.background },
   card: { borderRadius: 22, overflow: 'hidden' },
   center: {
     position: 'absolute', right: 14, width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: MIN_TOUCH, backgroundColor: 'rgba(11, 12, 13, 0.86)', borderWidth: 1, borderColor: '#26344a',
