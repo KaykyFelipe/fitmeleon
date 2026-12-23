@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Mapbox, { Camera, CircleLayer, LineLayer, MapView, ShapeSource, SymbolLayer } from '@rnmapbox/maps';
 import type { FeatureCollection, Position } from 'geojson';
-import { memo, useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState, type ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Tap } from '@/components/tap';
 import { RouteTail } from '@/components/workouts/run/route-tail';
-import { kmPoints, MAP_STYLE, ROUTE_LINE, splitRoute, type Point } from '@/lib/geo';
+import { fitRoute, kmPoints, MAP_STYLE, ROUTE_LINE, splitRoute, type Point } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { colors, MIN_TOUCH, mix } from '@/theme';
 import type { LiveMapProps, RouteOverviewProps } from './run-map.types';
@@ -21,6 +21,8 @@ if (HAS_MAP) {
 const STYLE = `mapbox://styles/${MAP_STYLE}`;
 /** Perto o bastante para ler o nome das ruas. */
 const ZOOM = 16;
+/** Sem internet, tenta de novo de tempos em tempos. As ruas já vistas ficam guardadas no aparelho. */
+const RETRY_MS = 20_000;
 const at = (p: Point): Position => [p.lng, p.lat];
 
 const lines = (segments: Point[][]): FeatureCollection => ({
@@ -31,6 +33,22 @@ const dots = (points: (Point & { km?: number })[]): FeatureCollection => ({
   type: 'FeatureCollection',
   features: points.map((p) => ({ type: 'Feature', properties: { km: String(p.km ?? '') }, geometry: { type: 'Point', coordinates: at(p) } })),
 });
+
+/** Sem o estilo, o Mapbox não desenha nada, nem a faixa: enquanto ele não vem, aparece o desenho do percurso. */
+function useStreets(): { missing: boolean; onMapLoadingError: ComponentProps<typeof MapView>['onMapLoadingError'] } {
+  const [missing, setMissing] = useState(!HAS_MAP);
+  useEffect(() => {
+    if (!missing || !HAS_MAP) return;
+    const timer = setTimeout(() => setMissing(false), RETRY_MS);
+    return () => clearTimeout(timer);
+  }, [missing]);
+  return {
+    missing,
+    onMapLoadingError: (e) => {
+      if (e?.type === 'style') setMissing(true);
+    },
+  };
+}
 
 /** A faixa do percurso, com brilho de neon. `version` diz quando ela mudou: sem isso, cada passo mandaria a corrida inteira para o mapa. */
 const Band = memo(
@@ -62,21 +80,22 @@ const KmMarks = memo(
 export function LiveMap({ segments, color, here, top, bottom, locked = false, label }: LiveMapProps) {
   const camera = useRef<Camera>(null);
   const [follow, setFollow] = useState(true);
+  const { missing, onMapLoadingError } = useStreets();
   const { lat, lng } = here;
   const { settled, tip, count } = splitRoute(segments);
   const total = segments.reduce((n, s) => n + s.length, 0);
 
   useEffect(() => {
-    if (!follow || !HAS_MAP) return;
+    if (!follow || missing) return;
     camera.current?.setCamera({
       centerCoordinate: [lng, lat],
       padding: { paddingTop: top, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 },
       animationMode: 'easeTo',
       animationDuration: 600,
     });
-  }, [bottom, follow, lat, lng, top]);
+  }, [bottom, follow, lat, lng, missing, top]);
 
-  if (!HAS_MAP) {
+  if (missing) {
     return (
       <View style={[StyleSheet.absoluteFill, { paddingTop: top, paddingBottom: bottom }]}>
         <RouteTail segments={segments.length > 0 ? segments : [[here]]} color={color} runner="moving" label={label} />
@@ -93,6 +112,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
         <MapView
           style={styles.fill}
           styleURL={STYLE}
+          onMapLoadingError={onMapLoadingError}
           projection="mercator"
           preferredFramesPerSecond={30}
           scaleBarEnabled={false}
@@ -130,24 +150,22 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
 
 /** O percurso inteiro sobre o mapa, parado: resumo e detalhe da atividade. Ocupa todo o espaço que recebe. */
 export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
-  const [size, setSize] = useState('');
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  const { missing, onMapLoadingError } = useStreets();
   const all = segments.flat();
-  if (!HAS_MAP || all.length === 0) return <RouteTail segments={segments} color={color} label={label} />;
-  const edge = (pick: (p: Point) => number, best: (a: number, b: number) => number) => all.map(pick).reduce((a, b) => best(a, b));
-  const lat = (p: Point) => p.lat;
-  const lng = (p: Point) => p.lng;
-  const bounds = { ne: [edge(lng, Math.max), edge(lat, Math.max)], sw: [edge(lng, Math.min), edge(lat, Math.min)] };
-  const around = { paddingTop: 34, paddingBottom: 38, paddingLeft: 30, paddingRight: 30 };
+  if (missing || all.length === 0) return <RouteTail segments={segments} color={color} label={label} />;
+  const view = box && fitRoute(all, { ...box, pad: 34 });
   return (
     <View
       style={[styles.fill, styles.card]}
-      onLayout={({ nativeEvent: { layout } }) => setSize(`${Math.round(layout.width)}x${Math.round(layout.height)}`)}
+      onLayout={({ nativeEvent: { layout } }) => setBox({ width: layout.width, height: layout.height })}
       accessible
       accessibilityRole="image"
       accessibilityLabel={label}>
       <MapView
         style={styles.fill}
         styleURL={STYLE}
+        onMapLoadingError={onMapLoadingError}
         projection="mercator"
         // No Android, a outra superfície não respeita os cantos redondos.
         surfaceView={false}
@@ -159,8 +177,7 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
         zoomEnabled={false}
         logoPosition={{ bottom: 8, left: 10 }}
         attributionPosition={{ bottom: 6, left: 100 }}>
-        {/* O enquadramento depende do tamanho: quando a tela assenta, ele é refeito. */}
-        {size !== '' && <Camera key={size} bounds={{ ...bounds, ...around }} maxZoomLevel={17} animationMode="none" animationDuration={0} />}
+        {view && <Camera centerCoordinate={at(view.center)} zoomLevel={view.zoom} animationMode="none" animationDuration={0} />}
         <Band id="percurso" segments={segments} color={color} version={all.length} />
         <KmMarks points={kmPoints(segments)} color={color} />
         <ShapeSource id="largada" shape={dots([all[0]])}>

@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { decodePolyline, distanceM, downsample, encodePolyline, kmPoints, mapboxStaticUrl, simplifyRoute, splitRoute } from './geo.ts';
+import { decodePolyline, distanceM, downsample, encodePolyline, fitRoute, kmPoints, mapboxStaticUrl, simplifyRoute, splitRoute } from './geo.ts';
 
 /** Linha reta para o norte, com um ponto a cada ~11 m (0,0001° de latitude). */
 const straightLine = (count: number) =>
@@ -86,4 +86,19 @@ test('endereço da imagem do mapa: estilo, cor, token e tamanho', () => {
   for (const run of [[messy(8400)], Array.from({ length: 40 }, () => messy(210))]) {
     assert.ok(mapboxStaticUrl(simplifyRoute(run).map(encodePolyline), token, size).length < 8192);
   }
+});
+
+test('o enquadramento mostra o percurso inteiro, com folga', () => {
+  const box = { width: 358, height: 240, pad: 34 };
+  for (const run of [straightLine(400), messy(900), [{ lat: -23.58, lng: -46.7 }, { lat: -23.58, lng: -46.6 }]]) {
+    const { center, zoom } = fitRoute(run, box);
+    // Metros por ponto da tela naquela latitude, pela definição do Mapbox.
+    const metersPerPoint = (40_075_016.686 * Math.cos((center.lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+    const off = run.map((p) => ({ x: distanceM({ lat: center.lat, lng: p.lng }, center) / metersPerPoint, y: distanceM({ lat: p.lat, lng: center.lng }, center) / metersPerPoint }));
+    const [x, y] = [Math.max(...off.map((o) => o.x)), Math.max(...off.map((o) => o.y))];
+    assert.ok(x <= 146 && y <= 87, `${x} × ${y}`);
+    assert.ok(x > 143 || y > 84, `sobra demais: ${x} × ${y}`);
+  }
+  // Um ponto só não aproxima sem fim.
+  assert.equal(fitRoute([{ lat: -23.58, lng: -46.66 }], box).zoom, 17);
 });

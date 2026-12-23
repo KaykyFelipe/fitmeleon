@@ -160,6 +160,26 @@ export function decodePolyline(text: string): Point[] {
   }
 }
 
+/** Altura de uma latitude no mapa (Mercator), de 0, no norte, a 1, no sul. */
+const mercatorY = (lat: number) => (1 - Math.asinh(Math.tan(toRad(lat))) / Math.PI) / 2;
+
+/**
+ * Centro e zoom para o percurso caber no quadro. Conta feita aqui porque o mapa nativo erra a dele quando ainda não sabe
+ * o próprio tamanho. `pad` é a folga de cada lado, em pontos.
+ */
+export function fitRoute(points: Point[], { width, height, pad, maxZoom = 17 }: { width: number; height: number; pad: number; maxZoom?: number }): { center: Point; zoom: number } {
+  let [west, east, north, south] = [Infinity, -Infinity, -Infinity, Infinity];
+  for (const { lat, lng } of points) [west, east, north, south] = [Math.min(west, lng), Math.max(east, lng), Math.max(north, lat), Math.min(south, lat)];
+  const [top, bottom] = [mercatorY(north), mercatorY(south)];
+  // No zoom 0, o mundo inteiro tem 512 pontos de lado.
+  const room = (size: number, span: number) => Math.log2(Math.max(1, size - pad * 2) / (512 * Math.max(span, 1e-9)));
+  const middle = Math.atan(Math.sinh(Math.PI * (1 - (top + bottom))));
+  return {
+    center: { lat: (middle * 180) / Math.PI, lng: (west + east) / 2 },
+    zoom: Math.max(0, Math.min(maxZoom, room(width, (east - west) / 360), room(height, bottom - top))),
+  };
+}
+
 /** Estilo escuro do Mapbox, o mesmo na tela da corrida e no feed. */
 export const MAP_STYLE = 'mapbox/dark-v11';
 /** Brilho largo e fraco embaixo, faixa cheia em cima. */
