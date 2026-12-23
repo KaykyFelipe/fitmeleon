@@ -8,7 +8,7 @@ import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import type { Remote } from '@/profile/data';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, STAGGER } from '@/theme';
+import { colors, fonts, MIN_TOUCH, MODALITIES, STAGGER } from '@/theme';
 import { freeLetter, planMeta, rotation, type Plan } from '@/workouts/plans';
 
 /** Contorno de uma pasta, para a tela vazia. */
@@ -17,7 +17,7 @@ const WIDTH = 272;
 
 const create = () => router.push('/editar-ficha');
 
-/** Fichas na aba Treinos: a próxima da vez vem primeiro, acesa. */
+/** Fichas na área de Academia: a próxima da vez vem primeiro, acesa. */
 export function PlansSection({ plans, history, now }: { plans: Remote<Plan[]>; history: Activity[]; now: Date }) {
   const reduce = useReduceMotion();
   if (plans.status === 'loading') return null;
@@ -44,7 +44,7 @@ export function PlansSection({ plans, history, now }: { plans: Remote<Plan[]>; h
             width={104}
             title="Nenhuma ficha ainda"
             text="Separe seus treinos em A, B e C. A próxima da vez fica acesa aqui."
-            action={{ label: 'Criar ficha A', onPress: create }}
+            action={{ label: 'Criar ficha A', onPress: create, color: MODALITIES.gym.color }}
           />
         </View>
       ) : (
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH },
   title: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
   add: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingLeft: 12 },
-  addText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.action },
+  addText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: MODALITIES.gym.color },
   bleed: { marginHorizontal: -16, marginVertical: -18, flexGrow: 0 },
   // A folga em cima e embaixo deixa o halo da pasta acesa caber.
   folders: { gap: 14, paddingHorizontal: 16, paddingVertical: 18 },

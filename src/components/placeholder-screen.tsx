@@ -1,6 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { colors, fonts } from '@/theme';
 
@@ -14,6 +15,8 @@ export function PlaceholderScreen({ title, description, accent = colors.action }
   return (
     <ScrollView
       style={styles.screen}
+      onScroll={trackScroll}
+      scrollEventThrottle={32}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 24, paddingBottom: bottom }]}>
       <Text style={styles.title}>{title}</Text>
       <View style={[styles.card, { borderColor: accent }]}>

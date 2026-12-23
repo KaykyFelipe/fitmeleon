@@ -28,11 +28,11 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Cinco abas na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, + (Novo post), Dieta, Evolução e Perfil**. O **halter** flutua no canto direito, acima da barra, e abre o leque de esportes: **Academia, Corrida, Crossfit e Casa**. Cada um leva à sua área de treino. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Menu do + (seis tipos de post) → Novo post (publica e volta ao feed).
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Treinos**: corpo pintado, fichas A, B e C → ficha aberta → treino ao vivo; registrar WOD ou treino em casa; biblioteca de exercícios; os três últimos treinos.
+- **Halter** → leque de esportes → área do esporte: corpo pintado, começar ou registrar o treino, números e os três últimos treinos. Academia tem também fichas A, B e C → ficha aberta → treino ao vivo. Biblioteca de exercícios em todas, menos Corrida.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade.
 - **Dieta**: tela ainda não desenhada.
 
@@ -64,7 +64,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Topo fixo:** logo, mensagens, notificações com ponto verde e as abas Para você, Seguindo e Explorar. A barrinha verde desliza até a aba ativa. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
 - **Todo post tem:** foto do autor com aro na cor da modalidade, nome, tempo, tipo e detalhe, menu "…", curtir com número, comentar com número e compartilhar.
 - **Curtir:** o coração se preenche com a cor da modalidade.
-- **Botão +:** some ao rolar para baixo e volta com mola ao rolar para cima.
+- **Botão +:** fica na barra inferior, logo depois do Início, e aparece em todas as abas.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -87,6 +87,8 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 4. A tela tem só texto, foto ou vídeo, câmera e local. O botão Postar usa a cor do tipo.
 5. O post publicado aparece no topo do feed.
 
+**Estado atual (22/12/2026):** o + já está na barra, mas ainda abre um aviso de que os posts chegam junto com o feed, na etapa 3.
+
 | Tipo | Texto de convite |
 |---|---|
 | Refeição | O que tem no prato hoje? |
@@ -96,7 +98,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 | Casa | O que rolou no treino em casa? |
 | Progresso | Conta sua evolução |
 
-**Decidido:** a pessoa registra séries, WOD ou macros nas abas Treinos e Dieta. O Novo post anexa sozinho a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, com um "x" para tirar. Sem atividade, o post sai só com texto e foto.
+**Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post anexa sozinho a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, com um "x" para tirar. Sem atividade, o post sai só com texto e foto.
 
 **Decidido:** no primeiro post, o app pergunta quem pode ver ("Todos" ou "Só seguidores") e lembra a escolha, que pode ser trocada a cada post.
 
@@ -119,9 +121,20 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o treino de academia ao vivo, a evolução por exercício, o registro à mão de cada modalidade e a biblioteca de exercícios. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+Cada esporte tem a sua área, com a sua cor: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. Título, luz do alto da tela, cartões, gráficos, o halter e o + da barra ficam nessa cor. Ao sair da área, o halter e o + voltam ao verde.
 
-**Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Cada músculo fica da cor da modalidade que mais trabalhou ele: roxo de Academia, azul de Corrida, vermelho de Crossfit e verde de Casa.
+**Leque de esportes.** O toque no halter escurece a tela, o halter vira um X e os quatro esportes sobem em cascata, cada um com nome, ícone e cor. Só há esportes ali: refeição e progresso ficam no +. Fecha no X, fora dele ou com o voltar do celular. O halter some ao rolar para baixo e volta com mola ao rolar para cima. O aparelho lembra o último esporte aberto, e os outros caminhos para a área de treino levam a ele.
+
+| Área | O que tem |
+|---|---|
+| Academia | Treino ao vivo, corpo, fichas, tempo de treino, evolução por exercício, biblioteca |
+| Corrida | Aviso de que vem da saúde do celular, corpo, semana e gráfico de 12 semanas |
+| Crossfit | Registrar WOD, corpo, semana e gráfico de 12 semanas, biblioteca |
+| Casa | Registrar treino, corpo, semana e gráfico de 12 semanas, biblioteca |
+
+Todas terminam com os três últimos treinos daquele esporte. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+
+**Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Em cada área, só os treinos daquele esporte pintam o corpo, na cor dele.
 
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
@@ -133,11 +146,11 @@ A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o trein
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
 - Tocar num músculo mostra o que foi feito e leva aos exercícios dele.
 
-**Tempo de treino.** Barras dos últimos 7 dias, na cor da modalidade, com a diferença para os 7 dias anteriores.
+**Tempo de treino.** Na área de Academia: barras dos últimos 7 dias, na cor dela, com a diferença para os 7 dias anteriores.
 
 **Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
-**Treino ao vivo.** É o que abre ao tocar em Academia. O registro à mão continua disponível dentro dele, para quem já treinou.
+**Treino ao vivo.** É o que abre em "Treinar agora", na área de Academia. O registro à mão continua disponível dentro dele, para quem já treinou.
 
 - **Montagem:** a pessoa repete o último treino de academia ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
 - **Durante:** um exercício por vez, com o boneco, a última vez, as séries e duas réguas, de carga e de repetições. Na barra, o desenho monta as anilhas de cada lado, contando uma barra de 20 kg. "Fechei a série" marca o que está nas réguas. Dá para desfazer, fazer série extra, trocar a ordem e incluir exercício no meio.
@@ -156,7 +169,7 @@ A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o trein
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
-**Evolução por exercício.** Conta os treinos de academia. A aba mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
+**Evolução por exercício.** Conta os treinos de academia. A área de Academia mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
 
 - **Gráfico:** um ponto por treino, nos últimos 12, com linha em neon. Tocar num ponto mostra o dia e a série. O eixo não começa em zero e traz os valores escritos.
 - **Medidas:** carga (a maior do treino), 1RM estimado e volume (soma de carga × repetições). Exercício feito sempre sem carga mostra repetições: a maior série e o total do treino.
@@ -180,7 +193,7 @@ A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o trein
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
 ### Evolução
-É o destino de "Ver todo o seu progresso". A pessoa escolhe 4 semanas, 12 semanas ou 12 meses no alto, e a tela toda muda. Não repete o Resumo (semana e sequência) nem Treinos (últimos 7 dias).
+É o destino de "Ver todo o seu progresso". A pessoa escolhe 4 semanas, 12 semanas ou 12 meses no alto, e a tela toda muda. Não repete o Resumo (semana e sequência) nem a área de treino (um esporte por vez).
 
 - **Períodos:** semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
 - **Cauda do camaleão:** o neon da tela. Cada pedaço é um dia (4 semanas) ou uma semana (os outros), do centro para fora, e hoje é a ponta. Acende na cor da modalidade com mais tempo de treino; sem treino, fica em vidro. Embaixo, quantos têm treino e quantas atividades de cada modalidade.
@@ -189,7 +202,7 @@ A aba Treinos tem seis partes: o corpo pintado pelos treinos, as fichas, o trein
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), corrida mais longa e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
 - **Músculos na academia:** em quantas séries cada músculo trabalhou, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
 - **Peso:** último cartão, com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
-- **Sem treino:** a mesma cauda, apagada, com o caminho para Treinos.
+- **Sem treino:** a mesma cauda, apagada, com o caminho para a área de treino.
 - **Fica para depois:** medidas do corpo, meta de peso no gráfico, e passos, sono e peso da balança, que dependem da conexão de saúde.
 
 ### Peso
@@ -292,8 +305,8 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 - **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding e nos carimbos de conquista. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
-- **Barra inferior:** pílula com cinco ícones, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque. Um tubo de neon desliza até a aba ativa.
-- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes.
+- **Barra inferior:** pílula com quatro abas e o +, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque. Um tubo de neon desliza até a aba ativa.
+- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes, menos na área de um esporte: lá nenhuma aba acende, e o halter e o + ficam da cor dele.
 
 ### Neon
 
@@ -310,7 +323,8 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 
 | Momento | Comportamento |
 |---|---|
-| + some e volta | 450 ms com mola, curva (.34, 1.56, .64, 1) |
+| Halter some e volta | Some em 180 ms e volta com mola |
+| Leque de esportes | O halter vira X em 320 ms. Os esportes sobem com 45 ms de diferença, com mola |
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
 | Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
 | Novo post | Sobe de baixo em 420 ms |

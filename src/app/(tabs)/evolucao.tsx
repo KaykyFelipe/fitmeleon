@@ -9,6 +9,7 @@ import { RecordsCard } from '@/components/evolution/records-card';
 import { TailHero } from '@/components/evolution/tail-hero';
 import { TimeCard } from '@/components/evolution/time-card';
 import { WeightCard } from '@/components/evolution/weight-card';
+import { trackScroll } from '@/components/hide-on-scroll';
 import { Tail } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
@@ -50,7 +51,7 @@ function Panel({ activities, weights, now }: PanelProps) {
             <MusclesCard activities={activities} period={period} />
           </>
         ) : (
-          <Cta label="Ir para Treinos" onPress={() => router.navigate('/treinos')} />
+          <Cta label="Ir treinar" onPress={() => router.navigate('/treinos')} />
         )}
         <WeightCard weights={weights} period={period} now={now} />
       </View>
@@ -86,7 +87,10 @@ export default function EvolucaoScreen() {
       <ScrollView
         style={styles.screen}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: bottom + 8 }]}
-        onScroll={signal.emit}
+        onScroll={(e) => {
+          signal.emit();
+          trackScroll(e);
+        }}
         scrollEventThrottle={64}>
         <Text style={styles.title} accessibilityRole="header">
           Evolução
