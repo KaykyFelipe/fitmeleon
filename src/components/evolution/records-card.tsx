@@ -28,14 +28,14 @@ export function RecordsCard({ activities, period, now }: { activities: Activity[
       <Text style={card.title} accessibilityRole="header">
         Recordes
       </Text>
-      {list.length === 0 && <Text style={card.text}>Nenhuma marca batida neste período. Aqui entram a maior carga de cada exercício, a corrida mais longa e os WODs que você marcar como recorde.</Text>}
+      {list.length === 0 && <Text style={card.text}>Nenhuma marca batida neste período. Aqui entram a maior carga de cada exercício, a corrida ou caminhada mais longa e os WODs que você marcar como recorde.</Text>}
       {(all ? list : list.slice(0, FIRST)).map((r) => (
         <Tap key={`${r.activityId}-${r.title}`} style={styles.row} onPress={() => open(r)}>
           {r.exercise ? (
             <Thumb name={r.exercise} color={MODALITIES[r.modality].color} clock={clock} />
           ) : (
             <View style={styles.icon}>
-              <ModalityIcon modality={r.modality} size={MIN_TOUCH} />
+              <ModalityIcon modality={r.modality} kind={r.kind} size={MIN_TOUCH} />
             </View>
           )}
           <View style={styles.flex}>

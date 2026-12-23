@@ -160,15 +160,15 @@ test('sinal do GPS', () => {
 
 test('km mais rápido: só com outra corrida para comparar', () => {
   const run = (splits?: number[]) => ({ modality: 'run', run: { distanceM: 3000, elevationM: null, splits } }) as Activity;
-  assert.equal(isFastestKm([300], [run()]), false);
-  assert.equal(isFastestKm([300, 310], [run([305, 320])]), true);
-  assert.equal(isFastestKm([305], [run([305])]), false);
-  assert.equal(isFastestKm([], [run([305])]), false);
+  assert.equal(isFastestKm('run', [300], [run()]), false);
+  assert.equal(isFastestKm('run', [300, 310], [run([305, 320])]), true);
+  assert.equal(isFastestKm('run', [305], [run([305])]), false);
+  assert.equal(isFastestKm('run', [], [run([305])]), false);
 });
 
 test('mais longa: a primeira corrida não é recorde', () => {
   const run = (distanceM: number) => ({ modality: 'run', run: { distanceM, elevationM: null } }) as Activity;
-  assert.equal(isLongest(5000, []), false);
-  assert.equal(isLongest(5000, [run(4000)]), true);
-  assert.equal(isLongest(5000, [run(5000)]), false);
+  assert.equal(isLongest('run', 5000, []), false);
+  assert.equal(isLongest('run', 5000, [run(4000)]), true);
+  assert.equal(isLongest('run', 5000, [run(5000)]), false);
 });

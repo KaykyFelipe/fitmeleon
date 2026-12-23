@@ -6,9 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
-import { modalityLabel } from '@/components/profile/modality-picker';
 import { ScreenHeader } from '@/components/profile/screen-header';
-import { ModalityIcon } from '@/components/workouts/activity-row';
+import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
 import { RouteTail } from '@/components/workouts/run/route-tail';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
@@ -18,9 +17,10 @@ import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
 import type { Activity, WorkoutSet } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
-import { kg, pace, volumeKg } from '@/workouts/describe';
+import { kg, rate, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { useRoute } from '@/workouts/route';
+import { isRide, kindOf } from '@/workouts/run-kinds';
 import { deleteWorkout } from '@/workouts/save';
 
 const DANGER = '#ff7a6b';
@@ -29,7 +29,7 @@ function numbers(a: Activity): { label: string; value: string }[] {
   const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
   if (a.run) {
     list.unshift({ label: 'Distância', value: `${(a.run.distanceM / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km` });
-    if (a.run.distanceM > 0) list.push({ label: 'Ritmo', value: pace(a.run.distanceM, a.durationS) });
+    if (a.run.distanceM > 0 && a.durationS > 0) list.push({ label: isRide(a) ? 'Velocidade' : 'Ritmo', value: rate(a) });
     if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
   }
   if (a.modality === 'gym') list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(a.sets.length) });
@@ -96,13 +96,13 @@ export default function AtividadeScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={modalityLabel(activity.modality)} />
+      <ScreenHeader title={activityLabel(activity)} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.top}>
-          <ModalityIcon modality={activity.modality} size={60} />
+          <ModalityIcon modality={activity.modality} kind={activity.run?.kind} size={60} />
           <View style={styles.flex}>
             <Text style={styles.title} accessibilityRole="header">
-              {activity.title || modalityLabel(activity.modality)}
+              {activity.title || activityLabel(activity)}
             </Text>
             <Text style={card.text}>
               {d.getDate()} de {MONTHS[d.getMonth()].toLowerCase()} de {d.getFullYear()}
@@ -126,7 +126,7 @@ export default function AtividadeScreen() {
           {activity.wod?.record && <Record color={color} />}
         </View>
 
-        {activity.run?.splits && <SplitsCard splits={activity.run.splits} color={color} />}
+        {activity.run?.splits && <SplitsCard kind={kindOf(activity)} splits={activity.run.splits} color={color} />}
 
         {byExercise(activity.sets).map((g, i) => (
           <View key={i} style={card.box}>

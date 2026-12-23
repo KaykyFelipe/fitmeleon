@@ -5,7 +5,8 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, mix, TIME } from '@/theme';
-import { paceText } from '@/workouts/run';
+import { rateText, rateUnit } from '@/workouts/run';
+import type { RunKind } from '@/workouts/run-kinds';
 
 const HEIGHT = 126;
 const MIN_BAR = 48;
@@ -14,7 +15,7 @@ const SIDE = 16;
 /** Barra mais baixa em que o tempo ainda cabe dentro. */
 const LOW = 34;
 
-function Bar({ seconds, km, height, width, best, color, index }: { seconds: number; km: number; height: number; width: number; best: boolean; color: string; index: number }) {
+function Bar({ rate, km, height, width, best, color, index }: { rate: string; km: number; height: number; width: number; best: boolean; color: string; index: number }) {
   const reduce = useReduceMotion();
   const grown = useSharedValue(0);
   useEffect(() => {
@@ -22,10 +23,10 @@ function Bar({ seconds, km, height, width, best, color, index }: { seconds: numb
   }, [grown, index, reduce]);
   const style = useAnimatedStyle(() => ({ height: Math.max(0, height * (reduce ? 1 : grown.get())) }));
   return (
-    <View style={[styles.column, { width }]} accessible accessibilityLabel={`Quilômetro ${km}: ${paceText(seconds)}${best ? ', o mais rápido' : ''}`}>
+    <View style={[styles.column, { width }]} accessible accessibilityLabel={`Quilômetro ${km}: ${rate}${best ? ', o mais rápido' : ''}`}>
       <Animated.View style={[styles.bar, best && styles.best, style]}>
         <Text style={[styles.time, { color: best ? colors.onColor : mix(color, '#ffffff', 0.6) }]} maxFontSizeMultiplier={1}>
-          {paceText(seconds)}
+          {rate}
         </Text>
       </Animated.View>
       <Text style={styles.km} maxFontSizeMultiplier={1}>
@@ -36,7 +37,7 @@ function Bar({ seconds, km, height, width, best, color, index }: { seconds: numb
 }
 
 /** Uma barra por quilômetro, pela velocidade: começa do zero, e a mais rápida é a mais alta, em branco. */
-export function SplitsCard({ splits, color, record = false }: { splits: number[]; color: string; record?: boolean }) {
+export function SplitsCard({ kind, splits, color, record = false }: { kind: RunKind; splits: number[]; color: string; record?: boolean }) {
   const [room, setRoom] = useState(0);
   if (splits.length === 0) return null;
   const fastest = Math.min(...splits);
@@ -48,7 +49,10 @@ export function SplitsCard({ splits, color, record = false }: { splits: number[]
           <Text style={styles.title} accessibilityRole="header">
             Cada quilômetro
           </Text>
-          <Text style={styles.text}>{splits.length > 1 ? 'Barra mais alta, km mais rápido' : 'O próximo já dá para comparar'}</Text>
+          <Text style={styles.text}>
+            {kind === 'ride' && `Em ${rateUnit(kind)}. `}
+            {splits.length > 1 ? 'Barra mais alta, km mais rápido' : 'O próximo já dá para comparar'}
+          </Text>
         </View>
         {record && (
           <View style={styles.record}>
@@ -60,7 +64,7 @@ export function SplitsCard({ splits, color, record = false }: { splits: number[]
       <ScrollView horizontal showsHorizontalScrollIndicator={false} onLayout={(e) => setRoom(e.nativeEvent.layout.width)} contentContainerStyle={styles.bars}>
         {room > 0 &&
           splits.map((s, i) => (
-            <Bar key={i} seconds={s} km={i + 1} index={i} width={Math.min(width, 96)} height={Math.max(LOW, (fastest / s) * HEIGHT)} best={splits.length > 1 && i === splits.indexOf(fastest)} color={color} />
+            <Bar key={i} rate={rateText(kind, s)} km={i + 1} index={i} width={Math.min(width, 96)} height={Math.max(LOW, (fastest / s) * HEIGHT)} best={splits.length > 1 && i === splits.indexOf(fastest)} color={color} />
           ))}
       </ScrollView>
     </View>

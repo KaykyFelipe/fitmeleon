@@ -3,6 +3,7 @@ import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays, formatHours, startOfWeek } from '../profile/stats.ts';
 import { volumeKg } from './describe.ts';
+import { footMeters, isRide, kmh, rideMeters } from './run-kinds.ts';
 
 /** O dia da aba Treinos: o nome dele e os três círculos (docs/especificacao.md, seção 3). Lógica pura, no fuso do aparelho. */
 
@@ -22,7 +23,7 @@ export function dayName(day: Date, now: Date): string {
 
 export const onDay = (activities: Activity[], day: Date) => activities.filter((a) => sameDay(a.startAt, day));
 
-type Kind = 'calories' | 'load' | 'time' | 'distance' | 'pace' | 'reps' | 'rounds';
+type Kind = 'calories' | 'load' | 'time' | 'distance' | 'pace' | 'ride' | 'speed' | 'reps' | 'rounds';
 
 const KINDS: Record<WorkoutModality, [Kind, Kind, Kind]> = {
   gym: ['calories', 'load', 'time'],
@@ -30,8 +31,10 @@ const KINDS: Record<WorkoutModality, [Kind, Kind, Kind]> = {
   crossfit: ['calories', 'time', 'reps'],
   home: ['calories', 'rounds', 'time'],
 };
+/** Na área de Corrida, o dia que só teve pedalada mostra a pedalada. Com treino a pé no mesmo dia, valem os quilômetros a pé. */
+const RIDING: [Kind, Kind, Kind] = ['calories', 'ride', 'speed'];
 const LABELS: Record<Kind, string> = {
-  calories: 'Calorias', load: 'Carga', time: 'Tempo', distance: 'Distância', pace: 'Ritmo', reps: 'Repetições', rounds: 'Rounds',
+  calories: 'Calorias', load: 'Carga', time: 'Tempo', distance: 'Distância', pace: 'Ritmo', ride: 'Distância', speed: 'Velocidade', reps: 'Repetições', rounds: 'Rounds',
 };
 
 type Pick<T> = (item: T) => number | null | undefined;
@@ -48,10 +51,16 @@ function measure(kind: Kind, list: Activity[]): number | null {
     case 'time':
       return sum(list, (a) => a.durationS);
     case 'distance':
-      return sum(list, (a) => a.run?.distanceM);
+      return sum(list, footMeters);
     case 'pace': {
-      const runs = list.filter((a) => (a.run?.distanceM ?? 0) > 0 && a.durationS > 0);
-      return runs.length > 0 ? sum(runs, (a) => a.durationS) / (sum(runs, (a) => a.run?.distanceM) / 1000) : null;
+      const runs = list.filter((a) => footMeters(a) > 0 && a.durationS > 0);
+      return runs.length > 0 ? sum(runs, (a) => a.durationS) / (sum(runs, footMeters) / 1000) : null;
+    }
+    case 'ride':
+      return sum(list, rideMeters);
+    case 'speed': {
+      const rides = list.filter((a) => rideMeters(a) > 0 && a.durationS > 0);
+      return rides.length > 0 ? kmh(sum(rides, rideMeters), sum(rides, (a) => a.durationS)) : null;
     }
     case 'reps':
       return list.length === 0 ? 0 : known(list.flatMap((a) => a.moves), (m) => m.reps);
@@ -72,7 +81,10 @@ function write(kind: Kind, n: number): [value: string, unit: string] {
     case 'time':
       return n < 3600 ? [integer(n / 60), 'min'] : [formatHours(n), ''];
     case 'distance':
+    case 'ride':
       return [decimal(n / 1000), 'km'];
+    case 'speed':
+      return [decimal(n), 'km/h'];
     case 'pace': {
       const total = Math.round(n);
       return [`${Math.floor(total / 60)}:${two(total % 60)}`, '/km'];
@@ -99,7 +111,8 @@ export const BEST_OF = 30;
 /** Os três círculos de um dia. A lista já vem só com os treinos daquele tipo. */
 export function dayDiscs(activities: Activity[], modality: WorkoutModality, day: Date): Disc[] {
   const byDay = Array.from({ length: BEST_OF }, (_, i) => onDay(activities, addDays(day, -i)));
-  return KINDS[modality].map((kind) => {
+  const riding = byDay[0].length > 0 && byDay[0].every(isRide);
+  return (riding ? RIDING : KINDS[modality]).map((kind) => {
     const [n, ...others] = byDay.map((list) => measure(kind, list));
     const [value, unit] = n === null ? [null, write(kind, 0)[1]] : write(kind, n);
     const all = [n, ...others].filter((x): x is number => x !== null && x > 0);

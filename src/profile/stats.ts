@@ -1,4 +1,6 @@
 import type { WorkoutModality } from '@/theme';
+// Caminho com extensão: os testes rodam no Node.
+import { footMeters } from '../workouts/run-kinds.ts';
 import type { Activity } from './types';
 
 /**
@@ -40,7 +42,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
   switch (modality) {
     case 'run':
       return [
-        { label: 'Distância', value: `${decimal(total(week, (a) => a.run?.distanceM ?? 0) / 1000)} km` },
+        { label: 'Distância', value: `${decimal(total(week, footMeters) / 1000)} km` },
         time,
         { label: 'Elevação', value: `${integer(total(week, (a) => a.run?.elevationM ?? 0))} m` },
       ];
@@ -66,7 +68,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
 }
 
 export const CHART: Record<WorkoutModality, { unit: string; measure: (list: Activity[]) => number }> = {
-  run: { unit: 'km', measure: (l) => total(l, (a) => a.run?.distanceM ?? 0) / 1000 },
+  run: { unit: 'km', measure: (l) => total(l, footMeters) / 1000 },
   gym: { unit: 't', measure: (l) => total(l, volumeKg) / 1000 },
   crossfit: { unit: 'WODs', measure: (l) => l.length },
   home: { unit: 'min', measure: (l) => total(l, (a) => a.durationS) / 60 },

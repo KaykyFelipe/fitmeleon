@@ -10,7 +10,7 @@ export const onRecorded = (next: (fixes: Fix[]) => void | Promise<void>) => {
 };
 export const recorderOn = async () => stop !== null;
 
-export async function startRecorder() {
+export async function startRecorder(_title: string) {
   stop?.();
   stop = await watchGps((fixes) => receive(fixes));
 }

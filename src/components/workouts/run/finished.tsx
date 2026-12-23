@@ -10,8 +10,9 @@ import { formatDuration } from '@/lib/format';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, mix } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
-import { activeMs, averagePace, isFastestKm, isLongest, kmText, paceText, runActivity, segments, splits } from '@/workouts/run';
+import { activeMs, averagePace, isFastestKm, isLongest, kmText, rateText, rateUnit, runActivity, segments, splits } from '@/workouts/run';
 import { finishedFonts } from '@/workouts/run-fonts';
+import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
 import { RouteTail } from './route-tail';
 import { SplitsCard } from './splits-card';
@@ -23,11 +24,13 @@ const hour = (ms: number) => {
 
 type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void };
 
-/** Fim da corrida. Ela já se salvou: a pessoa só olha e sai. */
+/** Fim da corrida, da caminhada ou da pedalada. Ela já se salvou: a pessoa só olha e sai. */
 export function Finished({ run, history, color, sending, demo, onRetry, onDone }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { session, track } = run;
+  const { kind } = session;
+  const { word } = RUN_KINDS[kind];
   const end = session.endedAt ?? session.seenAt;
   const light = mix(color, '#ffffff', 0.42);
   const kms = splits(session);
@@ -35,11 +38,11 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
   const others = history.filter((a) => a.id !== session.id);
   const km = kmText(session.distanceM);
   const time = formatDuration(activeMs(session, end) / 1000);
-  const pace = paceText(averagePace(session, end));
-  const longest = isLongest(session.distanceM, others);
+  const pace = rateText(kind, averagePace(session, end));
+  const longest = isLongest(kind, session.distanceM, others);
   const { main, other } = finishedFonts(width, [km, time, pace]);
   const status = demo
-    ? { icon: 'test-tube', text: 'Dados de exemplo ligados: a corrida fica só neste aparelho' } as const
+    ? { icon: 'test-tube', text: `Dados de exemplo ligados: a ${word} fica só neste aparelho` } as const
     : session.saved
       ? { icon: 'lock-outline', text: 'Já está salva, só você vê' } as const
       : { icon: 'cloud-off-outline', text: 'Guardada neste aparelho. Ela sobe para a sua conta quando a internet voltar' } as const;
@@ -84,19 +87,19 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
             </Text>
           </View>
           <View>
-            <Text style={styles.label}>Ritmo</Text>
+            <Text style={styles.label}>{kind === 'ride' ? 'Média' : 'Ritmo'}</Text>
             <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
               {pace}
-              <Text style={styles.unit}> /km</Text>
+              <Text style={styles.unit}> {rateUnit(kind)}</Text>
             </Text>
           </View>
         </View>
-        <SplitsCard splits={kms} color={color} record={isFastestKm(kms, others)} />
+        <SplitsCard kind={kind} splits={kms} color={color} record={isFastestKm(kind, kms, others)} />
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.status} accessibilityLiveRegion="polite">
           {sending ? <ActivityIndicator size="small" color={light} /> : <MaterialCommunityIcons name={status.icon} size={18} color={light} />}
-          <Text style={styles.statusText}>{sending ? 'Salvando a corrida' : status.text}</Text>
+          <Text style={styles.statusText}>{sending ? `Salvando a ${word}` : status.text}</Text>
         </View>
         {!sending && !session.saved && !demo && <TextButton label="Tentar salvar agora" onPress={onRetry} />}
         <Tap style={[styles.done, { backgroundColor: color }]} onPress={onDone}>

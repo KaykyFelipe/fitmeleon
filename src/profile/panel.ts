@@ -4,6 +4,7 @@ import { findExercise } from '../workouts/catalog.ts';
 import { kg } from '../workouts/describe.ts';
 import type { Muscle } from '../workouts/muscles.ts';
 import { METRICS, metricsOf, pointsOf, trained } from '../workouts/progress.ts';
+import { kindOf, RUN_KIND_ORDER, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
 import { addDays, CHART, formatHours, MODALITY_ORDER, niceTop, startOfWeek } from './stats.ts';
 import type { Activity } from './types';
 
@@ -153,6 +154,8 @@ export type PanelRecord = {
   activityId: string;
   /** Recorde de exercício abre a página dele; os outros abrem a atividade. */
   exercise: string | null;
+  /** Só na mais longa: corrida, caminhada, pedalada… */
+  kind?: RunKind;
 };
 
 /** O maior número de cada coisa, se foi batido no período. A primeira vez não conta. Do mais novo ao mais antigo. */
@@ -174,19 +177,26 @@ export function recordsIn(activities: Activity[], period: Period): PanelRecord[]
   }
 
   const km = (m: number) => `${decimal(m / 1000)} km`;
-  const runs: { activity: Activity; meters: number; before: number }[] = [];
-  let far = 0;
-  for (const a of [...activities].sort((x, y) => x.startAt.getTime() - y.startAt.getTime())) {
-    const meters = a.run?.distanceM ?? 0;
-    if (far > 0 && meters > far && inside(a.startAt)) runs.push({ activity: a, meters, before: far });
-    far = Math.max(far, meters);
+  const sorted = [...activities].sort((x, y) => x.startAt.getTime() - y.startAt.getTime());
+  for (const a of sorted)
     if (a.wod?.record && inside(a.startAt))
       found.push({ title: a.wod.name || a.title || 'WOD', modality: a.modality, value: a.wod.result, gain: null, at: a.startAt, times: 1, activityId: a.id, exercise: null });
-  }
-  const longest = runs.at(-1);
-  if (longest) {
+  for (const kind of RUN_KIND_ORDER) {
+    const runs: { activity: Activity; meters: number; before: number }[] = [];
+    let far = 0;
+    for (const a of sorted) {
+      if (!a.run || kindOf(a) !== kind) continue;
+      const meters = a.run.distanceM;
+      if (far > 0 && meters > far && inside(a.startAt)) runs.push({ activity: a, meters, before: far });
+      far = Math.max(far, meters);
+    }
+    const longest = runs.at(-1);
+    if (!longest) continue;
     const { activity, meters } = longest;
-    found.push({ title: 'Corrida mais longa', modality: 'run', value: km(meters), gain: `+${km(meters - runs[0].before)}`, at: activity.startAt, times: runs.length, activityId: activity.id, exercise: null });
+    found.push({
+      title: `${RUN_KINDS[kind].label} mais longa`, modality: 'run', kind, value: km(meters), gain: `+${km(meters - runs[0].before)}`, at: activity.startAt, times: runs.length,
+      activityId: activity.id, exercise: null,
+    });
   }
   return found.sort((a, b) => b.at.getTime() - a.at.getTime());
 }

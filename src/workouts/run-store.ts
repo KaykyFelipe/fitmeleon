@@ -5,10 +5,11 @@ import { Vibration } from 'react-native';
 import { onRecorded, recorderOn, startRecorder, stopRecorder } from '@/lib/gps-recorder';
 import { isDemo } from '@/profile/demo';
 import { endRun, interrupt, isPaused, newRun, pauseRun, record, reopen, resumeRun, type Fix, type RunSession, type TrackPoint } from './run';
+import { RUN_KINDS, toKind, type RunKind } from './run-kinds';
 import { saveRun } from './save';
 
 /**
- * A corrida livre no aparelho. Fica fora das telas porque os pontos chegam também com o app em segundo plano, sem tela nenhuma.
+ * A corrida, caminhada ou pedalada no aparelho; aqui, tudo se chama corrida. Fica fora das telas porque os pontos chegam também com o app em segundo plano, sem tela nenhuma.
  * Cada ponto é guardado na hora: se o app fechar, a corrida continua de onde parou.
  */
 export type Run = { uid: string; session: RunSession; track: TrackPoint[] };
@@ -54,7 +55,7 @@ async function readRun(uid: string, id: string): Promise<Run | null> {
   const saved = await readJson<Saved>(runKey(id));
   if (!saved?.session) return null;
   const blocks = await Promise.all(Array.from({ length: Math.ceil(saved.points / BLOCK) }, (_, n) => readJson<Packed[]>(blockKey(id, n))));
-  return { uid, session: saved.session, track: blocks.flatMap((b) => b ?? []).slice(0, saved.points).map(unpack) };
+  return { uid, session: { ...saved.session, kind: toKind(saved.session.kind) }, track: blocks.flatMap((b) => b ?? []).slice(0, saved.points).map(unpack) };
 }
 
 /** As gravações entram em fila: uma lenta não pode terminar depois da seguinte e desfazê-la. */
@@ -144,6 +145,7 @@ function load(uid: string): Promise<void> {
   return loading;
 }
 
+const turnOn = ({ kind }: RunSession) => startRecorder(`${RUN_KINDS[kind].label} em andamento`);
 const running = (run: Run | null): run is Run => run !== null && run.session.endedAt === null;
 
 onRecorded(async (fixes: Fix[]) => {
@@ -170,21 +172,21 @@ async function restore(uid: string) {
   const run = state.run;
   const session = reopen(run.session, Date.now());
   if (session !== run.session) await change({ ...run, session });
-  else if (!isPaused(session) && !(await recorderOn())) await startRecorder();
+  else if (!isPaused(session) && !(await recorderOn())) await turnOn(session);
 }
 
 /** Larga daqui a `delay` milissegundos: o GPS já liga na contagem, enquanto o app está na tela com certeza. */
-export async function beginRun(uid: string, delay: number, vibrate: boolean) {
+export async function beginRun(uid: string, kind: RunKind, delay: number, vibrate: boolean) {
   await load(uid);
   if (running(state.run)) return;
   const id = `corrida_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
-  const run: Run = { uid, session: newRun(id, Date.now() + delay, vibrate), track: [] };
+  const run: Run = { uid, session: newRun(id, Date.now() + delay, vibrate, kind), track: [] };
   await enqueue(() => AsyncStorage.setItem(OWNER_KEY, uid)).catch(() => {});
   await changeIndex(uid, (i) => ({ ...i, open: id })).catch(() => {});
   await change(run);
   await screenOpening();
   try {
-    await startRecorder();
+    await turnOn(run.session);
   } catch (error) {
     await discardRun();
     throw error;
@@ -204,7 +206,7 @@ export function pauseNow() {
 
 export async function resumeNow() {
   if (!running(state.run)) return;
-  if (!(await recorderOn())) await startRecorder();
+  if (!(await recorderOn())) await turnOn(state.run.session);
   if (running(state.run)) await change({ ...state.run, session: resumeRun(state.run.session, Date.now()) });
 }
 

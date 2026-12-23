@@ -30,6 +30,7 @@ import { dayDiscs, onDay } from '@/workouts/day';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
 import { kmText } from '@/workouts/run';
+import { RUN_KINDS } from '@/workouts/run-kinds';
 import { closeRun, discardRun, finishRun, NO_ACCOUNT, sendRuns, useRun } from '@/workouts/run-store';
 import { chooseSport, useSport } from '@/workouts/sport';
 import { SPORTS } from '@/workouts/sports';
@@ -37,7 +38,7 @@ import { SPORTS } from '@/workouts/sports';
 const SIDE = 16;
 const MAX_WIDTH = 560;
 
-/** Treinar sem partir de uma ficha. A corrida livre tem o próprio botão, embaixo das fichas. */
+/** Treinar sem partir de uma ficha. A Corrida tem o próprio botão, Iniciar treino, embaixo das fichas. */
 const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string; hint: string }> = {
   gym: { icon: 'play', title: 'Treinar sem ficha', hint: 'Escolha os exercícios na hora' },
   crossfit: { icon: 'check-bold', title: 'Registrar um WOD', hint: 'Movimentos, formato e resultado' },
@@ -58,11 +59,12 @@ function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: 
   );
 }
 
-/** Corrida livre e, se houver, as que ainda não subiram para a conta. */
+/** Iniciar treino e, se houver, as atividades que ainda não subiram para a conta. */
 function FreeRun({ uid, color, width }: { uid: string; color: string; width: number }) {
   const { run, waiting, sending, fell } = useRun(uid);
   const [asking, setAsking] = useState(false);
   const open = run?.session.endedAt === null ? run : null;
+  const { word } = RUN_KINDS[open?.session.kind ?? 'run'];
   const end = (how: () => Promise<void>) => {
     setAsking(false);
     how();
@@ -74,22 +76,24 @@ function FreeRun({ uid, color, width }: { uid: string; color: string; width: num
   );
   return (
     <>
-      <RunButton run={open} color={color} width={width} onPress={() => router.push('/corrida')} />
+      <View style={styles.start}>
+        <RunButton run={open} color={color} width={width} onPress={() => router.push('/corrida')} />
+      </View>
       {open && fell && (
         <View style={styles.fell}>
-          <Text style={card.text}>A tela da corrida fechou sozinha. A corrida pausou, e o que ela gravou está guardado.</Text>
-          <TextButton label="Encerrar esta corrida" onPress={() => setAsking(true)} />
+          <Text style={card.text}>A tela da {word} fechou sozinha. A {word} pausou, e o que ela gravou está guardado.</Text>
+          <TextButton label={`Encerrar esta ${word}`} onPress={() => setAsking(true)} />
         </View>
       )}
       {asking && (
-        <Dialog title="Encerrar a corrida?" text={`Ela gravou ${kmText(open?.session.distanceM ?? 0)} km.`} onClose={() => setAsking(false)}>
+        <Dialog title={`Encerrar a ${word}?`} text={`Ela gravou ${kmText(open?.session.distanceM ?? 0)} km.`} onClose={() => setAsking(false)}>
           <Cta label="Guardar" color={color} onPress={() => end(async () => (await finishRun(), closeRun()))} />
           <DialogOption label="Descartar" danger onPress={() => end(discardRun)} />
         </Dialog>
       )}
       {waiting > 0 && !sending && (
         <Text style={[card.text, styles.waiting]}>
-          {waiting === 1 ? '1 corrida guardada neste aparelho. Ela sobe' : `${waiting} corridas guardadas neste aparelho. Elas sobem`} para a sua conta quando a internet voltar.
+          {waiting === 1 ? '1 atividade guardada neste aparelho. Ela sobe' : `${waiting} atividades guardadas neste aparelho. Elas sobem`} para a sua conta quando a internet voltar.
         </Text>
       )}
     </>
@@ -282,6 +286,7 @@ const styles = StyleSheet.create({
   plus: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, backgroundColor: colors.card },
   resumeText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
+  start: { marginTop: 14 },
   waiting: { marginTop: 8, marginHorizontal: 4 },
   fell: { marginTop: 10, marginHorizontal: 4 },
   cardsTitle: { marginTop: 20, marginBottom: 9 },

@@ -21,9 +21,9 @@ TaskManager.defineTask<{ locations?: Location.LocationObject[] }>(TASK, async ({
 
 export const recorderOn = () => Location.hasStartedLocationUpdatesAsync(TASK);
 
-/** Só pode ser chamada com o app na tela: o Android não deixa começar em segundo plano. */
-export async function startRecorder() {
-  // Sem essa permissão a corrida grava do mesmo jeito, mas o aviso fixo do Android não aparece.
+/** Só pode ser chamada com o app na tela: o Android não deixa começar em segundo plano. `title` é o do aviso fixo dele. */
+export async function startRecorder(title: string) {
+  // Sem essa permissão o GPS grava do mesmo jeito, mas o aviso fixo do Android não aparece.
   if (Platform.OS === 'android') await askNotifications().catch(() => false);
   await Location.startLocationUpdatesAsync(TASK, {
     accuracy: Location.Accuracy.BestForNavigation,
@@ -35,10 +35,10 @@ export async function startRecorder() {
     pausesUpdatesAutomatically: false,
     showsBackgroundLocationIndicator: true,
     foregroundService: {
-      notificationTitle: 'Corrida em andamento',
+      notificationTitle: title,
       notificationBody: 'O GPS está gravando. Toque para voltar.',
       notificationColor: MODALITIES.run.color,
-      // Fechar o app na lista de recentes não derruba a corrida.
+      // Fechar o app na lista de recentes não derruba a gravação.
       killServiceOnDestroy: false,
     },
   });

@@ -156,7 +156,7 @@ function Ready({ plan, uid, activities }: ReadyProps) {
             </Pressable>
           );
         })}
-        {!words.begin && <Text style={card.text}>Esta ficha é um roteiro para seguir correndo. Para gravar o percurso, toque em Iniciar corrida, embaixo das fichas.</Text>}
+        {!words.begin && <Text style={card.text}>Esta ficha é um roteiro para seguir correndo. Para gravar o percurso, toque em Iniciar treino, embaixo das fichas.</Text>}
       </ScrollView>
 
       {words.begin && (

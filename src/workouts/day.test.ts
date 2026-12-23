@@ -41,6 +41,13 @@ test('corrida: ritmo de todas as corridas do dia juntas', () => {
   assert.ok(dayDiscs([run(22, 5000, 1800), run(21, 5000, 1500)], 'run', NOW)[2].share < 1);
 });
 
+test('pedalada: dia só dela mostra velocidade; com treino a pé, os quilômetros não se misturam', () => {
+  const go = (day: number, kind: 'run' | 'ride', distanceM: number) => workout(at(day), { modality: 'run', durationS: 3600, run: { kind, distanceM, elevationM: null } });
+  assert.deepEqual(show([go(22, 'ride', 24_500)], 'run').slice(1), ['Distância 24,5 km', 'Velocidade 24,5 km/h']);
+  assert.deepEqual(show([go(22, 'ride', 24_500), go(22, 'run', 10_000)], 'run').slice(1), ['Distância 10 km', 'Ritmo 6:00 /km']);
+  assert.equal(dayDiscs([go(22, 'ride', 10_000), go(21, 'ride', 20_000), go(20, 'run', 40_000)], 'run', NOW)[1].share, 0.5);
+});
+
 test('crossfit soma repetições; casa mostra os rounds só quando a pessoa contou', () => {
   const wod = workout(at(22), { modality: 'crossfit', durationS: 760, moves: [{ name: 'Thruster', reps: 45 }, { name: 'Barra fixa', reps: 45 }] });
   assert.deepEqual(show([wod], 'crossfit'), ['Calorias null kcal', 'Tempo 13 min', 'Repetições 90 reps']);

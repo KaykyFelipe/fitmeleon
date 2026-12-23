@@ -25,6 +25,13 @@ test('corrida: soma só a semana atual e a própria modalidade', () => {
   assert.deepEqual(weekNumbers(list, 'run', now).map((n) => n.value), ['20,6 km', '1h00', '86 m']);
 });
 
+test('corrida: a caminhada soma quilômetros; a pedalada só soma tempo', () => {
+  const go = (kind: 'run' | 'walk' | 'ride') => at(0, { run: { kind, distanceM: 4000, elevationM: null } });
+  const list = [go('run'), go('walk'), go('ride')];
+  assert.deepEqual(weekNumbers(list, 'run', now).map((n) => n.value), ['8 km', '1h30', '0 m']);
+  assert.equal(chartData(list, 'run', now).values[11], 8);
+});
+
 test('academia: volume é repetições vezes carga', () => {
   const list = [at(1, { modality: 'gym', sets: [10, 5].map((reps) => ({ exercise: 'Supino', reps, weightKg: 100, record: false })) })];
   assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['1,5 t', '30min', '2']);

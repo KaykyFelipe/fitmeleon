@@ -88,6 +88,13 @@ test('corpo: vale a modalidade que mais trabalhou o músculo', () => {
   assert.equal(bodyPaint([run, gym], now).get('calves')?.modality, 'run');
 });
 
+test('corpo: três quilômetros de pedalada pesam como um de corrida', () => {
+  const go = (kind: 'run' | 'ride', distanceM: number) => bodyPaint([act({ modality: 'run', run: { kind, distanceM, elevationM: null } })], now);
+  assert.equal(go('ride', 9000).get('quads')?.level, go('run', 3000).get('quads')?.level);
+  assert.equal(go('ride', 9000).get('quads')?.done, 9000);
+  assert.ok((go('ride', 9000).get('calves')?.level ?? 0) < (go('ride', 9000).get('quads')?.level ?? 0));
+});
+
 test('corpo: WOD conta uma vez por treino, e só os últimos 7 dias', () => {
   const wod = (startAt: Date) => act({ modality: 'crossfit', startAt, moves: [{ name: 'Thruster', reps: 45 }, { name: 'Wall ball', reps: 50 }] });
   const p = bodyPaint([wod(new Date(2026, 11, 21, 9)), wod(new Date(2026, 11, 16, 0, 5)), wod(new Date(2026, 11, 15, 23, 50))], now);

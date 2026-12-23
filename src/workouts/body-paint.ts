@@ -2,6 +2,7 @@ import type { Activity } from '../profile/types.ts';
 import type { WorkoutModality } from '../theme/modalities.ts';
 import { findExercise } from './catalog.ts';
 import type { Muscle } from './muscles.ts';
+import { isRide } from './run-kinds.ts';
 
 /** Cores do corpo na Evolução, com todos os tipos de treino: cada músculo fica da cor da modalidade que mais trabalhou ele nos últimos 7 dias. */
 
@@ -20,6 +21,8 @@ export type Paint = {
 const FULL: Record<WorkoutModality, number> = { gym: 12, run: 12_000, crossfit: 2, home: 2 };
 const HELPER = 0.5;
 const RUN: [Muscle, number][] = [['quads', 1], ['calves', 1], ['hamstrings', 1], ['glutes', HELPER]];
+/** Três quilômetros de bicicleta contam como um a pé, e quem mais empurra o pedal são as coxas e os glúteos. */
+const RIDE: [Muscle, number][] = [['quads', 1 / 3], ['glutes', 1 / 3], ['hamstrings', HELPER / 3], ['calves', HELPER / 3]];
 
 /** `effort` conta o ajudante pela metade e dá a força da cor; `done` é o que aparece no texto. */
 type Work = { effort: number; done: number };
@@ -33,7 +36,7 @@ function worked(a: Activity): Map<Muscle, Work> {
   };
   const once = (m: Muscle, share: number) => total.set(m, { effort: Math.max(total.get(m)?.effort ?? 0, share), done: 1 });
   if (a.modality === 'run') {
-    for (const [m, share] of RUN) add(m, a.run?.distanceM ?? 0, share);
+    for (const [m, share] of isRide(a) ? RIDE : RUN) add(m, a.run?.distanceM ?? 0, share);
   } else if (a.modality === 'gym') {
     for (const s of a.sets) {
       const e = findExercise(s.exercise);

@@ -10,8 +10,9 @@ import { formatDuration } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { colors, fonts, mix, MIN_TOUCH, TIME } from '@/theme';
-import { activeMs, averagePace, isPaused, kmPace, kmText, paceText, segments, signalOf, type Signal } from '@/workouts/run';
+import { activeMs, averagePace, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
 import { liveFonts } from '@/workouts/run-fonts';
+import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
 import { HoldRing } from './hold-ring';
 import { RouteTail } from './route-tail';
@@ -32,9 +33,11 @@ function Side({ icon, label, onPress }: { icon: IconName; label: string; onPress
   );
 }
 
-function Stat({ label, value, unit, size }: { label: string; value: string; unit?: string; size: number }) {
+const SAY = { '/km': 'por quilômetro', 'km/h': 'quilômetros por hora' };
+
+function Stat({ label, value, unit, size }: { label: string; value: string; unit?: keyof typeof SAY; size: number }) {
   return (
-    <View accessible accessibilityLabel={`${label}: ${value === '--' ? 'ainda não medido' : value}${unit && value !== '--' ? ' por quilômetro' : ''}`}>
+    <View accessible accessibilityLabel={`${label}: ${value === '--' ? 'ainda não medido' : value}${unit && value !== '--' ? ` ${SAY[unit]}` : ''}`}>
       <Text style={styles.statLabel}>{label}</Text>
       <Text style={[styles.stat, { fontSize: size }]} maxFontSizeMultiplier={1.1}>
         {value}
@@ -59,12 +62,14 @@ type Props = {
   locked: boolean;
 };
 
-/** Correndo: a distância é o que se lê de relance. Sair da tela não para a corrida. */
+/** Gravando: a distância é o que se lê de relance. Sair da tela não para a gravação. */
 export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish, onAskFinish, onDiscard, onLeave, onLock, locked }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const reduce = useReduceMotion();
   const { session, track } = run;
+  const { kind } = session;
+  const { label, word } = RUN_KINDS[kind];
   const paused = isPaused(session);
   const now = useNow(paused ? null : 500);
   const light = mix(color, '#ffffff', 0.55);
@@ -82,12 +87,12 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
       <Light color={color} />
       <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
         {!locked && (
-          <Tap style={styles.round} onPress={onLeave} accessibilityLabel="Sair da tela" accessibilityHint="A corrida continua gravando">
+          <Tap style={styles.round} onPress={onLeave} accessibilityLabel="Sair da tela" accessibilityHint={`A ${word} continua gravando`}>
             <MaterialCommunityIcons name="chevron-down" size={27} color={colors.text} />
           </Tap>
         )}
         <Text style={[styles.title, locked && styles.titleAlone]} numberOfLines={1} accessibilityRole="header">
-          Corrida livre
+          {label}
         </Text>
         <View style={styles.chip}>
           {paused ? <MaterialCommunityIcons name="pause" size={15} color={light} /> : <SignalBars signal={signal} color={light} />}
@@ -112,15 +117,15 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
         </Text>
         <View style={styles.stats}>
           <Stat size={small} label="Tempo" value={time} />
-          <Stat size={small} label="Ritmo médio" value={paceText(averagePace(session, now))} unit="/km" />
-          <Stat size={small} label="Neste km" value={paceText(kmPace(session, now))} unit="/km" />
+          <Stat size={small} label={kind === 'ride' ? 'Média' : 'Ritmo médio'} value={rateText(kind, averagePace(session, now))} unit={rateUnit(kind)} />
+          <Stat size={small} label="Neste km" value={rateText(kind, kmPace(session, now))} unit={rateUnit(kind)} />
         </View>
         <View style={styles.bar}>
           <View style={[styles.done, { backgroundColor: color, width: `${(meters % 1000) / 10}%` }]} />
         </View>
         <Text style={styles.hint}>
           {session.interrupted
-            ? 'O app fechou e a corrida pausou sozinha. Toque em Continuar para seguir.'
+            ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
             : `Faltam ${left.toLocaleString('pt-BR')} m para o km ${next}`}
         </Text>
         {message && (
