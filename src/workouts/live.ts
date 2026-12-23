@@ -281,6 +281,22 @@ export function deferItem(s: LiveSession, i: number, now: number): LiveSession {
   return { ...s, items, at, activeAt: now };
 }
 
+/**
+ * Muda o exercício de lugar. O que a pessoa está fazendo continua sendo o da vez, com duas exceções: se ele mesmo desceu, a vez
+ * é de quem ficou no lugar; e se outro foi posto na frente dele, é esse que ela quer fazer agora.
+ */
+export function moveItem(s: LiveSession, from: number, to: number, now: number): LiveSession {
+  if (from === to || !s.items[from] || !s.items[to]) return s;
+  const items = s.items.filter((_, k) => k !== from);
+  items.splice(to, 0, s.items[from]);
+  const current = nextIndex(s) ?? s.at;
+  const at =
+    from === current || (from > current && to <= current && isOpen(s.items[from]))
+      ? Math.min(from, to)
+      : current - (from < current ? 1 : 0) + (to <= current - (from < current ? 1 : 0) ? 1 : 0);
+  return { ...s, items, at, activeAt: now };
+}
+
 export const finish = (s: LiveSession): LiveSession => (doneSets(s) > 0 ? { ...s, phase: 'end', rest: null } : s);
 
 /** Mais pesado do que todos os treinos anteriores e do que já foi feito hoje. A primeira vez no exercício não conta. */

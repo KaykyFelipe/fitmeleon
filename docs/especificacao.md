@@ -172,7 +172,9 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida, não recomendação de carga.
 - **Durante:** uma tabela com todos os exercícios, um cartão para cada. Cada linha é uma série, com o que foi feito da última vez, a carga, as repetições e o botão de marcar. Carga e repetições já vêm da última vez, em cinza; ficam brancas quando a pessoa muda ou marca. Carga acima da última vez fica lilás.
-- **Marcar:** em qualquer ordem, e tocar de novo desmarca. O exercício da vez tem a borda roxa e, quando ele termina, o próximo sobe para o alto da tela. Dá para adicionar e tirar séries e colocar exercício no meio.
+- **Marcar:** em qualquer ordem, e tocar de novo desmarca. O exercício da vez tem a borda roxa e, quando ele termina, o próximo sobe para o alto da tela. Dá para adicionar e tirar séries.
+- **Mudar a ordem:** segurar o nome de um exercício por um terço de segundo encolhe os cartões em uma lista, com ele na mão. É só arrastar e soltar no lugar. As séries já feitas vão junto. Quem não consegue arrastar usa Subir e Descer nos três pontos do cartão.
+- **Adicionar exercício:** o botão fica embaixo do último cartão e abre a biblioteca. Um toque coloca o exercício no fim da lista, com as séries e a carga da última vez.
 - **Mudar os números:** tocar na carga ou nas repetições abre um teclado do próprio app, com teclas grandes, vírgula e botões de mais e menos no passo do exercício. Em exercício novo, mudar uma série muda também as de baixo que ainda não foram feitas. Na barra, o teclado mostra as anilhas de cada lado, contando uma barra de 20 kg.
 - **No alto:** duração, carga total, séries feitas e o corpo, que ganha cor a cada série marcada. Em tela com menos de 360 pontos de largura o corpo não aparece.
 - **Descanso:** começa sozinho ao marcar uma série, com 60 segundos, em uma barra embaixo que esvazia com o tempo e não tapa a tabela. Dá para tirar ou pôr 15 segundos, o que vale para os próximos descansos, pausar tocando no tempo, ou pular. O cartão do exercício também deixa escolher de 30 segundos a 3 minutos, para o treino todo. O celular vibra no fim, com o app aberto.
@@ -181,7 +183,8 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **Parar:** a seta do alto e o voltar do celular abrem um pop-up com continuar, pausar, terminar e salvar o que foi feito, ou cancelar.
 - **Pausar:** o relógio para, mesmo com o app fechado, e só volta quando a pessoa toca em Continuar treino. Tocar na duração também pausa.
 - **Cancelar:** pede confirmação e diz quantas séries se perdem. A ficha continua, para começar de novo.
-- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício e tiram a última série.
+- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício, mudam a ordem, tiram a última série e, se nenhuma foi feita, tiram o exercício do treino.
+- **Atualizar a ficha:** se a ordem mudou ou entrou exercício novo, tocar em Salvar treino pergunta antes se isso vai para a ficha e mostra como ela fica. Quando mudaram as duas coisas, a pessoa pode aceitar só uma. "Não, foi só hoje" salva o treino e deixa a ficha igual. O exercício novo entra com as séries feitas, e só se teve ao menos uma marcada. Pular ou tirar um exercício hoje não tira da ficha. Treino sem ficha não pergunta nada.
 - **Esqueceu ligado:** depois de 20 minutos sem marcar nada, o app pergunta se desconta esse tempo.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
@@ -379,6 +382,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some em 180 ms e volta com mola |
 | Opções do treino | Sobem da aba, uma a uma, com mola. No arrasto, a que está sob o dedo cresce e ganha um anel branco |
+| Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |
 | Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |

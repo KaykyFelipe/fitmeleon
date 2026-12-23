@@ -57,6 +57,8 @@
 | 23/12/2026 | O botão da área de Corrida se chama Iniciar treino, e a tela seguinte pergunta o tipo: corrida, caminhada e outros. | Pedido do cliente, no jeito do Strava |
 | 23/12/2026 | Os tipos são Corrida, Caminhada, Pedalada, Trilha e Corrida em trilha. A pedalada mostra km/h e não entra nos quilômetros da semana, e recorde compara só com o mesmo tipo. | Proposta do desenvolvimento |
 | 23/12/2026 | A Política de Privacidade cita a localização em caminhada, pedalada e trilha, e todos aceitam os textos de novo. | Proposta do desenvolvimento |
+| 23/12/2026 | No treino ao vivo, segurar um exercício e arrastar muda a ordem, e dá para adicionar exercícios durante o treino. No fim, o app pergunta se a ficha deve ser atualizada com a nova ordem e os novos exercícios. | Cliente |
+| 23/12/2026 | Na mesma pergunta: a ordem e os exercícios novos podem ser aceitos separados, e pular ou tirar um exercício no dia não tira da ficha. Subir e Descer ficam nas opções, para quem não consegue arrastar. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

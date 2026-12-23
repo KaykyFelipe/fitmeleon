@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cta } from '@/components/onboarding/controls';
@@ -16,13 +16,14 @@ import { findExercise, sameName } from '@/workouts/catalog';
 import { kg as kgText } from '@/workouts/describe';
 import { bestLoads, parseNumber } from '@/workouts/form';
 import {
-  addRow, allSets, changeRest, clockText, doneSets, elapsedMs, endRest, goTo, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS, nextIndex, pause, pauseRest,
+  addRow, allSets, changeRest, clockText, doneSets, elapsedMs, endRest, goTo, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS, moveItem, nextIndex, pause, pauseRest,
   resumeRest, sessionActivity, setRow, toggleRow, type LiveSession,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { BodyMap, type BodyColors } from '../body-map';
 import { ExerciseCard, ROW, rowTop, type Editing, type Field } from './exercise-card';
 import { Keypad } from './keypad';
+import { Reorder, type Held } from './reorder';
 import { RestBar } from './rest-bar';
 
 /** Duração do treino. Tocar pausa. */
@@ -83,30 +84,40 @@ type Props = {
   onFinish: () => void;
   onMenu: (item: number) => void;
   onRest: () => void;
+  onAdd: () => void;
 };
 
+const GAP = 12;
+
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
-export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onRest }: Props) {
+export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onRest, onAdd }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
   const [editing, setEditing] = useState<Editing | null>(null);
   const [now] = useState(() => new Date());
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  /** Onde cada cartão começa, até onde a lista já rolou e quanto dela aparece. */
-  const tops = useRef<number[]>([]);
+  /** A altura de cada cartão, até onde a lista já rolou e quanto dela aparece. */
+  const heights = useRef(new Map<string, number>());
   const scrolled = useRef(0);
   const [seen, setSeen] = useState(0);
+  const [held, setHeld] = useState<Held | null>(null);
+  const drag = useSharedValue(0);
 
   const { items } = session;
+  /** O mesmo exercício pode entrar duas vezes, e a ordem pode mudar. */
+  const keys = items.map((item, i) => `${items.slice(0, i).filter((x) => x.name === item.name).length}-${item.name}`);
+  const topOf = (i: number) => keys.slice(0, i).reduce((y, k) => y + (heights.current.get(k) ?? 0) + GAP, 0);
+  const show = (i: number) => scroll.current?.scrollTo({ y: Math.max(0, topOf(i) - 8), animated: !reduce });
   const current = nextIndex(session);
+  const turn = current === null ? null : keys[current];
   const best = bestLoads(history);
   const row = editing ? items[editing.item]?.sets[editing.row] : undefined;
 
   /** Rola só o necessário para a linha do teclado ficar à vista. */
   const reveal = useEffectEvent(() => {
     if (!editing) return;
-    const top = (tops.current[editing.item] ?? 0) + rowTop(editing.row);
+    const top = topOf(editing.item) + rowTop(editing.row);
     const y = scrolled.current;
     const to = top + ROW + 12 > y + seen ? top + ROW + 12 - seen : top - 12 < y ? top - 12 : y;
     if (to !== y) scroll.current?.scrollTo({ y: Math.max(0, to), animated: !reduce });
@@ -116,16 +127,30 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
   }, [editing?.item, editing?.row, seen]);
 
   // Terminado um exercício, o próximo vem para o alto da tela, depois de dar tempo de ver a última série acender.
-  const before = useRef(current);
+  const before = useRef(turn);
   const follow = useEffectEvent(() => {
-    before.current = current;
-    if (current !== null && !editing) scroll.current?.scrollTo({ y: Math.max(0, (tops.current[current] ?? 0) - 8), animated: !reduce });
+    before.current = turn;
+    if (current !== null && !editing && !held) show(current);
   });
   useEffect(() => {
-    if (current === before.current) return;
+    if (turn === before.current) return;
     const timer = setTimeout(follow, 900);
     return () => clearTimeout(timer);
-  }, [current]);
+  }, [turn]);
+
+  // Depois que os cartões se arrumam, fica à vista o que acabou de entrar ou de mudar de lugar. Se a vez mudou junto, é ela que aparece.
+  const [moved, setMoved] = useState<{ item: number } | null>(null);
+  const size = useRef(items.length);
+  const bring = useEffectEvent(() => {
+    const more = items.length - size.current;
+    size.current = items.length;
+    if (more > 0) show(items.length - 1);
+    else if (more === 0 && moved) show(current !== null && turn !== before.current ? current : moved.item);
+  });
+  useEffect(() => {
+    const timer = setTimeout(bring, 220);
+    return () => clearTimeout(timer);
+  }, [moved, items.length]);
 
   const typing = editing !== null;
   const close = useCallback(() => setEditing(null), []);
@@ -157,6 +182,21 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
     if (!editing) return;
     setEditing({ ...editing, typed: null });
     apply((s) => setRow(s, editing.item, editing.row, { [editing.field]: s.items[editing.item].sets[editing.row][editing.field] + by }));
+  };
+
+  const grab = (item: number, y: number) => {
+    if (items.length < 2) return;
+    haptic.tap();
+    close();
+    setHeld({ item, y: topOf(item) - scrolled.current + y, released: null });
+  };
+  const release = (done: boolean) => setHeld((h) => h && { ...h, released: done ? 'done' : 'canceled' });
+  const place = (to: number) => {
+    if (!held) return;
+    setHeld(null);
+    if (to === held.item) return;
+    apply((s) => moveItem(s, held.item, to, Date.now()));
+    setMoved({ item: to });
   };
 
   const check = (item: number, at: number) => {
@@ -198,57 +238,67 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
         </View>
       </View>
 
-      <ScrollView
-        ref={scroll}
-        style={styles.screen}
-        contentContainerStyle={styles.content}
-        scrollEventThrottle={32}
-        onScroll={(e) => {
-          scrolled.current = e.nativeEvent.contentOffset.y;
-        }}
-        onLayout={(e) => setSeen(e.nativeEvent.layout.height)}>
-        {items.map((item, i) => {
-          const old = best.get(sameName(item.name));
-          return (
-            <Animated.View
-              // O mesmo exercício pode entrar duas vezes, e a ordem pode mudar.
-              key={`${items.slice(0, i).filter((x) => x.name === item.name).length}-${item.name}`}
-              entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(i, 5) * STAGGER)}
-              layout={reduce ? undefined : LinearTransition.duration(200)}
-              onLayout={(e) => {
-                tops.current[i] = e.nativeEvent.layout.y;
-              }}>
-              <ExerciseCard
-                item={item}
-                last={lastTime(history, item.name)}
-                now={now}
-                restS={session.restS}
-                current={i === current}
-                record={old !== undefined && madeSets(item).some((r) => r.kg > old)}
-                editing={editing?.item === i ? editing : null}
-                color={color}
-                clock={clock}
-                onField={(at, name) => field(i, at, name)}
-                onCheck={(at) => check(i, at)}
-                onAdd={() => apply((s) => addRow(s, i))}
-                onRest={onRest}
-                onMenu={() => {
-                  close();
-                  onMenu(i);
-                }}
-                onOpen={() => openExercise(item.name)}
-                onReturn={() => apply((s) => goTo(s, i))}
-              />
-            </Animated.View>
-          );
-        })}
-        <Tap
-          style={[styles.more, { borderColor: mix(color, colors.background, 0.5) }]}
-          onPress={() => apply((s) => ({ ...s, phase: 'list' }))}>
-          <MaterialCommunityIcons name="plus" size={20} color={colors.text} />
-          <Text style={styles.moreText}>Colocar ou tirar exercício</Text>
-        </Tap>
-      </ScrollView>
+      <View style={styles.screen}>
+        <ScrollView
+          ref={scroll}
+          style={styles.screen}
+          contentContainerStyle={styles.content}
+          scrollEnabled={held === null}
+          scrollEventThrottle={32}
+          onScroll={(e) => {
+            scrolled.current = e.nativeEvent.contentOffset.y;
+          }}
+          onLayout={(e) => setSeen(e.nativeEvent.layout.height)}>
+          {items.map((item, i) => {
+            const old = best.get(sameName(item.name));
+            return (
+              <Animated.View
+                key={keys[i]}
+                entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(i, 5) * STAGGER)}
+                layout={reduce ? undefined : LinearTransition.duration(200)}
+                onLayout={(e) => {
+                  heights.current.set(keys[i], e.nativeEvent.layout.height);
+                }}>
+                <ExerciseCard
+                  item={item}
+                  last={lastTime(history, item.name)}
+                  now={now}
+                  restS={session.restS}
+                  current={i === current}
+                  record={old !== undefined && madeSets(item).some((r) => r.kg > old)}
+                  editing={editing?.item === i ? editing : null}
+                  color={color}
+                  clock={clock}
+                  drag={drag}
+                  onGrab={(y) => grab(i, y)}
+                  onRelease={release}
+                  onField={(at, name) => field(i, at, name)}
+                  onCheck={(at) => check(i, at)}
+                  onAdd={() => apply((s) => addRow(s, i))}
+                  onRest={onRest}
+                  onMenu={() => {
+                    close();
+                    onMenu(i);
+                  }}
+                  onOpen={() => openExercise(item.name)}
+                  onReturn={() => apply((s) => goTo(s, i))}
+                />
+              </Animated.View>
+            );
+          })}
+          <Tap
+            style={[styles.more, { borderColor: mix(color, colors.background, 0.5) }]}
+            onPress={() => {
+              close();
+              onAdd();
+            }}>
+            <MaterialCommunityIcons name="plus" size={20} color={colors.text} />
+            <Text style={styles.moreText}>Adicionar exercício</Text>
+          </Tap>
+          {items.length > 1 && <Text style={styles.hint}>Para mudar a ordem, segure o nome do exercício e arraste.</Text>}
+        </ScrollView>
+        {held && <Reorder items={items} held={held} drag={drag} color={color} clock={clock} onDone={place} />}
+      </View>
 
       {(session.rest || (finished && !typing)) && (
         <View style={[styles.footer, { paddingBottom: typing ? 6 : insets.bottom + 12 }]}>
@@ -306,8 +356,9 @@ const styles = StyleSheet.create({
   statValue: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.text },
   clock: { fontVariant: ['tabular-nums'] },
   body: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: 5 },
-  content: { ...column, paddingHorizontal: 12, paddingBottom: 16, gap: 12 },
+  content: { ...column, paddingHorizontal: 12, paddingBottom: 16, gap: GAP },
   more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25, borderWidth: 1, borderStyle: 'dashed' },
   moreText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
+  hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
   footer: { ...column, paddingHorizontal: 12, paddingTop: 8 },
 });

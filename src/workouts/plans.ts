@@ -4,7 +4,7 @@ import type { WorkoutModality } from '@/theme';
 import { sameName } from './catalog.ts';
 import { count } from './describe.ts';
 import { newForm, type ManualModality, type WorkoutForm } from './form.ts';
-import { MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveSession } from './live.ts';
+import { madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveSession } from './live.ts';
 
 /** Fichas de treino, até sete de cada tipo (docs/especificacao.md, seção 3). Lógica pura, sem tela nem banco. */
 
@@ -155,6 +155,64 @@ export const planSession = (plan: Plan, id: string, history: Activity[]): LiveSe
   title: plan.name,
   items: plan.exercises.map((e) => newItem(e.name, history, e)),
 });
+
+/** O nome não basta para achar um exercício: a ficha pode ter o mesmo duas vezes. */
+function keyed<T extends { name: string }>(list: T[]): Map<string, T> {
+  const found = new Map<string, T>();
+  for (const e of list) {
+    let n = 0;
+    while (found.has(`${sameName(e.name)} ${n}`)) n++;
+    found.set(`${sameName(e.name)} ${n}`, e);
+  }
+  return found;
+}
+
+/** O que o treino teve de diferente da ficha. `left` são os novos que não cabem nela. */
+export type PlanChanges = { order: boolean; added: PlanExercise[]; left: string[] };
+
+/** Exercícios feitos hoje que a ficha não tem, com as séries e as repetições de hoje. */
+function newOnes(plan: Plan, s: LiveSession): Map<string, PlanExercise> {
+  const mine = keyed(plan.exercises);
+  const found = new Map<string, PlanExercise>();
+  for (const [key, item] of keyed(s.items)) {
+    const made = madeSets(item);
+    if (!mine.has(key) && made.length > 0) found.set(key, { name: item.name, sets: clamp(made.length, MAX_SETS), reps: clamp(made[0].reps, MAX_REPS) });
+  }
+  return found;
+}
+
+/** Tirar um exercício do treino não conta como mudança: vale só para o dia. */
+export function planChanges(plan: Plan, s: LiveSession): PlanChanges {
+  const mine = keyed(plan.exercises);
+  const today = keyed(s.items);
+  const fresh = [...newOnes(plan, s).values()];
+  const room = Math.max(0, MAX_PLAN_EXERCISES - plan.exercises.length);
+  return {
+    order: [...today.keys()].filter((k) => mine.has(k)).join() !== [...mine.keys()].filter((k) => today.has(k)).join(),
+    added: fresh.slice(0, room),
+    left: fresh.slice(room).map((e) => e.name),
+  };
+}
+
+/** Os exercícios da ficha com as mudanças que a pessoa aceitou. O que não está nos dois lugares entra depois de quem vinha antes dele; o novo que ficou no fim do treino vai para o fim. */
+export function updatedExercises(plan: Plan, s: LiveSession, accept: { order: boolean; added: boolean }): PlanExercise[] {
+  const mine = keyed(plan.exercises);
+  const today = [...keyed(s.items).keys()];
+  const fresh = [...newOnes(plan, s)].slice(0, Math.max(0, MAX_PLAN_EXERCISES - mine.size));
+  const result = accept.order ? today.filter((k) => mine.has(k)) : [...mine.keys()];
+  const place = (key: string, order: string[]) => {
+    if (result.includes(key)) return;
+    const before = order.slice(0, order.indexOf(key)).findLast((k) => result.includes(k));
+    result.splice(before === undefined ? 0 : result.indexOf(before) + 1, 0, key);
+  };
+  for (const key of mine.keys()) place(key, [...mine.keys()]);
+  const all = new Map([...mine, ...(accept.added ? fresh : [])]);
+  for (const [key] of accept.added ? fresh : []) {
+    if (today.slice(today.indexOf(key)).some((k) => result.includes(k))) place(key, today);
+    else result.push(key);
+  }
+  return result.map((k) => all.get(k)!);
+}
 
 /**
  * Registro de WOD ou de treino em casa já preenchido pela ficha. No registro, as repetições são a soma do treino inteiro:
