@@ -1,6 +1,7 @@
 // Caminho direto: os testes rodam no Node, que não conhece o atalho `@/`.
 import { formatHours } from '../profile/stats.ts';
 import type { Activity } from '@/profile/types';
+import { isRide, kmh, kmhText } from './run-kinds.ts';
 
 /** Textos das atividades na lista e no detalhe. */
 
@@ -39,6 +40,12 @@ export function pace(meters: number, seconds: number): string {
   return `${Math.floor(total / 60)}'${String(total % 60).padStart(2, '0')}"/km`;
 }
 
+/** Ritmo a pé e velocidade de bicicleta. */
+export const rate = (a: Activity) => {
+  const meters = a.run?.distanceM ?? 0;
+  return isRide(a) ? `${kmhText(kmh(meters, a.durationS))} km/h` : pace(meters, a.durationS);
+};
+
 /** Linha de números embaixo do título: os mais importantes de cada modalidade. */
 export function activityLine(a: Activity): string {
   const time = formatHours(a.durationS);
@@ -49,7 +56,7 @@ export function activityLine(a: Activity): string {
         return [
           meters > 0 && `${(meters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`,
           time,
-          meters > 0 && a.durationS > 0 && pace(meters, a.durationS),
+          meters > 0 && a.durationS > 0 && rate(a),
         ];
       }
       case 'gym': {

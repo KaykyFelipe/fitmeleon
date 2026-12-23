@@ -1,4 +1,5 @@
 import type { WorkoutModality } from '@/theme';
+import type { RunKind } from '@/workouts/run-kinds';
 
 /** Uma série de um exercício. `record`: carga maior que todas as anteriores da pessoa nesse exercício. */
 export type WorkoutSet = { exercise: string; reps: number; weightKg: number; record: boolean };
@@ -19,8 +20,8 @@ export type Activity = {
   startAt: Date;
   durationS: number;
   calories: number | null;
-  /** `splits`: segundos de cada quilômetro completo, só nas corridas gravadas pelo app. */
-  run: { distanceM: number; elevationM: number | null; splits?: number[] } | null;
+  /** `kind`: corrida, caminhada, pedalada…; sem ele, é corrida. `splits`: segundos de cada quilômetro completo, só nas gravadas pelo app. */
+  run: { kind?: RunKind; distanceM: number; elevationM: number | null; splits?: number[] } | null;
   sets: WorkoutSet[];
   wod: Wod | null;
   /** Movimentos do WOD ou do treino em casa. */

@@ -15,7 +15,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
-| Corrida | Gravar a corrida livre pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
+| Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: dias de treino, tempo, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
@@ -124,7 +124,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar corrida** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
+Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
 **A aba.** No primeiro contato ela se chama Treinos, e o toque abre as opções. Depois da escolha, fica com o nome, o ícone e a cor do tipo.
 
@@ -145,7 +145,8 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
 - **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm da saúde do celular ou do registro; sem elas, o mostrador convida a conectar.
-- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem da corrida livre ou da saúde do celular.
+- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar treino ou da saúde do celular.
+- **Pedalada:** o dia só com pedalada mostra a distância e a velocidade dela. Com treino a pé no mesmo dia, valem os quilômetros e o ritmo a pé.
 
 **Cards.**
 
@@ -157,7 +158,8 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
 | Musculação | O músculo principal conta 1 por série; os que ajudam, metade | 12 séries |
-| Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km |
+| Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km a pé |
+| Pedalada | Quadríceps e glúteos; posterior da coxa e panturrilhas contam metade | 36 km |
 | Crossfit e Casa | Uma vez por treino, pelos movimentos informados | 2 treinos |
 
 - Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
@@ -199,11 +201,15 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições.
 - **Evolução da ficha:** só na Musculação. Segurar a pasta, na aba Treinos ou na ficha aberta, abre a evolução dela; o botão de gráfico na ficha faz o mesmo. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
-- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa a corrida livre.
+- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar treino.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
-**Corrida livre.** Na tela de Corrida, o botão **Iniciar corrida** fica sempre embaixo das fichas. O celular grava com o próprio GPS, sem internet e com a tela apagada.
+**Iniciar treino.** Na tela de Corrida, o botão **Iniciar treino** fica sempre embaixo das fichas. O celular grava com o próprio GPS, sem internet e com a tela apagada.
+
+- **Escolher o tipo:** a primeira tela pergunta "Qual vai ser hoje?" e mostra Corrida, Caminhada, Pedalada, Trilha e Corrida em trilha, cada uma com o seu caminho em neon. O toque já leva para a tela do GPS, e a seta volta para trocar. A última que a pessoa fez vem marcada.
+- **O que muda com o tipo:** o nome nas telas, no aviso do celular e no histórico, e o ícone. A pedalada mostra velocidade em km/h no lugar do ritmo.
+- **Nas contas:** todos os tipos ficam na área de Corrida, com a cor azul, e contam para tempo, sequência e calendário. Os quilômetros da semana, do gráfico e da comparação são só os feitos a pé: um passeio de bicicleta esconderia semanas de corrida. Recorde compara só com o mesmo tipo.
 
 - **Antes de sair:** o camaleão procura o sinal, e a tela mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
 - **Contagem:** 3, 2, 1. Tocar na tela larga na hora.
@@ -211,9 +217,9 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **Travar, pausar e terminar:** travada, a tela só responde ao segurar para destravar. Terminar também é segurando; o toque curto pergunta antes. Na pausa, nem o tempo nem o caminho contam, e dá para descartar com confirmação. Sair da tela não para a corrida: o botão da aba mostra como ela está.
 - **Se o app fechar:** cada ponto é guardado no aparelho na hora. Ao voltar em até um minuto, a corrida segue; depois disso, ela volta pausada na última notícia do GPS. A pessoa continua ou termina.
 - **Se a tela da corrida derrubar o app:** na volta, ela não abre sozinha de novo. A corrida fica pausada, o GPS desliga, e a aba de Corrida avisa e oferece continuar ou encerrar, guardando ou descartando.
-- **Que ponto conta:** precisão de até 30 m, passo de pelo menos 5 m (12 m com a pessoa parada) e velocidade de até 12,5 m/s. Sem sinal por um trecho, os dois lados se ligam em linha reta.
-- **Fim:** percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra corrida para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
-- **Falta:** pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Postar chega com o feed. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
+- **Que ponto conta:** precisão de até 30 m, passo de pelo menos 5 m (12 m com a pessoa parada) e velocidade de até 12,5 m/s a pé ou 30 m/s de bicicleta. Sem sinal por um trecho, os dois lados se ligam em linha reta.
+- **Fim:** percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra do mesmo tipo para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
+- **Falta:** trocar o tipo depois de gravar; pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Postar chega com o feed. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
 
 **Evolução por exercício.** Conta os treinos de musculação. A aba Evolução mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
 
@@ -245,7 +251,7 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **Cauda do camaleão:** o neon da tela. Cada pedaço é um dia (4 semanas) ou uma semana (os outros), do centro para fora, e hoje é a ponta. Acende na cor da modalidade com mais tempo de treino; sem treino, fica em vidro. Embaixo, quantos têm treino e quantas atividades de cada modalidade.
 - **Quanto você treinou:** barras por semana ou por mês, empilhadas por modalidade, em horas. Escolher uma modalidade troca para a medida dela: km, toneladas, WODs ou minutos. Tocar numa barra mostra os números dela. A média por semana conta a partir do primeiro treino da pessoa.
 - **Agora e antes:** dias com treino, tempo e a medida de cada modalidade, ao lado do período anterior. O anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta.
-- **Recordes:** maior carga de cada exercício (ou repetições, sem carga), corrida mais longa e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
+- **Recordes:** maior carga de cada exercício (ou repetições, sem carga), a mais longa de cada tipo (corrida, caminhada, pedalada, trilha e corrida em trilha) e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
 - **Músculos treinados:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
 - **Seu corpo nos últimos 7 dias** e **Evolução por exercício:** vieram da aba Treinos e fecham a tela. As regras estão em Treinos.
 - **Peso:** cartão com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
@@ -281,7 +287,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 
 | Modalidade | Três números | Medida do gráfico |
 |---|---|---|
-| Corrida | Distância, tempo, elevação | km |
+| Corrida | Distância a pé, tempo, elevação | km a pé |
 | Musculação | Volume, tempo, séries | toneladas |
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
@@ -349,7 +355,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | Tubo apagado, só desenho | `#2b2f35` |
 | Contorno de controle desligado | `#6b727b` |
 
-- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem da corrida livre. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
+- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem de Iniciar treino. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
 - **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
@@ -399,7 +405,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
 | `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros), formato do WOD, rounds, datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
@@ -423,7 +429,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.
-- Na corrida livre, a origem é `gps` e o id nasce no aparelho: tentar salvar de novo grava por cima, sem duplicar. A atividade e o percurso são gravados e apagados juntos.
+- No que o app grava em Iniciar treino, a origem é `gps` e o id nasce no aparelho: tentar salvar de novo grava por cima, sem duplicar. A atividade e o percurso são gravados e apagados juntos.
 - O id da atividade importada é `origem_códigoExterno`, para a mesma atividade não entrar duas vezes.
 - Sequência, totais semanais e medalhas são calculados no servidor (Cloud Functions) a partir das atividades.
 - "Seguindo" usa uma linha do tempo por pessoa (`users/{uid}/feed`), preenchida pelo servidor quando alguém publica. "Para você" consulta os posts públicos dos últimos 7 dias.
@@ -492,7 +498,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
 | Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Incluir Entrar com a Apple quando o login voltar |
-| Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só a corrida livre usa, começada e terminada pela pessoa |
+| Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
@@ -502,7 +508,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
-- A localização só é usada na tela da corrida livre e enquanto ela grava. O percurso inteiro fica na área privada da pessoa.
+- A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
 - A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
 - Peso, sono e batimentos são sempre privados.

@@ -10,6 +10,7 @@ import { Before } from '@/components/workouts/run/before';
 import { Countdown, COUNT_MS } from '@/components/workouts/run/countdown';
 import { Finished } from '@/components/workouts/run/finished';
 import { LiveRun } from '@/components/workouts/run/live';
+import { Pick } from '@/components/workouts/run/pick';
 import { useAuth } from '@/lib/auth';
 import { openBatterySettings } from '@/lib/gps-recorder';
 import { useNow } from '@/lib/now';
@@ -18,6 +19,7 @@ import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { colors, MODALITIES } from '@/theme';
 import { isPaused, signalOf } from '@/workouts/run';
+import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
 
 const { color } = MODALITIES.run;
@@ -37,13 +39,14 @@ function leave() {
   else router.replace('/treinos');
 }
 
-/** Corrida livre: antes de sair, contagem, correndo e fim. A corrida mora em `run-store`, e esta tela só mostra. */
+/** Iniciar treino: tipo, antes de sair, contagem, gravando e fim. A gravação mora em `run-store`, e esta tela só mostra. */
 export default function CorridaScreen() {
   const { user } = useAuth();
   const uid = user?.uid ?? NO_ACCOUNT;
   const demo = useDemo();
   const activities = useMyActivities(user?.uid);
   const { ready, run, sending } = useRun(uid);
+  const [picked, setPicked] = useState<RunKind | null>(null);
   const [vibrate, setVibrate] = useState(true);
   const [locked, setLocked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -58,12 +61,17 @@ export default function CorridaScreen() {
   const now = useNow(before ? 1000 : session && !ended ? 100 : null);
   const counting = session !== null && !ended && now < session.startedAt;
 
+  const history = activities.status === 'ready' ? activities.value : [];
+  const lastRun = history.find((a) => a.run);
+  const word = RUN_KINDS[session?.kind ?? 'run'].word;
+
   const start = async () => {
+    if (!picked) return;
     setBattery(null);
     setBusy(true);
     setMessage(null);
     try {
-      await beginRun(uid, COUNT_MS, vibrate);
+      await beginRun(uid, picked, COUNT_MS, vibrate);
     } catch {
       setMessage('O GPS não respondeu. Confira a localização do celular e tente de novo.');
     }
@@ -95,6 +103,10 @@ export default function CorridaScreen() {
     discardRun();
     leave();
   };
+  const choose = (kind: RunKind | null) => {
+    setMessage(null);
+    setPicked(kind);
+  };
   const done = () => {
     closeRun();
     router.dismissTo('/treinos');
@@ -112,9 +124,10 @@ export default function CorridaScreen() {
     return () => clearTimeout(timer);
   }, [live]);
 
-  // O voltar do Android: na contagem desiste, travada não faz nada, e correndo só sai da tela.
+  // O voltar do Android: antes de sair troca o tipo, na contagem desiste, travada não faz nada, e gravando só sai da tela.
   const onBack = useEffectEvent(() => {
-    if (counting) discardRun();
+    if (before && picked) choose(null);
+    else if (counting) discardRun();
     else if (ended) done();
     else if (!locked) leave();
     return true;
@@ -134,8 +147,11 @@ export default function CorridaScreen() {
 
   return (
     <View style={styles.screen}>
-      {!run ? (
+      {!run && !picked ? (
+        <Pick last={lastRun ? kindOf(lastRun) : null} color={color} onPick={choose} onClose={leave} />
+      ) : !run && picked ? (
         <Before
+          kind={picked}
           access={access}
           signal={signalOf(fix?.accuracy ?? null, fix ? now - fix.at : 0)}
           accuracy={fix?.accuracy ?? null}
@@ -147,14 +163,14 @@ export default function CorridaScreen() {
           onAsk={askGps}
           onBattery={() => setBattery('info')}
           onStart={tryStart}
-          onClose={leave}
+          onBack={() => choose(null)}
         />
-      ) : counting ? (
+      ) : !run ? null : counting ? (
         <Countdown startsAt={run.session.startedAt} color={color} onSkip={skipCount} />
       ) : ended ? (
         <Finished
           run={run}
-          history={activities.status === 'ready' ? activities.value : []}
+          history={history}
           color={color}
           sending={sending}
           demo={demo}
@@ -180,21 +196,21 @@ export default function CorridaScreen() {
 
       <BatterySheet visible={battery !== null} color={color} onClose={() => setBattery(null)} onStart={battery === 'start' ? start : undefined} />
       {ask === 'finish' && (
-        <Dialog title="Terminar a corrida?" text="Para terminar direto, segure o botão da bandeira." onClose={() => setAsk(null)}>
+        <Dialog title={`Terminar a ${word}?`} text="Para terminar direto, segure o botão da bandeira." onClose={() => setAsk(null)}>
           <Cta label="Terminar" icon="flag-checkered" color={color} onPress={end} />
-          <DialogOption label="Continuar correndo" onPress={() => setAsk(null)} />
+          <DialogOption label="Continuar gravando" onPress={() => setAsk(null)} />
         </Dialog>
       )}
       {ask === 'short' && (
-        <Dialog title="Guardar esta corrida?" text={`Ela tem menos de ${SHORT_M} metros.`} onClose={() => setAsk(null)}>
-          <Cta label="Continuar correndo" color={color} onPress={() => setAsk(null)} />
+        <Dialog title={`Guardar esta ${word}?`} text={`Ela tem menos de ${SHORT_M} metros.`} onClose={() => setAsk(null)}>
+          <Cta label="Continuar gravando" color={color} onPress={() => setAsk(null)} />
           <DialogOption label="Guardar assim mesmo" onPress={finish} />
           <DialogOption label="Descartar" danger onPress={discard} />
         </Dialog>
       )}
       {ask === 'discard' && (
-        <Dialog title="Descartar a corrida?" text="O percurso e o tempo somem, e não dá para desfazer." onClose={() => setAsk(null)}>
-          <Cta label="Manter a corrida" color={color} onPress={() => setAsk(null)} />
+        <Dialog title={`Descartar a ${word}?`} text="O percurso e o tempo somem, e não dá para desfazer." onClose={() => setAsk(null)}>
+          <Cta label={`Manter a ${word}`} color={color} onPress={() => setAsk(null)} />
           <DialogOption label="Descartar" danger onPress={discard} />
         </Dialog>
       )}

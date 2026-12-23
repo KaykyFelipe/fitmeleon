@@ -54,6 +54,9 @@
 | 23/12/2026 | A corrida livre entra em três etapas: gravação e resumo; pausa automática e cartão na tela bloqueada; voz, comparação com a última corrida e ficha guiada. | Cliente aprovou a proposta |
 | 23/12/2026 | A corrida se salva sozinha e só para a pessoa. O botão Postar do desenho entra junto com o feed. | Proposta do desenvolvimento |
 | 23/12/2026 | A Política de Privacidade passa a falar da localização na corrida livre, e todos aceitam os textos de novo. | Proposta do desenvolvimento |
+| 23/12/2026 | O botão da área de Corrida se chama Iniciar treino, e a tela seguinte pergunta o tipo: corrida, caminhada e outros. | Pedido do cliente, no jeito do Strava |
+| 23/12/2026 | Os tipos são Corrida, Caminhada, Pedalada, Trilha e Corrida em trilha. A pedalada mostra km/h e não entra nos quilômetros da semana, e recorde compara só com o mesmo tipo. | Proposta do desenvolvimento |
+| 23/12/2026 | A Política de Privacidade cita a localização em caminhada, pedalada e trilha, e todos aceitam os textos de novo. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

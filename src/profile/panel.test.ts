@@ -80,6 +80,12 @@ test('recordes: só os batidos no período, com o ganho sobre a marca de antes',
   assert.deepEqual(recordsIn([run(0, 5)], periodOf('4s', now)), []);
 });
 
+test('recordes: cada tipo de corrida tem a sua mais longa', () => {
+  const go = (daysAgo: number, kind: 'run' | 'walk' | 'ride', km: number) => at(daysAgo, { run: { kind, distanceM: km * 1000, elevationM: null } });
+  const found = recordsIn([go(50, 'run', 10), go(50, 'walk', 3), go(2, 'ride', 40), go(1, 'run', 12), go(0, 'walk', 4)], periodOf('4s', now));
+  assert.deepEqual(found.map((r) => [r.title, r.value, r.gain, r.kind]), [['Caminhada mais longa', '4 km', '+1 km', 'walk'], ['Corrida mais longa', '12 km', '+2 km', 'run']]);
+});
+
 test('músculos: conta a série uma vez para cada músculo, sem corrida nem nome desconhecido', () => {
   const sets = muscleSets([gym(1, ['Supino reto', 10, 40], ['Supino reto', 10, 40], ['Meu exercício', 10, 5]), gym(90, ['Agachamento livre', 10, 60]), run(0, 8)], periodOf('4s', now));
   assert.equal(sets.get('chest'), 2);

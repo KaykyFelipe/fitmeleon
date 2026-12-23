@@ -13,6 +13,7 @@ import type { GpsAccess } from '@/lib/gps';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
 import type { Signal } from '@/workouts/run';
+import { RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { SignalBars } from './signal';
 
 const RINGS = [158, 208, 260];
@@ -32,12 +33,12 @@ function Ring({ size, index, color, searching }: { size: number; index: number; 
 
 type Words = { title: string; text: string; button: string };
 const settings = 'Abrir os ajustes';
-const ACCESS: Record<Exclude<GpsAccess, 'granted'>, Words> = {
-  ask: { title: 'Preciso do GPS', text: 'É ele que mede a distância e desenha o percurso. O app só usa enquanto a corrida está gravando, e o percurso fica só com você.', button: 'Permitir o GPS' },
-  blocked: { title: 'GPS bloqueado', text: 'Libere a localização do Fitmeleon nos ajustes do celular para gravar a corrida.', button: settings },
+const accessWords = (word: string): Record<Exclude<GpsAccess, 'granted'>, Words> => ({
+  ask: { title: 'Preciso do GPS', text: `É ele que mede a distância e desenha o percurso. O app só usa enquanto a ${word} está gravando, e o percurso fica só com você.`, button: 'Permitir o GPS' },
+  blocked: { title: 'GPS bloqueado', text: `Libere a localização do Fitmeleon nos ajustes do celular para gravar a ${word}.`, button: settings },
   approximate: { title: 'Falta a localização exata', text: 'Com a aproximada, o erro passa de um quilômetro. Ligue "Localização exata" para o Fitmeleon.', button: Platform.OS === 'android' ? 'Permitir a exata' : settings },
-  off: { title: 'Localização desligada', text: 'Ligue a localização do celular para gravar a corrida.', button: settings },
-};
+  off: { title: 'Localização desligada', text: `Ligue a localização do celular para gravar a ${word}.`, button: settings },
+});
 const SIGNAL: Record<Signal, { title: string; text: string }> = {
   searching: { title: 'Procurando o GPS', text: 'Fique em lugar aberto por alguns segundos' },
   weak: { title: 'Sinal fraco', text: 'Longe de prédios altos ele melhora' },
@@ -51,6 +52,7 @@ function openSettings(access: GpsAccess) {
 }
 
 type Props = {
+  kind: RunKind;
   access: GpsAccess | null;
   signal: Signal;
   accuracy: number | null;
@@ -62,16 +64,18 @@ type Props = {
   onAsk: () => void;
   onBattery: () => void;
   onStart: () => void;
-  onClose: () => void;
+  /** Volta para a escolha do tipo. */
+  onBack: () => void;
 };
 
 /** Antes de sair: o camaleão procura o sinal, e a pessoa confere se está tudo pronto. */
-export function Before({ access, signal, accuracy, vibrate, color, busy, message, onVibrate, onAsk, onBattery, onStart, onClose }: Props) {
+export function Before({ kind, access, signal, accuracy, vibrate, color, busy, message, onVibrate, onAsk, onBattery, onStart, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const light = mix(color, '#ffffff', 0.42);
   // Em celular baixo, o camaleão encolhe para as opções aparecerem sem rolar.
   const scale = Math.max(0.55, Math.min(1, (useWindowDimensions().height - 180) / 600));
-  const missing = access === null || access === 'granted' ? null : ACCESS[access];
+  const { label, word } = RUN_KINDS[kind];
+  const missing = access === null || access === 'granted' ? null : accessWords(word)[access];
   const searching = !missing && signal === 'searching';
   const { title, text } = missing ?? SIGNAL[signal];
   const icon: IconName = missing ? 'crosshairs-gps' : 'play';
@@ -81,11 +85,11 @@ export function Before({ access, signal, accuracy, vibrate, color, busy, message
     <View style={styles.screen}>
       <Light color={color} />
       <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
-        <Tap style={styles.close} onPress={onClose} accessibilityLabel="Fechar">
-          <MaterialCommunityIcons name="close" size={24} color={colors.text} />
+        <Tap style={styles.close} onPress={onBack} accessibilityLabel="Trocar o tipo">
+          <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
         </Tap>
         <Text style={styles.title} accessibilityRole="header">
-          Corrida livre
+          {label}
         </Text>
       </View>
       <ScrollView contentContainerStyle={styles.content}>
@@ -125,7 +129,7 @@ export function Before({ access, signal, accuracy, vibrate, color, busy, message
         {!missing && Platform.OS !== 'web' && (
           <Tap style={styles.hint} onPress={onBattery} accessibilityHint="Explica como funciona">
             <MaterialCommunityIcons name="cellphone-lock" size={19} color={light} />
-            <Text style={styles.hintText}>Pode apagar a tela: a corrida continua</Text>
+            <Text style={styles.hintText}>Pode apagar a tela: a {word} continua</Text>
             <MaterialCommunityIcons name="information-outline" size={17} color={colors.textSecondary} />
           </Tap>
         )}

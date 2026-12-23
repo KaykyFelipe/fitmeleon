@@ -4,6 +4,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
+import { toKind } from '@/workouts/run-kinds';
 import { MODALITY_ORDER } from './stats';
 import { DEMO_PROFILE, demoActivities, useDemo } from './demo';
 import { WOD_FORMATS, type Activity, type Profile } from './types';
@@ -29,6 +30,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
     calories: num(d.calories),
     run: d.run
       ? {
+          kind: toKind(d.run.kind),
           distanceM: num(d.run.distanceM) ?? 0,
           elevationM: num(d.run.elevationM),
           splits: Array.isArray(d.run.splits) ? (d.run.splits as unknown[]).map(num).filter((s): s is number => s !== null && s > 0) : [],
