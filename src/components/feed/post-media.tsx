@@ -5,15 +5,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
+import { RoutePhoto } from '@/components/map/route-photo';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { contentsOf, numbersOf, type Attachment } from '@/feed/post';
 import { colors, fonts, mix } from '@/theme';
-import { Grid, RouteNeon, ROUTE_RATIO } from './route-neon';
+import { ROUTE_RATIO } from './route-neon';
 
 type Picture = { url: string; width: number; height: number };
 type Props = { attachment: Attachment | null; photos: Picture[]; color: string };
 
 const STRIP = 62;
+/** Mapa pequeno, no canto da foto. */
+const CORNER = 124;
 
 /** Os números do treino, por cima da foto ou do percurso. */
 export function Numbers({ attachment, low = false }: { attachment: Attachment; low?: boolean }) {
@@ -54,10 +57,10 @@ function Shade() {
   );
 }
 
-/** Quadro do post: foto, percurso ou o treino em texto, sempre com os números embaixo. */
+/** Quadro do post: foto, mapa do percurso ou o treino em texto, sempre com os números embaixo. */
 export function PostMedia({ attachment, photos, color }: Props) {
   const [width, setWidth] = useState(0);
-  const shape = attachment?.shape ?? [];
+  const route = attachment?.route ?? [];
   if (photos.length === 0 && !attachment) return null;
 
   const strip = attachment && numbersOf(attachment).length > 0;
@@ -65,7 +68,7 @@ export function PostMedia({ attachment, photos, color }: Props) {
   // De retrato 4:5 a paisagem 16:10: foto muito comprida não toma a tela inteira.
   const ratio = photos.length > 1 ? 1.25 : photos[0] ? Math.min(1.6, Math.max(0.8, photos[0].width / photos[0].height)) : ROUTE_RATIO;
 
-  if (photos.length > 0 || shape.length > 0) {
+  if (photos.length > 0 || route.length > 0) {
     const height = photos.length > 0 ? width / ratio : width / ratio + (strip ? STRIP : 0);
     return (
       <View style={[styles.frame, ground, { height: height || 200 }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
@@ -76,11 +79,11 @@ export function PostMedia({ attachment, photos, color }: Props) {
             ))}
           </View>
         ) : (
-          width > 0 && <Grid color={color} width={width} height={height} />
+          width > 0 && <RoutePhoto route={route} color={color} width={width} height={Math.round(width / ratio)} />
         )}
-        {width > 0 && shape.length > 0 && (
-          <View style={photos.length > 0 && styles.corner} accessible accessibilityRole="image" accessibilityLabel="Desenho do percurso, sem o começo e o fim">
-            <RouteNeon shape={shape} color={color} width={photos.length > 0 ? 112 : width} stroke={photos.length > 0 ? 3 : 5} />
+        {photos.length > 0 && route.length > 0 && (
+          <View style={styles.corner}>
+            <RoutePhoto route={route} color={color} width={CORNER} height={CORNER} />
           </View>
         )}
         {strip && (
@@ -109,7 +112,7 @@ const styles = StyleSheet.create({
   frame: { width: '100%', borderRadius: 22, overflow: 'hidden' },
   photos: { ...StyleSheet.absoluteFill, flexDirection: 'row', gap: 3 },
   photo: { flex: 1 },
-  corner: { position: 'absolute', top: 8, right: 8, borderRadius: 14, overflow: 'hidden', backgroundColor: 'rgba(11, 12, 13, 0.62)' },
+  corner: { position: 'absolute', top: 8, right: 8, borderRadius: 16, overflow: 'hidden', borderWidth: 1.5, borderColor: 'rgba(255, 255, 255, 0.55)' },
   strip: { position: 'absolute', left: 0, right: 0, bottom: 0, height: STRIP, justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.45)' },
   /** Sem margem aqui: no iPhone, ela encolheria o desenho da sombra. */
   shade: { height: STRIP + 34, justifyContent: 'flex-end', backgroundColor: 'transparent' },

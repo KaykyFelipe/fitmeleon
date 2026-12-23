@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
-import { attachmentOf, contentsOf, drawing, numbersOf, readyToPost, timeAgo, trimSegments } from './post.ts';
+import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
+import { attachmentOf, contentsOf, drawing, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -29,7 +30,7 @@ test('treino que atravessou o limite conta pelo fim', () => {
 test('o anexo não leva calorias, batimento nem o id do treino', () => {
   const a = { ...activity({ sets: [set('Remada', 10, 60), set('Remada', 8, 70)] }), avgHeartRate: 150 };
   const keys = Object.keys(attachmentOf(a)).sort();
-  assert.deepEqual(keys, ['distanceM', 'durationS', 'exercises', 'kind', 'modality', 'moves', 'rounds', 'sets', 'shape', 'splits', 'title', 'volumeKg', 'wod']);
+  assert.deepEqual(keys, ['distanceM', 'durationS', 'exercises', 'kind', 'modality', 'moves', 'rounds', 'route', 'sets', 'splits', 'title', 'volumeKg', 'wod']);
   assert.deepEqual(attachmentOf(a).exercises, [{ name: 'Remada', sets: 2, reps: 10 }]);
 });
 
@@ -60,15 +61,23 @@ test('o corte das pontas atravessa pausas e some com percurso curto', () => {
   assert.equal(second, undefined);
   assert.ok(first.length < 60 && first[0].lat > line(100, 60)[0].lat);
   assert.deepEqual(trimSegments([line(0, 30)]), []);
-  assert.deepEqual(drawing([line(0, 30)]), []);
+  assert.deepEqual(publicRoute([line(0, 30)]), []);
   assert.deepEqual(drawing([]), []);
 });
 
-test('o desenho do percurso não guarda coordenada', () => {
-  const [path] = drawing([line(0, 200)]);
-  assert.match(path, /^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+)+$/);
-  // Em outra cidade, na mesma latitude, sai igual: não dá para saber onde foi.
-  assert.deepEqual(drawing([line(0, 200).map((p) => ({ ...p, lng: 10 }))]), [path]);
+test('o percurso do post não chega perto da largada nem da chegada', () => {
+  const run = line(0, 200);
+  const points = publicRoute([run]).flatMap(decodePolyline);
+  for (const p of points) {
+    assert.ok(distanceM(p, run[0]) > 198, 'longe da largada');
+    assert.ok(distanceM(p, run[199]) > 198, 'longe da chegada');
+  }
+  assert.match(drawing(publicRoute([run]))[0], /^M[\d.]+ [\d.]+(L[\d.]+ [\d.]+)+$/);
+});
+
+test('percurso estranho no post de outra pessoa é ignorado', () => {
+  const [good] = publicRoute([line(0, 200)]);
+  assert.deepEqual(safeRoute([good, '', 'M0 0L9 9', 'javascript:alert(1)', encodePolyline([{ lat: 300, lng: 0 }, { lat: 301, lng: 0 }]), '?'.repeat(5000)]), [good]);
 });
 
 test('lista comprida de exercícios é resumida', () => {

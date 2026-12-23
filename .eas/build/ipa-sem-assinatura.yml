@@ -5,7 +5,7 @@ build:
   steps:
     - eas/checkout
     - run:
-        name: Conferir as chaves do Firebase
+        name: Conferir as chaves do Firebase e do mapa
         command: |
           faltando=0
           for nome in API_KEY AUTH_DOMAIN PROJECT_ID STORAGE_BUCKET MESSAGING_SENDER_ID APP_ID; do
@@ -19,6 +19,9 @@ build:
             exit 1
           fi
           echo "As seis chaves do Firebase estão presentes."
+          if [ -z "$EXPO_PUBLIC_MAPBOX_TOKEN" ]; then
+            echo "Aviso: sem EXPO_PUBLIC_MAPBOX_TOKEN, a corrida e o feed saem sem o mapa de ruas."
+          fi
     - eas/use_npm_token
     - eas/install_node_modules
     - eas/resolve_build_config

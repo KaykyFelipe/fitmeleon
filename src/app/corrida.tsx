@@ -154,6 +154,7 @@ export default function CorridaScreen() {
           kind={picked}
           access={access}
           signal={signalOf(fix?.accuracy ?? null, fix ? now - fix.at : 0)}
+          here={fix}
           accuracy={fix?.accuracy ?? null}
           vibrate={vibrate}
           color={color}

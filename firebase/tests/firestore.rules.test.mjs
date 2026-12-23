@@ -28,10 +28,10 @@ const profile = (privateAccount = false) => ({
 
 const post = (authorId, visibility) => ({
   authorId, author: { name: authorId }, type: 'run', text: 'oi',
-  place: null, visibility, attachment: null, media: [], publicRoute: null, likeCount: 0, commentCount: 0, lastComment: null,
+  place: null, visibility, attachment: null, media: [], likeCount: 0, commentCount: 0, lastComment: null,
 });
 const attachment = {
-  modality: 'run', title: 'Longão', durationS: 2600, kind: 'run', distanceM: 8200, splits: [320], shape: ['M0 0L9 9'], volumeKg: 0, sets: 0,
+  modality: 'run', title: 'Longão', durationS: 2600, kind: 'run', distanceM: 8200, splits: [320], route: ['_p~iF~ps|U_ulLnnqC'], volumeKg: 0, sets: 0,
   exercises: [], moves: [], rounds: null, wod: null,
 };
 const photo = (uid, id) => ({
@@ -193,7 +193,7 @@ describe('posts', () => {
     await assertSucceeds(setDoc(doc(db('ana'), 'posts/p1'), ok));
     await assertFails(setDoc(doc(db('ana'), 'posts/p2'), { ...ok, authorId: 'bia' }));
     await assertFails(setDoc(doc(db('ana'), 'posts/p3'), { ...ok, likeCount: 50 }));
-    await assertFails(setDoc(doc(db('ana'), 'posts/p4'), { ...ok, publicRoute: [{ lat: 0, lng: 0 }] }));
+    await assertFails(setDoc(doc(db('ana'), 'posts/p4'), { ...ok, ondeMora: [{ lat: 0, lng: 0 }] }));
   });
   test('o autor não muda os contadores do próprio post', async () => {
     await seed((s) => setDoc(doc(s, 'posts/p1'), post('ana', 'public')));
@@ -205,7 +205,7 @@ describe('posts', () => {
     const create = (id, change) => setDoc(doc(db('ana'), `posts/${id}`), { ...ok, ...change });
     await assertSucceeds(create('p1', { attachment, media: [photo('ana', 'p1'), photo('ana', 'p1')], place: 'Parque' }));
     await assertFails(create('p2', { attachment: { ...attachment, avgHeartRate: 150 } }));
-    await assertFails(create('p3', { attachment: { ...attachment, route: [{ lat: 0, lng: 0 }] } }));
+    await assertFails(create('p3', { attachment: { ...attachment, route: Array(21).fill('_p~iF~ps|U') } }));
     await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(create('p5', { media: [photo('bia', 'p5')] }));
     await assertFails(create('p6', { media: [photo('ana', 'p6'), photo('ana', 'p6'), photo('ana', 'p6')] }));

@@ -1,7 +1,7 @@
 import type { Activity, WodFormat } from '@/profile/types';
 import type { PostType, WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
-import { distanceM, type Point } from '../lib/geo.ts';
+import { decodePolyline, distanceM, encodePolyline, simplifyRoute, type Point } from '../lib/geo.ts';
 import { formatHours } from '../profile/stats.ts';
 import { count, kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
 import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
@@ -14,7 +14,7 @@ export type Visibility = 'public' | 'followers';
 export type Photo = { url: string; path: string; width: number; height: number };
 
 /**
- * Cópia do treino que vai junto do post. Peso, batimento, calorias e coordenadas ficam de fora, e as regras do banco
+ * Cópia do treino que vai junto do post. Peso, batimento e calorias ficam de fora, e as regras do banco
  * recusam qualquer campo que não esteja aqui.
  */
 export type Attachment = {
@@ -25,8 +25,8 @@ export type Attachment = {
   distanceM: number;
   /** Segundos de cada quilômetro completo. */
   splits: number[];
-  /** O percurso só como desenho, em um quadro de `SHAPE`, sem os 200 metros de cada ponta. Um texto SVG por trecho. */
-  shape: string[];
+  /** O percurso de verdade, sem os 200 metros de cada ponta: um texto em formato polyline por trecho. Vazio sem mapa. */
+  route: string[];
   volumeKg: number;
   sets: number;
   exercises: PlanExercise[];
@@ -79,10 +79,21 @@ export function trimSegments(segments: Point[][], trimM = HIDDEN_M): Point[][] {
   return segments.map((s, i) => s.filter((_, j) => at[i][j] >= trimM && at[i][j] <= total - trimM)).filter((s) => s.length > 1);
 }
 
-/** Só o desenho: sem latitude nem longitude, não dá para achar a rua. */
-export function drawing(segments: Point[][]): string[] {
-  const shown = trimSegments(segments);
-  return shown.length > 0 ? (routeShape(shown, { ...SHAPE, pad: 0 })?.lines ?? []).filter((l) => l.length > 1).map(pathOf) : [];
+/** O percurso como vai para o post. Quem mora onde a corrida começou não aparece: as pontas saem antes de gravar. */
+export const publicRoute = (segments: Point[][]): string[] => simplifyRoute(trimSegments(segments)).map(encodePolyline);
+
+/** Percurso que veio no post de outra pessoa: só passa o que for mesmo um caminho na Terra. */
+export const safeRoute = (lines: string[]): string[] =>
+  lines.slice(0, 20).filter((l) => {
+    if (l.length > 4000 || !/^[?-~]+$/.test(l)) return false;
+    const points = decodePolyline(l);
+    return points.length > 1 && points.every((p) => Math.abs(p.lat) <= 85 && Math.abs(p.lng) <= 180);
+  });
+
+/** O percurso só como desenho, em um quadro de `SHAPE`: é o que aparece quando o mapa não carrega. */
+export function drawing(route: string[]): string[] {
+  const lines = route.map(decodePolyline);
+  return (routeShape(lines, { ...SHAPE, pad: 0 })?.lines ?? []).filter((l) => l.length > 1).map(pathOf);
 }
 
 export function attachmentOf(a: Activity, segments: Point[][] = []): Attachment {
@@ -93,7 +104,7 @@ export function attachmentOf(a: Activity, segments: Point[][] = []): Attachment 
     kind: a.run ? kindOf(a) : null,
     distanceM: Math.round(a.run?.distanceM ?? 0),
     splits: (a.run?.splits ?? []).slice(0, 100),
-    shape: drawing(segments),
+    route: publicRoute(segments),
     volumeKg: Math.round(volumeKg(a)),
     // O drop-set é a mesma série com menos carga.
     sets: a.sets.filter((s) => !s.drop).length,

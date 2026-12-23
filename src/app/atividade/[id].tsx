@@ -9,7 +9,7 @@ import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
-import { RouteTail } from '@/components/workouts/run/route-tail';
+import { RouteOverview } from '@/components/map/run-map';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
@@ -114,7 +114,7 @@ export default function AtividadeScreen() {
 
         {route.length > 0 && (
           <View style={styles.route}>
-            <RouteTail segments={route} color={color} label="Desenho do percurso" />
+            <RouteOverview segments={route} color={color} label="Mapa do percurso" />
           </View>
         )}
 

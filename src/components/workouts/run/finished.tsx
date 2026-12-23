@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { RouteOverview } from '@/components/map/run-map';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { TextButton } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
@@ -14,7 +15,6 @@ import { activeMs, averagePace, isFastestKm, isLongest, kmText, rateText, rateUn
 import { finishedFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
-import { RouteTail } from './route-tail';
 import { SplitsCard } from './splits-card';
 
 const hour = (ms: number) => {
@@ -61,9 +61,9 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
         </View>
         <View style={[styles.route, longest && styles.below]}>
           {track.length > 1 ? (
-            <RouteTail segments={segments(track)} color={color} label={`Desenho do percurso, ${km} quilômetros`} />
+            <RouteOverview segments={segments(track)} color={color} label={`Mapa do percurso, ${km} quilômetros`} />
           ) : (
-            <Text style={styles.empty}>O GPS não achou pontos suficientes para desenhar o percurso.</Text>
+            <Text style={styles.empty}>O GPS não achou pontos suficientes para mostrar o percurso.</Text>
           )}
           {longest && (
             <View style={styles.longest}>

@@ -69,6 +69,10 @@
 | 23/12/2026 | A cor do post é escolhida dentro do Novo post, e a tela inteira muda com ela. O menu com fundo desfocado sai. | Cliente aprovou a proposta em vídeo |
 | 23/12/2026 | Sem servidor por enquanto: o próprio app soma energias e comentários, e as regras do banco só aceitam a conta junto com a energia ou o comentário. | Proposta do desenvolvimento |
 | 23/12/2026 | O percurso publicado é só um desenho, sem coordenadas e sem os 200 metros de cada ponta. | Proposta do desenvolvimento |
+| 23/12/2026 | A corrida passa a mostrar um mapa de ruas real na tela inteira, com uma faixa azul crescendo no caminho feito, e o ritmo médio e a distância em destaque. | Cliente |
+| 23/12/2026 | O post de corrida mostra o mapa real com o percurso, no lugar do desenho em neon. Substitui a decisão de publicar só o desenho, sem coordenadas. | Cliente |
+| 23/12/2026 | O percurso do post continua sem os 200 metros de cada ponta, e quem posta pode tirar o mapa. | Proposta do desenvolvimento |
+| 23/12/2026 | O mapa usa o estilo escuro do Mapbox, para combinar com o app, e não manda a localização da pessoa para o Mapbox. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

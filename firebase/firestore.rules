@@ -165,10 +165,12 @@ service cloud.firestore {
           && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
       }
 
-      // A cópia do treino só leva estes campos. Batimento, peso, calorias e coordenadas não entram nem por engano.
+      // A cópia do treino só leva estes campos. Batimento, peso e calorias não entram nem por engano.
+      // O percurso chega sem os 200 metros de cada ponta: quem corta é o app, e a regra só limita os trechos.
       function validAttachment(a) {
         return a == null || (a is map && a.keys().hasOnly(
-          ['modality', 'title', 'durationS', 'kind', 'distanceM', 'splits', 'shape', 'volumeKg', 'sets', 'exercises', 'moves', 'rounds', 'wod']));
+          ['modality', 'title', 'durationS', 'kind', 'distanceM', 'splits', 'route', 'volumeKg', 'sets', 'exercises', 'moves', 'rounds', 'wod'])
+          && a.route is list && a.route.size() <= 20);
       }
 
       function validContent(data) {
@@ -204,7 +206,7 @@ service cloud.firestore {
         && (resource.data.visibility == 'public' || resource.data.authorId == request.auth.uid);
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly(['authorId', 'author', 'type', 'text', 'place', 'visibility', 'attachment', 'media',
-          'publicRoute', 'likeCount', 'commentCount', 'lastComment', 'createdAt'])
+          'likeCount', 'commentCount', 'lastComment', 'createdAt'])
         && request.resource.data.authorId == request.auth.uid
         && request.resource.data.author.keys().hasOnly(['name'])
         && request.resource.data.author.name is string
@@ -214,7 +216,6 @@ service cloud.firestore {
         && request.resource.data.likeCount == 0
         && request.resource.data.commentCount == 0
         && request.resource.data.lastComment == null
-        && request.resource.data.publicRoute == null
         && request.resource.data.createdAt == request.time;
       allow update: if signedIn()
         && ((isUser(resource.data.authorId)

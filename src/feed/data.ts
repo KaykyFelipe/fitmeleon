@@ -15,7 +15,7 @@ import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
 import { deletePhotos, uploadPhotos, type LocalPhoto } from './photos';
-import { DAY_MS, FEED_DAYS, type Attachment, type Comment, type Photo, type Post } from './post';
+import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Comment, type Photo, type Post } from './post';
 
 const MAX_POSTS = 40;
 const MAX_MINE = 20;
@@ -30,7 +30,7 @@ const blocks = () => collection(firebase().db, 'blocks');
 const numbers = (v: unknown) => (Array.isArray(v) ? v.map(num).filter((n) => n !== null) : []);
 const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []);
 
-/** O post vem de outra pessoa: campo que falta ou não serve vira vazio, e o desenho só passa se for mesmo um desenho. */
+/** O post vem de outra pessoa: campo que falta ou não serve vira vazio, e o percurso só passa se for mesmo um percurso. */
 function toAttachment(d: DocumentData | null | undefined): Attachment | null {
   const modality = MODALITY_ORDER.find((m) => m === d?.modality);
   if (!d || !modality) return null;
@@ -41,7 +41,7 @@ function toAttachment(d: DocumentData | null | undefined): Attachment | null {
     kind: modality === 'run' ? toKind(d.kind) : null,
     distanceM: num(d.distanceM) ?? 0,
     splits: numbers(d.splits).filter((s) => s > 0),
-    shape: strings(d.shape).filter((s) => s.length < 8000 && /^M[\d. L]+$/.test(s)),
+    route: safeRoute(strings(d.route)),
     volumeKg: num(d.volumeKg) ?? 0,
     sets: num(d.sets) ?? 0,
     exercises: toExercises(d.exercises),
@@ -235,7 +235,7 @@ export async function publish(uid: string, { id, name, activityId, photos, ...co
   }
   const batch = writeBatch(firebase().db);
   batch.set(postDoc(id), {
-    ...content, authorId: uid, author: { name }, media, publicRoute: null, likeCount: 0, commentCount: 0, lastComment: null, createdAt: serverTimestamp(),
+    ...content, authorId: uid, author: { name }, media, likeCount: 0, commentCount: 0, lastComment: null, createdAt: serverTimestamp(),
   });
   if (activityId) batch.update(doc(firebase().db, 'users', uid, 'activities', activityId), { postId: id });
   await withTimeout(batch.commit());

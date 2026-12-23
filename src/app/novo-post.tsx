@@ -10,12 +10,13 @@ import { Dialog, DialogOption } from '@/components/dialog';
 import { Avatar, AVATAR } from '@/components/feed/avatar';
 import { POST_ICON } from '@/components/feed/post-card';
 import { Numbers } from '@/components/feed/post-media';
-import { RouteNeon } from '@/components/feed/route-neon';
+import { RoutePhoto } from '@/components/map/route-photo';
 import { Wire } from '@/components/neon';
 import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
+import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
 import { rememberAudience, useAudience } from '@/feed/audience';
 import { useAuthor } from '@/feed/author';
@@ -102,6 +103,7 @@ export default function NovoPostScreen() {
   const workout = ready && !without.includes(ready.id) ? ready : undefined;
   const route = useRoute(uid, workout);
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);
+  const [withMap, setWithMap] = useState(true);
 
   const audience = chosen ?? remembered ?? (author.private ? 'followers' : 'public');
   const body = text.trim();
@@ -147,7 +149,7 @@ export default function NovoPostScreen() {
     setState('posting');
     try {
       await publish(uid ?? '', {
-        id: postId, name: author.name, type, text: body, place: place?.trim() || null, visibility, attachment, activityId: workout?.id ?? null, photos: pictures,
+        id: postId, name: author.name, type, text: body, place: place?.trim() || null, visibility, attachment: attachment && !withMap ? { ...attachment, route: [] } : attachment, activityId: workout?.id ?? null, photos: pictures,
       });
       rememberAudience(uid, visibility);
       haptic.success();
@@ -170,7 +172,7 @@ export default function NovoPostScreen() {
     else post(audience, photos);
   };
 
-  const room = width - SIDE * 2 - AVATAR - 12;
+  const room = Math.min(width, 560) - SIDE * 2 - AVATAR - 12;
   const contents = attachment ? contentsOf(attachment) : '';
   const { icon, label: who } = AUDIENCE[audience];
   return (
@@ -256,9 +258,9 @@ export default function NovoPostScreen() {
                   <MaterialCommunityIcons name="close" size={18} color={colors.textSecondary} />
                 </Tap>
               </View>
-              {attachment.shape.length > 0 && (
-                <View style={styles.route} accessible accessibilityRole="image" accessibilityLabel="Desenho do percurso">
-                  <RouteNeon shape={attachment.shape} color={color} width={Math.min(room - 40, 230)} stroke={4} />
+              {attachment.route.length > 0 && withMap && (
+                <View style={styles.route}>
+                  <RoutePhoto route={attachment.route} color={color} width={room - 30} height={Math.round((room - 30) * 0.62)} />
                 </View>
               )}
               {contents !== '' && (
@@ -267,7 +269,14 @@ export default function NovoPostScreen() {
                 </Text>
               )}
               <Numbers attachment={attachment} />
-              {attachment.shape.length > 0 && <Text style={styles.safe}>Vai só o desenho: sem ruas e sem o começo e o fim.</Text>}
+              {attachment.route.length > 0 ? (
+                <View style={styles.mapRow}>
+                  <Text style={styles.safe}>{withMap ? 'O mapa mostra as ruas, sem os 200 m do começo e do fim.' : 'Vão só os números, sem o mapa.'}</Text>
+                  <Toggle color={color} value={withMap} onValueChange={setWithMap} accessibilityLabel="Mostrar o mapa no post" />
+                </View>
+              ) : (
+                route.length > 0 && <Text style={styles.short}>Com menos de 400 m o mapa não vai: ele mostraria de onde você saiu.</Text>
+              )}
             </Animated.View>
           )}
           {photos.length > 0 && (
@@ -388,9 +397,11 @@ const styles = StyleSheet.create({
   workout: { borderRadius: 20, borderWidth: 1.5, paddingVertical: 12, gap: 8 },
   workoutHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14 },
   workoutTitle: { flex: 1, fontFamily: fonts.title, fontSize: 15.5, lineHeight: 20, color: colors.text },
-  route: { alignSelf: 'center' },
+  route: { alignSelf: 'center', borderRadius: 14, overflow: 'hidden' },
+  mapRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
   contents: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: '#c9ccd1', paddingHorizontal: 14 },
-  safe: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary, textAlign: 'center', paddingHorizontal: 14 },
+  safe: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
+  short: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary, paddingHorizontal: 14 },
   photos: { flexDirection: 'row', gap: 8 },
   photo: { flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.card },
   drop: { alignSelf: 'flex-end', margin: 6, width: MIN_TOUCH - 8, height: MIN_TOUCH - 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.7)' },

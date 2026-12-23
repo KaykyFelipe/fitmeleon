@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { decodePolyline, distanceM, downsample, encodePolyline, mapboxStaticUrl, routeLengthM, trimRouteEnds } from './geo.ts';
+import { decodePolyline, distanceM, downsample, encodePolyline, kmPoints, mapboxStaticUrl, simplifyRoute, splitRoute } from './geo.ts';
 
 /** Linha reta para o norte, com um ponto a cada ~11 m (0,0001° de latitude). */
 const straightLine = (count: number) =>
@@ -13,20 +13,6 @@ test('distância entre dois pontos conhecidos', () => {
   // 0,001° de latitude ≈ 111,2 m
   const d = distanceM({ lat: -23.58, lng: -46.66 }, { lat: -23.579, lng: -46.66 });
   assert.ok(Math.abs(d - 111.2) < 0.5, `veio ${d}`);
-});
-
-test('corte de 200 m nas duas pontas', () => {
-  const route = straightLine(101); // ~1.112 m
-  const trimmed = trimRouteEnds(route, 200);
-  assert.ok(trimmed.length > 0);
-  assert.ok(distanceM(route[0], trimmed[0]) >= 200, 'o início visível fica a pelo menos 200 m da partida');
-  assert.ok(distanceM(route.at(-1)!, trimmed.at(-1)!) >= 200, 'o fim visível fica a pelo menos 200 m da chegada');
-  assert.ok(routeLengthM(trimmed) < routeLengthM(route) - 380);
-});
-
-test('percurso curto demais some por inteiro', () => {
-  assert.deepEqual(trimRouteEnds(straightLine(30), 200), []); // ~320 m
-  assert.deepEqual(trimRouteEnds([], 200), []);
 });
 
 test('simplificação mantém início e fim', () => {
@@ -56,8 +42,48 @@ test('polyline volta a ser o mesmo percurso', () => {
   assert.ok(decodePolyline(encodePolyline(route).slice(0, -1)).length >= route.length - 1);
 });
 
-test('URL do Mapbox usa estilo escuro, cor da corrida e o token', () => {
-  const url = mapboxStaticUrl(straightLine(5), 'pk.teste');
-  assert.match(url, /mapbox\/dark-v11\/static\/path-4\+3d8bff-1\(/);
+/** Caminho que nunca anda reto: o pior caso para guardar em poucos pontos. */
+const messy = (count: number) => {
+  let seed = 7;
+  const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let [lat, lng] = [-23.58, -46.66];
+  return Array.from({ length: count }, () => ({ lat: (lat += (random() - 0.4) * 0.0004), lng: (lng += (random() - 0.5) * 0.0004) }));
+};
+
+test('tirar pontos mantém as esquinas e as pontas', () => {
+  const corner = [...straightLine(200), ...Array.from({ length: 200 }, (_, i) => ({ lat: -23.58 + 199 * 0.0001, lng: -46.66 + (i + 1) * 0.0001 }))];
+  const [small] = simplifyRoute([corner], 50);
+  assert.deepEqual(small, [corner[0], corner[199], corner[399]]);
+  assert.deepEqual(simplifyRoute([straightLine(5)]), [straightLine(5)]);
+  assert.deepEqual(simplifyRoute([]), []);
+  const [marathon] = simplifyRoute([messy(8400)]);
+  assert.ok(marathon.length <= 300 && marathon.length > 40, `${marathon.length} pontos`);
+});
+
+test('o mapa só redesenha a ponta: os dois pedaços somam o percurso', () => {
+  const [a, b] = [straightLine(150), messy(180)];
+  const { settled, tip, count } = splitRoute([a, b], 100);
+  assert.equal(count, 300);
+  assert.deepEqual(settled, [a, b.slice(0, 150)]);
+  assert.deepEqual(tip, [b.slice(149)]);
+  assert.deepEqual(splitRoute([a], 200), { settled: [], tip: [a], count: 0 });
+  assert.deepEqual(splitRoute([]), { settled: [], tip: [], count: 0 });
+});
+
+test('marcos de quilômetro', () => {
+  const marks = kmPoints([straightLine(200)]); // ~2,2 km
+  assert.deepEqual(marks.map((m) => m.km), [1, 2]);
+  assert.ok(Math.abs(distanceM(straightLine(1)[0], marks[0]) - 1000) < 1);
+});
+
+test('endereço da imagem do mapa: estilo, cor, token e tamanho', () => {
+  const size = { width: 302, height: 200, color: '#3d8bff' };
+  const url = mapboxStaticUrl([encodePolyline(straightLine(5))], 'pk.teste', size);
+  assert.match(url, /mapbox\/dark-v11\/static\/path-14\+3d8bff-0\.3\(.+\),path-5\+3d8bff-1\(.+\)\/auto\/302x200@2x/);
   assert.match(url, /access_token=pk\.teste$/);
+  // O Mapbox recusa endereço com mais de 8.192 letras. Os dois piores casos: maratona torta e vinte pausas.
+  const token = `pk.${'x'.repeat(100)}`;
+  for (const run of [[messy(8400)], Array.from({ length: 40 }, () => messy(210))]) {
+    assert.ok(mapboxStaticUrl(simplifyRoute(run).map(encodePolyline), token, size).length < 8192);
+  }
 });

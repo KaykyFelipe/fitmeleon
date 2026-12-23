@@ -69,7 +69,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **O feed é uma lista contínua:** à esquerda, a foto do autor com aro e um fio de neon na cor do que foi feito; à direita, nome e tempo, tipo e detalhe, texto e quadro com cantos redondos.
 - **Todo post tem:** menu "…", dar energia com número, comentar com número e compartilhar. A ação própria do tipo fica à direita, na mesma linha.
 - **Dar energia:** é o "curtir" do Fitmeleon, com um raio no lugar do coração. O raio se enche na cor do post e um clarão corre pelo fio. Tocar de novo tira.
-- **Os números do treino** ficam em uma faixa no pé da foto ou do percurso. Sem foto, o quadro mostra os exercícios ou movimentos.
+- **Os números do treino** ficam em uma faixa no pé da foto ou do mapa. Sem foto, o quadro mostra os exercícios ou movimentos.
 - **Tocar no post** abre a tela dele, com os comentários e o campo para comentar.
 - **Menu "…":** no próprio post, apagar. No dos outros, denunciar, com motivo, e bloquear. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também apaga comentários nele.
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
@@ -78,7 +78,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
 | Refeição | Até 2 fotos, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
-| Corrida | Título, distância, ritmo, tempo, percurso em neon, local, até 2 fotos | Ver splits: o tempo de cada quilômetro, ali mesmo |
+| Corrida | Título, distância, ritmo, tempo, mapa de ruas com o percurso em azul, local, até 2 fotos (com foto, o mapa vai pequeno no canto) | Ver splits: o tempo de cada quilômetro, ali mesmo |
 | Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios | Copiar treino: vira uma ficha de Musculação, sem as cargas |
 | Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Nenhuma |
 | Casa | Duração, exercícios, rounds | Nenhuma |
@@ -94,12 +94,12 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 2. O texto vem grande, ao lado da foto com o fio de neon, com o convite do tipo.
 3. **"Que cor tem seu dia?"** mostra seis bolas: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
 4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
-5. O treino entra sozinho em um cartão, com um "x" para tirar. Na corrida, o cartão mostra o desenho que será publicado.
+5. O treino entra sozinho em um cartão, com um "x" para tirar. Na corrida, o cartão mostra o mapa que será publicado, com uma chave para postar sem ele.
 6. A barra de baixo tem galeria, câmera e local. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
 7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
 8. Fechar com texto ou foto pede confirmação.
 
-**Percurso no post:** vai só o desenho, em tamanho próprio, sem latitude nem longitude e sem os primeiros e os últimos 200 metros. Com menos de 400 metros, não vai desenho nenhum.
+**Percurso no post:** o caminho real sobre o mapa de ruas, sem os primeiros e os últimos 200 metros, que o app tira antes de gravar. Com menos de 400 metros, o mapa não vai, e a tela explica o motivo. Quem posta pode tirar o mapa e deixar só os números. Sem internet ou sem o token do Mapbox, aparece só o desenho do caminho, em neon.
 
 **Fotos:** o app refaz cada imagem antes de subir, com até 1.600 pontos no lado maior. A nova nasce sem os dados da câmera, inclusive o lugar onde a foto foi tirada. O seletor é o do sistema, e o app não pede acesso à galeria.
 
@@ -134,7 +134,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Estado atual (22/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
-- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o desenho do percurso e o tempo de cada quilômetro. Editar fica para depois.
+- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
 - **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
@@ -235,14 +235,14 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **O que muda com o tipo:** o nome nas telas, no aviso do celular e no histórico, e o ícone. A pedalada mostra velocidade em km/h no lugar do ritmo.
 - **Nas contas:** todos os tipos ficam na área de Corrida, com a cor azul, e contam para tempo, sequência e calendário. Os quilômetros da semana, do gráfico e da comparação são só os feitos a pé: um passeio de bicicleta esconderia semanas de corrida. Recorde compara só com o mesmo tipo.
 
-- **Antes de sair:** o camaleão procura o sinal, e a tela mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
+- **Antes de sair:** o camaleão procura o sinal. Quando o GPS acha a pessoa, o mapa de ruas toma a tela, com ela no meio, e a folha de baixo mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
 - **Contagem:** 3, 2, 1. Tocar na tela larga na hora.
-- **Correndo:** distância grande, tempo, ritmo médio, ritmo do quilômetro atual e quanto falta para o próximo. O percurso cresce como a cauda do camaleão, enrolada na largada, com um marco por quilômetro (de 5 em 5 acima de 10 km e de 10 em 10 acima de 25 km).
+- **Correndo:** o mapa de ruas ocupa a tela, e uma faixa azul em neon marca o caminho feito, com um número por quilômetro (de 5 em 5 acima de 10 km e de 10 em 10 acima de 25 km). O mapa anda com a pessoa; se ela arrastar ou aproximar, ele para, e um botão volta para onde ela está. Na folha de baixo, a distância e o ritmo médio em letras grandes, o tempo, o ritmo do quilômetro atual e quanto falta para o próximo. O desenho das ruas precisa de internet; a gravação, não.
 - **Travar, pausar e terminar:** travada, a tela só responde ao segurar para destravar. Terminar também é segurando; o toque curto pergunta antes. Na pausa, nem o tempo nem o caminho contam, e dá para descartar com confirmação. Sair da tela não para a corrida: o botão da aba mostra como ela está.
 - **Se o app fechar:** cada ponto é guardado no aparelho na hora. Ao voltar em até um minuto, a corrida segue; depois disso, ela volta pausada na última notícia do GPS. A pessoa continua ou termina.
 - **Se a tela da corrida derrubar o app:** na volta, ela não abre sozinha de novo. A corrida fica pausada, o GPS desliga, e a aba de Corrida avisa e oferece continuar ou encerrar, guardando ou descartando.
 - **Que ponto conta:** precisão de até 30 m, passo de pelo menos 5 m (12 m com a pessoa parada) e velocidade de até 12,5 m/s a pé ou 30 m/s de bicicleta. Sem sinal por um trecho, os dois lados se ligam em linha reta.
-- **Fim:** percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra do mesmo tipo para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
+- **Fim:** mapa com o percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra do mesmo tipo para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
 - **Falta:** trocar o tipo depois de gravar; pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Depois de salva, o botão Postar abre o Novo post com ela. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
 
 **Evolução por exercício.** Conta os treinos de musculação. A aba Evolução mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
@@ -448,7 +448,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem coordenadas), fotos, percurso público (reservado ao servidor), energias, comentários, data | conforme a visibilidade | o autor; energias e comentários mudam só junto com a energia ou o comentário que contam |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, energias, comentários, data | conforme a visibilidade | o autor; energias e comentários mudam só junto com a energia ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a energia) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post |
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
@@ -477,7 +477,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 
 - **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
-- **Mapas reais:** no feed, imagem estática do Mapbox no estilo escuro, com o percurso em `#3d8bff`. No detalhe, mapa interativo com splits. O nome do local vem do ponto de partida, por exemplo "Parque Ibirapuera, São Paulo".
+- **Mapas reais:** estilo escuro do Mapbox, com o percurso em `#3d8bff`. No feed, imagem estática, que recebe só o percurso já sem as pontas. Na corrida, no resumo e no detalhe, mapa nativo (`@rnmapbox/maps` 10.3), com o envio de localização do Mapbox desligado: o percurso inteiro é desenhado no aparelho. Mover o mapa no detalhe fica para depois. No navegador, que serve só para desenvolver, aparece o desenho sem ruas. O logo e os créditos do Mapbox ficam visíveis, por exigência dele.
 - **GPS do celular:** `expo-location` com `expo-task-manager`. No Android, um serviço com aviso fixo mantém a gravação com a tela apagada; no iPhone, o modo de localização em segundo plano, com o sinal azul do sistema. Nenhum dos dois pede a localização "o tempo todo". Fechar o app na lista de recentes para o GPS no iPhone.
 - **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
@@ -488,7 +488,7 @@ Um código só para iPhone e Android, com Expo e React Native, e o Firebase no s
 ```
 Celular: Saúde do sistema (Apple Saúde, Health Connect) → App Fitmeleon (Expo) ← Mapbox
                                      ↕ cada pessoa só lê o que pode ver (Security Rules)
-Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, percurso público, avisos)
+Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, corte do percurso público, avisos)
                                      → Expo Push (avisos no celular)
 Garmin Connect: depois da versão 1
 ```
@@ -502,7 +502,7 @@ Garmin Connect: depois da versão 1
 | Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
-| Mapa | Mapbox | Imagem estática no feed e mapa interativo só no detalhe |
+| Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
@@ -535,7 +535,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 **Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
 Regras de segurança (**Proposta**):
-- O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
+- O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
 - A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
