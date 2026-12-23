@@ -18,6 +18,8 @@ npx eas-cli@latest init
 ```
 O `init` liga o projeto à sua conta e grava o identificador no `app.json`.
 
+Antes de enviar, apague do `.env` as linhas sem valor (como `EXPO_PUBLIC_FORCE_MOTION=`): o Expo recusa variável vazia. As seis linhas `EXPO_PUBLIC_FIREBASE_*` precisam estar preenchidas.
+
 Envie as variáveis do `.env` ao Expo. O `.env` não vai junto com o projeto e, sem elas, o app abre sem conexão com o Firebase:
 ```bash
 npx eas-cli@latest env:push preview --path .env
