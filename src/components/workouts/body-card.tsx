@@ -9,7 +9,7 @@ import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
 import { bodyPaint, type Paint } from '@/workouts/body-paint';
 import { count, relativeDay } from '@/workouts/describe';
 import { MUSCLES, type Muscle } from '@/workouts/muscles';
@@ -23,8 +23,8 @@ function done({ modality, done: n }: Paint): string {
   return count(n, 'treino', 'treinos');
 }
 
-/** O corpo pintado pelos treinos dos últimos 7 dias, com o detalhe do músculo tocado. */
-export function BodyCard({ activities, now }: { activities: Activity[]; now: Date }) {
+/** O corpo pintado pelos treinos dos últimos 7 dias do esporte aberto, com o detalhe do músculo tocado. */
+export function BodyCard({ activities, now, sport }: { activities: Activity[]; now: Date; sport: WorkoutModality }) {
   const reduce = useReduceMotion();
   const glow = useSvgId('brilho');
   const paint = bodyPaint(activities, now);
@@ -51,7 +51,7 @@ export function BodyCard({ activities, now }: { activities: Activity[]; now: Dat
           <Svg width="100%" height="100%">
             <Defs>
               <RadialGradient id={glow} cx="50%" cy="48%" rx="55%" ry="52%">
-                <Stop offset="0" stopColor={info ? MODALITIES[info.modality].color : colors.cardBorder} stopOpacity={0.18} />
+                <Stop offset="0" stopColor={MODALITIES[sport].color} stopOpacity={0.18} />
                 <Stop offset="1" stopColor={colors.background} stopOpacity={0} />
               </RadialGradient>
             </Defs>
@@ -65,7 +65,7 @@ export function BodyCard({ activities, now }: { activities: Activity[]; now: Dat
       {muscle ? (
         <Pressable
           style={({ pressed }) => [styles.tag, pressed && styles.pressed]}
-          onPress={() => router.push({ pathname: '/exercicios', params: { musculo: muscle } })}
+          onPress={() => router.push({ pathname: '/exercicios', params: { musculo: muscle, esporte: sport } })}
           accessibilityRole="button"
           accessibilityHint="Abre os exercícios deste músculo">
           <Animated.View key={muscle} entering={reduce ? undefined : FadeIn.duration(220)} style={styles.tagRow}>
@@ -83,7 +83,7 @@ export function BodyCard({ activities, now }: { activities: Activity[]; now: Dat
         <View style={styles.tag}>
           <View style={styles.flex}>
             <Text style={styles.name}>Seu corpo ainda está sem cor</Text>
-            <Text style={styles.sub}>Registre um treino e os músculos que você usou ganham a cor dele.</Text>
+            <Text style={styles.sub}>{sport === 'run' ? 'Cada corrida pinta as pernas de azul.' : 'Registre um treino e os músculos que você usou ganham a cor dele.'}</Text>
           </View>
         </View>
       )}

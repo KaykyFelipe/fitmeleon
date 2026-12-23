@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { useEffect, useState, type ComponentProps } from 'react';
+import { Fragment, useEffect, useState, type ComponentProps } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,28 +12,35 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useDayColor } from '@/profile/day-color';
 import { colors, core, MIN_TOUCH, TIME } from '@/theme';
+import { useAccent } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** Ícone e nome de cada aba, na ordem da barra. */
+/** Ícone e nome de cada aba, na ordem da barra. A área de treino não está aqui: quem abre é o halter flutuante. */
 export const TABS: Record<string, { icon: IconName; label: string }> = {
   index: { icon: 'home-variant', label: 'Início' },
-  treinos: { icon: 'dumbbell', label: 'Treinos' },
   dieta: { icon: 'food-apple-outline', label: 'Dieta' },
   evolucao: { icon: 'chart-bar', label: 'Evolução' },
   perfil: { icon: 'account-outline', label: 'Perfil' },
 };
 
 export const TAB_BAR_HEIGHT = 64;
+/** O + fica logo depois do Início. Ele não é uma aba: abre o Novo post. */
+const PLUS_AT = 1;
+/** Altura do halter flutuante, com folga: o fim da página para acima dele. */
+const FAB_SPACE = 64;
 const SIDE_MARGIN = 16;
 const BAR_PADDING = 8;
 const BORDER = StyleSheet.hairlineWidth;
 
-/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra não cobrir nada. */
-export function useTabBarSpace(): number {
+/** Onde a barra termina, contando de baixo. */
+export function useTabBarBottom(): number {
   const insets = useSafeAreaInsets();
-  return TAB_BAR_HEIGHT + Math.max(insets.bottom, 12) + 12;
+  return TAB_BAR_HEIGHT + Math.max(insets.bottom, 12);
 }
+
+/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o halter não cobrirem nada. */
+export const useTabBarSpace = (): number => useTabBarBottom() + FAB_SPACE + 12;
 
 function Background() {
   if (Platform.OS === 'ios' && isLiquidGlassAvailable()) {
@@ -87,23 +95,45 @@ function ActiveTube({ index, slot, color }: { index: number; slot: number; color
   return <Animated.View style={[styles.tube, { backgroundColor: core(color), borderColor: color, boxShadow: `0 0 4px ${color}, 0 0 14px 1px ${color}` }, place]} />;
 }
 
+function PlusButton({ color }: { color: string }) {
+  return (
+    <Pressable
+      style={styles.item}
+      onPress={() => {
+        haptic.tap();
+        router.push('/novo-post');
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Novo post">
+      {({ pressed }) => (
+        <Animated.View
+          style={[styles.plus, { backgroundColor: color, transform: [{ scale: pressed ? 0.92 : 1 }], transitionProperty: ['backgroundColor', 'transform'], transitionDuration: 220 }]}>
+          <MaterialCommunityIcons name="plus" size={26} color={colors.onColor} />
+        </Animated.View>
+      )}
+    </Pressable>
+  );
+}
+
 /**
- * Barra inferior em pílula: cinco ícones, 64 de altura e 16 de margem lateral.
+ * Barra inferior em pílula: quatro abas e o +, 64 de altura e 16 de margem lateral.
  * Liquid Glass no iPhone com iOS 26 ou superior; fundo translúcido com desfoque nos outros.
- * A aba ativa acende na cor do dia.
+ * A aba ativa acende na cor do dia. Na área de um esporte nenhuma aba acende, e o + fica da cor dele.
  */
 export function PillTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const color = useDayColor();
+  const { accent } = useAccent();
   const [width, setWidth] = useState(0);
   const shown = state.routes.filter((route) => TABS[route.name]);
   const active = shown.findIndex((route) => route.key === state.routes[state.index].key);
+  const slots = shown.length + 1;
 
   return (
     <View pointerEvents="box-none" style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 12) }]}>
       <View style={styles.pill} onLayout={(e) => setWidth(e.nativeEvent.layout.width - BORDER * 2)}>
         <Background />
-        {width > 0 && active >= 0 && <ActiveTube index={active} slot={(width - BAR_PADDING * 2) / shown.length} color={color} />}
+        {width > 0 && active >= 0 && <ActiveTube index={active < PLUS_AT ? active : active + 1} slot={(width - BAR_PADDING * 2) / slots} color={color} />}
         {shown.map((route, index) => {
           const tab = TABS[route.name];
           const focused = active === index;
@@ -116,15 +146,17 @@ export function PillTabBar({ state, emitter, navigateToTab }: BottomTabBarProps)
           };
 
           return (
-            <Pressable
-              key={route.key}
-              onPress={onPress}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
-              accessibilityLabel={tab.label}
-              style={styles.item}>
-              <TabIcon icon={tab.icon} focused={focused} color={color} />
-            </Pressable>
+            <Fragment key={route.key}>
+              {index === PLUS_AT && <PlusButton color={accent} />}
+              <Pressable
+                onPress={onPress}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: focused }}
+                accessibilityLabel={tab.label}
+                style={styles.item}>
+                <TabIcon icon={tab.icon} focused={focused} color={color} />
+              </Pressable>
+            </Fragment>
           );
         })}
       </View>
@@ -153,6 +185,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  plus: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   iconLit: { position: 'absolute', width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   tube: { position: 'absolute', left: 0, bottom: 7, width: TUBE, height: 4, borderRadius: 2, borderWidth: 1 },
 });

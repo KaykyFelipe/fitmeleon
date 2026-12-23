@@ -34,8 +34,8 @@ function Bar({ day, top, index, play }: { day: Day; top: number; index: number; 
   );
 }
 
-/** Tempo de treino em cada um dos últimos 7 dias, na cor da modalidade. */
-export function DaysCard({ activities, now }: { activities: Activity[]; now: Date }) {
+/** Tempo de treino em cada um dos últimos 7 dias, na cor da modalidade. A legenda só aparece com mais de uma. */
+export function DaysCard({ activities, now, color }: { activities: Activity[]; now: Date; color: string }) {
   const { days, seconds, before } = lastDays(activities, now);
   const top = Math.max(1, ...days.map((d) => d.parts.reduce((sum, p) => sum + p.seconds, 0)));
   const difference = seconds - before;
@@ -49,7 +49,7 @@ export function DaysCard({ activities, now }: { activities: Activity[]; now: Dat
           <View accessible accessibilityLabel={`Tempo de treino nos últimos 7 dias: ${formatHours(seconds)}. ${compare ?? ''}`} style={styles.head}>
             <Text style={card.text}>Tempo de treino, últimos 7 dias</Text>
             <Text style={styles.total}>{formatHours(seconds)}</Text>
-            {compare && <Text style={[styles.compare, { color: difference > 0 ? colors.action : colors.textSecondary }]}>{compare}</Text>}
+            {compare && <Text style={[styles.compare, { color: difference > 0 ? color : colors.textSecondary }]}>{compare}</Text>}
           </View>
           <View style={styles.bars}>
             {days.map((d, i) => (
@@ -60,7 +60,7 @@ export function DaysCard({ activities, now }: { activities: Activity[]; now: Dat
             ))}
           </View>
           <View style={styles.legend}>
-            {used.map((m) => (
+            {used.length > 1 && used.map((m) => (
               <View key={m} style={styles.key}>
                 <View style={[styles.dot, { backgroundColor: MODALITIES[m].color }]} />
                 <Text style={styles.keyText}>{modalityLabel(m)}</Text>

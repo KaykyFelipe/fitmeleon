@@ -15,6 +15,7 @@ import { colors, fonts, MODALITIES } from '@/theme';
 import { EXERCISES } from '@/workouts/catalog';
 import { joinNames } from '@/workouts/describe';
 import { MUSCLES, sideOf } from '@/workouts/muscles';
+import { sportOf } from '@/workouts/open-exercise';
 import { trained } from '@/workouts/progress';
 
 /** Largura reservada para o corpo, ao lado do boneco. */
@@ -26,7 +27,7 @@ export default function ExercicioScreen() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const clock = useMoveClock();
-  const { id, nome } = useLocalSearchParams<{ id: string; nome?: string }>();
+  const { id, nome, esporte } = useLocalSearchParams<{ id: string; nome?: string; esporte?: string }>();
   const { user } = useAuth();
   const activities = useMyActivities(user?.uid);
   const [now] = useState(() => new Date());
@@ -35,7 +36,7 @@ export default function ExercicioScreen() {
   const history = activities.status === 'ready' ? trained(activities.value).find((t) => t.id === id) : undefined;
   // Exercício que a pessoa escreveu: não tem desenho, mas tem evolução.
   const name = exercise?.name ?? history?.name ?? nome;
-  const { color } = MODALITIES.gym;
+  const { color } = MODALITIES[sportOf(esporte)];
 
   if (!name) {
     return (
@@ -81,7 +82,7 @@ export default function ExercicioScreen() {
         )}
 
         {history ? (
-          <ExerciseProgress sessions={history.sessions} color={color} now={now} />
+          <ExerciseProgress sessions={history.sessions} color={MODALITIES.gym.color} now={now} />
         ) : activities.status === 'error' ? (
           <Text style={card.text}>Não deu para carregar a sua evolução. Confira a internet.</Text>
         ) : (

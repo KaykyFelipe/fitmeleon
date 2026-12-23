@@ -10,11 +10,18 @@ import { modalityLabel, ModalityPicker } from './modality-picker';
 import { WhenSeen } from './seen';
 import { WeekChart } from './week-chart';
 
+type Props = {
+  activities: Activity[];
+  now: Date;
+  /** Na área de um esporte, o cartão é só dele e não pergunta a modalidade. */
+  only?: WorkoutModality;
+};
+
 /** Esta semana: três números e o gráfico de 12 semanas da modalidade escolhida. */
-export function WeekCard({ activities, now }: { activities: Activity[]; now: Date }) {
+export function WeekCard({ activities, now, only }: Props) {
   const [picked, setPicked] = useState<WorkoutModality | null>(null);
   // Começa na modalidade do último treino.
-  const modality = picked ?? activities[0]?.modality ?? 'run';
+  const modality = only ?? picked ?? activities[0]?.modality ?? 'run';
   const data = chartData(activities, modality, now);
   const name = modalityLabel(modality);
   const empty = data.values.every((v) => v === 0);
@@ -26,7 +33,7 @@ export function WeekCard({ activities, now }: { activities: Activity[]; now: Dat
         <Text style={card.title} accessibilityRole="header">
           Esta semana
         </Text>
-        <ModalityPicker value={modality} onChange={setPicked} />
+        {!only && <ModalityPicker value={modality} onChange={setPicked} />}
       </View>
 
       <View style={styles.numbers}>

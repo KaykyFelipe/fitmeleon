@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { ProfileHeader } from '@/components/profile/profile-header';
@@ -57,7 +58,10 @@ export default function PerfilScreen() {
       <ScrollView
         style={styles.screen}
         scrollEventThrottle={32}
-        onScroll={signal.emit}
+        onScroll={(e) => {
+          signal.emit();
+          trackScroll(e);
+        }}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: bottom + 8 }]}>
         {!isFirebaseConfigured && !demo && (
           <View style={card.box}>

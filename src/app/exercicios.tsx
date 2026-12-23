@@ -12,22 +12,21 @@ import { BodyMap } from '@/components/workouts/body-map';
 import { Input } from '@/components/workouts/fields';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
 import { EQUIPMENT, searchExercises, type Equipment, type Exercise } from '@/workouts/catalog';
 import { count } from '@/workouts/describe';
 import { MUSCLE_IDS, MUSCLES, sideOf, type Muscle, type Side } from '@/workouts/muscles';
+import { sportOf } from '@/workouts/open-exercise';
 
-const COLOR = MODALITIES.gym.color;
-
-function Row({ exercise, clock }: { exercise: Exercise; clock: SharedValue<number> }) {
+function Row({ exercise, clock, sport }: { exercise: Exercise; clock: SharedValue<number>; sport: WorkoutModality }) {
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-      onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: exercise.id } })}
+      onPress={() => router.push({ pathname: '/exercicio/[id]', params: { id: exercise.id, esporte: sport } })}
       accessibilityRole="button"
       accessibilityLabel={`${exercise.name}. ${MUSCLES[exercise.primary]}, ${exercise.equipment}`}>
       <View style={styles.thumb}>
-        <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={COLOR} width={62} height={58} clock={clock} />
+        <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={MODALITIES[sport].color} width={62} height={58} clock={clock} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.name}>{exercise.name}</Text>
@@ -44,7 +43,9 @@ export default function ExerciciosScreen() {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
-  const params = useLocalSearchParams<{ musculo?: string }>();
+  const params = useLocalSearchParams<{ musculo?: string; esporte?: string }>();
+  const sport = sportOf(params.esporte);
+  const { color } = MODALITIES[sport];
   const first = MUSCLE_IDS.find((m) => m === params.musculo) ?? null;
   const [muscle, setMuscle] = useState<Muscle | null>(first);
   const [side, setSide] = useState<Side>(first ? sideOf(first) : 'front');
@@ -67,7 +68,7 @@ export default function ExerciciosScreen() {
           <BodyMap
             side={side}
             height={212}
-            colored={muscle ? { [muscle]: { color: COLOR, level: 1 } } : {}}
+            colored={muscle ? { [muscle]: { color, level: 1 } } : {}}
             selected={muscle}
             onPress={(m) => setMuscle(m === muscle ? null : m)}
           />
@@ -90,7 +91,7 @@ export default function ExerciciosScreen() {
       <Input value={text} onChangeText={setText} placeholder="Nome ou músculo" accessibilityLabel="Procurar exercício" autoCorrect={false} maxLength={60} />
       <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.bleed} contentContainerStyle={styles.chips}>
         {EQUIPMENT.map((e) => (
-          <Chip key={e} label={e} selected={equipment === e} color={COLOR} onPress={() => setEquipment(equipment === e ? null : e)} />
+          <Chip key={e} label={e} selected={equipment === e} color={color} onPress={() => setEquipment(equipment === e ? null : e)} />
         ))}
       </ScrollView>
     </View>
@@ -102,7 +103,7 @@ export default function ExerciciosScreen() {
       <FlatList
         data={found}
         keyExtractor={(e) => e.id}
-        renderItem={({ item }) => <Row exercise={item} clock={clock} />}
+        renderItem={({ item }) => <Row exercise={item} clock={clock} sport={sport} />}
         ListHeaderComponent={header}
         ListEmptyComponent={<Text style={[card.text, styles.empty]}>Nenhum exercício assim. Tente outro músculo, equipamento ou nome.</Text>}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}

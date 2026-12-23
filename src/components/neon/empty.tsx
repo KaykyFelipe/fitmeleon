@@ -12,7 +12,7 @@ type Props = {
   width?: number;
   title: string;
   text?: string;
-  action?: { label: string; onPress: () => void };
+  action?: { label: string; onPress: () => void; color?: string };
 };
 
 /** Tela vazia: o desenho em vidro, uma frase que diz como acender e, se couber, um botão. */
@@ -25,7 +25,7 @@ export function Empty({ path, box, width = 120, title, text, action }: Props) {
         {text && <Text style={styles.text}>{text}</Text>}
       </View>
       {action && (
-        <Tap style={styles.button} onPress={action.onPress}>
+        <Tap style={[styles.button, action.color ? { backgroundColor: action.color } : null]} onPress={action.onPress}>
           <Text style={styles.label}>{action.label}</Text>
         </Tap>
       )}

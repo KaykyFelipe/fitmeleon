@@ -25,6 +25,9 @@
 | 22/12/2026 | O painel mostra 4 semanas, 12 semanas ou 12 meses: cauda do camaleão com os dias de treino, tempo por modalidade, agora e antes, recordes e músculos. Peso, passos e sono esperam a conexão de saúde. | Proposta do desenvolvimento |
 | 22/12/2026 | O peso pode ser registrado à mão, sem esperar a conexão de saúde. | Cliente |
 | 22/12/2026 | Um peso por dia, sempre privado e só com a autorização dos dados do corpo, conferida também na regra do Firestore. O gráfico usa médias nos períodos longos e não diz se subir ou descer é bom. | Proposta do desenvolvimento |
+| 22/12/2026 | O + troca de lugar com o halter: o + entra na barra inferior e o halter vira o botão flutuante, que abre um leque só com os esportes. | Cliente |
+| 22/12/2026 | Cada esporte tem a sua área, e o layout muda para a cor dele: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. | Cliente |
+| 22/12/2026 | O halter aparece em todas as abas, e o aparelho lembra o último esporte. Fora da área de treino continuam valendo a cor do dia e os botões verdes. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
