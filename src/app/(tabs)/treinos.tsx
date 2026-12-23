@@ -162,82 +162,84 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 11, paddingBottom: bottom }}>
+    <View style={styles.screen}>
       <Light color={color} />
-      <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
-        <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
-        <View style={styles.discs}>
-          <DayDiscs
-            discs={dayDiscs(list, sport, day)}
-            modality={sport}
-            width={width}
-            onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
-            onConnect={() => setSheet('health')}
-          />
-        </View>
-
-        <View style={styles.body}>
-          {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
-          {open && (
-            <Tap style={[styles.resume, { borderColor: `${color}80` }]} onPress={improvise}>
-              <MaterialCommunityIcons name="play-circle" size={22} color={color} />
-              <Text style={styles.resumeText}>Continuar o treino aberto</Text>
-              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
-            </Tap>
-          )}
-
-          <View style={styles.head}>
-            <Text style={styles.section} accessibilityRole="header">
-              Minhas fichas
-            </Text>
-            <Tap style={styles.add} onPress={() => (free ? setSheet('new') : create())} accessibilityLabel={free ? 'Nova ficha ou treino sem ficha' : 'Nova ficha'}>
-              <View style={[styles.plus, { borderColor: `${color}80` }]}>
-                <MaterialCommunityIcons name="plus" size={20} color={color} />
-              </View>
-            </Tap>
+      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={{ paddingTop: 11, paddingBottom: bottom }}>
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
+          <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
+          <View style={styles.discs}>
+            <DayDiscs
+              discs={dayDiscs(list, sport, day)}
+              modality={sport}
+              width={width}
+              onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
+              onConnect={() => setSheet('health')}
+            />
           </View>
-          {failed && (
-            <Text style={card.text} accessibilityRole="alert">
-              Não deu para começar o treino. Tente de novo.
+
+          <View style={styles.body}>
+            {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
+            {open && (
+              <Tap style={[styles.resume, { borderColor: `${color}80` }]} onPress={improvise}>
+                <MaterialCommunityIcons name="play-circle" size={22} color={color} />
+                <Text style={styles.resumeText}>Continuar o treino aberto</Text>
+                <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
+              </Tap>
+            )}
+
+            <View style={styles.head}>
+              <Text style={styles.section} accessibilityRole="header">
+                Minhas fichas
+              </Text>
+              <Tap style={styles.add} onPress={() => (free ? setSheet('new') : create())} accessibilityLabel={free ? 'Nova ficha ou treino sem ficha' : 'Nova ficha'}>
+                <View style={[styles.plus, { borderColor: `${color}80` }]}>
+                  <MaterialCommunityIcons name="plus" size={20} color={color} />
+                </View>
+              </Tap>
+            </View>
+            {failed && (
+              <Text style={card.text} accessibilityRole="alert">
+                Não deu para começar o treino. Tente de novo.
+              </Text>
+            )}
+            {plans.status === 'error' ? (
+              <Text style={card.text}>Não deu para carregar suas fichas. Confira a internet.</Text>
+            ) : mine.length > 0 ? (
+              <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} onHold={evolve} />
+            ) : (
+              ready && (
+                <View>
+                  <FirstFolder modality={sport} width={width - SIDE * 2} onCreate={create} />
+                  {free && <TextButton label={free.title} onPress={improvise} />}
+                </View>
+              )
+            )}
+
+            {sport === 'run' && <FreeRun uid={uid ?? NO_ACCOUNT} color={color} width={width - SIDE * 2} />}
+
+            <Text style={[styles.section, styles.cardsTitle]} accessibilityRole="header">
+              Cards
             </Text>
-          )}
-          {plans.status === 'error' ? (
-            <Text style={card.text}>Não deu para carregar suas fichas. Confira a internet.</Text>
-          ) : mine.length > 0 ? (
-            <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} onHold={evolve} />
-          ) : (
-            ready && (
-              <View>
-                <FirstFolder modality={sport} width={width - SIDE * 2} onCreate={create} />
-                {free && <TextButton label={free.title} onPress={improvise} />}
-              </View>
-            )
-          )}
-
-          {sport === 'run' && <FreeRun uid={uid ?? NO_ACCOUNT} color={color} width={width - SIDE * 2} />}
-
-          <Text style={[styles.section, styles.cardsTitle]} accessibilityRole="header">
-            Cards
-          </Text>
-          <View style={styles.cards}>
-            <StepsCard key={ago} steps={demo ? demoSteps(day) : null} color={color} onConnect={() => setSheet('health')} />
-            <StreakMini activities={all} now={now} />
+            <View style={styles.cards}>
+              <StepsCard key={ago} steps={demo ? demoSteps(day) : null} color={color} onConnect={() => setSheet('health')} />
+              <StreakMini activities={all} now={now} />
+            </View>
           </View>
-        </View>
-      </Animated.View>
+        </Animated.View>
 
-      <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} />
-      {free && (
-        <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
-          {freeLetter(mine) ? (
-            <Choice icon="folder-plus" title="Nova ficha" hint="Dê o nome que quiser e monte o treino" color={color} onPress={create} />
-          ) : (
-            <Text style={card.text}>Você já tem {LETTERS.length} fichas deste tipo. Apague uma para criar outra.</Text>
-          )}
-          <Choice {...free} color={color} onPress={improvise} />
-        </Sheet>
-      )}
-    </ScrollView>
+        <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} />
+        {free && (
+          <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
+            {freeLetter(mine) ? (
+              <Choice icon="folder-plus" title="Nova ficha" hint="Dê o nome que quiser e monte o treino" color={color} onPress={create} />
+            ) : (
+              <Text style={card.text}>Você já tem {LETTERS.length} fichas deste tipo. Apague uma para criar outra.</Text>
+            )}
+            <Choice {...free} color={color} onPress={improvise} />
+          </Sheet>
+        )}
+      </ScrollView>
+    </View>
   );
 }
 

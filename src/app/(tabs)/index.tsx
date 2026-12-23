@@ -1,18 +1,18 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useScrollToTop } from 'expo-router';
+import { router, useScrollToTop } from 'expo-router';
 import { useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { DarkMural } from '@/components/feed/dark-mural';
 import { trackHomeScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { HomeHeader, useHomeHeaderHeight, type HomeTab } from '@/components/home-header';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts } from '@/theme';
+import { colors } from '@/theme';
 
-const EMPTY_TEXT: Record<HomeTab, string> = {
-  'Para você': 'Os posts públicos da comunidade aparecem aqui. O feed chega na etapa 3.',
-  Seguindo: 'Os posts de quem você segue aparecem aqui, do mais novo ao mais antigo.',
-  Explorar: 'Busca de pessoas, posts em alta e sugestões de quem seguir.',
+const EMPTY: Record<HomeTab, { title: string; text: string }> = {
+  'Para você': { title: 'Este mural está apagado', text: 'Treinou, correu ou comeu bem?\nO primeiro post acende a luz.' },
+  Seguindo: { title: 'Ninguém aceso por aqui', text: 'Quando der para seguir pessoas, os posts delas acendem este mural.' },
+  Explorar: { title: 'Ainda no escuro', text: 'Aqui vão ficar a busca de pessoas, os posts em alta e quem combina com você.' },
 };
 
 export default function HomeScreen() {
@@ -32,15 +32,11 @@ export default function HomeScreen() {
       <HomeHeader active={tab} onChange={setTab} hidden={compact} />
       <ScrollView
         ref={feed}
-        contentContainerStyle={[styles.content, { paddingTop: top + 16, paddingBottom: bottom }]}
+        contentContainerStyle={[styles.content, { paddingTop: top + 36, paddingBottom: bottom }]}
         scrollIndicatorInsets={{ top }}
         onScroll={trackHomeScroll}
         scrollEventThrottle={16}>
-        <View style={styles.empty}>
-          <MaterialCommunityIcons name="leaf" size={32} color={colors.logoGreen} />
-          <Text style={styles.emptyTitle}>Nada por aqui ainda</Text>
-          <Text style={styles.emptyText}>{EMPTY_TEXT[tab]}</Text>
-        </View>
+        <DarkMural key={tab} {...EMPTY[tab]} onLight={tab === 'Para você' ? () => router.push('/novo-post') : undefined} />
       </ScrollView>
     </View>
   );
@@ -48,17 +44,5 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 16, flexGrow: 1 },
-  empty: {
-    marginTop: 48,
-    alignItems: 'center',
-    gap: 8,
-    padding: 24,
-    backgroundColor: colors.card,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-  },
-  emptyTitle: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
-  emptyText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
+  content: { paddingHorizontal: 16, flexGrow: 1 },
 });

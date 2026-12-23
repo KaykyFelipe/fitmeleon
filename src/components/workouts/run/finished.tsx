@@ -50,7 +50,7 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
   return (
     <View style={styles.screen}>
       <Light color={color} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingTop: insets.top + 18 }]}>
+      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingTop: 18 }]}>
         <View>
           <Text style={styles.title} accessibilityRole="header">
             {runActivity(session).title}

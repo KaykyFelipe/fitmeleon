@@ -3,7 +3,11 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 
-/** A luz do esporte desce do alto da tela. Só enfeite. */
+/**
+ * A luz do esporte desce do alto da tela, por trás da ilha do iPhone. Só enfeite.
+ * Fica fora da rolagem, que começa em `insets.top`: do iOS 26 em diante, o sistema cobre com uma faixa opaca
+ * o que a rolagem mostra embaixo da hora e da bateria.
+ */
 export function Light({ color }: { color: string }) {
   const id = useSvgId('luz');
   return (

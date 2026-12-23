@@ -27,19 +27,21 @@ const BAR = 44;
 
 export const SOURCE = Platform.OS === 'ios' ? 'Apple Saúde' : Platform.OS === 'android' ? 'Health Connect' : 'app de saúde do celular';
 
-/** Fundo do cartão: a cor entra pelo canto de cima. */
+/** Fundo do cartão: a cor entra pelo canto de cima. O quadro por fora é que preenche: no iPhone, 100% no desenho desconta as margens do cartão. */
 function Wash({ from, to }: { from: string; to: string }) {
   const id = useSvgId('cartao');
   return (
-    <Svg width="100%" height="100%" style={StyleSheet.absoluteFill} aria-hidden>
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0.4" y2="1">
-          <Stop offset="0" stopColor={from} />
-          <Stop offset="1" stopColor={to} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    <View style={StyleSheet.absoluteFill} aria-hidden>
+      <Svg width="100%" height="100%">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0.4" y2="1">
+            <Stop offset="0" stopColor={from} />
+            <Stop offset="1" stopColor={to} />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#${id})`} />
+      </Svg>
+    </View>
   );
 }
 
