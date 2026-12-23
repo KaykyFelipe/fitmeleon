@@ -15,7 +15,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
-| Corrida | Importar do celular ou do relógio, com percurso no mapa | Gravar a corrida ao vivo pelo app |
+| Corrida | Gravar a corrida livre pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: dias de treino, tempo, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
@@ -115,8 +115,8 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Estado atual (22/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
-- **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com a importação da saúde.
-- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Editar e ver splits ficam para depois.
+- **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
+- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o desenho do percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
 - **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
@@ -124,7 +124,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
+Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar corrida** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
 **A aba.** No primeiro contato ela se chama Treinos, e o toque abre as opções. Depois da escolha, fica com o nome, o ícone e a cor do tipo.
 
@@ -145,7 +145,7 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
 - **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm da saúde do celular ou do registro; sem elas, o mostrador convida a conectar.
-- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem da corrida livre ou da saúde do celular.
 
 **Cards.**
 
@@ -199,9 +199,20 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 
 - **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições.
 - **Evolução da ficha:** só na Musculação. Segurar a pasta, na aba Treinos ou na ficha aberta, abre a evolução dela; o botão de gráfico na ficha faz o mesmo. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
-- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro: a pessoa corre com o relógio ou o app que já usa.
+- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa a corrida livre.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
+
+**Corrida livre.** Na tela de Corrida, o botão **Iniciar corrida** fica sempre embaixo das fichas. O celular grava com o próprio GPS, sem internet e com a tela apagada.
+
+- **Antes de sair:** o camaleão procura o sinal, e a tela mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
+- **Contagem:** 3, 2, 1. Tocar na tela larga na hora.
+- **Correndo:** distância grande, tempo, ritmo médio, ritmo do quilômetro atual e quanto falta para o próximo. O percurso cresce como a cauda do camaleão, enrolada na largada, com um marco por quilômetro (de 5 em 5 acima de 10 km e de 10 em 10 acima de 25 km).
+- **Travar, pausar e terminar:** travada, a tela só responde ao segurar para destravar. Terminar também é segurando; o toque curto pergunta antes. Na pausa, nem o tempo nem o caminho contam, e dá para descartar com confirmação. Sair da tela não para a corrida: o botão da aba mostra como ela está.
+- **Se o app fechar:** cada ponto é guardado no aparelho na hora. Ao voltar em até um minuto, a corrida segue; depois disso, ela volta pausada na última notícia do GPS. A pessoa continua ou termina.
+- **Que ponto conta:** precisão de até 30 m, passo de pelo menos 5 m (12 m com a pessoa parada) e velocidade de até 12,5 m/s. Sem sinal por um trecho, os dois lados se ligam em linha reta.
+- **Fim:** percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra corrida para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
+- **Falta:** pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Postar chega com o feed. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
 
 **Evolução por exercício.** Conta os treinos de musculação. A aba Evolução mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
 
@@ -337,7 +348,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | Tubo apagado, só desenho | `#2b2f35` |
 | Contorno de controle desligado | `#6b727b` |
 
-- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding e nos carimbos de conquista. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
+- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem da corrida livre. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
 - **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
@@ -387,8 +398,8 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
-| `users/{uid}/activities/{id}/route/full` | percurso completo | o dono | o dono |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
 | `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros), formato do WOD, rounds, datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
@@ -411,6 +422,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.
+- Na corrida livre, a origem é `gps` e o id nasce no aparelho: tentar salvar de novo grava por cima, sem duplicar. A atividade e o percurso são gravados e apagados juntos.
 - O id da atividade importada é `origem_códigoExterno`, para a mesma atividade não entrar duas vezes.
 - Sequência, totais semanais e medalhas são calculados no servidor (Cloud Functions) a partir das atividades.
 - "Seguindo" usa uma linha do tempo por pessoa (`users/{uid}/feed`), preenchida pelo servidor quando alguém publica. "Para você" consulta os posts públicos dos últimos 7 dias.
@@ -430,6 +442,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 - **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
 - **Mapas reais:** no feed, imagem estática do Mapbox no estilo escuro, com o percurso em `#3d8bff`. No detalhe, mapa interativo com splits. O nome do local vem do ponto de partida, por exemplo "Parque Ibirapuera, São Paulo".
+- **GPS do celular:** `expo-location` com `expo-task-manager`. No Android, um serviço com aviso fixo mantém a gravação com a tela apagada; no iPhone, o modo de localização em segundo plano, com o sinal azul do sistema. Nenhum dos dois pede a localização "o tempo todo". Fechar o app na lista de recentes para o GPS no iPhone.
 - **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
 ## 8. Tecnologia
@@ -478,6 +491,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
 | Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Incluir Entrar com a Apple quando o login voltar |
+| Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só a corrida livre usa, começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
@@ -487,6 +501,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
+- A localização só é usada na tela da corrida livre e enquanto ela grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
 - A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
 - Peso, sono e batimentos são sempre privados.
@@ -510,7 +525,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
 6. **Login e teste fechado.** Incluir Google e Apple no celular e distribuir para os primeiros testadores.
    - Pronto quando: 12 pessoas usaram o app por 14 dias e os erros graves foram corrigidos.
 
-Depois da versão 1: gravar corrida ao vivo, Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.
+Depois da versão 1: Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.
 
 ## 11. Arquivos do projeto
 

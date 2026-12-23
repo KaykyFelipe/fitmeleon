@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { distanceM, downsample, encodePolyline, mapboxStaticUrl, routeLengthM, trimRouteEnds } from './geo.ts';
+import { decodePolyline, distanceM, downsample, encodePolyline, mapboxStaticUrl, routeLengthM, trimRouteEnds } from './geo.ts';
 
 /** Linha reta para o norte, com um ponto a cada ~11 m (0,0001° de latitude). */
 const straightLine = (count: number) =>
@@ -45,6 +45,15 @@ test('polyline no formato do exemplo oficial do Google', () => {
     { lat: 43.252, lng: -126.453 },
   ];
   assert.equal(encodePolyline(points), '_p~iF~ps|U_ulLnnqC_mqNvxq`@');
+});
+
+test('polyline volta a ser o mesmo percurso', () => {
+  const route = straightLine(40);
+  const back = decodePolyline(encodePolyline(route));
+  assert.equal(back.length, route.length);
+  back.forEach((p, i) => assert.ok(distanceM(p, route[i]) < 1.2));
+  assert.deepEqual(decodePolyline(''), []);
+  assert.ok(decodePolyline(encodePolyline(route).slice(0, -1)).length >= route.length - 1);
 });
 
 test('URL do Mapbox usa estilo escuro, cor da corrida e o token', () => {

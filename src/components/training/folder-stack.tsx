@@ -25,7 +25,7 @@ const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 
 /** A escolhida sobe, as outras caem, e só então a tela da ficha abre. */
 const LEAVE_MS = 330;
 
-/** O que o botão da pasta da frente faz. Corrida não se faz pelo app: só abre a ficha. */
+/** O que o botão da pasta da frente faz. A de corrida é um roteiro: só abre a ficha. */
 const ACTION: Record<WorkoutModality, { icon: IconName; label: string }> = {
   gym: { icon: 'play', label: 'Iniciar' },
   crossfit: { icon: 'check-bold', label: 'Registrar' },

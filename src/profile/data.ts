@@ -27,7 +27,13 @@ function toActivity(id: string, d: DocumentData): Activity | null {
     startAt,
     durationS: num(d.durationS) ?? 0,
     calories: num(d.calories),
-    run: d.run ? { distanceM: num(d.run.distanceM) ?? 0, elevationM: num(d.run.elevationM) } : null,
+    run: d.run
+      ? {
+          distanceM: num(d.run.distanceM) ?? 0,
+          elevationM: num(d.run.elevationM),
+          splits: Array.isArray(d.run.splits) ? (d.run.splits as unknown[]).map(num).filter((s): s is number => s !== null && s > 0) : [],
+        }
+      : null,
     sets: list(d.sets).map((s) => ({
       exercise: text(s.exercise),
       reps: num(s.reps) ?? 0,

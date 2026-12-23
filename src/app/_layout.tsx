@@ -13,6 +13,8 @@ import { FORCE_MOTION } from '@/lib/motion';
 import { DraftProvider } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
 import { colors, fontAssets } from '@/theme';
+// Só por importar: o GPS entrega os pontos da corrida mesmo quando o sistema abre o app sem tela.
+import '@/workouts/run-store';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -49,6 +51,7 @@ function RootNavigator() {
         <Stack.Screen name="registrar-treino" />
         {/* O gesto de voltar do iPhone sairia do treino sem perguntar. */}
         <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* A pasta tocada sobe em Treinos e abre aqui: a tela se dissolve em vez de deslizar. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />

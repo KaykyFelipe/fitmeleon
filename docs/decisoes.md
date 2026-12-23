@@ -49,6 +49,11 @@
 | 23/12/2026 | Com histórico, as repetições também vêm da última vez. As da ficha valem só na primeira vez do exercício. | Proposta do desenvolvimento |
 | 23/12/2026 | A pasta aberta mostra as séries da última vez de cada exercício, e segurar a pasta abre a evolução da ficha. | Cliente aprovou a proposta em imagem |
 | 23/12/2026 | A evolução da ficha também abre por um botão, porque segurar é um gesto escondido e difícil para quem usa leitor de tela. | Proposta do desenvolvimento |
+| 23/12/2026 | Gravar a corrida ao vivo entra na versão 1, como corrida livre, com um botão embaixo das fichas de Corrida. Substitui a decisão de 22/12 de só importar da saúde. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | A corrida grava com a tela apagada, pelo GPS do celular, no método dos apps de corrida: serviço com aviso fixo no Android e localização em segundo plano no iPhone, sem pedir a localização "o tempo todo". | Cliente escolheu o método; a permissão menor é proposta do desenvolvimento |
+| 23/12/2026 | A corrida livre entra em três etapas: gravação e resumo; pausa automática e cartão na tela bloqueada; voz, comparação com a última corrida e ficha guiada. | Cliente aprovou a proposta |
+| 23/12/2026 | A corrida se salva sozinha e só para a pessoa. O botão Postar do desenho entra junto com o feed. | Proposta do desenvolvimento |
+| 23/12/2026 | A Política de Privacidade passa a falar da localização na corrida livre, e todos aceitam os textos de novo. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
