@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Activity } from '../profile/types.ts';
 import {
   addItems, addRow, allSets, canDefer, changeRest, clockText, defaultTitle, deferItem, doneSets, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord,
-  lastSets, lastWorkout, liveVolume, madeSets, markAll, newSession, nextIndex, pause, pauseRest, platesFor, removeItem, removeRow, resume, resumeRest,
+  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveItem, newSession, nextIndex, pause, pauseRest, platesFor, removeItem, removeRow, resume, resumeRest,
   sessionActivity, setMinutes, setRest, setRow, settleIdle, skipItem, start, toggleRow, upgradeItem, type LiveSession,
 } from './live.ts';
 
@@ -193,6 +193,26 @@ test('deixar para o final muda só a ordem', () => {
   const only = session(['Stiff']);
   assert.equal(canDefer(only, 0), false);
   assert.equal(deferItem(only, 0, min(1)), only);
+});
+
+test('mudar de lugar: a vez acompanha o que a pessoa quis dizer', () => {
+  const names = (s: LiveSession) => s.items.map((i) => i.name[0]).join('');
+  const now = (s: LiveSession) => s.items[nextIndex(s) ?? 0].name[0];
+  const s = set(session(['A', 'B', 'C', 'D']), min(1));
+  // O da vez desce: quem ficou no lugar dele assume, e a série feita vai junto.
+  const down = moveItem(s, 0, 2, min(2));
+  assert.deepEqual([names(down), now(down), madeSets(down.items[2]).length, down.activeAt], ['BCAD', 'B', 1, min(2)]);
+  // Outro sobe para cima do da vez: a pessoa quer fazer ele agora.
+  assert.deepEqual([names(moveItem(s, 2, 0, 0)), now(moveItem(s, 2, 0, 0))], ['CABD', 'C']);
+  // Mexer nos que vêm depois não muda a vez, nem quando ela não está no alto.
+  assert.deepEqual([names(moveItem(s, 3, 1, 0)), now(moveItem(s, 3, 1, 0))], ['ADBC', 'A']);
+  const third = goTo(s, 2);
+  assert.deepEqual([names(moveItem(third, 0, 3, 0)), now(moveItem(third, 0, 3, 0))], ['BCDA', 'C']);
+  assert.deepEqual([names(moveItem(third, 2, 0, 0)), now(moveItem(third, 2, 0, 0))], ['CABD', 'C']);
+  // Pulado que sobe continua pulado.
+  const skipped = moveItem(skipItem(s, 1, 0), 1, 0, 0);
+  assert.deepEqual([names(skipped), now(skipped), skipped.items[0].skipped], ['BACD', 'A', true]);
+  for (const [from, to] of [[1, 1], [0, 9], [-1, 0]]) assert.equal(moveItem(s, from, to, 0), s);
 });
 
 test('já fiz: marca de uma vez as séries que faltam, com os números das linhas', () => {

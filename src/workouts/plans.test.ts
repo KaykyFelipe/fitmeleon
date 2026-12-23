@@ -5,10 +5,10 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import { formProblem, toActivity } from './form.ts';
-import { removeItem, sessionActivity, start, toggleRow } from './live.ts';
+import { addItems, markAll, moveItem, removeItem, sessionActivity, start, toggleRow, type LiveSession } from './live.ts';
 import {
-  changeExercise, daysAgo, exercisesFrom, exerciseText, freeLetter, moveUp, newPlanExercise, ofSport, planForm, planMeta, planSession, rotation, setTotal, stepMeters,
-  suggestedName, type Plan,
+  changeExercise, daysAgo, exercisesFrom, exerciseText, freeLetter, moveUp, newPlanExercise, ofSport, planChanges, planForm, planMeta, planSession, rotation, setTotal, stepMeters,
+  suggestedName, updatedExercises, type Plan,
 } from './plans.ts';
 
 const NOW = new Date(2026, 11, 22, 19);
@@ -101,6 +101,48 @@ test('a ficha de WOD ou de casa vira um registro preenchido, com as repetições
   const w = toActivity({ ...planForm(wod, 'm2', NOW), minutes: '13' }, [], NOW);
   assert.deepEqual([w.wod?.format, w.rounds, w.moves], ['For Time', null, [{ name: 'Thruster', reps: 45 }, { name: 'Remo', reps: null }]]);
   assert.deepEqual(planForm({ ...wod, format: 'AMRAP' }, 'm3', NOW).moves.map((m) => m.reps), ['', '']);
+});
+
+test('fim do treino: o que mudou em relação à ficha', () => {
+  const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
+  const names = (list: { name: string }[]) => list.map((e) => e.name.split(' ')[0]).join(' ');
+  const all = { order: true, added: true };
+  let s: LiveSession = start(planSession(abc, 'm1', []), 0);
+  assert.deepEqual(planChanges(abc, s), { order: false, added: [], left: [] });
+
+  // Adicionado só conta se foi feito, com as séries e as repetições de hoje.
+  s = addItems(s, ['Rosca alternada', 'Hack'], []);
+  assert.deepEqual(planChanges(abc, s).added, []);
+  s = moveItem(toggleRow(toggleRow(s, 3, 0, 1), 3, 1, 2), 3, 1, 3);
+  assert.deepEqual(planChanges(abc, s), { order: false, added: [{ name: 'Rosca alternada', sets: 2, reps: 10 }], left: [] });
+  assert.equal(names(updatedExercises(abc, s, all)), 'Supino Rosca Stiff Remada');
+
+  // Ordem e exercício novo podem ser aceitos separados. As séries e as repetições da ficha não mudam.
+  s = moveItem(s, 3, 0, 4);
+  assert.equal(planChanges(abc, s).order, true);
+  assert.equal(names(updatedExercises(abc, s, all)), 'Remada Supino Rosca Stiff');
+  assert.equal(names(updatedExercises(abc, s, { order: true, added: false })), 'Remada Supino Stiff');
+  assert.equal(names(updatedExercises(abc, s, { order: false, added: true })), 'Supino Rosca Stiff Remada');
+  assert.deepEqual(updatedExercises(abc, s, all)[0], { name: 'Remada baixa', sets: 3, reps: 10 });
+});
+
+test('fim do treino: tirar hoje não tira da ficha, e ela não passa do limite', () => {
+  const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
+  const s = removeItem(start(planSession(abc, 'm1', []), 0), 1);
+  assert.equal(planChanges(abc, s).order, false);
+  const swapped = moveItem(s, 1, 0, 1);
+  assert.deepEqual(updatedExercises(abc, swapped, { order: true, added: true }).map((e) => e.name), ['Remada baixa', 'Supino reto', 'Stiff']);
+  // Novo no fim do treino vai para o fim da ficha, mesmo com o último dela tirado hoje.
+  const last = markAll(addItems(removeItem(start(planSession(abc, 'm1', []), 0), 2), ['Hack'], []), 2, 1);
+  assert.deepEqual(updatedExercises(abc, last, { order: true, added: true }).map((e) => e.name), ['Supino reto', 'Stiff', 'Remada baixa', 'Hack']);
+  // O mesmo exercício duas vezes na ficha é um lugar para cada.
+  const twice = plan('A', 'Supino reto', 'Stiff', 'Supino reto');
+  assert.equal(planChanges(twice, start(planSession(twice, 'm1', []), 0)).order, false);
+  const full = plan('A', ...Array.from({ length: 19 }, (_, i) => `Exercício ${i}`));
+  let big = addItems(start(planSession(full, 'm1', []), 0), ['Hack', 'Stiff'], []);
+  big = markAll(markAll(big, 19, 1), 20, 2);
+  assert.deepEqual([planChanges(full, big).added.map((e) => e.name), planChanges(full, big).left], [['Hack'], ['Stiff']]);
+  assert.equal(updatedExercises(full, big, { order: true, added: true }).length, 20);
 });
 
 test('distância anda de 100 em 100 m até 1 km e depois de meio em meio', () => {

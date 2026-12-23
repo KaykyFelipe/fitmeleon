@@ -1,6 +1,5 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +10,7 @@ import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { count } from '@/workouts/describe';
-import { addItems, addRow, canRemoveRow, goTo, lastWorkout, madeSets, MAX_SETS, nextIndex, removeItem, removeRow, start, type LiveSession } from '@/workouts/live';
+import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, start, type LiveSession } from '@/workouts/live';
 import { ExercisePicker, LastWorkoutCard, Thumb } from '../exercise-picker';
 import { IconButton } from '../fields';
 
@@ -23,18 +22,15 @@ type Props = {
   color: string;
   clock: SharedValue<number>;
   apply: (change: (s: LiveSession) => LiveSession) => void;
-  /** Seta de voltar no meio do treino. */
-  onBack: () => void;
   onCancel: () => void;
 };
 
-/** Montagem do treino e, no meio dele, a lista para colocar ou tirar exercícios. */
-export function ExerciseList({ session, history, formDraft, color, clock, apply, onBack, onCancel }: Props) {
+/** Montagem do treino sem ficha, antes de o relógio começar. */
+export function ExerciseList({ session, history, formDraft, color, clock, apply, onCancel }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
 
   const { items } = session;
-  const running = session.startedAt !== null;
   const open = nextIndex(session) !== null;
   const last = items.length === 0 ? lastWorkout(history) : null;
 
@@ -42,7 +38,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenHeader title={running ? 'Exercícios do treino' : 'Treino ao vivo'} fallback="/treinos" onBack={running ? onBack : undefined} />
+      <ScreenHeader title="Treino ao vivo" fallback="/treinos" />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
 
@@ -55,26 +51,11 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
             key={`${i}-${item.name}`}
             entering={reduce ? undefined : FadeInDown.duration(260)}
             layout={reduce ? undefined : LinearTransition.duration(200)}
-            style={[card.box, styles.item, running && i === session.at && { borderColor: color }]}>
-            <Pressable
-              style={styles.row}
-              onPress={() => apply((s) => goTo(s, i))}
-              disabled={!running}
-              accessibilityRole={running ? 'button' : undefined}
-              accessibilityLabel={running ? `Ir para ${item.name}` : undefined}>
+            style={[card.box, styles.item]}>
+            <View style={styles.row}>
               <Thumb name={item.name} color={color} clock={clock} />
-              <View style={styles.flex}>
-                <Text style={styles.name}>{item.name}</Text>
-                {running && (
-                  <Text style={[card.text, item.sets.every((r) => r.done) && { color }]}>
-                    {item.sets.every((r) => r.done)
-                      ? 'Feito'
-                      : `${item.skipped ? 'Pulado · ' : ''}${madeSets(item).length} de ${count(item.sets.length, 'série', 'séries')}`}
-                  </Text>
-                )}
-              </View>
-              {running && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
-            </Pressable>
+              <Text style={[styles.flex, styles.name]}>{item.name}</Text>
+            </View>
             <View style={styles.tools}>
               <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
               <Text style={styles.target}>{count(item.sets.length, 'série', 'séries')}</Text>
@@ -82,7 +63,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
                 icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={item.sets.length >= MAX_SETS}
               />
               <View style={styles.flex} />
-              {madeSets(item).length === 0 && <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />}
+              <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />
             </View>
           </Animated.View>
         ))}
@@ -92,21 +73,15 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
         </Text>
         <ExercisePicker chosen={items.map((i) => i.name)} history={history} color={color} clock={clock} onPick={(n) => add([n])} />
 
-        {!running && (
-          <TextButton
-            label={formDraft ? 'Continuar o registro que você começou' : 'Já treinei, quero só registrar'}
-            onPress={() => router.replace({ pathname: '/registrar-treino', params: { tipo: 'gym' } })}
-          />
-        )}
-        {(running || items.length > 0) && <TextButton label={running ? 'Cancelar treino' : 'Descartar lista'} onPress={onCancel} />}
+        <TextButton
+          label={formDraft ? 'Continuar o registro que você começou' : 'Já treinei, quero só registrar'}
+          onPress={() => router.replace({ pathname: '/registrar-treino', params: { tipo: 'gym' } })}
+        />
+        {items.length > 0 && <TextButton label="Descartar lista" onPress={onCancel} />}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {running ? (
-          <Cta label="Voltar ao treino" onPress={onBack} disabled={items.length === 0} color={color} />
-        ) : (
-          <Cta label="Começar treino" onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
-        )}
+        <Cta label="Começar treino" onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
       </View>
     </KeyboardAvoidingView>
   );

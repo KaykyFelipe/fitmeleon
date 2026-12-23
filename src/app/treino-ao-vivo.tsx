@@ -3,18 +3,22 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, StyleSheet, View } from 'react-native';
 
+import { AddExercise } from '@/components/workouts/live/add-exercise';
 import { ExerciseList } from '@/components/workouts/live/exercise-list';
 import { Paused } from '@/components/workouts/live/paused';
 import { Popups, stopPopup, type Popup } from '@/components/workouts/live/popups';
 import { SetTable } from '@/components/workouts/live/set-table';
 import { Summary } from '@/components/workouts/live/summary';
+import { UpdatePlan } from '@/components/workouts/live/update-plan';
 import { useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { colors, MODALITIES } from '@/theme';
-import { doneSets, finish, IDLE_MS, idleMs, madeSets, nextIndex, resume, sessionActivity, setMinutes, type LiveSession } from '@/workouts/live';
+import { addItems, doneSets, finish, IDLE_MS, idleMs, madeSets, nextIndex, resume, sessionActivity, setMinutes, type LiveSession } from '@/workouts/live';
 import { useLiveSession } from '@/workouts/live-store';
+import { savePlan, useMyPlans } from '@/workouts/plan-store';
+import { planChanges, type PlanExercise } from '@/workouts/plans';
 import { openDrafts, saveWorkout } from '@/workouts/save';
 
 const color = MODALITIES.gym.color;
@@ -42,11 +46,15 @@ export default function TreinoAoVivoScreen() {
   const uid = user?.uid;
   const demo = useDemo();
   const activities = useMyActivities(uid);
+  const plans = useMyPlans(uid);
   const { session, apply, clear } = useLiveSession(uid);
   const [formDraft, setFormDraft] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [popup, setPopup] = useState<Popup | null>(null);
+  /** Escolhendo um exercício novo, e respondendo se a ficha muda. */
+  const [adding, setAdding] = useState(false);
+  const [asking, setAsking] = useState(false);
   const focused = useIsFocused();
 
   useEffect(() => {
@@ -61,7 +69,7 @@ export default function TreinoAoVivoScreen() {
   const running = session !== null && session.startedAt !== null && session.phase !== 'end' && session.pausedAt === null;
   const back = () => {
     if (!session) return;
-    if (session.phase === 'list' && session.items.length > 0) apply((s) => ({ ...s, phase: 'live' }));
+    if (adding) setAdding(false);
     else setPopup(stopPopup(session));
   };
   const onHardwareBack = useEffectEvent(back);
@@ -115,11 +123,17 @@ export default function TreinoAoVivoScreen() {
     leave();
   };
 
-  const save = async () => {
+  const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === session.planId) : undefined;
+  const changes = plan && planChanges(plan, session);
+
+  const save = async (exercises: PlanExercise[] | null) => {
     if (!uid) return;
+    setAsking(false);
     setSaving(true);
     setMessage(null);
     try {
+      // A ficha vai primeiro: se o treino falhar depois, tentar de novo não pergunta outra vez.
+      if (plan && exercises) await savePlan(uid, { ...plan, exercises }, false);
       await saveWorkout(uid, session.id, sessionActivity(session, history));
       await clear();
       router.dismissTo('/treinos');
@@ -139,7 +153,6 @@ export default function TreinoAoVivoScreen() {
           color={color}
           clock={clock}
           apply={apply}
-          onBack={back}
           onCancel={() => setPopup({ kind: 'cancel' })}
         />
       )}
@@ -156,7 +169,21 @@ export default function TreinoAoVivoScreen() {
             onFinish={conclude}
             onMenu={(item) => setPopup({ kind: 'item', item })}
             onRest={() => setPopup({ kind: 'rest' })}
+            onAdd={() => setAdding(true)}
           />
+          {adding && (
+            <AddExercise
+              session={session}
+              history={history}
+              color={color}
+              clock={clock}
+              onPick={(name) => {
+                apply((s) => addItems(s, [name], history));
+                setAdding(false);
+              }}
+              onClose={() => setAdding(false)}
+            />
+          )}
           {session.pausedAt !== null && (
             <Paused
               session={session}
@@ -175,14 +202,15 @@ export default function TreinoAoVivoScreen() {
           history={history}
           color={color}
           saving={saving}
-          disabled={demo || !uid || activities.status !== 'ready'}
+          disabled={demo || !uid || activities.status !== 'ready' || (session.planId !== null && plans.status === 'loading')}
           message={demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
           onTitle={(title) => apply((s) => ({ ...s, title }))}
           onMinutes={(minutes) => apply((s) => setMinutes(s, minutes))}
           onBack={() => apply((s) => ({ ...s, phase: 'live' }))}
-          onSave={save}
+          onSave={() => (changes && (changes.order || changes.added.length > 0) ? setAsking(true) : save(null))}
         />
       )}
+      {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}
       {popup && (
         <Popups
           popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard}

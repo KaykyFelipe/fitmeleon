@@ -10,7 +10,10 @@ async function read(uid: string): Promise<LiveSession | null> {
   try {
     const raw = await AsyncStorage.getItem(key(uid));
     const saved = raw ? (JSON.parse(raw) as LiveSession) : null;
-    return saved && Array.isArray(saved.items) && saved.items.length > 0 ? { ...newSession(saved.id), ...saved, items: saved.items.map(upgradeItem) } : null;
+    if (!saved || !Array.isArray(saved.items) || saved.items.length === 0) return null;
+    // Antes, adicionar exercício no meio do treino voltava para a montagem. Agora, começado, ele fica na tabela.
+    const phase = saved.phase === 'list' && saved.startedAt ? 'live' : saved.phase;
+    return { ...newSession(saved.id), ...saved, phase, items: saved.items.map(upgradeItem) };
   } catch {
     return null;
   }

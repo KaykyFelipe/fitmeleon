@@ -1,9 +1,11 @@
+import { StyleSheet, View } from 'react-native';
+
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { formatHours } from '@/profile/stats';
 import { count } from '@/workouts/describe';
 import {
-  allSets, canDefer, canRemoveRow, deferItem, doneSets, elapsedMs, finish, markAll, pause, removeRow, setRest, settleIdle, skipItem, type LiveSession,
+  allSets, canDefer, canRemoveRow, deferItem, doneSets, elapsedMs, finish, madeSets, markAll, moveItem, pause, removeItem, removeRow, setRest, settleIdle, skipItem, type LiveSession,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { restText } from './exercise-card';
@@ -93,8 +95,22 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
       const i = popup.item;
       const item = session.items[i];
       const open = item.sets.some((r) => !r.done);
+      const size = session.items.length;
+      /** O pop-up continua aberto: dá para subir ou descer vários lugares. */
+      const move = (label: string, to: number) =>
+        session.items[to] && (
+          <View style={styles.half}>
+            <DialogOption
+              label={label}
+              onPress={() => {
+                apply((s) => moveItem(s, i, to, Date.now()));
+                show({ kind: 'item', item: to });
+              }}
+            />
+          </View>
+        );
       return (
-        <Dialog title={item.name} onClose={close}>
+        <Dialog title={item.name} text={size > 1 ? `${i + 1}º de ${size} exercícios` : undefined} onClose={close}>
           <DialogOption
             label="Evolução e como se faz"
             onPress={() => {
@@ -103,9 +119,16 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
             }}
           />
           {open && <DialogOption label="Já fiz: marcar todas as séries" onPress={() => answer((s, now) => markAll(s, i, now))} />}
-          {!item.skipped && canRemoveRow(item) && <DialogOption label="Tirar a última série" onPress={() => answer((s) => removeRow(s, i))} />}
+          {size > 1 && (
+            <View style={styles.pair}>
+              {move('Subir', i - 1)}
+              {move('Descer', i + 1)}
+            </View>
+          )}
           {canDefer(session, i) && <DialogOption label="Deixar para o final" onPress={() => answer((s, now) => deferItem(s, i, now))} />}
           {open && !item.skipped && <DialogOption label="Pular por hoje" onPress={() => answer((s, now) => skipItem(s, i, now))} />}
+          {!item.skipped && canRemoveRow(item) && <DialogOption label="Tirar a última série" onPress={() => answer((s) => removeRow(s, i))} />}
+          {madeSets(item).length === 0 && <DialogOption label="Tirar do treino" onPress={() => answer((s) => removeItem(s, i))} />}
           <TextButton label="Voltar" onPress={close} />
         </Dialog>
       );
@@ -131,3 +154,8 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
   }
 }
 
+
+const styles = StyleSheet.create({
+  pair: { flexDirection: 'row', gap: 10 },
+  half: { flex: 1 },
+});

@@ -10,6 +10,7 @@ import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
 import { count, relativeDay } from '@/workouts/describe';
 import { MAX_SETS, type DoneSet, type LiveItem } from '@/workouts/live';
 import { Thumb } from '../exercise-picker';
+import { HOLD_MS, HoldToMove } from './reorder';
 
 export type Field = 'kg' | 'reps';
 /** A linha aberta no teclado. `typed` é o que está sendo digitado; `null` enquanto vale o número guardado. */
@@ -18,7 +19,8 @@ export type Editing = { item: number; row: number; field: Field; typed: string |
 export const ROW = 48;
 const ROW_GAP = 4;
 /** Do alto do cartão até a primeira linha: serve para rolar a tela até a linha que está no teclado. */
-const ABOVE_ROWS = 12 + 54 + 8 + MIN_TOUCH + 4 + 22;
+const PAD = 12;
+const ABOVE_ROWS = PAD + 54 + 8 + MIN_TOUCH + 4 + 22;
 export const rowTop = (row: number) => ABOVE_ROWS + row * (ROW + ROW_GAP);
 
 export const number = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -40,6 +42,11 @@ type Props = {
   editing: Editing | null;
   color: string;
   clock: SharedValue<number>;
+  /** Quanto o dedo andou com o exercício na mão. */
+  drag: SharedValue<number>;
+  /** Segurou o nome: `y` é onde está o dedo, a partir do alto do cartão. */
+  onGrab: (y: number) => void;
+  onRelease: (done: boolean) => void;
   onField: (row: number, field: Field) => void;
   onCheck: (row: number) => void;
   onAdd: () => void;
@@ -50,7 +57,9 @@ type Props = {
 };
 
 /** Um exercício do treino: uma linha por série, com a última vez ao lado do que será feito hoje. */
-export function ExerciseCard({ item, last, now, restS, current, record, editing, color, clock, onField, onCheck, onAdd, onRest, onMenu, onOpen, onReturn }: Props) {
+export function ExerciseCard({
+  item, last, now, restS, current, record, editing, color, clock, drag, onGrab, onRelease, onField, onCheck, onAdd, onRest, onMenu, onOpen, onReturn,
+}: Props) {
   const reduce = useReduceMotion();
   const light = mix(color, '#ffffff', 0.45);
   const soft = mix(color, colors.background, 0.82);
@@ -59,17 +68,22 @@ export function ExerciseCard({ item, last, now, restS, current, record, editing,
   return (
     <View style={[styles.card, { borderColor: current ? color : mix(color, colors.background, 0.72) }]}>
       <View style={styles.top}>
-        <Pressable style={styles.who} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Evolução e como se faz: ${item.name}`}>
-          <Thumb name={item.name} color={color} clock={clock} />
-          <View style={styles.flex}>
-            <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
-              {item.name}
-            </Text>
-            <Text style={styles.last} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-              {last ? `Última vez: ${relativeDay(last.at, now).toLowerCase()}` : 'Primeira vez neste exercício'}
-            </Text>
-          </View>
-        </Pressable>
+        <HoldToMove drag={drag} onGrab={(y) => onGrab(PAD + y)} onRelease={onRelease}>
+          {/* Segurar já é outra coisa: soltar depois não pode contar como toque e abrir a evolução. */}
+          <Pressable
+            style={styles.who} onPress={onOpen} onLongPress={() => {}} delayLongPress={HOLD_MS} accessibilityRole="button" accessibilityLabel={`Evolução e como se faz: ${item.name}`}
+            accessibilityHint="Para mudar a ordem, use as opções do exercício">
+            <Thumb name={item.name} color={color} clock={clock} />
+            <View style={styles.flex}>
+              <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
+                {item.name}
+              </Text>
+              <Text style={styles.last} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {last ? `Última vez: ${relativeDay(last.at, now).toLowerCase()}` : 'Primeira vez neste exercício'}
+              </Text>
+            </View>
+          </Pressable>
+        </HoldToMove>
         <Pressable style={styles.menu} onPress={onMenu} accessibilityRole="button" accessibilityLabel={`Opções de ${item.name}`}>
           <MaterialCommunityIcons name="dots-vertical" size={24} color={colors.textSecondary} />
         </Pressable>
@@ -191,9 +205,9 @@ function Tick({ done }: { done: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: '#131218', paddingHorizontal: 10, paddingVertical: 12 },
+  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: '#131218', paddingHorizontal: 10, paddingVertical: PAD },
   top: { flexDirection: 'row', alignItems: 'center', minHeight: 54 },
-  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
   name: { fontFamily: fonts.title, fontSize: 19, lineHeight: 23, letterSpacing: -0.3, color: colors.text },
   last: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
