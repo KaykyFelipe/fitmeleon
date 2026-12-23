@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -12,6 +11,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { colors, fonts, mix, MIN_TOUCH, TIME } from '@/theme';
 import { activeMs, averagePace, isPaused, kmPace, kmText, paceText, segments, signalOf, type Signal } from '@/workouts/run';
+import { liveFonts } from '@/workouts/run-fonts';
 import type { Run } from '@/workouts/run-store';
 import { HoldRing } from './hold-ring';
 import { RouteTail } from './route-tail';
@@ -64,7 +64,6 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const reduce = useReduceMotion();
-  const [room, setRoom] = useState(0);
   const { session, track } = run;
   const paused = isPaused(session);
   const now = useNow(paused ? null : 500);
@@ -75,12 +74,8 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
   const next = Math.floor(meters / 1000) + 1;
   const left = Math.max(1, Math.ceil(next * 1000 - meters));
   const signal = signalOf(session.accuracy, now - session.seenAt);
-  // A vírgula ocupa meia letra. O número precisa caber na largura e, em celular baixo, deixar lugar para o percurso.
-  const big = Math.min(136, (room - 58) / ((km.length - 0.5) * 0.6), window.height * 0.17);
-
   const time = formatDuration(Math.floor(activeMs(session, now) / 1000));
-  // Depois de uma hora, o tempo ganha duas casas.
-  const small = Math.min(29, room * (time.length > 5 ? 0.077 : 0.085));
+  const { big, small } = liveFonts(window, km, time);
 
   return (
     <View style={styles.screen}>
@@ -110,13 +105,11 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
         )}
       </View>
 
-      <View style={styles.panel} onLayout={(e) => setRoom(e.nativeEvent.layout.width)}>
-        {room > 0 && (
-          <Text style={[styles.distance, { fontSize: big, lineHeight: big * 1.02 }]} numberOfLines={1} maxFontSizeMultiplier={1} accessibilityLabel={`${km} quilômetros`}>
-            {km}
-            <Text style={[styles.km, { color: light }]}> km</Text>
-          </Text>
-        )}
+      <View style={styles.panel}>
+        <Text style={[styles.distance, { fontSize: big, lineHeight: big * 1.02 }]} numberOfLines={1} maxFontSizeMultiplier={1} accessibilityLabel={`${km} quilômetros`}>
+          {km}
+          <Text style={[styles.km, { color: light }]}> km</Text>
+        </Text>
         <View style={styles.stats}>
           <Stat size={small} label="Tempo" value={time} />
           <Stat size={small} label="Ritmo médio" value={paceText(averagePace(session, now))} unit="/km" />

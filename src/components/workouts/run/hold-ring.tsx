@@ -53,13 +53,15 @@ export function HoldRing({ icon, label, onDone, onTap }: Props) {
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => (onTap ?? onDone)()}>
       <View style={styles.ring}>
-        <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
-          <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="#2b3644" strokeWidth={4} fill="none" />
-          <AnimatedCircle
-            cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.text} strokeWidth={4} strokeLinecap="round" fill="none"
-            strokeDasharray={[LENGTH, LENGTH]} transform={`rotate(-90 ${SIZE / 2} ${SIZE / 2})`} animatedProps={props}
-          />
-        </Svg>
+        <View style={styles.top}>
+          <Svg width={SIZE} height={SIZE}>
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="#2b3644" strokeWidth={4} fill="none" />
+            <AnimatedCircle
+              cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.text} strokeWidth={4} strokeLinecap="round" fill="none"
+              strokeDasharray={[LENGTH, LENGTH]} animatedProps={props}
+            />
+          </Svg>
+        </View>
         <MaterialCommunityIcons name={icon} size={26} color={colors.text} />
       </View>
       <Text style={styles.label} maxFontSizeMultiplier={1.2}>
@@ -72,5 +74,7 @@ export function HoldRing({ icon, label, onDone, onTap }: Props) {
 const styles = StyleSheet.create({
   box: { width: 92, alignItems: 'center', gap: 7 },
   ring: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
+  /** O círculo do SVG começa na direita. Girado, ele enche a partir de cima. */
+  top: { ...StyleSheet.absoluteFill, transform: [{ rotate: '-90deg' }] },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: '#dbe4f0', textAlign: 'center' },
 });

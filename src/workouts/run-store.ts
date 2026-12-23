@@ -4,7 +4,7 @@ import { Vibration } from 'react-native';
 
 import { onRecorded, recorderOn, startRecorder, stopRecorder } from '@/lib/gps-recorder';
 import { isDemo } from '@/profile/demo';
-import { endRun, isPaused, newRun, pauseRun, record, reopen, resumeRun, type Fix, type RunSession, type TrackPoint } from './run';
+import { endRun, interrupt, isPaused, newRun, pauseRun, record, reopen, resumeRun, type Fix, type RunSession, type TrackPoint } from './run';
 import { saveRun } from './save';
 
 /**
@@ -20,6 +20,8 @@ export const NO_ACCOUNT = 'sem-conta';
 type Index = { open: string | null; waiting: string[] };
 /** De quem é a corrida que o GPS está gravando neste aparelho. */
 const OWNER_KEY = 'fitmeleon.corridas.dono';
+/** A corrida cuja tela está abrindo. A marca só some quando a tela fica de pé: se o app cair nela, a próxima abertura não insiste. */
+const OPENING_KEY = 'fitmeleon.corrida.abrindo';
 const indexKey = (uid: string) => `fitmeleon.corridas.${uid}`;
 const runKey = (id: string) => `fitmeleon.corrida.${id}`;
 const blockKey = (id: string, n: number) => `${runKey(id)}.${n}`;
@@ -85,8 +87,8 @@ const forget = (id: string, points: number) =>
   enqueue(() => AsyncStorage.multiRemove([runKey(id), ...Array.from({ length: Math.ceil(points / BLOCK) }, (_, n) => blockKey(id, n))]));
 
 /** O que está na memória. `uid` é a conta já lida do aparelho. */
-type State = { uid: string | null; run: Run | null; waiting: number; sending: boolean };
-let state: State = { uid: null, run: null, waiting: 0, sending: false };
+type State = { uid: string | null; run: Run | null; waiting: number; sending: boolean; fell: boolean };
+let state: State = { uid: null, run: null, waiting: 0, sending: false, fell: false };
 const listeners = new Set<() => void>();
 function show(next: Partial<State>) {
   state = { ...state, ...next };
@@ -101,6 +103,14 @@ const subscribe = (l: () => void) => {
 function change(next: Run, from = next.track.length) {
   show({ uid: next.uid, run: next });
   return store(next, from).catch(() => {});
+}
+
+/** Antes de mostrar a tela da corrida. Precisa estar gravado antes de ela abrir: uma queda não dá tempo de guardar nada. */
+export const screenOpening = () => AsyncStorage.setItem(OPENING_KEY, state.run?.session.id ?? '').catch(() => {});
+/** A tela da corrida abriu e ficou de pé. */
+export function screenHeld() {
+  AsyncStorage.removeItem(OPENING_KEY).catch(() => {});
+  if (state.fell) show({ fell: false });
 }
 
 /** O app fechou com uma corrida aberta: ao voltar, a tela dela abre sozinha, uma vez. */
@@ -120,8 +130,13 @@ function load(uid: string): Promise<void> {
   loading = readIndex(uid)
     .then(async ({ open, waiting }) => {
       const run = open ? await readRun(uid, open) : null;
-      cameBack = running(run);
-      show({ uid, run, waiting: waiting.length });
+      const fell = running(run) && (await AsyncStorage.getItem(OPENING_KEY).catch(() => null)) === run.session.id;
+      cameBack = running(run) && !fell;
+      show({ uid, run, waiting: waiting.length, fell });
+      if (!running(run) || !fell) return;
+      // A tela dela derrubou o app: a corrida pausa, o GPS desliga e a pessoa decide na aba.
+      await change({ ...run, session: interrupt(run.session) });
+      await stopRecorder().catch(() => {});
     })
     .finally(() => {
       loading = null;
@@ -167,6 +182,7 @@ export async function beginRun(uid: string, delay: number, vibrate: boolean) {
   await enqueue(() => AsyncStorage.setItem(OWNER_KEY, uid)).catch(() => {});
   await changeIndex(uid, (i) => ({ ...i, open: id })).catch(() => {});
   await change(run);
+  await screenOpening();
   try {
     await startRecorder();
   } catch (error) {
@@ -198,7 +214,7 @@ export async function finishRun() {
   const { id } = run.session;
   // A fila vem primeiro: se o app cair no meio, a corrida já está na lista do que falta subir.
   const queued = changeIndex(run.uid, (i) => ({ open: null, waiting: [...i.waiting.filter((w) => w !== id), id] })).catch(() => {});
-  show({ sending: true });
+  show({ sending: true, fell: false });
   await change({ ...run, session: endRun(run.session, Date.now()) });
   await queued;
   await stopRecorder().catch(() => {});
@@ -209,7 +225,7 @@ export async function finishRun() {
 export async function discardRun() {
   const { run } = state;
   if (!running(run)) return;
-  show({ uid: run.uid, run: null });
+  show({ uid: run.uid, run: null, fell: false });
   await stopRecorder().catch(() => {});
   await changeIndex(run.uid, (i) => ({ ...i, open: null })).catch(() => {});
   await forget(run.session.id, run.track.length).catch(() => {});
@@ -248,10 +264,10 @@ export function sendRuns(uid: string): Promise<void> {
 
 /** A corrida da pessoa neste aparelho: aberta, pausada ou recém-terminada. */
 export function useRun(uid: string) {
-  const { uid: loaded, run, waiting, sending } = useSyncExternalStore(subscribe, () => state, () => state);
+  const { uid: loaded, run, waiting, sending, fell } = useSyncExternalStore(subscribe, () => state, () => state);
   useEffect(() => {
     restore(uid).catch(() => {});
   }, [uid]);
   const mine = loaded === uid;
-  return { ready: mine, run: mine ? run : null, waiting: mine ? waiting : 0, sending };
+  return { ready: mine, run: mine ? run : null, waiting: mine ? waiting : 0, sending, fell: mine && fell };
 }

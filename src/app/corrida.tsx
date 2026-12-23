@@ -18,17 +18,24 @@ import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { colors, MODALITIES } from '@/theme';
 import { isPaused, signalOf } from '@/workouts/run';
-import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
+import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
 
 const { color } = MODALITIES.run;
 /** A explicação da bateria já apareceu sozinha uma vez neste aparelho. */
 const BATTERY_KEY = 'fitmeleon.corrida.bateria';
 /** Menos que isso, terminar pergunta se é para guardar. */
 const SHORT_M = 50;
+/** Depois desse tempo correndo na tela, ela abriu bem. */
+const HELD_MS = 3000;
 
 type Ask = 'finish' | 'discard' | 'short' | null;
 
-const leave = () => (router.canGoBack() ? router.back() : router.replace('/treinos'));
+function leave() {
+  // Quem saiu pelo botão viu a tela funcionar.
+  screenHeld();
+  if (router.canGoBack()) router.back();
+  else router.replace('/treinos');
+}
 
 /** Corrida livre: antes de sair, contagem, correndo e fim. A corrida mora em `run-store`, e esta tela só mostra. */
 export default function CorridaScreen() {
@@ -97,6 +104,13 @@ export default function CorridaScreen() {
   useEffect(() => {
     if (ready) takeComeback();
   }, [ready]);
+
+  const live = session !== null && !ended && !counting;
+  useEffect(() => {
+    if (!live) return;
+    const timer = setTimeout(screenHeld, HELD_MS);
+    return () => clearTimeout(timer);
+  }, [live]);
 
   // O voltar do Android: na contagem desiste, travada não faz nada, e correndo só sai da tela.
   const onBack = useEffectEvent(() => {

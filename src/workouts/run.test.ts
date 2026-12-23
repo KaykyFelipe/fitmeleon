@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { decodePolyline } from '../lib/geo.ts';
 import type { Activity } from '../profile/types.ts';
 import {
-  activeMs, averagePace, endRun, GAP_MS, isFastestKm, isLongest, isPaused, kmPace, kmText, makeClock, newRun, paceText, pauseRun, record, reopen, resumeRun, routeLines, runActivity,
+  activeMs, averagePace, endRun, GAP_MS, interrupt, isFastestKm, isLongest, isPaused, kmPace, kmText, makeClock, newRun, paceText, pauseRun, record, reopen, resumeRun, routeLines, runActivity,
   segments, signalOf, splits, type Fix, type RunSession, type TrackPoint,
 } from './run.ts';
 
@@ -102,6 +102,18 @@ test('app fechado no meio: volta pausado na última notícia do GPS', () => {
   assert.equal(activeMs(back, session.seenAt + 3_600_000), activeMs(session, session.seenAt));
   const ended = endRun(session, session.seenAt + 1000);
   assert.equal(reopen(ended, session.seenAt + 3_600_000), ended, 'corrida terminada não vira pausa');
+});
+
+test('a tela caiu: a corrida pausa mesmo com o GPS em dia, e continuar segue dali', () => {
+  const { session } = play(newRun('a', T0, true), steady(101, 3));
+  const back = interrupt(session);
+  assert.ok(isPaused(back) && back.interrupted);
+  assert.equal(back.distanceM, session.distanceM);
+  assert.equal(interrupt(back), back);
+  const again = resumeRun(back, session.seenAt + 60_000);
+  assert.ok(!isPaused(again) && !again.interrupted);
+  const early = interrupt(newRun('b', T0, true));
+  assert.equal(activeMs(early, T0 + 60_000), 0, 'caiu na contagem: nenhum tempo correu');
 });
 
 test('atividade: título, tempo e quilômetros', () => {

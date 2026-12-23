@@ -5,7 +5,8 @@ import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-n
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { TextButton, type IconName } from '@/components/onboarding/controls';
+import { Dialog, DialogOption } from '@/components/dialog';
+import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
@@ -28,7 +29,8 @@ import { colors, fonts, MIN_TOUCH, MODALITIES, STAGGER, TIME, type WorkoutModali
 import { dayDiscs, onDay } from '@/workouts/day';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
-import { NO_ACCOUNT, sendRuns, useRun } from '@/workouts/run-store';
+import { kmText } from '@/workouts/run';
+import { closeRun, discardRun, finishRun, NO_ACCOUNT, sendRuns, useRun } from '@/workouts/run-store';
 import { chooseSport, useSport } from '@/workouts/sport';
 import { SPORTS } from '@/workouts/sports';
 
@@ -58,8 +60,13 @@ function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: 
 
 /** Corrida livre e, se houver, as que ainda não subiram para a conta. */
 function FreeRun({ uid, color, width }: { uid: string; color: string; width: number }) {
-  const { run, waiting, sending } = useRun(uid);
+  const { run, waiting, sending, fell } = useRun(uid);
+  const [asking, setAsking] = useState(false);
   const open = run?.session.endedAt === null ? run : null;
+  const end = (how: () => Promise<void>) => {
+    setAsking(false);
+    how();
+  };
   useFocusEffect(
     useCallback(() => {
       sendRuns(uid);
@@ -68,6 +75,18 @@ function FreeRun({ uid, color, width }: { uid: string; color: string; width: num
   return (
     <>
       <RunButton run={open} color={color} width={width} onPress={() => router.push('/corrida')} />
+      {open && fell && (
+        <View style={styles.fell}>
+          <Text style={card.text}>A tela da corrida fechou sozinha. A corrida pausou, e o que ela gravou está guardado.</Text>
+          <TextButton label="Encerrar esta corrida" onPress={() => setAsking(true)} />
+        </View>
+      )}
+      {asking && (
+        <Dialog title="Encerrar a corrida?" text={`Ela gravou ${kmText(open?.session.distanceM ?? 0)} km.`} onClose={() => setAsking(false)}>
+          <Cta label="Guardar" color={color} onPress={() => end(async () => (await finishRun(), closeRun()))} />
+          <DialogOption label="Descartar" danger onPress={() => end(discardRun)} />
+        </Dialog>
+      )}
       {waiting > 0 && !sending && (
         <Text style={[card.text, styles.waiting]}>
           {waiting === 1 ? '1 corrida guardada neste aparelho. Ela sobe' : `${waiting} corridas guardadas neste aparelho. Elas sobem`} para a sua conta quando a internet voltar.
@@ -264,6 +283,7 @@ const styles = StyleSheet.create({
   resume: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, backgroundColor: colors.card },
   resumeText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   waiting: { marginTop: 8, marginHorizontal: 4 },
+  fell: { marginTop: 10, marginHorizontal: 4 },
   cardsTitle: { marginTop: 20, marginBottom: 9 },
   cards: { flexDirection: 'row', gap: 12 },
   choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: '#34383d', backgroundColor: colors.card },

@@ -63,7 +63,7 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test:rules": "firebase emulators:exec --only firestore --project demo-fitmeleon \"node --test firebase/tests/firestore.rules.test.mjs\"",
-    "test:unit": "node --test src/lib/geo.test.ts src/lib/scroll-direction.test.ts src/onboarding/flow.test.ts src/profile/stats.test.ts src/profile/panel.test.ts src/profile/weight.test.ts src/workouts/day.test.ts src/workouts/sports.test.ts src/workouts/form.test.ts src/workouts/catalog.test.ts src/workouts/live.test.ts src/workouts/plans.test.ts src/workouts/progress.test.ts src/workouts/run.test.ts src/workouts/run-shape.test.ts"
+    "test:unit": "node --test src/lib/geo.test.ts src/lib/scroll-direction.test.ts src/onboarding/flow.test.ts src/profile/stats.test.ts src/profile/panel.test.ts src/profile/weight.test.ts src/workouts/day.test.ts src/workouts/sports.test.ts src/workouts/form.test.ts src/workouts/catalog.test.ts src/workouts/live.test.ts src/workouts/plans.test.ts src/workouts/progress.test.ts src/workouts/run.test.ts src/workouts/run-shape.test.ts src/workouts/run-fonts.test.ts"
   },
   "private": true
 }

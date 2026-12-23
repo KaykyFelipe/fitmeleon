@@ -8,7 +8,7 @@ import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { colors } from '@/theme';
-import { NO_ACCOUNT, takeComeback, useRun } from '@/workouts/run-store';
+import { NO_ACCOUNT, screenOpening, takeComeback, useRun } from '@/workouts/run-store';
 import { useSportSync } from '@/workouts/sport';
 
 const newTarget = () => createRef<ComponentRef<typeof View>>();
@@ -20,7 +20,7 @@ export default function TabsLayout() {
   useSportSync(user?.uid);
   const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
   useEffect(() => {
-    if (ready && takeComeback()) router.push('/corrida');
+    if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));
   }, [ready]);
   const [targets] = useState(() => ({ index: newTarget(), treinos: newTarget(), dieta: newTarget(), evolucao: newTarget(), perfil: newTarget() }));
   return (

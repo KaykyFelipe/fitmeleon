@@ -45,13 +45,15 @@ export function Countdown({ startsAt, color, onSkip }: { startsAt: number; color
         </View>
       </View>
       <View style={[styles.eye, { width: eye, height: eye, borderRadius: eye / 2, top: height * 0.415 - eye / 2 }]}>
-        <Svg width={eye} height={eye} style={StyleSheet.absoluteFill}>
-          <Circle cx={eye / 2} cy={eye / 2} r={r} stroke={mix(color, colors.onColor, 0.7)} strokeWidth={7} fill="none" />
-          <AnimatedCircle
-            cx={eye / 2} cy={eye / 2} r={r} stroke={color} strokeWidth={7} strokeLinecap="round" fill="none"
-            strokeDasharray={[length, length]} transform={`rotate(-90 ${eye / 2} ${eye / 2})`} animatedProps={ring}
-          />
-        </Svg>
+        <View style={styles.top}>
+          <Svg width={eye} height={eye}>
+            <Circle cx={eye / 2} cy={eye / 2} r={r} stroke={mix(color, colors.onColor, 0.7)} strokeWidth={7} fill="none" />
+            <AnimatedCircle
+              cx={eye / 2} cy={eye / 2} r={r} stroke={color} strokeWidth={7} strokeLinecap="round" fill="none"
+              strokeDasharray={[length, length]} animatedProps={ring}
+            />
+          </Svg>
+        </View>
         <Animated.View key={left} entering={reduce ? undefined : ZoomIn.duration(TIME.fade)} accessibilityLiveRegion="assertive">
           <Text style={[styles.number, { fontSize: eye * 0.69, lineHeight: eye * 0.75 }]} maxFontSizeMultiplier={1}>
             {left}
@@ -68,6 +70,8 @@ const styles = StyleSheet.create({
   words: { alignItems: 'center' },
   tilt: { transform: [{ rotate: '-3deg' }] },
   eye: { position: 'absolute', backgroundColor: colors.onColor, alignItems: 'center', justifyContent: 'center' },
+  /** O círculo do SVG começa na direita. Girado, ele esvazia a partir de cima. */
+  top: { ...StyleSheet.absoluteFill, transform: [{ rotate: '-90deg' }] },
   number: { fontFamily: fonts.title, color: colors.text, textAlign: 'center' },
   skip: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.onColor },
 });

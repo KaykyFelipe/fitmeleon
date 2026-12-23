@@ -90,8 +90,11 @@ export function endRun(s: RunSession, now: number): RunSession {
   return { ...s, endedAt: pause?.from ?? now, interrupted: false, pauses: s.pauses.filter((p) => p !== pause) };
 }
 
+/** O app caiu com a corrida aberta: ela pausa na última notícia do GPS, sem contar o tempo parado. */
+export const interrupt = (s: RunSession): RunSession => pauseRun(s, s.seenAt, true);
+
 /** Uma corrida lida do aparelho depois de um buraco no GPS volta pausada na hora em que ele parou, para não contar o tempo perdido. */
-export const reopen = (s: RunSession, now: number): RunSession => (now - s.seenAt > GAP_MS ? pauseRun(s, s.seenAt, true) : s);
+export const reopen = (s: RunSession, now: number): RunSession => (now - s.seenAt > GAP_MS ? interrupt(s) : s);
 
 /** Junta à corrida os pontos novos do GPS. Devolve também os que entraram no percurso. */
 export function record(session: RunSession, fixes: Fix[]): { session: RunSession; added: TrackPoint[] } {

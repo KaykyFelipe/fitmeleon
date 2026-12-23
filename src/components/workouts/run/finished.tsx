@@ -11,6 +11,7 @@ import type { Activity } from '@/profile/types';
 import { colors, fonts, mix } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { activeMs, averagePace, isFastestKm, isLongest, kmText, paceText, runActivity, segments, splits } from '@/workouts/run';
+import { finishedFonts } from '@/workouts/run-fonts';
 import type { Run } from '@/workouts/run-store';
 import { RouteTail } from './route-tail';
 import { SplitsCard } from './splits-card';
@@ -36,10 +37,7 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
   const time = formatDuration(activeMs(session, end) / 1000);
   const pace = paceText(averagePace(session, end));
   const longest = isLongest(session.distanceM, others);
-  // Os três números ficam na mesma linha também em celular estreito e em corrida de mais de uma hora.
-  const scale = Math.min(1, width / 390) * Math.min(1, 13.2 / (km.length + time.length + pace.length));
-  const main = { fontSize: 42 * scale };
-  const other = { fontSize: 30 * scale };
+  const { main, other } = finishedFonts(width, [km, time, pace]);
   const status = demo
     ? { icon: 'test-tube', text: 'Dados de exemplo ligados: a corrida fica só neste aparelho' } as const
     : session.saved
@@ -74,20 +72,20 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone }
         <View style={styles.numbers}>
           <View>
             <Text style={styles.label}>Distância</Text>
-            <Text style={[styles.value, main]} maxFontSizeMultiplier={1.1}>
+            <Text style={[styles.value, { fontSize: main }]} maxFontSizeMultiplier={1.1}>
               {km}
               <Text style={styles.unit}> km</Text>
             </Text>
           </View>
           <View>
             <Text style={styles.label}>Tempo</Text>
-            <Text style={[styles.value, other]} maxFontSizeMultiplier={1.1}>
+            <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
               {time}
             </Text>
           </View>
           <View>
             <Text style={styles.label}>Ritmo</Text>
-            <Text style={[styles.value, other]} maxFontSizeMultiplier={1.1}>
+            <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
               {pace}
               <Text style={styles.unit}> /km</Text>
             </Text>
