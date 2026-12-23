@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import { formProblem, toActivity } from './form.ts';
-import { closeSet, removeItem, sessionActivity, start } from './live.ts';
+import { removeItem, sessionActivity, start, toggleRow } from './live.ts';
 import {
   changeExercise, daysAgo, exercisesFrom, exerciseText, freeLetter, moveUp, newPlanExercise, ofSport, planForm, planMeta, planSession, rotation, setTotal, stepMeters,
   suggestedName, type Plan,
@@ -61,12 +61,13 @@ test('séries e repetições têm limite, e a ordem muda sem perder nada', () =>
   assert.equal(moveUp(list, 0), list);
 });
 
-test('a ficha vira treino ao vivo: séries dela, carga da última vez, e o treino salvo aponta para ela', () => {
+test('a ficha vira treino ao vivo: séries dela, números da última vez, e o treino salvo aponta para ela', () => {
   const p: Plan = { ...A, exercises: [{ name: 'Supino reto', sets: 4, reps: 8 }] };
   const history = [done(20, null, ['Supino reto', 12, 42.5])];
   const s = planSession(p, 'm1', history);
-  assert.deepEqual([s.items[0].target, s.items[0].reps, s.items[0].kg, s.planId], [4, 8, 42.5, 'idA']);
-  const saved = sessionActivity(closeSet(start(s, NOW.getTime()), NOW.getTime() + 60_000), history);
+  assert.deepEqual([s.items[0].sets.length, s.items[0].sets[3], s.planId], [4, { reps: 12, kg: 42.5, done: false }, 'idA']);
+  assert.equal(planSession(p, 'm1', []).items[0].sets[0].reps, 8, 'na primeira vez, valem as repetições da ficha');
+  const saved = sessionActivity(toggleRow(start(s, NOW.getTime()), 0, 0, NOW.getTime() + 60_000), history);
   assert.deepEqual([saved.planId, saved.title], ['idA', 'Treino A']);
   assert.deepEqual([removeItem(s, 0).planId, removeItem(s, 0).title], [null, '']);
 });

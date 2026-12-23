@@ -4,10 +4,8 @@ import { useCallback, useState } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { TextButton, type IconName } from '@/components/onboarding/controls';
-import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
@@ -17,6 +15,7 @@ import { HealthSheet, StepsCard, StreakMini } from '@/components/training/cards'
 import { DayBar } from '@/components/training/day-bar';
 import { DayDiscs } from '@/components/training/day-discs';
 import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
+import { Light } from '@/components/training/light';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -33,7 +32,6 @@ import { SPORTS } from '@/workouts/sports';
 
 const SIDE = 16;
 const MAX_WIDTH = 560;
-const GLOW = 330;
 
 /** Treinar sem partir de uma ficha. Corrida não tem: ela vem da saúde do celular. */
 const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string; hint: string }> = {
@@ -41,24 +39,6 @@ const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: str
   crossfit: { icon: 'check-bold', title: 'Registrar um WOD', hint: 'Movimentos, formato e resultado' },
   home: { icon: 'check-bold', title: 'Registrar um treino', hint: 'Exercícios, rounds e tempo' },
 };
-
-/** A luz do esporte desce do alto da tela. Só enfeite. */
-function Light({ color }: { color: string }) {
-  const id = useSvgId('luz');
-  return (
-    <View style={styles.light}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <RadialGradient id={id} cx="50%" cy="-12%" rx="130%" ry="100%">
-            <Stop offset="0" stopColor={color} stopOpacity={0.3} />
-            <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
 
 function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: string; hint: string; color: string; onPress: () => void }) {
   return (
@@ -247,7 +227,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, gap: 2 },
   center: { textAlign: 'center' },
-  light: { position: 'absolute', top: 0, left: 0, right: 0, height: GLOW, pointerEvents: 'none' },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   discs: { marginTop: 6 },
   body: { paddingHorizontal: SIDE, marginTop: 6 },

@@ -106,9 +106,9 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
   );
 }
 
-export function IconButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+export function IconButton({ icon, label, onPress, disabled = false }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable style={styles.icon} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable style={[styles.icon, disabled && styles.off]} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label}>
       <MaterialCommunityIcons name={icon} size={20} color={colors.textSecondary} />
     </Pressable>
   );
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
   chosenFigure: { width: 100, height: 82, alignItems: 'center', justifyContent: 'center' },
   chosenText: { flex: 1, gap: 2 },
   pressed: { opacity: 0.7 },
+  off: { opacity: 0.35 },
   icon: { width: MIN_TOUCH, height: 48, alignItems: 'center', justifyContent: 'center' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: MIN_TOUCH },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },

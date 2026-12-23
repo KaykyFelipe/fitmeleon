@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useRef, useState } from 'react';
 
-import { newSession, type LiveSession } from './live';
+import { newSession, upgradeItem, type LiveSession } from './live';
 import { newId } from './save';
 
 const key = (uid: string) => `fitmeleon.aovivo.${uid}`;
@@ -10,7 +10,7 @@ async function read(uid: string): Promise<LiveSession | null> {
   try {
     const raw = await AsyncStorage.getItem(key(uid));
     const saved = raw ? (JSON.parse(raw) as LiveSession) : null;
-    return saved && Array.isArray(saved.items) && saved.items.length > 0 ? { ...newSession(saved.id), ...saved } : null;
+    return saved && Array.isArray(saved.items) && saved.items.length > 0 ? { ...newSession(saved.id), ...saved, items: saved.items.map(upgradeItem) } : null;
   } catch {
     return null;
   }

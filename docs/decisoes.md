@@ -44,6 +44,9 @@
 | 23/12/2026 | Continua a navegação com Treinos na barra e Novo post flutuante, sem o halter flutuante. | Cliente |
 | 23/12/2026 | Imprevistos no treino ao vivo: pausar e cancelar o treino com confirmação em pop-up, pausar o descanso e pular exercício, com a opção de anotar à mão o que já foi feito. | Cliente |
 | 23/12/2026 | No mesmo assunto: deixar o exercício para o final, descontar o tempo parado depois de 20 minutos e corrigir a duração antes de salvar. | Cliente aprovou a proposta |
+| 23/12/2026 | O treino ao vivo passa a ser uma tabela de séries, com a última vez ao lado do que será feito hoje, no lugar das réguas de um exercício por vez. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Na mesma tabela: teclado do próprio app, descanso em uma barra que não tapa as séries e treino que só termina ao tocar em Concluir. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Com histórico, as repetições também vêm da última vez. As da ficha valem só na primeira vez do exercício. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -11,7 +11,7 @@ import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH } from '@/theme';
 import { count } from '@/workouts/describe';
-import { addItems, doneSets, finish, goTo, lastWorkout, MAX_SETS, nextIndex, removeItem, setTarget, start, type LiveSession } from '@/workouts/live';
+import { addItems, addRow, canRemoveRow, goTo, lastWorkout, madeSets, MAX_SETS, nextIndex, removeItem, removeRow, start, type LiveSession } from '@/workouts/live';
 import { ExercisePicker, LastWorkoutCard, Thumb } from '../exercise-picker';
 import { IconButton } from '../fields';
 
@@ -28,14 +28,13 @@ type Props = {
   onCancel: () => void;
 };
 
-/** Montagem do treino e, no meio dele, a lista para trocar de exercício, mudar as séries ou terminar. */
+/** Montagem do treino e, no meio dele, a lista para colocar ou tirar exercícios. */
 export function ExerciseList({ session, history, formDraft, color, clock, apply, onBack, onCancel }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
 
   const { items } = session;
   const running = session.startedAt !== null;
-  const made = doneSets(session);
   const open = nextIndex(session) !== null;
   const last = items.length === 0 ? lastWorkout(history) : null;
 
@@ -67,23 +66,23 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
               <View style={styles.flex}>
                 <Text style={styles.name}>{item.name}</Text>
                 {running && (
-                  <Text style={[card.text, item.done.length >= item.target && { color }]}>
-                    {item.done.length >= item.target
+                  <Text style={[card.text, item.sets.every((r) => r.done) && { color }]}>
+                    {item.sets.every((r) => r.done)
                       ? 'Feito'
-                      : `${item.skipped ? 'Pulado · ' : ''}${item.done.length} de ${count(item.target, 'série', 'séries')}`}
+                      : `${item.skipped ? 'Pulado · ' : ''}${madeSets(item).length} de ${count(item.sets.length, 'série', 'séries')}`}
                   </Text>
                 )}
               </View>
               {running && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
             </Pressable>
             <View style={styles.tools}>
-              <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => setTarget(s, i, item.target - 1))} />
-              <Text style={styles.target}>{count(item.target, 'série', 'séries')}</Text>
+              <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
+              <Text style={styles.target}>{count(item.sets.length, 'série', 'séries')}</Text>
               <IconButton
-                icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => setTarget(s, i, Math.min(MAX_SETS, item.target + 1)))}
+                icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={item.sets.length >= MAX_SETS}
               />
               <View style={styles.flex} />
-              {item.done.length === 0 && <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />}
+              {madeSets(item).length === 0 && <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />}
             </View>
           </Animated.View>
         ))}
@@ -103,12 +102,10 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {running && !open && made === 0 && <Text style={card.text}>Você pulou todos os exercícios. Toque em um deles para fazer ou coloque mais um.</Text>}
-        {running && open && made > 0 && <TextButton label="Terminar treino agora" onPress={() => apply(finish)} />}
-        {running && !open && made > 0 ? (
-          <Cta label="Terminar treino" onPress={() => apply(finish)} color={color} />
+        {running ? (
+          <Cta label="Voltar ao treino" onPress={onBack} disabled={items.length === 0} color={color} />
         ) : (
-          <Cta label={running ? 'Voltar ao treino' : 'Começar treino'} onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
+          <Cta label="Começar treino" onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
         )}
       </View>
     </KeyboardAvoidingView>
