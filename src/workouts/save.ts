@@ -1,9 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
 import type { Activity } from '@/profile/types';
+import { routeLines, runActivity, type RunSession, type TrackPoint } from './run';
 import { dayId, hasContent, MANUAL, newForm, type ManualModality, type WorkoutForm } from './form';
 
 /** Sem internet, o Firestore espera para sempre: depois disso a tela avisa em vez de ficar girando. */
@@ -18,6 +19,8 @@ export function withTimeout(work: Promise<void>): Promise<void> {
 }
 
 const activityDoc = (uid: string, id: string) => doc(firebase().db, 'users', uid, 'activities', id);
+/** Percurso inteiro da corrida. Fica fora da atividade, num documento que só a pessoa lê. */
+export const routeDoc = (uid: string, id: string) => doc(activityDoc(uid, id), 'route', 'full');
 
 /** O id vem do rascunho: tentar de novo depois de uma falha grava por cima, sem duplicar. */
 export function saveWorkout(uid: string, id: string, activity: Omit<Activity, 'id'>) {
@@ -26,7 +29,23 @@ export function saveWorkout(uid: string, id: string, activity: Omit<Activity, 'i
   );
 }
 
-export const deleteWorkout = (uid: string, id: string) => withTimeout(deleteDoc(activityDoc(uid, id)));
+/** Corrida gravada pelo app: a atividade e o percurso entram juntos ou não entram. Repetir grava por cima. */
+export function saveRun(uid: string, session: RunSession, track: TrackPoint[]) {
+  const batch = writeBatch(firebase().db);
+  batch.set(activityDoc(uid, session.id), {
+    ...runActivity(session), source: 'gps', externalId: null, avgHeartRate: null, postId: null, createdAt: serverTimestamp(),
+  });
+  batch.set(routeDoc(uid, session.id), { lines: routeLines(track) });
+  return withTimeout(batch.commit());
+}
+
+/** Apaga também o percurso: o Firestore não apaga sozinho o que fica dentro da atividade. */
+export function deleteWorkout(uid: string, id: string) {
+  const batch = writeBatch(firebase().db);
+  batch.delete(routeDoc(uid, id));
+  batch.delete(activityDoc(uid, id));
+  return withTimeout(batch.commit());
+}
 
 const draftKey = (uid: string, modality: ManualModality) => `fitmeleon.treino.${uid}.${modality}`;
 export const newId = () => `manual_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;

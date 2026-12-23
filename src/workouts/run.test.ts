@@ -1,0 +1,174 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { decodePolyline } from '../lib/geo.ts';
+import type { Activity } from '../profile/types.ts';
+import {
+  activeMs, averagePace, endRun, GAP_MS, interrupt, isFastestKm, isLongest, isPaused, kmPace, kmText, makeClock, newRun, paceText, pauseRun, record, reopen, resumeRun, routeLines, runActivity,
+  segments, signalOf, splits, type Fix, type RunSession, type TrackPoint,
+} from './run.ts';
+
+const T0 = new Date(2026, 11, 23, 6, 18).getTime();
+const DEGREE = 111_195;
+/** Ponto a tantos metros ao norte da largada, tantos segundos depois dela. */
+const at = (meters: number, seconds: number, extra: Partial<Fix> = {}): Fix => ({
+  lat: -23.5 + meters / DEGREE, lng: -46.6, at: T0 + seconds * 1000, accuracy: 5, speed: 3, ...extra,
+});
+/** Um ponto por segundo, em ritmo constante. */
+const steady = (seconds: number, speed: number, from = 1, meters = 0) => Array.from({ length: seconds }, (_, i) => at(meters + i * speed, from + i));
+
+function play(s: RunSession, fixes: Fix[]): { session: RunSession; track: TrackPoint[] } {
+  const { session, added } = record(s, fixes);
+  return { session, track: added };
+}
+
+test('ritmo constante: distância, quilômetros e ritmo', () => {
+  const { session: s } = play(newRun('a', T0, true), steady(1001, 3));
+  assert.ok(Math.abs(s.distanceM - 3000) < 6, `veio ${s.distanceM}`);
+  assert.equal(splits(s).length, 2);
+  splits(s).forEach((k) => assert.ok(Math.abs(k - 333) <= 2, `veio ${k}`));
+  assert.ok(Math.abs((averagePace(s, T0 + 1001_000) ?? 0) - 333) < 3);
+  assert.ok(Math.abs((kmPace(s, T0 + 1001_000) ?? 0) - 333) < 4);
+});
+
+test('um ponto por vez ou em lotes dá a mesma corrida', () => {
+  const fixes = steady(500, 2.7);
+  const batch = play(newRun('a', T0, true), fixes).session;
+  let one = newRun('a', T0, true);
+  for (const f of fixes) one = record(one, [f]).session;
+  assert.deepEqual(one, batch);
+  // Um lote repetido não soma de novo.
+  assert.deepEqual(record(batch, fixes.slice(-50)).session, batch);
+});
+
+test('parada no sinal: o tremor do GPS não vira distância', () => {
+  const shake = Array.from({ length: 120 }, (_, i) => at(100 + Math.sin(i) * 4, 60 + i, { speed: 0.1 }));
+  const { session: s } = play(newRun('a', T0, true), [...steady(35, 3), ...shake]);
+  assert.ok(s.distanceM < 112, `veio ${s.distanceM}`);
+});
+
+test('salto e sinal ruim ficam de fora', () => {
+  const s = play(newRun('a', T0, true), [...steady(60, 3), at(900, 61), at(183, 62), at(186, 63, { accuracy: 80 }), at(189, 64)]).session;
+  assert.ok(Math.abs(s.distanceM - 189) < 6, `veio ${s.distanceM}`);
+});
+
+test('ponto antigo, guardado de antes da largada, não conta', () => {
+  const s = play(newRun('a', T0, true), [at(-5000, -30), at(0, 1), at(6, 3)]).session;
+  assert.ok(Math.abs(s.distanceM - 6) < 0.5);
+});
+
+test('túnel: sem sinal, liga os dois lados em linha reta', () => {
+  const s = play(newRun('a', T0, true), [...steady(60, 3), at(600, 200)]).session;
+  assert.ok(Math.abs(s.distanceM - 600) < 6);
+  assert.equal(s.pauses.length, 0);
+});
+
+test('pausa: nem o tempo nem o caminho andado nela contam', () => {
+  let { session: s, track } = play(newRun('a', T0, true), steady(101, 3));
+  s = pauseRun(s, T0 + 101_000);
+  assert.ok(isPaused(s));
+  assert.equal(pauseRun(s, T0 + 150_000), s, 'pausar de novo não muda nada');
+  const walking = record(s, [at(320, 120), at(400, 160)]);
+  assert.equal(walking.added.length, 0);
+  s = resumeRun(walking.session, T0 + 201_000);
+  const after = record(s, steady(101, 3, 202, 400));
+  s = after.session;
+  track = [...track, ...after.added];
+  assert.ok(Math.abs(s.distanceM - 600) < 8, `veio ${s.distanceM}`);
+  assert.equal(activeMs(s, T0 + 302_000), 202_000);
+  assert.equal(segments(track).length, 2, 'o desenho quebra na pausa');
+  assert.equal(routeLines(track).length, 2);
+});
+
+test('lote que chega depois da pausa ainda traz o que veio antes dela', () => {
+  const paused = pauseRun(play(newRun('a', T0, true), steady(50, 3)).session, T0 + 70_000);
+  const s = record(paused, steady(40, 3, 51, 150)).session;
+  assert.ok(Math.abs(s.distanceM - 205) < 8, `veio ${s.distanceM}`);
+});
+
+test('terminar: vale a hora da pausa, e pontos atrasados não esticam a corrida', () => {
+  const s = endRun(pauseRun(play(newRun('a', T0, true), steady(101, 3)).session, T0 + 101_000), T0 + 500_000);
+  assert.equal(s.endedAt, T0 + 101_000);
+  assert.equal(activeMs(s, T0 + 999_000), 101_000);
+  assert.equal(record(s, [at(900, 480)]).session.distanceM, s.distanceM);
+  assert.equal(endRun(newRun('b', T0, true), T0 + 5000).endedAt, T0 + 5000);
+});
+
+test('app fechado no meio: volta pausado na última notícia do GPS', () => {
+  const { session } = play(newRun('a', T0, true), steady(101, 3));
+  assert.equal(reopen(session, session.seenAt + GAP_MS), session, 'um intervalo curto segue normal');
+  const back = reopen(session, session.seenAt + 3_600_000);
+  assert.ok(isPaused(back) && back.interrupted);
+  assert.equal(activeMs(back, session.seenAt + 3_600_000), activeMs(session, session.seenAt));
+  const ended = endRun(session, session.seenAt + 1000);
+  assert.equal(reopen(ended, session.seenAt + 3_600_000), ended, 'corrida terminada não vira pausa');
+});
+
+test('a tela caiu: a corrida pausa mesmo com o GPS em dia, e continuar segue dali', () => {
+  const { session } = play(newRun('a', T0, true), steady(101, 3));
+  const back = interrupt(session);
+  assert.ok(isPaused(back) && back.interrupted);
+  assert.equal(back.distanceM, session.distanceM);
+  assert.equal(interrupt(back), back);
+  const again = resumeRun(back, session.seenAt + 60_000);
+  assert.ok(!isPaused(again) && !again.interrupted);
+  const early = interrupt(newRun('b', T0, true));
+  assert.equal(activeMs(early, T0 + 60_000), 0, 'caiu na contagem: nenhum tempo correu');
+});
+
+test('atividade: título, tempo e quilômetros', () => {
+  const s = endRun(play(newRun('a', T0, true), steady(1001, 3)).session, T0 + 1001_000);
+  const a = runActivity(s);
+  assert.equal(a.title, 'Corrida de quarta');
+  assert.equal(a.durationS, 1001);
+  assert.equal(a.run?.elevationM, null);
+  assert.equal(a.run?.splits?.length, 2);
+  assert.ok(Number.isInteger(a.run?.distanceM));
+});
+
+test('percurso vai e volta do banco', () => {
+  const { track } = play(newRun('a', T0, true), steady(200, 3));
+  const [line] = routeLines(track);
+  assert.equal(decodePolyline(line).length, track.length);
+});
+
+test('textos', () => {
+  assert.equal(kmText(4999), '4,99');
+  assert.equal(kmText(0), '0,00');
+  assert.equal(paceText(345), '5:45');
+  assert.equal(paceText(359.7), '6:00');
+  assert.equal(paceText(null), '--');
+  assert.equal(averagePace(newRun('a', T0, true), T0 + 9000), null);
+});
+
+test('relógio do celular errado: acerta pela menor demora', () => {
+  const right = makeClock();
+  assert.deepEqual([right(T0 - 60_000, T0), right(T0, T0 + 200), right(T0 + 1000, T0 + 1100)], [T0 - 60_000, T0, T0 + 1000], 'relógio certo não muda nada');
+  const ahead = makeClock();
+  const five = 300_000;
+  [0, 1000].forEach((ms) => ahead(T0 + ms, T0 + ms + five + 80));
+  assert.equal(ahead(T0 + 2000, T0 + 2000 + five + 90), T0 + 2000 + five + 80);
+});
+
+test('sinal do GPS', () => {
+  assert.equal(signalOf(null, 0), 'searching');
+  assert.equal(signalOf(5, 20_000), 'searching');
+  assert.equal(signalOf(60, 0), 'weak');
+  assert.equal(signalOf(20, 0), 'good');
+  assert.equal(signalOf(5, 0), 'strong');
+});
+
+test('km mais rápido: só com outra corrida para comparar', () => {
+  const run = (splits?: number[]) => ({ modality: 'run', run: { distanceM: 3000, elevationM: null, splits } }) as Activity;
+  assert.equal(isFastestKm([300], [run()]), false);
+  assert.equal(isFastestKm([300, 310], [run([305, 320])]), true);
+  assert.equal(isFastestKm([305], [run([305])]), false);
+  assert.equal(isFastestKm([], [run([305])]), false);
+});
+
+test('mais longa: a primeira corrida não é recorde', () => {
+  const run = (distanceM: number) => ({ modality: 'run', run: { distanceM, elevationM: null } }) as Activity;
+  assert.equal(isLongest(5000, []), false);
+  assert.equal(isLongest(5000, [run(4000)]), true);
+  assert.equal(isLongest(5000, [run(5000)]), false);
+});

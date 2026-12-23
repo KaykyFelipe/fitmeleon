@@ -25,7 +25,7 @@ import { exerciseText, planMeta, type Plan, type PlanExercise } from '@/workouts
 
 const HEIGHT = 250;
 
-/** Título da lista e botão, no jeito de cada treino. Corrida não se faz pelo app. */
+/** Título da lista e botão, no jeito de cada treino. A ficha de corrida é um roteiro, sem botão. */
 const WORDS: Record<WorkoutModality, { list: string; begin: string | null }> = {
   gym: { list: 'Exercícios', begin: 'Iniciar treino' },
   crossfit: { list: 'Movimentos', begin: 'Registrar WOD' },
@@ -156,7 +156,7 @@ function Ready({ plan, uid, activities }: ReadyProps) {
             </Pressable>
           );
         })}
-        {!words.begin && <Text style={card.text}>Corra com o relógio ou o app que você já usa. Quando a conexão com a saúde do celular ficar pronta, a corrida entra sozinha.</Text>}
+        {!words.begin && <Text style={card.text}>Esta ficha é um roteiro para seguir correndo. Para gravar o percurso, toque em Iniciar corrida, embaixo das fichas.</Text>}
       </ScrollView>
 
       {words.begin && (

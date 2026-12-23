@@ -3,8 +3,8 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-22.2';
-export const LEGAL_DATE = '22 de dezembro de 2026';
+export const LEGAL_VERSION = '2026-12-23.1';
+export const LEGAL_DATE = '23 de dezembro de 2026';
 
 /** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). */
 const CONTACT = '[e-mail de contato, a definir]';
@@ -107,6 +107,7 @@ export const PRIVACY: LegalDocument = {
         'Perguntas iniciais: nome completo, data de nascimento, sexo, por onde você nos conheceu, objetivo, modalidades, experiência, rotina de treino, refeições e preferências de alimentação.',
         'Corpo, só se você autorizar: silhueta, altura, peso, meta de peso, ritmo e alergias.',
         'Treinos e refeições: o que você registra no app.',
+        'Localização, só na corrida livre: o GPS mostra a força do sinal quando você abre a tela da corrida. Depois que você começa, ele grava o percurso, a distância e o tempo até você terminar, também com a tela apagada. Você pode recusar e usar o resto do app.',
         'Saúde: treinos, percursos, distância e calorias do Apple Saúde ou do Health Connect, só se você conectar.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
       ],
@@ -132,7 +133,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         'Seu perfil básico pode ser visto por quem tem conta no app. Cada post aparece para todos ou só para seus seguidores, como você escolher.',
         'Fotos e vídeos de posts podem ser abertos por qualquer pessoa com conta que tenha o link direto do arquivo.',
-        'Em corridas publicadas, o mapa esconde o começo e o fim do percurso.',
+        'O percurso inteiro das suas corridas só aparece para você. Em corridas publicadas, o mapa esconde o começo e o fim.',
       ],
     },
     {

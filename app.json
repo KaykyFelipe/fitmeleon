@@ -53,6 +53,18 @@
       ],
       "react-native-health-connect",
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "O Fitmeleon usa sua localização para medir a distância e desenhar o percurso da corrida que você começar, mesmo com a tela apagada. O percurso fica só com você.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "motionUsagePermission": false,
+          "locationFullAccuracyPermission": false,
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
+        }
+      ],
+      [
         "expo-build-properties",
         {
           "android": {

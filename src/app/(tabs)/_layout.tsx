@@ -1,12 +1,14 @@
 import { BlurTargetView } from 'expo-blur';
+import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { createRef, useState, type ComponentRef } from 'react';
+import { createRef, useEffect, useState, type ComponentRef } from 'react';
 import { StyleSheet, type View } from 'react-native';
 
 import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { colors } from '@/theme';
+import { NO_ACCOUNT, screenOpening, takeComeback, useRun } from '@/workouts/run-store';
 import { useSportSync } from '@/workouts/sport';
 
 const newTarget = () => createRef<ComponentRef<typeof View>>();
@@ -16,6 +18,10 @@ export default function TabsLayout() {
   const reduce = useReduceMotion();
   const { user } = useAuth();
   useSportSync(user?.uid);
+  const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
+  useEffect(() => {
+    if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));
+  }, [ready]);
   const [targets] = useState(() => ({ index: newTarget(), treinos: newTarget(), dieta: newTarget(), evolucao: newTarget(), perfil: newTarget() }));
   return (
     <Tabs

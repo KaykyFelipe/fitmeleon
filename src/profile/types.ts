@@ -19,7 +19,8 @@ export type Activity = {
   startAt: Date;
   durationS: number;
   calories: number | null;
-  run: { distanceM: number; elevationM: number | null } | null;
+  /** `splits`: segundos de cada quilômetro completo, só nas corridas gravadas pelo app. */
+  run: { distanceM: number; elevationM: number | null; splits?: number[] } | null;
   sets: WorkoutSet[];
   wod: Wod | null;
   /** Movimentos do WOD ou do treino em casa. */

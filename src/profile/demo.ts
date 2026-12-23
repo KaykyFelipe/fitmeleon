@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import type { Point } from '@/lib/geo';
 import type { WorkoutModality } from '@/theme';
 import { dayId } from '@/workouts/form';
 import type { Plan, PlanExercise } from '@/workouts/plans';
@@ -17,6 +18,8 @@ export function setDemo(next: boolean) {
   on = __DEV__ && next;
   listeners.forEach((l) => l());
 }
+
+export const isDemo = () => on;
 
 export function useDemo(): boolean {
   return useSyncExternalStore(
@@ -74,6 +77,23 @@ const behind = (ago: number, recent: number) => Math.min(ago, 84) * recent + (Ma
 const load = (ago: number, exercise: number) => Math.round(([48, 42, 45, 16][exercise] * (1 - behind(ago, 0.0045) - (ago % 5 === 0 ? 0.05 : 0))) / 2) * 2;
 const heaviestBefore = (ago: number, exercise: number) => Math.max(0, ...Array.from({ length: DAYS - ago - 1 }, (_, i) => (PATTERN[(ago + 1 + i) % PATTERN.length] === 'gym' ? load(ago + 1 + i, exercise) : 0)));
 
+/** Quilômetros de exemplo: começa devagar e aperta no fim. */
+const demoSplits = (meters: number, seconds: number) =>
+  Array.from({ length: Math.floor(meters / 1000) }, (_, i) => Math.round((seconds / meters) * 1000 * (1.04 - i * 0.012 + Math.sin(i * 2.1) * 0.02)));
+
+/** Percurso de exemplo: uma volta torta, inventada, com o comprimento pedido. */
+export function demoRoute(meters: number): Point[] {
+  const at = (u: number) => {
+    const angle = u * 2 * Math.PI * 0.94;
+    const radius = 1 + 0.24 * Math.sin(angle * 2 + 0.6) + 0.13 * Math.sin(angle * 3) + 0.05 * Math.sin(angle * 5 + 1);
+    return { x: Math.cos(angle) * radius * 1.35, y: Math.sin(angle) * radius };
+  };
+  const turn = Array.from({ length: 361 }, (_, i) => at(i / 360));
+  const length = turn.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - turn[i - 1].x, p.y - turn[i - 1].y) : 0), 0);
+  const degrees = meters / length / 111_195;
+  return turn.map(({ x, y }) => ({ lat: y * degrees, lng: x * degrees }));
+}
+
 export function demoActivities(now: Date): Activity[] {
   const list: Activity[] = [];
   const weekday = (now.getDay() + 6) % 7;
@@ -91,7 +111,7 @@ export function demoActivities(now: Date): Activity[] {
       startAt: new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago, 6, 40),
       durationS: Math.round((modality === 'home' ? 1500 : 2700) * wave),
       calories: Math.round(320 * wave),
-      run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave) } : null,
+      run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave), splits: demoSplits(8200 * wave, 2700 * wave) } : null,
       sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: [12, 10, 10, 8][i % 4], weightKg: load(ago, i >> 2), record: i % 4 === 0 && ago < DAYS - 14 && load(ago, i >> 2) > heaviestBefore(ago, i >> 2) })) : [],
       wod: modality === 'crossfit' ? { name: '21-15-9', format: 'For Time', result: '8:42', rx: true, record: ago < 7 } : null,
       moves:

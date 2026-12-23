@@ -65,6 +65,29 @@ export function encodePolyline(points: Point[]): string {
   return out;
 }
 
+/** O contrário de `encodePolyline`. Um texto cortado no meio perde só o fim. */
+export function decodePolyline(text: string): Point[] {
+  const points: Point[] = [];
+  let [i, lat, lng] = [0, 0, 0];
+  const next = (): number | null => {
+    let [value, shift] = [0, 0];
+    while (i < text.length) {
+      const c = text.charCodeAt(i++) - 63;
+      value |= (c & 0x1f) << shift;
+      shift += 5;
+      if (c < 0x20) return value & 1 ? ~(value >> 1) : value >> 1;
+    }
+    return null;
+  };
+  for (;;) {
+    const [a, b] = [next(), next()];
+    if (a === null || b === null) return points;
+    lat += a;
+    lng += b;
+    points.push({ lat: lat / 1e5, lng: lng / 1e5 });
+  }
+}
+
 /**
  * URL da imagem estática do Mapbox no estilo escuro, com o percurso na cor da corrida
  * (especificação, seção 7). `width` e `height` em pontos; a imagem vem em dobro (@2x).

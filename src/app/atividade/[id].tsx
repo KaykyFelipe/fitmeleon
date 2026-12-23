@@ -10,6 +10,8 @@ import { modalityLabel } from '@/components/profile/modality-picker';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
+import { RouteTail } from '@/components/workouts/run/route-tail';
+import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
@@ -18,6 +20,7 @@ import type { Activity, WorkoutSet } from '@/profile/types';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
 import { kg, pace, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
+import { useRoute } from '@/workouts/route';
 import { deleteWorkout } from '@/workouts/save';
 
 const DANGER = '#ff7a6b';
@@ -59,6 +62,7 @@ export default function AtividadeScreen() {
   const [step, setStep] = useState<'idle' | 'confirm' | 'deleting' | 'error'>('idle');
 
   const activity = activities.status === 'ready' ? activities.value.find((a) => a.id === id) : undefined;
+  const route = useRoute(user?.uid, activity);
 
   if (!activity) {
     return (
@@ -106,6 +110,12 @@ export default function AtividadeScreen() {
           </View>
         </View>
 
+        {route.length > 0 && (
+          <View style={styles.route}>
+            <RouteTail segments={route} color={color} label="Desenho do percurso" />
+          </View>
+        )}
+
         <View style={[card.box, styles.numbers]}>
           {numbers(activity).map((n) => (
             <View key={n.label} style={styles.number}>
@@ -115,6 +125,8 @@ export default function AtividadeScreen() {
           ))}
           {activity.wod?.record && <Record color={color} />}
         </View>
+
+        {activity.run?.splits && <SplitsCard splits={activity.run.splits} color={color} />}
 
         {byExercise(activity.sets).map((g, i) => (
           <View key={i} style={card.box}>
@@ -184,6 +196,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   title: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
+  route: { height: 240 },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', rowGap: 14, columnGap: 24 },
   number: { gap: 2 },
   label: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
