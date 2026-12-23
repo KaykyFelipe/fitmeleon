@@ -1,8 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
 import type { WorkoutModality } from '@/theme';
+import { dayId } from '@/workouts/form';
 import type { Plan } from '@/workouts/plans';
 import type { Activity, Profile } from './types';
+import type { Weight } from './weight';
 
 /**
  * Dados de exemplo, só no desenvolvimento, para ver o Perfil cheio como no protótipo.
@@ -49,19 +51,25 @@ export const DEMO_PLANS: Plan[] = [
 
 const PATTERN: (WorkoutModality | null)[] = ['run', 'gym', 'crossfit', 'home', 'gym', 'run', 'run', 'gym', 'home', 'crossfit', 'gym', 'run', null];
 
+/** Quase seis meses: dá para comparar 12 semanas com as 12 anteriores. */
+const DAYS = 176;
+/** Quanto a pessoa ainda não tinha melhorado: cai rápido no fim e devagar no começo da história. */
+const behind = (ago: number, recent: number) => Math.min(ago, 84) * recent + (Math.max(0, ago - 84) * recent) / 4;
+
 /** Carga de exemplo: sobe aos poucos, com um dia mais fraco de vez em quando. */
-const load = (ago: number, exercise: number) => Math.round(([48, 42, 45, 16][exercise] * (1 - ago * 0.0045 - (ago % 5 === 0 ? 0.05 : 0))) / 2) * 2;
-const heaviestBefore = (ago: number, exercise: number) => Math.max(...Array.from({ length: 84 - ago }, (_, i) => (PATTERN[(ago + 1 + i) % PATTERN.length] === 'gym' ? load(ago + 1 + i, exercise) : 0)));
+const load = (ago: number, exercise: number) => Math.round(([48, 42, 45, 16][exercise] * (1 - behind(ago, 0.0045) - (ago % 5 === 0 ? 0.05 : 0))) / 2) * 2;
+const heaviestBefore = (ago: number, exercise: number) => Math.max(0, ...Array.from({ length: DAYS - ago - 1 }, (_, i) => (PATTERN[(ago + 1 + i) % PATTERN.length] === 'gym' ? load(ago + 1 + i, exercise) : 0)));
 
 export function demoActivities(now: Date): Activity[] {
   const list: Activity[] = [];
   const weekday = (now.getDay() + 6) % 7;
-  for (let ago = 0; ago < 84; ago++) {
+  for (let ago = 0; ago < DAYS; ago++) {
     const modality = PATTERN[ago % PATTERN.length];
     // Uma semana parada, para a sequência ficar em seis semanas.
     const week = Math.max(0, Math.ceil((ago - weekday) / 7));
-    if (!modality || week === 6) continue;
-    const wave = 1 + Math.sin(ago * 1.7) * 0.3 - ago * 0.004;
+    // E outra bem antes, com menos treinos no começo.
+    if (!modality || week === 6 || week === 17 || (ago > 100 && ago % 3 === 0)) continue;
+    const wave = 1 + Math.sin(ago * 1.7) * 0.3 - behind(ago, 0.004);
     list.push({
       id: `demo-${ago}`,
       modality,
@@ -70,7 +78,7 @@ export function demoActivities(now: Date): Activity[] {
       durationS: Math.round((modality === 'home' ? 1500 : 2700) * wave),
       calories: Math.round(320 * wave),
       run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave) } : null,
-      sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: [12, 10, 10, 8][i % 4], weightKg: load(ago, i >> 2), record: i % 4 === 0 && ago < 70 && load(ago, i >> 2) > heaviestBefore(ago, i >> 2) })) : [],
+      sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: [12, 10, 10, 8][i % 4], weightKg: load(ago, i >> 2), record: i % 4 === 0 && ago < DAYS - 14 && load(ago, i >> 2) > heaviestBefore(ago, i >> 2) })) : [],
       wod: modality === 'crossfit' ? { name: '21-15-9', format: 'For Time', result: '8:42', rx: true, record: ago < 7 } : null,
       moves:
         modality === 'crossfit'
@@ -82,4 +90,15 @@ export function demoActivities(now: Date): Activity[] {
     });
   }
   return list;
+}
+
+/** Peso de exemplo: desce devagar, sobe e desce de um registro para o outro, e tem semanas sem nenhum. */
+export function demoWeights(now: Date): Weight[] {
+  return Array.from({ length: DAYS }, (_, i) => DAYS - 1 - i)
+    .filter((ago) => ago % 4 === 1 && !(ago > 60 && ago < 75))
+    .map((ago) => ({
+      day: dayId(new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago)),
+      weightKg: Math.round((74.2 + ago * 0.022 + Math.sin(ago * 2.3) * 0.5) * 10) / 10,
+      start: ago === DAYS - 3,
+    }));
 }

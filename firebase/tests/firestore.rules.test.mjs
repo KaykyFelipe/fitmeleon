@@ -86,6 +86,23 @@ describe('dados privados', () => {
     await assertFails(setDoc(doc(db('ana'), 'users/ana/private/outro'), { x: 1 }));
     await assertSucceeds(deleteDoc(doc(db('ana'), 'users/ana/private/body')));
   });
+  test('peso: só o dono lê, grava e apaga, um por dia e só com a autorização dos dados do corpo', async () => {
+    const mine = doc(db('ana'), 'users/ana/weights/2026-12-22');
+    await assertFails(setDoc(mine, { weightKg: 70 }));
+    await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/private/body'), { weightUnit: 'kg' }));
+    await assertSucceeds(setDoc(mine, { weightKg: 70 }));
+    await assertSucceeds(updateDoc(mine, { weightKg: 70.4 }));
+    await assertSucceeds(getDocs(collection(db('ana'), 'users/ana/weights')));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/weights/2026-12-22')));
+    await assertFails(getDocs(collection(db('bia'), 'users/ana/weights')));
+    await assertFails(getDoc(doc(db(null), 'users/ana/weights/2026-12-22')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/weights/2026-12-21'), { weightKg: 70 }));
+    await assertFails(deleteDoc(doc(db('bia'), 'users/ana/weights/2026-12-22')));
+    await assertFails(setDoc(doc(db('ana'), 'users/ana/weights/hoje'), { weightKg: 70 }));
+    await assertFails(updateDoc(mine, { weightKg: 5 }));
+    await assertFails(updateDoc(mine, { weightKg: '70' }));
+    await assertSucceeds(deleteDoc(mine));
+  });
   test('ninguém grava sequência nem medalhas pelo app', async () => {
     await assertFails(setDoc(doc(db('ana'), 'users/ana/stats/current'), { streakWeeks: 99 }));
     await assertFails(setDoc(doc(db('ana'), 'users/ana/medalsEarned/meia-camaleao'), { at: 1 }));

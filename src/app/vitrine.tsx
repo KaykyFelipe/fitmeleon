@@ -6,7 +6,7 @@ import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/count-up';
-import { Empty, Flame, Folder, folderHeight, GlowCard, Liquid, NeonSwitch, Ring, Sign, Stamp, Tube } from '@/components/neon';
+import { Empty, Flame, Folder, folderHeight, GlowCard, Liquid, NeonSwitch, Ring, Sign, Stamp, Tail, Tube } from '@/components/neon';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
@@ -22,6 +22,8 @@ import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, type WorkoutModality } fr
 const LAP = 'M40 118C18 92 34 52 70 40C104 28 128 52 164 40C206 26 262 34 272 72C282 108 246 112 236 132C224 158 180 150 150 142C112 132 64 148 40 118Z';
 const DUMBBELL = 'M22 30V70M34 22V78M34 50H86M86 22V78M98 30V70';
 const DROP = 'M50 6C72 38 88 54 88 78A38 38 0 0 1 12 78C12 54 28 38 50 6Z';
+/** Uma cauda de 23 dias, com folgas. */
+const DAYS = Array.from({ length: 23 }, (_, i) => (i % 5 === 3 || i === 9 ? null : MODALITY_ORDER[(i * 3) % 4]));
 const PAPERS = ['Supino reto', 'Supino inclinado', 'Tríceps na polia'];
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -129,6 +131,11 @@ export default function VitrineScreen() {
               />
             </View>
             <Liquid path={DROP} box={[12, 6, 76, 110]} width={64} color={color} level={on ? 0.45 : 0} on={on} style={styles.center} />
+          </Section>
+          <Section title="Cauda">
+            <View style={styles.center}>
+              <Tail pieces={DAYS.map((m) => m && MODALITIES[m].color)} width={230} on={on} />
+            </View>
           </Section>
           <Section title="Cartão">
             <GlowCard color={color} on={on}>

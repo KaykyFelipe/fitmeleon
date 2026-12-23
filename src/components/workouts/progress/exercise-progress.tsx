@@ -9,7 +9,7 @@ import { Chip, ChipRow, TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { colors, fonts, MIN_TOUCH, STAGGER } from '@/theme';
 import { count, kg, relativeDay, shortDate } from '@/workouts/describe';
-import { bestPoint, bestSet, MAX_POINTS, METRICS, metricsOf, pointsOf, type Metric, type Point, type Session } from '@/workouts/progress';
+import { bestPoint, bestSet, MAX_POINTS, METRICS, metricsOf, pointsOf, scaleOf, type Metric, type Point, type Session } from '@/workouts/progress';
 import { ProgressChart } from './progress-chart';
 import { Record } from './record';
 
@@ -127,13 +127,14 @@ export function ExerciseProgress({ sessions, color, now }: { sessions: Session[]
         </View>
         <ProgressChart
           key={metric}
-          points={points}
+          points={points.map((p) => ({ id: p.session.id, at: p.session.at, value: p.value, record: p.record }))}
           color={color}
-          whole={METRICS[metric].unit === 'rep.'}
+          // Repetição não se divide: a escala só usa números inteiros.
+          lines={scaleOf(points.map((p) => p.value), METRICS[metric].unit === 'rep.')}
           now={now}
           selected={selected}
           onSelect={setPicked}
-          describe={(p) => `${line(p)}: ${amount(metric, p.value)}${p.record ? ', recorde' : ''}`}
+          describe={(p, i) => `${line(points[i])}: ${amount(metric, p.value)}${p.record ? ', recorde' : ''}`}
         />
         <Text style={styles.change}>{change(metric, points, now)}</Text>
         {points.some((p) => p.record) && (
