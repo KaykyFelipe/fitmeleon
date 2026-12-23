@@ -13,6 +13,7 @@ import { card } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { WeekCard } from '@/components/profile/week-card';
+import { SportFan } from '@/components/sport-fan';
 import { ActivityRow, ModalityIcon } from '@/components/workouts/activity-row';
 import { BodyCard } from '@/components/workouts/body-card';
 import { DaysCard } from '@/components/workouts/days-card';
@@ -119,6 +120,8 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
             )}
           </View>
 
+          <SportFan sport={sport} />
+
           {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
           <StartCard sport={sport} draft={drafts.includes(sport)} />
           <BodyCard activities={list} now={now} sport={sport} />
@@ -161,7 +164,7 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
   );
 }
 
-/** Área de treino, aberta pelo halter flutuante. Trocar de esporte monta tudo de novo, do alto. */
+/** Área de treino, aberta pelo halter da barra. Mostra o último esporte escolhido; trocar monta tudo de novo, do alto. */
 export default function TreinosScreen() {
   const sport = useSport();
   return <SportArea key={sport} sport={sport} />;

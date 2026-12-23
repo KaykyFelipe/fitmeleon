@@ -1,191 +1,244 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { BlurView } from 'expo-blur';
-import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Fragment, useEffect, useState, type ComponentProps } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useEffect, useState, type ComponentProps, type ComponentRef, type RefObject } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
+import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
-import { colors, core, MIN_TOUCH, TIME } from '@/theme';
-import { useAccent } from '@/workouts/sport';
+import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, TIME } from '@/theme';
+import { useSport } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** Ícone e nome de cada aba, na ordem da barra. A área de treino não está aqui: quem abre é o halter flutuante. */
-export const TABS: Record<string, { icon: IconName; label: string }> = {
-  index: { icon: 'home-variant', label: 'Início' },
+/** Ícone e nome de cada aba. A ordem vem das telas em `(tabs)/_layout.tsx`. */
+const TABS: Record<string, { icon: IconName; label: string }> = {
+  index: { icon: 'home-variant-outline', label: 'Início' },
+  treinos: { icon: 'dumbbell', label: 'Treinos' },
   dieta: { icon: 'food-apple-outline', label: 'Dieta' },
   evolucao: { icon: 'chart-bar', label: 'Evolução' },
   perfil: { icon: 'account-outline', label: 'Perfil' },
 };
 
-export const TAB_BAR_HEIGHT = 64;
-/** O + fica logo depois do Início. Ele não é uma aba: abre o Novo post. */
-const PLUS_AT = 1;
-/** Altura do halter flutuante, com folga: o fim da página para acima dele. */
-const FAB_SPACE = 64;
+const TAB_BAR_HEIGHT = 64;
 const SIDE_MARGIN = 16;
 const BAR_PADDING = 8;
 const BORDER = StyleSheet.hairlineWidth;
+const FAB_SIZE = 56;
+/** Folga entre a barra e o botão de Novo post. */
+const FAB_GAP = 14;
+/** Quanto o botão desce para ficar na linha do Início, centro com centro. */
+const FAB_DROP = FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
 
-/** Onde a barra termina, contando de baixo. */
-export function useTabBarBottom(): number {
-  const insets = useSafeAreaInsets();
-  return TAB_BAR_HEIGHT + Math.max(insets.bottom, 12);
-}
+const useBarMargin = () => Math.max(useSafeAreaInsets().bottom, 12);
 
-/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o halter não cobrirem nada. */
-export const useTabBarSpace = (): number => useTabBarBottom() + FAB_SPACE + 12;
+/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o botão não cobrirem nada. */
+export const useTabBarSpace = (): number => useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + FAB_SIZE + 6;
 
-function Background() {
-  if (Platform.OS === 'ios' && isLiquidGlassAvailable()) {
+/** Fora do Liquid Glass, um fio de luz em volta faz a cápsula parecer vidro. */
+const RIM = 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)';
+
+/** Vidro da barra: Liquid Glass no iPhone com iOS 26 ou superior; desfoque com tinta escura nos outros. */
+function Glass({ target }: { target?: RefObject<ComponentRef<typeof View> | null> }) {
+  if (Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable()) {
     return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" colorScheme="dark" />;
   }
   return (
     <>
-      <BlurView style={StyleSheet.absoluteFill} intensity={40} tint="dark" />
-      <View style={[StyleSheet.absoluteFill, styles.fallbackTint]} />
+      {/* No Android 11 ou anterior o desfoque pesa: fica só o fundo translúcido. */}
+      <BlurView style={StyleSheet.absoluteFill} intensity={45} tint="dark" blurTarget={target} blurMethod="dimezisBlurViewSdk31Plus" />
+      <View style={[StyleSheet.absoluteFill, styles.tint]} />
     </>
   );
 }
 
-/** Ícone de uma aba. Acende quando o tubo chega embaixo dele. */
-function TabIcon({ icon, focused, color }: { icon: IconName; focused: boolean; color: string }) {
+function Face({ icon, label, color }: { icon: IconName; label: string; color: string }) {
+  return (
+    <>
+      <MaterialCommunityIcons name={icon} size={25} color={color} />
+      <Text style={[styles.label, { color }]} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+        {label}
+      </Text>
+    </>
+  );
+}
+
+type ItemProps = {
+  name: string;
+  index: number;
+  slot: number;
+  focused: boolean;
+  color: string;
+  /** 0 com a barra inteira, 1 com a barra recolhida. */
+  collapse: SharedValue<number>;
+  hidden: boolean;
+  onPress: () => void;
+};
+
+/** Uma aba da barra. Ao recolher, o Início vai para o centro do círculo, e as outras deslizam na direção dele e somem. */
+function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress }: ItemProps) {
   const reduce = useReduceMotion();
+  const { icon, label } = TABS[name];
+  const stays = name === 'index';
   const lit = useSharedValue(focused ? 1 : 0);
   useEffect(() => {
-    lit.set(reduce ? (focused ? 1 : 0) : withDelay(focused ? TIME.swap / 2 : 0, withTiming(focused ? 1 : 0, { duration: TIME.fade })));
+    lit.set(reduce ? (focused ? 1 : 0) : withDelay(focused ? TIME.swap / 4 : 0, withTiming(focused ? 1 : 0, { duration: TIME.fade })));
   }, [focused, lit, reduce]);
   const on = useAnimatedStyle(() => ({ opacity: lit.get() }));
   const off = useAnimatedStyle(() => ({ opacity: 1 - lit.get() }));
-  return (
-    <View style={styles.iconBox}>
-      <Animated.View style={off}>
-        <MaterialCommunityIcons name={icon} size={24} color={colors.textSecondary} />
-      </Animated.View>
-      <Animated.View style={[styles.iconLit, { backgroundColor: `${color}1f`, boxShadow: `0 0 16px 6px ${color}1f` }, on]}>
-        <MaterialCommunityIcons name={icon} size={24} color={color} />
-      </Animated.View>
-    </View>
-  );
-}
 
-const TUBE = 22;
-
-/** Tubo embaixo da aba ativa. A ponta da frente sai antes da de trás, e ele estica no caminho. */
-function ActiveTube({ index, slot, color }: { index: number; slot: number; color: string }) {
-  const reduce = useReduceMotion();
-  const head = useSharedValue(index);
-  const tail = useSharedValue(index);
-  useEffect(() => {
-    const move = (duration: number) => withTiming(index, { duration: reduce ? 0 : duration, easing: Easing.out(Easing.cubic) });
-    head.set(move(TIME.swap * 0.7));
-    tail.set(move(TIME.swap));
-  }, [head, index, reduce, tail]);
-  const place = useAnimatedStyle(() => {
-    const middle = (head.get() + tail.get()) / 2;
-    const stretch = (Math.abs(head.get() - tail.get()) * slot) / TUBE;
-    return { transform: [{ translateX: BAR_PADDING + (middle + 0.5) * slot - TUBE / 2 }, { scaleX: 1 + stretch }] };
+  const move = useAnimatedStyle(() => {
+    const p = collapse.get();
+    if (stays) return { transform: [{ translateX: p * (TAB_BAR_HEIGHT / 2 - BORDER - BAR_PADDING - slot / 2) }] };
+    return { opacity: Math.max(0, 1 - p * 1.25), transform: [{ translateX: -p * index * Math.min(slot, 90) * 0.55 }] };
   });
-  return <Animated.View style={[styles.tube, { backgroundColor: core(color), borderColor: color, boxShadow: `0 0 4px ${color}, 0 0 14px 1px ${color}` }, place]} />;
-}
 
-function PlusButton({ color }: { color: string }) {
   return (
-    <Pressable
-      style={styles.item}
-      onPress={() => {
-        haptic.tap();
-        router.push('/novo-post');
-      }}
-      accessibilityRole="button"
-      accessibilityLabel="Novo post">
-      {({ pressed }) => (
-        <Animated.View
-          style={[styles.plus, { backgroundColor: color, transform: [{ scale: pressed ? 0.92 : 1 }], transitionProperty: ['backgroundColor', 'transform'], transitionDuration: 220 }]}>
-          <MaterialCommunityIcons name="plus" size={26} color={colors.onColor} />
+    <Animated.View style={[{ width: slot }, move]}>
+      <Pressable
+        style={styles.item}
+        onPress={onPress}
+        disabled={hidden}
+        tabIndex={hidden ? -1 : 0}
+        aria-hidden={hidden}
+        accessibilityRole="tab"
+        aria-selected={focused}
+        accessibilityLabel={label}>
+        <Animated.View style={[styles.face, off]}>
+          <Face icon={icon} label={label} color={colors.text} />
         </Animated.View>
-      )}
-    </Pressable>
+        <Animated.View style={[styles.face, styles.faceLit, on]} aria-hidden>
+          <Face icon={icon} label={label} color={color} />
+        </Animated.View>
+      </Pressable>
+    </Animated.View>
   );
 }
+
+/** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some enquanto a página desce. */
+function NewPostButton({ color, bottom, collapse, away }: { color: string; bottom: number; collapse: SharedValue<number>; away: boolean }) {
+  const reduce = useReduceMotion();
+  const gone = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) gone.set(away ? 1 : 0);
+    else gone.set(away ? withTiming(1, { duration: TIME.fade }) : withSpring(0, SPRING));
+  }, [away, gone, reduce]);
+  const place = useAnimatedStyle(() => ({
+    opacity: 1 - Math.min(1, Math.max(0, gone.get())),
+    transform: [{ translateY: collapse.get() * FAB_DROP + gone.get() * 90 }, { scale: 1 - gone.get() * 0.4 }],
+  }));
+  return (
+    <Animated.View style={[styles.fabPlace, { bottom, pointerEvents: away ? 'none' : 'auto' }, place]}>
+      <Pressable
+        onPress={() => {
+          haptic.tap();
+          router.push('/novo-post');
+        }}
+        disabled={away}
+        tabIndex={away ? -1 : 0}
+        aria-hidden={away}
+        accessibilityRole="button"
+        accessibilityLabel="Novo post">
+        {({ pressed }) => (
+          <Animated.View
+            style={[
+              styles.fab,
+              { backgroundColor: color, transform: [{ scale: pressed ? 0.94 : 1 }], transitionProperty: ['backgroundColor', 'transform'], transitionDuration: 220 },
+            ]}>
+            <MaterialCommunityIcons name="square-edit-outline" size={27} color={colors.onColor} />
+          </Animated.View>
+        )}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+type Props = BottomTabBarProps & {
+  /** Conteúdo de cada tela, para o Android saber o que desfocar atrás da barra. */
+  blurTargets?: Record<string, RefObject<ComponentRef<typeof View> | null>>;
+};
 
 /**
- * Barra inferior em pílula: quatro abas e o +, 64 de altura e 16 de margem lateral.
- * Liquid Glass no iPhone com iOS 26 ou superior; fundo translúcido com desfoque nos outros.
- * A aba ativa acende na cor do dia. Na área de um esporte nenhuma aba acende, e o + fica da cor dele.
+ * Navegação de baixo: a cápsula com as cinco abas e o botão de Novo post flutuando à direita.
+ * No Início, rolar para baixo recolhe a cápsula em volta do Início e põe o botão na mesma linha; rolar para cima desfaz.
+ * A aba ativa acende na cor do dia e, em Treinos, na cor do esporte aberto.
  */
-export function PillTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
-  const insets = useSafeAreaInsets();
-  const color = useDayColor();
-  const { accent } = useAccent();
+export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props) {
+  const margin = useBarMargin();
+  const space = useTabBarSpace();
+  const dayColor = useDayColor();
+  const sport = useSport();
+  const compact = useHomeCompact();
+  const away = useHiddenByScroll();
   const [width, setWidth] = useState(0);
-  const shown = state.routes.filter((route) => TABS[route.name]);
-  const active = shown.findIndex((route) => route.key === state.routes[state.index].key);
-  const slots = shown.length + 1;
+
+  const current = state.routes[state.index].name;
+  const accent = current === 'treinos' ? MODALITIES[sport].color : colors.action;
+  const collapse = useCollapse(compact);
+
+  useEffect(resetScroll, [state.index]);
+
+  const inner = width - BORDER * 2;
+  const capsule = useAnimatedStyle(() => ({ width: width - collapse.get() * (width - TAB_BAR_HEIGHT) }), [width]);
 
   return (
-    <View pointerEvents="box-none" style={[styles.wrapper, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-      <View style={styles.pill} onLayout={(e) => setWidth(e.nativeEvent.layout.width - BORDER * 2)}>
-        <Background />
-        {width > 0 && active >= 0 && <ActiveTube index={active < PLUS_AT ? active : active + 1} slot={(width - BAR_PADDING * 2) / slots} color={color} />}
-        {shown.map((route, index) => {
-          const tab = TABS[route.name];
-          const focused = active === index;
-
-          const onPress = () => {
-            const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-            if (focused || event.defaultPrevented) return;
-            haptic.select();
-            navigateToTab(route.key);
-          };
-
-          return (
-            <Fragment key={route.key}>
-              {index === PLUS_AT && <PlusButton color={accent} />}
-              <Pressable
-                onPress={onPress}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: focused }}
-                accessibilityLabel={tab.label}
-                style={styles.item}>
-                <TabIcon icon={tab.icon} focused={focused} color={color} />
-              </Pressable>
-            </Fragment>
-          );
-        })}
+    <View style={[styles.layer, { height: space }]}>
+      <View style={[styles.rail, { bottom: margin }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 && (
+          <Animated.View style={[styles.capsule, capsule]} accessibilityRole="tablist">
+            <Glass target={blurTargets?.[current]} />
+            <View style={[styles.row, { width: inner }]}>
+              {state.routes.map((route, index) => {
+                const focused = state.index === index;
+                const onPress = () => {
+                  // Tocar na aba já aberta também avisa a tela, que volta ao topo.
+                  const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                  if (event.defaultPrevented) return;
+                  haptic.select();
+                  if (!focused) navigateToTab(route.key);
+                };
+                return (
+                  <TabItem
+                    key={route.key}
+                    name={route.name}
+                    index={index}
+                    slot={(inner - BAR_PADDING * 2) / state.routes.length}
+                    focused={focused}
+                    color={route.name === 'treinos' ? accent : dayColor}
+                    collapse={collapse}
+                    hidden={compact && route.name !== 'index'}
+                    onPress={onPress}
+                  />
+                );
+              })}
+            </View>
+          </Animated.View>
+        )}
       </View>
+      <NewPostButton color={accent} bottom={margin + TAB_BAR_HEIGHT + FAB_GAP} collapse={collapse} away={away} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrapper: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: SIDE_MARGIN },
-  pill: {
-    height: TAB_BAR_HEIGHT,
-    borderRadius: TAB_BAR_HEIGHT / 2,
-    overflow: 'hidden',
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: BAR_PADDING,
-    borderWidth: BORDER,
-    borderColor: colors.cardBorder,
-  },
-  fallbackTint: { backgroundColor: 'rgba(22, 24, 26, 0.72)' },
-  item: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: MIN_TOUCH },
-  iconBox: {
-    width: 52,
-    height: MIN_TOUCH,
-    borderRadius: MIN_TOUCH / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  plus: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  iconLit: { position: 'absolute', width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  tube: { position: 'absolute', left: 0, bottom: 7, width: TUBE, height: 4, borderRadius: 2, borderWidth: 1 },
+  layer: { position: 'absolute', left: 0, right: 0, bottom: 0, pointerEvents: 'box-none' },
+  rail: { position: 'absolute', left: SIDE_MARGIN, right: SIDE_MARGIN, height: TAB_BAR_HEIGHT, pointerEvents: 'box-none' },
+  capsule: { height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, overflow: 'hidden', borderWidth: BORDER, borderColor: 'rgba(255, 255, 255, 0.22)' },
+  tint: { backgroundColor: 'rgba(15, 17, 22, 0.72)', borderRadius: TAB_BAR_HEIGHT / 2, boxShadow: RIM },
+  /** Largura fixa: ao recolher, a cápsula corta a fileira em vez de espremer os ícones. */
+  row: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: BAR_PADDING },
+  item: { height: TAB_BAR_HEIGHT, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  face: { alignItems: 'center', gap: 2 },
+  faceLit: { position: 'absolute' },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14 },
+  /** O centro do botão fica à mesma distância da borda que o centro do Início recolhido. */
+  fabPlace: { position: 'absolute', right: SIDE_MARGIN + (TAB_BAR_HEIGHT - FAB_SIZE) / 2 },
+  fab: { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(0, 0, 0, 0.45)' },
 });

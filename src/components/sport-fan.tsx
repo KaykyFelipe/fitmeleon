@@ -1,23 +1,22 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router, usePathname } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { BackHandler, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
-import { useTabBarBottom } from '@/components/pill-tab-bar';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MODALITIES, SPRING, TIME, type WorkoutModality } from '@/theme';
-import { chooseSport, SPORTS, useAccent, useSport } from '@/workouts/sport';
-import { resetScroll, useHiddenByScroll } from './hide-on-scroll';
+import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, TIME, type WorkoutModality } from '@/theme';
+import { chooseSport, SPORTS } from '@/workouts/sport';
 
-export const FAB_SIZE = 56;
 const ITEM = 50;
+const RING = ITEM + 12;
+const GAP = 8;
 const STEP = 45;
+const MENU_HEIGHT = SPORTS.length * (RING + GAP);
 
-/** Uma opção do leque: sobe do halter até o lugar dela, com mola. */
+/** Uma opção do leque: desce do botão até o lugar dela, com mola. */
 function Option({ sport, order, current, onPress }: { sport: WorkoutModality; order: number; current: boolean; onPress: () => void }) {
   const reduce = useReduceMotion();
   const out = useSharedValue(reduce ? 1 : 0);
@@ -26,7 +25,7 @@ function Option({ sport, order, current, onPress }: { sport: WorkoutModality; or
   }, [order, out, reduce]);
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, out.get() * 1.6),
-    transform: [{ translateY: (1 - out.get()) * (order + 1) * 40 }, { scale: 0.6 + out.get() * 0.4 }],
+    transform: [{ translateY: (out.get() - 1) * (order + 1) * 40 }, { scale: 0.6 + out.get() * 0.4 }],
   }));
   const { color } = MODALITIES[sport];
   return (
@@ -36,120 +35,80 @@ function Option({ sport, order, current, onPress }: { sport: WorkoutModality; or
         onPress={onPress}
         accessibilityRole="menuitem"
         accessibilityLabel={current ? `${modalityLabel(sport)}, aberto agora` : modalityLabel(sport)}>
-        <Text style={styles.label}>{modalityLabel(sport)}</Text>
         <View style={[styles.ring, { borderColor: current ? colors.text : 'transparent' }]}>
           <View style={[styles.circle, { backgroundColor: color, boxShadow: `0 0 16px 1px ${color}66` }]}>
             <MaterialCommunityIcons name={MODALITY_ICON[sport]} size={25} color={colors.onColor} />
           </View>
         </View>
+        <Text style={styles.label}>{modalityLabel(sport)}</Text>
       </Pressable>
     </Animated.View>
   );
 }
 
-/** Halter flutuante das cinco abas: abre o leque de esportes, e cada um leva à sua área, na sua cor. */
-export function SportFan() {
+/** Botão "Tipo de treino", no alto da área de Treinos. Abre o leque de esportes, e cada um leva à sua área, na sua cor. */
+export function SportFan({ sport }: { sport: WorkoutModality }) {
   const reduce = useReduceMotion();
-  const bottom = useTabBarBottom() + 14;
-  const path = usePathname();
-  const sport = useSport();
-  const { inSport, accent } = useAccent();
-  const scrolled = useHiddenByScroll();
-  const [open, setOpen] = useState(false);
-  const away = scrolled && !open;
+  const window = useWindowDimensions();
+  const button = useRef<ComponentRef<typeof View>>(null);
+  const [anchor, setAnchor] = useState<{ top: number; left: number } | null>(null);
+  const { color } = MODALITIES[sport];
+  const close = () => setAnchor(null);
 
-  useEffect(resetScroll, [path]);
-
-  useEffect(() => {
-    if (!open) return;
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setOpen(false);
-      return true;
-    });
-    const escape = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    if (Platform.OS === 'web') window.addEventListener('keydown', escape);
-    return () => {
-      back.remove();
-      if (Platform.OS === 'web') window.removeEventListener('keydown', escape);
-    };
-  }, [open]);
-
-  const turn = useSharedValue(0);
-  const gone = useSharedValue(0);
-  useEffect(() => {
-    turn.set(reduce ? (open ? 1 : 0) : withTiming(open ? 1 : 0, { duration: TIME.swap, easing: Easing.out(Easing.cubic) }));
-  }, [open, reduce, turn]);
-  useEffect(() => {
-    if (reduce) gone.set(away ? 1 : 0);
-    else gone.set(away ? withTiming(1, { duration: TIME.fade }) : withSpring(0, SPRING));
-  }, [away, gone, reduce]);
-
-  const place = useAnimatedStyle(() => ({ opacity: 1 - Math.min(1, gone.get()), transform: [{ translateY: gone.get() * 90 }, { scale: 1 - gone.get() * 0.4 }] }));
-  const dumbbell = useAnimatedStyle(() => ({ opacity: 1 - turn.get(), transform: [{ rotate: `${turn.get() * 90}deg` }] }));
-  const cross = useAnimatedStyle(() => ({ opacity: turn.get(), transform: [{ rotate: `${(turn.get() - 1) * 90}deg` }] }));
+  const open = () => {
+    haptic.tap();
+    // Em tela baixa, o leque sobe o que for preciso para caber inteiro.
+    button.current?.measureInWindow((x, y, _w, h) => setAnchor({ left: x, top: Math.max(8, Math.min(y + h + 10, window.height - MENU_HEIGHT - 8)) }));
+  };
 
   const pick = (next: WorkoutModality) => {
     haptic.select();
-    setOpen(false);
+    close();
     chooseSport(next);
-    resetScroll();
-    router.navigate('/treinos');
   };
 
   return (
-    <View style={styles.layer} accessibilityViewIsModal={open} onAccessibilityEscape={() => setOpen(false)}>
-      {open && (
-        <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)} style={styles.backdrop}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setOpen(false)} accessibilityRole="button" accessibilityLabel="Fechar os esportes" />
-          <View style={[styles.options, { bottom: bottom + FAB_SIZE + 14 }]} accessibilityRole="menu">
-            {SPORTS.map((s, i) => (
-              <Option key={s} sport={s} order={SPORTS.length - 1 - i} current={inSport && s === sport} onPress={() => pick(s)} />
-            ))}
-          </View>
-        </Animated.View>
-      )}
-      <Animated.View style={[styles.place, { bottom, pointerEvents: away ? 'none' : 'auto' }, place]}>
-        <Pressable
-          onPress={() => {
-            haptic.tap();
-            setOpen(!open);
-          }}
-          disabled={away}
-          aria-hidden={away}
-          aria-expanded={open}
-          accessibilityRole="button"
-          accessibilityLabel={open ? 'Fechar' : 'Treinar: escolher o esporte'}>
-          {({ pressed }) => (
-            <Animated.View
-              style={[
-                styles.fab,
-                { backgroundColor: accent, transform: [{ scale: pressed ? 0.94 : 1 }], transitionProperty: ['backgroundColor', 'transform'], transitionDuration: 220 },
-              ]}>
-              <Animated.View style={[styles.icon, dumbbell]}>
-                <MaterialCommunityIcons name="dumbbell" size={27} color={colors.onColor} />
-              </Animated.View>
-              <Animated.View style={[styles.icon, cross]}>
-                <MaterialCommunityIcons name="close" size={28} color={colors.onColor} />
-              </Animated.View>
-            </Animated.View>
+    <>
+      <Pressable
+        ref={button}
+        onPress={open}
+        style={({ pressed }) => [styles.button, { borderColor: `${color}80` }, pressed && styles.pressed]}
+        accessibilityRole="button"
+        aria-expanded={anchor !== null}
+        accessibilityLabel={`Tipo de treino: ${modalityLabel(sport)}`}>
+        <MaterialCommunityIcons name="swap-horizontal" size={20} color={color} />
+        <Text style={styles.buttonText}>Tipo de treino</Text>
+        <MaterialCommunityIcons name={anchor ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
+      </Pressable>
+
+      <Modal visible={anchor !== null} transparent animationType="none" onRequestClose={close}>
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={styles.backdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel="Fechar os tipos de treino" />
+          {anchor && (
+            <View style={[styles.options, anchor]} accessibilityRole="menu">
+              {SPORTS.map((s, i) => (
+                <Option key={s} sport={s} order={i} current={s === sport} onPress={() => pick(s)} />
+              ))}
+            </View>
           )}
-        </Pressable>
-      </Animated.View>
-    </View>
+        </Animated.View>
+      </Modal>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  layer: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(11, 12, 13, 0.86)' },
-  options: { position: 'absolute', right: 17, gap: 8, alignItems: 'flex-end' },
-  option: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  button: {
+    alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: MIN_TOUCH / 2,
+    borderWidth: 1, backgroundColor: colors.card,
+  },
+  buttonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
+  backdrop: { flex: 1, backgroundColor: 'rgba(11, 12, 13, 0.94)' },
+  options: { position: 'absolute', gap: GAP, alignItems: 'flex-start' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 12 },
   pressed: { opacity: 0.7 },
   label: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
-  /** Sobra 3 de cada lado para o anel do esporte aberto; centralizado com o halter. */
-  ring: { width: ITEM + 12, height: ITEM + 12, borderRadius: (ITEM + 12) / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  /** Sobra em volta do círculo para o anel do esporte aberto. */
+  ring: { width: RING, height: RING, borderRadius: RING / 2, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   circle: { width: ITEM, height: ITEM, borderRadius: ITEM / 2, alignItems: 'center', justifyContent: 'center' },
-  place: { position: 'absolute', right: 20 },
-  fab: { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(0, 0, 0, 0.45)' },
-  icon: { position: 'absolute' },
 });

@@ -28,6 +28,10 @@
 | 22/12/2026 | O + troca de lugar com o halter: o + entra na barra inferior e o halter vira o botão flutuante, que abre um leque só com os esportes. | Cliente |
 | 22/12/2026 | Cada esporte tem a sua área, e o layout muda para a cor dele: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. | Cliente |
 | 22/12/2026 | O halter aparece em todas as abas, e o aparelho lembra o último esporte. Fora da área de treino continuam valendo a cor do dia e os botões verdes. | Proposta do desenvolvimento |
+| 22/12/2026 | Navegação nova, no lugar do + na barra e do halter flutuante: a barra tem Início, Treinos, Dieta, Evolução e Perfil; o Novo post é o botão flutuante, com lápis; e o esporte se escolhe no botão Tipo de treino, dentro de Treinos. | Cliente |
+| 22/12/2026 | No Início, rolar para baixo recolhe o topo e a barra, e ficam só Início e Novo post. Rolar para cima traz tudo de volta, mesmo no meio do feed. | Cliente |
+| 22/12/2026 | O topo do Início usa a logo em neon. As telas antes do login continuam com a branca. | Cliente |
+| 22/12/2026 | Nas outras abas a barra fica inteira, e só o botão de Novo post some ao rolar para baixo. Tocar em Início com ele aberto volta ao topo. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
