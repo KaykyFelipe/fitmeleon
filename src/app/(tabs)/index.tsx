@@ -1,10 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
+import { useScrollToTop } from 'expo-router';
+import { useImperativeHandle, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { trackScroll } from '@/components/hide-on-scroll';
-import { HomeHeader, type HomeTab } from '@/components/home-header';
+import { trackHomeScroll, useHomeCompact } from '@/components/hide-on-scroll';
+import { HomeHeader, useHomeHeaderHeight, type HomeTab } from '@/components/home-header';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
+import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts } from '@/theme';
 
 const EMPTY_TEXT: Record<HomeTab, string> = {
@@ -15,12 +17,25 @@ const EMPTY_TEXT: Record<HomeTab, string> = {
 
 export default function HomeScreen() {
   const [tab, setTab] = useState<HomeTab>('Para você');
+  const top = useHomeHeaderHeight();
   const bottom = useTabBarSpace();
+  const reduce = useReduceMotion();
+  const compact = useHomeCompact();
+  const feed = useRef<ComponentRef<typeof ScrollView>>(null);
+  const toTop = useRef<{ scrollToTop: () => void }>(null);
+  // Tocar em Início com o Início aberto volta ao topo, onde a navegação aparece inteira.
+  useImperativeHandle(toTop, () => ({ scrollToTop: () => feed.current?.scrollTo({ y: 0, animated: !reduce }) }), [reduce]);
+  useScrollToTop(toTop);
 
   return (
     <View style={styles.screen}>
-      <HomeHeader active={tab} onChange={setTab} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottom }]} onScroll={trackScroll} scrollEventThrottle={32}>
+      <HomeHeader active={tab} onChange={setTab} hidden={compact} />
+      <ScrollView
+        ref={feed}
+        contentContainerStyle={[styles.content, { paddingTop: top + 16, paddingBottom: bottom }]}
+        scrollIndicatorInsets={{ top }}
+        onScroll={trackHomeScroll}
+        scrollEventThrottle={16}>
         <View style={styles.empty}>
           <MaterialCommunityIcons name="leaf" size={32} color={colors.logoGreen} />
           <Text style={styles.emptyTitle}>Nada por aqui ainda</Text>

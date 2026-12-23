@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { usePathname } from 'expo-router';
 import { useSyncExternalStore } from 'react';
 
-import { colors, MODALITIES, type WorkoutModality } from '@/theme';
+import type { WorkoutModality } from '@/theme';
 
 /** Esporte aberto na área de treino. O aparelho lembra o último, para a pessoa voltar direto ao dela. */
 
@@ -41,11 +40,4 @@ export function useSport(): WorkoutModality {
     () => current,
     () => 'gym',
   );
-}
-
-/** Na área de um esporte, os botões da barra e o halter ficam da cor dele; fora dela, no verde das ações. */
-export function useAccent(): { inSport: boolean; accent: string } {
-  const sport = useSport();
-  const inSport = usePathname() === '/treinos';
-  return { inSport, accent: inSport ? MODALITIES[sport].color : colors.action };
 }

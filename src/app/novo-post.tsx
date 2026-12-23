@@ -4,7 +4,7 @@ import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { colors, fonts } from '@/theme';
 
-/** Destino do + da barra. O menu com os seis tipos de post e a publicação chegam com o feed, na etapa 3. */
+/** Destino do botão de escrever. O menu com os seis tipos de post e a publicação chegam com o feed, na etapa 3. */
 export default function NovoPostScreen() {
   return (
     <View style={styles.screen}>

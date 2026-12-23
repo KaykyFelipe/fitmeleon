@@ -5,12 +5,20 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, MIN_TOUCH, TIME } from '@/theme';
 
-type Props<T extends string> = { tabs: readonly T[]; active: T; onChange: (tab: T) => void };
+type Props<T extends string> = {
+  tabs: readonly T[];
+  active: T;
+  onChange: (tab: T) => void;
+  /** Fora da tela: sai do toque e da ordem de foco. */
+  hidden?: boolean;
+  /** Letra de título, no topo do Início. */
+  titled?: boolean;
+};
 
 const BAR = 48;
 
 /** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 320 ms. */
-export function SlidingTabs<T extends string>({ tabs, active, onChange }: Props<T>) {
+export function SlidingTabs<T extends string>({ tabs, active, onChange, hidden = false, titled = false }: Props<T>) {
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   const index = tabs.indexOf(active);
@@ -26,8 +34,17 @@ export function SlidingTabs<T extends string>({ tabs, active, onChange }: Props<
   return (
     <View style={styles.tabs} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {tabs.map((tab) => (
-        <Pressable key={tab} onPress={() => onChange(tab)} accessibilityRole="tab" aria-selected={tab === active} style={styles.tab}>
-          <Text style={[styles.text, tab === active && styles.textActive]}>{tab}</Text>
+        <Pressable
+          key={tab}
+          onPress={() => onChange(tab)}
+          disabled={hidden}
+          tabIndex={hidden ? -1 : 0}
+          accessibilityRole="tab"
+          aria-selected={tab === active}
+          style={styles.tab}>
+          <Text style={[styles.text, tab === active && styles.textActive, titled && styles.titled]} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            {tab}
+          </Text>
         </Pressable>
       ))}
       {width > 0 && <Animated.View style={[styles.bar, bar]} />}
@@ -40,5 +57,6 @@ const styles = StyleSheet.create({
   tab: { flex: 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.textSecondary },
   textActive: { fontFamily: fonts.bodySemiBold, color: colors.text },
+  titled: { fontFamily: fonts.titleMedium, fontSize: 16 },
   bar: { position: 'absolute', left: 0, bottom: 0, width: BAR, height: 3, borderRadius: 2, backgroundColor: colors.action },
 });

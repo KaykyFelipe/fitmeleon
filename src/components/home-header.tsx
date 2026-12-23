@@ -1,54 +1,61 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SlidingTabs } from '@/components/sliding-tabs';
+import { useCollapse } from '@/lib/use-collapse';
 import { colors, MIN_TOUCH } from '@/theme';
 
 export const HOME_TABS = ['Para você', 'Seguindo', 'Explorar'] as const;
 export type HomeTab = (typeof HOME_TABS)[number];
 
-type Props = { active: HomeTab; onChange: (tab: HomeTab) => void; hasNotifications?: boolean };
+const TOP_GAP = 4;
+const LINE = StyleSheet.hairlineWidth;
+
+/** Altura do cabeçalho aberto. O feed começa embaixo dele e não muda de lugar quando ele se recolhe. */
+export const useHomeHeaderHeight = (): number => useSafeAreaInsets().top + TOP_GAP + MIN_TOUCH * 2 + LINE;
+
+type Props = { active: HomeTab; onChange: (tab: HomeTab) => void; hidden: boolean; hasNotifications?: boolean };
 
 /**
- * Topo fixo do Início: logo, notificações com ponto verde e as abas Para você, Seguindo e Explorar.
- * O ícone de mensagens fica oculto até existir mensagem direta
- * (Proposta da especificação).
+ * Topo do Início, por cima do feed: logo em neon no centro, notificações com ponto verde à direita e as abas
+ * Para você, Seguindo e Explorar. Recolhido, sobe inteiro e fica só uma faixa escura atrás do relógio do celular.
+ * O ícone de mensagens fica oculto até existir mensagem direta (Proposta da especificação).
  */
-export function HomeHeader({ active, onChange, hasNotifications = false }: Props) {
+export function HomeHeader({ active, onChange, hidden, hasNotifications = false }: Props) {
   const insets = useSafeAreaInsets();
+  const height = useHomeHeaderHeight();
+  const collapse = useCollapse(hidden);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: -collapse.get() * height }] }), [height]);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
-      <View style={styles.topRow}>
-        <Image
-          source={require('@/assets/brand/fitmeleon-logotipo-branco.png')}
-          style={styles.logo}
-          contentFit="contain"
-          accessibilityLabel="Fitmeleon"
-        />
-        <Pressable style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Notificações">
-          <MaterialCommunityIcons name="bell-outline" size={24} color={colors.text} />
-          {hasNotifications && <View style={styles.dot} />}
-        </Pressable>
-      </View>
-
-      <SlidingTabs tabs={HOME_TABS} active={active} onChange={onChange} />
+    <View style={styles.layer}>
+      <Animated.View style={[styles.header, { height, paddingTop: insets.top + TOP_GAP, pointerEvents: hidden ? 'none' : 'auto' }, slide]} aria-hidden={hidden}>
+        <View style={styles.topRow}>
+          <Image source={require('@/assets/brand/fitmeleon-logotipo-neon.png')} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
+          <Pressable style={styles.bell} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel="Notificações">
+            <MaterialCommunityIcons name="bell-outline" size={24} color={colors.text} />
+            {hasNotifications && <View style={styles.dot} />}
+          </Pressable>
+        </View>
+        <SlidingTabs tabs={HOME_TABS} active={active} onChange={onChange} hidden={hidden} titled />
+      </Animated.View>
+      <View style={[styles.statusBar, { height: insets.top }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    backgroundColor: colors.background,
-    paddingHorizontal: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.divider,
-  },
-  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  logo: { width: 132, height: 18 },
-  iconButton: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  /** Vem antes do feed para o leitor de tela, e o `zIndex` põe por cima dele. */
+  layer: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, pointerEvents: 'box-none' },
+  header: { backgroundColor: colors.background, paddingHorizontal: 16, borderBottomWidth: LINE, borderBottomColor: colors.divider },
+  statusBar: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.background, pointerEvents: 'none' },
+  topRow: { height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  /** A imagem tem uma folga em volta das letras, para o brilho. */
+  logo: { width: 148, height: 24 },
+  bell: { position: 'absolute', right: -8, width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',
     top: 10,

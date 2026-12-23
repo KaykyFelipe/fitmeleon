@@ -28,11 +28,11 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Na barra inferior: **Início, + (Novo post), Dieta, Evolução e Perfil**. O **halter** flutua no canto direito, acima da barra, e abre o leque de esportes: **Academia, Corrida, Crossfit e Casa**. Cada um leva à sua área de treino. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra. Na área de Treinos, o botão **Tipo de treino** troca entre **Academia, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
-- **Início** → Feed (Para você, Seguindo, Explorar) → Menu do + (seis tipos de post) → Novo post (publica e volta ao feed).
+- **Início** → Feed (Para você, Seguindo, Explorar) → Menu do Novo post (seis tipos) → Novo post (publica e volta ao feed).
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Halter** → leque de esportes → área do esporte: corpo pintado, começar ou registrar o treino, números e os três últimos treinos. Academia tem também fichas A, B e C → ficha aberta → treino ao vivo. Biblioteca de exercícios em todas, menos Corrida.
+- **Treinos** → área do último esporte aberto (Tipo de treino troca de esporte): corpo pintado, começar ou registrar o treino, números e os três últimos treinos. Academia tem também fichas A, B e C → ficha aberta → treino ao vivo. Biblioteca de exercícios em todas, menos Corrida.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade.
 - **Dieta**: tela ainda não desenhada.
 
@@ -61,10 +61,13 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 ## 3. Telas
 
 ### Início
-- **Topo fixo:** logo, mensagens, notificações com ponto verde e as abas Para você, Seguindo e Explorar. A barrinha verde desliza até a aba ativa. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
+- **Topo:** logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. A barrinha verde desliza até a aba ativa. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
+- **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando.
+- **Ao rolar para cima:** tudo volta, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
+- **Tocar em Início com o Início aberto** volta ao topo do feed.
 - **Todo post tem:** foto do autor com aro na cor da modalidade, nome, tempo, tipo e detalhe, menu "…", curtir com número, comentar com número e compartilhar.
 - **Curtir:** o coração se preenche com a cor da modalidade.
-- **Botão +:** fica na barra inferior, logo depois do Início, e aparece em todas as abas.
+- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra e aparece em todas as abas; fora do Início, some ao rolar para baixo e volta ao rolar para cima.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -80,14 +83,14 @@ O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de
 ### Explorar
 O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em alta perto de você e Quem combina com você. **Proposta:** a versão 1 entrega busca de pessoas, posts em alta e sugestões de quem seguir. Os desafios ficam para a etapa seguinte.
 
-### Menu do + e Novo post
-1. O toque no + abre o fundo desfocado com a pergunta "Que cor tem seu dia hoje?".
+### Menu e tela do Novo post
+1. O toque no botão de Novo post abre o fundo desfocado com a pergunta "Que cor tem seu dia hoje?".
 2. As opções sobem em cascata: Refeição, Treino, Corrida, Crossfit, Casa e Progresso.
 3. A escolha abre o Novo post já com o tipo marcado. O tipo não é perguntado de novo.
 4. A tela tem só texto, foto ou vídeo, câmera e local. O botão Postar usa a cor do tipo.
 5. O post publicado aparece no topo do feed.
 
-**Estado atual (22/12/2026):** o + já está na barra, mas ainda abre um aviso de que os posts chegam junto com o feed, na etapa 3.
+**Estado atual (22/12/2026):** o botão já está nas abas, mas ainda abre um aviso de que os posts chegam junto com o feed, na etapa 3.
 
 | Tipo | Texto de convite |
 |---|---|
@@ -121,9 +124,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-Cada esporte tem a sua área, com a sua cor: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. Título, luz do alto da tela, cartões, gráficos, o halter e o + da barra ficam nessa cor. Ao sair da área, o halter e o + voltam ao verde.
+Cada esporte tem a sua área, com a sua cor: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. Título, luz do alto da tela, cartões, gráficos, a aba Treinos acesa na barra e o botão de Novo post ficam nessa cor. Ao sair da área, o botão volta ao verde.
 
-**Leque de esportes.** O toque no halter escurece a tela, o halter vira um X e os quatro esportes sobem em cascata, cada um com nome, ícone e cor. Só há esportes ali: refeição e progresso ficam no +. Fecha no X, fora dele ou com o voltar do celular. O halter some ao rolar para baixo e volta com mola ao rolar para cima. O aparelho lembra o último esporte aberto, e os outros caminhos para a área de treino levam a ele.
+**Tipo de treino.** O botão no alto da área escurece a tela e abre um leque: os quatro esportes descem em cascata, cada um com nome, ícone e cor, e o aberto tem um anel branco. Só há esportes ali: refeição e progresso ficam no Novo post. Fecha fora dele ou com o voltar do celular. O aparelho lembra o último esporte aberto, e a aba Treinos leva a ele.
 
 | Área | O que tem |
 |---|---|
@@ -283,7 +286,7 @@ Volume é a soma de repetições × carga de todas as séries.
 
 ## 5. Identidade visual
 
-O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão + e a aba ativa.
+O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão de Novo post e a aba ativa.
 
 | Uso | Cor |
 |---|---|
@@ -305,8 +308,8 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 - **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding e nos carimbos de conquista. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
-- **Barra inferior:** pílula com quatro abas e o +, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); nos outros, fundo translúcido com desfoque. Um tubo de neon desliza até a aba ativa.
-- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes, menos na área de um esporte: lá nenhuma aba acende, e o halter e o + ficam da cor dele.
+- **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
+- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes, menos na área de um esporte: lá a aba Treinos e o botão de Novo post ficam da cor dele.
 
 ### Neon
 
@@ -323,8 +326,9 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 
 | Momento | Comportamento |
 |---|---|
-| Halter some e volta | Some em 180 ms e volta com mola |
-| Leque de esportes | O halter vira X em 320 ms. Os esportes sobem com 45 ms de diferença, com mola |
+| Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
+| Novo post nas outras abas | Some em 180 ms e volta com mola |
+| Leque de esportes | Os esportes descem com 45 ms de diferença, com mola |
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
 | Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
 | Novo post | Sobe de baixo em 420 ms |
@@ -332,7 +336,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Linha que se desenha | 800 ms |
 | Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
 | Pasta | A frente tomba 62°, com mola, e a luz sai de dentro |
-| Barrinha das abas de texto e tubo da barra inferior | Deslizam em 320 ms. O tubo estica no caminho |
+| Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
 | Sequência | O número sobe de 0 em 900 ms e os dias surgem em cascata |
@@ -408,7 +412,7 @@ Garmin Connect: depois da versão 1
 | Parte | Escolha | Motivo |
 |---|---|---|
 | App | Expo SDK 58, TypeScript, Expo Router | Versão estável hoje (58.1). O SDK 59 está em beta |
-| Animações | Reanimated e Gesture Handler | A mola do + e o gráfico que se desenha |
+| Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
@@ -480,7 +484,7 @@ Depois da versão 1: gravar corrida ao vivo, Garmin direto, desafios, plano sema
 | Telas editáveis | Canvas do app: Início, Perfil e Conexões de saúde |
 | Vídeo de referência | Fitmeleon app v4.mp4 |
 | Chama e medalhas 3D | Fitmeleon app v5.mp4 |
-| Menu do + e Novo post | Fitmeleon app v2.mp4 |
+| Menu e tela do Novo post | Fitmeleon app v2.mp4 |
 | 12 medalhas em PNG, 800 × 1100 | Fitmeleon medalhas v2.zip |
 | Logos e ícones por modalidade, em SVG e PNG | Fitmeleon logos v4.zip |
 
