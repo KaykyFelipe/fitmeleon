@@ -4,6 +4,21 @@ build:
   name: IPA sem assinatura
   steps:
     - eas/checkout
+    - run:
+        name: Conferir as chaves do Firebase
+        command: |
+          faltando=0
+          for nome in API_KEY AUTH_DOMAIN PROJECT_ID STORAGE_BUCKET MESSAGING_SENDER_ID APP_ID; do
+            if [ -z "$(printenv "EXPO_PUBLIC_FIREBASE_$nome")" ]; then
+              echo "Falta EXPO_PUBLIC_FIREBASE_$nome no ambiente preview do Expo."
+              faltando=1
+            fi
+          done
+          if [ "$faltando" = 1 ]; then
+            echo "Envie com: npx eas-cli@latest env:push preview --path .env"
+            exit 1
+          fi
+          echo "As seis chaves do Firebase estão presentes."
     - eas/use_npm_token
     - eas/install_node_modules
     - eas/resolve_build_config

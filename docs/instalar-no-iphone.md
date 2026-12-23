@@ -25,6 +25,11 @@ Envie as variáveis do `.env` ao Expo. O `.env` não vai junto com o projeto e, 
 npx eas-cli@latest env:push preview --path .env
 ```
 
+Confira se as seis chaves do Firebase chegaram, porque elas entram no app na hora da compilação:
+```bash
+npx eas-cli@latest env:list preview
+```
+
 ## 2. Gerar o .ipa
 ```bash
 npx eas-cli@latest build --platform ios --profile sideload
