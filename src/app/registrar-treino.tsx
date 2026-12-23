@@ -20,7 +20,7 @@ import { dayId, formProblem, hasContent, MANUAL, onlyDigits, toActivity, type Ma
 import { saveWorkout, useWorkoutDraft } from '@/workouts/save';
 
 const TEXTS: Record<ManualModality, { header: string; title: string; placeholder: string }> = {
-  gym: { header: 'Treino de academia', title: 'Nome do treino', placeholder: 'Ex.: Costas e bíceps' },
+  gym: { header: 'Treino de musculação', title: 'Nome do treino', placeholder: 'Ex.: Costas e bíceps' },
   crossfit: { header: 'WOD', title: 'Nome do WOD', placeholder: 'Ex.: Fran' },
   home: { header: 'Treino em casa', title: 'Nome do treino', placeholder: 'Ex.: 5 rounds na sala' },
 };
@@ -165,6 +165,19 @@ export default function RegistrarTreinoScreen() {
                   <Toggle value={form.record} onValueChange={(record) => change({ record })} accessibilityLabel="Foi meu recorde nesse WOD" />
                 </View>
               </>
+            )}
+
+            {modality === 'home' && (
+              <Field label="Rounds, se você contou">
+                <Input
+                  value={form.rounds}
+                  onChangeText={(t) => change({ rounds: onlyDigits(t) })}
+                  inputMode="numeric"
+                  maxLength={2}
+                  placeholder="rounds"
+                  accessibilityLabel="Rounds"
+                />
+              </Field>
             )}
 
             {modality === 'home' && (

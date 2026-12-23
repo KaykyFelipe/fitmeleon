@@ -4,14 +4,18 @@ import { createRef, useState, type ComponentRef } from 'react';
 import { StyleSheet, type View } from 'react-native';
 
 import { PillTabBar } from '@/components/pill-tab-bar';
+import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { colors } from '@/theme';
+import { useSportSync } from '@/workouts/sport';
 
 const newTarget = () => createRef<ComponentRef<typeof View>>();
 
 /** Início, Treinos, Dieta, Evolução e Perfil, na ordem da barra. Uma tela se dissolve na outra. */
 export default function TabsLayout() {
   const reduce = useReduceMotion();
+  const { user } = useAuth();
+  useSportSync(user?.uid);
   const [targets] = useState(() => ({ index: newTarget(), treinos: newTarget(), dieta: newTarget(), evolucao: newTarget(), perfil: newTarget() }));
   return (
     <Tabs

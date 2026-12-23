@@ -3,7 +3,7 @@ import type { WorkoutModality } from '../theme/modalities.ts';
 import { findExercise } from './catalog.ts';
 import type { Muscle } from './muscles.ts';
 
-/** Cores do corpo na área de treino. Lá cada esporte manda só os treinos dele; com vários, cada músculo fica da cor da modalidade que mais trabalhou ele nos últimos 7 dias. */
+/** Cores do corpo na Evolução, com todos os tipos de treino: cada músculo fica da cor da modalidade que mais trabalhou ele nos últimos 7 dias. */
 
 export const PAINT_DAYS = 7;
 

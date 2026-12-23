@@ -96,7 +96,7 @@ test('vira atividade com horário exato, recorde e só o que foi feito', () => {
   assert.deepEqual([a.startAt.getTime(), a.durationS, a.modality], [T0, 47 * 60, 'gym']);
   assert.deepEqual(a.sets.map((x) => [x.exercise, x.weightKg, x.record]), [['Supino reto', 52.5, true], ['Tríceps na polia', 5, false]]);
   assert.equal(sessionActivity({ ...s, title: ' Peito pesado ' }, history).title, 'Peito pesado');
-  assert.equal(defaultTitle(session(['Inventado'])), 'Treino de academia');
+  assert.equal(defaultTitle(session(['Inventado'])), 'Treino de musculação');
 });
 
 test('treino que passa da meia-noite começa no dia certo e tem limite', () => {

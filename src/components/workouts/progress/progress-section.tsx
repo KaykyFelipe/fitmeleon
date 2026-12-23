@@ -32,7 +32,7 @@ function Spark({ values, color }: { values: number[]; color: string }) {
   );
 }
 
-/** Exercícios treinados há menos tempo, com o último número e o caminho até ele. Some enquanto não há treino de academia. */
+/** Exercícios treinados há menos tempo, com o último número e o caminho até ele. Some enquanto não há treino de musculação. */
 export function ProgressSection({ activities }: { activities: Activity[] }) {
   const clock = useMoveClock();
   const [all, setAll] = useState(false);

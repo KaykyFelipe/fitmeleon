@@ -2,110 +2,106 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
+import Animated, { SlideInDown, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Folder, folderHeight } from '@/components/neon';
+import { Folder } from '@/components/neon';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { Thumb } from '@/components/workouts/exercise-picker';
-import { Papers } from '@/components/workouts/folder-papers';
+import { Papers, PAPERS_ABOVE } from '@/components/workouts/folder-papers';
 import { useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES, SPRING } from '@/theme';
+import { colors, fonts, GLIDE, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
 import { count, kg } from '@/workouts/describe';
-import { heaviest, lastSets, start, type LiveSession } from '@/workouts/live';
-import { openLiveSession, putLiveSession } from '@/workouts/live-store';
-import { useMyPlans } from '@/workouts/plan-store';
-import { planMeta, planSession, type Plan } from '@/workouts/plans';
-import { newId } from '@/workouts/save';
+import { heaviest, lastSets } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
+import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
+import { exerciseText, planMeta, type Plan, type PlanExercise } from '@/workouts/plans';
 
-const { color } = MODALITIES.gym;
+const HEIGHT = 250;
 
-/** Monta o treino pela ficha e já liga o relógio. */
-const beginPlan = (uid: string, plan: Plan, history: Activity[]) => putLiveSession(uid, start(planSession(plan, newId(), history), Date.now()));
+/** Título da lista e botão, no jeito de cada treino. Corrida não se faz pelo app. */
+const WORDS: Record<WorkoutModality, { list: string; begin: string | null }> = {
+  gym: { list: 'Exercícios', begin: 'Iniciar treino' },
+  crossfit: { list: 'Movimentos', begin: 'Registrar WOD' },
+  home: { list: 'Exercícios', begin: 'Registrar treino' },
+  run: { list: 'Partes da corrida', begin: null },
+};
+
+/** "4 séries de 10 · Última vez: 60 kg", "45 repetições", "6 × 400 m" */
+function detail({ modality, rounds, format }: Plan, e: PlanExercise, history: Activity[]): string {
+  if (modality === 'run') return exerciseText(modality, e);
+  const each = (rounds ?? 1) > 1 || format === 'AMRAP' || format === 'EMOM';
+  if (modality !== 'gym') return [exerciseText(modality, e), e.reps > 0 && each && 'em cada round'].filter(Boolean).join(' ');
+  const best = heaviest(lastSets(history, e.name));
+  return `${count(e.sets, 'série', 'séries')} de ${e.reps}${best && best.kg > 0 ? ` · Última vez: ${kg(best.kg)}` : ''}`;
+}
 
 /** A pasta abre sozinha ao entrar; tocar nela fecha e abre. */
-function OpenFolder({ plan, meta, clock }: { plan: Plan; meta: string; clock: ReturnType<typeof useMoveClock> }) {
-  const width = Math.min(useWindowDimensions().width, 560) - 32;
+function OpenFolder({ plan, history, meta, clock }: { plan: Plan; history: Activity[]; meta: string; clock: ReturnType<typeof useMoveClock> }) {
+  const width = Math.min(useWindowDimensions().width - 32, 338);
   const reduce = useReduceMotion();
   const [opened, setOpened] = useState(true);
   const open = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
-    open.set(reduce ? 1 : withDelay(180, withSpring(1, SPRING)));
+    open.set(reduce ? 1 : withDelay(180, withSpring(1, GLIDE)));
   }, [open, reduce]);
   const toggle = () => {
     const to = opened ? 0 : 1;
-    open.set(reduce ? to : withSpring(to, SPRING));
+    open.set(reduce ? to : withSpring(to, GLIDE));
     setOpened(!opened);
   };
   return (
-    <View style={{ paddingTop: folderHeight(width) * 0.36 }}>
-      <Tap onPress={toggle} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta da ficha ${plan.letter}`}>
-        <Folder tab={plan.letter} name={plan.name} meta={meta} modality="gym" width={width} lit open={open}>
-          <Papers names={plan.exercises.map((e) => e.name)} open={open} width={width} color={color} clock={clock} />
+    <View style={styles.folder}>
+      <Tap onPress={toggle} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta ${plan.name}`}>
+        <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={HEIGHT} side={0} nameSize={30} open={open}>
+          <Papers plan={plan} history={history} open={open} width={width} clock={clock} />
         </Folder>
       </Tap>
     </View>
   );
 }
 
-export default function FichaScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+type ReadyProps = { plan: Plan; uid: string | undefined; activities: ReturnType<typeof useMyActivities> };
+
+function Ready({ plan, uid, activities }: ReadyProps) {
   const insets = useSafeAreaInsets();
+  const reduce = useReduceMotion();
   const clock = useMoveClock();
-  const { user } = useAuth();
-  const uid = user?.uid;
-  const plans = useMyPlans(uid);
-  const activities = useMyActivities(uid);
-  const [live, setLive] = useState<LiveSession | null>(null);
+  const [other, setOther] = useState<{ planId: string | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { modality } = plan;
 
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       setConfirming(false);
-      if (uid) openLiveSession(uid).then((s) => alive && setLive(s));
+      if (uid) openWorkout(uid, modality).then((w) => alive && setOther(w));
       return () => {
         alive = false;
       };
-    }, [uid]),
+    }, [modality, uid]),
   );
 
-  const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined;
-  if (!plan) {
-    return (
-      <View style={styles.screen}>
-        <ScreenHeader title="Ficha" fallback="/treinos" />
-        {plans.status === 'loading' ? (
-          <ActivityIndicator style={styles.loading} color={color} />
-        ) : (
-          <Text style={[card.text, styles.notice]}>
-            {plans.status === 'error' ? 'Não deu para carregar esta ficha. Confira a internet e tente de novo.' : 'Esta ficha não existe mais.'}
-          </Text>
-        )}
-      </View>
-    );
-  }
-
+  const { color } = MODALITIES[plan.modality];
+  const words = WORDS[plan.modality];
   const history = activities.status === 'ready' ? activities.value : [];
-  // Lista montada e nunca começada pode dar lugar à ficha; treino com o relógio andando, só se a pessoa confirmar.
-  const running = live !== null && live.startedAt !== null;
-  const mine = running && live.planId === plan.id;
+  const meta = planMeta(plan, history, new Date());
+  // Um treino já aberto só dá lugar a esta ficha com confirmação.
+  const mine = other?.planId === plan.id;
 
   const begin = async () => {
     if (!uid) return;
     setFailed(false);
     try {
-      await beginPlan(uid, plan, history);
-      router.push('/treino-ao-vivo');
+      router.push(await beginPlan(uid, plan, history));
     } catch {
       setFailed(true);
     }
@@ -113,57 +109,90 @@ export default function FichaScreen() {
 
   return (
     <View style={styles.screen}>
-      <ScreenHeader title={`Ficha ${plan.letter}`} fallback="/treinos" />
+      <ScreenHeader
+        title={plan.name}
+        fallback="/treinos"
+        right={
+          <Pressable
+            style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+            onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })}
+            accessibilityRole="button"
+            accessibilityLabel="Editar ficha">
+            <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
+          </Pressable>
+        }
+      />
       <ScrollView contentContainerStyle={styles.content}>
-        <OpenFolder plan={plan} meta={planMeta(plan, history, new Date())} clock={clock} />
+        <Text style={styles.meta}>{meta}</Text>
+        <OpenFolder plan={plan} history={history} meta={meta} clock={clock} />
 
-        <View style={styles.head}>
-          <Text style={card.title} accessibilityRole="header">
-            Exercícios
-          </Text>
-          <TextButton label="Editar ficha" onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })} />
-        </View>
+        <Text style={[card.title, styles.list]} accessibilityRole="header">
+          {words.list}
+        </Text>
         {plan.exercises.map((e, i) => {
-          const best = heaviest(lastSets(history, e.name));
+          const run = plan.modality === 'run';
+          const line = detail(plan, e, history);
           return (
             <Pressable
               key={`${i}-${e.name}`}
               style={({ pressed }) => [card.box, styles.row, pressed && styles.pressed]}
               onPress={() => openExercise(e.name)}
-              accessibilityRole="button">
-              <Thumb name={e.name} color={color} clock={clock} />
+              disabled={run}
+              accessibilityRole={run ? undefined : 'button'}>
+              <Thumb name={run ? 'Corrida' : e.name} color={color} clock={clock} />
               <View style={styles.flex}>
                 <Text style={styles.name}>{e.name}</Text>
-                <Text style={card.text}>
-                  {count(e.sets, 'série', 'séries')} de {e.reps}
-                  {best && best.kg > 0 ? ` · Última vez: ${kg(best.kg)}` : ''}
-                </Text>
+                {line !== '' && <Text style={card.text}>{line}</Text>}
               </View>
-              <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
+              {!run && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
             </Pressable>
           );
         })}
+        {!words.begin && <Text style={card.text}>Corra com o relógio ou o app que você já usa. Quando a conexão com a saúde do celular ficar pronta, a corrida entra sozinha.</Text>}
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {failed && (
-          <Text style={card.text} accessibilityRole="alert">
-            Não deu para começar o treino. Tente de novo.
-          </Text>
-        )}
-        {running && !mine && <Text style={card.text}>Você tem outro treino aberto. Termine ou apague ele para usar esta ficha.</Text>}
-        {running ? (
-          <Cta label={mine ? 'Continuar treino' : 'Continuar o treino aberto'} onPress={() => router.push('/treino-ao-vivo')} color={color} />
-        ) : (
-          <Cta label={`Treinar ficha ${plan.letter}`} onPress={begin} busy={activities.status === 'loading'} disabled={!uid} color={color} />
-        )}
-        {running && !mine && (
-          <TextButton
-            label={confirming ? 'Toque de novo para apagar o outro treino' : 'Apagar o outro e treinar esta ficha'}
-            onPress={() => (confirming ? begin() : setConfirming(true))}
-          />
-        )}
-      </View>
+      {words.begin && (
+        <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap).delay(380)} style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+          {failed && (
+            <Text style={card.text} accessibilityRole="alert">
+              Não deu para começar o treino. Tente de novo.
+            </Text>
+          )}
+          {other && !mine && <Text style={card.text}>Você tem outro treino aberto. Termine ou apague ele para usar esta ficha.</Text>}
+          {other ? (
+            <Cta label={mine ? 'Continuar treino' : 'Continuar o treino aberto'} icon="play" onPress={() => router.push(workoutScreen(plan.modality))} color={color} />
+          ) : (
+            <Cta label={words.begin} icon={plan.modality === 'gym' ? 'play' : 'check-bold'} onPress={begin} busy={Boolean(uid) && activities.status === 'loading'} disabled={!uid} color={color} />
+          )}
+          {other && !mine && (
+            <TextButton
+              label={confirming ? 'Toque de novo para apagar o outro treino' : 'Apagar o outro e usar esta ficha'}
+              onPress={() => (confirming ? begin() : setConfirming(true))}
+            />
+          )}
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+export default function FichaScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { user } = useAuth();
+  const plans = useMyPlans(user?.uid);
+  const activities = useMyActivities(user?.uid);
+  const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined;
+  if (plan) return <Ready plan={plan} uid={user?.uid} activities={activities} />;
+  return (
+    <View style={styles.screen}>
+      <ScreenHeader title="Ficha" fallback="/treinos" />
+      {plans.status === 'loading' ? (
+        <ActivityIndicator style={styles.loading} color={colors.action} />
+      ) : (
+        <Text style={[card.text, styles.notice]}>
+          {plans.status === 'error' ? 'Não deu para carregar esta ficha. Confira a internet e tente de novo.' : 'Esta ficha não existe mais.'}
+        </Text>
+      )}
     </View>
   );
 }
@@ -174,8 +203,11 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
+  edit: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   content: { ...column, paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
+  meta: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  folder: { alignSelf: 'center', paddingTop: PAPERS_ABOVE + 6 },
+  list: { marginTop: 14 },
   row: { flexDirection: 'row', alignItems: 'center', padding: 10 },
   pressed: { opacity: 0.7 },
   flex: { flex: 1, gap: 2 },

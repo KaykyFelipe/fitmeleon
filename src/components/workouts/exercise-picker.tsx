@@ -36,7 +36,7 @@ export function Thumb({ name, color, clock }: Look & { name: string }) {
 
 type LastProps = Look & { title: string; last: NonNullable<ReturnType<typeof lastWorkout>>; onPress: () => void };
 
-/** Atalho para partir dos exercícios do último treino de academia. */
+/** Atalho para partir dos exercícios do último treino de musculação. */
 export function LastWorkoutCard({ title, last, color, clock, onPress }: LastProps) {
   return (
     <Pressable style={({ pressed }) => [card.box, { borderColor: color }, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button">
@@ -58,13 +58,19 @@ export function LastWorkoutCard({ title, last, color, clock, onPress }: LastProp
   );
 }
 
-type PickerProps = Look & { chosen: string[]; history: Activity[]; onPick: (name: string) => void };
+type PickerProps = Look & {
+  /** `moves` sugere primeiro os movimentos funcionais, para WOD e treino em casa. */
+  kind?: 'gym' | 'moves';
+  chosen: string[];
+  history: Activity[];
+  onPick: (name: string) => void;
+};
 
 /** Busca de exercício por nome, músculo ou equipamento, com o boneco de cada um. O que já foi escolhido não aparece. */
-export function ExercisePicker({ chosen, history, color, clock, onPick }: PickerProps) {
+export function ExercisePicker({ kind = 'gym', chosen, history, color, clock, onPick }: PickerProps) {
   const [query, setQuery] = useState('');
   const taken = new Set(chosen.map(sameName));
-  const found = suggestions('gym', query, history, { max: 8 + taken.size, exact: true });
+  const found = suggestions(kind, query, history, { max: 8 + taken.size, exact: true });
   const options = found.filter((n) => !taken.has(sameName(n))).slice(0, 8);
   const typed = query.trim();
   const isMuscle = FILTERS.some((m) => MUSCLES[m] === query);

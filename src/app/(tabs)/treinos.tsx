@@ -1,43 +1,45 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { trackScroll } from '@/components/hide-on-scroll';
+import { TextButton, type IconName } from '@/components/onboarding/controls';
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
-import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
-import { WeekCard } from '@/components/profile/week-card';
-import { SportFan } from '@/components/sport-fan';
-import { ActivityRow, ModalityIcon } from '@/components/workouts/activity-row';
-import { BodyCard } from '@/components/workouts/body-card';
-import { DaysCard } from '@/components/workouts/days-card';
-import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
-import { PlansSection } from '@/components/workouts/plans-section';
-import { ProgressSection } from '@/components/workouts/progress/progress-section';
-import { StartCard } from '@/components/workouts/start-card';
+import { Sheet } from '@/components/sheet';
+import { Tap } from '@/components/tap';
+import { HealthSheet, StepsCard, StreakMini } from '@/components/training/cards';
+import { DayBar } from '@/components/training/day-bar';
+import { DayDiscs } from '@/components/training/day-discs';
+import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
+import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { useAuth } from '@/lib/auth';
+import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { colors, fonts, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
-import { EXERCISES } from '@/workouts/catalog';
-import { openLiveSession } from '@/workouts/live-store';
-import { useMyPlans } from '@/workouts/plan-store';
-import { openDrafts } from '@/workouts/save';
-import { useSport } from '@/workouts/sport';
+import { demoSteps, useDemo } from '@/profile/demo';
+import { addDays } from '@/profile/stats';
+import { colors, fonts, MIN_TOUCH, MODALITIES, STAGGER, TIME, type WorkoutModality } from '@/theme';
+import { dayDiscs, onDay } from '@/workouts/day';
+import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
+import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
+import { chooseSport, useSport } from '@/workouts/sport';
+import { SPORTS } from '@/workouts/sports';
 
-const GLOW = 380;
+const SIDE = 16;
+const MAX_WIDTH = 560;
+const GLOW = 330;
 
-const LEAD: Record<WorkoutModality, string> = {
-  gym: 'Fichas, treino ao vivo e carga.',
-  run: 'Distância, tempo e elevação.',
-  crossfit: 'Seus WODs e recordes.',
-  home: 'Sem academia também conta.',
+/** Treinar sem partir de uma ficha. Corrida não tem: ela vem da saúde do celular. */
+const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string; hint: string }> = {
+  gym: { icon: 'play', title: 'Treinar sem ficha', hint: 'Escolha os exercícios na hora' },
+  crossfit: { icon: 'check-bold', title: 'Registrar um WOD', hint: 'Movimentos, formato e resultado' },
+  home: { icon: 'check-bold', title: 'Registrar um treino', hint: 'Exercícios, rounds e tempo' },
 };
 
 /** A luz do esporte desce do alto da tela. Só enfeite. */
@@ -47,10 +49,10 @@ function Light({ color }: { color: string }) {
     <View style={styles.light}>
       <Svg width="100%" height="100%">
         <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={color} stopOpacity={0.34} />
+          <RadialGradient id={id} cx="50%" cy="-12%" rx="130%" ry="100%">
+            <Stop offset="0" stopColor={color} stopOpacity={0.3} />
             <Stop offset="1" stopColor={color} stopOpacity={0} />
-          </LinearGradient>
+          </RadialGradient>
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${id})`} />
       </Svg>
@@ -58,131 +60,211 @@ function Light({ color }: { color: string }) {
   );
 }
 
-/** A área de um esporte. Tudo nela, dos números à cor, é só dele. */
-function SportArea({ sport }: { sport: WorkoutModality }) {
+function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: string; hint: string; color: string; onPress: () => void }) {
+  return (
+    <Tap style={styles.choice} onPress={onPress}>
+      <View style={[styles.round, { backgroundColor: color }]}>
+        <MaterialCommunityIcons name={icon} size={24} color={colors.onColor} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.choiceTitle}>{title}</Text>
+        <Text style={card.text}>{hint}</Text>
+      </View>
+    </Tap>
+  );
+}
+
+type AreaProps = { sport: WorkoutModality; ago: number; onDay: (ago: number) => void };
+
+/** A tela de um tipo de treino. Tudo nela é só dele, menos a sequência, que conta todos. */
+function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
   const insets = useSafeAreaInsets();
-  const bottom = useTabBarSpace();
+  const bottom = useTabBarSpace(false);
+  const width = Math.min(useWindowDimensions().width, MAX_WIDTH);
   const reduce = useReduceMotion();
-  const clock = useMoveClock();
   const { user } = useAuth();
   const uid = user?.uid;
+  const demo = useDemo();
   const activities = useMyActivities(uid);
   const plans = useMyPlans(uid);
-  const [signal] = useState(createScrollSignal);
-  const [drafts, setDrafts] = useState<WorkoutModality[]>([]);
   const [now, setNow] = useState(() => new Date());
+  const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
+  const [sheet, setSheet] = useState<'health' | 'new' | null>(null);
+  const [failed, setFailed] = useState(false);
   const { color } = MODALITIES[sport];
 
+  // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
   useFocusEffect(
     useCallback(() => {
       let alive = true;
       setNow(new Date());
-      const timer = setTimeout(signal.emit, 300);
-      // Na academia, o que se continua é o treino ao vivo; o registro à mão fica dentro dele.
-      (uid ? Promise.all([openDrafts(uid), openLiveSession(uid)]) : Promise.resolve([[], null] as const)).then(([open, live]) => {
-        if (alive) setDrafts([...open.filter((m) => m !== 'gym'), ...(live ? (['gym'] as const) : [])]);
-      });
+      setFailed(false);
+      if (uid) openWorkout(uid, sport).then((w) => alive && setOpen(w));
       return () => {
         alive = false;
-        clearTimeout(timer);
       };
-    }, [signal, uid]),
+    }, [sport, uid]),
   );
 
-  const list = (activities.status === 'ready' ? activities.value : []).filter((a) => a.modality === sport);
-  const library = () => router.push({ pathname: '/exercicios', params: { esporte: sport } });
+  const all = activities.status === 'ready' ? activities.value : [];
+  const list = all.filter((a) => a.modality === sport);
+  const day = addDays(now, -ago);
+  const [last] = onDay(list, day);
+  const mine = plans.status === 'ready' ? rotation(ofSport(plans.value, sport), list) : [];
+  const ready = plans.status === 'ready' || !isFirebaseConfigured;
+  const free = sport === 'run' ? null : FREE[sport];
+
+  const create = () => {
+    setSheet(null);
+    router.push({ pathname: '/editar-ficha', params: { tipo: sport } });
+  };
+  const improvise = () => {
+    setSheet(null);
+    router.push(workoutScreen(sport));
+  };
+  const show = (plan: Plan) => router.push({ pathname: '/ficha/[id]', params: { id: plan.id } });
+  const play = async (plan: Plan) => {
+    // Sem conta não há onde guardar, e um treino já aberto só dá lugar com confirmação: a ficha explica os dois.
+    if (!uid || open) return show(plan);
+    try {
+      router.push(await beginPlan(uid, plan, list));
+    } catch {
+      setFailed(true);
+    }
+  };
 
   return (
-    <ScrollSignal.Provider value={signal}>
-      <ScrollView
-        style={styles.screen}
-        onScroll={(e) => {
-          signal.emit();
-          trackScroll(e);
-        }}
-        scrollEventThrottle={32}>
-        <Light color={color} />
-        <Animated.View
-          entering={reduce ? undefined : FadeInDown.duration(TIME.swap)}
-          style={[styles.content, { paddingTop: insets.top + 16, paddingBottom: bottom + 8 }]}>
-          <View style={styles.head}>
-            <ModalityIcon modality={sport} size={48} />
-            <View style={styles.flex}>
-              <Text style={[styles.title, { color }]} accessibilityRole="header">
-                {modalityLabel(sport)}
-              </Text>
-              <Text style={card.text}>{LEAD[sport]}</Text>
-            </View>
-            {sport !== 'run' && (
-              <Pressable style={[styles.search, { borderColor: `${color}80` }]} onPress={library} accessibilityRole="button" accessibilityLabel="Procurar exercícios">
-                <MaterialCommunityIcons name="magnify" size={22} color={color} />
-              </Pressable>
-            )}
-          </View>
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingTop: insets.top + 11, paddingBottom: bottom }}>
+      <Light color={color} />
+      <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
+        <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
+        <View style={styles.discs}>
+          <DayDiscs
+            discs={dayDiscs(list, sport, day)}
+            modality={sport}
+            width={width}
+            onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
+            onConnect={() => setSheet('health')}
+          />
+        </View>
 
-          <SportFan sport={sport} />
-
+        <View style={styles.body}>
           {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
-          <StartCard sport={sport} draft={drafts.includes(sport)} />
-          <BodyCard activities={list} now={now} sport={sport} />
-
-          {sport === 'gym' && <PlansSection plans={plans} history={list} now={now} />}
-          {sport !== 'gym' ? <WeekCard activities={list} now={now} only={sport} /> : list.length > 0 && <DaysCard activities={list} now={now} color={color} />}
-          {sport === 'gym' && <ProgressSection activities={list} />}
-
-          {sport !== 'run' && (
-            <Pressable style={({ pressed }) => [card.box, styles.library, pressed && styles.pressed]} onPress={library} accessibilityRole="button">
-              <View style={styles.flex}>
-                <Text style={styles.libraryTitle}>Exercícios</Text>
-                <Text style={card.text}>{EXERCISES.length} movimentos. Toque no músculo e veja como se faz.</Text>
-              </View>
-              <MoveFigure move="squat" load="bar" muscle="quads" color={color} width={90} height={104} clock={clock} />
-            </Pressable>
+          {open && (
+            <Tap style={[styles.resume, { borderColor: `${color}80` }]} onPress={improvise}>
+              <MaterialCommunityIcons name="play-circle" size={22} color={color} />
+              <Text style={styles.resumeText}>Continuar o treino aberto</Text>
+              <MaterialCommunityIcons name="chevron-right" size={20} color={colors.textSecondary} />
+            </Tap>
           )}
 
-          {list.length > 0 && (
-            <>
-              <View style={styles.between}>
-                <Text style={styles.section} accessibilityRole="header">
-                  {sport === 'run' ? 'Últimas corridas' : 'Últimos treinos'}
-                </Text>
-                <Pressable
-                  style={styles.all}
-                  onPress={() => router.navigate({ pathname: '/perfil', params: { aba: 'Atividades', vez: String(Date.now()) } })}
-                  accessibilityRole="button">
-                  <Text style={[styles.allText, { color }]}>Ver todos</Text>
-                </Pressable>
+          <View style={styles.head}>
+            <Text style={styles.section} accessibilityRole="header">
+              Minhas fichas
+            </Text>
+            <Tap style={styles.add} onPress={() => (free ? setSheet('new') : create())} accessibilityLabel={free ? 'Nova ficha ou treino sem ficha' : 'Nova ficha'}>
+              <View style={[styles.plus, { borderColor: `${color}80` }]}>
+                <MaterialCommunityIcons name="plus" size={20} color={color} />
               </View>
-              {list.slice(0, 3).map((a, i) => (
-                <ActivityRow key={a.id} activity={a} now={now} index={i} />
-              ))}
-            </>
+            </Tap>
+          </View>
+          {failed && (
+            <Text style={card.text} accessibilityRole="alert">
+              Não deu para começar o treino. Tente de novo.
+            </Text>
           )}
-        </Animated.View>
-      </ScrollView>
-    </ScrollSignal.Provider>
+          {plans.status === 'error' ? (
+            <Text style={card.text}>Não deu para carregar suas fichas. Confira a internet.</Text>
+          ) : mine.length > 0 ? (
+            <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} />
+          ) : (
+            ready && (
+              <View>
+                <FirstFolder modality={sport} width={width - SIDE * 2} onCreate={create} />
+                {free && <TextButton label={free.title} onPress={improvise} />}
+              </View>
+            )
+          )}
+
+          <Text style={[styles.section, styles.cardsTitle]} accessibilityRole="header">
+            Cards
+          </Text>
+          <View style={styles.cards}>
+            <StepsCard key={ago} steps={demo ? demoSteps(day) : null} color={color} onConnect={() => setSheet('health')} />
+            <StreakMini activities={all} now={now} />
+          </View>
+        </View>
+      </Animated.View>
+
+      <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} />
+      {free && (
+        <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
+          {freeLetter(mine) ? (
+            <Choice icon="folder-plus" title="Nova ficha" hint="Dê o nome que quiser e monte o treino" color={color} onPress={create} />
+          ) : (
+            <Text style={card.text}>Você já tem {LETTERS.length} fichas deste tipo. Apague uma para criar outra.</Text>
+          )}
+          <Choice {...free} color={color} onPress={improvise} />
+        </Sheet>
+      )}
+    </ScrollView>
   );
 }
 
-/** Área de treino, aberta pelo halter da barra. Mostra o último esporte escolhido; trocar monta tudo de novo, do alto. */
+/** Quem chega aqui sem ter escolhido, por um link ou por outra tela, escolhe aqui mesmo. */
+function Chooser() {
+  const insets = useSafeAreaInsets();
+  const bottom = useTabBarSpace(false);
+  const reduce = useReduceMotion();
+  return (
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.chooser, { paddingTop: insets.top + 40, paddingBottom: bottom }]}>
+      <Text style={styles.question} accessibilityRole="header">
+        Qual é o treino?
+      </Text>
+      <Text style={[card.text, styles.center]}>A aba fica com a cara dele. Para trocar, toque nela de novo ou segure e arraste.</Text>
+      <View style={styles.sports}>
+        {SPORTS.map((s, i) => (
+          <Animated.View key={s} entering={reduce ? undefined : FadeInDown.duration(260).delay(i * STAGGER)}>
+            <Tap style={[styles.sport, { backgroundColor: MODALITIES[s].color }]} onPress={() => chooseSport(s)} accessibilityLabel={modalityLabel(s)}>
+              <MaterialCommunityIcons name={MODALITY_ICON[s]} size={30} color={colors.onColor} />
+              <Text style={styles.sportName}>{modalityLabel(s)}</Text>
+            </Tap>
+          </Animated.View>
+        ))}
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Aba Treinos: um tipo de treino por vez, o último aberto. Trocar de tipo mantém o dia. */
 export default function TreinosScreen() {
   const sport = useSport();
-  return <SportArea key={sport} sport={sport} />;
+  const [ago, setAgo] = useState(0);
+  return sport ? <SportArea key={sport} sport={sport} ago={ago} onDay={setAgo} /> : <Chooser />;
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  light: { position: 'absolute', top: 0, left: 0, right: 0, height: GLOW, pointerEvents: 'none' },
-  content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   flex: { flex: 1, gap: 2 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34 },
-  search: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },
-  pressed: { opacity: 0.7 },
-  library: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
-  libraryTitle: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
-  all: { minHeight: MIN_TOUCH, justifyContent: 'center', paddingLeft: 12 },
-  allText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
+  center: { textAlign: 'center' },
+  light: { position: 'absolute', top: 0, left: 0, right: 0, height: GLOW, pointerEvents: 'none' },
+  column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  discs: { marginTop: 6 },
+  body: { paddingHorizontal: SIDE, marginTop: 6 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH, marginRight: -6 },
+  section: { fontFamily: fonts.titleMedium, fontSize: 15, lineHeight: 20, color: colors.text, marginLeft: 4 },
+  add: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  plus: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  resume: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, backgroundColor: colors.card },
+  resumeText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
+  cardsTitle: { marginTop: 20, marginBottom: 9 },
+  cards: { flexDirection: 'row', gap: 12 },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: '#34383d', backgroundColor: colors.card },
+  round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  choiceTitle: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
+  chooser: { paddingHorizontal: 24, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  question: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: 'center' },
+  sports: { gap: 12, marginTop: 20 },
+  sport: { flexDirection: 'row', alignItems: 'center', gap: 16, height: 76, paddingHorizontal: 22, borderRadius: 24 },
+  sportName: { fontFamily: fonts.title, fontSize: 22, color: colors.onColor },
 });

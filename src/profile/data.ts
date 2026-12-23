@@ -44,6 +44,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
         }
       : null,
     moves: list(d.moves).map((m) => ({ name: text(m.name), reps: num(m.reps) })),
+    rounds: num(d.rounds),
     planId: text(d.planId) || null,
   };
 }

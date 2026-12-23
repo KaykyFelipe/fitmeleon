@@ -1,44 +1,76 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import Svg, { Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
-import { modalityLabel } from '@/components/profile/modality-picker';
-import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { colors, fonts, mix, MODALITIES, type WorkoutModality } from '@/theme';
-import { halo } from './glow-card';
-import { useLight } from './light';
 
-/** Folhas do logo, como marca d'água. */
-const LEAVES = 'M325 292A176 176 0 0 1 501 467V608A176 174 0 0 1 325 435ZM699 292A176 176 0 0 0 523 467V608A176 174 0 0 0 699 435Z';
+/** A orelha tem a forma do esporte: halter, relevo do percurso, alça de kettlebell ou telhado. */
+const EAR: Record<WorkoutModality, string> = {
+  gym: 'M0 26V10Q0 7 3 7H6Q9 7 9 10V26ZM11 26V3Q11 0 14 0H21Q24 0 24 3V26ZM24 9H70V15H24ZM70 26V3Q70 0 73 0H80Q83 0 83 3V26ZM85 26V10Q85 7 88 7H91Q94 7 94 10V26Z',
+  run: 'M-6 24C10 24 14 5 28 5C40 5 42 15 52 12C61 9 60 0 72 0C86 0 84 24 100 24Z',
+  crossfit: 'M12 24C0 5 12 0 24 0H68C80 0 92 5 80 24ZM30 24C25 12 29 9 34 9H58C63 9 67 12 62 24Z',
+  home: 'M-2 24L42 1.5Q46 -.5 50 1.5L64 8.6V3H74V13.8L94 24Z',
+};
+const EAR_WIDTH = 94;
+/** Onde o corpo da pasta começa, embaixo da orelha. */
+const BODY = 20;
+const RADIUS = 18;
 /** Até onde a frente tomba. */
 const OPEN_ANGLE = -62;
 
-/** Altura da pasta para uma largura, já com a aba. */
-export const folderHeight = (width: number) => Math.round(width * 0.66);
+/** Quanto do fundo escuro entra na cor. Quanto mais atrás na pilha, mais escura. */
+const FACE = [0, 0.3, 0.52, 0.62, 0.68, 0.73, 0.77];
+const BACK = [0.16, 0.38, 0.62, 0.7, 0.75, 0.79, 0.82];
 
-/** Fundo da pasta com a aba no alto, à esquerda. */
-function backShape(w: number, h: number, tab: number): string {
-  const r = 20;
-  const end = w * 0.32;
+/** O esporte, grande e apagado, na frente da pasta. */
+function Mark({ modality, size }: { modality: WorkoutModality; size: number }) {
+  const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
-    `M0 ${r}Q0 0 ${r} 0H${end - 6}Q${end + 8} 0 ${end + 15} ${tab * 0.5}Q${end + 22} ${tab} ${end + 38} ${tab}` +
-    `H${w - r}Q${w} ${tab} ${w} ${tab + r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${h - r}Z`
+    <Svg width={size} height={size} viewBox="0 0 120 120">
+      <G stroke={colors.onColor} opacity={0.13}>
+        {modality === 'gym' && (
+          <>
+            <Circle cx={60} cy={60} r={54} fill="none" strokeWidth={13} />
+            <Circle cx={60} cy={60} r={29} fill="none" strokeWidth={7} />
+            <Circle cx={60} cy={60} r={3.5} fill="none" strokeWidth={7} />
+          </>
+        )}
+        {modality === 'run' && <Path d="M-20 104C10 104 6 66 34 64S66 92 84 74S70 22 104 14S134 26 146 8" strokeWidth={11} {...line} />}
+        {modality === 'crossfit' && (
+          <>
+            <Path d="M36 52C16 6 104 6 84 52" strokeWidth={13} {...line} />
+            <Circle cx={60} cy={82} r={19} fill="none" strokeWidth={38} />
+          </>
+        )}
+        {modality === 'home' && <Path d="M4 62L60 14L116 62M20 56V118H100V56M48 118V84H72V118" strokeWidth={11} {...line} />}
+      </G>
+    </Svg>
   );
 }
 
+type Side = 0 | 1 | 2;
+
+/** Distância da orelha até a borda esquerda da pasta. */
+export const earLeft = (side: Side, width: number) => [18, (width - EAR_WIDTH) * 0.64, width - EAR_WIDTH - 18][side];
+
 type Props = {
-  /** A, B, C… */
-  tab: string;
   name: string;
-  /** "4 exercícios · Última vez: há 3 dias" */
-  meta: string;
+  /** "5 exercícios · há 3 dias". Só cabe na pasta da frente. */
+  meta?: string;
   modality: WorkoutModality;
   width: number;
-  /** Borda acesa. */
-  lit?: boolean;
+  height: number;
+  /** Lugar na pilha: 0 é a da frente, com a cor cheia, papéis e marca do esporte. */
+  depth?: number;
+  /** Lugar da orelha: 0 à esquerda, 1 depois do meio, 2 à direita. */
+  side?: Side;
+  /** Pasta que ainda não existe: só um convite, apagada. */
+  ghost?: boolean;
+  /** Espaço livre à direita do texto: um botão por cima, ou a orelha da pasta da frente. */
+  gap?: number;
+  nameSize?: number;
   /** 0 fechada, 1 aberta. */
   open?: SharedValue<number>;
   /** Papéis: ficam entre o fundo e a frente. */
@@ -46,77 +78,86 @@ type Props = {
 };
 
 /** A pasta de uma ficha. A frente tomba presa pela borda de baixo e solta a luz de dentro. */
-export function Folder({ tab, name, meta, modality, width, lit = false, open, children }: Props) {
+export function Folder({ name, meta, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize, open, children }: Props) {
   const { color } = MODALITIES[modality];
-  const label = modalityLabel(modality);
   const glow = useSvgId('luz');
   const closed = useSharedValue(0);
   const p = open ?? closed;
-  const light = useLight(lit);
-  const height = folderHeight(width);
-  const tabHeight = Math.round(width * 0.1);
+  const first = depth === 0;
+  const last = FACE.length - 1;
+  const face = mix(color, colors.background, ghost ? 0.8 : FACE[Math.min(depth, last)]);
+  const back = mix(color, colors.background, ghost ? 0.72 : BACK[Math.min(depth, last)]);
+  const ink = first && !ghost ? colors.onColor : colors.text;
+  const ear = earLeft(side, width);
+  const papers = first && !ghost;
 
   const front = useAnimatedStyle(() => ({
-    transform: [{ perspective: width * 3 }, { rotateX: `${interpolate(p.get(), [-0.1, 0, 1, 1.3], [3, 0, OPEN_ANGLE, OPEN_ANGLE - 7], 'clamp')}deg` }],
+    transform: [{ perspective: width * 4.4 }, { rotateX: `${interpolate(p.get(), [-0.1, 0, 1, 1.3], [3, 0, OPEN_ANGLE, OPEN_ANGLE - 7], 'clamp')}deg` }],
   }));
+  /** A pilha de papéis fechada some enquanto eles saem em leque. */
+  const stack = useAnimatedStyle(() => ({ opacity: interpolate(p.get(), [0.1, 0.5], [1, 0], 'clamp') }));
   const inside = useAnimatedStyle(() => ({ opacity: interpolate(p.get(), [0, 0.35, 1], [0, 0.5, 1], 'clamp') }));
-  const border = useAnimatedStyle(() => ({ opacity: light.get() }));
 
   return (
-    <View style={{ width, height }} accessible accessibilityLabel={`Ficha ${tab}, ${name}. ${label}. ${meta}`}>
+    <View style={{ width, height }}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        <Path d={backShape(width, height, tabHeight)} fill={mix(color, colors.background, 0.5)} />
+        <Path d={EAR[modality]} transform={`translate(${ear} 0)`} fill={back} fillRule="evenodd" />
+        <Rect y={BODY} width={width} height={height - BODY} rx={RADIUS} fill={back} />
       </Svg>
-      <Text style={[styles.tab, { height: tabHeight + 4, lineHeight: tabHeight + 4 }]}>{tab}</Text>
 
-      <Animated.View style={[styles.light, { height: height * 1.7, top: -height * 0.7 }, inside]}>
-        <Svg width="100%" height="100%">
-          <Defs>
-            <RadialGradient id={glow} cx="50%" cy="68%" rx="58%" ry="66%">
-              <Stop offset="0" stopColor={color} stopOpacity={0.62} />
-              <Stop offset="1" stopColor={color} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect width="100%" height="100%" fill={`url(#${glow})`} />
-        </Svg>
-      </Animated.View>
+      {papers && (
+        <Animated.View style={[StyleSheet.absoluteFill, stack]}>
+          <Svg width={width} height={70}>
+            <Rect x={16} y={25} width={width - 34} height={40} rx={7} fill="#dcd8e6" transform={`rotate(-0.7 ${width / 2} 30)`} />
+            <Rect x={13} y={28} width={width - 28} height={40} rx={7} fill="#ffffff" />
+          </Svg>
+        </Animated.View>
+      )}
+
+      {open && (
+        <Animated.View style={[styles.light, { height: height * 1.7, top: -height * 0.7 }, inside]}>
+          <Svg width="100%" height="100%">
+            <Defs>
+              <RadialGradient id={glow} cx="50%" cy="68%" rx="58%" ry="66%">
+                <Stop offset="0" stopColor={color} stopOpacity={0.62} />
+                <Stop offset="1" stopColor={color} stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill={`url(#${glow})`} />
+          </Svg>
+        </Animated.View>
+      )}
 
       {children}
 
-      <Animated.View style={[styles.front, { top: tabHeight + 8, backgroundColor: mix(color, colors.card, 0.86), borderColor: mix(color, colors.card, 0.6) }, front]}>
-        <View style={styles.watermark}>
-          <Svg width={width * 0.36} height={width * 0.31} viewBox="317 285 390 330">
-            <Path d={LEAVES} fill={color} opacity={0.13} />
-          </Svg>
-        </View>
-        <Animated.View style={[styles.border, halo(color), border]} />
-        <Text style={styles.name} numberOfLines={2}>
+      <Animated.View
+        style={[styles.front, { top: papers ? 35 : 31, backgroundColor: face, boxShadow: `0 -2px 5px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, ${papers ? 0.45 : 0.16})` }, front]}>
+        {papers && (
+          <View style={styles.mark}>
+            <Mark modality={modality} size={height < 180 ? 136 : 170} />
+          </View>
+        )}
+        <Text
+          style={[first ? styles.name : styles.peek, nameSize !== undefined && { fontSize: nameSize, lineHeight: nameSize * 1.2 }, { color: ink, marginRight: gap }]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.2}>
           {name}
         </Text>
-        <View>
-          <View style={styles.kind}>
-            <MaterialCommunityIcons name={MODALITY_ICON[modality]} size={18} color={color} />
-            <Text style={[styles.label, { color }]}>{label}</Text>
-          </View>
-          <Text style={styles.meta} numberOfLines={1}>
+        {first && meta && (
+          <Text style={[styles.meta, { color: ink, marginRight: gap }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {meta}
           </Text>
-        </View>
+        )}
       </Animated.View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  tab: { position: 'absolute', left: 20, top: 0, fontFamily: fonts.title, fontSize: 20, color: colors.text },
   light: { position: 'absolute', left: '-12%', right: '-12%', pointerEvents: 'none' },
-  front: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: 20, borderWidth: 1, padding: 18, justifyContent: 'space-between', transformOrigin: '50% 100%',
-  },
-  watermark: { position: 'absolute', right: 10, bottom: 8 },
-  border: { position: 'absolute', left: -1, top: -1, right: -1, bottom: -1, borderRadius: 20, pointerEvents: 'none' },
-  name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.5, color: colors.text },
-  kind: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  label: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
-  meta: { fontFamily: fonts.body, fontSize: 13, lineHeight: 20, color: colors.textSecondary },
+  front: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: RADIUS, paddingHorizontal: 18, overflow: 'hidden', transformOrigin: '50% 100%' },
+  mark: { position: 'absolute', right: -14, top: -4 },
+  name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, marginTop: 20 },
+  peek: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, marginTop: 10 },
+  meta: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, marginTop: 7, opacity: 0.8 },
 });

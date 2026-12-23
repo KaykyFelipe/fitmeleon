@@ -29,7 +29,7 @@ export const GOALS: Option<Goal>[] = [
 ];
 
 export const MODALITY_OPTIONS: { value: Modality; label: string; icon: IconName; color: string }[] = [
-  { value: 'gym', label: 'Academia', icon: 'dumbbell', color: MODALITIES.gym.color },
+  { value: 'gym', label: 'Musculação', icon: 'dumbbell', color: MODALITIES.gym.color },
   { value: 'run', label: 'Corrida', icon: 'run-fast', color: MODALITIES.run.color },
   { value: 'crossfit', label: 'Crossfit', icon: 'kettlebell', color: MODALITIES.crossfit.color },
   { value: 'home', label: 'Em casa', icon: 'home-variant-outline', color: MODALITIES.home.color },

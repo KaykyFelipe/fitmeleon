@@ -8,7 +8,7 @@ O que está marcado como **Proposta** preenche algo que o protótipo não define
 
 ## 1. Escopo
 
-Público inicial: quem já treina e combina modalidades (corrida, academia, crossfit e treino em casa).
+Público inicial: quem já treina e combina modalidades (corrida, musculação, crossfit e treino em casa).
 
 | Área | Entra na versão 1 | Fica para depois |
 |---|---|---|
@@ -28,12 +28,12 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra. Na área de Treinos, o botão **Tipo de treino** troca entre **Academia, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos na aba do treino. O segundo lugar da barra é o do treino: começa como **Treinos** e, depois da primeira escolha, fica com o nome, o ícone e a cor do tipo aberto: **Musculação, Corrida, Crossfit ou Casa**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Menu do Novo post (seis tipos) → Novo post (publica e volta ao feed).
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Treinos** → área do último esporte aberto (Tipo de treino troca de esporte): corpo pintado, começar ou registrar o treino, números e os três últimos treinos. Academia tem também fichas A, B e C → ficha aberta → treino ao vivo. Biblioteca de exercícios em todas, menos Corrida.
-- **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade.
+- **Treinos** → escolha do tipo → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). Tocar de novo na aba, ou segurar e arrastar, troca de tipo. A biblioteca de exercícios fica dentro de criar ficha.
+- **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem o corpo dos últimos 7 dias e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
@@ -67,7 +67,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Tocar em Início com o Início aberto** volta ao topo do feed.
 - **Todo post tem:** foto do autor com aro na cor da modalidade, nome, tempo, tipo e detalhe, menu "…", curtir com número, comentar com número e compartilhar.
 - **Curtir:** o coração se preenche com a cor da modalidade.
-- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra e aparece em todas as abas; fora do Início, some ao rolar para baixo e volta ao rolar para cima.
+- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta, Evolução e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Na aba do treino ele não aparece.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -124,24 +124,39 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
 
 ### Treinos
-Cada esporte tem a sua área, com a sua cor: Academia roxa, Corrida azul, Crossfit vermelha e Casa verde. Título, luz do alto da tela, cartões, gráficos, a aba Treinos acesa na barra e o botão de Novo post ficam nessa cor. Ao sair da área, o botão volta ao verde.
+Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**Tipo de treino.** O botão no alto da área escurece a tela e abre um leque: os quatro esportes descem em cascata, cada um com nome, ícone e cor, e o aberto tem um anel branco. Só há esportes ali: refeição e progresso ficam no Novo post. Fecha fora dele ou com o voltar do celular. O aparelho lembra o último esporte aberto, e a aba Treinos leva a ele.
+**A aba.** No primeiro contato ela se chama Treinos, e o toque abre as opções. Depois da escolha, fica com o nome, o ícone e a cor do tipo.
 
-| Área | O que tem |
+- **Tocar:** vindo de outra aba, abre direto o último tipo. Com ele já aberto, mostra as opções: os quatro tipos sobem da aba, cada um com nome, ícone e cor, sobre o fundo escurecido. O toque fora, o "×", o voltar do celular e a tecla Esc fecham.
+- **Segurar e arrastar:** segurar a aba por um quarto de segundo abre as opções, de qualquer tela; arrastar acende a que está sob o dedo e soltar troca direto. Soltar sem arrastar deixa as opções abertas para o toque.
+- **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. A pessoa volta sempre ao último que abriu, também em outro celular.
+
+**Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje. Trocar de tipo mantém o dia.
+
+**Números do dia.** Três mostradores pequenos, sobre um desenho do tipo: barra com anilhas, pista, kettlebells ou corda.
+
+| Tipo | Mostradores |
 |---|---|
-| Academia | Treino ao vivo, corpo, fichas, tempo de treino, evolução por exercício, biblioteca |
-| Corrida | Aviso de que vem da saúde do celular, corpo, semana e gráfico de 12 semanas |
-| Crossfit | Registrar WOD, corpo, semana e gráfico de 12 semanas, biblioteca |
-| Casa | Registrar treino, corpo, semana e gráfico de 12 semanas, biblioteca |
+| Musculação | Calorias, carga, tempo |
+| Corrida | Calorias, distância, ritmo |
+| Crossfit | Calorias, tempo, repetições |
+| Casa | Calorias, rounds, tempo |
 
-Todas terminam com os três últimos treinos daquele esporte. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
+- **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
+- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm da saúde do celular ou do registro; sem elas, o mostrador convida a conectar.
+- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão na versão 1: ela vem da saúde do celular.
 
-**Corpo.** O desenho, de frente e de costas, mostra os últimos 7 dias, contando hoje. Em cada área, só os treinos daquele esporte pintam o corpo, na cor dele.
+**Cards.**
+
+- **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Os passos virão do app Saúde (iPhone) ou do Health Connect (Android). Até essa conexão existir, o cartão mostra "Conectar" e explica o que falta. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
+- **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre o Resumo do Perfil.
+
+**Corpo.** Fica na Evolução, em "Seu corpo nos últimos 7 dias". O desenho, de frente e de costas, conta hoje e junta todos os tipos de treino, cada músculo na cor do tipo que mais trabalhou.
 
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
-| Academia | O músculo principal conta 1 por série; os que ajudam, metade | 12 séries |
+| Musculação | O músculo principal conta 1 por série; os que ajudam, metade | 12 séries |
 | Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km |
 | Crossfit e Casa | Uma vez por treino, pelos movimentos informados | 2 treinos |
 
@@ -149,30 +164,37 @@ Todas terminam com os três últimos treinos daquele esporte. Corrida não se re
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
 - Tocar num músculo mostra o que foi feito e leva aos exercícios dele.
 
-**Tempo de treino.** Na área de Academia: barras dos últimos 7 dias, na cor dela, com a diferença para os 7 dias anteriores.
+**Biblioteca de exercícios.** Abre por "criar ficha". 62 movimentos (40 de musculação e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
-**Biblioteca de exercícios.** 62 movimentos (40 de academia e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+**Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
 
-**Treino ao vivo.** É o que abre em "Treinar agora", na área de Academia. O registro à mão continua disponível dentro dele, para quem já treinou.
-
-- **Montagem:** a pessoa repete o último treino de academia ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
+- **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida da régua, não recomendação de carga.
 - **Durante:** um exercício por vez, com o boneco, a última vez, as séries e duas réguas, de carga e de repetições. Na barra, o desenho monta as anilhas de cada lado, contando uma barra de 20 kg. "Fechei a série" marca o que está nas réguas. Dá para desfazer, fazer série extra, trocar a ordem e incluir exercício no meio.
 - **Descanso:** começa sozinho, com 60 segundos. A tela enche de roxo e esvazia com o tempo. Ajustar em 15 segundos vale para os próximos descansos. O celular vibra no fim, com o app aberto.
 - **Recorde:** aparece na hora em que a carga passa de todas as anteriores naquele exercício. A primeira vez no exercício não conta.
 - **Fim:** o corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, com limite de 10 horas.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
 
-**Fichas.** Cada ficha é uma pasta em neon com letra, nome e exercícios. É por ela que a pessoa separa a academia em A, B e C.
+**Minhas fichas.** Cada ficha é uma pasta, e a pessoa dá o nome que quiser: "Segunda-feira", "A", "Perna pesada". As pastas de cada tipo têm orelha e marca próprias: halter, relevo do percurso, kettlebell e casa.
 
-- **Próxima da vez:** vem primeiro e fica acesa, com "Próxima" escrito. É a que segue a última feita, na ordem das letras, e depois da última volta para a primeira. Treino sem ficha não muda a vez. A pessoa pode treinar qualquer uma.
-- **Letras:** de A a G, até sete fichas. Uma ficha nova ocupa a primeira letra livre. Apagar a A não muda o nome da B.
-- **Criar e editar:** nome, até 20 exercícios, séries (1 a 12), repetições (1 a 100) e ordem. Os exercícios são escolhidos pelo boneco ou vêm do último treino. Sem nome, a ficha recebe o dos músculos. O que não foi salvo fica guardado no aparelho.
-- **Abrir:** a pasta tomba e os três primeiros exercícios saem em leque. A lista mostra séries, repetições e a maior carga da última vez.
-- **Treinar:** começa o treino ao vivo com as séries e repetições da ficha. A carga não fica na ficha: vem da última vez. Se houver outro treino aberto, ele só é apagado com confirmação.
+- **Pilha:** as pastas sobem uma a uma. A próxima da vez fica na frente, com a cor cheia, os papéis e um botão. As outras aparecem atrás, só com o nome.
+- **Próxima da vez:** é a que segue a última feita, na ordem em que as fichas foram criadas, e depois da última volta para a primeira. Treino sem ficha não muda a vez. A pessoa pode abrir qualquer uma.
+- **Quantas:** até sete de cada tipo.
+- **Criar e editar:** o "+" oferece nova ficha ou treinar sem ficha. São até 20 exercícios, em ordem. Sem nome, a ficha recebe um sugerido pelo conteúdo. O que não foi salvo fica guardado no aparelho, um rascunho por tipo.
+
+| Tipo | O que a ficha guarda |
+|---|---|
+| Musculação | Exercícios, com séries (1 a 12) e repetições (1 a 100). Pode partir do último treino |
+| Corrida | Partes (aquecimento, ritmo leve, ritmo forte, tiro, caminhada, desaquecimento), com vezes e distância |
+| Crossfit | Formato (For Time, AMRAP, EMOM ou outro) e movimentos, com o total de repetições, que pode ficar em branco |
+| Casa | Rounds (1 a 20) e exercícios, com as repetições de cada round |
+
+- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, com a maior carga da última vez.
+- **Começar:** na Musculação, o treino ao vivo com as séries e repetições da ficha. A carga não fica na ficha: vem da última vez. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro: a pessoa corre com o relógio ou o app que já usa.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
-**Evolução por exercício.** Conta os treinos de academia. A área de Academia mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
+**Evolução por exercício.** Conta os treinos de musculação. A aba Evolução mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
 
 - **Gráfico:** um ponto por treino, nos últimos 12, com linha em neon. Tocar num ponto mostra o dia e a série. O eixo não começa em zero e traz os valores escritos.
 - **Medidas:** carga (a maior do treino), 1RM estimado e volume (soma de carga × repetições). Exercício feito sempre sem carga mostra repetições: a maior série e o total do treino.
@@ -187,25 +209,26 @@ Todas terminam com os três últimos treinos daquele esporte. Corrida não se re
 | Modalidade | O que a pessoa informa |
 |---|---|
 | Todas | Nome (opcional), dia (hoje até 6 dias atrás) e duração |
-| Academia | Exercícios e, em cada um, séries com repetições e carga. Carga vazia é peso do corpo |
+| Musculação | Exercícios e, em cada um, séries com repetições e carga. Carga vazia é peso do corpo |
 | Crossfit | Formato, movimentos com o total de repetições, resultado, RX ou adaptado e se foi recorde |
-| Casa | Exercícios com o total de repetições e calorias, se souber |
+| Casa | Exercícios com o total de repetições, rounds (opcional) e calorias, se souber |
 
 - **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca, cada um com o boneco fazendo o movimento. Vale digitar o músculo ou o equipamento. O exercício escolhido mostra o boneco, e o toque nele abre a página do exercício.
 - **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
 ### Evolução
-É o destino de "Ver todo o seu progresso". A pessoa escolhe 4 semanas, 12 semanas ou 12 meses no alto, e a tela toda muda. Não repete o Resumo (semana e sequência) nem a área de treino (um esporte por vez).
+É o destino de "Ver todo o seu progresso". A pessoa escolhe 4 semanas, 12 semanas ou 12 meses no alto, e a tela toda muda. Não repete o Resumo (semana e sequência).
 
 - **Períodos:** semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
 - **Cauda do camaleão:** o neon da tela. Cada pedaço é um dia (4 semanas) ou uma semana (os outros), do centro para fora, e hoje é a ponta. Acende na cor da modalidade com mais tempo de treino; sem treino, fica em vidro. Embaixo, quantos têm treino e quantas atividades de cada modalidade.
 - **Quanto você treinou:** barras por semana ou por mês, empilhadas por modalidade, em horas. Escolher uma modalidade troca para a medida dela: km, toneladas, WODs ou minutos. Tocar numa barra mostra os números dela. A média por semana conta a partir do primeiro treino da pessoa.
 - **Agora e antes:** dias com treino, tempo e a medida de cada modalidade, ao lado do período anterior. O anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta.
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), corrida mais longa e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
-- **Músculos na academia:** em quantas séries cada músculo trabalhou, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
-- **Peso:** último cartão, com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
-- **Sem treino:** a mesma cauda, apagada, com o caminho para a área de treino.
+- **Músculos treinados:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
+- **Seu corpo nos últimos 7 dias** e **Evolução por exercício:** vieram da aba Treinos e fecham a tela. As regras estão em Treinos.
+- **Peso:** cartão com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
+- **Sem treino:** a mesma cauda, apagada, com o caminho para a aba do treino.
 - **Fica para depois:** medidas do corpo, meta de peso no gráfico, e passos, sono e peso da balança, que dependem da conexão de saúde.
 
 ### Peso
@@ -238,7 +261,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Modalidade | Três números | Medida do gráfico |
 |---|---|---|
 | Corrida | Distância, tempo, elevação | km |
-| Academia | Volume, tempo, séries | toneladas |
+| Musculação | Volume, tempo, séries | toneladas |
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
 
@@ -270,14 +293,14 @@ Volume é a soma de repetições × carga de todas as séries.
 | Língua Rápida | Correr 5 km de uma vez | Prata |
 | 10K na Pele | Correr 10 km de uma vez | Ouro |
 | Meia Camaleão | Correr 21 km de uma vez | Platina |
-| Primeira Anilha | 1º treino de academia | Bronze |
+| Primeira Anilha | 1º treino de musculação | Bronze |
 | Tonelada | 1.000 kg de volume num treino | Ouro |
 | Primeiro WOD | 1º treino de crossfit | Bronze |
 | Cem Burpees | 100 burpees num treino | Prata |
 | Sala Vira Box | 1º treino em casa | Bronze |
 | Prato Colorido | 7 refeições registradas | Prata |
 | Sete Dias Verdes | 7 dias seguidos treinando | Prata |
-| Camaleão Completo | Corrida, academia, crossfit e casa na mesma semana | Platina |
+| Camaleão Completo | Corrida, musculação, crossfit e casa na mesma semana | Platina |
 
 - O servidor confere as medalhas a cada atividade nova. Cada medalha é ganha uma vez, com a data da atividade.
 - Medalha ganha não é retirada se a atividade for apagada.
@@ -293,7 +316,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 | Casa e ações gerais | `#3ecb74` |
 | Corrida | `#3d8bff` |
 | Crossfit | `#ff5140` |
-| Academia | `#a071ff` |
+| Musculação | `#a071ff` |
 | Dieta e refeição | `#ff9d2e` |
 | Progresso | `#ffffff` |
 | Fundo | `#0b0c0d` |
@@ -309,7 +332,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
 - **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
-- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. Os botões de ação continuam verdes, menos na área de um esporte: lá a aba Treinos e o botão de Novo post ficam da cor dele.
+- **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. A aba do treino é a exceção: aberta, tem sempre a cor do tipo.
 
 ### Neon
 
@@ -328,14 +351,16 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 |---|---|
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some em 180 ms e volta com mola |
-| Leque de esportes | Os esportes descem com 45 ms de diferença, com mola |
+| Opções do treino | Sobem da aba, uma a uma, com mola. No arrasto, a que está sob o dedo cresce e ganha um anel branco |
+| Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |
+| Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
 | + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
 | Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
 | Novo post | Sobe de baixo em 420 ms |
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
 | Linha que se desenha | 800 ms |
 | Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
-| Pasta | A frente tomba 62°, com mola, e a luz sai de dentro |
+| Pasta aberta | A frente tomba 62°, com mola, a luz sai de dentro e os papéis saem em leque |
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
@@ -353,14 +378,15 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (distância, ritmo, elevação, splits), `sets` (exercício, ordem, repetições, carga, recorde), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo | o dono | o dono |
-| `users/{uid}/plans/{id}` | ficha de treino: letra (A a G), nome, modalidade, exercícios (nome, séries, repetições), datas | o dono | o dono |
+| `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros), formato do WOD, rounds, datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | fonte, dados ligados, última sincronização | o dono | o dono |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
+| `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |

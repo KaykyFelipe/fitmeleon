@@ -70,6 +70,8 @@ describe('dados privados', () => {
     await assertFails(setDoc(doc(db('bia'), 'users/ana/plans/p2'), plan));
     await assertFails(deleteDoc(doc(db('bia'), 'users/ana/plans/p1')));
     await assertFails(updateDoc(mine, { letter: 'Z' }));
+    await assertSucceeds(updateDoc(mine, { modality: 'run' }));
+    await assertFails(updateDoc(mine, { modality: 'natação' }));
     await assertFails(updateDoc(mine, { name: '' }));
     await assertFails(updateDoc(mine, { exercises: [] }));
     await assertFails(updateDoc(mine, { exercises: Array.from({ length: 21 }, () => plan.exercises[0]) }));
@@ -85,6 +87,17 @@ describe('dados privados', () => {
     await assertFails(setDoc(doc(db('bia'), 'users/ana/private/body'), { weightKg: 1 }));
     await assertFails(setDoc(doc(db('ana'), 'users/ana/private/outro'), { x: 1 }));
     await assertSucceeds(deleteDoc(doc(db('ana'), 'users/ana/private/body')));
+  });
+  test('último tipo de treino: só o dono lê e grava, e só com um tipo conhecido', async () => {
+    const mine = doc(db('ana'), 'users/ana/private/settings');
+    await assertSucceeds(setDoc(mine, { sport: 'gym', sportAt: new Date() }, { merge: true }));
+    await assertSucceeds(setDoc(mine, { sport: 'run', sportAt: new Date() }, { merge: true }));
+    await assertSucceeds(getDoc(mine));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/private/settings')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/private/settings'), { sport: 'gym', sportAt: new Date() }));
+    await assertFails(setDoc(mine, { sport: 'natação', sportAt: new Date() }));
+    await assertFails(setDoc(mine, { sport: 'gym', sportAt: 'hoje' }));
+    await assertFails(setDoc(mine, { sport: 'gym', sportAt: new Date(), outra: 1 }));
   });
   test('peso: só o dono lê, grava e apaga, um por dia e só com a autorização dos dados do corpo', async () => {
     const mine = doc(db('ana'), 'users/ana/weights/2026-12-22');

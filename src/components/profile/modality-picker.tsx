@@ -7,8 +7,8 @@ import { useReduceMotion } from '@/lib/motion';
 import { MODALITY_ORDER } from '@/profile/stats';
 import { colors, fonts, MIN_TOUCH, MODALITIES, type WorkoutModality } from '@/theme';
 
-/** No Resumo, "Treino" aparece como Academia, para não confundir com as outras modalidades. */
-export const modalityLabel = (m: WorkoutModality) => (m === 'gym' ? 'Academia' : MODALITIES[m].label);
+/** Fora dos posts, "Treino" aparece como Musculação, para não confundir com as outras modalidades. */
+export const modalityLabel = (m: WorkoutModality) => (m === 'gym' ? 'Musculação' : MODALITIES[m].label);
 
 type Props = { value: WorkoutModality; onChange: (m: WorkoutModality) => void };
 

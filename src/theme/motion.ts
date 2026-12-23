@@ -17,6 +17,9 @@ export const TIME = {
 /** Mola de pasta, papel, cartão e botão. */
 export const SPRING = { damping: 14, stiffness: 170 } as const;
 
+/** Mola de percurso longo, como pasta que entra e opção que sobe: chega rápido, passa um pouco e para. A de cima, com a massa padrão, balançaria por segundos. */
+export const GLIDE = { mass: 1, damping: 17, stiffness: 170 } as const;
+
 /** Intervalo entre itens que entram em sequência. Use em até oito itens. */
 export const STAGGER = 60;
 
