@@ -1,9 +1,16 @@
 # Site do Fitmeleon. O Caddy pede e renova sozinho o certificado HTTPS dos dois endereços.
-www.fitmeleon.com {
+# PROTOCOLO=http:// quando outro Caddy da VPS cuida do HTTPS (docker-compose.interno.yml).
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
+{$PROTOCOLO}www.fitmeleon.com {
 	redir https://fitmeleon.com{uri} permanent
 }
 
-fitmeleon.com {
+{$PROTOCOLO}fitmeleon.com {
 	root * /srv
 	encode zstd gzip
 	file_server

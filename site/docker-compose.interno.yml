@@ -1,0 +1,7 @@
+# Complemento para quando outro Caddy já cuida das portas 80 e 443 da VPS: o site ouve só em uma porta interna, sem HTTPS próprio.
+services:
+  site:
+    ports: !override
+      - "127.0.0.1:${PORTA:-8095}:80"
+    environment:
+      PROTOCOLO: "http://"
