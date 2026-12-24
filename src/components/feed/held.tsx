@@ -14,7 +14,7 @@ import type { Finger, Frame, Lifted } from './lift';
 import { PostMenu, type Target } from './post-menu';
 
 /** Tempo segurando até o post se soltar da lista. */
-const HOLD = 420;
+const HOLD = 300;
 
 type Row = {
   /** Abre as opções no ponto tocado, sem levantar o post. */
@@ -28,7 +28,6 @@ type Props = {
   uid: string | undefined;
   mine: boolean;
   canDelete?: boolean;
-  color: string;
   /** O que o cartão mostra: o próprio post, com as respostas embaixo. */
   preview: (width: number) => ReactNode;
   /** Foto ou mapa: segurar em cima levanta só ele. */
@@ -39,13 +38,17 @@ type Props = {
   /** A tela que mostra só este post fecha antes de ele ser apagado. */
   onDeleted?: () => void;
   children: (row: Row) => ReactNode;
+  /** O que abre por cima da tela e também exclui, como a foto do post. Fica fora da área de toque. */
+  over?: (erase: () => void) => ReactNode;
 };
+
+const Over = ({ show, erase }: { show: (erase: () => void) => ReactNode; erase: () => void }) => show(erase);
 
 const frameOf = (box: ComponentRef<typeof View> | null | undefined) =>
   new Promise<Frame | null>((done) => (box ? box.measureInWindow((x, y, width, height) => done(width > 0 ? { x, y, width, height } : null)) : done(null)));
 
 /** Um post ou comentário que se deixa segurar: cresce debaixo do dedo, se solta da lista e abre as opções. Excluído, apaga e a lista fecha o espaço. */
-export function Held({ target, uid, mine, canDelete, color, preview, media, onOpen, remove, onDeleted, children }: Props) {
+export function Held({ target, uid, mine, canDelete, preview, media, onOpen, remove, onDeleted, children, over }: Props) {
   const { shadow } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -73,7 +76,7 @@ export function Held({ target, uid, mine, canDelete, color, preview, media, onOp
     const inside = picture && x >= picture.x && x <= picture.x + picture.width && y >= picture.y && y <= picture.y + picture.height;
     const lifted: Lifted =
       media && picture && inside
-        ? { ...at(picture), radius: media.radius, finger, preview: media.preview(at(picture).width), onReady: () => {} }
+        ? { ...at(picture), radius: media.radius, bare: true, finger, preview: media.preview(at(picture).width), onReady: () => {} }
         : { ...at(row), radius: 0, finger, preview: preview(at(row).width), onReady: () => setAway(true) };
     setOpen({ spot: { x, y }, lifted });
   });
@@ -131,7 +134,7 @@ export function Held({ target, uid, mine, canDelete, color, preview, media, onOp
       <Animated.View style={[styles.clip, gone]}>
         <GestureDetector gesture={hold} touchAction="pan-y">
           <Animated.View ref={box} onLayout={(e) => setReal(e.nativeEvent.layout.width)} style={[raised, away && styles.away]} collapsable={false}>
-            <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `inset 0 0 0 1px ${color}77, 0 10px 34px ${shadow(0.7)}` }, lit]} />
+            <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `0 10px 34px ${shadow(0.7)}` }, lit]} />
             {children({
               menu: (e) => setOpen({ spot: { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } }),
               tapped: (run) => run && (() => !held.get() && run()),
@@ -147,13 +150,13 @@ export function Held({ target, uid, mine, canDelete, color, preview, media, onOp
           uid={uid ?? ''}
           mine={mine}
           canDelete={canDelete}
-          color={color}
           onLeave={() => setAway(false)}
           onClosed={() => setOpen(null)}
           onOpen={onOpen}
           onDelete={erase}
         />
       )}
+      {over && <Over show={over} erase={erase} />}
     </>
   );
 }

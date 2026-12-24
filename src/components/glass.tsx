@@ -37,6 +37,9 @@ export function BehindGlass({ target, children }: { target?: Target; children: R
   return target ? view : <Behind.Provider value={own}>{view}</Behind.Provider>;
 }
 
+/** Janela que tapa a tela: o vidro de dentro dela fica fechado no Android, que desfocaria a tela de baixo. */
+export const ClosedGlass = ({ children }: { children: ReactNode }) => <Behind.Provider value={undefined}>{children}</Behind.Provider>;
+
 /** Se dá para desfocar o que está atrás. Sem isso, o fundo precisa ser mais fechado para o texto continuar legível. */
 export function useCanBlur(target?: Target): boolean {
   const around = useContext(Behind);

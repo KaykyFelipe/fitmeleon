@@ -70,13 +70,13 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Todo post tem:** menu "…" e, juntos à esquerda, curtir com número, comentar com número e compartilhar. Com treino, o botão **Ver treino** fica à direita, na mesma linha, e os números aparecem ao abrir.
 - **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira. O feed, o post aberto e as respostas mostram sempre o mesmo estado, e o post já aparece com a curtida certa.
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
-- **Tocar na foto** abre só a foto, não o post: ela salta da tela, com o fundo desfocado (no Android, escurecido). Puxar ou tocar fecha, e ela volta para o lugar.
-- **Segurar o post** solta ele da lista: vira um cartão com o contorno aceso na cor do tipo e as duas primeiras respostas dentro. As opções saem de baixo dele, ligadas por um fio de luz. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
+- **Tocar na foto** abre a foto na tela inteira, com fundo preto nos dois modos. Em cima, voltar e o menu "…". Embaixo, quem postou, o texto, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**, que abre a tela de resposta. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam. Com duas fotos, arrastar para o lado troca.
+- **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
 - **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
 - **Tocar em qualquer outro espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
 - **Na tela do post, o campo de comentar flutua** no fim. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon; o botão de expandir leva o texto para a tela de resposta. Enviado, o cartão fecha e o aviso **Resposta enviada** aparece no alto.
 - **Respostas:** cada comentário tem curtir e responder, com número, e uma linha liga a resposta a quem ela responde. O post mostra a primeira resposta de cada comentário e **Ver mais respostas**. Tocar em um comentário abre a conversa dele: o que veio antes em cima, as respostas embaixo. O número do post conta a conversa inteira.
-- **Menu "…":** nasce como uma gota na cor do post, em cima do ponto tocado, e abre para baixo ou para cima conforme o espaço, sempre inteiro na tela. No que é seu, só **Excluir**, com uma pergunta antes: o próprio menu vira a pergunta. No dos outros, denunciar, com motivo, e bloquear, que as lojas de apps exigem. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também exclui comentários nele.
+- **Menu "…":** cresce do ponto tocado, em vidro e sem cor nenhuma, e abre para baixo ou para cima conforme o espaço, sempre inteiro na tela. No que é seu, só **Excluir**, com uma pergunta antes: o próprio menu vira a pergunta. No dos outros, denunciar, com motivo, e bloquear, que as lojas de apps exigem. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também exclui comentários nele.
 - **Comentário excluído** leva as curtidas dele. As respostas continuam, com o aviso "A mensagem respondida não está mais aqui".
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Em Treinos e na Evolução ele não aparece: na Evolução, cobriria os números.
@@ -428,12 +428,12 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
 | Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
 | Curtir | A língua vai e volta em 220 ms, o camaleão pula com mola e a cor corre da cabeça ao rabo em 320 ms. Com menos movimento ligado, só muda de cor |
-| Menu "…" | Uma gota na cor do post nasce no ponto tocado e estica; a cor escorre em 320 ms e sobra o vidro. Fechando, volta a ser gota em 210 ms |
-| Segurar o post | Ele cresce 2% em 420 ms e se solta com mola. O contorno falha e acende como neon, e a gota do menu pinga do fio de luz |
+| Menu "…" | Cresce do ponto tocado com mola curta e assenta em 200 ms, só com o vidro. Fecha em 150 ms |
+| Segurar o post | Ele cresce 2% em 300 ms e se solta com a mesma mola do menu, que chega junto. Nada pisca nem muda de cor |
 | Excluir | O post falha e apaga como um tubo, e a lista fecha o espaço em 260 ms |
 | Aviso no alto | Cai de trás da ilha do iPhone, abre e some depois de 2,2 segundos (4,2 quando algo deu errado) |
 | Campo de comentar | Abre em cartão com mola e fecha em 180 ms |
-| Tocar na foto | Ela afunda 4% e salta para o meio da tela com mola. Ao fechar, volta em 240 ms |
+| Tocar na foto | Ela afunda 4% e cresce até a largura da tela com mola curta, enquanto o fundo escurece. Ao fechar, volta em 180 ms |
 | Fio da resposta | Enche de cima para baixo em 800 ms, do post até quem responde |
 | Mural apagado | Pisca, tenta ligar uma vez e apaga, em 2 s. Só ao chegar na tela |
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |

@@ -106,6 +106,9 @@
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
 | 24/12/2026 | O app ganha o modo claro. O padrão segue o celular, e Configurações tem a escolha: Do celular, Claro ou Escuro. | Cliente |
 | 24/12/2026 | No modo claro, a logo usa o mesmo desenho e as mesmas cores, sem o brilho do neon, para não sumir no branco. O mapa e o vidro também clareiam. | Proposta do desenvolvimento |
+| 24/12/2026 | O menu "…" e o segurar perdem a cor: saem a gota, o contorno de neon que piscava e o fio de luz. Cartão e opções aparecem juntos, na velocidade do X. Substitui o desenho próprio decidido no mesmo dia. | Cliente |
+| 24/12/2026 | Tocar na foto abre ela na tela inteira, com voltar e opções em cima e comentar e curtir embaixo, como no X. | Cliente |
+| 24/12/2026 | Na foto em tela cheia não há Seguir, Repostar nem Salvar, que aparecem no X: o app ainda não tem essas ações. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

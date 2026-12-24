@@ -1,14 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Blur } from '@/components/glass';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { GLIDE, ignite, themed, TIME } from '@/theme';
-import { LINE, PAD, Shade, Thread, type Box, type Room, type Spot } from './drop';
+import { GLIDE, SNAP, themed, TIME } from '@/theme';
+import { LINE, PAD, Shade, type Box, type Room, type Spot } from './drop';
 
 export type Frame = { x: number; y: number; width: number; height: number };
 /** O dedo de quem segurou o post e ainda não soltou. */
@@ -21,33 +21,33 @@ export type Lifted = {
   /** Largura em que foi desenhado na lista. */
   width: number;
   radius: number;
+  /** Só a foto ou o mapa: sem fundo, o de baixo aparece até ela carregar. */
+  bare?: boolean;
   finger: SharedValue<Finger>;
   preview: ReactNode;
   /** Já está desenhado por cima: o de baixo pode sumir. */
   onReady: () => void;
 };
 
-/** Espaço entre o cartão e as opções, onde corre o fio de luz. */
-export const THREAD = 16;
+/** Espaço entre o cartão e as opções. */
+const GAP = 12;
 const CARD_RADIUS = 24;
 /** Quanto puxar para o cartão voltar para a lista. */
 const LET_GO = 120;
 
 /** Onde o cartão e as opções cabem juntos: perto de onde o post estava, e sempre inteiros na tela. */
 export function placeLift(frame: Frame, height: number, menu: number, room: Room) {
-  const card = Math.min(height, room.bottom - room.top - menu - THREAD);
-  return { height: card, top: Math.max(room.top, Math.min(frame.y, room.bottom - card - menu - THREAD)) };
+  const card = Math.min(height, room.bottom - room.top - menu - GAP);
+  return { height: card, top: Math.max(room.top, Math.min(frame.y, room.bottom - card - menu - GAP)) };
 }
 
 type Props = {
   lifted: Lifted;
-  color: string;
   room: Room;
   menu: { width: number; height: number; left: number };
   /** Lugar das opções, para o menu saber onde nascer. */
   onPlace: (box: Box, born: Spot) => void;
   leave: SharedValue<number>;
-  stage: SharedValue<number>;
   hover: SharedValue<number>;
   options: number;
   onPick: (index: number) => void;
@@ -57,17 +57,15 @@ type Props = {
 };
 
 /**
- * O post levantado da lista: vira um cartão com o contorno aceso, e as opções saem de baixo dele, penduradas por um fio de luz.
+ * O post levantado da lista: vira um cartão, e as opções chegam com ele, logo embaixo.
  * Puxar encolhe os dois juntos, como elástico; puxar mais devolve o post. Quem ainda não soltou o dedo pode escorregar até uma opção.
  */
-export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, options, onPick, onOpen, onClose, children }: Props) {
+export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPick, onOpen, onClose, children }: Props) {
   const styles = useStyles();
-  const { frame, width: drawn, finger, preview, radius, onReady } = lifted;
+  const { frame, width: drawn, finger, preview, radius, bare, onReady } = lifted;
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const open = useSharedValue(0);
-  const rim = useSharedValue(0);
-  const thread = useSharedValue(0);
   const drag = useSharedValue<Spot>({ x: 0, y: 0 });
   const place = useSharedValue<{ top: number; height: number } | null>(null);
   const top = useSharedValue(frame.y);
@@ -83,15 +81,7 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
   useEffect(() => {
     if (!placed) return;
     onReady();
-    if (reduce) {
-      open.set(withTiming(1, { duration: TIME.fade }));
-      rim.set(1);
-      thread.set(1);
-      return;
-    }
-    open.set(withSpring(1, GLIDE));
-    rim.set(withDelay(TIME.touch, ignite()));
-    thread.set(withDelay(TIME.touch, withTiming(1, { duration: TIME.fade })));
+    open.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SNAP));
     // Só na primeira vez: se o cartão crescer com as respostas, ele já está aberto.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [placed !== null]);
@@ -104,11 +94,10 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
     tall.set(fresh || reduce ? next.height : withSpring(next.height, GLIDE));
     place.set(next);
     setPlaced(next);
-    const under = next.top + next.height + THREAD;
-    onPlace({ left: menu.left, top: under, width: menu.width, height: menu.height }, { x: threadX, y: under - 4 });
+    const under = next.top + next.height + GAP;
+    onPlace({ left: menu.left, top: under, width: menu.width, height: menu.height }, { x: right ? room.right - 34 : room.left + 34, y: under });
   };
   const right = menu.left > room.left + 1;
-  const threadX = right ? room.right - 34 : room.left + 34;
 
   const letGo = (far: boolean, picked: number) => {
     if (picked >= 0) {
@@ -121,7 +110,7 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
     'worklet';
     const at = place.get();
     if (!at || p.x < menu.left || p.x > menu.left + menu.width) return -1;
-    const line = Math.floor((p.y - at.top - at.height - THREAD - PAD) / LINE);
+    const line = Math.floor((p.y - at.top - at.height - GAP - PAD) / LINE);
     return line >= 0 && line < options ? line : -1;
   };
   const back = () => {
@@ -195,8 +184,6 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
       transform: [{ scale }],
     };
   });
-  const light = useAnimatedStyle(() => ({ opacity: rim.get() * (1 - leave.get()) * (1 - stage.get()) }));
-  const line = useAnimatedStyle(() => ({ top: top.get() + tall.get(), opacity: 1 - Math.max(leave.get(), stage.get()) }));
 
   return (
     <GestureDetector gesture={pull}>
@@ -207,16 +194,12 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
         <Shade style={behind} />
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [window.width / 2, frame.y + frame.height / 2, 0] }, group]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={tapped(onClose)} accessibilityRole="button" accessibilityLabel="Fechar o menu" />
-          <Animated.View style={[styles.card, { width: drawn }, card]}>
+          <Animated.View style={[styles.card, bare && styles.bare, { width: drawn }, card]}>
             <Pressable style={styles.fill} onPress={tapped(onOpen)} accessibilityRole="link" accessibilityLabel="Abrir o post">
               <View style={styles.preview} onLayout={(e) => measure(e.nativeEvent.layout.height)}>
                 {preview}
               </View>
             </Pressable>
-            <Animated.View style={[StyleSheet.absoluteFill, styles.rim, { borderColor: color, borderRadius: CARD_RADIUS / size, boxShadow: `inset 0 0 16px ${color}55` }, light]} />
-          </Animated.View>
-          <Animated.View style={[styles.thread, { left: threadX - 1 }, line]}>
-            <Thread color={color} show={thread} />
           </Animated.View>
           {placed && children}
         </Animated.View>
@@ -228,8 +211,7 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
 const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
   card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, boxShadow: `0 22px 60px ${shadow(0.6)}` },
+  bare: { backgroundColor: 'transparent' },
   /** Fica solto do cartão, que corta o que não cabe: assim dá para medir a altura inteira. */
   preview: { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none' },
-  rim: { borderWidth: 1.5, pointerEvents: 'none' },
-  thread: { position: 'absolute', height: THREAD, pointerEvents: 'none' },
 }));

@@ -20,6 +20,9 @@ export const SPRING = { damping: 14, stiffness: 170 } as const;
 /** Mola de percurso longo, como pasta que entra e opção que sobe: chega rápido, passa um pouco e para. A de cima, com a massa padrão, balançaria por segundos. */
 export const GLIDE = { mass: 1, damping: 17, stiffness: 170 } as const;
 
+/** Mola de menu: aparece junto com o toque e assenta em 0,2 s. */
+export const SNAP = { mass: 1, damping: 32, stiffness: 520 } as const;
+
 /** Intervalo entre itens que entram em sequência. Use em até oito itens. */
 export const STAGGER = 60;
 

@@ -16,9 +16,12 @@ import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
 import { Held } from './held';
 import { Bubble, ShareUp } from './icons';
+import type { Frame } from './lift';
 import { LikeChameleon } from './like-chameleon';
+import { PhotoViewer } from './photo-viewer';
 import { PostHead } from './post-head';
 import { PostMedia, RADIUS } from './post-media';
+import { PostMenu } from './post-menu';
 import { Replies } from './replies';
 import { workoutIcon } from './workout-chip';
 import { WorkoutSheet } from './workout-sheet';
@@ -47,6 +50,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const media = useRef<ComponentRef<typeof View>>(null);
   const [seeing, setSeeing] = useState(false);
+  const [photo, setPhoto] = useState<{ index: number; from: Frame; ready: boolean } | null>(null);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
 
   const show = open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
@@ -81,14 +85,17 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
       ? { state: copy === 'busy' ? ('busy' as const) : copy === 'done' || copy === 'full' ? ('plans' as const) : ('idle' as const), message: copyMessage, onPress: copyWorkout, onPlans: seePlans }
       : undefined;
 
+  const target = { postId: post.id, authorId: post.authorId, name: post.name };
+  const reply = onReply ?? (() => router.push({ pathname: '/responder/[id]', params: { id: post.id } }));
+  // O que é só para seguidores não sai do app pela mão de outra pessoa.
+  const share = canShare && (mine || post.visibility === 'public') ? () => void Share.share({ message: shareText(post, labelOf(type, modalities, attachment)) }).catch(() => {}) : undefined;
   const look = { post, uid, now, open };
   return (
     <>
       <Held
-        target={{ postId: post.id, authorId: post.authorId, name: post.name }}
+        target={target}
         uid={uid}
         mine={mine}
-        color={color}
         media={{
           box: media,
           radius: RADIUS,
@@ -102,7 +109,30 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
         )}
         onOpen={show}
         remove={() => deletePost(uid ?? '', post)}
-        onDeleted={onDeleted}>
+        onDeleted={onDeleted}
+        over={(erase) =>
+          photo &&
+          post.photos[photo.index] && (
+            <PhotoViewer
+              post={post}
+              uid={uid}
+              now={now}
+              index={photo.index}
+              from={photo.from}
+              radius={RADIUS}
+              onReady={() => setPhoto({ ...photo, ready: true })}
+              onTurn={(index) => setPhoto({ ...photo, index })}
+              onClosed={() => setPhoto(null)}
+              onReply={reply}
+              onShare={share}
+              menu={
+                uid || isDemo()
+                  ? (spot, close, leave) => <PostMenu inside spot={spot} target={target} uid={uid ?? ''} mine={mine} onLeave={() => {}} onClosed={close} onDelete={() => leave(erase)} />
+                  : undefined
+              }
+            />
+          )
+        }>
         {({ menu, tapped }) => (
           <PostBody
             {...look}
@@ -111,7 +141,10 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
             onMenu={menu}
             tapped={tapped}
             onOpen={show}
-            onReply={onReply ?? (() => router.push({ pathname: '/responder/[id]', params: { id: post.id } }))}
+            onReply={reply}
+            onShare={share}
+            away={photo?.ready ? photo.index : undefined}
+            onPhoto={(index, from) => setPhoto({ index, from, ready: false })}
             onWorkout={() => setSeeing(true)}
           />
         )}
@@ -132,11 +165,15 @@ type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
   onMenu?: (e: GestureResponderEvent) => void;
   onOpen?: () => void;
   onReply?: () => void;
+  onShare?: () => void;
+  onPhoto?: (index: number, from: Frame) => void;
+  /** A foto que está aberta na tela inteira. */
+  away?: number;
   onWorkout?: () => void;
 };
 
 /** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
-function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onWorkout }: BodyProps) {
+function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, away, onWorkout }: BodyProps) {
   const { colors, lift, modalities } = useTheme();
   const styles = useStyles();
   const { type, attachment, photos } = post;
@@ -184,7 +221,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
         )}
         {(photos.length > 0 || route.length > 0) && (
           <View ref={media} style={styles.media} collapsable={false}>
-            <PostMedia route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} />
+            <PostMedia route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} away={away} />
           </View>
         )}
         <View style={styles.actions}>
@@ -209,9 +246,8 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
             <Bubble size={17.5} />
             {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
           </Tap>
-          {/* O que é só para seguidores não sai do app pela mão de outra pessoa. */}
           {canShare && (mine || post.visibility === 'public') && (
-            <Tap style={styles.action} hitSlop={3} onPress={() => void Share.share({ message: shareText(post, label) }).catch(() => {})} accessibilityLabel="Compartilhar">
+            <Tap style={styles.action} hitSlop={3} onPress={onShare} accessibilityLabel="Compartilhar">
               <ShareUp size={17.5} />
             </Tap>
           )}
