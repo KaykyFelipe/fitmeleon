@@ -14,7 +14,7 @@ const ler = (arquivo) => readFile(path.join(AQUI, arquivo), 'utf8');
 /** Código do app sem os tipos do TypeScript. O Node avisa que a função é nova; o aviso não ajuda quem monta o site. */
 process.removeAllListeners('warning').on('warning', () => {});
 const doApp = async (arquivo) => stripTypeScriptTypes(await ler(`../src/${arquivo}`));
-const { CONTACT, LEGAL_DATE, OWNER, PRIVACY, TERMS } = await import(`data:text/javascript,${encodeURIComponent(await doApp('legal/documents.ts'))}`);
+const { CONTACT, LEGAL_DATE, PRIVACY, TERMS } = await import(`data:text/javascript,${encodeURIComponent(await doApp('legal/documents.ts'))}`);
 
 const seguro = (texto) => String(texto).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const falta = (texto) => texto.includes('a definir');
@@ -49,7 +49,7 @@ ${sections.map((s) => `<section id="${ancora(s.title)}"><h2>${seguro(s.title)}</
 
 const base = await ler('paginas/base.html');
 const partes = { desenhos: await ler('paginas/desenhos.svg'), rodape: await ler('paginas/rodape.html') };
-const valores = { endereco: config.endereco, lojas, contato, responsavel: seguro(OWNER), ano: new Date().getFullYear() };
+const valores = { endereco: config.endereco, lojas, contato, ano: new Date().getFullYear() };
 const encher = (html, extra) => {
   const tudo = { ...partes, ...valores, ...extra };
   let feito = html;
@@ -63,6 +63,7 @@ const erro = (motivo) => {
 
 const PAGINAS = [
   { caminho: '/', arquivo: 'index.html', classe: 'inicio', script: 'inicio.js', titulo: 'Fitmeleon | App de treino e dieta', descricao: 'Musculação, corrida, crossfit e treino em casa em um app só. Cada esporte acende o Fitmeleon com a sua cor.', corpo: await ler('paginas/inicio.html') },
+  { caminho: '/app/', classe: 'baixe', titulo: 'Baixar o app | Fitmeleon', descricao: 'Baixe o Fitmeleon, grátis para iPhone e Android.', corpo: await ler('paginas/app.html') },
   { caminho: '/termos/', titulo: 'Termos de Uso | Fitmeleon', descricao: 'As regras para usar o Fitmeleon.', corpo: `<main id="conteudo" class="texto-longo">${documento(TERMS)}</main>` },
   { caminho: '/privacidade/', titulo: 'Política de Privacidade | Fitmeleon', descricao: 'Quais dados o Fitmeleon usa, para quê e quais são os seus direitos pela LGPD.', corpo: `<main id="conteudo" class="texto-longo">${documento(PRIVACY)}${await ler('paginas/privacidade-site.html')}</main>` },
   { caminho: '/lgpd/', titulo: 'Seus dados e a LGPD | Fitmeleon', descricao: 'Que dados o Fitmeleon guarda, quem vê cada um e como pedir cópia, correção ou exclusão.', corpo: await ler('paginas/lgpd.html') },
@@ -89,7 +90,6 @@ await writeFile(path.join(PRONTO, 'robots.txt'), `User-agent: *\nAllow: /\nSitem
 
 console.log(`Site montado em ${path.relative(process.cwd(), PRONTO) || '.'}`);
 const avisos = [
-  falta(OWNER) && 'o nome do responsável (OWNER, em src/legal/documents.ts)',
   falta(CONTACT) && 'o e-mail de contato (CONTACT, em src/legal/documents.ts)',
   ...LOJAS.map((l) => !l.link && `o link ${l.de} ${l.nome} (site/config.mjs)`),
 ].filter(Boolean);

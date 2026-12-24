@@ -99,6 +99,9 @@
 | 24/12/2026 | O site mostra Dieta, Medalhas, Saúde do celular e Seguir amigos como partes ainda por vir, e as lojas como "Em breve" até existir o link. | Proposta do desenvolvimento |
 | 24/12/2026 | O site roda em um contêiner Docker chamado `fitmeleon-site`. | Cliente |
 | 24/12/2026 | O site divide a VPS com o bot de ofertas: o Caddy do bot recebe o `fitmeleon.com` e repassa para o contêiner. | Proposta do desenvolvimento |
+| 24/12/2026 | O botão **Baixar o app** do site abre `/app/`, uma página só para isso. A seção de baixar continua na página inicial. | Cliente |
+| 24/12/2026 | O contato do Fitmeleon é `fitmeleon.app@gmail.com`, no site e nos textos legais. O nome do responsável não aparece. A versão dos textos subiu, e o app pede novo aceite. | Cliente |
+| 24/12/2026 | O ícone do site na aba do navegador é a logo com o halter, em fundo transparente. As anilhas usam o verde e o laranja da logo, porque o branco some na aba clara. | Cliente pediu o halter e o fundo; as cores são proposta do desenvolvimento |
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
@@ -108,7 +111,7 @@
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |
-| Quem é o responsável legal pelo app e qual o contato de privacidade? | Preencher nome ou razão social e e-mail em `src/legal/documents.ts` antes de chamar testadores de fora. |
+| O nome do responsável entra nos termos e na política? | Confirmar com o advogado: a LGPD (art. 9º) pede que o controlador seja identificado. |
 | Quais são os links do app na App Store e no Google Play? | Preencher em `site/config.mjs` quando o app for publicado. |
 | O ícone e a abertura do app também trocam para a logo nova? | Trocar, para o app e o site mostrarem a mesma marca. Precisa do arquivo original do rosto, em SVG ou PNG grande. |
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |

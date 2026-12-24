@@ -68,15 +68,65 @@ function boneco(svg, cor) {
   };
 }
 
-function prato(svg) {
-  const garfo = $('.garfo', svg);
-  return (t) => garfo.setAttribute('transform', `translate(${t * 58} ${t * -10}) rotate(${t * 26} 34 268)`);
+/** Quem come: sentado à mesa, leva o garfo da tigela à boca e mastiga. A cada garfada some um pedaço; tigela vazia, vem outra. */
+function refeicao(svg) {
+  const [corpo, longe, perto] = [0.86, 0.62, 0.74].map((q) => mistura(CORES.refeicao, FUNDO, q));
+  const g = desenho('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+  desenho('path', { d: 'M22 214H92M34 214V292M80 214V292M22 214V140', stroke: longe, 'stroke-width': 8 }, g);
+  desenho('path', { d: 'M62 200L142 204L146 288H168', stroke: corpo, 'stroke-width': 19 }, g);
+  desenho('path', { d: 'M62 196L80 116', stroke: corpo, 'stroke-width': 31 }, g);
+  const rosto = desenho('path', { fill: corpo }, g);
+  const pedacos = [['#3ecb74', 238, 176, 13], ['#ff5140', 262, 174, 12], ['#ffd9a0', 216, 182, 11], ['#3ecb74', 280, 183, 10], ['#2b1c0a', 250, 185, 12]].map(([fill, cx, cy, r]) => desenho('circle', { fill, cx, cy, r }, g));
+  desenho('path', { d: 'M192 188H304C304 222 280 238 248 238S192 222 192 188Z', fill: '#fff' }, g);
+  desenho('path', { d: 'M168 244H326M308 244V292', stroke: longe, 'stroke-width': 10 }, g);
+  const garfo = desenho('g', {}, g);
+  // Cabo na mão, em 0,0; os quatro dentes apontam para a direita.
+  desenho('path', { d: 'M-24 0H42', stroke: '#fff', 'stroke-width': 7 }, garfo);
+  desenho('path', { d: 'M38 0C50 0 48 -13 60 -13H63V13H60C48 13 50 0 38 0Z', fill: '#fff', stroke: '#fff', 'stroke-width': 3 }, garfo);
+  desenho('path', { d: 'M62 -12.5H88M62 -4.2H90M62 4.2H90M62 12.5H88', stroke: '#fff', 'stroke-width': 4 }, garfo);
+  const bocado = desenho('circle', { cx: 84, r: 11, stroke: 'none' }, garfo);
+  const braco = desenho('path', { stroke: perto, 'stroke-width': 13 }, g);
+  const OMBRO = [84, 126];
+  const OSSO = 56;
+  let antes = 0;
+  let comidos = 0;
+  let cheio = true;
+  return (t) => {
+    const subindo = t >= antes;
+    antes = t;
+    if (!subindo && cheio && t > 0.5) {
+      cheio = false;
+      comidos++;
+    }
+    if (subindo && !cheio && t < 0.5) {
+      cheio = true;
+      if (comidos === pedacos.length) comidos = 0;
+    }
+    const q = suave(t);
+    // A mão faz um arco e o garfo gira: dentes para baixo na tigela, virados para a boca em cima.
+    const mao = [216 - 22 * q + 22 * Math.sin(q * Math.PI), 112 - 10 * q - 16 * Math.sin(q * Math.PI)];
+    const giro = 70 + 122 * q;
+    garfo.setAttribute('transform', `translate(${mao[0]} ${mao[1]}) rotate(${giro})`);
+    const [dx, dy] = [mao[0] - OMBRO[0], mao[1] - OMBRO[1]];
+    const d = Math.hypot(dx, dy);
+    const osso = Math.max(OSSO, d / 2 + 1);
+    const h = Math.sqrt(osso ** 2 - (d / 2) ** 2);
+    braco.setAttribute('d', `M${OMBRO}L${OMBRO[0] + dx / 2 - (dy / d) * h} ${OMBRO[1] + dy / 2 + (dx / d) * h}L${mao}`);
+    bocado.setAttribute('opacity', cheio ? 1 : 0);
+    bocado.setAttribute('fill', pedacos[(cheio ? comidos : comidos - 1) % pedacos.length].getAttribute('fill'));
+    pedacos.forEach((e, i) => e.setAttribute('opacity', i < comidos + (cheio && t > 0.08 ? 1 : 0) ? 0 : 1));
+    // Abre a boca quando o garfo chega; na descida, mastiga.
+    const boca = cheio ? 30 * fase(t, 0.55, 0.92) : 9 * Math.abs(Math.sin(t * 13)) * fase(t, 0, 0.3);
+    const [x, y, r] = [92, 74, 31];
+    const ponta = (a) => `${x + r * Math.cos((a * Math.PI) / 180)} ${y + r * Math.sin((a * Math.PI) / 180)}`;
+    rosto.setAttribute('d', `M${x + 7} ${y + 5}L${ponta(18 - boca)}A${r} ${r} 0 1 0 ${ponta(18 + boca + 0.1)}Z`);
+  };
 }
 
 const cenas = $$('.palco .cena[data-cor]').map((cena) => {
   const figura = $('.boneco', cena);
-  const mover = figura ? boneco(figura, CORES[cena.dataset.cor]) : prato($('.prato', cena));
-  mover(figura ? 0.5 : 0);
+  const mover = figura ? boneco(figura, CORES[cena.dataset.cor]) : refeicao($('.refeicao', cena));
+  mover(figura ? 0.5 : 0.7);
   return { cena, mover, conta: $('.conta b', cena), volta: 0, repeticoes: 0, dizer: $('.dizer', cena), lado: $('.lado', cena), raio: -1 };
 });
 
