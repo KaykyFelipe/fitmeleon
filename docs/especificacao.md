@@ -549,7 +549,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
 
-**Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
+**Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
 **Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
@@ -592,7 +592,7 @@ Depois da versão 1: Garmin direto, desafios, plano semanal, Premium e, se fizer
 | Tela do Novo post | Prévia em vídeo aprovada em 23/12/2026; o menu do Fitmeleon app v2.mp4 não vale mais |
 | 12 medalhas em PNG, 800 × 1100 | Fitmeleon medalhas v2.zip |
 | Logos e ícones por modalidade, em SVG e PNG | Fitmeleon logos v4.zip |
-| Logos novas, em neon | Nome em `assets/brand/`; rosto e halter em `site/publico/img/marca/`, das imagens enviadas em 24/12/2026 |
+| Logos novas, em neon | Nome em `assets/brand/`; rosto e halter em SVG na mesma pasta, redesenhados das imagens enviadas em 24/12/2026 |
 | Site | `site/`, com guia em `site/LEIA-ME.md` |
 
 Preços, limites e regras das lojas foram consultados em dezembro de 2026.

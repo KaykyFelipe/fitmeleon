@@ -89,8 +89,6 @@ Ao montar, o site lista o que ainda está em branco:
 
 | O que falta | Onde preencher |
 |---|---|
-| Nome ou razão social do responsável | `OWNER`, em `src/legal/documents.ts` |
-| E-mail de contato e privacidade | `CONTACT`, em `src/legal/documents.ts` |
 | Link da App Store | `appStore`, em `site/config.mjs` |
 | Link do Google Play | `googlePlay`, em `site/config.mjs` |
 
@@ -118,5 +116,5 @@ npx serve site/pronto
 
 - **Telas do app:** são reais, tiradas do **Dados de exemplo** (Perfil → engrenagem). Para trocar uma, ponha a nova em `publico/img/telas/` com o mesmo nome, em WebP de 780 × 1688.
 - **Reduzir movimento:** com essa opção ligada no aparelho, ou sem JavaScript, a página aparece inteira e parada.
-- **Logos:** só as novas, em neon. O nome veio de `assets/brand/`; o rosto e o halter, das imagens enviadas pelo cliente em 24/12/2026.
+- **Logos:** só as novas, em neon. O nome veio de `assets/brand/`; o rosto e o halter foram redesenhados em vetor, a partir das imagens enviadas pelo cliente em 24/12/2026 (`assets/brand/*-neon.svg`), e exportados em 2160 × 2160.
 - **Fontes:** Space Grotesk, Inter e Caveat Brush, as mesmas do app, com licença livre SIL OFL 1.1.
