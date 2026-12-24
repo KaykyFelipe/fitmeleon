@@ -1,0 +1,10 @@
+# Registro de acesso do site: 26 semanas, cerca de seis meses.
+/var/log/caddy/fitmeleon.log {
+	su caddy caddy
+	weekly
+	rotate 26
+	missingok
+	notifempty
+	compress
+	copytruncate
+}

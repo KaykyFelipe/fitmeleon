@@ -6,9 +6,9 @@
 export const LEGAL_VERSION = '2026-12-23.2';
 export const LEGAL_DATE = '23 de dezembro de 2026';
 
-/** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). */
-const CONTACT = '[e-mail de contato, a definir]';
-const OWNER = '[nome ou razão social do responsável, a definir]';
+/** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). O site (site/montar.mjs) usa os mesmos textos e contatos. */
+export const CONTACT = '[e-mail de contato, a definir]';
+export const OWNER = '[nome ou razão social do responsável, a definir]';
 
 export type LegalSection = { title: string; paragraphs: string[] };
 export type LegalDocument = { title: string; intro: string; sections: LegalSection[] };

@@ -1,0 +1,40 @@
+# Site do Fitmeleon. O Caddy pede e renova sozinho o certificado HTTPS dos dois endereços.
+www.fitmeleon.com {
+	redir https://fitmeleon.com{uri} permanent
+}
+
+fitmeleon.com {
+	root * /var/www/fitmeleon
+	encode zstd gzip
+	file_server
+
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+
+	# Fontes nunca mudam; imagens valem um dia; o resto o navegador confere a cada visita.
+	@fontes path /fontes/*
+	@imagens path /img/*
+	@resto not path /fontes/* /img/*
+	header @resto Cache-Control no-cache
+	header @fontes Cache-Control "public, max-age=31536000, immutable"
+	header @imagens Cache-Control "public, max-age=86400"
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), geolocation=(), microphone=()"
+		# O site só carrega o que é dele. Os estilos no próprio elemento são os das animações.
+		Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Registro de acesso (IP, data, página e navegador). Quem apaga os antigos é o logrotate.
+	log {
+		output file /var/log/caddy/fitmeleon.log {
+			roll_disabled
+		}
+	}
+}
