@@ -27,8 +27,10 @@ const RIDE: [Muscle, number][] = [['quads', 1 / 3], ['glutes', 1 / 3], ['hamstri
 /** `effort` conta o ajudante pela metade e dá a força da cor; `done` é o que aparece no texto. */
 type Work = { effort: number; done: number };
 
+type Worked = Pick<Activity, 'modality' | 'run' | 'sets' | 'moves'>;
+
 /** Músculos usados numa atividade. Exercício fora do catálogo não pinta nada. */
-function worked(a: Activity): Map<Muscle, Work> {
+function worked(a: Worked): Map<Muscle, Work> {
   const total = new Map<Muscle, Work>();
   const add = (m: Muscle, done: number, share: number) => {
     const old = total.get(m) ?? { effort: 0, done: 0 };
@@ -55,6 +57,13 @@ function worked(a: Activity): Map<Muscle, Work> {
     }
   }
   return total;
+}
+
+/** Um treino só, para o corpo pintado dele: o músculo que mais trabalhou fica com a cor cheia, e os outros, em proporção. */
+export function workoutPaint(a: Worked): Map<Muscle, number> {
+  const all = [...worked(a)].filter(([, w]) => w.effort > 0);
+  const top = Math.max(...all.map(([, w]) => w.effort));
+  return new Map(all.map(([m, w]) => [m, 0.3 + (0.7 * w.effort) / top]));
 }
 
 export function bodyPaint(activities: Activity[], now: Date): Map<Muscle, Paint> {

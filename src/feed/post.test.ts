@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, contentsOf, drawing, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, drawing, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -80,10 +80,15 @@ test('percurso estranho no post de outra pessoa é ignorado', () => {
   assert.deepEqual(safeRoute([good, '', 'M0 0L9 9', 'javascript:alert(1)', encodePolyline([{ lat: 300, lng: 0 }, { lat: 301, lng: 0 }]), '?'.repeat(5000)]), [good]);
 });
 
-test('lista comprida de exercícios é resumida', () => {
-  const names = ['A', 'B', 'C', 'D', 'E'];
-  assert.equal(contentsOf(attachmentOf(activity({ sets: names.map((n) => set(n, 10, 0)) }))), 'A, B, C e mais 2');
-  assert.equal(contentsOf(attachmentOf(activity({ modality: 'home', moves: [{ name: 'flexões', reps: 50 }, { name: 'Prancha', reps: null }] }))), '50 flexões, Prancha');
+test('os músculos do post: o mais trabalhado com a cor cheia, e nada para exercício desconhecido', () => {
+  const chest = musclesOf(attachmentOf(activity({ sets: [set('Supino reto', 10, 60), set('Supino reto', 10, 60), set('Inventado', 10, 0)] })));
+  assert.equal(chest.get('chest'), 1);
+  assert.ok([...chest.values()].every((v) => v > 0.3 && v <= 1));
+  assert.equal(chest.has('calves'), false);
+  assert.equal(musclesOf(attachmentOf(activity({ sets: [set('Inventado', 10, 0)] }))).size, 0);
+  const ride = musclesOf(attachmentOf(activity({ modality: 'run', run: { distanceM: 3500, kind: 'ride' } } as Partial<Activity>)));
+  assert.equal(ride.get('quads'), 1);
+  assert.ok(ride.get('calves')! < 1);
 });
 
 test('há quanto tempo', () => {

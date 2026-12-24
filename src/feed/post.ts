@@ -3,6 +3,7 @@ import type { PostType, WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { decodePolyline, distanceM, encodePolyline, simplifyRoute, type Point } from '../lib/geo.ts';
 import { formatHours } from '../profile/stats.ts';
+import { workoutPaint } from '../workouts/body-paint.ts';
 import { count, kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
 import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
@@ -154,11 +155,14 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
 export const labelOf = (type: PostType, labels: Record<PostType, { label: string }>, a: Attachment | null) =>
   type === 'run' && a?.kind ? RUN_KINDS[a.kind].label : labels[type].label;
 
-/** Linha de baixo do cartão, quando ela diz algo que os números não dizem. */
-export function contentsOf(a: Attachment): string {
-  const names = a.modality === 'gym' ? a.exercises.map((e) => e.name) : a.moves;
-  return names.length > 4 ? `${names.slice(0, 3).join(', ')} e mais ${names.length - 3}` : names.join(', ');
-}
+/** Músculos que o treino do post trabalhou, de 0 a 1. A lista vem de outra pessoa: exercício fora do catálogo não pinta nada. */
+export const musclesOf = (a: Attachment) =>
+  workoutPaint({
+    modality: a.modality,
+    run: a.modality === 'run' ? { distanceM: a.distanceM, elevationM: null, kind: a.kind ?? 'run' } : null,
+    sets: a.exercises.flatMap((e) => Array.from({ length: Math.min(20, e.sets) }, () => ({ exercise: e.name, reps: e.reps, weightKg: 0, record: false }))),
+    moves: a.moves.map((m) => ({ name: m.replace(/^\d+ /, ''), reps: null })),
+  });
 
 /** "agora", "5 min", "3 h", "ontem", "qua", "16 dez". */
 export function timeAgo(at: Date, now: Date): string {

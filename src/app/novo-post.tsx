@@ -2,15 +2,15 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
-import { Avatar, AVATAR } from '@/components/feed/avatar';
+import { Avatar } from '@/components/feed/avatar';
 import { POST_ICON } from '@/components/feed/post-card';
-import { Numbers } from '@/components/feed/post-media';
-import { RoutePhoto } from '@/components/map/route-photo';
+import { WorkoutChip } from '@/components/feed/workout-chip';
+import { WorkoutSheet } from '@/components/feed/workout-sheet';
 import { Wire } from '@/components/neon';
 import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
@@ -23,11 +23,12 @@ import { useAuthor } from '@/feed/author';
 import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
 import { pickPhotos, takePhoto, type LocalPhoto } from '@/feed/photos';
-import { attachmentOf, contentsOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
+import { attachmentOf, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
+import { relativeDay } from '@/workouts/describe';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
@@ -40,24 +41,37 @@ const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string
   public: { label: 'Todos', icon: 'earth', hint: 'Quem tem conta no Fitmeleon' },
   followers: { label: 'Só seguidores', icon: 'account-multiple-outline', hint: 'Seguir pessoas ainda não existe: por enquanto, só você vê' },
 };
+const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 const SIDE = 16;
+const FACE = 40;
+const GAP = 12;
 
 /** Uma cor do dia. A escolhida cresce e ganha o anel branco; as outras ficam mais apagadas. */
 function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () => void }) {
   const { color, label } = MODALITIES[type];
   return (
-    <Tap onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}>
-      <Animated.View
-        style={[
-          styles.ball,
-          FADE,
-          { backgroundColor: color, opacity: on ? 1 : 0.55, transform: [{ scale: on ? 1.14 : 1 }] },
-          on && { boxShadow: `0 0 0 2.5px ${colors.background}, 0 0 0 5px #ffffff, 0 0 20px 4px ${color}88` },
-        ]}>
-        <MaterialCommunityIcons name={POST_ICON[type]} size={24} color={colors.onColor} />
-      </Animated.View>
-    </Tap>
+    <View style={styles.flex}>
+      <Tap style={styles.ballBox} onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}>
+        <Animated.View
+          style={[
+            styles.ball,
+            FADE,
+            { backgroundColor: color, opacity: on ? 1 : 0.55, transform: [{ scale: on ? 1.14 : 1 }] },
+            on && { boxShadow: `0 0 0 2px ${colors.background}, 0 0 0 3.5px #ffffff, 0 0 14px 3px ${color}88` },
+          ]}>
+          <MaterialCommunityIcons name={POST_ICON[type]} size={15} color={colors.onColor} />
+        </Animated.View>
+      </Tap>
+    </View>
   );
+}
+
+/** A foto inteira cabe no quadro: a altura manda, e a largura acompanha. */
+function photoSize(p: LocalPhoto, total: number, room: number, tallest: number) {
+  if (total > 1) return { width: (room - 8) / 2, height: Math.min(tallest, (room - 8) / 1.6) };
+  const ratio = Math.min(1.6, Math.max(0.8, p.width / p.height));
+  const height = Math.min(tallest, room / ratio);
+  return { width: height * ratio, height };
 }
 
 /** Novo post: a tela inteira pega a cor do que a pessoa fez, como um camaleão. */
@@ -84,9 +98,11 @@ export default function NovoPostScreen() {
   const [tall, setTall] = useState(0);
   const [place, setPlace] = useState<string | null>(null);
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
-  const [without, setWithout] = useState<string[]>([]);
+  // O treino só entra se a pessoa tocar. Quem veio do botão Postar de um treino já escolheu.
+  const [withWorkout, setWithWorkout] = useState<string | null | undefined>(undefined);
+  const [seeing, setSeeing] = useState(false);
   const [chosen, setChosen] = useState<Visibility | null>(null);
-  const [asking, setAsking] = useState<'change' | 'first' | null>(null);
+  const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [state, setState] = useState<'idle' | 'photos' | 'posting' | 'queued'>('idle');
   const [message, setMessage] = useState<{ text: string; photos?: boolean } | null>(null);
@@ -100,7 +116,7 @@ export default function NovoPostScreen() {
   const light = mix(color, '#ffffff', 0.18);
 
   const ready = readyToPost(done, type, opened);
-  const workout = ready && !without.includes(ready.id) ? ready : undefined;
+  const workout = ready && (withWorkout === undefined ? type === tipo : withWorkout === ready.id) ? ready : undefined;
   const route = useRoute(uid, workout);
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);
   const [withMap, setWithMap] = useState(true);
@@ -138,7 +154,6 @@ export default function NovoPostScreen() {
   };
 
   const post = async (visibility: Visibility, pictures: LocalPhoto[]) => {
-    setAsking(null);
     setMessage(null);
     if (!uid && !demo) {
       setMessage({ text: 'Entre na sua conta para postar.' });
@@ -156,24 +171,32 @@ export default function NovoPostScreen() {
       setJustPosted(postId);
       router.dismissTo('/');
     } catch (error) {
+      const code = (error as { code?: unknown } | null)?.code;
       const late = error instanceof Error && error.message === 'tempo esgotado';
       setState(late ? 'queued' : 'idle');
       setMessage(
         error instanceof PhotoError
           ? { text: 'As fotos não subiram. Tente de novo ou poste sem elas.', photos: true }
-          : { text: late ? 'Sem internet. O post sai sozinho quando ela voltar, se o app continuar aberto.' : 'O post não saiu. Confira a internet e tente de novo.' },
+          : {
+              text: late
+                ? 'Sem internet. O post sai sozinho quando ela voltar, se o app continuar aberto.'
+                : code === 'permission-denied'
+                  ? 'O servidor do Fitmeleon recusou o post. Não é a sua internet. (permission-denied)'
+                  : `O post não saiu. Tente de novo em instantes.${typeof code === 'string' ? ` (${code})` : ''}`,
+            },
       );
     }
   };
-  // No primeiro post, o app pergunta quem pode ver.
-  const submit = () => {
-    if (state === 'queued') close();
-    else if (remembered === null && chosen === null) setAsking('first');
-    else post(audience, photos);
+  const submit = () => (state === 'queued' ? close() : post(audience, photos));
+  const see = () => {
+    Keyboard.dismiss();
+    setSeeing(true);
   };
+  const when = (at: Date) => `${relativeDay(at, new Date(opened)).toLowerCase()}, ${clock(at)}`;
 
-  const room = Math.min(width, 560) - SIDE * 2 - AVATAR - 12;
-  const contents = attachment ? contentsOf(attachment) : '';
+  // A foto se ajusta para o post inteiro caber acima do teclado.
+  const tallest = typing ? 170 : 280;
+  const room = width - SIDE * 2 - FACE - GAP;
   const { icon, label: who } = AUDIENCE[audience];
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
@@ -181,32 +204,34 @@ export default function NovoPostScreen() {
         <Light color={color} />
       </Animated.View>
 
-      <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
+      <View style={[styles.head, { paddingTop: insets.top }]}>
         <Tap style={styles.close} onPress={leave} accessibilityLabel="Fechar">
-          <MaterialCommunityIcons name="close" size={24} color={colors.text} />
+          <MaterialCommunityIcons name="close" size={23} color={colors.text} />
         </Tap>
-        <Tap onPress={submit} disabled={!canPost && state !== 'queued'} accessibilityState={{ disabled: !canPost && state !== 'queued', busy }}>
+        <View style={styles.flex} />
+        {text.length > MAX_TEXT - 100 && <Text style={styles.count}>{MAX_TEXT - text.length}</Text>}
+        <Tap hitSlop={8} onPress={submit} disabled={!canPost && state !== 'queued'} accessibilityState={{ disabled: !canPost && state !== 'queued', busy }}>
           <Animated.View style={[styles.post, FADE, { backgroundColor: color, opacity: canPost || busy || state === 'queued' ? 1 : 0.4 }]}>
-            {state === 'posting' ? <ActivityIndicator color={colors.onColor} /> : <Text style={styles.postText}>{state === 'queued' ? 'Fechar' : 'Postar'}</Text>}
+            {state === 'posting' ? <ActivityIndicator size="small" color={colors.onColor} /> : <Text style={styles.postText}>{state === 'queued' ? 'Fechar' : 'Postar'}</Text>}
           </Animated.View>
         </Tap>
       </View>
 
       <ScrollView style={styles.flex} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.side}>
-          <Avatar name={author.name} color={color} />
+          <Avatar name={author.name} color={color} size={FACE} />
           <Wire key={type} color={color} style={styles.wire} />
         </View>
         <View style={styles.main}>
           <View style={styles.who}>
-            <Text style={styles.name} numberOfLines={1}>
-              {author.name}
-            </Text>
-            <Tap style={styles.audience} hitSlop={8} onPress={() => setAsking('change')} accessibilityLabel={`Quem pode ver: ${who}. Trocar`}>
-              <MaterialCommunityIcons name={icon} size={14} color="#d5d8dc" />
-              <Text style={styles.audienceText}>{who}</Text>
-              <MaterialCommunityIcons name="chevron-down" size={14} color="#d5d8dc" />
+            <Tap style={[styles.audience, { borderColor: `${color}99` }]} hitSlop={9} onPress={() => setAsking(true)} accessibilityLabel={`Quem pode ver: ${who}. Trocar`}>
+              <MaterialCommunityIcons name={icon} size={14} color={light} />
+              <Text style={[styles.audienceText, { color: light }]}>{who}</Text>
+              <MaterialCommunityIcons name="chevron-down" size={15} color={light} />
             </Tap>
+            <Text style={styles.type} numberOfLines={1}>
+              {labelOf(type, MODALITIES, attachment)}
+            </Text>
           </View>
           <TextInput
             style={[styles.input, Platform.OS === 'web' && { height: Math.max(34, tall) }]}
@@ -243,46 +268,25 @@ export default function NovoPostScreen() {
               </Tap>
             </View>
           )}
-          {attachment && workout && (
-            <Animated.View
-              key={workout.id}
-              entering={reduce ? undefined : FadeIn.duration(TIME.swap)}
-              layout={reduce ? undefined : LinearTransition.duration(TIME.fade)}
-              style={[styles.workout, { borderColor: color, backgroundColor: mix(color, '#101214', 0.86), boxShadow: `0 0 20px ${color}44` }]}>
-              <View style={styles.workoutHead}>
-                <MaterialCommunityIcons name={POST_ICON[type]} size={18} color={color} />
-                <Text style={styles.workoutTitle} numberOfLines={1}>
-                  {attachment.title || label}
-                </Text>
-                <Tap style={styles.remove} onPress={() => setWithout([...without, workout.id])} accessibilityLabel="Tirar o treino do post">
-                  <MaterialCommunityIcons name="close" size={18} color={colors.textSecondary} />
-                </Tap>
-              </View>
-              {attachment.route.length > 0 && withMap && (
-                <View style={styles.route}>
-                  <RoutePhoto route={attachment.route} color={color} width={room - 30} height={Math.round((room - 30) * 0.62)} />
-                </View>
-              )}
-              {contents !== '' && (
-                <Text style={styles.contents} numberOfLines={2}>
-                  {contents}
-                </Text>
-              )}
-              <Numbers attachment={attachment} />
-              {attachment.route.length > 0 ? (
-                <View style={styles.mapRow}>
-                  <Text style={styles.safe}>{withMap ? 'O mapa mostra as ruas, sem os 200 m do começo e do fim.' : 'Vão só os números, sem o mapa.'}</Text>
-                  <Toggle color={color} value={withMap} onValueChange={setWithMap} accessibilityLabel="Mostrar o mapa no post" />
-                </View>
-              ) : (
-                route.length > 0 && <Text style={styles.short}>Com menos de 400 m o mapa não vai: ele mostraria de onde você saiu.</Text>
-              )}
+          {attachment && workout ? (
+            <Animated.View key={workout.id} entering={reduce ? undefined : FadeIn.duration(TIME.swap)}>
+              <WorkoutChip attachment={attachment} color={color} onPress={see} onRemove={() => setWithWorkout(null)} />
             </Animated.View>
+          ) : (
+            ready && (
+              <Tap style={[styles.suggest, { borderColor: `${color}77` }]} onPress={() => setWithWorkout(ready.id)} accessibilityLabel={`Adicionar ao post: ${ready.title || label}, ${when(ready.startAt)}`}>
+                <MaterialCommunityIcons name="plus" size={18} color={light} />
+                <Text style={[styles.suggestText, { color: light }]} numberOfLines={1}>
+                  {ready.title || label}
+                </Text>
+                <Text style={styles.when}>{when(ready.startAt)}</Text>
+              </Tap>
+            )
           )}
           {photos.length > 0 && (
             <View style={styles.photos}>
               {photos.map((p, i) => (
-                <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, { aspectRatio: photos.length > 1 ? 0.8 : Math.min(1.6, Math.max(0.8, p.width / p.height)) }]}>
+                <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, photoSize(p, photos.length, room, tallest)]}>
                   <Image source={p.uri} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`Foto ${i + 1}`} />
                   <Tap style={styles.drop} onPress={() => setPhotos(photos.filter((x) => x !== p))} accessibilityLabel={`Tirar a foto ${i + 1}`}>
                     <MaterialCommunityIcons name="close" size={18} color={colors.text} />
@@ -305,42 +309,36 @@ export default function NovoPostScreen() {
             )}
           </View>
         )}
-        <View style={styles.ask}>
-          <Text style={styles.question}>Que cor tem seu dia?</Text>
-          <Text style={[styles.answer, { color: light }]}>{label}</Text>
-        </View>
-        <View style={styles.balls} accessibilityRole="radiogroup">
-          {POST_TYPE_ORDER.map((t) => (
-            <Ball
-              key={t}
-              type={t}
-              on={t === type}
-              onPress={() => {
-                haptic.select();
-                setPicked(t);
-              }}
-            />
-          ))}
-        </View>
-        <View style={[styles.tools, { paddingBottom: typing ? 6 : Math.max(insets.bottom, 6) }]}>
+        <View style={[styles.tools, { paddingBottom: typing ? 4 : Math.max(insets.bottom, 4) }]}>
           <Tap style={styles.tool} onPress={() => add('gallery')} disabled={photos.length >= MAX_PHOTOS} accessibilityLabel="Escolher fotos">
-            <MaterialCommunityIcons name="image-outline" size={27} color={photos.length >= MAX_PHOTOS ? colors.glassStrong : color} />
+            <MaterialCommunityIcons name="image-outline" size={24} color={photos.length >= MAX_PHOTOS ? colors.glassStrong : color} />
           </Tap>
           {Platform.OS !== 'web' && (
             <Tap style={styles.tool} onPress={() => add('camera')} disabled={photos.length >= MAX_PHOTOS} accessibilityLabel="Tirar foto">
-              <MaterialCommunityIcons name="camera-outline" size={27} color={photos.length >= MAX_PHOTOS ? colors.glassStrong : color} />
+              <MaterialCommunityIcons name="camera-outline" size={24} color={photos.length >= MAX_PHOTOS ? colors.glassStrong : color} />
             </Tap>
           )}
           <Tap style={styles.tool} onPress={() => setPlace(place === null ? '' : place)} accessibilityLabel="Dizer o lugar">
-            <MaterialCommunityIcons name="map-marker-outline" size={27} color={color} />
+            <MaterialCommunityIcons name="map-marker-outline" size={24} color={color} />
           </Tap>
-          {state === 'photos' && <ActivityIndicator color={color} />}
-          <View style={styles.flex} />
-          {text.length > MAX_TEXT - 100 && <Text style={styles.count}>{MAX_TEXT - text.length}</Text>}
+          <View style={styles.split} />
+          <View style={styles.balls} accessibilityRole="radiogroup" accessibilityLabel="Que cor tem seu dia?">
+            {POST_TYPE_ORDER.map((t) => (
+              <Ball
+                key={t}
+                type={t}
+                on={t === type}
+                onPress={() => {
+                  haptic.select();
+                  setPicked(t);
+                }}
+              />
+            ))}
+          </View>
         </View>
       </View>
 
-      <Sheet visible={asking !== null} title="Quem pode ver?" onClose={() => setAsking(null)}>
+      <Sheet visible={asking} title="Quem pode ver?" onClose={() => setAsking(false)}>
         <View style={styles.options} accessibilityRole="radiogroup">
           {(['public', 'followers'] as const).map((v) => (
             <OptionCard
@@ -350,18 +348,25 @@ export default function NovoPostScreen() {
               selected={audience === v}
               onPress={() => {
                 setChosen(v);
-                if (asking === 'change') setAsking(null);
+                setAsking(false);
               }}
             />
           ))}
         </View>
-        {asking === 'first' && (
-          <>
-            <Text style={card.text}>O app lembra a escolha, e dá para trocar em cada post. Seu nome aparece como {author.name}.</Text>
-            <Cta label="Postar" color={color} onPress={() => post(audience, photos)} />
-          </>
-        )}
+        <Text style={card.text}>O app lembra a escolha. Seu nome aparece como {author.name}.</Text>
       </Sheet>
+      {seeing && attachment && (
+        <WorkoutSheet attachment={withMap ? attachment : { ...attachment, route: [] }} color={color} onClose={() => setSeeing(false)}>
+          {attachment.route.length > 0 ? (
+            <View style={styles.mapRow}>
+              <Text style={styles.safe}>{withMap ? 'O mapa vai no post sem os 200 m do começo e do fim.' : 'Vão só os números, sem o mapa.'}</Text>
+              <Toggle color={color} value={withMap} onValueChange={setWithMap} accessibilityLabel="Mostrar o mapa no post" />
+            </View>
+          ) : (
+            route.length > 0 && <Text style={styles.safe}>Com menos de 400 m o mapa não vai: ele mostraria de onde você saiu.</Text>
+          )}
+        </WorkoutSheet>
+      )}
       {leaving && (
         <Dialog title="Sair sem postar?" text="O que você escreveu e as fotos se perdem." onClose={() => setLeaving(false)}>
           <Cta label="Continuar escrevendo" color={color} onPress={() => setLeaving(false)} />
@@ -379,43 +384,39 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   light: { position: 'absolute', top: 0, left: 0, right: 0, height: 330, pointerEvents: 'none' },
   head: { ...column, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: SIDE },
-  close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c1f23' },
-  post: { minWidth: 104, height: MIN_TOUCH, paddingHorizontal: 22, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },
-  postText: { fontFamily: fonts.title, fontSize: 16, color: colors.onColor },
-  content: { ...column, flexGrow: 1, flexDirection: 'row', gap: 12, paddingHorizontal: SIDE, paddingTop: 24, paddingBottom: 16 },
-  side: { width: AVATAR, alignItems: 'center', gap: 13 },
+  close: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: -11, alignItems: 'center', justifyContent: 'center' },
+  post: { minWidth: 74, height: 32, paddingHorizontal: 16, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  postText: { fontFamily: fonts.title, fontSize: 14.5, lineHeight: 19, color: colors.onColor },
+  content: { ...column, flexGrow: 1, flexDirection: 'row', gap: GAP, paddingHorizontal: SIDE, paddingTop: 8, paddingBottom: 12 },
+  side: { width: FACE, alignItems: 'center', gap: 10 },
   wire: { flex: 1, minHeight: 28 },
   main: { flex: 1, minWidth: 0, gap: 12 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 26 },
-  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15.5, color: colors.text },
-  audience: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, borderWidth: 1, borderColor: '#3a3e44' },
-  audienceText: { fontFamily: fonts.bodyMedium, fontSize: 12, color: '#d5d8dc' },
-  input: { minHeight: 34, padding: 0, fontFamily: fonts.body, fontSize: 20, lineHeight: 27, color: colors.text, textAlignVertical: 'top' },
+  type: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  audience: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, borderWidth: 1 },
+  audienceText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5 },
+  input: { minHeight: 30, padding: 0, fontFamily: fonts.body, fontSize: 18, lineHeight: 24, color: colors.text, textAlignVertical: 'top' },
   place: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingLeft: 12, borderRadius: 16, borderWidth: 1, borderColor: '#3a3e44' },
   placeInput: { flex: 1, minWidth: 0, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, marginVertical: -8, alignItems: 'center', justifyContent: 'center' },
-  workout: { borderRadius: 20, borderWidth: 1.5, paddingVertical: 12, gap: 8 },
-  workoutHead: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 14 },
-  workoutTitle: { flex: 1, fontFamily: fonts.title, fontSize: 15.5, lineHeight: 20, color: colors.text },
-  route: { alignSelf: 'center', borderRadius: 14, overflow: 'hidden' },
-  mapRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
-  contents: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: '#c9ccd1', paddingHorizontal: 14 },
+  suggest: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed' },
+  suggestText: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 13.5 },
+  when: { flexShrink: 0, fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
+  mapRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   safe: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
-  short: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary, paddingHorizontal: 14 },
   photos: { flexDirection: 'row', gap: 8 },
-  photo: { flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: colors.card },
+  photo: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.card },
   drop: { alignSelf: 'flex-end', margin: 6, width: MIN_TOUCH - 8, height: MIN_TOUCH - 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.7)' },
   foot: { ...column },
-  message: { paddingHorizontal: 20, paddingBottom: 12, gap: 2 },
+  message: { paddingHorizontal: SIDE, paddingVertical: 8, gap: 2 },
   messageAction: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   messageText: { fontFamily: fonts.bodySemiBold, fontSize: 15 },
-  ask: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20 },
-  question: { fontFamily: fonts.titleMedium, fontSize: 14, lineHeight: 18, color: '#d5d8dc' },
-  answer: { fontFamily: fonts.title, fontSize: 14, lineHeight: 18 },
-  balls: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 14, paddingBottom: 16 },
-  ball: { width: 45, height: 45, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  tools: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingTop: 6, borderTopWidth: 1, borderTopColor: colors.divider },
-  tool: { width: MIN_TOUCH + 4, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, marginRight: 10, fontVariant: ['tabular-nums'] },
+  balls: { flex: 1, flexDirection: 'row' },
+  split: { width: 1, height: 22, marginHorizontal: 6, backgroundColor: colors.divider },
+  ballBox: { height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  ball: { width: 27, height: 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  tools: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.divider },
+  tool: { width: 40, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, marginRight: 12, fontVariant: ['tabular-nums'] },
   options: { gap: 10 },
 });

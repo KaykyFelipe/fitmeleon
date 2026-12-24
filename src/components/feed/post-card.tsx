@@ -2,14 +2,12 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, Share, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
-import { Dialog, DialogOption } from '@/components/dialog';
 import { Wire } from '@/components/neon';
-import { Cta, type IconName } from '@/components/onboarding/controls';
+import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
-import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { deletePost, useEnergy } from '@/feed/data';
 import { energy, labelOf, shareText, timeAgo, type Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
@@ -22,6 +20,8 @@ import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
 import { PostMedia } from './post-media';
 import { PostMenu } from './post-menu';
+import { WorkoutChip, workoutIcon } from './workout-chip';
+import { WorkoutSheet } from './workout-sheet';
 
 export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, meal: 'silverware-fork-knife', progress: 'trending-up' };
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
@@ -69,9 +69,8 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
   const { on, toggle } = useEnergy(post, uid);
   const [spark, setSpark] = useState(0);
   const [menu, setMenu] = useState(false);
-  const [splits, setSplits] = useState(false);
+  const [seeing, setSeeing] = useState(false);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
-  const detail = [attachment?.title, post.place].filter((d) => d && d !== MODALITIES[type].label).join(' · ');
   const label = labelOf(type, MODALITIES, attachment);
 
   const show = open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
@@ -85,26 +84,34 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
       setCopy('error');
     }
   };
+  const copyMessage =
+    copy && copy !== 'busy'
+      ? {
+          done: `Virou uma ficha de Musculação, com ${count(attachment?.exercises.length ?? 0, 'exercício', 'exercícios')}. As cargas são as suas: elas vêm do seu histórico.`,
+          full: 'Cabem sete fichas de Musculação. Apague uma para copiar este treino.',
+          demo: 'Nada é gravado com os dados de exemplo.',
+          error: 'Não deu para copiar. Confira a internet e tente de novo.',
+        }[copy]
+      : null;
   const seePlans = () => {
     setCopy(null);
+    setSeeing(false);
     chooseSport('gym');
     router.navigate('/treinos');
   };
 
-  const own =
+  const plans =
     type === 'gym' && attachment && attachment.exercises.length > 0
-      ? { label: 'Copiar treino', press: copyWorkout }
-      : type === 'run' && attachment && attachment.splits.length > 0
-        ? { label: splits ? 'Fechar splits' : 'Ver splits', press: () => setSplits(!splits) }
-        : null;
+      ? { state: copy === 'busy' ? ('busy' as const) : copy === 'done' || copy === 'full' ? ('plans' as const) : ('idle' as const), message: copyMessage, onPress: copyWorkout, onPlans: seePlans }
+      : undefined;
 
   const words = (
     <>
       <View style={styles.type}>
-        <MaterialCommunityIcons name={POST_ICON[type]} size={15} color={light} />
+        <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />
         <Text style={[styles.typeText, { color: light }]} numberOfLines={1}>
           {label}
-          {detail !== '' && ` · ${detail}`}
+          {post.place && ` · ${post.place}`}
         </Text>
       </View>
       {post.text !== '' && <Text style={[styles.text, open && styles.large]}>{post.text}</Text>}
@@ -137,7 +144,8 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
           words
         )}
         <View style={styles.media}>
-          <PostMedia attachment={attachment} photos={post.photos} color={color} />
+          <PostMedia route={attachment?.route ?? []} photos={post.photos} color={color} />
+          {attachment && <WorkoutChip attachment={attachment} color={color} onPress={() => setSeeing(true)} />}
         </View>
         <View style={styles.actions}>
           <Energy
@@ -159,20 +167,10 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
               <MaterialCommunityIcons name="export-variant" size={21} color={colors.textSecondary} />
             </Tap>
           )}
-          <View style={styles.flex} />
-          {own && (
-            <Tap style={styles.own} onPress={own.press}>
-              <Text style={[styles.ownText, { color: light }]}>{copy === 'busy' ? 'Copiando' : own.label}</Text>
-            </Tap>
-          )}
         </View>
-        {splits && attachment && (
-          <Animated.View entering={FadeIn.duration(180)} style={styles.splits}>
-            <SplitsCard kind={attachment.kind ?? 'run'} splits={attachment.splits} color={color} />
-          </Animated.View>
-        )}
       </View>
 
+      {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
       {menu && uid !== undefined && (
         <PostMenu
           target={{ postId: post.id, authorId: post.authorId, name: post.name }}
@@ -184,22 +182,6 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
             onDeleted?.();
           }}
         />
-      )}
-      {copy && copy !== 'busy' && (
-        <Dialog
-          title={{ done: 'Treino copiado', full: 'Suas fichas estão cheias', demo: 'Dados de exemplo ligados', error: 'Não deu para copiar' }[copy]}
-          text={
-            {
-              done: `Virou uma ficha de Musculação, com ${count(attachment?.exercises.length ?? 0, 'exercício', 'exercícios')}. As cargas são as suas: elas vêm do seu histórico.`,
-              full: 'Cabem sete fichas de Musculação. Apague uma para copiar este treino.',
-              demo: 'Nada é gravado com os dados de exemplo.',
-              error: 'Confira a internet e tente de novo.',
-            }[copy]
-          }
-          onClose={() => setCopy(null)}>
-          {copy === 'done' || copy === 'full' ? <Cta label="Ver minhas fichas" color={color} onPress={seePlans} /> : null}
-          <DialogOption label="Fechar" onPress={() => setCopy(null)} />
-        </Dialog>
       )}
     </View>
   );
@@ -219,12 +201,9 @@ const styles = StyleSheet.create({
   typeText: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18 },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.text, marginTop: 6 },
   large: { fontSize: 19, lineHeight: 26 },
-  media: { marginTop: 10 },
+  media: { marginTop: 10, gap: 8 },
   actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -9 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9 },
   actionText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
   lit: { color: colors.text },
-  own: { height: MIN_TOUCH, justifyContent: 'center', paddingLeft: 8 },
-  ownText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
-  splits: { marginTop: 4, marginBottom: 10 },
 });

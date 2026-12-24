@@ -67,9 +67,9 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Tocar em Início com o Início aberto** volta ao topo do feed.
 - **Sem posts, o mural fica apagado:** um post desenhado em tubos de neon sem luz, que falha tentando ligar uma vez, a frase "Este mural está apagado" e o botão **Acender o mural**, que abre o Novo post. Seguindo e Explorar mostram o mesmo desenho, com um texto próprio, até existirem.
 - **O feed é uma lista contínua:** à esquerda, a foto do autor com aro e um fio de neon na cor do que foi feito; à direita, nome e tempo, tipo e detalhe, texto e quadro com cantos redondos.
-- **Todo post tem:** menu "…", dar energia com número, comentar com número e compartilhar. A ação própria do tipo fica à direita, na mesma linha.
+- **Todo post tem:** menu "…", dar energia com número, comentar com número e compartilhar. O treino fica em uma linha compacta, com o ícone, o nome, os números e **Ver treino**.
 - **Dar energia:** é o "curtir" do Fitmeleon, com um raio no lugar do coração. O raio se enche na cor do post e um clarão corre pelo fio. Tocar de novo tira.
-- **Os números do treino** ficam em uma faixa no pé da foto ou do mapa. Sem foto, o quadro mostra os exercícios ou movimentos.
+- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
 - **Tocar no post** abre a tela dele, com os comentários e o campo para comentar.
 - **Menu "…":** no próprio post, apagar. No dos outros, denunciar, com motivo, e bloquear. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também apaga comentários nele.
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
@@ -78,10 +78,10 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
 | Refeição | Até 2 fotos, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
-| Corrida | Título, distância, ritmo, tempo, mapa de ruas com o percurso em azul, local, até 2 fotos (com foto, o mapa vai pequeno no canto) | Ver splits: o tempo de cada quilômetro, ali mesmo |
-| Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios | Copiar treino: vira uma ficha de Musculação, sem as cargas |
-| Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Nenhuma |
-| Casa | Duração, exercícios, rounds | Nenhuma |
+| Corrida | Título, distância, ritmo, tempo, mapa de ruas com o percurso em azul, local, até 2 fotos (com foto, o mapa fica só dentro de Ver treino) | Ver treino: mapa e tempo de cada quilômetro |
+| Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios | Ver treino, com Usar: vira uma ficha de Musculação, sem as cargas |
+| Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Ver treino |
+| Casa | Duração, exercícios, rounds | Ver treino |
 | Progresso | Fotos de antes e depois, período | Nenhuma |
 
 O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de Clubes e sai da versão 1.
@@ -91,19 +91,20 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Novo post
 1. O botão de Novo post abre a tela, que sobe de baixo. Não há menu antes: a cor se escolhe dentro dela.
-2. O texto vem grande, ao lado da foto com o fio de neon, com o convite do tipo.
-3. **"Que cor tem seu dia?"** mostra seis bolas: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
+2. As proporções são as do X (Twitter): "x" e Postar pequenos e no alto, texto ao lado da foto com o fio de neon, e uma só linha de botões em cima do teclado. O seletor de quem pode ver fica acima do texto.
+3. Seis bolas dão a cor do post: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
 4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
-5. O treino entra sozinho em um cartão, com um "x" para tirar. Na corrida, o cartão mostra o mapa que será publicado, com uma chave para postar sem ele.
-6. A barra de baixo tem galeria, câmera e local. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
+5. O treino não entra sozinho: aparece como sugestão, com nome, dia e hora, e entra quando a pessoa toca. Quem vem do botão Postar da corrida já a encontra anexada. Depois, ele ocupa uma linha, com "x" para tirar e **Ver** para abrir. Na corrida, a chave para postar sem o mapa fica dentro dele.
+6. Com o teclado aberto, a foto diminui para o post inteiro caber na tela. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
 7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
 8. Fechar com texto ou foto pede confirmação.
+9. Se o post não sair, o aviso diz se foi a internet ou se o servidor recusou.
 
-**Percurso no post:** o caminho real sobre o mapa de ruas, sem os primeiros e os últimos 200 metros, que o app tira antes de gravar. Com menos de 400 metros, o mapa não vai, e a tela explica o motivo. Quem posta pode tirar o mapa e deixar só os números. Sem internet ou sem o token do Mapbox, aparece só o desenho do caminho, em neon.
+**Percurso no post:** o caminho real sobre o mapa de ruas, sem os primeiros e os últimos 200 metros, que o app tira antes de gravar. Com menos de 400 metros, o mapa não vai, e a tela explica o motivo. Quem posta pode tirar o mapa e deixar só os números. Sem internet ou sem o token do Mapbox, aparece só o desenho do caminho, em neon. A marca do Mapbox fica na imagem porque os termos deles exigem; o crédito em texto vai pequeno, sem tarja.
 
 **Fotos:** o app refaz cada imagem antes de subir, com até 1.600 pontos no lado maior. A nova nasce sem os dados da câmera, inclusive o lugar onde a foto foi tirada. O seletor é o do sistema, e o app não pede acesso à galeria.
 
-**Estado atual (23/12/2026):** o feed Para você, o Novo post, a energia, os comentários, o menu "…" e as ações Ver splits e Copiar treino estão prontos. Falta:
+**Estado atual (24/12/2026):** o feed Para você, o Novo post, a energia, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
 - **Seguir pessoas:** Seguindo e Explorar esperam por isso. Até lá, um post "Só seguidores" só aparece para quem o escreveu.
 - **Vídeo, antes e depois do Progresso e foto do perfil.**
 - **Ver macros:** chega quando a Dieta registrar refeições.
@@ -119,9 +120,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 | Casa | O que rolou no treino em casa? |
 | Progresso | Conta sua evolução |
 
-**Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post anexa sozinho a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, com um "x" para tirar. Sem atividade, o post sai só com texto e foto.
+**Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post sugere a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, e a pessoa toca para anexar. Sem atividade, o post sai só com texto e foto.
 
-**Decidido:** no primeiro post, o app pergunta quem pode ver ("Todos" ou "Só seguidores") e lembra a escolha no aparelho, que pode ser trocada a cada post. Conta privada começa em "Só seguidores".
+**Decidido:** quem pode ver ("Todos" ou "Só seguidores") se escolhe no alto do Novo post, sem pergunta na hora de postar. Começa em "Todos", e o app lembra a escolha no aparelho. Conta privada começa em "Só seguidores".
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
@@ -139,7 +140,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e o primeiro post avisa.
+**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
