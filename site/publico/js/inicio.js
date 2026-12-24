@@ -123,11 +123,67 @@ function refeicao(svg) {
   };
 }
 
+/** Quem corre: a passada inteira, com as duas pernas, os dois braços e a fase no ar. `ciclo` é contínuo: 1 são duas passadas. */
+function corredorDaCena(svg) {
+  const [perto, longe, braco, chao] = [0.86, 0.6, 0.72, 0.42].map((q) => mistura(CORES.corrida, FUNDO, q));
+  svg.setAttribute('viewBox', '0 0 220 220');
+  const g = desenho('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+  const linha = (stroke, w, mais) => desenho('path', { stroke, 'stroke-width': w, ...mais }, g);
+  const pista = linha(chao, 6, { d: 'M-30 205H250', 'stroke-dasharray': '46 24' });
+  const vento = [[22, 74, 30], [4, 102, 38], [18, 130, 26]].map(([x, y, w]) => linha('#fff', 5, { d: `M${x} ${y}h${w}` }));
+  const bracoLonge = linha(longe, 10);
+  const pernaLonge = linha(longe, 13);
+  const perna = linha(perto, 13);
+  const tronco = linha(perto, 23);
+  const coxa = linha('#fff', 14);
+  const cabeca = desenho('circle', { r: 14, fill: perto }, g);
+  const bracoPerto = linha(braco, 10);
+  // Ângulos em graus a partir da vertical, positivos para a frente.
+  const anda = ([x, y], graus, d) => [x + d * Math.sin((graus * Math.PI) / 180), y + d * Math.cos((graus * Math.PI) / 180)];
+  const onda = (f) => Math.cos(f * 2 * Math.PI);
+  const pernaEm = (quadril, f) => {
+    const p = ((f % 1) + 1) % 1;
+    const alta = 14 + 42 * onda(p);
+    // O joelho dobra quando a perna volta para a frente e quase estica para empurrar o chão.
+    const dobra = 16 + 98 * Math.exp(-(((p - 0.73) / 0.15) ** 2)) + 26 * Math.exp(-((Math.min(p, 1 - p) / 0.09) ** 2));
+    const joelho = anda(quadril, alta, 40);
+    const pe = anda(joelho, alta - dobra, 40);
+    return [joelho, pe, anda(pe, alta - dobra + 82, 13)];
+  };
+  const bracoEm = (ombro, f) => {
+    const alto = -8 - 46 * onda(f);
+    const cotovelo = anda(ombro, alto, 28);
+    return [cotovelo, anda(cotovelo, alto + 98, 27)];
+  };
+  const risco = (...pts) => `M${pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join('L')}`;
+  return (_, ciclo = 0.02) => {
+    const salto = 6 * Math.cos(4 * Math.PI * (ciclo - 0.1));
+    const quadril = [104, 116 - salto];
+    const ombro = [120, 66 - salto];
+    const [joelho, pe, ponta] = pernaEm(quadril, ciclo);
+    perna.setAttribute('d', risco(quadril, joelho, pe, ponta));
+    coxa.setAttribute('d', risco(quadril, joelho));
+    pernaLonge.setAttribute('d', risco(quadril, ...pernaEm(quadril, ciclo + 0.5)));
+    tronco.setAttribute('d', risco(quadril, ombro));
+    bracoPerto.setAttribute('d', risco(ombro, ...bracoEm(ombro, ciclo)));
+    bracoLonge.setAttribute('d', risco(ombro, ...bracoEm(ombro, ciclo + 0.5)));
+    cabeca.setAttribute('cx', 132);
+    cabeca.setAttribute('cy', 37 - salto);
+    pista.setAttribute('stroke-dashoffset', (ciclo * 210) % 70);
+    vento.forEach((v, i) => {
+      const q = (ciclo * 1.4 + i * 0.37) % 1;
+      v.setAttribute('transform', `translate(${34 - q * 62} 0)`);
+      v.setAttribute('opacity', (Math.sin(q * Math.PI) * 0.85).toFixed(2));
+    });
+  };
+}
+
 const cenas = $$('.palco .cena[data-cor]').map((cena) => {
   const figura = $('.boneco', cena);
-  const mover = figura ? boneco(figura, CORES[cena.dataset.cor]) : refeicao($('.refeicao', cena));
+  const corre = cena.dataset.cor === 'corrida';
+  const mover = corre ? corredorDaCena(figura) : figura ? boneco(figura, CORES[cena.dataset.cor]) : refeicao($('.refeicao', cena));
   mover(figura ? 0.5 : 0.7);
-  return { cena, mover, conta: $('.conta b', cena), volta: 0, repeticoes: 0, dizer: $('.dizer', cena), lado: $('.lado', cena), raio: -1 };
+  return { cena, mover, corre, conta: $('.conta b', cena), volta: 0, repeticoes: 0, dizer: $('.dizer', cena), lado: $('.lado', cena), raio: -1 };
 });
 
 /* ---------- Corpo: os músculos do app ---------- */
@@ -390,9 +446,10 @@ function quadro(agora) {
       const c = cenas[cenaAtual];
       if (c) {
         // A rolagem faz a repetição; parada, a página respira devagar.
-        c.volta += Math.min(0.12, andou / 420) + dt * 0.28;
-        c.mover((1 - Math.cos(c.volta * 2 * Math.PI)) / 2);
-        const feitas = Math.floor(c.volta);
+        // Correr tem outro ritmo: a passada não para, e a rolagem acelera.
+        c.volta += c.corre ? Math.min(0.05, andou / 900) + dt * 1.25 : Math.min(0.12, andou / 420) + dt * 0.28;
+        c.mover((1 - Math.cos(c.volta * 2 * Math.PI)) / 2, c.volta);
+        const feitas = Math.floor(c.volta * (c.corre ? 2 : 1));
         if (feitas !== c.repeticoes) c.conta.textContent = c.repeticoes = feitas;
       }
     }
