@@ -57,6 +57,12 @@ type Props = {
  * O menu como uma gota de tinta: nasce na cor do post, estica, assenta, e a cor escorre até sobrar o vidro escuro.
  * Ao excluir, a mesma gota corre para o meio da tela e vira a pergunta.
  */
+// Fica fora da animação de propósito: escrita dentro dela, o otimizador do React a tira de lá e o app fecha no celular.
+function between(a: number, b: number, t: number) {
+  'worklet';
+  return a + (b - a) * t;
+}
+
 export function Drop({ options, color, born, box, wait = 0, leave, stage, hover, onPick, question }: Props) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
@@ -84,7 +90,6 @@ export function Drop({ options, color, born, box, wait = 0, leave, stage, hover,
     const back = reduce ? 1 : away + (1 - away) * s;
     const h = tall.get() * back;
     const w = wide.get() * back;
-    const between = (a: number, b: number, t: number) => a + (b - a) * t;
     const menu = {
       left: between(born.x - BEAD / 2, box.left, w),
       top: between(born.y - BEAD / 2, box.top, h),
