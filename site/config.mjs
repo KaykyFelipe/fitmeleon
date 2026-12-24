@@ -1,4 +1,4 @@
-/** O que muda sem mexer no desenho do site. Depois de editar, rode `node site/montar.mjs` e envie a pasta `site/pronto` de novo. */
+/** O que muda sem mexer no desenho do site. Depois de editar, publique de novo (site/LEIA-ME.md, "Atualizar"). */
 export default {
   /** Endereço do site, sem barra no fim. */
   endereco: 'https://fitmeleon.com',
