@@ -33,16 +33,16 @@ curl -fsSL https://raw.githubusercontent.com/KaykyFelipe/fitmeleon/main/site/ser
 
 O script:
 - para sem mudar nada, se outro programa já usar as portas do site;
-- instala o [Caddy](https://caddyserver.com), o servidor que pede e renova o HTTPS sozinho;
-- baixa este repositório, monta as páginas e copia para `/var/www/fitmeleon`;
+- instala o Docker, se a VPS ainda não tiver;
+- baixa este repositório, monta as páginas e liga o contêiner **`fitmeleon-site`**, que volta sozinho quando a VPS reinicia. Dentro dele, o [Caddy](https://caddyserver.com) pede e renova o HTTPS;
 - confere se o domínio aponta para a VPS e termina com **No ar: https://fitmeleon.com**.
 
-Se ele disser que o domínio ainda não aponta para a VPS, espere o DNS e rode o mesmo comando.
+Se ele disser que o domínio ainda não aponta para a VPS, espere o DNS e rode o mesmo comando. O contêiner fica parado até lá.
 
-Precisa de Ubuntu ou Debian. O repositório precisa continuar público; se virar privado, o download para de funcionar.
+O repositório precisa continuar público; se virar privado, o download para de funcionar.
 
 ## Atualizar
-Depois que a mudança entrar na `main`, rode o comando do passo 3 de novo. Leva menos de um minuto e o site não sai do ar.
+Depois que a mudança entrar na `main`, rode o comando do passo 3 de novo. O site só sai do ar por alguns segundos, na troca do contêiner. Os certificados e os registros de acesso ficam guardados.
 
 Para testar uma branch antes, troque `main` no endereço e diga o nome dela:
 
@@ -58,10 +58,16 @@ curl -fsSL https://raw.githubusercontent.com/KaykyFelipe/fitmeleon/NOME-DA-BRANC
 | "O site ainda não respondeu com HTTPS" | No hPanel, em **VPS → Firewall**, libere as portas TCP 80 e 443, ou deixe sem firewall. Rode o comando de novo. |
 | O navegador mostra a página antiga da Hostinger | É memória do navegador. Abra em janela anônima ou pelo 4G. |
 
+Ver se o contêiner está ligado:
+
+```bash
+docker ps --filter name=fitmeleon-site
+```
+
 Ver o que o servidor está dizendo:
 
 ```bash
-journalctl -u caddy -n 30 --no-pager
+docker logs --tail 30 fitmeleon-site
 ```
 
 ### Já tem outro programa na VPS
@@ -71,7 +77,7 @@ O script diz qual é. Os casos comuns:
   ```bash
   systemctl disable --now nginx apache2
   ```
-- **`docker-proxy`** (n8n, Coolify, EasyPanel) ou um painel de hospedagem: **não desligue**, porque derruba o que já funciona ali. O site precisa entrar por dentro desse programa; peça ajuda dizendo qual é.
+- **Outro contêiner** (Traefik do n8n, Coolify, EasyPanel) ou um painel de hospedagem: **não desligue**, porque derruba o que já funciona ali. O site precisa entrar por dentro desse programa; peça ajuda dizendo qual é.
 
 ## Antes de divulgar
 Ao montar, o site lista o que ainda está em branco:
@@ -100,7 +106,8 @@ npx serve site/pronto
 |---|---|
 | `paginas/` | Textos e estrutura de cada página |
 | `publico/` | Estilo, animações, fontes e imagens, copiados como estão |
-| `servidor/` | Instalação na VPS, configuração do Caddy e limpeza dos registros de acesso |
+| `Dockerfile`, `docker-compose.yml` | O contêiner `fitmeleon-site` |
+| `servidor/` | Instalação na VPS e configuração do Caddy |
 | `config.mjs` | Endereço do site e links das lojas |
 | `montar.mjs` | Junta tudo em `pronto/`, que não vai para o git |
 

@@ -520,7 +520,7 @@ Garmin Connect: depois da versão 1
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |
-| Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais, o boneco e o corpo do código do app |
+| Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, no contêiner Docker `fitmeleon-site`, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais, o boneco e o corpo do código do app |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
 
