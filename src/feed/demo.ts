@@ -4,7 +4,7 @@ import { demoActivities, demoRoute } from '@/profile/demo';
 import type { WorkoutModality } from '@/theme';
 import { attachmentOf, type Comment, type Post } from './post';
 
-/** Posts de exemplo, com pessoas inventadas. Vivem só na memória: dar energia, comentar e postar funcionam e nada é gravado. */
+/** Posts de exemplo, com pessoas inventadas. Vivem só na memória: curtir, comentar e postar funcionam e nada é gravado. */
 type State = { posts: Post[]; liked: string[]; comments: Record<string, Comment[]> };
 
 const hours = (n: number) => new Date(Date.now() - n * 3_600_000);

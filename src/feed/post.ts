@@ -4,7 +4,7 @@ import type { PostType, WorkoutModality } from '@/theme';
 import { decodePolyline, distanceM, encodePolyline, simplifyRoute, type Point } from '../lib/geo.ts';
 import { formatHours } from '../profile/stats.ts';
 import { workoutPaint } from '../workouts/body-paint.ts';
-import { count, kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
+import { kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
 import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
 import { pathOf, routeShape } from '../workouts/run-shape.ts';
@@ -179,5 +179,3 @@ export function shareText(post: Post, label: string): string {
   const numbers = post.attachment ? numbersOf(post.attachment).map((n) => `${n.value} ${n.label.replace(' /km', '')}`).join(' · ') : '';
   return [`${post.name} no Fitmeleon (${label})`, post.text, numbers].filter(Boolean).join('\n');
 }
-
-export const energy = (n: number) => count(n, 'energia', 'energias');

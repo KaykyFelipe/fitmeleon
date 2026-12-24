@@ -179,7 +179,7 @@ export function useComments(id: string, uid: string | undefined): Remote<Comment
   return found.status === 'ready' ? { status: 'ready', value: found.value.filter((c) => !hidden.has(c.authorId)) } : found;
 }
 
-/** Se a pessoa já deu energia. O número vem do post; `toggle` acende na hora e desfaz se não gravar. */
+/** Se a pessoa já curtiu. O número vem do post; `toggle` acende na hora e desfaz se não gravar. */
 export function useEnergy(post: Post, uid: string | undefined): { on: boolean; toggle: () => void } {
   const sample = useDemo();
   const example = useDemoFeed();
@@ -241,7 +241,7 @@ export async function publish(uid: string, { id, name, activityId, photos, ...co
   await withTimeout(batch.commit());
 }
 
-/** Leva junto comentários e energias, e devolve o treino para poder ser publicado de novo. */
+/** Leva junto comentários e curtidas, e devolve o treino para poder ser publicado de novo. */
 export async function deletePost(uid: string, post: Post) {
   if (isDemo()) return demo.remove(post.id);
   const [comments, likes, workouts] = await Promise.all([

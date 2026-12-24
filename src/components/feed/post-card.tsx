@@ -1,53 +1,27 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Share, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
-import { Wire } from '@/components/neon';
-import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
-import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { deletePost, useEnergy } from '@/feed/data';
-import { energy, labelOf, shareText, timeAgo, type Post } from '@/feed/post';
+import { labelOf, shareText, type Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
-import { useReduceMotion } from '@/lib/motion';
 import { isDemo } from '@/profile/demo';
-import { colors, fonts, MIN_TOUCH, mix, MODALITIES, SPRING, type PostType } from '@/theme';
+import { colors, fonts, MIN_TOUCH, mix, MODALITIES } from '@/theme';
 import { count } from '@/workouts/describe';
 import { copyToPlan } from '@/workouts/plan-store';
 import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
+import { Bubble, ShareUp } from './icons';
+import { LikeChameleon } from './like-chameleon';
+import { PostHead } from './post-head';
 import { PostMedia } from './post-media';
 import { PostMenu } from './post-menu';
-import { WorkoutChip, workoutIcon } from './workout-chip';
+import { workoutIcon } from './workout-chip';
 import { WorkoutSheet } from './workout-sheet';
 
-export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, meal: 'silverware-fork-knife', progress: 'trending-up' };
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
-
-/** Dar energia: o raio se enche na cor do post e pula. */
-function Energy({ on, likes, color, onPress }: { on: boolean; likes: number; color: string; onPress: () => void }) {
-  const reduce = useReduceMotion();
-  const pop = useSharedValue(1);
-  const jump = useAnimatedStyle(() => ({ transform: [{ scale: pop.get() }] }));
-  return (
-    <Tap
-      style={styles.action}
-      onPress={() => {
-        if (!on) haptic.success();
-        if (!on && !reduce) pop.set(withSequence(withTiming(0.6, { duration: 70 }), withSpring(1, { ...SPRING, damping: 8 })));
-        onPress();
-      }}
-      accessibilityLabel={`${on ? 'Tirar a energia' : 'Dar energia'}. ${energy(likes)}`}
-      accessibilityState={{ selected: on }}>
-      <Animated.View style={jump}>
-        <MaterialCommunityIcons name={on ? 'lightning-bolt' : 'lightning-bolt-outline'} size={24} color={on ? color : colors.textSecondary} />
-      </Animated.View>
-      {likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{likes.toLocaleString('pt-BR')}</Text>}
-    </Tap>
-  );
-}
 
 type Props = {
   post: Post;
@@ -56,18 +30,16 @@ type Props = {
   /** Na tela do post: o texto é maior e tocar nele não abre nada. */
   open?: boolean;
   onDeleted?: () => void;
-  /** Tempo até o fio acender. */
-  delay?: number;
 };
 
-/** Um post: foto com aro, fio de neon na cor do que foi feito e o conteúdo ao lado. */
-export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }: Props) {
+/** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
+export function PostCard({ post, uid, now, open = false, onDeleted }: Props) {
   const { type, attachment } = post;
   const { color } = MODALITIES[type];
   const light = mix(color, '#ffffff', 0.18);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const { on, toggle } = useEnergy(post, uid);
-  const [spark, setSpark] = useState(0);
+  const [taps, setTaps] = useState(0);
   const [menu, setMenu] = useState(false);
   const [seeing, setSeeing] = useState(false);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
@@ -107,69 +79,88 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
 
   const words = (
     <>
-      <View style={styles.type}>
-        <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />
-        <Text style={[styles.typeText, { color: light }]} numberOfLines={1}>
-          {label}
-          {post.place && ` · ${post.place}`}
-        </Text>
-      </View>
       {post.text !== '' && <Text style={[styles.text, open && styles.large]}>{post.text}</Text>}
+      {post.place && (
+        <View style={styles.place}>
+          <MaterialCommunityIcons name="map-marker-outline" size={15} color={colors.textSecondary} />
+          <Text style={styles.placeText} numberOfLines={1}>
+            {post.place}
+          </Text>
+        </View>
+      )}
     </>
   );
+  const photos = post.photos;
+  const route = attachment?.route ?? [];
 
   return (
-    <View style={styles.row}>
-      <View style={styles.side}>
-        <Avatar name={post.name} color={color} />
-        <Wire color={color} spark={spark} delay={delay} style={styles.wire} />
-      </View>
-      <View style={styles.content}>
-        <View style={styles.head}>
-          <Text style={styles.name} numberOfLines={1}>
-            {post.name}
-            <Text style={styles.time}> · {timeAgo(post.at, now)}</Text>
-          </Text>
-          {post.visibility === 'followers' && <MaterialCommunityIcons name="account-multiple-outline" size={15} color={colors.textSecondary} accessibilityLabel="Só seguidores" />}
-          <View style={styles.flex} />
-          <Tap style={styles.more} onPress={() => setMenu(true)} accessibilityLabel={`Opções do post de ${post.name}`}>
-            <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
-          </Tap>
+    <>
+      {/* O post inteiro abre ao toque. Para o leitor de tela, quem abre é o texto: um botão só esconderia os de dentro. */}
+      <Pressable style={({ pressed }) => [styles.row, pressed && show && styles.pressed]} onPress={show} disabled={!show} accessible={false}>
+        <View style={styles.side}>
+          <Avatar name={post.name} color={color} />
         </View>
-        {show ? (
-          <Tap onPress={show} accessibilityHint="Abre o post">
-            {words}
-          </Tap>
-        ) : (
-          words
-        )}
-        <View style={styles.media}>
-          <PostMedia route={attachment?.route ?? []} photos={post.photos} color={color} />
-          {attachment && <WorkoutChip attachment={attachment} color={color} onPress={() => setSeeing(true)} />}
-        </View>
-        <View style={styles.actions}>
-          <Energy
-            on={on}
-            likes={post.likes}
-            color={color}
-            onPress={() => {
-              if (!on) setSpark(spark + 1);
-              toggle();
-            }}
-          />
-          <Tap style={styles.action} onPress={show} disabled={!show} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
-            <MaterialCommunityIcons name="comment-outline" size={21} color={colors.textSecondary} />
-            {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
-          </Tap>
-          {/* O que é só para seguidores não sai do app pela mão de outra pessoa. */}
-          {canShare && (mine || post.visibility === 'public') && (
-            <Tap style={styles.action} onPress={() => void Share.share({ message: shareText(post, label) }).catch(() => {})} accessibilityLabel="Compartilhar">
-              <MaterialCommunityIcons name="export-variant" size={21} color={colors.textSecondary} />
+        <View style={styles.content}>
+          <View style={styles.head}>
+            <PostHead post={post} now={now} />
+            <Tap style={styles.more} onPress={() => setMenu(true)} accessibilityLabel={`Opções do post de ${post.name}`}>
+              <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
             </Tap>
+          </View>
+          {show ? (
+            <Pressable onPress={show} accessibilityRole="button" accessibilityHint="Abre o post e os comentários">
+              {words}
+            </Pressable>
+          ) : (
+            words
           )}
+          {(photos.length > 0 || route.length > 0) && (
+            <View style={styles.media}>
+              <PostMedia route={route} photos={photos} color={color} onPress={show} />
+            </View>
+          )}
+          <View style={styles.actions}>
+            <Tap
+              style={styles.action}
+              hitSlop={3}
+              onPress={() => {
+                if (!on) haptic.success();
+                setTaps(taps + 1);
+                toggle();
+              }}
+              accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
+              accessibilityState={{ selected: on }}>
+              <LikeChameleon on={on} taps={taps} size={23} />
+              {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{post.likes.toLocaleString('pt-BR')}</Text>}
+            </Tap>
+            <Tap
+              style={styles.action}
+              hitSlop={3}
+              onPress={() => router.push({ pathname: '/responder/[id]', params: { id: post.id } })}
+              accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
+              <Bubble size={17.5} />
+              {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
+            </Tap>
+            {/* O que é só para seguidores não sai do app pela mão de outra pessoa. */}
+            {canShare && (mine || post.visibility === 'public') && (
+              <Tap style={styles.action} hitSlop={3} onPress={() => void Share.share({ message: shareText(post, label) }).catch(() => {})} accessibilityLabel="Compartilhar">
+                <ShareUp size={17.5} />
+              </Tap>
+            )}
+            <View style={styles.flex} />
+            {attachment && (
+              <Tap hitSlop={{ top: 8, bottom: 8 }} onPress={() => setSeeing(true)} accessibilityLabel={`Ver treino: ${attachment.title || label}`}>
+                <View style={[styles.workout, { borderColor: `${color}99` }]}>
+                  <MaterialCommunityIcons name={workoutIcon(attachment)} size={14} color={light} />
+                  <Text style={[styles.workoutText, { color: light }]}>Ver treino</Text>
+                </View>
+              </Tap>
+            )}
+          </View>
         </View>
-      </View>
+      </Pressable>
 
+      {/* Fora da área de toque: o que se toca neles não abre o post. */}
       {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
       {menu && uid !== undefined && (
         <PostMenu
@@ -183,27 +174,30 @@ export function PostCard({ post, uid, now, open = false, onDeleted, delay = 0 }:
           }}
         />
       )}
-    </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  row: { flexDirection: 'row', gap: 12, paddingHorizontal: 16, paddingTop: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  side: { width: AVATAR, alignItems: 'center', gap: 13, paddingTop: 4 },
-  wire: { flex: 1, minHeight: 18, marginBottom: 6 },
+  row: {
+    flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
+    borderBottomWidth: 1, borderBottomColor: '#2b2f34',
+  },
+  pressed: { backgroundColor: '#121416' },
+  side: { width: AVATAR, alignItems: 'center', paddingTop: 2 },
   content: { flex: 1, minWidth: 0 },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 24 },
-  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15.5, lineHeight: 21, color: colors.text },
-  time: { fontFamily: fonts.body, color: colors.textSecondary },
-  more: { width: MIN_TOUCH, height: MIN_TOUCH, marginVertical: -10, marginRight: -11, alignItems: 'center', justifyContent: 'center' },
-  type: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  typeText: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18 },
-  text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.text, marginTop: 6 },
-  large: { fontSize: 19, lineHeight: 26 },
-  media: { marginTop: 10, gap: 8 },
-  actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -9 },
-  action: { flexDirection: 'row', alignItems: 'center', gap: 5, minWidth: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9 },
-  actionText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 21 },
+  more: { width: MIN_TOUCH, height: MIN_TOUCH, marginVertical: -12, marginRight: -11, alignItems: 'center', justifyContent: 'center' },
+  place: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3, marginLeft: -2 },
+  placeText: { flexShrink: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.textSecondary },
+  text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
+  large: { fontSize: 18, lineHeight: 25 },
+  media: { marginTop: 10 },
+  actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -7, gap: 6 },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 42, paddingHorizontal: 7 },
+  actionText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
   lit: { color: colors.text },
+  workout: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 14, borderWidth: 1 },
+  workoutText: { fontFamily: fonts.bodySemiBold, fontSize: 13 },
 });
