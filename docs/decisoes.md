@@ -78,6 +78,10 @@
 | 24/12/2026 | O treino vai no post em uma linha, e **Ver treino** abre os detalhes. Substitui a faixa de números na foto, Ver splits e Copiar treino. | Cliente |
 | 24/12/2026 | O treino das últimas 24 horas vira sugestão no Novo post, em vez de entrar sozinho. | Proposta do desenvolvimento |
 | 24/12/2026 | A marca do Mapbox continua no mapa, porque os termos deles exigem. Para tirar, é preciso trocar de fornecedor de mapa. | Proposta do desenvolvimento |
+| 24/12/2026 | O feed segue o layout do X, com uma linha fina entre os posts. Sai o fio de neon ao lado de cada post. | Cliente |
+| 24/12/2026 | Curtir é um camaleão que se pinta ao toque, no lugar do raio "dar energia". Curtir, comentar e compartilhar ficam juntos à esquerda, nessa ordem. | Cliente |
+| 24/12/2026 | O treino no feed vira só o botão **Ver treino**, na linha dos ícones. Substitui a linha com nome e números. | Cliente |
+| 24/12/2026 | Comentar abre uma tela de resposta com o teclado aberto, tocar em qualquer espaço do post abre ele, e segurar a foto amplia. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

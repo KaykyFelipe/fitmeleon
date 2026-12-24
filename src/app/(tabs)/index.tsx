@@ -58,9 +58,9 @@ export default function HomeScreen() {
         ref={list}
         data={posts}
         keyExtractor={(p) => p.id}
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <Animated.View entering={item.id === fresh && !reduce ? FadeInDown.duration(TIME.swap).delay(200) : undefined}>
-            <PostCard post={item} uid={user?.uid} now={new Date(Math.max(now, item.at.getTime()))} delay={120 + Math.min(index, 4) * 140} />
+            <PostCard post={item} uid={user?.uid} now={new Date(Math.max(now, item.at.getTime()))} />
           </Animated.View>
         )}
         ListEmptyComponent={
@@ -74,7 +74,7 @@ export default function HomeScreen() {
             </View>
           )
         }
-        contentContainerStyle={{ paddingTop: top + 6, paddingBottom: bottom }}
+        contentContainerStyle={{ paddingTop: top, paddingBottom: bottom }}
         scrollIndicatorInsets={{ top }}
         onScroll={trackHomeScroll}
         scrollEventThrottle={16}

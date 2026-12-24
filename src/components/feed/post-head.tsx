@@ -1,0 +1,37 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { StyleSheet, Text, View } from 'react-native';
+
+import type { IconName } from '@/components/onboarding/controls';
+import { MODALITY_ICON } from '@/components/workouts/activity-row';
+import { labelOf, timeAgo, type Post } from '@/feed/post';
+import { colors, fonts, mix, MODALITIES, type PostType } from '@/theme';
+import { workoutIcon } from './workout-chip';
+
+export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, meal: 'silverware-fork-knife', progress: 'trending-up' };
+
+/** "Caio · Corrida · 36 min": quem, o que fez e há quanto tempo, em uma linha. */
+export function PostHead({ post, now }: { post: Post; now: Date }) {
+  const { type, attachment } = post;
+  const light = mix(MODALITIES[type].color, '#ffffff', 0.18);
+  return (
+    <>
+      <Text style={styles.name} numberOfLines={1}>
+        {post.name}
+      </Text>
+      <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />
+      <Text style={[styles.kind, { color: light }]} numberOfLines={1}>
+        {labelOf(type, MODALITIES, attachment)}
+        <Text style={styles.time}> · {timeAgo(post.at, now)}</Text>
+      </Text>
+      {post.visibility === 'followers' && <MaterialCommunityIcons name="account-multiple-outline" size={15} color={colors.textSecondary} accessibilityLabel="Só seguidores" />}
+      <View style={styles.flex} />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: colors.text },
+  kind: { flexShrink: 0, marginLeft: -2, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 21 },
+  time: { fontFamily: fonts.body, color: colors.textSecondary },
+});

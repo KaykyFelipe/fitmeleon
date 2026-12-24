@@ -85,7 +85,7 @@ export default function PostScreen() {
           {comments.status === 'ready' &&
             comments.value.map((c, i) => (
               <Animated.View key={c.id} entering={reduce || i > 8 ? undefined : FadeInDown.duration(240).delay(i * 40)} style={styles.comment}>
-                <Avatar name={c.name} size={34} />
+                <Avatar name={c.name} />
                 <View style={styles.flex}>
                   <Text style={styles.name} numberOfLines={1}>
                     {c.name}
@@ -141,10 +141,10 @@ const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   loading: { marginTop: 60 },
   message: { marginTop: 48, textAlign: 'center' },
-  center: { textAlign: 'center' },
+  center: { textAlign: 'center', marginTop: 28, paddingHorizontal: 16 },
   content: { paddingBottom: 24 },
-  comments: { ...column, gap: 18, paddingHorizontal: 16, paddingTop: 18, marginTop: 6, borderTopWidth: 1, borderTopColor: colors.divider },
-  comment: { flexDirection: 'row', gap: 12 },
+  comments: column,
+  comment: { flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 19, color: colors.text },
   time: { fontFamily: fonts.body, color: colors.textSecondary },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 21, color: colors.text },

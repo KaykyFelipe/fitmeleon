@@ -12,7 +12,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 
 | Área | Entra na versão 1 | Fica para depois |
 |---|---|---|
-| Feed | Para você, Seguindo, Explorar, dar energia (curtir), comentar, compartilhar | Clubes, mensagens diretas |
+| Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
@@ -66,11 +66,13 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Ao rolar para cima:** tudo volta, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
 - **Tocar em Início com o Início aberto** volta ao topo do feed.
 - **Sem posts, o mural fica apagado:** um post desenhado em tubos de neon sem luz, que falha tentando ligar uma vez, a frase "Este mural está apagado" e o botão **Acender o mural**, que abre o Novo post. Seguindo e Explorar mostram o mesmo desenho, com um texto próprio, até existirem.
-- **O feed é uma lista contínua:** à esquerda, a foto do autor com aro e um fio de neon na cor do que foi feito; à direita, nome e tempo, tipo e detalhe, texto e quadro com cantos redondos.
-- **Todo post tem:** menu "…", dar energia com número, comentar com número e compartilhar. O treino fica em uma linha compacta, com o ícone, o nome, os números e **Ver treino**.
-- **Dar energia:** é o "curtir" do Fitmeleon, com um raio no lugar do coração. O raio se enche na cor do post e um clarão corre pelo fio. Tocar de novo tira.
+- **O feed é uma lista contínua, com o layout do X:** uma linha fina de ponta a ponta separa os posts. À esquerda, a foto do autor com aro na cor do que foi feito; à direita, nome, tipo e tempo em uma linha, o texto logo abaixo, o local e o quadro com cantos redondos.
+- **Todo post tem:** menu "…" e, juntos à esquerda, curtir com número, comentar com número e compartilhar. Com treino, o botão **Ver treino** fica à direita, na mesma linha, e os números aparecem ao abrir.
+- **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira.
+- **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
+- **Segurar a foto** faz ela saltar da tela, com o fundo desfocado (no Android, escurecido). Puxar ou tocar fecha, e ela volta para o lugar.
 - **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
-- **Tocar no post** abre a tela dele, com os comentários e o campo para comentar.
+- **Tocar em qualquer espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
 - **Menu "…":** no próprio post, apagar. No dos outros, denunciar, com motivo, e bloquear. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também apaga comentários nele.
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta, Evolução e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Na aba do treino ele não aparece.
@@ -104,11 +106,11 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Fotos:** o app refaz cada imagem antes de subir, com até 1.600 pontos no lado maior. A nova nasce sem os dados da câmera, inclusive o lugar onde a foto foi tirada. O seletor é o do sistema, e o app não pede acesso à galeria.
 
-**Estado atual (24/12/2026):** o feed Para você, o Novo post, a energia, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
+**Estado atual (24/12/2026):** o feed Para você, o Novo post, o curtir, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
 - **Seguir pessoas:** Seguindo e Explorar esperam por isso. Até lá, um post "Só seguidores" só aparece para quem o escreveu.
 - **Vídeo, antes e depois do Progresso e foto do perfil.**
 - **Ver macros:** chega quando a Dieta registrar refeições.
-- **Avisos** de energia e comentário.
+- **Avisos** de curtida e comentário.
 - **Ordem do Para você:** por enquanto, do mais novo ao mais antigo.
 
 | Tipo | Texto de convite |
@@ -331,7 +333,7 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 
 ### Feed
 - **Seguindo:** posts de quem a pessoa segue, do mais novo ao mais antigo.
-- **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, energias, comentários e novidade. Uma fórmula simples basta no começo. Os da própria pessoa entram junto, mesmo os só para seguidores.
+- **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, curtidas, comentários e novidade. Uma fórmula simples basta no começo. Os da própria pessoa entram junto, mesmo os só para seguidores.
 - Pessoas bloqueadas somem dos dois lados.
 
 ### Atividades importadas
@@ -413,8 +415,9 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
 | Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
 | Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
-| Dar energia | O raio pula com mola e um clarão desce o fio em 800 ms |
-| Fio do post | Enche de cima para baixo em 800 ms quando o post aparece |
+| Curtir | A língua vai e volta em 220 ms, o camaleão pula com mola e a cor corre da cabeça ao rabo em 320 ms. Com menos movimento ligado, só muda de cor |
+| Segurar a foto | Ela afunda 4% e, em 300 ms, salta para o meio da tela com mola. Ao fechar, volta em 240 ms |
+| Fio da resposta | Enche de cima para baixo em 800 ms, do post até quem responde |
 | Mural apagado | Pisca, tenta ligar uma vez e apaga, em 2 s. Só ao chegar na tela |
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
 | Linha que se desenha | 800 ms |
@@ -452,7 +455,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
 | `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, energias, comentários, data | conforme a visibilidade | o autor; energias e comentários mudam só junto com a energia ou o comentário que contam |
-| `posts/{id}/likes/{uid}` (a energia) | data | quem vê o post | a própria pessoa |
+| `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post |
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
@@ -555,7 +558,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: uma corrida real aparece com mapa num iPhone e num Android.
 2. **Perfil e atividades.** Perfil, lista de atividades, importação e registro manual de séries, WOD, casa e refeição.
    - Pronto quando: um treino registrado aparece na lista sem duplicar.
-3. **Feed e Novo post.** Seis tipos de post, fotos, dar energia, comentar, seguir e as abas Para você e Seguindo.
+3. **Feed e Novo post.** Seis tipos de post, fotos, curtir, comentar, seguir e as abas Para você e Seguindo.
    - Pronto quando: duas contas conseguem postar, seguir uma à outra e comentar.
 4. **Resumo e medalhas.** Esta semana, gráfico de 12 semanas, sequência com chama e as 12 medalhas 3D.
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.

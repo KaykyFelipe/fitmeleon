@@ -62,6 +62,7 @@ function RootNavigator() {
         <Stack.Screen name="peso" />
         {/* O gesto de voltar do iPhone jogaria fora o texto sem perguntar. */}
         <Stack.Screen name="novo-post" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="responder/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="post/[id]" />
         <Stack.Screen name="vitrine" />
       </Stack.Protected>

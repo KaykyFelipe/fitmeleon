@@ -7,8 +7,8 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
-import { Avatar } from '@/components/feed/avatar';
-import { POST_ICON } from '@/components/feed/post-card';
+import { Avatar, AVATAR as FACE } from '@/components/feed/avatar';
+import { POST_ICON } from '@/components/feed/post-head';
 import { WorkoutChip } from '@/components/feed/workout-chip';
 import { WorkoutSheet } from '@/components/feed/workout-sheet';
 import { Wire } from '@/components/neon';
@@ -43,7 +43,6 @@ const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string
 };
 const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 const SIDE = 16;
-const FACE = 40;
 const GAP = 12;
 
 /** Uma cor do dia. A escolhida cresce e ganha o anel branco; as outras ficam mais apagadas. */
