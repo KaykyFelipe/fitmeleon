@@ -2,7 +2,7 @@
 
 Página de apresentação do app, Termos de Uso, Política de Privacidade e página da LGPD, em **https://fitmeleon.com**.
 
-São arquivos prontos (HTML, CSS e JavaScript), sem banco de dados, sem bibliotecas e sem cookies. Os textos legais, o boneco e o corpo com os músculos vêm do código do app: mudou lá, muda aqui na próxima publicação.
+São arquivos prontos (HTML, CSS e JavaScript), sem banco de dados, sem bibliotecas e sem cookies. Os textos legais vêm do código do app: mudou lá, muda aqui na próxima publicação. O boneco e o corpo em linhas são só do site e ficam em `desenhos/`.
 
 ## Colocar no ar
 Domínio e VPS são da Hostinger. São três passos, todos pelo navegador.

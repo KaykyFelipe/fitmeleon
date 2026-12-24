@@ -1,22 +1,21 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Capsule } from '@/components/capsule';
+import { BehindGlass, newTarget } from '@/components/glass';
 import type { Option } from '@/components/hold/drop';
 import { afterWindow } from '@/components/hold/menu';
-import { Chip, Cta, TextButton } from '@/components/onboarding/controls';
+import { Chip, TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { modalityLabel } from '@/components/profile/modality-picker';
-import { Tap } from '@/components/tap';
-import { LastWorkoutCard } from '@/components/workouts/exercise-picker';
+import { LastWorkoutCard } from '@/components/workouts/thumb';
 import { Field, Input } from '@/components/workouts/fields';
 import { Reorder, type Held } from '@/components/workouts/live/reorder';
-import { useMoveClock } from '@/components/workouts/move-figure';
-import { AddExercises } from '@/components/workouts/plan/add-exercises';
+import { AddPill, PILL_ROOM } from '@/components/workouts/picker/add-pill';
+import { ExercisePicker } from '@/components/workouts/picker/picker';
 import { amount, ExerciseRows } from '@/components/workouts/plan/exercise-rows';
 import { ExerciseSheet } from '@/components/workouts/plan/exercise-sheet';
 import { Stepper } from '@/components/workouts/plan/stepper';
@@ -25,8 +24,7 @@ import { haptic } from '@/lib/haptics';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
-import { fonts, mix, themed, useTheme, type WorkoutModality } from '@/theme';
-import { sameName } from '@/workouts/catalog';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { blockAt, blocksOf, canJoin, comboName } from '@/workouts/combos';
 import { lastWorkout } from '@/workouts/live';
 import { openExercise, sportOf } from '@/workouts/open-exercise';
@@ -39,8 +37,8 @@ import {
 /** O que muda na tela de um tipo de treino para o outro. */
 const WORDS: Record<WorkoutModality, { example: string; list: string; add: string; empty: string; tip: string }> = {
   gym: {
-    example: 'Por exemplo: Segunda-feira, ou só A', list: 'Exercícios', add: 'Adicionar exercícios', empty: 'Escolha o músculo, depois o exercício. Dá para pôr vários de uma vez.',
-    tip: 'A carga não precisa: no treino, ela começa no que você fez da última vez.',
+    example: 'Por exemplo: Segunda-feira, ou só A', list: 'Exercícios', add: 'Adicionar exercícios', empty: 'Toque em quantos quiser e ponha todos de uma vez.',
+    tip: 'A carga vem do seu último treino.',
   },
   crossfit: { example: 'Por exemplo: 21-15-9', list: 'Movimentos', add: 'Adicionar movimentos', empty: 'Escolha os movimentos do WOD.', tip: 'Pode deixar as repetições livres.' },
   home: { example: 'Por exemplo: Antes do banho', list: 'Exercícios', add: 'Adicionar exercícios', empty: 'Escolha o que fazer em cada round.', tip: 'As repetições são as de cada round.' },
@@ -49,12 +47,10 @@ const WORDS: Record<WorkoutModality, { example: string; list: string; add: strin
 
 /** Cria uma ficha do tipo pedido ou, com `id`, muda uma que já existe. */
 export default function EditarFichaScreen() {
-  const { colors, modalities } = useTheme();
+  const { modalities } = useTheme();
   const styles = useStyles();
   const card = useCard();
   const { id, tipo } = useLocalSearchParams<{ id?: string; tipo?: string }>();
-  const insets = useSafeAreaInsets();
-  const clock = useMoveClock();
   const { user, loading } = useAuth();
   const uid = user?.uid;
   const demo = useDemo();
@@ -71,6 +67,7 @@ export default function EditarFichaScreen() {
   /** O exercício aberto na folha. */
   const [editing, setEditing] = useState<{ index: number; combining: boolean } | null>(null);
   const [adding, setAdding] = useState(false);
+  const [behind] = useState(newTarget);
   const [held, setHeld] = useState<Held | null>(null);
   const drag = useSharedValue(0);
   const area = useRef<ComponentRef<typeof View>>(null);
@@ -190,116 +187,115 @@ export default function EditarFichaScreen() {
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenHeader title={id ? 'Editar ficha' : `Nova ficha de ${modalityLabel(modality)}`} fallback="/treinos" />
+      <ScreenHeader
+        title={id ? 'Editar ficha' : 'Nova ficha'} fallback="/treinos"
+        right={<Capsule label="Salvar" onPress={save} busy={state === 'saving'} disabled={exercises.length === 0 || demo || !uid || state === 'deleting'} color={color} />}
+      />
+      {(demo || message) && (
+        <Text style={[card.text, styles.alert, !demo && styles.error]} accessibilityRole="alert">
+          {demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
+        </Text>
+      )}
       <View ref={area} style={styles.flex} collapsable={false}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} scrollEnabled={held === null}>
-          <Field label="Nome da ficha">
-            <Input
-              value={name}
-              onChangeText={(text) => update((d) => ({ ...d, name: text }), base)}
-              maxLength={MAX_PLAN_NAME}
-              placeholder={suggestion || words.example}
-              accessibilityLabel="Nome da ficha"
-            />
-          </Field>
+        <BehindGlass target={behind}>
+          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content} scrollEnabled={held === null}>
+            <Field label="Nome da ficha">
+              <Input
+                value={name}
+                onChangeText={(text) => update((d) => ({ ...d, name: text }), base)}
+                maxLength={MAX_PLAN_NAME}
+                placeholder={suggestion || words.example}
+                accessibilityLabel="Nome da ficha"
+              />
+            </Field>
 
-          {modality === 'crossfit' && (
-            <Field label="Formato">
+            {modality === 'crossfit' && (
+              <Field label="Formato">
+                <View style={styles.wrap}>
+                  {WOD_FORMATS.map((f) => (
+                    <Chip key={f} single label={f} selected={format === f} onPress={() => update((d) => ({ ...d, format: f }), base)} color={color} />
+                  ))}
+                </View>
+              </Field>
+            )}
+            {modality === 'home' && (
+              <View>
+                <Stepper
+                  title="Quantos rounds" value={rounds ?? 1}
+                  onStep={(up) => update((d) => ({ ...d, rounds: Math.min(MAX_ROUNDS, Math.max(1, (d.rounds ?? 1) + (up ? 1 : -1))) }), base)}
+                />
+              </View>
+            )}
+
+            {last && (
+              <LastWorkoutCard title="Usar o último treino" last={last} color={color} onPress={() => change(() => exercisesFrom(last.activity))} />
+            )}
+
+            <View style={styles.head}>
+              <Text style={styles.section} accessibilityRole="header">
+                {words.list}
+              </Text>
+              {exercises.length > 0 && <Text style={card.text}>{exercises.length}</Text>}
+            </View>
+            {exercises.length > 0 && (
+              <View style={styles.rows}>
+              <ExerciseRows
+                modality={modality} exercises={exercises} color={color} drag={drag} onOpen={(index) => setEditing({ index, combining: false })} options={optionsOf} onGrab={grab}
+                onRelease={release}
+              />
+              </View>
+            )}
+            {full ? (
+              <Text style={card.text}>A ficha chegou ao limite de {MAX_PLAN_EXERCISES} itens.</Text>
+            ) : modality === 'run' ? (
               <View style={styles.wrap}>
-                {WOD_FORMATS.map((f) => (
-                  <Chip key={f} single label={f} selected={format === f} onPress={() => update((d) => ({ ...d, format: f }), base)} color={color} />
+                {RUN_STEPS.map((s) => (
+                  <Chip key={s.name} label={s.name} icon="plus" single selected={false} onPress={() => change((l) => [...l, newPlanExercise(s.name, 'run')])} color={color} />
                 ))}
               </View>
-            </Field>
-          )}
-          {modality === 'home' && (
-            <View style={styles.rounds}>
-              <Stepper
-                title="Quantos rounds" value={rounds ?? 1}
-                onStep={(up) => update((d) => ({ ...d, rounds: Math.min(MAX_ROUNDS, Math.max(1, (d.rounds ?? 1) + (up ? 1 : -1))) }), base)}
+            ) : (
+              exercises.length === 0 && <Text style={card.text}>{words.empty}</Text>
+            )}
+            {exercises.length > 0 && (
+              <Text style={card.text}>
+                {format === 'AMRAP' || format === 'EMOM' ? 'As repetições são as de cada round. Pode deixar livres.' : words.tip}
+                {blocks.length > 1 && ` Arraste pelo risco para mudar a ordem${modality === 'gym' ? '. Solte em cima de outro para fazer bi-set' : ''}.`}
+              </Text>
+            )}
+
+            {draft && <TextButton label={id ? 'Desfazer mudanças' : 'Começar de novo'} onPress={clear} disabled={busy} />}
+            {saved && id && (
+              <TextButton
+                label={state === 'deleting' ? 'Apagando…' : confirming ? 'Toque de novo para apagar. Seus treinos ficam.' : 'Apagar ficha'}
+                onPress={erase}
+                disabled={busy || demo}
               />
-            </View>
-          )}
-
-          {last && (
-            <LastWorkoutCard title="Usar o último treino" last={last} color={color} clock={clock} onPress={() => change(() => exercisesFrom(last.activity))} />
-          )}
-
-          <View style={styles.head}>
-            <Text style={styles.section} accessibilityRole="header">
-              {words.list}
-            </Text>
-            {exercises.length > 0 && <Text style={card.text}>{exercises.length}</Text>}
-          </View>
-          {exercises.length > 0 && (
-            <ExerciseRows
-              modality={modality} exercises={exercises} color={color} clock={clock} drag={drag} onOpen={(index) => setEditing({ index, combining: false })} options={optionsOf} onGrab={grab}
-              onRelease={release}
-            />
-          )}
-          {full ? (
-            <Text style={card.text}>A ficha chegou ao limite de {MAX_PLAN_EXERCISES} itens.</Text>
-          ) : modality === 'run' ? (
-            <View style={styles.wrap}>
-              {RUN_STEPS.map((s) => (
-                <Chip key={s.name} label={s.name} icon="plus" single selected={false} onPress={() => change((l) => [...l, newPlanExercise(s.name, 'run')])} color={color} />
-              ))}
-            </View>
-          ) : (
-            <Tap style={[styles.add, { borderColor: mix(color, colors.background, 0.45) }]} onPress={() => setAdding(true)}>
-              <View style={[styles.plus, { backgroundColor: color }]}>
-                <MaterialCommunityIcons name="plus" size={24} color={colors.onColor} />
-              </View>
-              <View style={styles.flex}>
-                <Text style={styles.name}>{words.add}</Text>
-                {exercises.length === 0 && <Text style={card.text}>{words.empty}</Text>}
-              </View>
-            </Tap>
-          )}
-          {exercises.length > 0 && (
-            <Text style={card.text}>
-              {format === 'AMRAP' || format === 'EMOM' ? 'As repetições são as de cada round. Pode deixar livres.' : words.tip}
-              {blocks.length > 1 && ` Para mudar a ordem, arraste pelo risco da direita${modality === 'gym' ? '; solte em cima de outro para fazer bi-set' : ''}.`}
-            </Text>
-          )}
-
-          {draft && <TextButton label={id ? 'Desfazer mudanças' : 'Começar de novo'} onPress={clear} disabled={busy} />}
-          {saved && id && (
-            <TextButton
-              label={state === 'deleting' ? 'Apagando…' : confirming ? 'Toque de novo para apagar. Seus treinos ficam.' : 'Apagar ficha'}
-              onPress={erase}
-              disabled={busy || demo}
-            />
-          )}
-        </ScrollView>
+            )}
+          </ScrollView>
+        </BehindGlass>
+        {!full && modality !== 'run' && <AddPill label={words.add} color={color} target={behind} onPress={() => setAdding(true)} />}
         {held && (
           <Reorder
             blocks={blocks.map((b) => b.map((i) => exercises[i]))} note={(b) => (b.length > 1 ? comboName(b.length) : amount(modality, b[0]))} held={held}
-            joinable={blocks.map((b) => modality === 'gym' && canJoin(blocks[held.item], b))} drag={drag} color={color} clock={clock} onDone={place}
+            joinable={blocks.map((b) => modality === 'gym' && canJoin(blocks[held.item], b))} drag={drag} color={color} onDone={place}
           />
         )}
       </View>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {(demo || message) && (
-          <Text style={[card.text, !demo && styles.error]} accessibilityRole="alert">
-            {demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
-          </Text>
-        )}
-        <Cta label="Salvar ficha" onPress={save} busy={state === 'saving'} disabled={exercises.length === 0 || demo || !uid || state === 'deleting'} color={color} />
-      </View>
       {adding && (
-        <AddExercises
-          title={words.add} kind={modality === 'gym' ? 'gym' : 'moves'} chosen={exercises.map((e) => e.name)} history={history} color={color} clock={clock}
-          onPick={(n) => change((l) => [...l, newPlanExercise(n, modality)])}
-          onDrop={(n) => change((l) => removeExercise(l, l.findIndex((e) => sameName(e.name) === sameName(n))))}
-          onLibrary={() => router.push({ pathname: '/exercicios', params: { esporte: modality } })}
+        <ExercisePicker
+          title={words.add} modality={modality} kind={modality === 'gym' ? 'gym' : 'moves'} taken={exercises.map((e) => e.name)} takenLabel="Na ficha" room={MAX_PLAN_EXERCISES - exercises.length}
+          history={history}
+          onAdd={(names) => {
+            setAdding(false);
+            change((l) => [...l, ...names.map((n) => newPlanExercise(n, modality))]);
+          }}
           onClose={() => setAdding(false)}
         />
       )}
       {editing && exercises[editing.index] && (
         <ExerciseSheet
-          key={editing.index} modality={modality} list={exercises} index={editing.index} combining={editing.combining} color={color} clock={clock} onChange={change} onRemove={() => remove(editing.index)}
+          key={editing.index} modality={modality} list={exercises} index={editing.index} combining={editing.combining} color={color} onChange={change} onRemove={() => remove(editing.index)}
           onLearn={() => {
             const { name: which } = exercises[editing.index];
             setEditing(null);
@@ -318,15 +314,12 @@ const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
-  content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: PILL_ROOM + 24, gap: 12 },
   flex: { flex: 1 },
-  name: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 22, color: colors.text },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  rounds: { flexDirection: 'row' },
+  rows: { marginHorizontal: -16 },
   head: { flexDirection: 'row', alignItems: 'baseline', gap: 8, marginTop: 4 },
-  add: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed' },
-  plus: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
   section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
   error: { color: colors.danger },
-  footer: { ...column, paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: colors.divider },
+  alert: { ...column, paddingHorizontal: 16, paddingBottom: 10 },
 }));

@@ -20,7 +20,7 @@ export function ComboGuide({ size, color }: { size: number; color: string }) {
   const { name, text } = GUIDE[Math.min(size, 3) - 1];
   const round = LETTERS.slice(0, size);
   return (
-    <View style={[styles.box, { borderColor: mix(color, colors.background, 0.6) }]} accessible accessibilityLabel={`${name}. ${text}`}>
+    <View style={styles.box} accessible accessibilityLabel={`${name}. ${text}`}>
       <Text style={styles.name}>{name}</Text>
       <Text style={styles.text}>{text}</Text>
       <View style={styles.line}>
@@ -52,7 +52,7 @@ export function ComboGuide({ size, color }: { size: number; color: string }) {
 }
 
 const useStyles = themed(({ colors }) => ({
-  box: { padding: 14, gap: 4, borderRadius: 20, borderWidth: 1.5, backgroundColor: colors.panel },
+  box: { padding: 14, gap: 4, borderRadius: 18, backgroundColor: colors.background },
   name: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.soft },
   line: { flexDirection: 'row', gap: 6, marginTop: 8 },

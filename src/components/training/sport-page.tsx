@@ -9,15 +9,12 @@ import { Mark } from '@/components/neon/folder';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
-import { MoveFigure, useMoveClock, type Look } from '@/components/workouts/move-figure';
+import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { fonts, mix, STAGGER, type Theme, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
-import type { Load } from '@/workouts/catalog';
-import { moveBox, type MoveId } from '@/workouts/figure';
-import type { Muscle } from '@/workouts/muscles';
+import { fonts, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { openWorkout, useMyPlans } from '@/workouts/plan-store';
 import { NO_ACCOUNT, useRun } from '@/workouts/run-store';
 import { useSport } from '@/workouts/sport';
@@ -35,22 +32,15 @@ const BIG = 1.77;
 const [MIN_CARD, MAX_CARD] = [88, 132];
 
 /**
- * O boneco de cada tipo. Altura e distância de baixo são partes da altura do cartão.
- * `clear` é a parte da largura dele em que o texto não entra: na altura do texto, o de pé tem folga à esquerda, e o deitado, não.
+ * O manequim de cada tipo, pelo exercício do catálogo. O lado do quadro e a distância de baixo são partes da altura do cartão.
+ * `clear` é a parte da largura dele em que o texto não entra.
  */
-type Drawing = { move: MoveId; load: Load; muscle: Muscle; height: number; bottom: number; right: number; clear: number };
+type Drawing = { id: string; size: number; bottom: number; right: number; clear: number };
 const DRAWINGS: Record<WorkoutModality, Drawing> = {
-  gym: { move: 'row', load: 'bar', muscle: 'back', height: 0.87, bottom: 0.04, right: 14, clear: 0.75 },
-  run: { move: 'run', load: 'none', muscle: 'quads', height: 0.87, bottom: 0.06, right: 24, clear: 0.85 },
-  crossfit: { move: 'swing', load: 'bell', muscle: 'glutes', height: 0.87, bottom: 0.05, right: 18, clear: 0.8 },
-  home: { move: 'pushup', load: 'none', muscle: 'chest', height: 0.47, bottom: 0.11, right: 12, clear: 0.97 },
-};
-
-/** Boneco escuro sobre a cor do cartão, com o músculo e a carga em branco. */
-const onCard = (color: string, colors: Theme['colors']): Look => {
-  const near = mix(color, colors.background, 0.86);
-  const [far, arm, prop] = [0.62, 0.74, 0.45].map((k) => mix(color, colors.background, k));
-  return { near, far, arm, prop, weight: colors.text, hole: colors.text, pin: near };
+  gym: { id: 'remada-curvada', size: 0.96, bottom: 0, right: -10, clear: 0.76 },
+  run: { id: 'corrida', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
+  crossfit: { id: 'kettlebell-swing', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
+  home: { id: 'flexao', size: 1.3, bottom: -0.16, right: 4, clear: 0.98 },
 };
 
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -63,10 +53,8 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
   const reduce = useReduceMotion();
   const place = useRef<ComponentRef<typeof View>>(null);
   const { color } = modalities[sport];
-  const { move, load, muscle, ...at } = DRAWINGS[sport];
-  const box = moveBox(move);
-  const tall = height * at.height;
-  const wide = (tall * box.width) / box.height;
+  const at = DRAWINGS[sport];
+  const wide = height * at.size;
   const mark = height * (big ? 1.16 : 1.23);
   const size = Math.round(big ? Math.min(32, height * 0.16) : Math.min(25, height * 0.22));
   return (
@@ -80,7 +68,7 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
             <Mark modality={sport} size={mark} />
           </View>
           <View style={[styles.figure, { right: at.right, bottom: height * at.bottom }]}>
-            <MoveFigure move={move} load={load} muscle={muscle} color={colors.text} width={wide} height={tall} clock={clock} look={onCard(color, colors)} />
+            <MoveFigure id={at.id} color={colors.text} size={wide} clock={clock} />
           </View>
           <View style={[styles.words, big ? styles.low : styles.middle]}>
             <Text style={[styles.name, { fontSize: size, lineHeight: size * 1.2 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>

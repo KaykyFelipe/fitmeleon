@@ -1,6 +1,6 @@
 /**
  * Monta o site em `site/pronto`, a pasta que vai para o servidor. Uso: node site/montar.mjs
- * Sem dependências. Os textos legais, o boneco e o corpo vêm do código do app, para o site nunca ficar diferente dele.
+ * Sem dependências. Os textos legais vêm do código do app, para o site nunca ficar diferente dele.
  */
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { stripTypeScriptTypes } from 'node:module';
@@ -79,9 +79,9 @@ for (const p of PAGINAS) {
   await writeFile(destino, encher(base, { ...p, classe: p.classe ?? 'documento', script: p.script ? `<script type="module" src="/js/${p.script}"></script>` : '', robos }));
 }
 
-// O boneco e o corpo são os do app: só saem os tipos do TypeScript.
-for (const [origem, destino] of [['figure', 'boneco'], ['muscles', 'corpo']]) {
-  await writeFile(path.join(PRONTO, `js/${destino}.js`), await doApp(`workouts/${origem}.ts`));
+// O boneco e o corpo em linhas são só do site: sai o TypeScript, fica o desenho.
+for (const nome of ['boneco', 'corpo']) {
+  await writeFile(path.join(PRONTO, `js/${nome}.js`), stripTypeScriptTypes(await ler(`desenhos/${nome}.ts`)));
 }
 
 const mapa = PAGINAS.filter((p) => !p.fora).map((p) => `<url><loc>${config.endereco}${p.caminho}</loc></url>`).join('');

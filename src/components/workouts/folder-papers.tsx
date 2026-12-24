@@ -10,7 +10,7 @@ import { findExercise } from '@/workouts/catalog';
 import { heaviest, lastSets } from '@/workouts/live';
 import { exerciseText, type Plan, type PlanExercise } from '@/workouts/plans';
 import { MODALITY_ICON } from './activity-row';
-import { MoveFigure } from './move-figure';
+import { MoveFigure, useMoveClock } from './move-figure';
 
 const [WIDTH, HEIGHT] = [122, 188];
 /** Intervalo entre um papel e outro, saindo e voltando. */
@@ -80,7 +80,7 @@ function Paper({ plan, exercise, number, place, many, history, open, width, cloc
       </Text>
       <View style={styles.figure}>
         {known ? (
-          <MoveFigure move={known.move} load={known.load} muscle={known.primary} color={color} width={106} height={104} clock={clock} paper />
+          <MoveFigure id={known.id} color={color} size={118} clock={clock} />
         ) : (
           <MaterialCommunityIcons name={MODALITY_ICON[plan.modality]} size={46} color={ink} />
         )}
@@ -102,7 +102,7 @@ function Paper({ plan, exercise, number, place, many, history, open, width, cloc
 }
 
 /** `open` é o destino: 1 fora, 0 dentro. Cada papel tem o próprio movimento. */
-type Props = { plan: Plan; history: Activity[]; open: SharedValue<number>; width: number; clock: SharedValue<number> };
+type Props = { plan: Plan; history: Activity[]; open: SharedValue<number>; width: number };
 
 /** Depois de quanto tempo todos já entraram, e a frente pode fechar por cima. */
 export const PAPERS_IN_MS = 190;
@@ -112,8 +112,9 @@ export const PAPERS_ABOVE = 160;
 
 /** Os três primeiros exercícios da ficha, em folhas de caderno que saem em leque de dentro da pasta. Vão como filhos de `Folder`. */
 export function Papers({ plan, ...shared }: Props) {
+  const clock = useMoveClock();
   const shown = plan.exercises.slice(0, 3);
-  return shown.map((e, i) => <Paper key={`${i}-${e.name}`} plan={plan} exercise={e} number={i} place={i - (shown.length - 1) / 2} many={shown.length} {...shared} />);
+  return shown.map((e, i) => <Paper key={`${i}-${e.name}`} plan={plan} exercise={e} number={i} place={i - (shown.length - 1) / 2} many={shown.length} clock={clock} {...shared} />);
 }
 
 const useStyles = themed(({ colors, shadow }) => ({

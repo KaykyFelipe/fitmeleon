@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeInDown, LinearTransition, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cta } from '@/components/onboarding/controls';
@@ -85,7 +85,6 @@ type Props = {
   session: LiveSession;
   history: Activity[];
   color: string;
-  clock: SharedValue<number>;
   apply: (change: (s: LiveSession) => LiveSession) => void;
   /** Seta do alto: pergunta se é para pausar, terminar ou cancelar. */
   onStop: () => void;
@@ -100,7 +99,7 @@ type Props = {
 const GAP = 12;
 
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
-export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
+export function SetTable({ session, history, color, apply, onStop, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -314,7 +313,6 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
                 turn={b === current ? spot : null}
                 editing={editing}
                 color={color}
-                clock={clock}
                 drag={drag}
                 onGrab={(y) => grab(b, y)}
                 onRelease={release}
@@ -351,7 +349,7 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
         {held && (
           <Reorder
             blocks={blocks.map((b) => b.map((i) => items[i]))} note={progress} held={held} joinable={blocks.map((_, b) => canPair(session, held.item, b))} drag={drag} color={color}
-            clock={clock} onDone={place}
+            onDone={place}
           />
         )}
       </View>

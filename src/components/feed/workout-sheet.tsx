@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeInDown, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
 import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { BodyMap } from '@/components/workouts/body-map';
-import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { MoveFigure } from '@/components/workouts/move-figure';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { musclesOf, numbersOf, type Attachment } from '@/feed/post';
 import { useReduceMotion } from '@/lib/motion';
@@ -16,10 +16,10 @@ import { findExercise } from '@/workouts/catalog';
 import { comboText, count } from '@/workouts/describe';
 import { workoutIcon } from './workout-chip';
 
-const FIGURE = 50;
+const FIGURE = 60;
 
-/** Um exercício, com o boneco fazendo o movimento dentro do aro. */
-function Row({ name, side, note, color, clock, index }: { name: string; side: string; note: string | null; color: string; clock: SharedValue<number>; index: number }) {
+/** Um exercício, com o manequim dele dentro do aro. */
+function Row({ name, side, note, color, index }: { name: string; side: string; note: string | null; color: string; index: number }) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const known = findExercise(name);
@@ -27,7 +27,7 @@ function Row({ name, side, note, color, clock, index }: { name: string; side: st
     <Animated.View entering={reduce || index > 9 ? undefined : FadeInDown.duration(240).delay(80 + index * 35)} style={styles.row} accessible accessibilityLabel={[name, side, note].filter(Boolean).join('. ')}>
       <View style={[styles.figure, { borderColor: color }]}>
         {known ? (
-          <MoveFigure move={known.move} load={known.load} muscle={known.primary} color={color} width={FIGURE - 6} height={FIGURE - 16} clock={clock} />
+          <MoveFigure id={known.id} color={color} size={FIGURE} />
         ) : (
           <MaterialCommunityIcons name="dumbbell" size={20} color={color} />
         )}
@@ -60,7 +60,6 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const window = useWindowDimensions();
-  const clock = useMoveClock();
   const [width, setWidth] = useState(0);
   const light = lift(color, 0.25);
   const muscles = Object.fromEntries([...musclesOf(attachment)].map(([m, level]) => [m, { color, level }]));
@@ -146,7 +145,7 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
               </Text>
             </View>
             {rows.map((r, i) => (
-              <Row key={i} {...r} color={color} clock={clock} index={i} />
+              <Row key={i} {...r} color={color} index={i} />
             ))}
           </View>
         )}

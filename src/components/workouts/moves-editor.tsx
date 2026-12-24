@@ -6,7 +6,6 @@ import { fonts, themed } from '@/theme';
 import { suggestions } from '@/workouts/exercises';
 import { EMPTY_MOVE, onlyDigits, type MoveForm } from '@/workouts/form';
 import { AddButton, IconButton, Input, NameInput } from './fields';
-import { useMoveClock } from './move-figure';
 
 type Props = { title: string; value: MoveForm[]; onChange: (v: MoveForm[]) => void; history: Activity[]; color: string };
 
@@ -14,7 +13,6 @@ type Props = { title: string; value: MoveForm[]; onChange: (v: MoveForm[]) => vo
 export function MovesEditor({ title, value, onChange, history, color }: Props) {
   const card = useCard();
   const styles = useStyles();
-  const clock = useMoveClock();
   const change = (i: number, patch: Partial<MoveForm>) => onChange(value.map((m, j) => (j === i ? { ...m, ...patch } : m)));
 
   return (
@@ -30,7 +28,6 @@ export function MovesEditor({ title, value, onChange, history, color }: Props) {
           onChange={(name) => change(i, { name })}
           suggest={(typed) => suggestions('moves', typed, history)}
           color={color}
-          clock={clock}
           placeholder="Movimento"
           accessibilityLabel={`Movimento ${i + 1}`}>
           <Input

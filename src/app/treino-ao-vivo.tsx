@@ -3,14 +3,13 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, View } from 'react-native';
 
-import { AddExercise } from '@/components/workouts/live/add-exercise';
 import { ExerciseList } from '@/components/workouts/live/exercise-list';
 import { Paused } from '@/components/workouts/live/paused';
 import { Popups, stopPopup, type Popup } from '@/components/workouts/live/popups';
 import { SetTable } from '@/components/workouts/live/set-table';
 import { Summary } from '@/components/workouts/live/summary';
 import { UpdatePlan } from '@/components/workouts/live/update-plan';
-import { useMoveClock } from '@/components/workouts/move-figure';
+import { ExercisePicker } from '@/components/workouts/picker/picker';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
@@ -41,7 +40,6 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/trein
 export default function TreinoAoVivoScreen() {
   const { color } = useTheme().modalities.gym;
   const styles = useStyles();
-  const clock = useMoveClock();
   const { user } = useAuth();
   const uid = user?.uid;
   const demo = useDemo();
@@ -151,7 +149,6 @@ export default function TreinoAoVivoScreen() {
           history={history}
           formDraft={formDraft}
           color={color}
-          clock={clock}
           apply={apply}
           onCancel={() => setPopup({ kind: 'cancel' })}
         />
@@ -163,7 +160,6 @@ export default function TreinoAoVivoScreen() {
             session={session}
             history={history}
             color={color}
-            clock={clock}
             apply={apply}
             onStop={() => setPopup(stopPopup(session))}
             onFinish={conclude}
@@ -173,13 +169,15 @@ export default function TreinoAoVivoScreen() {
             onAdd={() => setAdding(true)}
           />
           {adding && (
-            <AddExercise
-              session={session}
+            <ExercisePicker
+              title="Adicionar exercícios"
+              modality="gym"
+              kind="gym"
+              taken={session.items.map((i) => i.name)}
+              takenLabel="No treino"
               history={history}
-              color={color}
-              clock={clock}
-              onPick={(name) => {
-                apply((s) => addItems(s, [name], history));
+              onAdd={(names) => {
+                apply((s) => addItems(s, names, history));
                 setAdding(false);
               }}
               onClose={() => setAdding(false)}

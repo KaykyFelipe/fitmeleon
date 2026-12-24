@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { FadeInUp, type SharedValue } from 'react-native-reanimated';
+import Animated, { FadeInUp } from 'react-native-reanimated';
 
 import { Holdable } from '@/components/hold/holdable';
 import type { Done, Opened } from '@/components/hold/menu';
@@ -14,13 +14,13 @@ import { seriesAt } from '@/workouts/combos';
 import { count, relativeDay } from '@/workouts/describe';
 import { lastTime } from '@/workouts/live';
 import { dropText, type PlanExercise } from '@/workouts/plans';
-import { Thumb } from './exercise-picker';
+import { Thumb } from './thumb';
 
 /** Os papéis saem primeiro; depois os cartões descem de dentro da pasta. */
 const AFTER_PAPERS = 300;
 
 /** `combo` diz com quem ele se faz junto: "Bi-set com rosca direta". */
-type Props = { exercise: PlanExercise; combo: string | null; index: number; history: Activity[]; now: Date; color: string; clock: SharedValue<number>; onOpen: () => void; menu: (opened: Opened, done: Done) => ReactNode };
+type Props = { exercise: PlanExercise; combo: string | null; index: number; history: Activity[]; now: Date; color: string; onOpen: () => void; menu: (opened: Opened, done: Done) => ReactNode };
 
 /** Um exercício da ficha com cada série da última vez. Segurar solta ele da lista e abre as opções. */
 export function LastSets({ index, onOpen, menu, ...props }: Props) {
@@ -39,7 +39,7 @@ export function LastSets({ index, onOpen, menu, ...props }: Props) {
 }
 
 /** A carga em cima, as repetições embaixo. */
-function Sets({ exercise, combo, history, now, color, clock }: Omit<Props, 'index' | 'onOpen' | 'menu'>) {
+function Sets({ exercise, combo, history, now, color }: Omit<Props, 'index' | 'onOpen' | 'menu'>) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const last = lastTime(history, exercise.name);
@@ -52,7 +52,7 @@ function Sets({ exercise, combo, history, now, color, clock }: Omit<Props, 'inde
   return (
     <View style={[styles.card, { borderColor: mix(color, colors.background, 0.72) }]}>
       <View style={styles.top}>
-        <Thumb name={exercise.name} color={color} clock={clock} />
+        <Thumb name={exercise.name} color={color} />
         <View style={styles.flex}>
           <Text style={styles.name} numberOfLines={2}>
             {exercise.name}

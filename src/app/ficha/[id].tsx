@@ -15,10 +15,9 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { landing } from '@/components/training/launch';
 import { PlanMenu, savePlanChange } from '@/components/training/plan-menu';
-import { Thumb } from '@/components/workouts/exercise-picker';
+import { Thumb } from '@/components/workouts/thumb';
 import { Papers, PAPERS_ABOVE, PAPERS_IN_MS } from '@/components/workouts/folder-papers';
 import { LastSets } from '@/components/workouts/last-sets';
-import { useMoveClock } from '@/components/workouts/move-figure';
 import { RowMenu } from '@/components/workouts/plan/exercise-rows';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
@@ -56,7 +55,7 @@ const TOP = 12;
  * A pasta continua o movimento da que foi tocada na pilha: parte do mesmo lugar, assenta e abre sozinha. Tocar fecha e abre.
  * Abrindo, a frente tomba e os papéis saem. Fechando, os papéis entram primeiro, e só então a frente sobe por cima deles.
  */
-function OpenFolder({ plan, history, meta, clock, menu }: { plan: Plan; history: Activity[]; meta: string; clock: ReturnType<typeof useMoveClock>; menu: (opened: Opened, done: Done) => ReactNode }) {
+function OpenFolder({ plan, history, meta, menu }: { plan: Plan; history: Activity[]; meta: string; menu: (opened: Opened, done: Done) => ReactNode }) {
   const styles = useStyles();
   const width = Math.min(useWindowDimensions().width - 32, 338);
   const reduce = useReduceMotion();
@@ -123,7 +122,7 @@ function OpenFolder({ plan, history, meta, clock, menu }: { plan: Plan; history:
           {(row) => (
             <Tap onPress={row.tapped(toggle)} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta ${plan.name}`} accessibilityHint="Segure para ver as opções">
               <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={HEIGHT} side={0} nameSize={30} open={flap}>
-                <Papers plan={plan} history={history} open={target} width={width} clock={clock} />
+                <Papers plan={plan} history={history} open={target} width={width} />
               </Folder>
             </Tap>
           )}
@@ -141,7 +140,6 @@ function Ready({ plan, all, uid, activities }: ReadyProps) {
   const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const clock = useMoveClock();
   const [other, setOther] = useState<{ planId: string | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -215,7 +213,7 @@ function Ready({ plan, all, uid, activities }: ReadyProps) {
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.meta}>{meta}</Text>
         <OpenFolder
-          plan={plan} history={history} meta={meta} clock={clock}
+          plan={plan} history={history} meta={meta}
           menu={(opened, done) => <PlanMenu {...opened} {...done} plan={plan} all={all} uid={uid} onDeleted={() => router.dismissTo('/treinos')} />}
         />
 
@@ -227,7 +225,7 @@ function Ready({ plan, all, uid, activities }: ReadyProps) {
           if (modality === 'gym') {
             return (
               <LastSets
-                key={`${i}-${e.name}`} exercise={e} combo={comboText(plan.exercises, i)} index={i} history={history} now={now} color={color} clock={clock}
+                key={`${i}-${e.name}`} exercise={e} combo={comboText(plan.exercises, i)} index={i} history={history} now={now} color={color}
                 onOpen={() => openExercise(e.name)}
                 menu={(opened, done) => <RowMenu {...opened} {...done} options={optionsOf(e, i)} label={`Abrir ${e.name}`} onOpen={() => openExercise(e.name)} />}
               />
@@ -241,7 +239,7 @@ function Ready({ plan, all, uid, activities }: ReadyProps) {
               onPress={() => openExercise(e.name)}
               disabled={run}
               accessibilityRole={run ? undefined : 'button'}>
-              <Thumb name={run ? 'Corrida' : e.name} color={color} clock={clock} />
+              <Thumb name={run ? 'Corrida' : e.name} color={color} />
               <View style={styles.flex}>
                 <Text style={styles.name}>{e.name}</Text>
                 {line !== '' && <Text style={card.text}>{line}</Text>}

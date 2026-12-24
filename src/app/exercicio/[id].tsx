@@ -18,7 +18,7 @@ import { MUSCLES, sideOf } from '@/workouts/muscles';
 import { sportOf } from '@/workouts/open-exercise';
 import { trained } from '@/workouts/progress';
 
-/** Largura reservada para o corpo, ao lado do boneco. */
+/** Largura reservada para o corpo, ao lado do manequim. */
 const BODY = 100;
 /** O gráfico apagado: uma linha que sobe. */
 const CLIMB = 'M4 54C20 50 26 40 40 42S62 30 74 30S98 12 116 6';
@@ -29,15 +29,15 @@ export default function ExercicioScreen() {
   const card = useCard();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const clock = useMoveClock();
   const { id, nome, esporte } = useLocalSearchParams<{ id: string; nome?: string; esporte?: string }>();
   const { user } = useAuth();
   const activities = useMyActivities(user?.uid);
   const [now] = useState(() => new Date());
+  const clock = useMoveClock();
 
   const exercise = EXERCISES.find((e) => e.id === id);
   const history = activities.status === 'ready' ? trained(activities.value).find((t) => t.id === id) : undefined;
-  // Exercício que a pessoa escreveu: não tem desenho, mas tem evolução.
+  // Exercício que a pessoa escreveu: não tem imagem, mas tem evolução.
   const name = exercise?.name ?? history?.name ?? nome;
   const { color } = modalities[sportOf(esporte)];
 
@@ -58,7 +58,7 @@ export default function ExercicioScreen() {
 
   const colored: BodyColors = exercise ? { [exercise.primary]: { color, level: 1 } } : {};
   exercise?.secondary.forEach((m) => (colored[m] = { color, level: 0.45 }));
-  const stage = Math.min(300, Math.min(width, 560) - 32 - BODY);
+  const stage = Math.min(320, Math.min(width, 560) - 32 - BODY);
 
   return (
     <View style={styles.screen}>
@@ -67,8 +67,8 @@ export default function ExercicioScreen() {
         {exercise ? (
           <>
             <View style={styles.stage}>
-              <View accessible accessibilityRole="image" accessibilityLabel={`Boneco fazendo ${exercise.name}`}>
-                <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={stage} height={190} clock={clock} />
+              <View accessible accessibilityRole="image" accessibilityLabel={`Manequim fazendo ${exercise.name}`}>
+                <MoveFigure id={exercise.id} color={color} size={stage} clock={clock} />
               </View>
               <BodyMap side={sideOf(exercise.primary)} height={190} colored={colored} cascade />
             </View>
@@ -81,7 +81,7 @@ export default function ExercicioScreen() {
             </View>
           </>
         ) : (
-          <Text style={card.text}>Exercício que você escreveu. Ele não tem desenho.</Text>
+          <Text style={card.text}>Exercício que você escreveu. Ele não tem imagem.</Text>
         )}
 
         {history ? (
@@ -96,7 +96,7 @@ export default function ExercicioScreen() {
           )
         )}
 
-        {exercise && <Text style={card.text}>Desenho ilustrativo. Na dúvida sobre a execução, procure um profissional de educação física.</Text>}
+        {exercise && <Text style={card.text}>Imagem ilustrativa. Na dúvida sobre a execução, procure um profissional de educação física.</Text>}
       </ScrollView>
     </View>
   );

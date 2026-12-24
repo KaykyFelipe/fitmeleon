@@ -1,9 +1,11 @@
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
-import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
-import { Cta, TextButton } from '@/components/onboarding/controls';
+import { TextButton } from '@/components/onboarding/controls';
+import { Capsule } from '@/components/capsule';
+import { BehindGlass, newTarget } from '@/components/glass';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { useReduceMotion } from '@/lib/motion';
@@ -12,8 +14,10 @@ import { fonts, MIN_TOUCH, themed } from '@/theme';
 import { countSeries } from '@/workouts/combos';
 import { comboText, count } from '@/workouts/describe';
 import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, repeatWorkout, start, type LiveSession } from '@/workouts/live';
-import { ExercisePicker, LastWorkoutCard, Thumb } from '../exercise-picker';
 import { IconButton } from '../fields';
+import { AddPill, PILL_ROOM } from '../picker/add-pill';
+import { ExercisePicker } from '../picker/picker';
+import { LastWorkoutCard, Thumb } from '../thumb';
 
 type Props = {
   session: LiveSession;
@@ -21,74 +25,77 @@ type Props = {
   /** Tem um registro à mão começado e não salvo. */
   formDraft: boolean;
   color: string;
-  clock: SharedValue<number>;
   apply: (change: (s: LiveSession) => LiveSession) => void;
   onCancel: () => void;
 };
 
 /** Montagem do treino sem ficha, antes de o relógio começar. */
-export function ExerciseList({ session, history, formDraft, color, clock, apply, onCancel }: Props) {
+export function ExerciseList({ session, history, formDraft, color, apply, onCancel }: Props) {
   const styles = useStyles();
   const card = useCard();
-  const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
 
   const { items } = session;
   const open = nextIndex(session) !== null;
   const last = items.length === 0 ? lastWorkout(history) : null;
 
-  const add = (names: string[]) => apply((s) => addItems(s, names, history));
+  const [adding, setAdding] = useState(false);
+  const [behind] = useState(newTarget);
 
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScreenHeader title="Treino ao vivo" fallback="/treinos" />
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
-        {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
+      <ScreenHeader title="Treino ao vivo" fallback="/treinos" right={<Capsule label="Começar" onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />} />
+      <BehindGlass target={behind}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
+          {items.length === 0 && <Text style={card.text}>Escolha os exercícios de hoje. Depois é só marcar cada série, com a carga e as repetições.</Text>}
 
-        {last && (
-          <LastWorkoutCard title="Repetir o último treino" last={last} color={color} clock={clock} onPress={() => apply((s) => repeatWorkout(s, last, history))} />
-        )}
+          {last && (
+            <LastWorkoutCard title="Repetir o último treino" last={last} color={color} onPress={() => apply((s) => repeatWorkout(s, last, history))} />
+          )}
 
-        {items.map((item, i) => (
-          <Animated.View
-            key={`${i}-${item.name}`}
-            entering={reduce ? undefined : FadeInDown.duration(260)}
-            layout={reduce ? undefined : LinearTransition.duration(200)}
-            style={[card.box, styles.item]}>
-            <View style={styles.row}>
-              <Thumb name={item.name} color={color} clock={clock} />
-              <View style={styles.flex}>
-                <Text style={styles.name}>{item.name}</Text>
-                {comboText(items, i) && <Text style={card.text}>{comboText(items, i)}</Text>}
+          {items.map((item, i) => (
+            <Animated.View
+              key={`${i}-${item.name}`}
+              entering={reduce ? undefined : FadeInDown.duration(260)}
+              layout={reduce ? undefined : LinearTransition.duration(200)}
+              style={[card.box, styles.item]}>
+              <View style={styles.row}>
+                <Thumb name={item.name} color={color} />
+                <View style={styles.flex}>
+                  <Text style={styles.name}>{item.name}</Text>
+                  {comboText(items, i) && <Text style={card.text}>{comboText(items, i)}</Text>}
+                </View>
               </View>
-            </View>
-            <View style={styles.tools}>
-              <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
-              <Text style={styles.target}>{count(countSeries(item.sets), 'série', 'séries')}</Text>
-              <IconButton
-                icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={countSeries(item.sets) >= MAX_SETS}
-              />
-              <View style={styles.flex} />
-              <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />
-            </View>
-          </Animated.View>
-        ))}
+              <View style={styles.tools}>
+                <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
+                <Text style={styles.target}>{count(countSeries(item.sets), 'série', 'séries')}</Text>
+                <IconButton
+                  icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={countSeries(item.sets) >= MAX_SETS}
+                />
+                <View style={styles.flex} />
+                <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />
+              </View>
+            </Animated.View>
+          ))}
 
-        <Text style={styles.section} accessibilityRole="header">
-          {items.length === 0 ? 'Escolher exercícios' : 'Colocar mais um'}
-        </Text>
-        <ExercisePicker chosen={items.map((i) => i.name)} history={history} color={color} clock={clock} onPick={(n) => add([n])} />
-
-        <TextButton
-          label={formDraft ? 'Continuar o registro que você começou' : 'Já treinei, quero só registrar'}
-          onPress={() => router.replace({ pathname: '/registrar-treino', params: { tipo: 'gym' } })}
+          <TextButton
+            label={formDraft ? 'Continuar o registro que você começou' : 'Já treinei, quero só registrar'}
+            onPress={() => router.replace({ pathname: '/registrar-treino', params: { tipo: 'gym' } })}
+          />
+          {items.length > 0 && <TextButton label="Descartar lista" onPress={onCancel} />}
+        </ScrollView>
+      </BehindGlass>
+      <AddPill label="Adicionar exercícios" color={color} target={behind} onPress={() => setAdding(true)} />
+      {adding && (
+        <ExercisePicker
+          title="Adicionar exercícios" modality="gym" kind="gym" taken={items.map((i) => i.name)} takenLabel="No treino" history={history}
+          onAdd={(names) => {
+            apply((s) => addItems(s, names, history));
+            setAdding(false);
+          }}
+          onClose={() => setAdding(false)}
         />
-        {items.length > 0 && <TextButton label="Descartar lista" onPress={onCancel} />}
-      </ScrollView>
-
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Cta label="Começar treino" onPress={() => apply((s) => start(s, Date.now()))} disabled={!open} color={color} />
-      </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -97,13 +104,11 @@ const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
 const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, gap: 12 },
+  content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: PILL_ROOM + 24, gap: 12 },
   flex: { flex: 1, gap: 2 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   item: { padding: 10, gap: 0 },
   name: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   tools: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH },
   target: { minWidth: 62, fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text, textAlign: 'center' },
-  section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },
-  footer: { ...column, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.divider },
 }));

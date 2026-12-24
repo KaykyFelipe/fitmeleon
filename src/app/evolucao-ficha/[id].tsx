@@ -10,8 +10,7 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
 import { LoadBars } from '@/components/training/load-bars';
-import { Thumb } from '@/components/workouts/exercise-picker';
-import { useMoveClock } from '@/components/workouts/move-figure';
+import { Thumb } from '@/components/workouts/thumb';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
@@ -37,7 +36,6 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
   const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
-  const clock = useMoveClock();
   const width = Math.min(useWindowDimensions().width, 560) - 32;
   const [now] = useState(() => new Date());
   const { color } = modalities[plan.modality];
@@ -93,7 +91,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
               return (
                 <Animated.View key={e.name} entering={reduce ? undefined : FadeInUp.duration(280).delay(420 + Math.min(i, 6) * STAGGER)}>
                   <Tap style={styles.row} onPress={() => openExercise(e.name)}>
-                    <Thumb name={e.name} color={color} clock={clock} />
+                    <Thumb name={e.name} color={color} />
                     <View style={styles.flex}>
                       <Text style={styles.name} numberOfLines={2}>
                         {e.name}

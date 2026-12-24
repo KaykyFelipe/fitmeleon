@@ -72,7 +72,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
 - **Tocar na foto** abre a foto na tela inteira, com fundo preto nos dois modos. Em cima, voltar e o menu "…". Embaixo, quem postou, o texto, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**, que abre a tela de resposta. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam. Com duas fotos, arrastar para o lado troca.
 - **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
-- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
+- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o manequim de cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
 - **Tocar em qualquer outro espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
 - **Na tela do post, o campo de comentar flutua** no fim. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon; o botão de expandir leva o texto para a tela de resposta. Enviado, o cartão fecha e o aviso **Resposta enviada** aparece no alto.
 - **Respostas:** cada comentário tem curtir e responder, com número, e uma linha liga a resposta a quem ela responde. O post mostra a primeira resposta de cada comentário e **Ver mais respostas**. Tocar em um comentário abre a conversa dele: o que veio antes em cima, as respostas embaixo. O número do post conta a conversa inteira.
@@ -151,7 +151,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com um boneco fazendo o movimento. Os quatro cabem na tela sem rolar; só em telas muito baixas a página rola.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro cabem na tela sem rolar; só em telas muito baixas a página rola.
 
 - **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
@@ -179,7 +179,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Os passos virão do app Saúde (iPhone) ou do Health Connect (Android). Até essa conexão existir, o cartão mostra "Conectar" e explica o que falta. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
 - **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre o Resumo do Perfil.
 
-**Corpo.** O desenho, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
+**Corpo.** Um manequim em 3D, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
 
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
@@ -191,7 +191,13 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
 
-**Biblioteca de exercícios.** Abre por "criar ficha". 89 movimentos (67 de musculação e 22 funcionais), com busca por nome, músculo no corpo e equipamento. O mesmo exercício com outro equipamento é outro exercício, com a própria carga: supino reto na barra, com halteres e na máquina. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+**Biblioteca de exercícios.** Abre por "criar ficha". 109 movimentos (87 de musculação e 22 funcionais), na mesma lista da escolha de exercícios, com busca, equipamento e músculo. O mesmo exercício com outro equipamento é outro exercício, com a própria carga: supino reto na barra, com halteres e na máquina. A página do exercício tem o manequim fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. O manequim mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+
+**O manequim.** Um corpo em 3D, com rosto e de short, faz cada exercício no aparelho certo: a torre da polia com placas e roldana, os trilhos do Smith, o banco, a barra com anilhas. Os músculos que trabalham acendem na cor do tipo, o principal mais forte.
+
+- As imagens são próprias. O corpo sai do MakeHuman, que é de uso livre (CC0), e as poses, os aparelhos e a luz foram feitos para o Fitmeleon. Nada vem de outro app nem de banco de imagens.
+- Cada exercício é uma folha de 16 quadros, que vai e volta. Nas listas aparece um quadro só, parado, para a tela rolar leve. Quem pede menos movimento no aparelho vê sempre o quadro parado.
+- As imagens são cinzas, e a cor do músculo é posta na hora. Por isso servem nos dois modos e nos quatro tipos. Ficam em `assets/moves`, `assets/body` e `assets/gear`, dentro do app, e funcionam sem internet.
 
 **Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
 
@@ -202,7 +208,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Bi-set:** na mesma lista, parar com o exercício em cima de outro mostra "Solte para fazer juntos". Os dois viram um cartão só, com as linhas na ordem em que se fazem: 1A, 1B, 2A, 2B. Marcada uma linha, a barra de baixo diz qual é o próximo exercício e a carga, e o descanso só começa quando a volta termina. Tri-set é igual, com três, que é o máximo. O bloco muda de lugar inteiro, e "+ Série" põe uma em cada. Passar por cima sem parar só muda a ordem. Os três pontos do cartão também juntam e separam, para quem não consegue arrastar.
 - **Drop-set:** o botão fica ao lado de "+ Série". Abre uma linha embaixo da última série feita, com 20% menos carga, no passo de peso do exercício, e as mesmas repetições. A barra de baixo manda baixar a carga, sem descanso. Dá para mudar os números e repetir, até quatro vezes por série. Se o exercício ainda está no meio, o app pergunta se é agora ou na última série. Drop-set soma no volume, mas não conta como série nova em lugar nenhum do app.
 - **Pular o que é sem descanso:** no drop-set, a linha sai e o descanso começa. No bi-set, o descanso começa, e a série do outro exercício continua por fazer.
-- **Adicionar exercício:** o botão fica embaixo do último cartão e abre a biblioteca. Um toque coloca o exercício no fim da lista, com as séries e a carga da última vez.
+- **Adicionar exercício:** o botão fica embaixo do último cartão e abre a mesma escolha da ficha. Dá para pôr vários de uma vez. Eles entram no fim da lista, com as séries e a carga da última vez.
 - **Mudar os números:** tocar na carga ou nas repetições abre um teclado do próprio app, com teclas grandes, vírgula e botões de mais e menos no passo do exercício. Em exercício novo, mudar uma série muda também as de baixo que ainda não foram feitas. Na barra, o teclado mostra as anilhas de cada lado, contando uma barra de 20 kg.
 - **No alto:** duração, carga total, séries feitas e o corpo, que ganha cor a cada série marcada. Em tela com menos de 360 pontos de largura o corpo não aparece.
 - **Descanso:** começa sozinho ao marcar uma série, com 60 segundos, em uma barra embaixo que esvazia com o tempo e não tapa a tabela. Dá para tirar ou pôr 15 segundos, o que vale para os próximos descansos, pausar tocando no tempo, ou pular. O cartão do exercício também deixa escolher de 30 segundos a 3 minutos, para o treino todo. O celular vibra no fim, com o app aberto.
@@ -223,11 +229,15 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Quantas:** até sete de cada tipo.
 - **Segurar a pasta:** ela se solta da pilha e abre as opções no mesmo menu de vidro dos posts: pôr como a próxima, ordenar, renomear, editar exercícios, ver evolução (só na Musculação), duplicar e apagar. Renomear é no próprio menu, sem abrir outra tela. Na ficha aberta, segurar a pasta abre as mesmas opções, menos as de ordem.
 - **Mudar a ordem:** segurar e arrastar, sem soltar, leva a pasta para outro lugar da pilha. Em "Ordenar fichas", todas ganham um risco e andam na hora, até tocar em Pronto. Quem não consegue arrastar usa "Pôr como a próxima".
-- **Criar e editar:** o "+" oferece nova ficha ou treinar sem ficha. São até 20 exercícios, em ordem. Sem nome, a ficha recebe um sugerido pelo conteúdo. O que não foi salvo fica guardado no aparelho, um rascunho por tipo.
-- **A lista da ficha:** cada exercício é um cartão com o boneco, o nome, as séries e o equipamento. Tocar abre a folha dele. Segurar abre as opções: editar, fazer bi-set, subir, descer e tirar. O risco da direita arrasta na hora; soltar em cima de outro faz bi-set.
-- **A folha do exercício:** o equipamento, as séries, as repetições (com as contagens mais comuns a um toque), o bi-set e o drop-set, cada um com uma linha de explicação. Trocar o equipamento troca o exercício no mesmo lugar, com as mesmas séries.
-- **Bi-set e tri-set:** a pessoa marca com quem fazer junto, e um desenho mostra a volta: os exercícios colados e o descanso só no fim. Na lista, os que se fazem juntos ficam em um cartão só, com as letras A, B e C e "sem descanso" entre eles.
-- **Escolher exercícios:** primeiro o músculo, em dez recortes do corpo com ele aceso; depois, se quiser, o equipamento. As variações do mesmo exercício ficam em um cartão só, e tocar no equipamento muda o boneco e o nome. Dá para pôr vários de uma vez. A busca é pelo nome, e o que não existe pode ser criado.
+- **Criar e editar:** o "+" oferece nova ficha ou treinar sem ficha. **Salvar** fica no alto, à direita, e **Adicionar exercícios** flutua embaixo, em vidro, perto do dedo. São até 20 exercícios, em ordem. Sem nome, a ficha recebe um sugerido pelo conteúdo. O que não foi salvo fica guardado no aparelho, um rascunho por tipo.
+- **A lista da ficha:** uma linha por exercício, com o manequim, o nome, as séries e o equipamento. Tocar abre a folha dele. Segurar abre as opções: editar, fazer bi-set, subir, descer e tirar. O risco da direita arrasta na hora; soltar em cima de outro faz bi-set.
+- **A folha do exercício:** o manequim no alto, com três botões redondos (Juntar, Evolução e Tirar), os aparelhos em 3D, as séries, as repetições (com as contagens mais comuns a um toque) e o drop-set. O que muda vale na hora, sem botão de confirmar. Trocar o equipamento troca o exercício no mesmo lugar, com as mesmas séries.
+- **Bi-set e tri-set:** a pessoa marca com quem fazer junto, e um desenho mostra a volta: os exercícios colados e o descanso só no fim. Na lista, um tubo aceso prende os que se fazem juntos, com as letras A, B e C e o aviso "um atrás do outro, sem descanso".
+- **Escolher exercícios:** uma lista corrida, com uma linha para cada variação: manequim, nome, equipamento, músculo e a maior carga da última vez. No alto vem o que a pessoa já fez. A busca fica em cima. Embaixo, uma doca de vidro tem os dois filtros, e cada um aceita mais de uma escolha. O filtro abre em um painel de vidro que cresce do próprio botão, com o camaleão na borda:
+  - **Equipamento:** barra, halteres, polia, máquina, Smith, kettlebell, elástico e peso do corpo, cada um como objeto em 3D. O escolhido ganha luz por trás, na cor do tipo.
+  - **Músculo:** o manequim inteiro, de frente. Arrastar para o lado, ou tocar em Costas, faz ele girar. Uma linha liga cada nome ao lugar dele, e vale tocar no nome ou no músculo.
+  - Os dois mostram quantos exercícios há em cada opção, e o alto do painel diz quantos a lista vai ter.
+- **Pôr na ficha:** tocar na linha escolhe. Ela acende, ganha o número da ordem e aparece na doca, ao lado de **Adicionar**, que diz quantos são. Tocar nele na doca tira. O "i" mostra o exercício de perto, com os outros equipamentos e a última vez. O que não existe se cria pela busca.
 
 | Tipo | O que a ficha guarda |
 |---|---|
@@ -266,7 +276,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Recorde:** passar de tudo o que veio antes naquela medida. A primeira vez e o empate não contam. No gráfico, o ponto é branco, com legenda.
 - **Seus melhores:** o maior número de cada medida, com o dia.
 - **Últimos treinos:** as séries de cada dia, com barra proporcional a carga × repetições. O dia abre o treino.
-- Exercício escrito pela pessoa também tem evolução, sem desenho.
+- Exercício escrito pela pessoa também tem evolução, sem manequim.
 
 **Registro**
 
@@ -277,7 +287,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 | Crossfit | Formato, movimentos com o total de repetições, resultado, RX ou adaptado e se foi recorde |
 | Casa | Exercícios com o total de repetições, rounds (opcional) e calorias, se souber |
 
-- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca, cada um com o boneco fazendo o movimento. Vale digitar o músculo ou o equipamento. O exercício escolhido mostra o boneco, e o toque nele abre a página do exercício.
+- **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca, cada um com o manequim. Vale digitar o músculo ou o equipamento. O exercício escolhido mostra o manequim, e o toque nele abre a página do exercício.
 - **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
@@ -404,7 +414,7 @@ No claro, as cores das modalidades são mais fechadas, para o texto colorido con
 - **Papel continua papel:** as folhas da ficha são brancas nos dois modos, com tinta escura.
 - **Área de toque:** no mínimo 44 × 44.
 - **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo translúcido, escuro ou claro conforme o modo, e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
-- **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade e os avisos. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque com a cor do modo e um fio na borda. No Android 11 ou anterior, e nos avisos do Android, o fundo é quase fechado, sem desfoque.
+- **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade, os avisos, as folhas que sobem de baixo, os painéis dos filtros e a doca da escolha de exercícios. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque com a cor do modo e um fio na borda. No Android 11 ou anterior, e nos avisos do Android, o fundo é quase fechado, sem desfoque.
 - **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. A aba do treino é a exceção: aberta, tem sempre a cor do tipo.
 
 ### Neon
@@ -425,7 +435,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 |---|---|
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some em 180 ms e volta com mola |
-| Página dos tipos de treino | Os cartões entram um depois do outro, e os bonecos repetem o movimento enquanto a página está à vista |
+| Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
 | Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. A tela do tipo já está pronta embaixo |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
@@ -447,7 +457,10 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
 | Pasta aberta | A frente tomba 62°, com mola, a luz sai de dentro e os papéis saem em leque. Ao fechar, os papéis entram primeiro, e só então a frente sobe, sem passar do ponto |
 | Arrumar as fichas | A pasta vai com o dedo, as outras abrem espaço com mola e o celular vibra a cada lugar |
-| Folha que sobe de baixo | Sobe em 320 ms e desce com o dedo. Solta depois de 110 pontos, ou com um puxão, ela sai; antes disso, volta |
+| Escolher exercício | A linha acende, e o escolhido entra na doca, que cresce para caber |
+| Painel de vidro dos filtros | Cresce do botão tocado com mola curta e volta para ele ao fechar. O camaleão espia pela borda e olha para o que foi tocado |
+| Virar o corpo | O manequim gira em 460 ms, ou acompanha o dedo e assenta de frente ou de costas |
+| Folha que sobe de baixo | De vidro, solta das bordas da tela. Sobe em 320 ms e desce com o dedo. Solta depois de 110 pontos, ou com um puxão, ela sai; antes disso, volta |
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
@@ -536,7 +549,7 @@ Garmin Connect: depois da versão 1
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |
-| Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, no contêiner Docker `fitmeleon-site`, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais, o boneco e o corpo do código do app |
+| Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, no contêiner Docker `fitmeleon-site`, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais do código do app. O boneco e o corpo em linhas ficam em `site/desenhos` |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
 

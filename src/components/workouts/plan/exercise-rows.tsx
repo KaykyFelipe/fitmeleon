@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, FadeOut, LinearTransition, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -10,12 +10,12 @@ import { Holdable, type Carry } from '@/components/hold/holdable';
 import { HoldMenu, useMenu, type Done, type Opened } from '@/components/hold/menu';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, mix, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { blocksOf, comboName } from '@/workouts/combos';
 import { count } from '@/workouts/describe';
 import { distance, dropText, exerciseText, type PlanExercise } from '@/workouts/plans';
-import { Thumb } from '../exercise-picker';
+import { Thumb } from '../thumb';
 
 /** "4 séries de 10", "45 repetições", "6 × 400 m" */
 export function amount(modality: WorkoutModality, e: PlanExercise): string {
@@ -30,10 +30,10 @@ export function RowMenu({ options, label, onOpen, onLeave, onClosed, ...opened }
   return <HoldMenu {...opened} menu={menu} options={options.map((o) => ({ ...o, onPress: () => menu.close(o.onPress) }))} open={{ label, onPress: onOpen }} />;
 }
 
-type RowProps = { modality: WorkoutModality; exercise: PlanExercise; letter: string | null; color: string; clock: SharedValue<number>; /** Deixa o lugar do risco de arrastar, que fica por cima. */ grip?: boolean };
+type RowProps = { modality: WorkoutModality; exercise: PlanExercise; letter: string | null; color: string; /** Deixa o lugar do risco de arrastar, que fica por cima. */ grip?: boolean };
 
 /** Um exercício da ficha: o desenho, o nome, o equipamento e quanto fazer. */
-function Row({ modality, exercise: e, letter, color, clock, grip = false }: RowProps) {
+function Row({ modality, exercise: e, letter, color, grip = false }: RowProps) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const known = modality === 'run' ? undefined : findExercise(e.name);
@@ -41,7 +41,7 @@ function Row({ modality, exercise: e, letter, color, clock, grip = false }: RowP
   return (
     <View style={styles.row}>
       <View>
-        <Thumb name={modality === 'run' ? 'Corrida' : e.name} color={color} clock={clock} />
+        <Thumb name={modality === 'run' ? 'Corrida' : e.name} color={color} />
         {letter && (
           <View style={[styles.letter, { backgroundColor: color }]}>
             <Text style={styles.letterText} maxFontSizeMultiplier={1}>
@@ -101,7 +101,6 @@ type Props = {
   modality: WorkoutModality;
   exercises: PlanExercise[];
   color: string;
-  clock: SharedValue<number>;
   drag: SharedValue<number>;
   /** Toque: abre a folha do exercício. */
   onOpen: (index: number) => void;
@@ -111,7 +110,7 @@ type Props = {
 };
 
 /** Os exercícios da ficha. O que se faz junto fica em um cartão só, com o que acontece entre um e outro escrito no meio. */
-export function ExerciseRows({ modality, exercises, color, clock, drag, onOpen, options, onGrab, onRelease }: Props) {
+export function ExerciseRows({ modality, exercises, color, drag, onOpen, options, onGrab, onRelease }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -128,29 +127,23 @@ export function ExerciseRows({ modality, exercises, color, clock, drag, onOpen, 
         entering={reduce || block[0] < first ? undefined : FadeInDown.duration(240)}
         exiting={reduce ? undefined : FadeOut.duration(TIME.touch)}
         layout={reduce ? undefined : LinearTransition.duration(200)}
-        style={[styles.card, combo && { borderColor: mix(color, colors.background, 0.4) }]}>
+        style={styles.block}>
+        {/* O que se faz junto fica preso pelo mesmo tubo aceso. */}
+        {combo && <View style={[styles.tube, { backgroundColor: color, boxShadow: `0 0 10px ${color}` }]} />}
         {combo && (
           <View style={styles.head}>
-            <MaterialCommunityIcons name="link-variant" size={17} color={light} />
             <Text style={[styles.combo, { color: light }]}>{comboName(block.length)}</Text>
-            <Text style={styles.text}>um atrás do outro</Text>
+            <Text style={styles.text}>um atrás do outro, sem descanso</Text>
           </View>
         )}
         {block.map((i, k) => {
           const e = exercises[i];
-          const row = (grip: boolean) => <Row modality={modality} exercise={e} letter={combo ? 'ABC'[k] : null} color={color} clock={clock} grip={grip} />;
+          const row = (grip: boolean) => <Row modality={modality} exercise={e} letter={combo ? 'ABC'[k] : null} color={color} grip={grip} />;
           const grips = carry !== undefined && k === 0;
           return (
-            <Fragment key={i}>
-              {k > 0 && (
-                <View style={styles.between}>
-                  <View style={[styles.wire, { backgroundColor: color }]} />
-                  <Text style={styles.small}>sem descanso</Text>
-                </View>
-              )}
-              <View>
+            <View key={i}>
                 <Holdable
-                  radius={20} preview={() => <View style={styles.preview}>{row(false)}</View>} carry={carry}
+                  radius={16} preview={() => <View style={styles.preview}>{row(false)}</View>} carry={carry}
                   menu={(opened, done) => <RowMenu {...opened} {...done} options={options(i)} label={`Editar ${e.name}`} onOpen={() => onOpen(i)} />}>
                   {(held) => (
                     <Tap onPress={held.tapped(() => onOpen(i))} accessibilityLabel={`${e.name}. ${amount(modality, e)}`} accessibilityHint="Toque para editar, segure para ver as opções">
@@ -160,14 +153,13 @@ export function ExerciseRows({ modality, exercises, color, clock, drag, onOpen, 
                 </Holdable>
                 {/* Ao lado do cartão, e não dentro: soltar o risco não pode contar como toque. */}
                 {grips && <Grip carry={carry} label={e.name} />}
-              </View>
-            </Fragment>
+            </View>
           );
         })}
         {combo && (
-          <View style={[styles.between, styles.last]}>
+          <View style={styles.rest}>
             <MaterialCommunityIcons name="timer-sand" size={14} color={colors.textSecondary} />
-            <Text style={styles.small}>descansa aqui e repete</Text>
+            <Text style={styles.small}>descansa e repete</Text>
           </View>
         )}
       </Animated.View>
@@ -177,21 +169,20 @@ export function ExerciseRows({ modality, exercises, color, clock, drag, onOpen, 
 
 const useStyles = themed(({ colors }) => ({
   flex: { flex: 1, minWidth: 0, gap: 1 },
-  card: { borderRadius: 22, borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card },
+  block: { borderBottomWidth: 1, borderBottomColor: colors.divider },
+  tube: { position: 'absolute', left: 0, top: 12, bottom: 12, width: 4, borderRadius: 2 },
   preview: { minHeight: 80, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 8, paddingRight: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 82, paddingLeft: 14, paddingRight: 14 },
   name: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   amount: { fontFamily: fonts.bodySemiBold, color: colors.soft },
   note: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   letter: { position: 'absolute', left: -3, top: -3, width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   letterText: { fontFamily: fonts.title, fontSize: 12.5, lineHeight: 16, color: colors.onColor },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 2 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingTop: 12 },
   combo: { fontFamily: fonts.title, fontSize: 15, lineHeight: 20 },
-  between: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 38, minHeight: 20, marginVertical: -1 },
-  last: { paddingBottom: 8 },
-  wire: { width: 3, height: 18, borderRadius: 2 },
+  rest: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 18, paddingBottom: 12 },
   small: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
-  room: { width: 34 },
+  room: { width: 30 },
   grip: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 52, alignItems: 'center', justifyContent: 'center' },
 }));

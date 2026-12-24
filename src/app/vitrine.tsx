@@ -14,7 +14,6 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { Papers, PAPERS_ABOVE } from '@/components/workouts/folder-papers';
-import { useMoveClock } from '@/components/workouts/move-figure';
 import { StillContext, useReduceMotion } from '@/lib/motion';
 import { DEMO_PLANS } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
@@ -52,7 +51,6 @@ function Option({ label, value, onChange }: { label: string; value: boolean; onC
 function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: boolean; width: number }) {
   const plan = DEMO_PLANS.filter((p) => p.modality === modality)[2];
   const reduce = useReduceMotion();
-  const clock = useMoveClock();
   const [opened, setOpened] = useState(false);
   const open = useSharedValue(0);
   const toggle = () => {
@@ -63,7 +61,7 @@ function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: 
     <View style={{ paddingTop: PAPERS_ABOVE }}>
       <Tap onPress={toggle} accessibilityLabel={opened ? 'Fechar a pasta' : 'Abrir a pasta'}>
         <Folder name={plan.name} meta={planSize(plan)} modality={modality} width={width} height={250} side={0} nameSize={30} ghost={!lit} open={open}>
-          <Papers plan={plan} history={[]} open={open} width={width} clock={clock} />
+          <Papers plan={plan} history={[]} open={open} width={width} />
         </Folder>
       </Tap>
     </View>

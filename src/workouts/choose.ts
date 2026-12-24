@@ -1,50 +1,71 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
-import { EXERCISES, findExercise, sameName, searchExercises, variantsOf, type Equipment, type Exercise } from './catalog.ts';
-import { suggestions } from './exercises.ts';
-import { MUSCLES, type Muscle } from './muscles.ts';
+import { EQUIPMENT, EXERCISES, findExercise, sameName, type Equipment, type Exercise } from './catalog.ts';
+import { MUSCLE_IDS, MUSCLES, type Muscle } from './muscles.ts';
 
-/** Um exercício para escolher, com cada equipamento em que dá para fazer. Escrito pela pessoa, ele só tem o nome. */
-export type Choice = { key: string; names: string[]; first: string };
 export type Kind = 'gym' | 'moves';
+/** Dentro de um filtro vale qualquer um dos escolhidos: peito ou tríceps. Entre os filtros, os dois juntos. */
+export type Filter = { text: string; muscles: Muscle[]; equipment: Equipment[] };
+export type Section = { title: string; names: string[] };
 
-const inKind = (kind: Kind, e: Exercise) => kind === 'moves' || e.kind === 'gym' || e.equipment === 'Peso do corpo';
+export const NO_FILTER: Filter = { text: '', muscles: [], equipment: [] };
 
-/**
- * A lista de escolha, com as variações de um exercício em um cartão só. Sem músculo nem busca, vem primeiro o que a pessoa já usou.
- * `first` é a variação que o cartão mostra: a que foi encontrada, ou a que ela mais usou por último.
- */
-export function choices(kind: Kind, { text = '', muscle = null, equipment = null }: { text?: string; muscle?: Muscle | null; equipment?: Equipment | null }, history: Activity[]): Choice[] {
-  const wanted = (e: Exercise) => (kind === 'moves' ? e.kind === 'functional' : e.kind === 'gym');
-  const found: string[] =
-    muscle || equipment
-      ? searchExercises({ text, muscle, equipment }, MUSCLES)
-          .filter((e) => (!muscle || e.primary === muscle) && (kind === 'moves' || e.kind === 'gym'))
-          .sort((a, b) => Number(wanted(b)) - Number(wanted(a)))
-          .map((e) => e.name)
-      : suggestions(kind, text, history, { max: EXERCISES.length, exact: true });
-  const used = history.flatMap((a) => [...a.sets.map((s) => s.exercise), ...a.moves.map((m) => m.name)]).map(sameName);
-  const seen = new Set<string>();
-  const list: Choice[] = [];
-  for (const name of found) {
-    const known = findExercise(name);
-    const all = known ? variantsOf(known.name).filter((e) => inKind(kind, e)) : [];
-    const names = all.length > 1 ? all.map((e) => e.name) : [known?.name ?? name];
-    const key = sameName(names[0]);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const matches = names.filter((n) => found.includes(n));
-    const last = used.find((u) => matches.some((n) => sameName(n) === u));
-    list.push({ key, names, first: matches.find((n) => sameName(n) === last) ?? matches[0] ?? names[0] });
-  }
-  return list;
+/** Quantos dos já usados vêm no alto. */
+const RECENT = 6;
+
+/** Na musculação, só o que se registra com carga. No WOD e em casa vale tudo. */
+const pool = (kind: Kind) => EXERCISES.filter((e) => kind === 'moves' || e.kind === 'gym');
+
+const wordsOf = (text: string) => sameName(text).split(' ').filter(Boolean);
+const says = (words: string[], text: string) => words.every((w) => sameName(text).includes(w));
+
+const passes = (e: Exercise, { text, muscles, equipment }: Filter) =>
+  (muscles.length === 0 || muscles.includes(e.primary)) &&
+  (equipment.length === 0 || equipment.includes(e.equipment)) &&
+  says(wordsOf(text), `${e.name} ${MUSCLES[e.primary]} ${e.equipment}`);
+
+const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+
+/** A lista de escolha: no alto, o que a pessoa fez por último, até o que ela inventou; depois o catálogo, em ordem alfabética. */
+export function sectionsFor(kind: Kind, filter: Filter, history: Activity[]): Section[] {
+  const found = pool(kind).filter((e) => passes(e, filter));
+  const open = filter.muscles.length === 0 && filter.equipment.length === 0;
+  const used = new Map<string, string>();
+  for (const a of history)
+    for (const written of kind === 'gym' ? a.sets.map((s) => s.exercise) : a.moves.map((m) => m.name)) {
+      const known = findExercise(written);
+      const name = known?.name ?? written.trim();
+      // O que a pessoa escreveu não tem músculo nem equipamento: só aparece sem filtro.
+      if (name && (known ? found.includes(known) : open && says(wordsOf(filter.text), name))) used.set(sameName(name), used.get(sameName(name)) ?? name);
+    }
+  const recent = [...used.values()].slice(0, RECENT);
+  const rest = found.filter((e) => !recent.includes(e.name));
+  const names = (list: Exercise[]) => list.map((e) => e.name).sort(byName);
+  const all: Section[] =
+    kind === 'gym'
+      ? [{ title: recent.length > 0 ? 'Todos os outros' : 'Todos', names: names(rest) }]
+      : [
+          { title: 'Funcionais', names: names(rest.filter((e) => e.kind === 'functional')) },
+          { title: 'Da musculação', names: names(rest.filter((e) => e.kind === 'gym')) },
+        ];
+  return [{ title: 'Você já fez', names: recent }, ...all].filter((s) => s.names.length > 0);
 }
 
-/** Os equipamentos que aparecem para um músculo, na ordem do catálogo. */
-export const equipmentFor = (kind: Kind, muscle: Muscle | null, order: readonly Equipment[]): Equipment[] =>
-  order.filter((q) => EXERCISES.some((e) => e.equipment === q && (!muscle || e.primary === muscle) && (kind === 'moves' || e.kind === 'gym')));
+/** Quantos exercícios cada músculo teria com o resto do filtro como está. */
+export function musclesFor(kind: Kind, filter: Filter): { muscle: Muscle; many: number }[] {
+  const list = pool(kind).filter((e) => passes(e, { ...filter, muscles: [] }));
+  return MUSCLE_IDS.map((muscle) => ({ muscle, many: list.filter((e) => e.primary === muscle).length }));
+}
+
+/** O mesmo para os equipamentos. Os que o tipo de treino nunca usa ficam de fora. */
+export function equipmentFor(kind: Kind, filter: Filter): { equipment: Equipment; many: number }[] {
+  const all = pool(kind);
+  const list = all.filter((e) => passes(e, { ...filter, equipment: [] }));
+  return EQUIPMENT.filter((q) => all.some((e) => e.equipment === q)).map((equipment) => ({ equipment, many: list.filter((e) => e.equipment === equipment).length }));
+}
 
 /** "Fazer na polia", para trocar sem abrir o editor. */
 export const DO_WITH: Record<Equipment, string> = {
-  Barra: 'Fazer com barra', Halteres: 'Fazer com halteres', Polia: 'Fazer na polia', Máquina: 'Fazer na máquina', 'Peso do corpo': 'Fazer sem carga', Outros: 'Fazer de outro jeito',
+  Barra: 'Fazer com barra', Halteres: 'Fazer com halteres', Polia: 'Fazer na polia', Máquina: 'Fazer na máquina', Smith: 'Fazer no Smith', Kettlebell: 'Fazer com kettlebell',
+  Elástico: 'Fazer com elástico', 'Peso do corpo': 'Fazer sem carga', Outros: 'Fazer de outro jeito',
 };

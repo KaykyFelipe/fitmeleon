@@ -86,6 +86,9 @@ const START: Record<Equipment, { kg: number; step: number }> = {
   Halteres: { kg: 5, step: 1 },
   Polia: { kg: 5, step: 2.5 },
   Máquina: { kg: 5, step: 2.5 },
+  Smith: { kg: 10, step: 2.5 },
+  Kettlebell: { kg: 8, step: 2 },
+  Elástico: { kg: 0, step: 1 },
   'Peso do corpo': { kg: 0, step: 2.5 },
   Outros: { kg: 5, step: 1 },
 };
