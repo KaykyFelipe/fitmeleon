@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import Animated, {
-  Easing, useAnimatedProps, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue,
+  cancelAnimation, Easing, useAnimatedProps, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
@@ -13,7 +13,8 @@ import type { Muscle } from '@/workouts/muscles';
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-type Look = Record<'prop' | 'near' | 'far' | 'arm' | 'weight' | 'hole', string>;
+/** `pin` é o miolo da anilha; sem ele, a cor da carga. */
+export type Look = Record<'prop' | 'near' | 'far' | 'arm' | 'weight' | 'hole', string> & { pin?: string };
 /** Cores do boneco no fundo escuro do app e no papel branco das fichas. */
 const LOOK: Record<'dark' | 'paper', Look> = {
   dark: { prop: '#3a3f44', near: '#868c94', far: '#565b61', arm: '#6a7078', weight: colors.text, hole: `${colors.background}66` },
@@ -24,14 +25,20 @@ const LOOK: Record<'dark' | 'paper', Look> = {
 const LIT_WIDTH: Record<Segment, number> = { chest: 20, waist: 20, hip: 22, shoulder: 14, upper: 11, fore: 9, thigh: 13, shin: 12 };
 const ON_ARM: Segment[] = ['shoulder', 'upper', 'fore'];
 
-/** Relógio do movimento, de 0 a 1 e de volta. Uma lista usa um só para todos os bonecos. */
-export function useMoveClock(): SharedValue<number> {
+/** Relógio do movimento, de 0 a 1 e de volta. Uma lista usa um só para todos os bonecos. Com `active` falso, fora da tela, ele para. */
+export function useMoveClock(active = true): SharedValue<number> {
   const reduce = useReduceMotion();
   const clock = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
-    if (reduce) clock.set(1);
-    else clock.set(withRepeat(withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) }), -1, true));
-  }, [clock, reduce]);
+    if (reduce) {
+      clock.set(1);
+      return;
+    }
+    if (!active) return;
+    clock.set(0);
+    clock.set(withRepeat(withTiming(1, { duration: 1200, easing: Easing.inOut(Easing.quad) }), -1, true));
+    return () => cancelAnimation(clock);
+  }, [active, clock, reduce]);
   return clock;
 }
 
@@ -76,13 +83,32 @@ function Dumbbell({ frame, start, at, color }: WeightProps & { color: string }) 
   return <AnimatedPath d={dumbbell(start[at])} stroke={color} strokeWidth={5} strokeLinecap="round" fill="none" animatedProps={animatedProps} />;
 }
 
+/** Alça e bola do kettlebell, penduradas na mão. */
+function bellHandle([x, y]: readonly [number, number]): string {
+  'worklet';
+  return `M${(x - 7).toFixed(1)} ${(y + 8).toFixed(1)}C${(x - 13).toFixed(1)} ${(y - 8).toFixed(1)} ${(x + 13).toFixed(1)} ${(y - 8).toFixed(1)} ${(x + 7).toFixed(1)} ${(y + 8).toFixed(1)}`;
+}
+
+function Bell({ frame, start, at, color }: WeightProps & { color: string }) {
+  const handle = useAnimatedProps(() => ({ d: bellHandle(frame.get()[at]) }));
+  const ball = useAnimatedProps(() => ({ cx: frame.get()[at][0], cy: frame.get()[at][1] + 15 }));
+  const [cx, cy] = start[at];
+  return (
+    <>
+      <AnimatedPath d={bellHandle(start[at])} stroke={color} strokeWidth={4.5} fill="none" animatedProps={handle} />
+      <AnimatedCircle cx={cx} cy={cy + 15} r={11} fill={color} animatedProps={ball} />
+    </>
+  );
+}
+
 function Weight({ load, look, ...where }: WeightProps & { load: Load; look: Look }) {
   if (load === 'dumbbell') return <Dumbbell {...where} color={look.weight} />;
+  if (load === 'bell') return <Bell {...where} color={look.weight} />;
   if (load === 'ball') return <Disc {...where} r={9} fill={look.weight} />;
   return (
     <>
       <Disc {...where} r={14} fill={look.hole} ring={look.weight} />
-      <Disc {...where} r={3.5} fill={look.weight} />
+      <Disc {...where} r={look.pin ? 5 : 3.5} fill={look.pin ?? look.weight} />
     </>
   );
 }
@@ -97,11 +123,12 @@ type Props = {
   clock: SharedValue<number>;
   /** Desenhado em papel branco. */
   paper?: boolean;
+  /** Cores próprias, para o boneco em cima de um fundo colorido. */
+  look?: Look;
 };
 
 /** Boneco fazendo o exercício, com o músculo principal aceso na cor da modalidade. */
-export function MoveFigure({ move, load, muscle, color, width, height, clock, paper = false }: Props) {
-  const look = LOOK[paper ? 'paper' : 'dark'];
+export function MoveFigure({ move, load, muscle, color, width, height, clock, paper = false, look = LOOK[paper ? 'paper' : 'dark'] }: Props) {
   const shape: MoveShape = MOVES[move];
   const segment = SEGMENT[muscle];
   const frame = useDerivedValue(() => figureFrame(shape, clock.get(), segment));

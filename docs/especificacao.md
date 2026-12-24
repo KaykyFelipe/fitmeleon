@@ -28,11 +28,11 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos na aba do treino. O segundo lugar da barra é o do treino: começa como **Treinos** e, depois da primeira escolha, fica com o nome, o ícone e a cor do tipo aberto: **Musculação, Corrida, Crossfit ou Casa**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos na aba do treino. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
-- **Treinos** → escolha do tipo → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). Tocar de novo na aba, ou segurar e arrastar, troca de tipo. A biblioteca de exercícios fica dentro de criar ficha.
+- **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem o corpo dos últimos 7 dias e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
 
@@ -142,15 +142,16 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e o primeiro post avisa.
 
 ### Treinos
-Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
+Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A aba.** No primeiro contato ela se chama Treinos, e o toque abre as opções. Depois da escolha, fica com o nome, o ícone e a cor do tipo.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com um boneco fazendo o movimento. Os quatro cabem na tela sem rolar; só em telas muito baixas a página rola.
 
-- **Tocar:** vindo de outra aba, abre direto o último tipo. Com ele já aberto, mostra as opções: os quatro tipos sobem da aba, cada um com nome, ícone e cor, sobre o fundo escurecido. O toque fora, o "×", o voltar do celular e a tecla Esc fecham.
-- **Segurar e arrastar:** segurar a aba por um quarto de segundo abre as opções, de qualquer tela; arrastar acende a que está sob o dedo e soltar troca direto. Soltar sem arrastar deixa as opções abertas para o toque.
-- **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. A pessoa volta sempre ao último que abriu, também em outro celular.
+- **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
+- **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
+- **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, o botão de quatro pontos no canto, o botão Treinos ou o voltar do Android. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
+- **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
 
-**Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje. Trocar de tipo mantém o dia.
+**Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje.
 
 **Números do dia.** Três mostradores pequenos, sobre um desenho do tipo: barra com anilhas, pista, kettlebells ou corda.
 
@@ -403,7 +404,8 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 |---|---|
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some em 180 ms e volta com mola |
-| Opções do treino | Sobem da aba, uma a uma, com mola. No arrasto, a que está sob o dedo cresce e ganha um anel branco |
+| Página dos tipos de treino | Os cartões entram um depois do outro, e os bonecos repetem o movimento enquanto a página está à vista |
+| Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. A tela do tipo já está pronta embaixo |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
 | Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |

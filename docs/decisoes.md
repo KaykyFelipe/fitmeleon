@@ -73,6 +73,9 @@
 | 23/12/2026 | O post de corrida mostra o mapa real com o percurso, no lugar do desenho em neon. Substitui a decisão de publicar só o desenho, sem coordenadas. | Cliente |
 | 23/12/2026 | O percurso do post continua sem os 200 metros de cada ponta, e quem posta pode tirar o mapa. | Proposta do desenvolvimento |
 | 23/12/2026 | O mapa usa o estilo escuro do Mapbox, para combinar com o app, e não manda a localização da pessoa para o Mapbox. | Proposta do desenvolvimento |
+| 23/12/2026 | Em teste: tocar em Treinos abre uma página com os quatro tipos de treino em cartões, no lugar das opções que subiam da aba. A aba se chama sempre Treinos, e segurar e arrastar sai. Substitui a decisão de a aba assumir o nome e o ícone do tipo. | Cliente escolheu entre dez propostas em imagem, para ver se gosta |
+| 23/12/2026 | Na página, o tipo mais treinado nos últimos 30 dias fica maior, em cima, e os outros não mudam de lugar entre si. Cada cartão diz a próxima ficha ou o que já foi feito hoje. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Dentro de um tipo, um botão com quatro pontos coloridos volta para a página. O tipo abre sempre em Hoje, porque a página é a de hoje. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

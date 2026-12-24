@@ -24,11 +24,14 @@ const OPEN_ANGLE = -62;
 const FACE = [0, 0.3, 0.52, 0.62, 0.68, 0.73, 0.77];
 const BACK = [0.16, 0.38, 0.62, 0.7, 0.75, 0.79, 0.82];
 
-/** O esporte, grande e apagado, na frente da pasta. */
-function Mark({ modality, size }: { modality: WorkoutModality; size: number }) {
+/** O esporte, grande e apagado, na frente da pasta e nos cartões da aba Treinos. */
+export function Mark({ modality, size }: { modality: WorkoutModality; size: number }) {
   const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  // O percurso passa dos 120 do desenho. A folga em volta evita um corte reto nele e não muda o lugar que a marca ocupa.
+  const side = (-34 * size) / 120;
+  const edge = (-10 * size) / 120;
   return (
-    <Svg width={size} height={size} viewBox="0 0 120 120">
+    <Svg width={size - side * 2} height={size - edge * 2} viewBox="-34 -10 188 140" style={{ marginHorizontal: side, marginVertical: edge }}>
       <G stroke={colors.onColor} opacity={0.13}>
         {modality === 'gym' && (
           <>
