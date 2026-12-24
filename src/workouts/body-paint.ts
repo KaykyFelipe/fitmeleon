@@ -4,7 +4,7 @@ import { findExercise } from './catalog.ts';
 import type { Muscle } from './muscles.ts';
 import { isRide } from './run-kinds.ts';
 
-/** Cores do corpo na Evolução, com todos os tipos de treino: cada músculo fica da cor da modalidade que mais trabalhou ele nos últimos 7 dias. */
+/** Cores do corpo no treino ao vivo e no resumo do fim: cada músculo fica da cor da modalidade que mais trabalhou ele. */
 
 export const PAINT_DAYS = 7;
 

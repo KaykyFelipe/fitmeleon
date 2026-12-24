@@ -39,7 +39,10 @@ const FAB_DROP = FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
 
 const useBarMargin = () => Math.max(useSafeAreaInsets().bottom, 12);
 
-/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o botão não cobrirem nada. Treinos não tem o botão. */
+/** Sem o botão de Novo post: em Treinos ele disputaria com começar o treino; na Evolução, cobriria os números. */
+const NO_POST = ['treinos', 'evolucao'];
+
+/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o botão não cobrirem nada. */
 export const useTabBarSpace = (withPost = true): number => useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (withPost ? FAB_SIZE + 6 : 0);
 
 /** Fora do Liquid Glass, um fio de luz em volta faz a cápsula parecer vidro. */
@@ -167,7 +170,7 @@ type Props = BottomTabBarProps & {
 };
 
 /**
- * Navegação de baixo: a cápsula com as cinco abas e o botão de Novo post flutuando à direita, menos em Treinos.
+ * Navegação de baixo: a cápsula com as cinco abas e o botão de Novo post flutuando à direita, menos em Treinos e na Evolução.
  * No Início, rolar para baixo recolhe a cápsula em volta do Início e põe o botão na mesma linha; rolar para cima desfaz.
  * A aba ativa acende na cor do dia, e Treinos, na cor do tipo aberto. Tocar em Treinos abre sempre a página com todos os tipos.
  */
@@ -224,7 +227,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
           </Animated.View>
         )}
       </View>
-      <NewPostButton color={colors.action} bottom={margin + TAB_BAR_HEIGHT + FAB_GAP} collapse={collapse} away={away || current === 'treinos'} />
+      <NewPostButton color={colors.action} bottom={margin + TAB_BAR_HEIGHT + FAB_GAP} collapse={collapse} away={away || NO_POST.includes(current)} />
     </View>
   );
 }

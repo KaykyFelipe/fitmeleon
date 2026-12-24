@@ -3,82 +3,62 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CompareCard } from '@/components/evolution/compare-card';
 import { MusclesCard } from '@/components/evolution/muscles-card';
+import { Overview } from '@/components/evolution/overview';
+import { PeriodPicker } from '@/components/evolution/period-picker';
 import { RecordsCard } from '@/components/evolution/records-card';
-import { TailHero } from '@/components/evolution/tail-hero';
-import { TimeCard } from '@/components/evolution/time-card';
 import { WeightCard } from '@/components/evolution/weight-card';
-import { trackScroll } from '@/components/hide-on-scroll';
-import { Tail } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { card } from '@/components/profile/card';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
-import { SlidingTabs } from '@/components/sliding-tabs';
-import { BodyCard } from '@/components/workouts/body-card';
+import { Light } from '@/components/training/light';
 import { ProgressSection } from '@/components/workouts/progress/progress-section';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, type Remote } from '@/profile/data';
+import { useDayColor } from '@/profile/day-color';
 import { useDemo } from '@/profile/demo';
-import { periodOf, PERIODS, within, type PeriodId } from '@/profile/panel';
+import { periodOf, within, type Period, type PeriodId } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
 import type { WeightLog } from '@/profile/weight';
 import { useMyWeights } from '@/profile/weight-store';
 import { colors, fonts } from '@/theme';
 
-const LABELS = PERIODS.map((p) => p.label);
-const UNLIT = Array<null>(28).fill(null);
+type PanelProps = { activities: Activity[]; weights: Remote<WeightLog | null>; period: Period; now: Date };
 
-type PanelProps = { activities: Activity[]; weights: Remote<WeightLog | null>; now: Date };
-
-function Panel({ activities, weights, now }: PanelProps) {
-  const [id, setId] = useState<PeriodId>('4s');
-  const period = periodOf(id, now);
-  const { label } = PERIODS.find((p) => p.value === id) ?? PERIODS[0];
+/** Use `key` com o período: tudo cresce de novo. */
+function Panel({ activities, weights, period, now }: PanelProps) {
+  const trained = within(activities, period).length > 0;
   return (
-    <>
-      <View style={styles.tabs}>
-        <SlidingTabs tabs={LABELS} active={label} onChange={(l) => setId(PERIODS.find((p) => p.label === l)?.value ?? '4s')} />
-      </View>
-      {/* A chave muda com o período: tudo acende e cresce de novo. */}
-      <View key={id} style={styles.cards}>
-        <TailHero activities={activities} period={period} />
-        {within(activities, period).length > 0 ? (
-          <>
-            <TimeCard activities={activities} period={period} />
-            <CompareCard activities={activities} period={period} now={now} />
-            <RecordsCard activities={activities} period={period} now={now} />
-            <MusclesCard activities={activities} period={period} />
-          </>
-        ) : (
+    <View style={styles.cards}>
+      <Overview activities={activities} period={period} />
+      {trained ? (
+        <>
+          <RecordsCard activities={activities} period={period} now={now} />
+          <MusclesCard activities={activities} period={period} />
+        </>
+      ) : (
+        <View style={styles.empty}>
+          <Text style={[card.text, styles.center]}>Nenhum treino neste período.</Text>
           <Cta label="Ir treinar" onPress={() => router.navigate('/treinos')} />
-        )}
-        <WeightCard weights={weights} period={period} now={now} />
-      </View>
-      {/* Daqui para baixo, nada muda com o período. */}
-      <View style={styles.cards}>
-        <View>
-          <Text style={card.title} accessibilityRole="header">
-            Seu corpo nos últimos 7 dias
-          </Text>
-          <BodyCard activities={activities} now={now} />
         </View>
-        <ProgressSection activities={activities} />
-      </View>
-    </>
+      )}
+      <WeightCard weights={weights} period={period} now={now} />
+    </View>
   );
 }
 
 /** Aba Evolução: um período escolhido no alto muda a tela toda. */
 export default function EvolucaoScreen() {
   const insets = useSafeAreaInsets();
-  const bottom = useTabBarSpace();
+  const bottom = useTabBarSpace(false);
   const { user } = useAuth();
   const demo = useDemo();
   const activities = useMyActivities(user?.uid);
   const weights = useMyWeights(user?.uid);
+  const color = useDayColor();
+  const [id, setId] = useState<PeriodId>('4s');
   const [signal] = useState(createScrollSignal);
   const [now, setNow] = useState(() => new Date());
 
@@ -93,58 +73,62 @@ export default function EvolucaoScreen() {
 
   const list = activities.status === 'ready' ? activities.value : [];
   const waiting = isFirebaseConfigured && activities.status === 'loading';
+  const period = periodOf(id, now);
 
   return (
     <ScrollSignal.Provider value={signal}>
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: bottom + 8 }]}
-        onScroll={(e) => {
-          signal.emit();
-          trackScroll(e);
-        }}
-        scrollEventThrottle={64}>
-        <Text style={styles.title} accessibilityRole="header">
-          Evolução
-        </Text>
-        {waiting ? (
-          <ActivityIndicator style={styles.loading} color={colors.action} accessibilityLabel="Carregando sua evolução" />
-        ) : activities.status === 'error' ? (
-          <View style={[card.box, styles.message]}>
-            <Text style={styles.messageTitle}>Não deu para carregar seus treinos</Text>
-            <Text style={[card.text, styles.center]}>Confira a internet. Sua evolução aparece aqui assim que a conexão voltar.</Text>
+      <View style={styles.screen}>
+        <Light color={color} />
+        <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.content, { paddingBottom: bottom + 8 }]} onScroll={signal.emit} scrollEventThrottle={64}>
+          <View style={styles.head}>
+            <Text style={styles.title} accessibilityRole="header">
+              Evolução
+            </Text>
+            {list.length > 0 && <PeriodPicker value={id} onChange={setId} now={now} />}
           </View>
-        ) : list.length === 0 ? (
-          <>
-            <View style={styles.empty}>
-              <Tail pieces={UNLIT} width={220} />
-              <View style={styles.words}>
-                <Text style={styles.messageTitle}>Sua cauda ainda está apagada</Text>
-                <Text style={[card.text, styles.center]}>Cada dia de treino acende um pedaço dela, na cor do que você treinou.</Text>
-              </View>
-              <Cta label="Fazer o primeiro treino" onPress={() => router.navigate('/treinos')} />
+          {waiting ? (
+            <ActivityIndicator style={styles.loading} color={colors.action} accessibilityLabel="Carregando sua evolução" />
+          ) : activities.status === 'error' ? (
+            <View style={[card.box, styles.message]}>
+              <Text style={styles.messageTitle}>Não deu para carregar seus treinos</Text>
+              <Text style={[card.text, styles.center]}>Confira a internet. Sua evolução aparece aqui assim que a conexão voltar.</Text>
             </View>
-            {/* Dá para acompanhar o peso antes do primeiro treino. */}
-            <WeightCard weights={weights} period={periodOf('4s', now)} now={now} />
-          </>
-        ) : (
-          <Panel key={demo ? 'exemplo' : 'real'} activities={list} weights={weights} now={now} />
-        )}
-      </ScrollView>
+          ) : list.length === 0 ? (
+            <View style={styles.cards}>
+              <Overview activities={list} period={period} />
+              <View style={styles.empty}>
+                <View style={styles.words}>
+                  <Text style={styles.messageTitle}>Seu primeiro treino aparece aqui</Text>
+                  <Text style={[card.text, styles.center]}>Cada semana vira uma coluna, na cor dos esportes que você fez.</Text>
+                </View>
+                <Cta label="Fazer o primeiro treino" onPress={() => router.navigate('/treinos')} />
+              </View>
+              {/* Dá para acompanhar o peso antes do primeiro treino. */}
+              <WeightCard weights={weights} period={period} now={now} />
+            </View>
+          ) : (
+            <>
+              <Panel key={`${id}-${demo}`} activities={list} weights={weights} period={period} now={now} />
+              {/* Não muda com o período: são sempre os últimos treinos de cada exercício. */}
+              <ProgressSection activities={list} />
+            </>
+          )}
+        </ScrollView>
+      </View>
     </ScrollSignal.Provider>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  title: { fontFamily: fonts.title, fontSize: 28, color: colors.text },
+  content: { paddingTop: 12, paddingHorizontal: 16, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
+  title: { flexShrink: 1, fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.text },
   loading: { marginTop: 160 },
-  tabs: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
-  cards: { gap: 14 },
+  cards: { gap: 12 },
   message: { alignItems: 'center', paddingVertical: 32, gap: 6 },
   messageTitle: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, textAlign: 'center' },
   center: { textAlign: 'center' },
-  empty: { alignItems: 'center', gap: 24, paddingTop: 40 },
+  empty: { alignItems: 'center', gap: 16, paddingVertical: 16 },
   words: { alignItems: 'center', gap: 4 },
 });

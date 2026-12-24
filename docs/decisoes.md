@@ -73,6 +73,10 @@
 | 23/12/2026 | O post de corrida mostra o mapa real com o percurso, no lugar do desenho em neon. Substitui a decisão de publicar só o desenho, sem coordenadas. | Cliente |
 | 23/12/2026 | O percurso do post continua sem os 200 metros de cada ponta, e quem posta pode tirar o mapa. | Proposta do desenvolvimento |
 | 23/12/2026 | O mapa usa o estilo escuro do Mapbox, para combinar com o app, e não manda a localização da pessoa para o Mapbox. | Proposta do desenvolvimento |
+| 23/12/2026 | A aba Evolução vira um painel: tempo de treino em destaque, 12 colunas, um cartão por esporte, recordes, músculos e peso. Sai a cauda do camaleão, inclusive para quem ainda não treinou. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | A Evolução tem um corpo só, o das séries no período escolhido. Sai "Seu corpo nos últimos 7 dias", que repetia o desenho. | Proposta do desenvolvimento, conforme a imagem aprovada |
+| 23/12/2026 | O botão de Novo post não aparece na Evolução, porque cobriria os números. | Cliente aprovou a proposta em imagem |
+| 23/12/2026 | Nas colunas, Musculação e Corrida não se encostam: o roxo e o azul são as cores que mais se confundem para quem tem daltonismo. O ícone e o nome acompanham sempre. | Proposta do desenvolvimento |
 | 24/12/2026 | O app não pergunta mais quem pode ver na hora de postar: vale o seletor do alto da tela, que começa em "Todos". Substitui a pergunta do primeiro post. | Cliente |
 | 24/12/2026 | O Novo post segue as proporções do X, e o post inteiro cabe com o teclado aberto. | Cliente |
 | 24/12/2026 | O treino vai no post em uma linha, e **Ver treino** abre os detalhes. Substitui a faixa de números na foto, Ver splits e Copiar treino. | Cliente |

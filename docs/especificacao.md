@@ -17,7 +17,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
-| Evolução | Painel por período: dias de treino, tempo, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
+| Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
 | Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
@@ -28,12 +28,12 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos na aba do treino. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
-- **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem o corpo dos últimos 7 dias e a evolução por exercício.
+- **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
@@ -77,7 +77,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Menu "…":** abre em cima do ponto tocado, para baixo ou para cima conforme o espaço, sempre inteiro na tela. Segurar o post ou o comentário abre o mesmo menu. No que é seu, só **Excluir**, com uma pergunta antes. No dos outros, denunciar, com motivo, e bloquear, que as lojas de apps exigem. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também exclui comentários nele.
 - **Comentário excluído** leva as curtidas dele. As respostas continuam, com o aviso "A mensagem respondida não está mais aqui".
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
-- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta, Evolução e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Na aba do treino ele não aparece.
+- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Em Treinos e na Evolução ele não aparece: na Evolução, cobriria os números.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -177,7 +177,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Os passos virão do app Saúde (iPhone) ou do Health Connect (Android). Até essa conexão existir, o cartão mostra "Conectar" e explica o que falta. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
 - **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre o Resumo do Perfil.
 
-**Corpo.** Fica na Evolução, em "Seu corpo nos últimos 7 dias". O desenho, de frente e de costas, conta hoje e junta todos os tipos de treino, cada músculo na cor do tipo que mais trabalhou.
+**Corpo.** O desenho, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
 
 | Modalidade | O que pinta | Cor cheia com |
 |---|---|---|
@@ -188,7 +188,6 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 - Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
-- Tocar num músculo mostra o que foi feito e leva aos exercícios dele.
 
 **Biblioteca de exercícios.** Abre por "criar ficha". 62 movimentos (40 de musculação e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
@@ -275,18 +274,19 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 
 ### Evolução
-É o destino de "Ver todo o seu progresso". A pessoa escolhe 4 semanas, 12 semanas ou 12 meses no alto, e a tela toda muda. Não repete o Resumo (semana e sequência).
+É o destino de "Ver todo o seu progresso". Um painel: o número mais importante no alto, as 12 colunas, um cartão por esporte e, rolando, recordes, músculos, peso e exercícios. A luz do alto tem a cor do último treino de hoje; sem treino, é verde. Não repete o Resumo (semana e sequência) e não tem o botão de Novo post.
 
-- **Períodos:** semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
-- **Cauda do camaleão:** o neon da tela. Cada pedaço é um dia (4 semanas) ou uma semana (os outros), do centro para fora, e hoje é a ponta. Acende na cor da modalidade com mais tempo de treino; sem treino, fica em vidro. Embaixo, quantos têm treino e quantas atividades de cada modalidade.
-- **Quanto você treinou:** barras por semana ou por mês, empilhadas por modalidade, em horas. Escolher uma modalidade troca para a medida dela: km, toneladas, WODs ou minutos. Tocar numa barra mostra os números dela. A média por semana conta a partir do primeiro treino da pessoa.
-- **Agora e antes:** dias com treino, tempo e a medida de cada modalidade, ao lado do período anterior. O anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta.
+- **Período:** botão no canto do alto, com 4 semanas, 12 semanas ou 12 meses e a data em que cada um começa. Muda a tela toda, menos a Evolução por exercício. Semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
+- **Tempo de treino:** o total do período, em quantos dias, e quanto mudou sobre o período anterior. Enquanto não dá para comparar, mostra a média por semana, que conta a partir do primeiro treino da pessoa.
+- **Doze colunas:** semanas ou meses, empilhados por esporte, em horas. Em 4 semanas, as oito primeiras são de antes do período e ficam apagadas. De baixo para cima: Musculação, Crossfit, Corrida e Casa, para o roxo e o azul não se encostarem. Tocar numa coluna mostra o tempo dela e de cada esporte; tocar de novo volta ao total.
+- **Cartão por esporte:** a medida dele (toneladas, quilômetros, WODs ou minutos), quanto mudou e o caminho das 12 colunas. Tocar mostra só ele no número e no gráfico; "Ver todos" volta. Só aparece o esporte treinado no período ou no anterior. Quem só pedala vê os quilômetros da bicicleta; para quem também corre ou caminha, a pedalada fica fora da soma.
+- **Comparação:** o período anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta. Distância e carga aparecem em porcentagem; o resto, e o que sairia de quase nada, em diferença. Sem verde nem vermelho: treinar menos pode ser o plano.
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), a mais longa de cada tipo (corrida, caminhada, pedalada, trilha e corrida em trilha) e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
-- **Músculos treinados:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. É um retrato do que foi feito, não uma recomendação.
-- **Seu corpo nos últimos 7 dias** e **Evolução por exercício:** vieram da aba Treinos e fecham a tela. As regras estão em Treinos.
-- **Peso:** cartão com o aviso "Só você vê". Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A escala mostra pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
-- **Sem treino:** a mesma cauda, apagada, com o caminho para a aba do treino.
-- **Fica para depois:** medidas do corpo, meta de peso no gráfico, e passos, sono e peso da balança, que dependem da conexão de saúde.
+- **Músculos:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. Tocar num músculo leva aos exercícios dele. É um retrato do que foi feito, não uma recomendação.
+- **Peso:** cartão com o aviso "Só você vê", o último valor, quanto mudou desde o primeiro do período e a linha. Em 4 semanas, um ponto por dia registrado; em 12 semanas e 12 meses, a média da semana ou do mês. A altura da linha vale pelo menos 3 kg, para uma variação pequena não parecer uma queda. Sem cor de bom ou ruim. Aparece também para quem ainda não treinou.
+- **Evolução por exercício:** fecha a tela. As regras estão em Treinos.
+- **Sem treino:** o gráfico vazio, com o caminho para a aba do treino.
+- **Fica para depois:** ritmo da corrida no tempo, melhores tempos de 5 e 10 km, calendário, metas do mês e postar o recorde; medidas do corpo e meta de peso no gráfico; e passos, sono e peso da balança, que dependem da conexão de saúde.
 
 ### Peso
 Aberta em "Registrar peso", na Evolução.

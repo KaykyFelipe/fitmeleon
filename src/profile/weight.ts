@@ -52,8 +52,7 @@ export type WeightPoint = {
 
 /** Um ponto por dia em 4 semanas; nos períodos maiores, a média da semana ou do mês, que esconde a variação de um dia para o outro. */
 export function weightPoints(entries: Weight[], period: Period): WeightPoint[] {
-  const spans = period.id === '4s' ? period.pieces : period.bars;
-  const found = spans.flatMap((span, slot) => {
+  const found = period.points.flatMap((span, slot) => {
     const here = entries.filter((e) => dateOf(e.day) >= span.from && dateOf(e.day) < span.to);
     return here.length > 0 ? [{ span, slot, count: here.length, weightKg: here.reduce((sum, e) => sum + e.weightKg, 0) / here.length }] : [];
   });
