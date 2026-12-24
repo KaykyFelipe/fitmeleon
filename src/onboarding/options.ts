@@ -1,5 +1,4 @@
 import type { IconName } from '@/components/onboarding/controls';
-import { MODALITIES } from '@/theme';
 import type { Goal, HealthGroup, Level, Modality, Muscle, Sex } from './flow';
 
 type Option<T extends string = string> = { value: T; label: string; icon: IconName; hint?: string };
@@ -28,11 +27,11 @@ export const GOALS: Option<Goal>[] = [
   { value: 'nao_sei', label: 'Ainda não sei', icon: 'help-circle-outline' },
 ];
 
-export const MODALITY_OPTIONS: { value: Modality; label: string; icon: IconName; color: string }[] = [
-  { value: 'gym', label: 'Musculação', icon: 'dumbbell', color: MODALITIES.gym.color },
-  { value: 'run', label: 'Corrida', icon: 'run-fast', color: MODALITIES.run.color },
-  { value: 'crossfit', label: 'Crossfit', icon: 'kettlebell', color: MODALITIES.crossfit.color },
-  { value: 'home', label: 'Em casa', icon: 'home-variant-outline', color: MODALITIES.home.color },
+export const MODALITY_OPTIONS: { value: Modality; label: string; icon: IconName }[] = [
+  { value: 'gym', label: 'Musculação', icon: 'dumbbell' },
+  { value: 'run', label: 'Corrida', icon: 'run-fast' },
+  { value: 'crossfit', label: 'Crossfit', icon: 'kettlebell' },
+  { value: 'home', label: 'Em casa', icon: 'home-variant-outline' },
 ];
 
 export const LEVELS: Option<Level>[] = [

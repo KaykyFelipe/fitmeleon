@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { FadeInUp, type SharedValue } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, mix, STAGGER } from '@/theme';
+import { fonts, mix, STAGGER, themed, useTheme } from '@/theme';
 import { seriesAt } from '@/workouts/combos';
 import { count, relativeDay } from '@/workouts/describe';
 import { lastTime } from '@/workouts/live';
@@ -21,12 +21,14 @@ type Props = { exercise: PlanExercise; combo: string | null; index: number; hist
 
 /** Um exercício da ficha com cada série da última vez: a carga em cima, as repetições embaixo. */
 export function LastSets({ exercise, combo, index, history, now, color, clock, onOpen }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const last = lastTime(history, exercise.name);
   const plan = `${count(exercise.sets, 'série', 'séries')} de ${exercise.reps}`;
   const soft = mix(color, colors.background, 0.82);
   const loaded = last?.sets.some((s) => s.kg > 0);
-  const light = mix(color, '#ffffff', 0.45);
+  const light = lift(color, 0.45);
   const drop = dropText(exercise);
   const load = (kg: number) => (kg > 0 ? kg.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '–');
   return (
@@ -71,15 +73,18 @@ export function LastSets({ exercise, combo, index, history, now, color, clock, o
   );
 }
 
-const Note = ({ icon, text, color }: { icon: IconName; text: string; color: string }) => (
-  <View style={styles.note}>
-    <MaterialCommunityIcons name={icon} size={15} color={color} />
-    <Text style={[styles.text, styles.noteText, { color }]}>{text}</Text>
-  </View>
-);
+const Note = ({ icon, text, color }: { icon: IconName; text: string; color: string }) => {
+  const styles = useStyles();
+  return (
+    <View style={styles.note}>
+      <MaterialCommunityIcons name={icon} size={15} color={color} />
+      <Text style={[styles.text, styles.noteText, { color }]}>{text}</Text>
+    </View>
+  );
+};
 
-const styles = StyleSheet.create({
-  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: '#131218', padding: 10, gap: 8 },
+const useStyles = themed(({ colors }) => ({
+  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: colors.panel, padding: 10, gap: 8 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1, gap: 1 },
   name: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23, letterSpacing: -0.3, color: colors.text },
@@ -91,6 +96,6 @@ const styles = StyleSheet.create({
   /** Quatro por linha; com mais séries, a linha de baixo continua no mesmo tamanho. */
   set: { flexBasis: '21%', flexGrow: 1, maxWidth: '23.5%', minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 },
   load: { fontFamily: fonts.title, fontSize: 16, lineHeight: 20, color: colors.text },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 12, color: '#b9b3c9' },
-  reps: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: '#b9b3c9' },
-});
+  unit: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.lilac },
+  reps: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.lilac },
+}));

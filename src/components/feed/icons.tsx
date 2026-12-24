@@ -1,15 +1,17 @@
 import Svg, { Path } from 'react-native-svg';
 
-/** Cinza dos botões do post antes do toque. */
-export const ICON_GRAY = '#8b9198';
+import { useTheme } from '@/theme';
 
 type Props = { size: number };
 
-const Line = ({ d, size }: Props & { d: string }) => (
-  <Svg width={size} height={size} viewBox="0 0 24 24">
-    <Path d={d} fill="none" stroke={ICON_GRAY} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
-  </Svg>
-);
+function Line({ d, size }: Props & { d: string }) {
+  const { colors } = useTheme();
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path d={d} fill="none" stroke={colors.icon} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
 
 /** Balão de comentário. */
 export const Bubble = ({ size }: Props) => <Line size={size} d="M9.6 3.9 H14.4 A7.1 7.1 0 0 1 17.9 17.2 L10.6 21.2 V18.1 H9.6 A7.1 7.1 0 0 1 9.6 3.9 Z" />;

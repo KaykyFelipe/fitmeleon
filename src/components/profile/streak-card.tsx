@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
 
 import { CountUp } from '@/components/count-up';
@@ -8,8 +8,8 @@ import { Flame } from '@/components/onboarding/art';
 import { useReduceMotion } from '@/lib/motion';
 import { monthGrid, MONTHS, streak } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
-import { card } from './card';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { useCard } from './card';
 import { modalityLabel } from './modality-picker';
 import { WhenSeen } from './seen';
 
@@ -18,6 +18,9 @@ const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export function StreakCard({ activities, now }: { activities: Activity[]; now: Date }) {
+  const { colors, modalities } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   // Meses para trás a partir do atual.
   const [back, setBack] = useState(0);
@@ -83,7 +86,7 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
                       accessibilityLabel={`Dia ${c.day}${c.today ? ', hoje' : ''}: ${c.modality ? modalityLabel(c.modality) : 'sem treino'}`}
                       style={[
                         styles.day,
-                        c.future ? styles.future : { backgroundColor: c.modality ? MODALITIES[c.modality].color : colors.divider },
+                        c.future ? styles.future : { backgroundColor: c.modality ? modalities[c.modality].color : colors.divider },
                         c.today && styles.today,
                       ]}
                     />
@@ -98,7 +101,7 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   monthRow: { flexDirection: 'row', alignItems: 'center', marginRight: -12 },
   arrow: { width: MIN_TOUCH - 8, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
@@ -109,7 +112,7 @@ const styles = StyleSheet.create({
   flame: { height: 98, justifyContent: 'center' },
   flameOff: { opacity: 0.25 },
   countBox: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 14 },
-  count: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.onColor },
+  count: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.ink },
   weeks: { fontFamily: fonts.titleMedium, fontSize: 15, color: colors.text },
   days: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary, textAlign: 'center', marginTop: 2 },
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start' },
@@ -118,4 +121,4 @@ const styles = StyleSheet.create({
   day: { width: 20, height: 20, borderRadius: 10 },
   future: { borderWidth: 1, borderColor: colors.cardBorder },
   today: { borderWidth: 2, borderColor: colors.text },
-});
+}));

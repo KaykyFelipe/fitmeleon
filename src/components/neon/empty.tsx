@@ -1,7 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { Tap } from '@/components/tap';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import type { Box } from './canvas';
 import { Tube } from './tube';
 
@@ -17,6 +17,8 @@ type Props = {
 
 /** Tela vazia: o desenho em vidro, uma frase que diz como acender e, se couber, um botão. */
 export function Empty({ path, box, width = 120, title, text, action }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.box}>
       <Tube path={path} box={box} width={width} color={colors.glass} on={false} stroke={4} />
@@ -33,11 +35,11 @@ export function Empty({ path, box, width = 120, title, text, action }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { alignItems: 'center', gap: 18, paddingVertical: 24, paddingHorizontal: 12 },
   words: { alignItems: 'center', gap: 4 },
   title: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, textAlign: 'center' },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.textSecondary, textAlign: 'center' },
   button: { minHeight: MIN_TOUCH + 4, paddingHorizontal: 24, borderRadius: 24, backgroundColor: colors.action, alignItems: 'center', justifyContent: 'center' },
   label: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.onColor },
-});
+}));

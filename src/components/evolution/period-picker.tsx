@@ -1,16 +1,18 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { OptionCard } from '@/components/onboarding/controls';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { periodOf, PERIODS, type PeriodId } from '@/profile/panel';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { shortDate } from '@/workouts/describe';
 
 /** O período do painel. Fica no alto porque muda a tela toda; as opções sobem numa folha, com as datas de cada uma. */
 export function PeriodPicker({ value, onChange, now }: { value: PeriodId; onChange: (id: PeriodId) => void; now: Date }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const { label } = PERIODS.find((p) => p.value === value) ?? PERIODS[0];
   return (
@@ -39,8 +41,8 @@ export function PeriodPicker({ value, onChange, now }: { value: PeriodId; onChan
   );
 }
 
-const styles = StyleSheet.create({
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 38, paddingLeft: 15, paddingRight: 10, borderRadius: 19, borderWidth: 1, borderColor: '#34383d', backgroundColor: '#1b1e22' },
+const useStyles = themed(({ colors }) => ({
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 38, paddingLeft: 15, paddingRight: 10, borderRadius: 19, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.raised },
   text: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, lineHeight: 18, color: colors.text },
   options: { gap: 10 },
-});
+}));

@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { BackHandler, Pressable, StyleSheet, View } from 'react-native';
+import { BackHandler, Pressable, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -18,7 +18,7 @@ import { ActivityStep, LevelStep, ModalitiesStep, MusclesStep, PlaceStep, Routin
 import { useReduceMotion } from '@/lib/motion';
 import { useDraft } from '@/onboarding/draft';
 import { canContinue, FIRST_STEP, isChapter, nextStep, previousStep, progress, visibleSteps, type Answers, type StepId } from '@/onboarding/flow';
-import { colors, MIN_TOUCH, MODALITIES } from '@/theme';
+import { MIN_TOUCH, type Theme, themed, useTheme } from '@/theme';
 
 const SCREENS: Partial<Record<StepId, ComponentType>> = {
   nome: NameStep,
@@ -49,20 +49,24 @@ const SCREENS: Partial<Record<StepId, ComponentType>> = {
 };
 
 /** A cor do app acompanha a pessoa: laranja na comida, a última modalidade escolhida no resto. */
-function accent(step: StepId, answers: Answers): string {
-  if (step === 'cap-prato' || step === 'refeicoes' || step === 'alimentacao') return MODALITIES.meal.color;
+function accent(step: StepId, answers: Answers, { colors, modalities }: Theme): string {
+  if (step === 'cap-prato' || step === 'refeicoes' || step === 'alimentacao') return modalities.meal.color;
   const last = answers.modalities.at(-1);
-  return last ? MODALITIES[last].color : colors.action;
+  return last ? modalities[last].color : colors.action;
 }
 
 const EXIT = 180;
 
 export default function OnboardingScreen() {
+  const styles = useStyles();
   const { loaded } = useDraft();
   return <View style={styles.screen}>{loaded && <Flow />}</View>;
 }
 
 function Flow() {
+  const theme = useTheme();
+  const { colors } = theme;
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const reduce = useReduceMotion();
@@ -75,7 +79,7 @@ function Flow() {
 
   const step = visibleSteps(answers).includes(saved) ? saved : FIRST_STEP;
   const chapter = isChapter(step);
-  const color = accent(step, answers);
+  const color = accent(step, answers, theme);
 
   const swap = (target: StepId) => {
     goTo(target);
@@ -151,7 +155,7 @@ function Flow() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   flex: { flex: 1 },
   column: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
@@ -159,4 +163,4 @@ const styles = StyleSheet.create({
   back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   track: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.cardBorder, overflow: 'hidden' },
   fill: { height: 4, borderRadius: 2 },
-});
+}));

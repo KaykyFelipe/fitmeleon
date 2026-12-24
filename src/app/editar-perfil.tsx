@@ -1,21 +1,24 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cta } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Toggle } from '@/components/toggle';
 import { useAuth } from '@/lib/auth';
 import { saveProfile, useMyProfile, useOnboardingName, type ProfileEdit } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 const MAX_NAME = 40;
 const MAX_BIO = 150;
 
 export default function EditarPerfilScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const demo = useDemo();
@@ -113,7 +116,7 @@ export default function EditarPerfilScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   loading: { marginTop: 120 },
@@ -128,5 +131,5 @@ const styles = StyleSheet.create({
   },
   bio: { minHeight: 104, textAlignVertical: 'top' },
   switchTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
-  error: { fontFamily: fonts.bodyMedium, fontSize: 14, color: '#ff7a6b' },
-});
+  error: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.danger },
+}));

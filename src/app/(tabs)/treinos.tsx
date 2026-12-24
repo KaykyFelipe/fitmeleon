@@ -1,14 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { BackHandler, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
@@ -25,7 +25,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
-import { colors, fonts, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
@@ -48,6 +48,9 @@ const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: str
 };
 
 function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: string; hint: string; color: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   return (
     <Tap style={styles.choice} onPress={onPress}>
       <View style={[styles.round, { backgroundColor: color }]}>
@@ -63,6 +66,8 @@ function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: 
 
 /** Iniciar treino e, se houver, as atividades que ainda não subiram para a conta. */
 function FreeRun({ uid, color, width }: { uid: string; color: string; width: number }) {
+  const styles = useStyles();
+  const card = useCard();
   const { run, waiting, sending, fell } = useRun(uid);
   const [asking, setAsking] = useState(false);
   const open = run?.session.endedAt === null ? run : null;
@@ -104,11 +109,13 @@ function FreeRun({ uid, color, width }: { uid: string; color: string; width: num
 
 /** Volta para a página dos tipos. Os quatro pontos têm as cores e a ordem dos cartões. */
 function AllSports({ narrow }: { narrow: boolean }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.all, narrow && styles.allNarrow]}>
       <Tap style={styles.allButton} onPress={leaveSport} accessibilityLabel="Ver todos os tipos de treino">
         {SPORTS.map((s) => (
-          <View key={s} style={[styles.dot, { backgroundColor: MODALITIES[s].color }]} />
+          <View key={s} style={[styles.dot, { backgroundColor: modalities[s].color }]} />
         ))}
       </Tap>
     </View>
@@ -117,6 +124,9 @@ function AllSports({ narrow }: { narrow: boolean }) {
 
 /** A tela de um tipo de treino. Tudo nela é só dele, menos a sequência, que conta todos. */
 function SportArea({ sport }: { sport: WorkoutModality }) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
   const width = Math.min(useWindowDimensions().width, MAX_WIDTH);
@@ -132,7 +142,7 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
   const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
   const [sheet, setSheet] = useState<'health' | 'new' | null>(null);
   const [failed, setFailed] = useState(false);
-  const { color } = MODALITIES[sport];
+  const { color } = modalities[sport];
 
   // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
   useFocusEffect(
@@ -266,12 +276,14 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
 
 /** Aba Treinos: a página com todos os tipos e, depois do toque, a tela de um deles. */
 export default function TreinosScreen() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const sport = useOpenSport();
   const [bloom, setBloom] = useState<{ color: string; from: Rect } | null>(null);
   const end = useCallback(() => setBloom(null), []);
   const pick = (next: WorkoutModality, from: Rect) => {
-    if (!reduce) setBloom({ color: MODALITIES[next].color, from });
+    if (!reduce) setBloom({ color: modalities[next].color, from });
     chooseSport(next);
   };
   return (
@@ -282,14 +294,14 @@ export default function TreinosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, gap: 2 },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   /** Na linha do dia, no canto. */
   all: { position: 'absolute', left: SIDE, top: 0, zIndex: 1 },
   allNarrow: { left: 4 },
-  allButton: { width: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9, borderRadius: 14, borderWidth: 1, borderColor: '#34383d', backgroundColor: '#1b1e22', flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
+  allButton: { width: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.raised, flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
   dot: { width: 9, height: 9, borderRadius: 3 },
   discs: { marginTop: 6 },
   body: { paddingHorizontal: SIDE, marginTop: 6 },
@@ -304,7 +316,7 @@ const styles = StyleSheet.create({
   fell: { marginTop: 10, marginHorizontal: 4 },
   cardsTitle: { marginTop: 20, marginBottom: 9 },
   cards: { flexDirection: 'row', gap: 12 },
-  choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: '#34383d', backgroundColor: colors.card },
+  choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   choiceTitle: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
-});
+}));

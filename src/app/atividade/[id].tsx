@@ -1,11 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
@@ -16,7 +16,7 @@ import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
 import type { Activity, WorkoutSet } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { countSeries, seriesAt } from '@/workouts/combos';
 import { comboText, kg, rate, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
@@ -24,7 +24,6 @@ import { useRoute } from '@/workouts/route';
 import { isRide, kindOf } from '@/workouts/run-kinds';
 import { deleteWorkout } from '@/workouts/save';
 
-const DANGER = '#ff7a6b';
 
 function numbers(a: Activity): { label: string; value: string }[] {
   const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
@@ -55,6 +54,9 @@ function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[]; joi
 }
 
 export default function AtividadeScreen() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
@@ -80,7 +82,7 @@ export default function AtividadeScreen() {
     );
   }
 
-  const { color } = MODALITIES[activity.modality];
+  const { color } = modalities[activity.modality];
   const exercises = byExercise(activity.sets);
   const d = activity.startAt;
 
@@ -190,7 +192,7 @@ export default function AtividadeScreen() {
                   <Text style={card.outlineText}>Manter</Text>
                 </Pressable>
                 <Pressable style={[card.outline, styles.flex, styles.danger]} onPress={remove} disabled={step === 'deleting'} accessibilityRole="button">
-                  <Text style={[card.outlineText, { color: DANGER }]}>{step === 'deleting' ? 'Apagando…' : 'Apagar'}</Text>
+                  <Text style={[card.outlineText, { color: colors.danger }]}>{step === 'deleting' ? 'Apagando…' : 'Apagar'}</Text>
                 </Pressable>
               </View>
             </View>
@@ -200,7 +202,7 @@ export default function AtividadeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: 120 },
   missing: { textAlign: 'center', marginTop: 80 },
@@ -223,5 +225,5 @@ const styles = StyleSheet.create({
   set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
   actions: { flexDirection: 'row', gap: 10 },
-  danger: { borderColor: DANGER },
-});
+  danger: { borderColor: colors.danger },
+}));

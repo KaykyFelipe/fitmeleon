@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 
 import { TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { WhenSeen } from '@/components/profile/seen';
 import { Tap } from '@/components/tap';
 import { BodyMap, type BodyColors } from '@/components/workouts/body-map';
 import { muscleSets, PERIODS, type Period } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, MODALITIES, STAGGER } from '@/theme';
+import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
 import { count, joinNames } from '@/workouts/describe';
 import { MUSCLE_IDS, MUSCLES, type Muscle } from '@/workouts/muscles';
 import { CardHead } from './card-head';
@@ -21,13 +21,16 @@ const [BODY, SMALL_BODY, NARROW] = [196, 168, 380];
 
 /** Séries de musculação por músculo no período: o corpo de um lado e os números do outro. Some para quem não fez nenhuma. */
 export function MusclesCard({ activities, period }: { activities: Activity[]; period: Period }) {
+  const { modalities } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const height = useWindowDimensions().width < NARROW ? SMALL_BODY : BODY;
   const [tapped, setTapped] = useState<Muscle | null>(null);
   const [all, setAll] = useState(false);
   const sets = muscleSets(activities, period);
   const list = [...sets];
   if (list.length === 0) return null;
-  const { color } = MODALITIES.gym;
+  const { color } = modalities.gym;
   const { label } = PERIODS.find((p) => p.value === period.id) ?? PERIODS[0];
   const most = list[0][1];
   // Um botão para mostrar só mais um ocuparia o lugar dele.
@@ -74,7 +77,7 @@ export function MusclesCard({ activities, period }: { activities: Activity[]; pe
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { gap: 8, paddingVertical: 14 },
   row: { flexDirection: 'row', gap: 16 },
   bodies: { flexDirection: 'row', gap: 4, paddingTop: 8 },
@@ -86,4 +89,4 @@ const styles = StyleSheet.create({
   value: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 17, color: colors.text },
   center: { textAlign: 'center' },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-});
+}));

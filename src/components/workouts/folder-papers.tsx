@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, GLIDE, mix, MODALITIES } from '@/theme';
+import { fonts, GLIDE, mix, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { heaviest, lastSets } from '@/workouts/live';
 import { exerciseText, type Plan, type PlanExercise } from '@/workouts/plans';
@@ -35,8 +35,10 @@ type PaperProps = {
 };
 
 function Paper({ plan, exercise, number, place, history, open, width, clock }: PaperProps) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
-  const { color } = MODALITIES[plan.modality];
+  const { color } = modalities[plan.modality];
   const known = findExercise(plan.modality === 'run' ? 'Corrida' : exercise.name);
   const scale = Math.min(1, width / 338);
   // Os papéis saem quando a frente passa da metade, abrindo ou fechando, cada um um pouco depois do outro.
@@ -59,7 +61,7 @@ function Paper({ plan, exercise, number, place, history, open, width, clock }: P
       ],
     };
   });
-  const ink = mix(color, colors.onColor, 0.3);
+  const ink = mix(color, colors.ink, 0.3);
   const load = plan.modality === 'gym' ? loadText(history, exercise.name) : '';
   return (
     <Animated.View style={[styles.paper, { left: (width - WIDTH) / 2 }, fan]}>
@@ -103,16 +105,16 @@ export function Papers({ plan, ...shared }: Props) {
   return shown.map((e, i) => <Paper key={`${i}-${e.name}`} plan={plan} exercise={e} number={i} place={i - (shown.length - 1) / 2} {...shared} />);
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   paper: {
     position: 'absolute', top: -PAPERS_ABOVE, width: WIDTH, height: HEIGHT, borderRadius: 14, backgroundColor: '#ffffff', overflow: 'hidden', paddingHorizontal: 11,
-    boxShadow: '0 8px 26px rgba(0, 0, 0, 0.4)',
+    boxShadow: `0 8px 26px ${shadow(0.4)}`,
   },
   number: { position: 'absolute', left: 11, top: 7, fontFamily: fonts.title, fontSize: 15, lineHeight: 20 },
   figure: { height: 114, marginTop: 16, alignItems: 'center', justifyContent: 'center' },
-  name: { height: 30, fontFamily: fonts.titleMedium, fontSize: 12.5, lineHeight: 15, letterSpacing: -0.2, color: colors.onColor },
+  name: { height: 30, fontFamily: fonts.titleMedium, fontSize: 12.5, lineHeight: 15, letterSpacing: -0.2, color: colors.ink },
   long: { fontSize: 11, letterSpacing: -0.3 },
   bottom: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 2 },
   sets: { fontFamily: fonts.bodySemiBold, fontSize: 12, color: '#5b5570' },
   load: { fontFamily: fonts.title, fontSize: 14 },
-});
+}));

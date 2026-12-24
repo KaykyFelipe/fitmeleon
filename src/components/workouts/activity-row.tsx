@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { activityLine, relativeDay } from '@/workouts/describe';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 
@@ -17,7 +17,9 @@ export const MODALITY_ICON: Record<WorkoutModality, IconName> = { run: 'run', gy
 export const activityLabel = (a: Activity) => (a.run ? RUN_KINDS[kindOf(a)].label : modalityLabel(a.modality));
 
 export function ModalityIcon({ modality, kind, size = 52 }: { modality: WorkoutModality; kind?: RunKind; size?: number }) {
-  const { color } = MODALITIES[modality];
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const { color } = modalities[modality];
   return (
     <View style={[styles.icon, { width: size, height: size, borderRadius: size * 0.27, backgroundColor: `${color}26` }]}>
       <MaterialCommunityIcons name={kind ? RUN_KINDS[kind].icon : MODALITY_ICON[modality]} size={size * 0.5} color={color} />
@@ -27,6 +29,8 @@ export function ModalityIcon({ modality, kind, size = 52 }: { modality: WorkoutM
 
 /** Uma atividade na lista. As primeiras surgem em cascata. */
 export function ActivityRow({ activity, now, index }: { activity: Activity; now: Date; index: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   return (
     <Animated.View entering={reduce || index > 8 ? undefined : FadeInDown.duration(260).delay(index * 45)}>
@@ -52,7 +56,7 @@ export function ActivityRow({ activity, now, index }: { activity: Activity; now:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   icon: { alignItems: 'center', justifyContent: 'center' },
   row: {
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder,
@@ -63,4 +67,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   numbers: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text },
-});
+}));

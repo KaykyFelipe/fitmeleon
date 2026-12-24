@@ -4,7 +4,7 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip, Cta, Segmented, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Toggle } from '@/components/toggle';
 import { ExercisesEditor } from '@/components/workouts/exercises-editor';
@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { dayId, formProblem, hasContent, MANUAL, onlyDigits, toActivity, type ManualModality } from '@/workouts/form';
 import { saveWorkout, useWorkoutDraft } from '@/workouts/save';
@@ -35,10 +35,13 @@ const RESULT: Record<WodFormat, string> = {
 const DURATIONS = ['30', '45', '60', '90'];
 
 export default function RegistrarTreinoScreen() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ tipo?: string }>();
   const modality = MANUAL.find((m) => m === params.tipo) ?? 'gym';
-  const color = MODALITIES[modality].color;
+  const color = modalities[modality].color;
   const texts = TEXTS[modality];
 
   const { user } = useAuth();
@@ -221,7 +224,7 @@ export default function RegistrarTreinoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: 120 },
   content: { paddingHorizontal: 16, paddingTop: 8, paddingBottom: 24, gap: 18, width: '100%', maxWidth: 560, alignSelf: 'center' },
@@ -235,5 +238,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingTop: 12, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center',
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider,
   },
-  message: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: '#ff7a6b' },
-});
+  message: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.danger },
+}));

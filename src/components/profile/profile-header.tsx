@@ -1,14 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, Share, Text, View } from 'react-native';
 
 import { ModalityRing } from '@/components/modality-ring';
 import type { Profile } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
-import { card } from './card';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { useCard } from './card';
 
 /** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
-const RING = [MODALITIES.run.color, MODALITIES.gym.color, MODALITIES.crossfit.color, MODALITIES.home.color];
+const RING = ['run', 'gym', 'crossfit', 'home'] as const;
 const AVATAR = 76;
 
 const HEALTH = Platform.select({ ios: 'Apple Saúde', android: 'Health Connect', default: 'a saúde do celular' });
@@ -24,6 +24,9 @@ type Props = {
 };
 
 export function ProfileHeader({ name, profile, activityCount }: Props) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const counts = [
     { label: activityCount === 1 ? 'atividade' : 'atividades', value: activityCount },
     { label: profile?.followers === 1 ? 'seguidor' : 'seguidores', value: profile === undefined ? null : (profile?.followers ?? 0) },
@@ -43,7 +46,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
       </View>
 
       <View style={styles.row}>
-        <ModalityRing size={AVATAR + 10} colors={RING}>
+        <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
           <View style={styles.avatar}>
             {name ? (
               <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
@@ -103,7 +106,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   container: { gap: 14 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -128,4 +131,4 @@ const styles = StyleSheet.create({
   healthText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.textSecondary },
   buttons: { flexDirection: 'row', gap: 10 },
   button: { flex: 1 },
-});
+}));

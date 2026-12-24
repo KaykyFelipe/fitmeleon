@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { CardHead } from '@/components/evolution/card-head';
 import { Spark } from '@/components/evolution/spark';
 import { TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
 import { Thumb } from '@/components/workouts/exercise-picker';
 import { useMoveClock } from '@/components/workouts/move-figure';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { openExercise } from '@/workouts/open-exercise';
 import { MAX_POINTS, METRICS, metricsOf, pointsOf, trained } from '@/workouts/progress';
 
@@ -17,9 +17,12 @@ const FIRST = 3;
 
 /** Exercícios treinados há menos tempo, com o último número e o caminho até ele. Some enquanto não há treino de musculação. */
 export function ProgressSection({ activities }: { activities: Activity[] }) {
+  const { modalities } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const clock = useMoveClock();
   const [all, setAll] = useState(false);
-  const { color } = MODALITIES.gym;
+  const { color } = modalities.gym;
   const list = trained(activities);
   if (list.length === 0) return null;
 
@@ -52,9 +55,9 @@ export function ProgressSection({ activities }: { activities: Activity[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { gap: 8, paddingVertical: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   flex: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text },
-});
+}));

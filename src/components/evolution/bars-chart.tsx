@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Bar, Bars } from '@/profile/panel';
-import { colors, fonts, MODALITIES, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 
 const HEIGHT = 132;
 const PART_GAP = 2;
@@ -13,6 +13,8 @@ const PART_GAP = 2;
 const EVERY = 3;
 
 function Column({ bar, top, index, dim }: { bar: Bar; top: number; index: number; dim: boolean }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const full = Math.max(4 * bar.parts.length + PART_GAP * (bar.parts.length - 1), (bar.value / top) * HEIGHT);
   const grown = useSharedValue(0);
@@ -26,7 +28,7 @@ function Column({ bar, top, index, dim }: { bar: Bar; top: number; index: number
       {/* A primeira modalidade fica embaixo, sempre na mesma ordem. */}
       {[...bar.parts].reverse().map(({ modality, value }) => (
         // Pela parte do total: somando menos de 1, o flexGrow deixaria a coluna solta no ar.
-        <View key={modality} style={[styles.part, { flexGrow: (value / bar.value) * 100, backgroundColor: MODALITIES[modality].color }]} />
+        <View key={modality} style={[styles.part, { flexGrow: (value / bar.value) * 100, backgroundColor: modalities[modality].color }]} />
       ))}
     </Animated.View>
   );
@@ -44,6 +46,7 @@ type Props = {
 
 /** Doze colunas empilhadas por modalidade; as de antes do período ficam apagadas. Tocar em uma mostra os números dela; tocar de novo volta ao total. */
 export function BarsChart({ data, label, selected, onSelect, describe }: Props) {
+  const styles = useStyles();
   const levels = [data.top, data.top / 2, 0].map((value) => ({ value, text: `${value.toLocaleString('pt-BR')}${value === data.top ? ` ${data.unit}` : ''}` }));
   const gutter = Math.max(...levels.map((l) => l.text.length)) * 6.5 + 6;
   return (
@@ -91,10 +94,10 @@ export function BarsChart({ data, label, selected, onSelect, describe }: Props) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   plot: { height: HEIGHT + 10, justifyContent: 'flex-end' },
   level: { position: 'absolute', left: 0, right: 0, height: 0, flexDirection: 'row', alignItems: 'center' },
-  line: { flex: 1, height: 1, backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+  line: { flex: 1, height: 1, backgroundColor: colors.veil },
   axis: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14, color: colors.textSecondary },
   columns: { flexDirection: 'row', height: HEIGHT + 10 },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
@@ -107,4 +110,4 @@ const styles = StyleSheet.create({
   /** Mais largo que a coluna: passa por cima das vizinhas, que não têm data. */
   wide: { width: 64, alignItems: 'center' },
   label: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14, color: colors.textSecondary },
-});
+}));

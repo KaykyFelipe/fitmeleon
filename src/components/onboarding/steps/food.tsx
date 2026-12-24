@@ -1,13 +1,14 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { toggle } from '@/onboarding/flow';
 import { ALLERGIES, DIET_STYLES, MEALS, RESTRICTIONS } from '@/onboarding/options';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { Chip, ChipRow } from '../controls';
 import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
 
 export function MealsStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   const count = answers.meals.length;
   return (
@@ -24,6 +25,8 @@ export function MealsStep() {
 }
 
 export function DietStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   const free = answers.restrictions.length === 0 && answers.allergies.length === 0;
   return (
@@ -50,7 +53,7 @@ export function DietStep() {
           <Text style={styles.label}>Tenho alergia ou intolerância</Text>
           <ChipRow>
             {ALLERGIES.map((o) => (
-              <Chip key={o.value} label={o.label} color="#ff5140" selected={answers.allergies.includes(o.value)} onPress={() => set({ allergies: toggle(answers.allergies, o.value) })} />
+              <Chip key={o.value} label={o.label} color={colors.alert} selected={answers.allergies.includes(o.value)} onPress={() => set({ allergies: toggle(answers.allergies, o.value) })} />
             ))}
           </ChipRow>
         </Reveal>
@@ -59,7 +62,7 @@ export function DietStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   label: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.textSecondary, textAlign: 'center', marginBottom: 10 },
-});
+}));

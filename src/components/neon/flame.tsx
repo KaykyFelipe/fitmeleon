@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { MODALITIES } from '@/theme';
+import { useTheme } from '@/theme';
 import type { Box } from './canvas';
 import { Liquid } from './liquid';
 import { Tube } from './tube';
@@ -25,7 +25,9 @@ type Props = {
 };
 
 /** Chama em neon. Acesa, ela tremula; apagada, é só vidro. */
-export function Flame({ width = 96, color = MODALITIES.meal.color, on = true, level, delay, children }: Props) {
+export function Flame({ width = 96, color: given, on = true, level, delay, children }: Props) {
+  const { modalities } = useTheme();
+  const color = given ?? modalities.meal.color;
   const reduce = useReduceMotion();
   const sway = useSharedValue(0);
   const alive = on && !reduce;

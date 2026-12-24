@@ -4,7 +4,7 @@ import Animated, { interpolate, useAnimatedStyle, useSharedValue, type SharedVal
 import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
-import { colors, fonts, mix, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, mix, useTheme, type WorkoutModality } from '@/theme';
 
 /** A orelha tem a forma do esporte: halter, relevo do percurso, alça de kettlebell ou telhado. */
 const EAR: Record<WorkoutModality, string> = {
@@ -26,6 +26,7 @@ const BACK = [0.16, 0.38, 0.62, 0.7, 0.75, 0.79, 0.82];
 
 /** O esporte, grande e apagado, na frente da pasta e nos cartões da aba Treinos. */
 export function Mark({ modality, size }: { modality: WorkoutModality; size: number }) {
+  const { colors } = useTheme();
   const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   // O percurso passa dos 120 do desenho. A folga em volta evita um corte reto nele e não muda o lugar que a marca ocupa.
   const side = (-34 * size) / 120;
@@ -82,7 +83,8 @@ type Props = {
 
 /** A pasta de uma ficha. A frente tomba presa pela borda de baixo e solta a luz de dentro. */
 export function Folder({ name, meta, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize, open, children }: Props) {
-  const { color } = MODALITIES[modality];
+  const { colors, shadow, modalities } = useTheme();
+  const { color } = modalities[modality];
   const glow = useSvgId('luz');
   const closed = useSharedValue(0);
   const p = open ?? closed;
@@ -134,7 +136,7 @@ export function Folder({ name, meta, modality, width, height, depth = 0, side = 
       {children}
 
       <Animated.View
-        style={[styles.front, { top: papers ? 35 : 31, backgroundColor: face, boxShadow: `0 -2px 5px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, ${papers ? 0.45 : 0.16})` }, front]}>
+        style={[styles.front, { top: papers ? 35 : 31, backgroundColor: face, boxShadow: `0 -2px 5px ${shadow(0.28)}, inset 0 1px 0 rgba(255, 255, 255, ${papers ? 0.45 : 0.16})` }, front]}>
         {papers && (
           <View style={styles.mark}>
             <Mark modality={modality} size={height < 180 ? 136 : 170} />

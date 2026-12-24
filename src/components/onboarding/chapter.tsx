@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import type { StepId } from '@/onboarding/flow';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { Chameleon } from './chameleon';
 import { TailUnderline, WriteOn } from './handwriting';
 import { Reveal } from './reveal';
@@ -19,6 +19,7 @@ const STAY = 2700;
 
 /** Abertura de cada parte. Segue sozinha, ou na hora com um toque. */
 export function Chapter({ id }: { id: StepId }) {
+  const styles = useStyles();
   const { next, color } = useStep();
   const chapter = CHAPTERS[id]!;
 
@@ -45,8 +46,8 @@ export function Chapter({ id }: { id: StepId }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 22, padding: 24 },
   title: { alignItems: 'center' },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.textSecondary, textAlign: 'center' },
-});
+}));

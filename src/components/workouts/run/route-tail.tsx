@@ -5,7 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import type { Point } from '@/lib/geo';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { pathOf, routeShape, taper, type Mark, type XY } from '@/workouts/run-shape';
 
 const MARK = 23;
@@ -16,6 +16,7 @@ const GLOW = [[4.2, 0.07], [3, 0.12], [2, 0.2]] as const;
 
 /** Quem corre, na ponta do percurso. O halo pulsa enquanto o GPS grava. */
 function Runner({ x, y, color, moving }: XY & { color: string; moving: boolean }) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const beat = useSharedValue(0);
   useEffect(() => {
@@ -33,13 +34,16 @@ function Runner({ x, y, color, moving }: XY & { color: string; moving: boolean }
   );
 }
 
-const KmMark = ({ km, x, y, color }: Mark & { color: string }) => (
-  <View style={[styles.mark, { left: x - MARK / 2, top: y - MARK / 2, borderColor: color }]}>
-    <Text style={styles.markText} maxFontSizeMultiplier={1}>
-      {km}
-    </Text>
-  </View>
-);
+const KmMark = ({ km, x, y, color }: Mark & { color: string }) => {
+  const styles = useStyles();
+  return (
+    <View style={[styles.mark, { left: x - MARK / 2, top: y - MARK / 2, borderColor: color }]}>
+      <Text style={styles.markText} maxFontSizeMultiplier={1}>
+        {km}
+      </Text>
+    </View>
+  );
+};
 
 type Props = {
   segments: Point[][];
@@ -52,9 +56,11 @@ type Props = {
 
 /** O percurso é a cauda do camaleão: enrolada na largada, cresce com a corrida. Ocupa todo o espaço que recebe. */
 export function RouteTail({ segments, color, runner, thick = 8, label }: Props) {
+  const { lift } = useTheme();
+  const styles = useStyles();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const shape = size.width > 0 && size.height > 0 ? routeShape(segments, { ...size, pad: PAD }) : null;
-  const light = mix(color, '#ffffff', 0.75);
+  const light = lift(color, 0.75);
   const lines = shape ? [pathOf([...shape.curl, ...shape.lines[0]]), ...shape.lines.slice(1).map(pathOf)] : [];
   const pieces = shape ? taper(shape, thick * 0.45, thick) : [];
   return (
@@ -85,7 +91,7 @@ export function RouteTail({ segments, color, runner, thick = 8, label }: Props) 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   fill: { flex: 1 },
   mark: { position: 'absolute', width: MARK, height: MARK, borderRadius: MARK / 2, borderWidth: 2, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   markText: { fontFamily: fonts.title, fontSize: 12, lineHeight: 16, color: colors.text },
@@ -93,4 +99,4 @@ const styles = StyleSheet.create({
   halo: { position: 'absolute', width: HALO, height: HALO, borderRadius: HALO / 2 },
   dot: { width: 25, height: 25, borderRadius: 13, backgroundColor: '#ffffff', alignItems: 'center', justifyContent: 'center' },
   pupil: { width: 14, height: 14, borderRadius: 7 },
-});
+}));

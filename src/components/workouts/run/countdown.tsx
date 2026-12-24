@@ -8,13 +8,15 @@ import { WriteOn } from '@/components/onboarding/handwriting';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
-import { colors, fonts, mix, TIME } from '@/theme';
+import { fonts, mix, themed, TIME, useTheme } from '@/theme';
 
 export const COUNT_MS = 3000;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** A tela vira o rosto do camaleão, e o olho dele conta. Tocar em qualquer lugar larga na hora. */
 export function Countdown({ startsAt, color, onSkip }: { startsAt: number; color: string; onSkip: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduce = useReduceMotion();
@@ -65,7 +67,7 @@ export function Countdown({ startsAt, color, onSkip }: { startsAt: number; color
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'space-between', overflow: 'hidden' },
   words: { alignItems: 'center' },
   tilt: { transform: [{ rotate: '-3deg' }] },
@@ -74,4 +76,4 @@ const styles = StyleSheet.create({
   top: { ...StyleSheet.absoluteFill, transform: [{ rotate: '-90deg' }] },
   number: { fontFamily: fonts.title, color: colors.text, textAlign: 'center' },
   skip: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.onColor },
-});
+}));

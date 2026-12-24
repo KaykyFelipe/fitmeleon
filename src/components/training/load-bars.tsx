@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 
 /** Abaixo disso o número não cabe dentro da barra e vai para cima dela. */
 const ROOM = 32;
@@ -15,6 +15,8 @@ export type LoadBar = { id: string; value: number; text: string; day: string; sp
 type Props = { bars: LoadBar[]; height: number; color: string; onOpen: (id: string) => void };
 
 function Column({ bar, full, index, last, color, onOpen }: { bar: LoadBar; full: number; index: number; last: boolean; color: string; onOpen: () => void }) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const grown = useSharedValue(0);
   useEffect(() => {
@@ -23,7 +25,7 @@ function Column({ bar, full, index, last, color, onOpen }: { bar: LoadBar; full:
   const style = useAnimatedStyle(() => ({ height: Math.max(0, full * (reduce ? 1 : grown.get())) }));
   const inside = full >= ROOM;
   const text = (
-    <Text style={[styles.value, { color: inside ? mix(color, '#ffffff', 0.6) : colors.onColor }]} numberOfLines={1} maxFontSizeMultiplier={1}>
+    <Text style={[styles.value, { color: inside ? lift(color, 0.6) : colors.onColor }]} numberOfLines={1} maxFontSizeMultiplier={1}>
       {bar.text}
     </Text>
   );
@@ -47,6 +49,7 @@ function Column({ bar, full, index, last, color, onOpen }: { bar: LoadBar; full:
 
 /** Um treino por barra, do mais antigo ao mais novo, escuras sobre a cor da pasta. As barras começam no zero. */
 export function LoadBars({ bars, height, color, onOpen }: Props) {
+  const styles = useStyles();
   const top = Math.max(1, ...bars.map((b) => b.value));
   return (
     <View style={[styles.row, { height }]}>
@@ -57,7 +60,7 @@ export function LoadBars({ bars, height, color, onOpen }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   row: { flexDirection: 'row', gap: 7 },
   column: { flex: 1, maxWidth: 72, justifyContent: 'flex-end' },
   pressed: { opacity: 0.75 },
@@ -65,4 +68,4 @@ const styles = StyleSheet.create({
   value: { fontFamily: fonts.title, fontSize: 15, lineHeight: 30, textAlign: 'center' },
   day: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: LABEL, textAlign: 'center', color: colors.onColor },
   now: { fontFamily: fonts.bodySemiBold },
-});
+}));

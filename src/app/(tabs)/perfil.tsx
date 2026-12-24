@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ProfileHeader } from '@/components/profile/profile-header';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { StreakCard } from '@/components/profile/streak-card';
@@ -16,12 +16,15 @@ import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, useMyProfile, useOnboardingName } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 const TABS = ['Resumo', 'Atividades', 'Medalhas'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function PerfilScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace();
   const { user } = useAuth();
@@ -109,7 +112,7 @@ export default function PerfilScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   loading: { marginTop: 160 },
@@ -118,4 +121,4 @@ const styles = StyleSheet.create({
   soon: { alignItems: 'center', paddingVertical: 32, gap: 6 },
   soonTitle: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text, textAlign: 'center' },
   center: { textAlign: 'center' },
-});
+}));

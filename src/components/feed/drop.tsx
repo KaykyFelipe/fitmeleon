@@ -7,7 +7,7 @@ import { Glass } from '@/components/glass';
 import type { IconName } from '@/components/onboarding/controls';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, GLIDE, TIME } from '@/theme';
+import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 
 /** Um ponto da tela. */
 export type Spot = { x: number; y: number };
@@ -15,7 +15,6 @@ export type Box = { left: number; top: number; width: number; height: number };
 export type Room = { left: number; top: number; right: number; bottom: number };
 export type Option = { label: string; icon: IconName; danger?: boolean; onPress: () => void };
 
-export const DANGER = '#ff6b5e';
 export const MENU_WIDTH = 236;
 export const LINE = 48;
 export const PAD = 8;
@@ -65,6 +64,7 @@ function between(a: number, b: number, t: number) {
 }
 
 export function Drop({ options, color, born, box, wait = 0, leave, stage, hover, onPick, question }: Props) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const tall = useSharedValue(reduce ? 1 : 0);
@@ -142,7 +142,9 @@ export function Drop({ options, color, born, box, wait = 0, leave, stage, hover,
 }
 
 function Line({ option, index, tall, hover, onPress }: { option: Option; index: number; tall: SharedValue<number>; hover: SharedValue<number>; onPress: () => void }) {
-  const tint = option.danger ? DANGER : colors.text;
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const tint = option.danger ? colors.danger : colors.text;
   // Cada opção aparece quando a gota já passou por ela.
   const show = useAnimatedStyle(() => {
     const t = Math.max(0, Math.min(1, (tall.get() - 0.45 - index * 0.12) / 0.4));
@@ -170,21 +172,25 @@ function Line({ option, index, tall, hover, onPress }: { option: Option; index: 
 
 /** O fio de luz que liga o cartão do post às opções dele. */
 export function Thread({ color, show }: { color: string; show: SharedValue<number> }) {
+  const styles = useStyles();
   const style = useAnimatedStyle(() => ({ transform: [{ scaleY: Math.max(0, Math.min(1, show.get())) }] }));
   return <Animated.View style={[styles.thread, { backgroundColor: color, boxShadow: `0 0 10px ${color}` }, style]} />;
 }
 
 /** Escurece o que está atrás. Não recebe toque: apagado, o iPhone o ignoraria. */
-export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) => <Animated.View style={[StyleSheet.absoluteFill, styles.shade, style]} />;
+export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) => {
+  const styles = useStyles();
+  return <Animated.View style={[StyleSheet.absoluteFill, styles.shade, style]} />;
+};
 
-const styles = StyleSheet.create({
-  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, boxShadow: '0 16px 46px rgba(0, 0, 0, 0.65)' },
+const useStyles = themed(({ colors, shadow }) => ({
+  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, boxShadow: `0 16px 46px ${shadow(0.65)}` },
   list: { position: 'absolute', left: -1, top: -1, width: MENU_WIDTH, paddingVertical: PAD },
   option: { height: LINE, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20 },
-  pressed: { backgroundColor: 'rgba(255, 255, 255, 0.09)' },
+  pressed: { backgroundColor: colors.veil },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16 },
   question: { position: 'absolute', left: -1, top: -1, width: CONFIRM_WIDTH },
   paint: { pointerEvents: 'none' },
   thread: { width: 2.5, height: '100%', borderRadius: 2, transformOrigin: 'top' },
-  shade: { backgroundColor: 'rgba(5, 6, 7, 0.62)', pointerEvents: 'none' },
-});
+  shade: { backgroundColor: colors.shade, pointerEvents: 'none' },
+}));

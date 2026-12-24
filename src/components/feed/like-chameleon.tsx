@@ -1,19 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, MODALITIES, SPRING, TIME } from '@/theme';
-import { ICON_GRAY } from './icons';
+import { SPRING, themed, TIME, useTheme } from '@/theme';
 
 const BODY =
   'M2.3 11.6 C3.4 9.2 5.4 7 9 4.4 C9.2 5.6 9.7 6.3 10.5 6.6 C14.6 5.6 18.6 7.4 19.3 11.2 C17.6 14.9 13.4 15.9 9.6 15 C7.4 14.5 4.4 14.3 2.8 13.2 C2.2 12.8 2 12.2 2.3 11.6 Z';
 const TAIL = 'M19.2 10.8 C21.6 13.2 21.8 18.6 18.4 19.6 C15.8 20.3 14.7 17.4 16.6 16.8 C17.5 16.6 18.1 17.3 17.8 18';
 const LEGS = 'M8.6 14.8 L8 18.4 M12.6 15.4 L12.2 18.4';
 /** Da cabeça ao rabo, as cores das modalidades. */
-const COLORS = [MODALITIES.home.color, MODALITIES.run.color, MODALITIES.gym.color, MODALITIES.crossfit.color, MODALITIES.meal.color];
+const COLORS = ['home', 'run', 'gym', 'crossfit', 'meal'] as const;
 const STOPS = [0, 0.3, 0.55, 0.78, 1];
 
 /** A língua vai, pega a bolinha e volta. Só então a cor corre pelo corpo. */
@@ -22,8 +21,9 @@ const CATCH = OUT * 2;
 const TONGUE = 15;
 
 function Drawing({ size, on }: { size: number; on: boolean }) {
+  const { colors, modalities } = useTheme();
   const id = useSvgId('camaleao');
-  const paint = on ? `url(#${id})` : ICON_GRAY;
+  const paint = on ? `url(#${id})` : colors.icon;
   const line = { stroke: paint, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <Svg width={size} height={size} viewBox="1 1.5 21.5 21.5">
@@ -31,7 +31,7 @@ function Drawing({ size, on }: { size: number; on: boolean }) {
         <Defs>
           <LinearGradient id={id} gradientUnits="userSpaceOnUse" x1={2} y1={8} x2={22} y2={17}>
             {COLORS.map((c, i) => (
-              <Stop key={c} offset={STOPS[i]} stopColor={c} />
+              <Stop key={c} offset={STOPS[i]} stopColor={modalities[c].color} />
             ))}
           </LinearGradient>
         </Defs>
@@ -39,7 +39,7 @@ function Drawing({ size, on }: { size: number; on: boolean }) {
       <Path d={LEGS} fill="none" {...line} />
       <Path d={TAIL} fill="none" {...line} />
       <Path d={BODY} fill={on ? paint : colors.background} {...line} />
-      <Circle cx={7.4} cy={9.7} r={on ? 1.9 : 1.4} fill={on ? colors.background : ICON_GRAY} />
+      <Circle cx={7.4} cy={9.7} r={on ? 1.9 : 1.4} fill={on ? colors.background : colors.icon} />
       {on && <Circle cx={7} cy={9.3} r={0.75} fill={colors.text} />}
     </Svg>
   );
@@ -47,6 +47,8 @@ function Drawing({ size, on }: { size: number; on: boolean }) {
 
 /** Uma bolinha de cor que salta do corpo e some. */
 function Drop({ i, size, burst }: { i: number; size: number; burst: SharedValue<number> }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const angle = -Math.PI * (0.1 + (i / (COLORS.length - 1)) * 0.8);
   const style = useAnimatedStyle(() => {
     const t = burst.get();
@@ -55,7 +57,7 @@ function Drop({ i, size, burst }: { i: number; size: number; burst: SharedValue<
       transform: [{ translateX: Math.cos(angle) * size * 1.05 * t }, { translateY: Math.sin(angle) * size * 1.05 * t }, { scale: 1 - t * 0.6 }],
     };
   });
-  return <Animated.View style={[styles.drop, { left: size / 2 - 2, top: size / 2 - 2, backgroundColor: COLORS[COLORS.length - 1 - i] }, style]} />;
+  return <Animated.View style={[styles.drop, { left: size / 2 - 2, top: size / 2 - 2, backgroundColor: modalities[COLORS[COLORS.length - 1 - i]].color }, style]} />;
 }
 
 type Props = {
@@ -67,6 +69,7 @@ type Props = {
 
 /** O curtir do Fitmeleon: o camaleão estica a língua, pega a cor e ela corre da cabeça ao rabo. */
 export function LikeChameleon({ on, taps, size }: Props) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const seen = useRef(taps);
   const fill = useSharedValue(on ? 1 : 0);
@@ -119,9 +122,9 @@ export function LikeChameleon({ on, taps, size }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ modalities }) => ({
   paint: { position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden' },
   drop: { position: 'absolute', width: 4, height: 4, borderRadius: 2 },
   tongue: { position: 'absolute', height: 2, borderRadius: 1, backgroundColor: '#ff7d92' },
-  tip: { position: 'absolute', left: -2, top: -1.5, width: 5, height: 5, borderRadius: 2.5, backgroundColor: MODALITIES.meal.color },
-});
+  tip: { position: 'absolute', left: -2, top: -1.5, width: 5, height: 5, borderRadius: 2.5, backgroundColor: modalities.meal.color },
+}));

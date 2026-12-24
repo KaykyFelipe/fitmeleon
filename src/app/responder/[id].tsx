@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
@@ -10,7 +10,7 @@ import { Avatar, AVATAR } from '@/components/feed/avatar';
 import { PostHead } from '@/components/feed/post-head';
 import { Wire } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
@@ -20,10 +20,13 @@ import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
-import { colors, fonts, MIN_TOUCH, mix, MODALITIES } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 /** Responder a um post ou, com `c`, a um comentário dele: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
 export default function ReplyScreen() {
+  const { colors, lift, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { id, c, texto } = useLocalSearchParams<{ id: string; c?: string; texto?: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
@@ -57,8 +60,8 @@ export default function ReplyScreen() {
   const to = c && comments.status === 'ready' ? (comments.value.find((x) => x.id === c) ?? null) : null;
   const loading = post.status === 'loading' || (Boolean(c) && comments.status === 'loading');
   const target = found && (c ? to : found);
-  const color = found ? MODALITIES[found.type].color : colors.action;
-  const light = mix(color, '#ffffff', 0.18);
+  const color = found ? modalities[found.type].color : colors.action;
+  const light = lift(color, 0.18);
   const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);
 
   const send = async () => {
@@ -166,7 +169,7 @@ export default function ReplyScreen() {
               editable={state !== 'queued'}
               scrollEnabled={false}
               placeholder="Escreva sua resposta"
-              placeholderTextColor="#7b8188"
+              placeholderTextColor={colors.placeholder}
               selectionColor={color}
               cursorColor={color}
               accessibilityLabel="Sua resposta"
@@ -192,7 +195,7 @@ export default function ReplyScreen() {
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   head: { ...column, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
@@ -213,8 +216,8 @@ const styles = StyleSheet.create({
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
   photos: { flexDirection: 'row', gap: 6, marginTop: 8 },
   photo: { height: 110, borderRadius: 12, backgroundColor: colors.card },
-  numbers: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: '#c9ccd1', marginTop: 6 },
+  numbers: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.soft, marginTop: 6 },
   to: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary, marginTop: 10 },
   input: { flex: 1, minHeight: 40, padding: 0, paddingTop: 8, fontFamily: fonts.body, fontSize: 18, lineHeight: 24, color: colors.text, textAlignVertical: 'top' },
   message: { ...column, paddingHorizontal: 16, paddingVertical: 10 },
-});
+}));

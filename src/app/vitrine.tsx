@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { CountUp } from '@/components/count-up';
 import { DarkMural } from '@/components/feed/dark-mural';
 import { Empty, Flame, Folder, GlowCard, Liquid, NeonSwitch, Ring, Sign, Stamp, Tube, Wire } from '@/components/neon';
 import { modalityLabel } from '@/components/profile/modality-picker';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
@@ -18,7 +18,7 @@ import { useMoveClock } from '@/components/workouts/move-figure';
 import { StillContext, useReduceMotion } from '@/lib/motion';
 import { DEMO_PLANS } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
-import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, type WorkoutModality } from '@/theme';
+import { fonts, MIN_TOUCH, SPRING, themed, useTheme, type WorkoutModality } from '@/theme';
 import { planSize } from '@/workouts/plans';
 
 /** Desenhos de exemplo. Nas telas, o traço vem sempre de um dado da pessoa. */
@@ -27,6 +27,8 @@ const DUMBBELL = 'M22 30V70M34 22V78M34 50H86M86 22V78M98 30V70';
 const DROP = 'M50 6C72 38 88 54 88 78A38 38 0 0 1 12 78C12 54 28 38 50 6Z';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
+  const styles = useStyles();
+  const card = useCard();
   return (
     <View style={styles.section}>
       <Text style={card.title} accessibilityRole="header">
@@ -38,6 +40,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 }
 
 function Option({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const styles = useStyles();
   return (
     <View style={styles.option}>
       <Text style={styles.label}>{label}</Text>
@@ -69,13 +72,16 @@ function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: 
 
 /** Só no desenvolvimento: todas as peças em neon, para conferir cor, brilho e movimento em um lugar só. */
 export default function VitrineScreen() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const width = Math.min(useWindowDimensions().width, 560) - 32;
   const [on, setOn] = useState(true);
   const [still, setStill] = useState(false);
   const [modality, setModality] = useState<WorkoutModality>('gym');
   const [round, setRound] = useState(0);
-  const { color } = MODALITIES[modality];
+  const { color } = modalities[modality];
 
   if (!__DEV__) return <Redirect href="/" />;
 
@@ -90,8 +96,8 @@ export default function VitrineScreen() {
               onPress={() => setModality(m)}
               accessibilityLabel={modalityLabel(m)}
               accessibilityState={{ selected: m === modality }}
-              style={[styles.color, { borderColor: m === modality ? MODALITIES[m].color : colors.cardBorder }]}>
-              <MaterialCommunityIcons name={MODALITY_ICON[m]} size={22} color={MODALITIES[m].color} />
+              style={[styles.color, { borderColor: m === modality ? modalities[m].color : colors.cardBorder }]}>
+              <MaterialCommunityIcons name={MODALITY_ICON[m]} size={22} color={modalities[m].color} />
             </Tap>
           ))}
           <Tap onPress={() => setRound(round + 1)} accessibilityLabel="Repetir as animações" style={styles.color}>
@@ -125,9 +131,9 @@ export default function VitrineScreen() {
                 size={112}
                 on={on}
                 values={[
-                  { color: MODALITIES.meal.color, progress: 0.86 },
+                  { color: modalities.meal.color, progress: 0.86 },
                   { color, progress: 0.58 },
-                  { color: MODALITIES.home.color, progress: 0.4 },
+                  { color: modalities.home.color, progress: 0.4 },
                 ]}
               />
             </View>
@@ -166,7 +172,7 @@ export default function VitrineScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   controls: { paddingHorizontal: 16, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: colors.divider, width: '100%', maxWidth: 560, alignSelf: 'center' },
   colors: { flexDirection: 'row', gap: 10, marginBottom: 4 },
@@ -180,4 +186,4 @@ const styles = StyleSheet.create({
   wire: { height: 120, marginHorizontal: 50 },
   number: { fontFamily: fonts.title, fontSize: 38, color: colors.text },
   numberSmall: { fontFamily: fonts.title, fontSize: 24, color: colors.text },
-});
+}));

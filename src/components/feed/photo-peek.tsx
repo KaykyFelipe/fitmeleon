@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Blur, useCanBlur } from '@/components/glass';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, GLIDE, TIME } from '@/theme';
+import { GLIDE, themed, TIME, useTheme } from '@/theme';
 
 type Picture = { url: string; width: number; height: number };
 type Frame = { x: number; y: number; width: number; height: number };
@@ -33,6 +33,7 @@ type Props = {
 
 /** Foto do post. Tocar faz ela saltar da tela, sem abrir o post. Quem cuida de segurar é `Held`. */
 export function PeekPhoto({ photo, label, radius, still = false, tapped = (run) => run }: Props) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [from, setFrom] = useState<Frame | null>(null);
@@ -69,6 +70,8 @@ export function PeekPhoto({ photo, label, radius, still = false, tapped = (run) 
 }
 
 function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; radius: number; onClosed: () => void }) {
+  const styles = useStyles();
+  const { dark } = useTheme();
   const blurs = useCanBlur();
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
@@ -127,7 +130,7 @@ function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; 
       <GestureHandlerRootView style={styles.fill}>
         <Animated.View style={[StyleSheet.absoluteFill, back]}>
           <Blur intensity={40} />
-          <Pressable style={[styles.fill, { backgroundColor: blurs ? 'rgba(9, 10, 11, 0.45)' : 'rgba(9, 10, 11, 0.9)' }]} onPress={close} accessibilityRole="button" accessibilityLabel="Fechar a foto" />
+          <Pressable style={[styles.fill, { backgroundColor: `rgba(${dark ? '9, 10, 11' : '255, 255, 255'}, ${blurs ? 0.45 : 0.92})` }]} onPress={close} accessibilityRole="button" accessibilityLabel="Fechar a foto" />
         </Animated.View>
         <GestureDetector gesture={Gesture.Exclusive(pull, touch)}>
           <Animated.View style={[styles.picture, picture]} accessible accessibilityRole="image" accessibilityLabel="Foto ampliada">
@@ -140,9 +143,9 @@ function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
   away: { opacity: 0 },
   still: { pointerEvents: 'none' },
-  picture: { position: 'absolute', overflow: 'hidden', backgroundColor: colors.card, boxShadow: '0 18px 50px rgba(0, 0, 0, 0.55)' },
-});
+  picture: { position: 'absolute', overflow: 'hidden', backgroundColor: colors.card, boxShadow: `0 18px 50px ${shadow(0.55)}` },
+}));

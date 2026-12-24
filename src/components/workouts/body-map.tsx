@@ -4,14 +4,12 @@ import Animated, { useAnimatedProps, useSharedValue, withDelay, withTiming } fro
 import Svg, { G, Path } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 import { BODY, BODY_BOX, BODY_HEAD, BODY_REST, MUSCLE_IDS, type Muscle, type Side } from '@/workouts/muscles';
 
 const AnimatedG = Animated.createAnimatedComponent(G);
 /** Metade esquerda: espelho da direita em torno de x = 100. */
 const MIRROR = 'matrix(-1 0 0 1 200 0)';
-const EMPTY = '#24272b';
-const REST = '#1a1c1f';
 
 export type BodyColors = Partial<Record<Muscle, { color: string; level: number }>>;
 
@@ -39,6 +37,7 @@ const press = (action?: () => void): object => (Platform.OS === 'web' ? { onPres
 type MuscleProps = { d: string; color?: string; level: number; delay: number; selected: boolean; onPress?: () => void };
 
 function MuscleShape({ d, color, level, delay, selected, onPress }: MuscleProps) {
+  const { colors, dark } = useTheme();
   const reduce = useReduceMotion();
   const shown = useSharedValue(reduce ? level : 0);
   useEffect(() => {
@@ -49,7 +48,7 @@ function MuscleShape({ d, color, level, delay, selected, onPress }: MuscleProps)
   return (
     <G {...press(onPress)}>
       {/* A borda transparente aumenta a área de toque dos músculos finos. */}
-      <Both d={d} fill={EMPTY} stroke="transparent" strokeWidth={onPress ? 6 : 0} />
+      <Both d={d} fill={dark ? colors.divider : colors.glass} stroke="transparent" strokeWidth={onPress ? 6 : 0} />
       {color && (
         <AnimatedG opacity={reduce ? level : 0.001} animatedProps={animatedProps}>
           <Both d={d} fill={color} />
@@ -62,11 +61,12 @@ function MuscleShape({ d, color, level, delay, selected, onPress }: MuscleProps)
 
 /** O corpo de frente ou de costas. Cada músculo ganha a cor aos poucos. */
 export function BodyMap({ side, height, colored = {}, selected = null, onPress, cascade = false }: Props) {
+  const { colors, dark } = useTheme();
   const { x, y, width, height: h } = BODY_BOX;
   return (
     <Svg width={(height * width) / h} height={height} viewBox={`${x} ${y} ${width} ${h}`}>
-      <Path d={BODY_HEAD} fill={REST} />
-      <Both d={BODY_REST} fill={REST} />
+      <Path d={BODY_HEAD} fill={dark ? colors.card : colors.well} />
+      <Both d={BODY_REST} fill={dark ? colors.card : colors.well} />
       {MUSCLE_IDS.map((m, i) => {
         const d = BODY[side][m];
         const paint = colored[m];

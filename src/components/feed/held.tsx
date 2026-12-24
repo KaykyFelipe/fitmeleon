@@ -8,7 +8,7 @@ import { notify } from '@/components/toast';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { isDemo } from '@/profile/demo';
-import { TIME } from '@/theme';
+import { themed, TIME, useTheme } from '@/theme';
 import type { Spot } from './drop';
 import type { Finger, Frame, Lifted } from './lift';
 import { PostMenu, type Target } from './post-menu';
@@ -46,6 +46,8 @@ const frameOf = (box: ComponentRef<typeof View> | null | undefined) =>
 
 /** Um post ou comentário que se deixa segurar: cresce debaixo do dedo, se solta da lista e abre as opções. Excluído, apaga e a lista fecha o espaço. */
 export function Held({ target, uid, mine, canDelete, color, preview, media, onOpen, remove, onDeleted, children }: Props) {
+  const { shadow } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const press = useSharedValue(0);
@@ -129,7 +131,7 @@ export function Held({ target, uid, mine, canDelete, color, preview, media, onOp
       <Animated.View style={[styles.clip, gone]}>
         <GestureDetector gesture={hold} touchAction="pan-y">
           <Animated.View ref={box} onLayout={(e) => setReal(e.nativeEvent.layout.width)} style={[raised, away && styles.away]} collapsable={false}>
-            <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `inset 0 0 0 1px ${color}77, 0 10px 34px rgba(0, 0, 0, 0.7)` }, lit]} />
+            <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `inset 0 0 0 1px ${color}77, 0 10px 34px ${shadow(0.7)}` }, lit]} />
             {children({
               menu: (e) => setOpen({ spot: { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } }),
               tapped: (run) => run && (() => !held.get() && run()),
@@ -156,8 +158,8 @@ export function Held({ target, uid, mine, canDelete, color, preview, media, onOp
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   clip: { width: '100%' },
   away: { opacity: 0 },
-  glow: { backgroundColor: '#15181b', pointerEvents: 'none' },
-});
+  glow: { backgroundColor: colors.lifted, pointerEvents: 'none' },
+}));

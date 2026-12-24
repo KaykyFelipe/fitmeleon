@@ -5,7 +5,7 @@ import Animated, {
 import Svg, { Circle, Ellipse, Path } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const AnimatedEllipse = Animated.createAnimatedComponent(Ellipse);
@@ -22,7 +22,10 @@ type Props = {
  * As folhas do ícone do app, com vida: o olho acompanha a pessoa, pisca, e o corpo muda de cor.
  * As medidas são as de assets/images/icon.png.
  */
-export function Chameleon({ size = 96, color = colors.action, look = { x: 0.4, y: -0.4 }, background = colors.background }: Props) {
+export function Chameleon({ size = 96, color: given, look = { x: 0.4, y: -0.4 }, background: behind }: Props) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const background = behind ?? colors.background;
   const reduce = useReduceMotion();
   const open = useSharedValue(1);
   const pop = useSharedValue(1);

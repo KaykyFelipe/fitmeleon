@@ -1,15 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Glass } from '@/components/glass';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, GLIDE, TIME } from '@/theme';
+import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 
-type Notice = { id: number; text: string; color: string; bad: boolean };
+type Notice = { id: number; text: string; color?: string; bad: boolean };
 const RADIUS = 22;
 const STAY_MS = 2200;
 const STAY_BAD_MS = 4200;
@@ -23,8 +23,8 @@ const change = (next: Notice | null) => {
 };
 
 /** Aviso curto no alto da tela. Um de cada vez: o novo toma o lugar do que estava. */
-export function notify(text: string, { color = colors.action, bad = false }: { color?: string; bad?: boolean } = {}) {
-  change({ id: ++count, text, color: bad ? '#ff8a7d' : color, bad });
+export function notify(text: string, { color, bad = false }: { color?: string; bad?: boolean } = {}) {
+  change({ id: ++count, text, color, bad });
   AccessibilityInfo.announceForAccessibility(text);
 }
 
@@ -42,7 +42,10 @@ export function Notices() {
 }
 
 /** Sai de trás da ilha do iPhone, como uma gota que cai dela, e volta para lá. */
-function Pill({ id, text, color, bad }: Notice) {
+function Pill({ id, text, color: given, bad }: Notice) {
+  const { colors, shadow } = useTheme();
+  const color = bad ? colors.danger : (given ?? colors.action);
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const out = useSharedValue(0);
@@ -63,7 +66,7 @@ function Pill({ id, text, color, bad }: Notice) {
   const words = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, wide.get() * 2 - 0.8)) }));
   return (
     <View style={[styles.place, { top: insets.top + 8 }]}>
-      <Animated.View style={[styles.pill, { borderColor: `${color}88`, boxShadow: `0 0 18px ${color}44, 0 10px 30px rgba(0, 0, 0, 0.5)` }, style]}>
+      <Animated.View style={[styles.pill, { borderColor: `${color}88`, boxShadow: `0 0 18px ${color}44, 0 10px 30px ${shadow(0.5)}` }, style]}>
         <Glass radius={RADIUS} />
         <Pressable style={styles.row} onPress={() => change(null)} accessibilityRole="alert">
           <Animated.View style={[styles.row, words]}>
@@ -78,9 +81,9 @@ function Pill({ id, text, color, bad }: Notice) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   place: { position: 'absolute', left: 24, right: 24, alignItems: 'center', pointerEvents: 'box-none' },
   pill: { maxWidth: 420, paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
-});
+}));

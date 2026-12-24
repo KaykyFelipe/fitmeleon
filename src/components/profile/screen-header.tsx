@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, type Href } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 /**
  * Topo das telas internas: voltar e título. `fallback` é para onde ir quando a tela foi aberta direto por um link.
@@ -13,6 +13,8 @@ import { colors, fonts, MIN_TOUCH } from '@/theme';
 export function ScreenHeader({ title, fallback = '/perfil', right, onBack }: {
   title: string; fallback?: Href; right?: ReactNode; onBack?: () => void;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   return (
     <View style={[styles.row, { paddingTop: insets.top + 8 }]}>
@@ -31,9 +33,9 @@ export function ScreenHeader({ title, fallback = '/perfil', right, onBack }: {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   row: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingBottom: 8, width: '100%', maxWidth: 560, alignSelf: 'center' },
   back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
   middle: { flex: 1, textAlign: 'center' },
-});
+}));

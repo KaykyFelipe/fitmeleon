@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,16 +13,16 @@ import { Light } from '@/components/training/light';
 import type { Point } from '@/lib/geo';
 import type { GpsAccess } from '@/lib/gps';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import type { Signal } from '@/workouts/run';
 import { RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { SignalBars } from './signal';
-import { GLASS } from './glass';
 
 const RINGS = [158, 208, 260];
 
 /** Onda que sai do olho do camaleão enquanto ele procura o sinal. Com o GPS pronto, os anéis param. */
 function Ring({ size, index, color, searching }: { size: number; index: number; color: string; searching: boolean }) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const p = useSharedValue(0);
   useEffect(() => {
@@ -75,8 +75,10 @@ type Props = {
 
 /** Antes de sair: o camaleão procura o sinal. Quando o GPS acha a pessoa, o mapa toma a tela, com ela no meio. */
 export function Before({ kind, access, signal, here, accuracy, vibrate, color, busy, message, onVibrate, onAsk, onBattery, onStart, onBack }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const light = mix(color, '#ffffff', 0.42);
+  const light = lift(color, 0.42);
   // Em celular baixo, o camaleão encolhe para as opções aparecerem sem rolar.
   const scale = Math.max(0.55, Math.min(1, (useWindowDimensions().height - 180) / 600));
   const { label, word } = RUN_KINDS[kind];
@@ -161,7 +163,7 @@ export function Before({ kind, access, signal, here, accuracy, vibrate, color, b
               {RINGS.map((size, i) => (
                 <Ring key={size} size={size * scale} index={i} color={color} searching={searching} />
               ))}
-              <Chameleon size={112 * scale} color={color} look={searching ? { x: -0.6, y: -0.8 } : { x: 0.35, y: -0.9 }} background="#0b1524" />
+              <Chameleon size={112 * scale} color={color} look={searching ? { x: -0.6, y: -0.8 } : { x: 0.35, y: -0.9 }} background={colors.skyDeep} />
             </View>
             {status}
             {option}
@@ -175,16 +177,16 @@ export function Before({ kind, access, signal, here, accuracy, vibrate, color, b
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   head: { ...column, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 6 },
-  close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: colors.veil, alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.title, fontSize: 21, lineHeight: 28, color: colors.text },
-  glass: { backgroundColor: GLASS },
-  titleOnMap: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: GLASS, fontSize: 18, lineHeight: 38 },
+  glass: { backgroundColor: colors.smoke },
+  titleOnMap: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: colors.smoke, fontSize: 18, lineHeight: 38 },
   sheet: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 18, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#26344a', backgroundColor: colors.background,
+    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 18, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: colors.skyLine, backgroundColor: colors.background,
   },
   sheetContent: { ...column, paddingHorizontal: 16, paddingBottom: 6, gap: 14 },
   content: { ...column, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 20 },
@@ -194,18 +196,18 @@ const styles = StyleSheet.create({
   big: { fontFamily: fonts.title, fontSize: 27, lineHeight: 34, color: colors.text, textAlign: 'center' },
   bigOnMap: { fontSize: 22, lineHeight: 28 },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
-  text: { flexShrink: 1, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: '#c6d0de', textAlign: 'center' },
+  text: { flexShrink: 1, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: colors.sky, textAlign: 'center' },
   option: {
-    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, borderWidth: 1, borderColor: '#26344a',
-    backgroundColor: '#12161d',
+    flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 66, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, borderWidth: 1, borderColor: colors.skyLine,
+    backgroundColor: colors.skyCard,
   },
   optionTitle: { fontFamily: fonts.bodySemiBold, fontSize: 15.5, lineHeight: 21, color: colors.text },
-  optionText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: '#b4bdc9' },
+  optionText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.sky },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 6, gap: 6 },
-  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#ff8a7d', textAlign: 'center' },
+  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger, textAlign: 'center' },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH },
-  hintText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: '#dbe4f0' },
+  hintText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.sky },
   start: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 76, borderRadius: 38, paddingHorizontal: 20 },
   startText: { fontFamily: fonts.title, fontSize: 23, lineHeight: 30, color: colors.onColor },
   off: { opacity: 0.5 },
-});
+}));

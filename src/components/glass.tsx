@@ -3,7 +3,7 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import { createContext, createRef, useContext, useEffect, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme';
+import { themed, useTheme } from '@/theme';
 
 export type Target = RefObject<ComponentRef<typeof View> | null>;
 export const newTarget = (): Target => createRef<ComponentRef<typeof View>>();
@@ -13,6 +13,12 @@ const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffec
 /** No Android 11 ou anterior o desfoque pesa: fica só o fundo, quase fechado. */
 const CAN_BLUR = Platform.OS !== 'android' || Platform.Version >= 31;
 
+/** Fundo do vidro com o desfoque por trás; e sem ele, quase fechado. */
+const FILL = {
+  dark: { blurred: 'rgba(19, 21, 26, 0.62)', closed: 'rgba(28, 31, 36, 0.96)' },
+  light: { blurred: 'rgba(255, 255, 255, 0.68)', closed: 'rgba(250, 251, 252, 0.97)' },
+};
+
 const Behind = createContext<Target | undefined>(undefined);
 
 /**
@@ -21,6 +27,7 @@ const Behind = createContext<Target | undefined>(undefined);
  * passa por baixo dele: ele não pode desfocar a si mesmo.
  */
 export function BehindGlass({ target, children }: { target?: Target; children: ReactNode }) {
+  const styles = useStyles();
   const [own] = useState(newTarget);
   const view = (
     <BlurTargetView ref={target ?? own} style={styles.behind}>
@@ -41,6 +48,7 @@ export function useCanBlur(target?: Target): boolean {
  * Lá, a biblioteca perde a força do desfoque toda vez que recebe o que desfocar: ela precisa mudar logo depois para valer.
  */
 export function Blur({ intensity, target }: { intensity: number; target?: Target }) {
+  const { dark } = useTheme();
   const around = useContext(Behind);
   const behind = target ?? around;
   const [known, setKnown] = useState<Target>();
@@ -51,28 +59,34 @@ export function Blur({ intensity, target }: { intensity: number; target?: Target
   }, [behind]);
   if (!useCanBlur(target)) return null;
   const force = Platform.OS === 'android' && known !== behind ? intensity - 1 : intensity;
-  return <BlurView style={StyleSheet.absoluteFill} intensity={force} tint="dark" blurTarget={behind} blurMethod="dimezisBlurViewSdk31Plus" />;
+  return <BlurView style={StyleSheet.absoluteFill} intensity={force} tint={dark ? 'dark' : 'light'} blurTarget={behind} blurMethod="dimezisBlurViewSdk31Plus" />;
 }
 
 /**
  * O vidro que forra o que flutua por cima do conteúdo: barra, menu, campo de comentar e avisos.
- * No iPhone é o Liquid Glass do sistema, sem tinta nossa: vale o que a pessoa escolheu nos Ajustes. Nos outros, desfoque escuro.
+ * No iPhone é o Liquid Glass do sistema, sem tinta nossa: vale o que a pessoa escolheu nos Ajustes. Nos outros, desfoque com a cor do modo.
  * Quem recebe o vidro não pode ter cor de fundo.
  */
 export function Glass({ radius, target }: { radius: number; target?: Target }) {
+  const { dark } = useTheme();
+  const styles = useStyles();
   const blurs = useCanBlur(target);
-  if (LIQUID) return <GlassView style={[StyleSheet.absoluteFill, { borderRadius: radius }]} glassEffectStyle="regular" colorScheme="dark" />;
+  if (LIQUID) return <GlassView style={[StyleSheet.absoluteFill, { borderRadius: radius }]} glassEffectStyle="regular" colorScheme={dark ? 'dark' : 'light'} />;
   return (
     <View style={[StyleSheet.absoluteFill, styles.glass, { borderRadius: radius }]}>
       <Blur intensity={60} target={target} />
-      <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: radius, backgroundColor: blurs ? 'rgba(19, 21, 26, 0.62)' : 'rgba(28, 31, 36, 0.96)' }]} />
+      <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: radius, backgroundColor: FILL[dark ? 'dark' : 'light'][blurs ? 'blurred' : 'closed'] }]} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, dark }) => ({
   behind: { flex: 1, backgroundColor: colors.background },
   glass: { overflow: 'hidden', pointerEvents: 'none' },
   /** Um fio de luz em volta faz o desfoque parecer vidro. */
-  rim: { boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)' },
-});
+  rim: {
+    boxShadow: dark
+      ? 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)'
+      : 'inset 0 0 0 1px rgba(16, 18, 20, 0.08), inset 0 -10px 22px rgba(16, 18, 20, 0.03)',
+  },
+}));

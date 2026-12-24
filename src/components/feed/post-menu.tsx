@@ -7,12 +7,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { DialogOption } from '@/components/dialog';
 import { Cta } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { SheetBody } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { block, report, REPORT_REASONS } from '@/feed/data';
-import { colors, fonts, TIME } from '@/theme';
-import { DANGER, Drop, MENU_WIDTH, menuHeight, placeMenu, Shade, type Box, type Option, type Spot } from './drop';
+import { fonts, themed, TIME, useTheme } from '@/theme';
+import { Drop, MENU_WIDTH, menuHeight, placeMenu, Shade, type Box, type Option, type Spot } from './drop';
 import { Lift, type Lifted } from './lift';
 
 /** Do que a pessoa abriu o menu: um post ou um comentário. */
@@ -42,6 +42,9 @@ const EDGE = 12;
 
 /** As opções de um post ou comentário: excluir o que é seu; denunciar e bloquear o que é dos outros. */
 export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, color, onLeave, onClosed, onOpen, onDelete }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [step, setStep] = useState<Step>('menu');
@@ -172,7 +175,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, co
             {step === 'block' && (
               <>
                 <Text style={card.text}>Você não vê mais os posts e comentários de {target.name}, nem {target.name} os seus. Dá para desfazer em Configurações.</Text>
-                <Cta label="Bloquear" color="#ff8a7d" busy={busy} onPress={() => run(() => block(uid, { id: target.authorId, name: target.name }), 'blocked')} />
+                <Cta label="Bloquear" color={colors.danger} busy={busy} onPress={() => run(() => block(uid, { id: target.authorId, name: target.name }), 'blocked')} />
                 <DialogOption label="Voltar" onPress={done} />
               </>
             )}
@@ -193,6 +196,8 @@ const TITLES: Record<Exclude<Step, 'menu' | 'delete'>, (name: string) => string>
 
 /** A última pergunta antes de excluir, com as duas respostas lado a lado. */
 function Question({ what, onYes, onNo }: { what: string; onYes: () => void; onNo: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.box}>
       <Text style={styles.title} accessibilityRole="header">
@@ -207,7 +212,7 @@ function Question({ what, onYes, onNo }: { what: string; onYes: () => void; onNo
         </View>
         <View style={styles.fill}>
           <Tap style={styles.answer} onPress={onYes}>
-            <Text style={[styles.answerText, { color: DANGER }]}>Excluir</Text>
+            <Text style={[styles.answerText, { color: colors.danger }]}>Excluir</Text>
           </Tap>
         </View>
       </View>
@@ -215,13 +220,13 @@ function Question({ what, onYes, onNo }: { what: string; onYes: () => void; onNo
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   fill: { flex: 1 },
   list: { gap: 10 },
   box: { padding: 14, paddingTop: 22 },
   title: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text, textAlign: 'center' },
-  text: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: '#b3b8bf', textAlign: 'center', marginTop: 6, marginBottom: 22, paddingHorizontal: 18 },
+  text: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.soft, textAlign: 'center', marginTop: 6, marginBottom: 22, paddingHorizontal: 18 },
   answers: { flexDirection: 'row', gap: 8 },
-  answer: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.13)' },
+  answer: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   answerText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
-});
+}));

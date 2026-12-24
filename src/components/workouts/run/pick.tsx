@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,7 +7,7 @@ import { Chameleon } from '@/components/onboarding/chameleon';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MIN_TOUCH, STAGGER } from '@/theme';
+import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
 import { RUN_KIND_ORDER, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { TailPill, TRAILS } from './tail-pill';
 
@@ -24,6 +24,8 @@ type Props = {
 
 /** Primeira tela de Iniciar treino: o tipo da atividade. O toque já leva para a tela do GPS. */
 export function Pick({ last, color, onPick, onClose }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const reduce = useReduceMotion();
@@ -39,7 +41,7 @@ export function Pick({ last, color, onPick, onClose }: Props) {
       </View>
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.top}>
-          {eye >= 48 && <Chameleon size={eye} color={color} look={{ x: 0.1, y: 0.9 }} background="#0b1524" />}
+          {eye >= 48 && <Chameleon size={eye} color={color} look={{ x: 0.1, y: 0.9 }} background={colors.skyDeep} />}
           <Text style={styles.title} accessibilityRole="header">
             Qual vai ser hoje?
           </Text>
@@ -59,11 +61,11 @@ export function Pick({ last, color, onPick, onClose }: Props) {
 
 const column = { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   head: { ...column, paddingHorizontal: 12 },
-  close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
+  close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: colors.veil, alignItems: 'center', justifyContent: 'center' },
   content: { ...column, flexGrow: 1, justifyContent: 'center', gap: 12, paddingHorizontal: SIDE },
   top: { alignItems: 'center', gap: 10, marginBottom: 12 },
   title: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: 'center' },
-});
+}));

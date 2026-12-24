@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useFlow } from '@/components/neon';
 import { Chip, ChipRow, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
-import { colors, fonts, MIN_TOUCH, STAGGER } from '@/theme';
+import { useCard } from '@/components/profile/card';
+import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
 import { countSeries } from '@/workouts/combos';
 import { count, kg, relativeDay, shortDate } from '@/workouts/describe';
 import { bestPoint, bestSet, MAX_POINTS, METRICS, metricsOf, pointsOf, scaleOf, type Metric, type Point, type Session } from '@/workouts/progress';
@@ -36,6 +36,7 @@ function change(metric: Metric, points: Point[], now: Date): string {
 
 /** Barra do tamanho da série, comparada com a maior da lista. */
 function SetBar({ share, color, delay }: { share: number; color: string; delay: number }) {
+  const styles = useStyles();
   const flow = useFlow(share, delay);
   const fill = useAnimatedStyle(() => ({ width: `${flow.get() * 100}%` }));
   return (
@@ -46,6 +47,9 @@ function SetBar({ share, color, delay }: { share: number; color: string; delay: 
 }
 
 function History({ sessions, color, now }: { sessions: Session[]; color: string; now: Date }) {
+  const { colors } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const [shown, setShown] = useState(FIRST);
   const list = [...sessions].reverse().slice(0, shown);
   const size = (s: Session['sets'][number]) => s.reps * (s.weightKg || 1);
@@ -83,6 +87,9 @@ function History({ sessions, color, now }: { sessions: Session[]; color: string;
 
 /** Gráfico, melhores números e últimos treinos de um exercício. */
 export function ExerciseProgress({ sessions, color, now }: { sessions: Session[]; color: string; now: Date }) {
+  const { colors } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const metrics = metricsOf(sessions);
   const [chosen, setChosen] = useState<Metric>(metrics[0]);
   const [picked, setPicked] = useState<number | null>(null);
@@ -175,7 +182,7 @@ export function ExerciseProgress({ sessions, color, now }: { sessions: Session[]
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   pressed: { opacity: 0.7 },
   big: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -196,4 +203,4 @@ const styles = StyleSheet.create({
   fill: { height: 10, borderRadius: 5 },
   /** Espaço fixo, para as barras terem sempre a mesma régua. */
   mark: { width: 16 },
-});
+}));

@@ -1,11 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 export const AVATAR = 40;
 
 /** Quem escreveu, com o aro aceso na cor do post. A foto da pessoa entra quando o perfil tiver uma. */
 export function Avatar({ name, color, size = AVATAR }: { name: string; color?: string; size?: number }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View
       style={[
@@ -21,7 +23,7 @@ export function Avatar({ name, color, size = AVATAR }: { name: string; color?: s
   );
 }
 
-const styles = StyleSheet.create({
-  face: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#1c1f23' },
+const useStyles = themed(({ colors }) => ({
+  face: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.face },
   letter: { fontFamily: fonts.title, color: colors.text },
-});
+}));

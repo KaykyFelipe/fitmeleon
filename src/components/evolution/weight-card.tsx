@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import type { Remote } from '@/profile/data';
 import type { Period } from '@/profile/panel';
 import { MONTHS } from '@/profile/stats';
 import { changeText, dateOf, toUnit, weightPoints, weightScale, weightText, type WeightLog, type WeightPoint } from '@/profile/weight';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay, shortDate } from '@/workouts/describe';
 import { CardHead } from './card-head';
 import { Measure } from './measure';
@@ -29,6 +29,8 @@ function since({ span }: WeightPoint, period: Period, now: Date): string {
 }
 
 function Line({ points, unit, period, now }: { points: WeightPoint[]; unit: WeightLog['unit']; period: Period; now: Date }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const last = points[points.length - 1];
   const scale = weightScale(points, unit);
   const change = changeText(last.weightKg, points[0].weightKg, unit);
@@ -48,6 +50,9 @@ function Line({ points, unit, period, now }: { points: WeightPoint[]; unit: Weig
 
 /** Peso no período escolhido. Sem cor de bom ou ruim: subir ou descer depende do objetivo de cada pessoa. */
 export function WeightCard({ weights, period, now }: { weights: Remote<WeightLog | null>; period: Period; now: Date }) {
+  const { colors } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   if (weights.status === 'loading') return null;
   const log = weights.status === 'ready' ? weights.value : null;
   const points = log ? weightPoints(log.entries, period) : [];
@@ -85,7 +90,7 @@ export function WeightCard({ weights, period, now }: { weights: Remote<WeightLog
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { gap: 10, paddingVertical: 14 },
   private: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -94,4 +99,4 @@ const styles = StyleSheet.create({
   small: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
   change: { color: colors.text },
   pressed: { opacity: 0.7 },
-});
+}));

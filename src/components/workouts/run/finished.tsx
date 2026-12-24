@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RouteOverview } from '@/components/map/run-map';
@@ -9,7 +9,7 @@ import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
 import { formatDuration } from '@/lib/format';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, mix } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { activeMs, averagePace, isFastestKm, isLongest, kmText, rateText, rateUnit, runActivity, segments, splits } from '@/workouts/run';
 import { finishedFonts } from '@/workouts/run-fonts';
@@ -26,13 +26,15 @@ type Props = { run: Run; history: Activity[]; color: string; sending: boolean; d
 
 /** Fim da corrida, da caminhada ou da pedalada. Ela já se salvou: a pessoa só olha e sai. */
 export function Finished({ run, history, color, sending, demo, onRetry, onDone, onPost }: Props) {
+  const { lift } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { session, track } = run;
   const { kind } = session;
   const { word } = RUN_KINDS[kind];
   const end = session.endedAt ?? session.seenAt;
-  const light = mix(color, '#ffffff', 0.42);
+  const light = lift(color, 0.42);
   const kms = splits(session);
   // Depois de salva, ela mesma entra no histórico.
   const others = history.filter((a) => a.id !== session.id);
@@ -119,25 +121,25 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { ...column, flexGrow: 1, paddingHorizontal: 16, paddingBottom: 12, gap: 12 },
   title: { fontFamily: fonts.title, fontSize: 25, lineHeight: 32, color: colors.text, marginLeft: 4 },
-  when: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#c6d0de', marginLeft: 4 },
+  when: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sky, marginLeft: 4 },
   route: { flexGrow: 1, height: 240, justifyContent: 'center' },
   /** Abre lugar para a frase em cima do percurso. */
   below: { height: 276, paddingTop: 48 },
-  empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#c6d0de', textAlign: 'center', paddingHorizontal: 40 },
+  empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sky, textAlign: 'center', paddingHorizontal: 40 },
   longest: { position: 'absolute', left: 4, top: 0, transform: [{ rotate: '-4deg' }] },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingHorizontal: 4 },
-  label: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: '#b9c4d4' },
+  label: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sky },
   value: { fontFamily: fonts.title, lineHeight: 50, color: colors.text, fontVariant: ['tabular-nums'] },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 14, color: '#b9c4d4' },
+  unit: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.sky },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 8, gap: 8 },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 24 },
-  statusText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: '#dbe4f0', textAlign: 'center' },
+  statusText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.sky, textAlign: 'center' },
   post: { flexDirection: 'row', gap: 6, minHeight: 52, borderRadius: 26, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   postText: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text },
   done: { minHeight: 70, borderRadius: 35, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.onColor },
-});
+}));

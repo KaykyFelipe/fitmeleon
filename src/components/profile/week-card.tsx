@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { chartData, weekNumbers } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
-import { card } from './card';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
+import { useCard } from './card';
 import { modalityLabel, ModalityPicker } from './modality-picker';
 import { WhenSeen } from './seen';
 import { WeekChart } from './week-chart';
@@ -19,6 +19,9 @@ type Props = {
 
 /** Esta semana: três números e o gráfico de 12 semanas da modalidade escolhida. */
 export function WeekCard({ activities, now, only }: Props) {
+  const { modalities } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   const [picked, setPicked] = useState<WorkoutModality | null>(null);
   // Começa na modalidade do último treino.
   const modality = only ?? picked ?? activities[0]?.modality ?? 'run';
@@ -54,7 +57,7 @@ export function WeekCard({ activities, now, only }: Props) {
             </View>
           ) : (
             seen && (
-              <WeekChart key={modality} data={data} color={MODALITIES[modality].color} label={summary} duration={picked ? 550 : 1000} />
+              <WeekChart key={modality} data={data} color={modalities[modality].color} label={summary} duration={picked ? 550 : 1000} />
             )
           )
         }
@@ -67,7 +70,7 @@ export function WeekCard({ activities, now, only }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   numbers: { flexDirection: 'row', gap: 12 },
   number: { flex: 1, gap: 2 },
@@ -76,4 +79,4 @@ const styles = StyleSheet.create({
   chart: { minHeight: 152 },
   empty: { height: 152, justifyContent: 'center', paddingHorizontal: 24 },
   center: { textAlign: 'center' },
-});
+}));

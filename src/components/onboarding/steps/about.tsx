@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
 import { ageOn, daysInMonth, firstName, isFullName, MIN_AGE } from '@/onboarding/flow';
 import { SEXES, SOURCES } from '@/onboarding/options';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { Flame, Initial, Medal } from '../art';
 import { OptionCard } from '../controls';
 import { Wheel, WHEEL_HEIGHT, WHEEL_ROW } from '../dials';
@@ -14,6 +14,8 @@ import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
 
 export function NameStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, set, next, color } = useStep();
   const typed = answers.name.trim().length > 0;
   const complete = isFullName(answers.name);
@@ -43,6 +45,7 @@ const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', '
 const OLDEST = 100;
 
 export function BirthStep() {
+  const styles = useStyles();
   const { answers, set, today } = useStep();
   const { day, month, year } = answers.birth;
   const age = ageOn(answers.birth, today);
@@ -71,6 +74,7 @@ export function BirthStep() {
 }
 
 export function SexStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   return (
     <Step eyebrow="Para os números fazerem sentido" title="Qual é o seu sexo?" cta="Continuar">
@@ -86,6 +90,7 @@ export function SexStep() {
 }
 
 export function SourceStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   const reply = SOURCES.find((o) => o.value === answers.source)?.reply;
   return (
@@ -103,11 +108,13 @@ export function SourceStep() {
 
 // ---------- Sequência ----------
 
-const PALETTE = [MODALITIES.run.color, MODALITIES.gym.color, MODALITIES.home.color, MODALITIES.crossfit.color];
+const PALETTE = ['run', 'gym', 'home', 'crossfit'] as const;
 /** Ordem "embaralhada" fixa, para a grade parecer um ano de verdade. */
-const cellColor = (i: number) => PALETTE[(i * 7 + Math.floor(i / 3)) % PALETTE.length]!;
+const cellOf = (i: number) => PALETTE[(i * 7 + Math.floor(i / 3)) % PALETTE.length]!;
 
 function WeekCell({ index }: { index: number }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const on = useSharedValue(reduce ? 1 : 0);
   useEffect(() => {
@@ -116,12 +123,14 @@ function WeekCell({ index }: { index: number }) {
   const style = useAnimatedStyle(() => ({ opacity: on.get(), transform: [{ scale: 0.4 + on.get() * 0.6 }] }));
   return (
     <View style={styles.cell}>
-      <Animated.View style={[styles.cellFill, { backgroundColor: cellColor(index) }, style]} />
+      <Animated.View style={[styles.cellFill, { backgroundColor: modalities[cellOf(index)].color }, style]} />
     </View>
   );
 }
 
 export function StreakStep() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   return (
     <Step eyebrow="Um ano tem 52 semanas" title="Um treino por semana já mantém a chama" cta="Gostei disso">
       <Reveal index={2} pop style={styles.center}>
@@ -135,9 +144,9 @@ export function StreakStep() {
         </View>
       </Reveal>
       <View style={styles.medals}>
-        <Medal metal="bronze" ribbon={MODALITIES.run.color} delay={1500} />
-        <Medal metal="prata" ribbon={MODALITIES.home.color} delay={1750} />
-        <Medal metal="platina" ribbon={MODALITIES.gym.color} delay={2000} />
+        <Medal metal="bronze" ribbon={modalities.run.color} delay={1500} />
+        <Medal metal="prata" ribbon={modalities.home.color} delay={1750} />
+        <Medal metal="platina" ribbon={modalities.gym.color} delay={2000} />
       </View>
       <WriteOn text="e tem medalha no caminho" size={22} color={colors.textSecondary} delay={2500} />
     </Step>
@@ -147,26 +156,28 @@ export function StreakStep() {
 // ---------- Comunidade ----------
 
 const FRIENDS = [
-  { name: 'Rafael', letter: 'R', text: 'Fechou o treino de pernas', color: MODALITIES.gym.color, tilt: '-2deg' },
-  { name: 'Bia', letter: 'B', text: 'WOD em 6:48, RX', color: MODALITIES.crossfit.color, tilt: '1.5deg' },
-  { name: 'Caio', letter: 'C', text: '4 dias seguidos em casa', color: MODALITIES.home.color, tilt: '-1deg' },
-];
+  { name: 'Rafael', letter: 'R', text: 'Fechou o treino de pernas', of: 'gym', tilt: '-2deg' },
+  { name: 'Bia', letter: 'B', text: 'WOD em 6:48, RX', of: 'crossfit', tilt: '1.5deg' },
+  { name: 'Caio', letter: 'C', text: '4 dias seguidos em casa', of: 'home', tilt: '-1deg' },
+] as const;
 
 export function CommunityStep() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const { color } = useStep();
   return (
     <Step eyebrow="E ninguém precisa ir sozinho" title="Treinar com companhia é outra coisa" cta="Quero entrar nessa">
       <View style={styles.feed}>
         {FRIENDS.map((f, i) => (
           <Reveal key={f.name} delay={250 + i * 330} pop>
-            <View style={[styles.post, { transform: [{ rotate: f.tilt }], borderColor: `${f.color}66` }]}>
-              <Initial letter={f.letter} color={f.color} />
+            <View style={[styles.post, { transform: [{ rotate: f.tilt }], borderColor: `${modalities[f.of].color}66` }]}>
+              <Initial letter={f.letter} color={modalities[f.of].color} />
               <View style={styles.flex}>
                 <Text style={styles.postName}>{f.name}</Text>
                 <Text style={styles.postText}>{f.text}</Text>
               </View>
               <Reveal delay={700 + i * 330} pop>
-                <Text style={[styles.heart, { color: f.color }]}>♥</Text>
+                <Text style={[styles.heart, { color: modalities[f.of].color }]}>♥</Text>
               </Reveal>
             </View>
           </Reveal>
@@ -180,7 +191,7 @@ export function CommunityStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   center: { alignItems: 'center' },
   list: { gap: 10 },
@@ -188,7 +199,7 @@ const styles = StyleSheet.create({
     minHeight: 60, borderRadius: 16, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16,
     fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.text, textAlign: 'center', outlineStyle: 'solid', outlineWidth: 0,
   },
-  hint: { marginTop: 10, minHeight: 20, fontFamily: fonts.body, fontSize: 14, color: '#ff9d2e', textAlign: 'center' },
+  hint: { marginTop: 10, minHeight: 20, fontFamily: fonts.body, fontSize: 14, color: colors.warm, textAlign: 'center' },
   wheels: { flexDirection: 'row', height: WHEEL_HEIGHT },
   wheelBand: {
     position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: 14,
@@ -205,4 +216,4 @@ const styles = StyleSheet.create({
   postName: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
   postText: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
   heart: { fontSize: 24 },
-});
+}));

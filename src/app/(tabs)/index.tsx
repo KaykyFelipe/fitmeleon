@@ -1,6 +1,6 @@
 import { router, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { DarkMural } from '@/components/feed/dark-mural';
@@ -15,7 +15,7 @@ import type { Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
-import { colors, fonts, MODALITIES, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 
 const EMPTY: Record<HomeTab, { title: string; text: string }> = {
   'Para você': { title: 'Este mural está apagado', text: 'Treinou, correu ou comeu bem?\nO primeiro post acende a luz.' },
@@ -25,6 +25,8 @@ const EMPTY: Record<HomeTab, { title: string; text: string }> = {
 const NONE: Post[] = [];
 
 export default function HomeScreen() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const [tab, setTab] = useState<HomeTab>('Para você');
   const top = useHomeHeaderHeight();
   const bottom = useTabBarSpace();
@@ -81,14 +83,14 @@ export default function HomeScreen() {
         initialNumToRender={5}
         windowSize={7}
       />
-      {lit && !reduce && <Sweep color={MODALITIES[lit.type].color} onEnd={calm} />}
+      {lit && !reduce && <Sweep color={modalities[lit.type].color} onEnd={calm} />}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   empty: { paddingTop: 30, paddingHorizontal: 16 },
   loading: { marginTop: 80 },
   message: { marginTop: 60, marginHorizontal: 32, fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.textSecondary, textAlign: 'center' },
-});
+}));

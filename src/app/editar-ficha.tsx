@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip, Cta, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { ExercisePicker, LastWorkoutCard, Thumb } from '@/components/workouts/exercise-picker';
@@ -16,7 +16,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
-import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { onlyDigits } from '@/workouts/form';
 import { lastWorkout } from '@/workouts/live';
 import { sportOf } from '@/workouts/open-exercise';
@@ -41,6 +41,7 @@ const WORDS: Record<WorkoutModality, { example: string; first: string; more: str
 function Stepper({ value, unit, of, text, onChange, onStep }: {
   value: number; unit: string; of: string; text?: string; onChange?: (n: number) => void; onStep?: (up: boolean) => void;
 }) {
+  const styles = useStyles();
   const go = (up: boolean) => (onStep ? onStep(up) : onChange?.(value + (up ? 1 : -1)));
   return (
     <View style={styles.stepper}>
@@ -56,6 +57,9 @@ function Stepper({ value, unit, of, text, onChange, onStep }: {
 
 /** Cria uma ficha do tipo pedido ou, com `id`, muda uma que já existe. */
 export default function EditarFichaScreen() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { id, tipo } = useLocalSearchParams<{ id?: string; tipo?: string }>();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
@@ -67,7 +71,7 @@ export default function EditarFichaScreen() {
   const activities = useMyActivities(uid);
   const existing = plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined;
   const modality = existing?.modality ?? sportOf(tipo);
-  const { color } = MODALITIES[modality];
+  const { color } = modalities[modality];
   const words = WORDS[modality];
   const { ready, draft, update, clear } = usePlanDraft(uid, id ?? (modality === 'gym' ? 'nova' : `nova-${modality}`));
   const [state, setState] = useState<'idle' | 'saving' | 'deleting'>('idle');
@@ -288,7 +292,7 @@ export default function EditarFichaScreen() {
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
@@ -308,6 +312,6 @@ const styles = StyleSheet.create({
   number: { fontFamily: fonts.title, fontSize: 18, lineHeight: 22, color: colors.text },
   unit: { fontFamily: fonts.body, fontSize: 11, lineHeight: 14, color: colors.textSecondary },
   section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },
-  error: { color: '#ff7a6b' },
+  error: { color: colors.danger },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: colors.divider },
-});
+}));

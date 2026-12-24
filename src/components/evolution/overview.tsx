@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { CountUp } from '@/components/count-up';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
@@ -12,7 +12,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { barsOf, changeOf, daysIn, PERIODS, usedIn, type Bar, type Period } from '@/profile/panel';
 import { addDays, MONTHS } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MODALITIES, TIME, type WorkoutModality } from '@/theme';
+import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { count, shortDate } from '@/workouts/describe';
 import { SPORTS } from '@/workouts/sports';
 import { BarsChart } from './bars-chart';
@@ -35,6 +35,9 @@ function spanName({ from, to }: Bar, monthly: boolean): string {
 
 /** O alto do painel: o número do período, as 12 colunas e um cartão por esporte. Use `key` com o período para tudo crescer de novo. */
 export function Overview({ activities, period }: { activities: Activity[]; period: Period }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const reduce = useReduceMotion();
   const [sport, setSport] = useState<WorkoutModality | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -106,7 +109,7 @@ export function Overview({ activities, period }: { activities: Activity[]; perio
               const part = bar?.parts.find((p) => p.modality === m);
               return (
                 <View key={m} style={[styles.key, bar && !part && styles.off]}>
-                  <MaterialCommunityIcons name={MODALITY_ICON[m]} size={14} color={MODALITIES[m].color} />
+                  <MaterialCommunityIcons name={MODALITY_ICON[m]} size={14} color={modalities[m].color} />
                   <Text style={styles.keyText}>{bar && modality === null ? (part ? data.format(part.value) : '0') : modalityLabel(m)}</Text>
                 </View>
               );
@@ -133,7 +136,7 @@ export function Overview({ activities, period }: { activities: Activity[]; perio
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   /** Cabe o número com e sem unidade: trocar de esporte não empurra o gráfico. */
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 70 },
@@ -145,10 +148,10 @@ const styles = StyleSheet.create({
   key: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   off: { opacity: 0.45 },
   keyText: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.text },
-  all: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+  all: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: colors.veil },
   allText: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 16, color: colors.text },
   cards: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
   /** Dois por linha; o que sobra sozinho ocupa a linha toda. */
   cell: { flexGrow: 1, flexBasis: '46%' },
   note: { marginTop: 10, marginHorizontal: 4 },
-});
+}));

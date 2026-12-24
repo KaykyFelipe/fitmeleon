@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix } from '@/theme';
+import { fonts, mix, themed, useTheme } from '@/theme';
 import { comboName, seriesOf } from '@/workouts/combos';
 import { count, joinNames } from '@/workouts/describe';
 import { madeSeries, type LiveItem } from '@/workouts/live';
@@ -44,6 +44,7 @@ type HoldProps = {
 
 /** Segurar pega o exercício; arrastar, sem soltar, leva para outro lugar. */
 export function HoldToMove({ drag, onGrab, onRelease, children }: HoldProps) {
+  const styles = useStyles();
   const pan = Gesture.Pan()
     .activateAfterLongPress(HOLD_MS)
     .onStart((e) => {
@@ -94,6 +95,8 @@ function progress(block: LiveItem[]) {
  * em cima de um, como quem junta dois apps em uma pasta, vira bi-set.
  */
 export function Reorder({ blocks, held, joinable, drag, color, clock, onDone }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const { item, y, released } = held;
   const [spot, setSpot] = useState<Spot>({ to: item, onto: null });
@@ -257,22 +260,22 @@ export function Reorder({ blocks, held, joinable, drag, color, clock, onDone }: 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   flex: { flex: 1 },
   /** Por cima dos cartões, que continuam montados: é um deles que segura o gesto. */
   cover: { ...StyleSheet.absoluteFill, overflow: 'hidden', backgroundColor: colors.background },
   list: { width: '100%', maxWidth: 560, alignSelf: 'center' },
-  row: { position: 'absolute', left: 12, right: 12, height: ROW, borderRadius: 22, borderWidth: 1.5, backgroundColor: '#131218' },
+  row: { position: 'absolute', left: 12, right: 12, height: ROW, borderRadius: 22, borderWidth: 1.5, backgroundColor: colors.panel },
   /** Cresce para receber embaixo o que está na mão. */
   paired: { height: ROW + PITCH + 4, zIndex: 1 },
   inside: { height: ROW - 3, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8 },
-  held: { zIndex: 2, boxShadow: '0 10px 26px rgba(0, 0, 0, 0.55)' },
+  held: { zIndex: 2, boxShadow: `0 10px 26px ${shadow(0.55)}` },
   order: { width: 20, textAlign: 'center', fontFamily: fonts.title, fontSize: 17, color: colors.textSecondary },
   lit: { color: colors.text },
   name: { fontFamily: fonts.title, fontSize: 16.5, lineHeight: 20, letterSpacing: -0.2, color: colors.text },
   names: { fontSize: 15, lineHeight: 18 },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   chipPlace: { position: 'absolute', left: 0, right: 0, top: 0, height: CHIP, alignItems: 'center', zIndex: 3 },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, borderRadius: 20, paddingHorizontal: 18, boxShadow: '0 6px 18px rgba(0, 0, 0, 0.5)' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, borderRadius: 20, paddingHorizontal: 18, boxShadow: `0 6px 18px ${shadow(0.5)}` },
   chipText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
-});
+}));

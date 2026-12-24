@@ -1,11 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 /** Arrastar com encaixe em índices de 0 a `count - 1`, a cada `spacing` pontos. */
 export function useSnapDrag(axis: 'x' | 'y', count: number, spacing: number, index: number, onIndex: (i: number) => void) {
@@ -48,6 +48,7 @@ const VISIBLE = 5;
 type WheelProps = { label: string; items: string[]; index: number; onChange: (index: number) => void; flex?: number };
 
 export function Wheel({ label, items, index, onChange, flex = 1 }: WheelProps) {
+  const styles = useStyles();
   const { offset, gesture, moveTo } = useSnapDrag('y', items.length, ROW, index, onChange);
   const column = useAnimatedStyle(() => ({ transform: [{ translateY: ((VISIBLE - 1) / 2) * ROW - offset.get() }] }));
   const from = Math.max(0, index - 8);
@@ -112,7 +113,10 @@ type RulerProps = {
 };
 
 /** Régua digital horizontal. Os botões − e + ajudam quem não consegue arrastar. */
-export function Ruler({ label, min, max, step, value, onChange, major, format, spacing = TICK, color = colors.action }: RulerProps) {
+export function Ruler({ label, min, max, step, value, onChange, major, format, spacing = TICK, color: given }: RulerProps) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   const [width, setWidth] = useState(0);
   const count = Math.round((max - min) / step) + 1;
   const index = Math.min(count - 1, Math.max(0, Math.round((value - min) / step)));
@@ -163,6 +167,8 @@ export function Ruler({ label, min, max, step, value, onChange, major, format, s
 }
 
 function StepButton({ icon, label, onPress, disabled }: { icon: 'minus' | 'plus'; label: string; onPress: () => void; disabled: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable style={[styles.stepButton, disabled && styles.off]} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label}>
       <MaterialCommunityIcons name={icon} size={20} color={colors.text} />
@@ -170,7 +176,7 @@ function StepButton({ icon, label, onPress, disabled }: { icon: 'minus' | 'plus'
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   wheel: { height: WHEEL_HEIGHT, overflow: 'hidden', cursor: 'pointer' },
   wheelItem: { position: 'absolute', left: 0, right: 0, height: ROW, alignItems: 'center', justifyContent: 'center' },
   wheelText: { fontFamily: fonts.titleMedium, fontSize: 21, color: colors.text, userSelect: 'none' },
@@ -187,4 +193,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder,
   },
   off: { opacity: 0.35 },
-});
+}));

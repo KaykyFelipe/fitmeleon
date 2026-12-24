@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/count-up';
 import { Cta, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import type { Activity } from '@/profile/types';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { sameName } from '@/workouts/catalog';
 import { countSeries } from '@/workouts/combos';
@@ -32,6 +32,8 @@ type Props = {
 
 /** Fim do treino: o corpo ganha a cor do que foi feito hoje. */
 export function Summary({ session, history, color, saving, disabled, message, onTitle, onMinutes, onBack, onSave }: Props) {
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const activity = { id: session.id, ...sessionActivity(session, history) };
   const minutes = String(Math.round(activity.durationS / 60));
@@ -117,7 +119,7 @@ export function Summary({ session, history, color, saving, disabled, message, on
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { ...column, paddingHorizontal: 16, paddingBottom: 24, gap: 14 },
   lead: { fontFamily: fonts.body, fontSize: 16, color: colors.textSecondary, textAlign: 'center' },
@@ -131,5 +133,5 @@ const styles = StyleSheet.create({
   badge: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 10, backgroundColor: colors.text },
   badgeText: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: colors.onColor },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: colors.divider },
-  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#ff8a7d' },
-});
+  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger },
+}));

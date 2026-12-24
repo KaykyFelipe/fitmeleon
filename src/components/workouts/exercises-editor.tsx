@@ -1,10 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { sameName } from '@/workouts/catalog';
 import { suggestions } from '@/workouts/exercises';
 import { bestLoads, EMPTY_EXERCISE, EMPTY_SET, onlyDecimal, onlyDigits, type ExerciseForm, type SetForm } from '@/workouts/form';
@@ -18,6 +18,8 @@ const without = <T,>(list: T[], index: number) => list.filter((_, i) => i !== in
 
 /** Exercícios da academia: nome e séries com repetições e carga. */
 export function ExercisesEditor({ value, onChange, history, color }: Props) {
+  const styles = useStyles();
+  const card = useCard();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
   const best = bestLoads(history);
@@ -90,7 +92,7 @@ export function ExercisesEditor({ value, onChange, history, color }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   list: { gap: 12 },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   flex: { flex: 1 },
@@ -102,4 +104,4 @@ const styles = StyleSheet.create({
   cell: { flex: 1, minWidth: 0, textAlign: 'center', fontFamily: fonts.titleMedium },
   gap: { width: 44 },
   more: { borderRadius: 16, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.cardBorder },
-});
+}));

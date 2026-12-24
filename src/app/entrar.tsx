@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountForm } from '@/components/account-form';
@@ -10,10 +10,12 @@ import { Glow } from '@/components/onboarding/glow';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { Reveal } from '@/components/onboarding/reveal';
 import { useDraft } from '@/onboarding/draft';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 /** Para quem já tem conta. */
 export default function EntrarScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { unfinish } = useDraft();
@@ -50,11 +52,11 @@ export default function EntrarScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   column: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center' },
   back: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: 8, alignItems: 'center', justifyContent: 'center' },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, gap: 22 },
   center: { alignItems: 'center' },
   title: { fontFamily: fonts.title, fontSize: 28, lineHeight: 36, color: colors.text },
-});
+}));

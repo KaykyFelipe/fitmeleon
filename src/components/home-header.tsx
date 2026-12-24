@@ -6,11 +6,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { useCollapse } from '@/lib/use-collapse';
-import { colors, MIN_TOUCH } from '@/theme';
+import { MIN_TOUCH, themed, useTheme } from '@/theme';
 
 export const HOME_TABS = ['Para você', 'Seguindo', 'Explorar'] as const;
 export type HomeTab = (typeof HOME_TABS)[number];
 
+/** Em neon no escuro. No claro, o brilho lavaria as cores: o mesmo desenho vem cheio. */
+const NEON = require('@/assets/brand/fitmeleon-logotipo-neon.png');
+const INK = require('@/assets/brand/fitmeleon-logotipo-neon-claro.png');
 const TOP_GAP = 4;
 const LINE = StyleSheet.hairlineWidth;
 
@@ -20,11 +23,13 @@ export const useHomeHeaderHeight = (): number => useSafeAreaInsets().top + TOP_G
 type Props = { active: HomeTab; onChange: (tab: HomeTab) => void; hidden: boolean; hasNotifications?: boolean };
 
 /**
- * Topo do Início, por cima do feed: logo em neon no centro, notificações com ponto verde à direita e as abas
- * Para você, Seguindo e Explorar. Recolhido, sobe inteiro e fica só uma faixa escura atrás do relógio do celular.
+ * Topo do Início, por cima do feed: logo nas cores do neon no centro, notificações com ponto verde à direita e as abas
+ * Para você, Seguindo e Explorar. Recolhido, sobe inteiro e fica só uma faixa lisa atrás do relógio do celular.
  * O ícone de mensagens fica oculto até existir mensagem direta (Proposta da especificação).
  */
 export function HomeHeader({ active, onChange, hidden, hasNotifications = false }: Props) {
+  const { colors, dark } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const height = useHomeHeaderHeight();
   const collapse = useCollapse(hidden);
@@ -34,7 +39,7 @@ export function HomeHeader({ active, onChange, hidden, hasNotifications = false 
     <View style={styles.layer}>
       <Animated.View style={[styles.header, { height, paddingTop: insets.top + TOP_GAP, pointerEvents: hidden ? 'none' : 'auto' }, slide]} aria-hidden={hidden}>
         <View style={styles.topRow}>
-          <Image source={require('@/assets/brand/fitmeleon-logotipo-neon.png')} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
+          <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
           <Pressable style={styles.bell} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel="Notificações">
             <MaterialCommunityIcons name="bell-outline" size={24} color={colors.text} />
             {hasNotifications && <View style={styles.dot} />}
@@ -47,7 +52,7 @@ export function HomeHeader({ active, onChange, hidden, hasNotifications = false 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   /** Vem antes do feed para o leitor de tela, e o `zIndex` põe por cima dele. */
   layer: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, pointerEvents: 'box-none' },
   header: { backgroundColor: colors.background, paddingHorizontal: 16, borderBottomWidth: LINE, borderBottomColor: colors.divider },
@@ -67,4 +72,4 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.background,
   },
-});
+}));

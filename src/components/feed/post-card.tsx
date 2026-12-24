@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { Platform, Pressable, Share, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Tap } from '@/components/tap';
 import { deletePost } from '@/feed/data';
@@ -9,7 +9,7 @@ import { useLike } from '@/feed/likes';
 import { labelOf, shareText, type Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
 import { isDemo } from '@/profile/demo';
-import { colors, fonts, MIN_TOUCH, mix, MODALITIES } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
 import { copyToPlan } from '@/workouts/plan-store';
 import { chooseSport } from '@/workouts/sport';
@@ -41,8 +41,9 @@ type Props = {
 
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
 export function PostCard({ post, uid, now, open = false, linked = false, onReply, onDeleted }: Props) {
+  const { modalities } = useTheme();
   const { type, attachment } = post;
-  const { color } = MODALITIES[type];
+  const { color } = modalities[type];
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const media = useRef<ComponentRef<typeof View>>(null);
   const [seeing, setSeeing] = useState(false);
@@ -136,13 +137,15 @@ type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
 
 /** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
 function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onWorkout }: BodyProps) {
+  const { colors, lift, modalities } = useTheme();
+  const styles = useStyles();
   const { type, attachment, photos } = post;
-  const { color } = MODALITIES[type];
-  const light = mix(color, '#ffffff', 0.18);
+  const { color } = modalities[type];
+  const light = lift(color, 0.18);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
   const [taps, setTaps] = useState(0);
-  const label = labelOf(type, MODALITIES, attachment);
+  const label = labelOf(type, modalities, attachment);
   const route = attachment?.route ?? [];
   const words = (
     <>
@@ -227,14 +230,14 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   row: {
     flexDirection: 'row', gap: GAP, paddingHorizontal: GAP, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
   },
-  end: { borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
-  link: { flex: 1, width: 2, borderRadius: 1, marginTop: 7, marginBottom: -7, backgroundColor: '#3a3e44' },
-  pressed: { backgroundColor: '#121416' },
+  end: { borderBottomWidth: 1, borderBottomColor: colors.rowLine },
+  link: { flex: 1, width: 2, borderRadius: 1, marginTop: 7, marginBottom: -7, backgroundColor: colors.thread },
+  pressed: { backgroundColor: colors.pressed },
   side: { width: AVATAR, alignItems: 'center', paddingTop: 2 },
   content: { flex: 1, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 21 },
@@ -250,4 +253,4 @@ const styles = StyleSheet.create({
   lit: { color: colors.text },
   workout: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 28, paddingHorizontal: 11, borderRadius: 14, borderWidth: 1 },
   workoutText: { fontFamily: fonts.bodySemiBold, fontSize: 13 },
-});
+}));

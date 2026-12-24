@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
 import { ModalityIcon } from '@/components/workouts/activity-row';
 import { recordsIn, type PanelRecord, type Period } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { CardHead } from './card-head';
@@ -19,6 +19,8 @@ const open = (r: PanelRecord) => (r.exercise ? openExercise(r.exercise) : router
 
 /** Marcas batidas no período. O exercício abre a evolução dele; corrida e WOD abrem a atividade. */
 export function RecordsCard({ activities, period, now }: { activities: Activity[]; period: Period; now: Date }) {
+  const card = useCard();
+  const styles = useStyles();
   const [all, setAll] = useState(false);
   const list = recordsIn(activities, period);
   // Um botão para mostrar só mais um ocuparia o lugar dele.
@@ -47,14 +49,14 @@ export function RecordsCard({ activities, period, now }: { activities: Activity[
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { gap: 6, paddingVertical: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
-  line: { borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.08)' },
+  line: { borderTopWidth: 1, borderTopColor: colors.veil },
   flex: { flex: 1 },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, lineHeight: 19, color: colors.text },
   small: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
   numbers: { alignItems: 'flex-end' },
   value: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text },
   gain: { color: colors.text },
-});
+}));

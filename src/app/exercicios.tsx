@@ -1,24 +1,26 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeIn, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { BodyMap } from '@/components/workouts/body-map';
 import { Input } from '@/components/workouts/fields';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { EQUIPMENT, searchExercises, type Equipment, type Exercise } from '@/workouts/catalog';
 import { count } from '@/workouts/describe';
 import { MUSCLE_IDS, MUSCLES, sideOf, type Muscle, type Side } from '@/workouts/muscles';
 import { sportOf } from '@/workouts/open-exercise';
 
 function Row({ exercise, clock, sport }: { exercise: Exercise; clock: SharedValue<number>; sport: WorkoutModality }) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}
@@ -26,7 +28,7 @@ function Row({ exercise, clock, sport }: { exercise: Exercise; clock: SharedValu
       accessibilityRole="button"
       accessibilityLabel={`${exercise.name}. ${MUSCLES[exercise.primary]}, ${exercise.equipment}`}>
       <View style={styles.thumb}>
-        <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={MODALITIES[sport].color} width={62} height={58} clock={clock} />
+        <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={modalities[sport].color} width={62} height={58} clock={clock} />
       </View>
       <View style={styles.flex}>
         <Text style={styles.name}>{exercise.name}</Text>
@@ -40,12 +42,15 @@ function Row({ exercise, clock, sport }: { exercise: Exercise; clock: SharedValu
 }
 
 export default function ExerciciosScreen() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
   const params = useLocalSearchParams<{ musculo?: string; esporte?: string }>();
   const sport = sportOf(params.esporte);
-  const { color } = MODALITIES[sport];
+  const { color } = modalities[sport];
   const first = MUSCLE_IDS.find((m) => m === params.musculo) ?? null;
   const [muscle, setMuscle] = useState<Muscle | null>(first);
   const [side, setSide] = useState<Side>(first ? sideOf(first) : 'front');
@@ -118,7 +123,7 @@ export default function ExerciciosScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center' },
   header: { gap: 12, paddingBottom: 4 },
@@ -133,8 +138,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 10, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card,
   },
   pressed: { opacity: 0.7 },
-  thumb: { width: 66, height: 64, borderRadius: 14, backgroundColor: '#0f1112', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  thumb: { width: 66, height: 64, borderRadius: 14, backgroundColor: colors.well, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   name: { fontFamily: fonts.titleMedium, fontSize: 16, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   empty: { textAlign: 'center', paddingVertical: 32 },
-});
+}));

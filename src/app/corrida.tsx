@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, View } from 'react-native';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Cta } from '@/components/onboarding/controls';
@@ -17,12 +17,11 @@ import { useNow } from '@/lib/now';
 import { useGps } from '@/lib/use-gps';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { colors, MODALITIES } from '@/theme';
+import { themed, useTheme } from '@/theme';
 import { isPaused, signalOf } from '@/workouts/run';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
 
-const { color } = MODALITIES.run;
 /** A explicação da bateria já apareceu sozinha uma vez neste aparelho. */
 const BATTERY_KEY = 'fitmeleon.corrida.bateria';
 /** Menos que isso, terminar pergunta se é para guardar. */
@@ -41,6 +40,8 @@ function leave() {
 
 /** Iniciar treino: tipo, antes de sair, contagem, gravando e fim. A gravação mora em `run-store`, e esta tela só mostra. */
 export default function CorridaScreen() {
+  const { color } = useTheme().modalities.run;
+  const styles = useStyles();
   const { user } = useAuth();
   const uid = user?.uid ?? NO_ACCOUNT;
   const demo = useDemo();
@@ -223,7 +224,7 @@ export default function CorridaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   loading: { marginTop: 120 },
-});
+}));

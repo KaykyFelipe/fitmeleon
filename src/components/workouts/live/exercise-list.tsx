@@ -1,14 +1,14 @@
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cta, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed } from '@/theme';
 import { countSeries } from '@/workouts/combos';
 import { comboText, count } from '@/workouts/describe';
 import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, repeatWorkout, start, type LiveSession } from '@/workouts/live';
@@ -28,6 +28,8 @@ type Props = {
 
 /** Montagem do treino sem ficha, antes de o relógio começar. */
 export function ExerciseList({ session, history, formDraft, color, clock, apply, onCancel }: Props) {
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
 
@@ -93,7 +95,7 @@ export function ExerciseList({ session, history, formDraft, color, clock, apply,
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { ...column, paddingHorizontal: 16, paddingTop: 4, paddingBottom: 24, gap: 12 },
   flex: { flex: 1, gap: 2 },
@@ -104,4 +106,4 @@ const styles = StyleSheet.create({
   target: { minWidth: 62, fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text, textAlign: 'center' },
   section: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text, marginTop: 6 },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.divider },
-});
+}));

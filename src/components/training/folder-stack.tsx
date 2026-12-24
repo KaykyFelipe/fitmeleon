@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
@@ -10,7 +10,7 @@ import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, GLIDE, MODALITIES, type WorkoutModality } from '@/theme';
+import { GLIDE, themed, useTheme, type WorkoutModality } from '@/theme';
 import { planMeta, type Plan } from '@/workouts/plans';
 
 /** Quanto de cada pasta de trás aparece. */
@@ -36,6 +36,8 @@ const ACTION: Record<WorkoutModality, { icon: IconName; label: string }> = {
 type ItemProps = { plan: Plan; depth: number; pile: number; order: number; meta: string; width: number; picked: string | null; onOpen: () => void; onPlay: () => void; onHold?: () => void };
 
 function Item({ plan, depth, pile, order, meta, width, picked, onOpen, onPlay, onHold }: ItemProps) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const enter = useSharedValue(reduce ? 1 : 0);
   const leave = useSharedValue(0);
@@ -58,7 +60,7 @@ function Item({ plan, depth, pile, order, meta, width, picked, onOpen, onPlay, o
 
   const front = depth === 0;
   const height = front ? FRONT : BACK;
-  const { color } = MODALITIES[plan.modality];
+  const { color } = modalities[plan.modality];
   const { icon, label } = ACTION[plan.modality];
   return (
     <Animated.View style={[styles.item, { top: order * STEP }, place]}>
@@ -125,19 +127,21 @@ export function FolderStack({ plans, history, now, width, onOpen, onPlay, onHold
 
 /** Lugar da primeira ficha, para quem ainda não tem nenhuma. */
 export function FirstFolder({ modality, width, onCreate }: { modality: WorkoutModality; width: number; onCreate: () => void }) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   return (
     <Tap onPress={onCreate} accessibilityLabel="Criar a primeira ficha">
       <Folder name="Sua primeira ficha" meta="Você escolhe o nome e o treino" modality={modality} width={width} height={FRONT} ghost gap={PLAY + 12} />
-      <View style={[styles.corner, styles.play, { backgroundColor: MODALITIES[modality].color }]}>
+      <View style={[styles.corner, styles.play, { backgroundColor: modalities[modality].color }]}>
         <MaterialCommunityIcons name="plus" size={28} color={colors.onColor} />
       </View>
     </Tap>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   item: { position: 'absolute', left: 0, right: 0 },
   corner: { position: 'absolute', right: 18, bottom: 142 - 35 - 29 - PLAY },
   play: { width: PLAY, height: PLAY, borderRadius: PLAY / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   nudge: { marginLeft: 2 },
-});
+}));

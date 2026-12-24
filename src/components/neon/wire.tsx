@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, core, TIME } from '@/theme';
+import { themed, TIME, useTheme } from '@/theme';
 import { useFlow } from './light';
 
 const WIDTH = 4;
@@ -20,6 +20,8 @@ type Props = {
 
 /** Fio de neon em pé, na altura de quem está em volta. Usa sombra nativa: cabe um em cada post do feed. */
 export function Wire({ color, on = true, delay, spark = 0, style }: Props) {
+  const { core } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const [height, setHeight] = useState(0);
   const filled = useFlow(on ? 1 : 0, delay);
@@ -43,9 +45,9 @@ export function Wire({ color, on = true, delay, spark = 0, style }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, dark }) => ({
   glass: { width: WIDTH, borderRadius: WIDTH / 2, backgroundColor: colors.glass, pointerEvents: 'none' },
   gas: { width: WIDTH, borderRadius: WIDTH / 2, alignItems: 'center' },
   core: { flex: 1, width: 1.5, borderRadius: 1, opacity: 0.85 },
-  spark: { position: 'absolute', top: 0, left: -1, width: WIDTH + 2, height: SPARK, borderRadius: 3, backgroundColor: '#ffffff' },
-});
+  spark: { position: 'absolute', top: 0, left: -1, width: WIDTH + 2, height: SPARK, borderRadius: 3, backgroundColor: dark ? '#ffffff' : colors.action },
+}));

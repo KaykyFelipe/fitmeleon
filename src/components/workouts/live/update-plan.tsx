@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Cta } from '@/components/onboarding/controls';
-import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { sameName } from '@/workouts/catalog';
 import { comboName } from '@/workouts/combos';
 import { count, joinNames } from '@/workouts/describe';
@@ -25,6 +25,8 @@ type Props = {
 
 /** Fim do treino: a ordem nova, com o bi-set, o drop-set e os exercícios de hoje podem ir para a ficha, juntos ou separados. */
 export function UpdatePlan({ plan, session, color, onAnswer, onClose }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { height } = useWindowDimensions();
   // Linhas inteiras e um pedaço da próxima, para se ver que a lista continua.
   const room = Math.max(4, Math.floor((height * 0.24) / ROW)) * ROW + 14;
@@ -95,7 +97,7 @@ export function UpdatePlan({ plan, session, color, onAnswer, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   check: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH },
   checkText: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 21, color: colors.text },
   box: { borderRadius: 18, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 4 },
@@ -106,4 +108,4 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   soft: { color: colors.text },
   tag: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 18, color: colors.onColor, borderRadius: 9, paddingHorizontal: 8, overflow: 'hidden' },
-});
+}));

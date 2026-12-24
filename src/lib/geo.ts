@@ -180,8 +180,8 @@ export function fitRoute(points: Point[], { width, height, pad, maxZoom = 17 }: 
   };
 }
 
-/** Estilo escuro do Mapbox, o mesmo na tela da corrida e no feed. */
-export const MAP_STYLE = 'mapbox/dark-v11';
+/** Estilo do Mapbox em cada modo, o mesmo na tela da corrida e no feed. */
+export const MAP_STYLE = { dark: 'mapbox/dark-v11', light: 'mapbox/light-v11' } as const;
 /** Brilho largo e fraco embaixo, faixa cheia em cima. */
 export const ROUTE_LINE = { glow: 14, glowOpacity: 0.3, line: 5 } as const;
 
@@ -189,13 +189,13 @@ export const ROUTE_LINE = { glow: 14, glowOpacity: 0.3, line: 5 } as const;
  * Endereço da imagem do mapa com o percurso em cima (docs/especificacao.md, seção 7).
  * `lines` são trechos em polyline; `width` e `height` em pontos, e a imagem vem em dobro (@2x).
  */
-export function mapboxStaticUrl(lines: string[], token: string, { width, height, color }: { width: number; height: number; color: string }): string {
+export function mapboxStaticUrl(lines: string[], token: string, { width, height, color, dark = true }: { width: number; height: number; color: string; dark?: boolean }): string {
   const hex = color.replace('#', '');
   const draw = (stroke: number, opacity: number) => lines.map((l) => `path-${stroke}+${hex}-${opacity}(${encodeURIComponent(l)})`);
   const overlay = [...draw(ROUTE_LINE.glow, ROUTE_LINE.glowOpacity), ...draw(ROUTE_LINE.line, 1)].join(',');
   const pad = Math.round(Math.min(width, height) * 0.13);
   return (
-    `https://api.mapbox.com/styles/v1/${MAP_STYLE}/static/${overlay}/auto/` +
+    `https://api.mapbox.com/styles/v1/${MAP_STYLE[dark ? 'dark' : 'light']}/static/${overlay}/auto/` +
     `${Math.round(width)}x${Math.round(height)}@2x?padding=${pad}&attribution=false&access_token=${encodeURIComponent(token)}`
   );
 }

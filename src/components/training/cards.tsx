@@ -8,13 +8,13 @@ import { CountUp } from '@/components/count-up';
 import { Flame } from '@/components/onboarding/art';
 import { Cta } from '@/components/onboarding/controls';
 import { useSvgId } from '@/components/onboarding/use-svg-id';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import { streak } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, mix } from '@/theme';
+import { fonts, mix, themed, useTheme } from '@/theme';
 import { weekCounts } from '@/workouts/day';
 import { count } from '@/workouts/describe';
 
@@ -47,6 +47,8 @@ function Wash({ from, to }: { from: string; to: string }) {
 
 /** Pegadas, uma a uma, como em uma trilha. */
 function Trail({ lit, color }: { lit: number; color: string }) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const size = useWindowDimensions().width < 360 ? 11 : 14;
   return (
@@ -54,7 +56,7 @@ function Trail({ lit, color }: { lit: number; color: string }) {
       {Array.from({ length: FEET }, (_, i) => (
         <Animated.View key={i} entering={reduce ? undefined : FadeInUp.duration(180).delay(200 + i * 45)}>
           <MaterialCommunityIcons
-            name="foot-print" size={size} color={i < lit ? mix(color, '#ffffff', 0.2) : mix(color, colors.background, 0.62)}
+            name="foot-print" size={size} color={i < lit ? lift(color, 0.2) : mix(color, colors.background, 0.62)}
             style={{ transform: [{ translateY: i % 2 ? 3 : -3 }, { rotate: '90deg' }, { scaleX: i % 2 ? 1 : -1 }] }}
           />
         </Animated.View>
@@ -65,11 +67,13 @@ function Trail({ lit, color }: { lit: number; color: string }) {
 
 /** Passos do dia, na cor do tipo de treino. Sem a conexão de saúde não há número: o cartão convida a conectar. */
 export function StepsCard({ steps, color, onConnect }: { steps: number | null; color: string; onConnect: () => void }) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const inside = (
     <>
       <Wash from={mix(color, colors.card, 0.58)} to={mix(color, colors.card, 0.82)} />
       <View style={styles.head}>
-        <MaterialCommunityIcons name="shoe-print" size={17} color={mix(color, '#ffffff', 0.35)} />
+        <MaterialCommunityIcons name="shoe-print" size={17} color={lift(color, 0.35)} />
         <Text style={styles.title}>Passos</Text>
       </View>
       {steps === null ? (
@@ -100,6 +104,8 @@ export function StepsCard({ steps, color, onConnect }: { steps: number | null; c
 
 /** Semanas seguidas na chama e os treinos das últimas oito em barrinhas. Conta todos os tipos de treino. */
 export function StreakMini({ activities, now }: { activities: Activity[]; now: Date }) {
+  const { colors, dark } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const { weeks } = streak(activities, now);
   const bars = weekCounts(activities, now);
@@ -133,11 +139,11 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
                     <Svg width="100%" height={height}>
                       <Defs>
                         <LinearGradient id={`${id}${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <Stop offset="0" stopColor={last ? '#ffd35c' : '#a5642a'} />
-                          <Stop offset="1" stopColor={last ? '#ff5140' : '#7a4a20'} />
+                          <Stop offset="0" stopColor={last ? '#ffd35c' : dark ? '#a5642a' : '#f0b984'} />
+                          <Stop offset="1" stopColor={last ? '#ff5140' : dark ? '#7a4a20' : '#dd9a5f'} />
                         </LinearGradient>
                       </Defs>
-                      <Rect width="100%" height={height} rx={n === 0 ? 2 : 3} fill={n === 0 ? '#5a3c22' : `url(#${id}${i})`} />
+                      <Rect width="100%" height={height} rx={n === 0 ? 2 : 3} fill={n === 0 ? (dark ? '#5a3c22' : '#f0d3b8') : `url(#${id}${i})`} />
                     </Svg>
                   </Animated.View>
                 );
@@ -155,6 +161,9 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
 
 /** Enquanto a conexão de saúde não existe, diz a verdade: o que vai chegar, de onde e que só a pessoa vê. */
 export function HealthSheet({ visible, onClose, color }: { visible: boolean; onClose: () => void; color: string }) {
+  const { colors } = useTheme();
+  const card = useCard();
+  const styles = useStyles();
   return (
     <Sheet visible={visible} onClose={onClose} title="Passos e calorias">
       <Text style={card.text}>
@@ -169,7 +178,7 @@ export function HealthSheet({ visible, onClose, color }: { visible: boolean; onC
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   /** Metade certa da linha, seja qual for o texto. */
   half: { flex: 1, minWidth: 0 },
@@ -185,12 +194,12 @@ const styles = StyleSheet.create({
   slim: { width: 46 },
   off: { opacity: 0.4 },
   count: { ...StyleSheet.absoluteFill, top: '40%', alignItems: 'center', justifyContent: 'center' },
-  weeks: { fontFamily: fonts.title, fontSize: 21, lineHeight: 25, color: colors.onColor },
+  weeks: { fontFamily: fonts.title, fontSize: 21, lineHeight: 25, color: colors.ink },
   small: { fontSize: 15 },
   bars: { height: BAR, flexDirection: 'row', alignItems: 'flex-end', gap: 3.5, marginTop: 3 },
   chart: { flex: 1, minWidth: 0 },
   /** As barras se ajustam à largura do cartão, até 6 pontos cada uma. */
   bar: { flex: 1, maxWidth: 6 },
-  under: { marginTop: 5, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: '#d9c3b4' },
+  under: { marginTop: 5, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: colors.soft },
   private: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-});
+}));

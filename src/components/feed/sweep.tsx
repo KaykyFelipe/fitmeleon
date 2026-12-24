@@ -3,10 +3,11 @@ import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { core, TIME } from '@/theme';
+import { TIME, useTheme } from '@/theme';
 
 /** A linha de luz que desce a tela uma vez quando a pessoa posta: o mural acende. */
 export function Sweep({ color, onEnd }: { color: string; onEnd: () => void }) {
+  const { core } = useTheme();
   const { height } = useWindowDimensions();
   const at = useSharedValue(0);
   useEffect(() => {

@@ -8,7 +8,7 @@ import { Tap } from '@/components/tap';
 import { RouteTail } from '@/components/workouts/run/route-tail';
 import { fitRoute, kmPoints, MAP_STYLE, ROUTE_LINE, splitRoute, type Point } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
-import { colors, MIN_TOUCH, mix } from '@/theme';
+import { MIN_TOUCH, themed, useTheme } from '@/theme';
 import type { LiveMapProps, RouteOverviewProps } from './run-map.types';
 
 export const HAS_MAP = MAPBOX_TOKEN !== '';
@@ -18,7 +18,6 @@ if (HAS_MAP) {
   Mapbox.setTelemetryEnabled(false);
 }
 
-const STYLE = `mapbox://styles/${MAP_STYLE}`;
 /** Perto o bastante para ler o nome das ruas. */
 const ZOOM = 16;
 /** Sem internet, tenta de novo de tempos em tempos. As ruas já vistas ficam guardadas no aparelho. */
@@ -79,6 +78,7 @@ const Band = memo(
 
 const KmMarks = memo(
   function KmMarks({ points, color }: { points: ReturnType<typeof kmPoints>; color: string }) {
+  const { colors } = useTheme();
     return (
       <ShapeSource id="km" shape={dots(points)}>
         <CircleLayer id="km-bola" style={{ circleRadius: 11, circleColor: colors.background, circleStrokeWidth: 2, circleStrokeColor: color }} />
@@ -91,6 +91,8 @@ const KmMarks = memo(
 
 /** Mapa de ruas da corrida, na tela inteira. A faixa cresce a cada passo. */
 export function LiveMap({ segments, color, here, top, bottom, locked = false, label }: LiveMapProps) {
+  const { dark, lift } = useTheme();
+  const styles = useStyles();
   const camera = useRef<Camera>(null);
   const [follow, setFollow] = useState(true);
   /** Voltando para a pessoa, o zoom vai junto com o lugar até chegar: uma ordem nova para a câmera cancela a anterior. */
@@ -121,7 +123,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
         <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
           <MapView
             style={styles.fill}
-            styleURL={STYLE}
+            styleURL={`mapbox://styles/${MAP_STYLE[dark ? 'dark' : 'light']}`}
             {...events}
             projection="mercator"
             preferredFramesPerSecond={30}
@@ -158,7 +160,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
       )}
       {!follow && !locked && !drawn && (
         <Tap style={[styles.center, { bottom: bottom + 14 }]} onPress={recenter} accessibilityLabel="Voltar para onde estou">
-          <MaterialCommunityIcons name="crosshairs-gps" size={25} color={mix(color, '#ffffff', 0.42)} />
+          <MaterialCommunityIcons name="crosshairs-gps" size={25} color={lift(color, 0.42)} />
         </Tap>
       )}
     </View>
@@ -167,6 +169,8 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
 
 /** O percurso inteiro sobre o mapa, parado: resumo e detalhe da atividade. Ocupa todo o espaço que recebe. */
 export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
+  const { colors, dark } = useTheme();
+  const styles = useStyles();
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const { missing, drawn, events } = useStreets();
   const all = segments.flat();
@@ -182,7 +186,7 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
       {!missing && (
         <MapView
           style={styles.fill}
-          styleURL={STYLE}
+          styleURL={`mapbox://styles/${MAP_STYLE[dark ? 'dark' : 'light']}`}
           {...events}
           projection="mercator"
           // No Android, a outra superfície não respeita os cantos redondos.
@@ -199,10 +203,10 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
           <Band id="percurso" segments={segments} color={color} version={all.length} />
           <KmMarks points={kmPoints(segments)} color={color} />
           <ShapeSource id="largada" shape={dots([all[0]])}>
-            <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
+            <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
           </ShapeSource>
           <ShapeSource id="chegada" shape={dots([all[all.length - 1]])}>
-            <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: '#ffffff' }} />
+            <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
           </ShapeSource>
         </MapView>
       )}
@@ -215,12 +219,12 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   fill: { flex: 1 },
   cover: { backgroundColor: colors.background },
   card: { borderRadius: 22, overflow: 'hidden' },
   center: {
-    position: 'absolute', right: 14, width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: MIN_TOUCH, backgroundColor: 'rgba(11, 12, 13, 0.86)', borderWidth: 1, borderColor: '#26344a',
+    position: 'absolute', right: 14, width: MIN_TOUCH + 4, height: MIN_TOUCH + 4, borderRadius: MIN_TOUCH, backgroundColor: colors.smoke, borderWidth: 1, borderColor: colors.skyLine,
     alignItems: 'center', justifyContent: 'center',
   },
-});
+}));

@@ -1,9 +1,9 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Answers } from '@/onboarding/flow';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { Cta, TextButton } from './controls';
 import { TailUnderline } from './handwriting';
 import { Reveal } from './reveal';
@@ -41,6 +41,7 @@ type Props = {
 
 /** Moldura de toda pergunta: frase curta, título, conteúdo em cascata e botão embaixo. */
 export function Step({ eyebrow, title, underline = false, children, cta, onCta, skip, footer, scroll = true }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { next, color, canContinue } = useStep();
 
@@ -80,7 +81,7 @@ export function Step({ eyebrow, title, underline = false, children, cta, onCta, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingVertical: 20, gap: 24 },
   head: { gap: 6 },
@@ -88,4 +89,4 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.title, fontSize: 28, lineHeight: 35, color: colors.text, textAlign: 'center' },
   underline: { alignItems: 'center' },
   footer: { paddingHorizontal: 24, paddingTop: 8, gap: 4 },
-});
+}));

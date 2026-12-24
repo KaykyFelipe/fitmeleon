@@ -2,7 +2,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 import { Linking, Platform } from 'react-native';
 
-import { MODALITIES } from '@/theme';
+import { MODALITY_COLORS } from '@/theme';
 import type { Fix } from '@/workouts/run';
 import { toFixes } from './gps';
 import { askNotifications } from './notifications';
@@ -37,7 +37,7 @@ export async function startRecorder(title: string) {
     foregroundService: {
       notificationTitle: title,
       notificationBody: 'O GPS está gravando. Toque para voltar.',
-      notificationColor: MODALITIES.run.color,
+      notificationColor: MODALITY_COLORS.dark.run,
       // Fechar o app na lista de recentes não derruba a gravação.
       killServiceOnDestroy: false,
     },

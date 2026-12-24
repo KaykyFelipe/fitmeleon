@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInUp, ZoomIn, type SharedValue } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { TailUnderline } from '@/components/onboarding/handwriting';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { comboName, countSeries, seriesAt } from '@/workouts/combos';
 import { count, joinNames, relativeDay } from '@/workouts/describe';
 import { MAX_SETS, rowName, sameRow, type DoneSet, type LiveItem, type Place } from '@/workouts/live';
@@ -86,8 +86,10 @@ type Props = {
 export function ExerciseCard({
   members, lines, now, restS, turn, editing, color, clock, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn,
 }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
-  const light = mix(color, '#ffffff', 0.45);
+  const light = lift(color, 0.45);
   const soft = mix(color, colors.background, 0.82);
   const together = members.length > 1;
   const active = members.filter((m) => !m.item.skipped);
@@ -227,7 +229,7 @@ export function ExerciseCard({
                     styles.row,
                     drop > 0 && styles.dropped,
                     together && k > 0 && lines[k - 1].round !== line.round && styles.round,
-                    { backgroundColor: row.done ? mix(color, colors.background, 0.72) : mine ? '#ffffff0d' : 'transparent' },
+                    { backgroundColor: row.done ? mix(color, colors.background, 0.72) : mine ? colors.veil : 'transparent' },
                     !reduce && { transitionProperty: 'backgroundColor', transitionDuration: 220 },
                   ]}>
                   {drop > 0 ? (
@@ -288,6 +290,7 @@ export function ExerciseCard({
 
 /** Feita a série, o visto entra com um pulo. */
 function Tick({ done }: { done: boolean }) {
+  const { colors } = useTheme();
   const reduce = useReduceMotion();
   const icon: IconName = 'check-bold';
   return (
@@ -297,8 +300,8 @@ function Tick({ done }: { done: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
-  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: '#131218', paddingHorizontal: 10, paddingVertical: PAD },
+const useStyles = themed(({ colors }) => ({
+  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: colors.panel, paddingHorizontal: 10, paddingVertical: PAD },
   top: { flexDirection: 'row', alignItems: 'center', minHeight: 54 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   flex: { flex: 1 },
@@ -329,11 +332,11 @@ const styles = StyleSheet.create({
   reps: { flex: 0.8, minWidth: 0 },
   /** 44 de altura: a borda clara é o campo, e a linha inteira ajuda no toque. */
   cell: { height: MIN_TOUCH, borderRadius: 14, borderWidth: 1.5, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
-  value: { fontFamily: fonts.title, fontSize: 19, color: '#a59ebc' },
+  value: { fontFamily: fonts.title, fontSize: 19, color: colors.lilac },
   lit: { color: colors.text },
   check: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   box: { width: MIN_TOUCH, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH, borderRadius: 22, marginTop: 6 },
   more: { flexDirection: 'row', gap: 8 },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
-});
+}));

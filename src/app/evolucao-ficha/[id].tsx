@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInUp, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Empty, Folder } from '@/components/neon';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
@@ -16,7 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, mix, MODALITIES, STAGGER } from '@/theme';
+import { fonts, STAGGER, themed, useTheme } from '@/theme';
 import { kg, shortDate } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { useMyPlans } from '@/workouts/plan-store';
@@ -32,12 +32,15 @@ const amount = (n: number, unit: 'kg' | 'rep.') => (unit === 'kg' ? kg(n) : `${n
 const changed = (diff: number, text: string) => (diff === 0 ? 'igual' : `${diff > 0 ? '+' : '−'}${text}`);
 
 function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
+  const { lift, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
   const width = Math.min(useWindowDimensions().width, 560) - 32;
   const [now] = useState(() => new Date());
-  const { color } = MODALITIES[plan.modality];
+  const { color } = modalities[plan.modality];
   const { workouts, unit, change, exercises } = planProgress(plan, history);
   // Em toneladas os números cabem dentro das barras.
   const tons = unit === 'kg' && Math.max(0, ...workouts.map((w) => w.value)) >= 1000;
@@ -99,7 +102,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
                         {e.from === null ? 'Feito em um destes treinos' : diff === 0 ? amount(e.to, e.unit) : `${e.from.toLocaleString('pt-BR')} para ${amount(e.to, e.unit)}`}
                       </Text>
                     </View>
-                    <Text style={[styles.gain, diff > 0 && { color: mix(color, '#ffffff', 0.45) }]} maxFontSizeMultiplier={1.2}>
+                    <Text style={[styles.gain, diff > 0 && { color: lift(color, 0.45) }]} maxFontSizeMultiplier={1.2}>
                       {e.from === null ? amount(e.to, e.unit) : changed(diff, amount(Math.abs(diff), e.unit))}
                     </Text>
                   </Tap>
@@ -121,6 +124,9 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
 
 /** A pasta de uma ficha de musculação por dentro dos números: a carga dos últimos treinos e a de cada exercício. */
 export default function EvolucaoFichaScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const plans = useMyPlans(user?.uid);
@@ -141,7 +147,7 @@ export default function EvolucaoFichaScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
@@ -150,8 +156,8 @@ const styles = StyleSheet.create({
   change: { fontFamily: fonts.title, fontSize: 44, lineHeight: 54, letterSpacing: -1, color: colors.onColor },
   wait: { fontSize: 17, lineHeight: 34, letterSpacing: 0 },
   section: { marginTop: 10, fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 24, color: colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1, borderColor: '#2c2640', backgroundColor: '#15131d', padding: 8, paddingRight: 16 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.panelLine, backgroundColor: colors.panel, padding: 8, paddingRight: 16 },
   flex: { flex: 1 },
   name: { fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },
   gain: { fontFamily: fonts.title, fontSize: 18, color: colors.textSecondary },
-});
+}));

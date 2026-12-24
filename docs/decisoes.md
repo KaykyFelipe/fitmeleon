@@ -104,6 +104,8 @@
 | 24/12/2026 | O contato do Fitmeleon é `fitmeleon.app@gmail.com`, no site e nos textos legais. O nome do responsável não aparece. A versão dos textos subiu, e o app pede novo aceite. | Cliente |
 | 24/12/2026 | O ícone do site na aba do navegador é o rosto preenchido, em fundo transparente. Substitui a versão com o halter, que não dava leitura. | Cliente |
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
+| 24/12/2026 | O app ganha o modo claro. O padrão segue o celular, e Configurações tem a escolha: Do celular, Claro ou Escuro. | Cliente |
+| 24/12/2026 | No modo claro, a logo usa o mesmo desenho e as mesmas cores, sem o brilho do neon, para não sumir no branco. O mapa e o vidro também clareiam. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
