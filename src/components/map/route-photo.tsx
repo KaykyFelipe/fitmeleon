@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Grid, RouteNeon, ROUTE_RATIO } from '@/components/feed/route-neon';
 import { drawing } from '@/feed/post';
 import { mapboxStaticUrl } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
-import { colors, mix } from '@/theme';
+import { colors, fonts, mix } from '@/theme';
 
 type Props = { route: string[]; color: string; width: number; height: number };
 
@@ -23,7 +23,13 @@ export function RoutePhoto({ route, color, width, height }: Props) {
       accessibilityRole="image"
       accessibilityLabel="Mapa do percurso, sem o começo e o fim">
       {url && failed !== url ? (
-        <Image source={url} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} onError={() => setFailed(url)} />
+        <>
+          <Image source={url} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} onError={() => setFailed(url)} />
+          {/* A imagem vem com a marca do Mapbox, que os termos deles não deixam tirar. O crédito em texto também é obrigatório: aqui ele vai sem a tarja branca. */}
+          <Text style={styles.credit} maxFontSizeMultiplier={1}>
+            © Mapbox © OpenStreetMap
+          </Text>
+        </>
       ) : (
         <>
           {!small && <Grid color={color} width={width} height={height} />}
@@ -34,4 +40,7 @@ export function RoutePhoto({ route, color, width, height }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ box: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({
+  box: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
+  credit: { position: 'absolute', right: 8, bottom: 5, fontFamily: fonts.body, fontSize: 9, lineHeight: 12, color: '#a9aeb5' },
+});

@@ -196,6 +196,6 @@ export function mapboxStaticUrl(lines: string[], token: string, { width, height,
   const pad = Math.round(Math.min(width, height) * 0.13);
   return (
     `https://api.mapbox.com/styles/v1/${MAP_STYLE}/static/${overlay}/auto/` +
-    `${Math.round(width)}x${Math.round(height)}@2x?padding=${pad}&access_token=${encodeURIComponent(token)}`
+    `${Math.round(width)}x${Math.round(height)}@2x?padding=${pad}&attribution=false&access_token=${encodeURIComponent(token)}`
   );
 }

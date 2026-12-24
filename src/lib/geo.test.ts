@@ -80,6 +80,9 @@ test('endereço da imagem do mapa: estilo, cor, token e tamanho', () => {
   const size = { width: 302, height: 200, color: '#3d8bff' };
   const url = mapboxStaticUrl([encodePolyline(straightLine(5))], 'pk.teste', size);
   assert.match(url, /mapbox\/dark-v11\/static\/path-14\+3d8bff-0\.3\(.+\),path-5\+3d8bff-1\(.+\)\/auto\/302x200@2x/);
+  // O crédito em texto o app escreve por cima, sem a tarja; a marca do Mapbox continua na imagem.
+  assert.match(url, /attribution=false/);
+  assert.doesNotMatch(url, /logo=false/);
   assert.match(url, /access_token=pk\.teste$/);
   // O Mapbox recusa endereço com mais de 8.192 letras. Os dois piores casos: maratona torta e vinte pausas.
   const token = `pk.${'x'.repeat(100)}`;

@@ -24,10 +24,10 @@ export const RUN_KIND_ORDER: RunKind[] = ['run', 'walk', 'ride', 'hike', 'trail'
 
 /** Lê o que veio do aparelho ou do banco. Sem tipo é corrida: as gravadas antes de existir a escolha. */
 export const toKind = (v: unknown): RunKind => RUN_KIND_ORDER.find((k) => k === v) ?? 'run';
-export const kindOf = (a: Activity): RunKind => toKind(a.run?.kind);
+export const kindOf = (a: Pick<Activity, 'run'>): RunKind => toKind(a.run?.kind);
 
 const metersOf = (a: Activity) => a.run?.distanceM ?? 0;
-export const isRide = (a: Activity) => a.run !== null && kindOf(a) === 'ride';
+export const isRide = (a: Pick<Activity, 'run'>) => a.run !== null && kindOf(a) === 'ride';
 /** Metros a pé. A pedalada fica de fora das somas: um passeio de bicicleta esconderia semanas de corrida. */
 export const footMeters = (a: Activity) => (isRide(a) ? 0 : metersOf(a));
 export const rideMeters = (a: Activity) => (isRide(a) ? metersOf(a) : 0);

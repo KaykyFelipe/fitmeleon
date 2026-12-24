@@ -6,21 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, TIME } from '@/theme';
 
-type Props = { visible: boolean; title: string; onClose: () => void; children: ReactNode };
+type Props = { visible: boolean; title: string; /** No lugar do título simples. */ header?: ReactNode; /** Contorno na cor do assunto. */ color?: string; onClose: () => void; children: ReactNode };
 
 /** Folha que sobe de baixo, para uma escolha curta ou uma explicação. Fecha fora dela ou com o voltar do celular. */
-export function Sheet({ visible, title, onClose, children }: Props) {
+export function Sheet({ visible, title, header, color, onClose, children }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   return (
     <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
       <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-        <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap)} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+        <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap)} style={[styles.sheet, { paddingBottom: insets.bottom + 20 }, color ? { borderColor: `${color}99`, boxShadow: `0 0 28px ${color}44` } : null]}>
           <View style={styles.handle} />
-          <Text style={styles.title} accessibilityRole="header">
-            {title}
-          </Text>
+          {header ?? (
+            <Text style={styles.title} accessibilityRole="header">
+              {title}
+            </Text>
+          )}
           {children}
         </Animated.View>
       </Animated.View>
