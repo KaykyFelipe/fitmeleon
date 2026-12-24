@@ -20,7 +20,7 @@ function start(): State {
   });
   return {
     posts: [
-      post('demo-caio', 'Caio', { type: 'run', text: 'Quebrei no 7, mas voltei andando firme.', place: 'Parque Ibirapuera', attachment: done('run'), likes: 41, comments: 2, at: hours(0.6) }),
+      post('demo-caio', 'Caio', { type: 'run', text: 'Quebrei no 7, mas voltei andando firme.', place: 'Parque Ibirapuera', attachment: done('run'), likes: 41, comments: 3, at: hours(0.6) }),
       post('demo-bia', 'Bia', { text: 'Costas em dia! Subi a carga.', attachment: done('gym'), likes: 128, comments: 0, at: hours(2) }),
       post('demo-lu', 'Lu', { type: 'meal', text: 'Marmita da semana pronta: arroz, feijão, frango e muita couve.', likes: 73, at: hours(4) }),
       post('demo-theo', 'Théo', { type: 'crossfit', text: 'Hoje saiu!', attachment: done('crossfit'), likes: 56, at: hours(9) }),
@@ -30,8 +30,9 @@ function start(): State {
     liked: [],
     comments: {
       'demo-caio': [
-        { id: 'c1', authorId: 'demo-bia', name: 'Bia', text: 'Voltar também é treino!', at: hours(0.5) },
-        { id: 'c2', authorId: 'demo-lu', name: 'Lu', text: 'Sábado vou junto.', at: hours(0.2) },
+        { id: 'c1', authorId: 'demo-bia', name: 'Bia', text: 'Voltar também é treino!', at: hours(0.5), parentId: null, likes: 4, replies: 1 },
+        { id: 'c2', authorId: 'demo-lu', name: 'Lu', text: 'Sábado vou junto.', at: hours(0.4), parentId: null, likes: 1, replies: 0 },
+        { id: 'c3', authorId: 'demo-caio', name: 'Caio', text: 'Treino de paciência, né?', at: hours(0.2), parentId: 'c1', likes: 2, replies: 0 },
       ],
     },
   };
@@ -45,6 +46,8 @@ const change = (next: Partial<State>) => {
   listeners.forEach((l) => l());
 };
 const edit = (id: string, by: (p: Post) => Post) => read().posts.map((p) => (p.id === id ? by(p) : p));
+
+const editComment = (post: string, id: string | null, by: (c: Comment) => Comment) => (read().comments[post] ?? []).map((c) => (c.id === id ? by(c) : c));
 
 export const useDemoFeed = (): State =>
   useSyncExternalStore(
@@ -63,7 +66,20 @@ export const demo = {
   like: (id: string, on: boolean) =>
     change({ posts: edit(id, (p) => ({ ...p, likes: p.likes + (on ? 1 : -1) })), liked: on ? [...read().liked, id] : read().liked.filter((x) => x !== id) }),
   comment: (id: string, comment: Comment) =>
-    change({ posts: edit(id, (p) => ({ ...p, comments: p.comments + 1 })), comments: { ...read().comments, [id]: [...(read().comments[id] ?? []), comment] } }),
-  uncomment: (id: string, commentId: string) =>
-    change({ posts: edit(id, (p) => ({ ...p, comments: p.comments - 1 })), comments: { ...read().comments, [id]: (read().comments[id] ?? []).filter((c) => c.id !== commentId) } }),
+    change({
+      posts: edit(id, (p) => ({ ...p, comments: p.comments + 1 })),
+      comments: { ...read().comments, [id]: [...editComment(id, comment.parentId, (c) => ({ ...c, replies: c.replies + 1 })), comment] },
+    }),
+  uncomment: (id: string, commentId: string) => {
+    const gone = (read().comments[id] ?? []).find((c) => c.id === commentId);
+    change({
+      posts: edit(id, (p) => ({ ...p, comments: p.comments - 1 })),
+      comments: { ...read().comments, [id]: editComment(id, gone?.parentId ?? null, (c) => ({ ...c, replies: c.replies - 1 })).filter((c) => c.id !== commentId) },
+    });
+  },
+  likeComment: (id: string, commentId: string, on: boolean) =>
+    change({
+      comments: { ...read().comments, [id]: editComment(id, commentId, (c) => ({ ...c, likes: c.likes + (on ? 1 : -1) })) },
+      liked: on ? [...read().liked, commentId] : read().liked.filter((x) => x !== commentId),
+    }),
 };

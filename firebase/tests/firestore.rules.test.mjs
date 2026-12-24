@@ -38,7 +38,7 @@ const photo = (uid, id) => ({
   url: 'https://firebasestorage.googleapis.com/v0/b/x/o/a.jpg', path: `users/${uid}/posts/${id}/0.jpg`, width: 10, height: 10,
 });
 
-/** Como o app faz: a energia e o contador entram juntos. `by` é quanto o contador anda. */
+/** Como o app faz: a curtida e o contador entram juntos. `by` é quanto o contador anda. */
 const like = (uid, id, by = 1, as = uid) => {
   const mine = db(uid);
   const batch = writeBatch(mine);
@@ -214,7 +214,7 @@ describe('posts', () => {
     await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { media: [{ ...photo('ana', 'p1'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { text: 'x'.repeat(2001) }));
   });
-  test('energia: em nome próprio, uma por pessoa, só em post visível e sempre com o contador', async () => {
+  test('curtida: em nome próprio, uma por pessoa, só em post visível e sempre com o contador', async () => {
     await seed(async (s) => {
       await setDoc(doc(s, 'posts/pub'), post('ana', 'public'));
       await setDoc(doc(s, 'posts/fol'), post('ana', 'followers'));
@@ -252,12 +252,92 @@ describe('posts', () => {
     await assertSucceeds(uncomment('bia', 'pub', 'c1'));
     await assertSucceeds(uncomment('ana', 'pub', 'c2'));
   });
-  test('apagar o post leva junto as energias e os comentários; outra pessoa não apaga', async () => {
+  /** Como o app faz: a resposta entra com o contador do post e o do comentário que ela responde. */
+  const reply = (uid, id, change = {}, count = { replyCount: increment(1), lastReply: id }) => {
+    const mine = db(uid);
+    const batch = writeBatch(mine);
+    batch.set(doc(mine, `posts/pub/comments/${id}`), {
+      authorId: uid, name: uid, text: 'também acho', parentId: 'c1', likeCount: 0, replyCount: 0, lastReply: null, createdAt: serverTimestamp(), ...change,
+    });
+    batch.update(doc(mine, 'posts/pub'), { commentCount: increment(1), lastComment: id });
+    if (count) batch.update(doc(mine, 'posts/pub/comments/c1'), count);
+    return batch.commit();
+  };
+  const unreply = (uid, id, by = -1) => {
+    const mine = db(uid);
+    const batch = writeBatch(mine);
+    batch.delete(doc(mine, `posts/pub/comments/${id}`));
+    batch.update(doc(mine, 'posts/pub'), { commentCount: increment(-1), lastComment: id });
+    if (by) batch.update(doc(mine, 'posts/pub/comments/c1'), { replyCount: increment(by), lastReply: id });
+    return batch.commit();
+  };
+  /** Curtida num comentário, com o contador dele. */
+  const likeComment = (uid, { on = true, by = on ? 1 : -1, as = uid, id = 'c1' } = {}) => {
+    const mine = db(uid);
+    const batch = writeBatch(mine);
+    const mark = doc(mine, `posts/pub/comments/${id}/likes/${as}`);
+    if (on) batch.set(mark, { createdAt: serverTimestamp() });
+    else batch.delete(mark);
+    if (by) batch.update(doc(mine, `posts/pub/comments/${id}`), { likeCount: increment(by) });
+    return batch.commit();
+  };
+  /** Comentário de antes das respostas, sem contador nenhum. */
+  const oldComment = () =>
+    seed(async (s) => {
+      await setDoc(doc(s, 'posts/pub'), { ...post('ana', 'public'), commentCount: 1 });
+      await setDoc(doc(s, 'posts/pub/comments/c1'), { authorId: 'bia', name: 'bia', text: 'boa!' });
+    });
+
+  test('responder a um comentário: só com o contador dele, e só a comentário que existe', async () => {
+    await oldComment();
+    await assertFails(reply('caio', 'r1', {}, null));
+    await assertFails(reply('caio', 'r1', {}, { replyCount: increment(2), lastReply: 'r1' }));
+    await assertFails(reply('caio', 'r1', { parentId: 'nada' }));
+    await assertFails(reply('caio', 'r1', { likeCount: 9 }));
+    await assertFails(reply('caio', 'r1', { authorId: 'bia' }));
+    await assertSucceeds(reply('caio', 'r1'));
+    await assertSucceeds(reply('ana', 'r2'));
+    // Contador e texto não mudam sozinhos, nem pelas mãos de quem escreveu.
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub/comments/c1'), { replyCount: 50, lastReply: 'r1' }));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub/comments/c1'), { text: 'outro' }));
+    await assertFails(unreply('bia', 'r1'));
+    await assertFails(unreply('caio', 'r1', 0));
+    await assertSucceeds(unreply('caio', 'r1'));
+    // O dono do post tira resposta dos outros. Sem o comentário de cima, a resposta ainda pode ser apagada.
+    await assertSucceeds(uncomment('bia', 'pub', 'c1'));
+    await assertSucceeds(unreply('ana', 'r2', 0));
+  });
+  test('curtir um comentário: uma por pessoa, em nome próprio e sempre com o contador', async () => {
+    await oldComment();
+    await assertFails(likeComment('caio', { by: 0 }));
+    await assertFails(likeComment('caio', { by: 2 }));
+    await assertFails(likeComment('caio', { as: 'ana' }));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/pub/comments/c1'), { likeCount: 99 }));
+    await assertSucceeds(likeComment('caio'));
+    await assertFails(likeComment('caio'));
+    await assertSucceeds(likeComment('ana'));
+    await assertFails(likeComment('bia', { on: false, as: 'caio' }));
+    await assertSucceeds(likeComment('caio', { on: false }));
+    await assertFails(likeComment('caio', { on: false }));
+    await assertSucceeds(likeComment('caio'));
+    await seed((s) => setDoc(doc(s, 'blocks/ana_dani'), { blockerId: 'ana', blockedId: 'dani' }));
+    await assertFails(likeComment('dani'));
+    await assertFails(reply('dani', 'r9'));
+    // Quem apaga o comentário leva junto as curtidas dele.
+    const mine = db('bia');
+    const batch = writeBatch(mine);
+    batch.delete(doc(mine, 'posts/pub/comments/c1'));
+    ['ana', 'caio'].forEach((u) => batch.delete(doc(mine, `posts/pub/comments/c1/likes/${u}`)));
+    batch.update(doc(mine, 'posts/pub'), { commentCount: increment(-1), lastComment: 'c1' });
+    await assertSucceeds(batch.commit());
+  });
+  test('apagar o post leva junto as curtidas e os comentários; outra pessoa não apaga', async () => {
     await seed(async (s) => {
       await setDoc(doc(s, 'posts/p1'), { ...post('ana', 'public'), likeCount: 12, commentCount: 12 });
       for (let i = 0; i < 12; i++) {
         await setDoc(doc(s, `posts/p1/likes/u${i}`), {});
         await setDoc(doc(s, `posts/p1/comments/c${i}`), { authorId: `u${i}`, name: 'u', text: 'oi' });
+        await setDoc(doc(s, `posts/p1/comments/c${i}/likes/u1`), {});
       }
     });
     const wipe = (uid, withPost = true) => {
@@ -266,6 +346,7 @@ describe('posts', () => {
       for (let i = 0; i < 12; i++) {
         batch.delete(doc(mine, `posts/p1/likes/u${i}`));
         batch.delete(doc(mine, `posts/p1/comments/c${i}`));
+        batch.delete(doc(mine, `posts/p1/comments/c${i}/likes/u1`));
       }
       if (withPost) batch.delete(doc(mine, 'posts/p1'));
       return batch.commit();

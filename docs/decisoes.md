@@ -82,6 +82,10 @@
 | 24/12/2026 | Curtir é um camaleão que se pinta ao toque, no lugar do raio "dar energia". Curtir, comentar e compartilhar ficam juntos à esquerda, nessa ordem. | Cliente |
 | 24/12/2026 | O treino no feed vira só o botão **Ver treino**, na linha dos ícones. Substitui a linha com nome e números. | Cliente |
 | 24/12/2026 | Comentar abre uma tela de resposta com o teclado aberto, tocar em qualquer espaço do post abre ele, e segurar a foto amplia. | Cliente |
+| 24/12/2026 | Comentários também têm curtir e responder, como no X. | Cliente |
+| 24/12/2026 | O menu "…" abre em cima do ponto tocado, só com **Excluir** no que é da pessoa, e pergunta antes. | Cliente |
+| 24/12/2026 | No post dos outros, o menu mantém Denunciar e Bloquear: a App Store e o Google Play exigem os dois em app com conteúdo de usuários. | Proposta do desenvolvimento |
+| 24/12/2026 | Tocar na foto abre só a foto, sem abrir o post. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

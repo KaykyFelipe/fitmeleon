@@ -2,7 +2,7 @@ rules_version = '2';
 
 // Regras de acesso do Fitmeleon (docs/especificacao.md, seções 6 e 9).
 // O servidor (Cloud Functions, SDK Admin) não passa por estas regras: é ele quem vai gravar seguidores, sequência,
-// medalhas, linha do tempo e o percurso público. Energia e comentários o app conta, preso às regras de posts.
+// medalhas, linha do tempo e o percurso público. Curtidas e comentários o app conta, preso às regras de posts.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -184,7 +184,7 @@ service cloud.firestore {
           && validAttachment(data.attachment);
       }
 
-      // Sem servidor, quem muda o contador é o app, e só junto com a energia ou o comentário que ele conta.
+      // Sem servidor, quem muda o contador é o app, e só junto com a curtida ou o comentário que ele conta.
       function countsLike() {
         let like = /databases/$(database)/documents/posts/$(postId)/likes/$(request.auth.uid);
         return changedOnly(['likeCount'])
@@ -237,9 +237,37 @@ service cloud.firestore {
       }
 
       match /comments/{commentId} {
+        function commentPath(id) {
+          return /databases/$(database)/documents/posts/$(postId)/comments/$(id);
+        }
+        // Comentário antigo não tem os contadores: vale zero.
+        function countOf(data, field) {
+          return data.get(field, 0);
+        }
+
+        // Responder a um comentário soma um nas respostas dele, na mesma gravação.
+        function parentCounts(parent, by) {
+          return getAfter(commentPath(parent)).data.replyCount == countOf(get(commentPath(parent)).data, 'replyCount') + by
+            && getAfter(commentPath(parent)).data.lastReply == commentId;
+        }
+        function countsLike() {
+          let like = /databases/$(database)/documents/posts/$(postId)/comments/$(commentId)/likes/$(request.auth.uid);
+          return changedOnly(['likeCount'])
+            && ((request.resource.data.likeCount == countOf(resource.data, 'likeCount') + 1 && !exists(like) && existsAfter(like))
+                || (request.resource.data.likeCount == countOf(resource.data, 'likeCount') - 1 && exists(like) && !existsAfter(like)));
+        }
+        function countsReply() {
+          let reply = commentPath(request.resource.data.lastReply);
+          return changedOnly(['replyCount', 'lastReply'])
+            && ((request.resource.data.replyCount == countOf(resource.data, 'replyCount') + 1
+                  && !exists(reply) && existsAfter(reply) && getAfter(reply).data.parentId == commentId)
+                || (request.resource.data.replyCount == countOf(resource.data, 'replyCount') - 1
+                  && exists(reply) && !existsAfter(reply) && get(reply).data.parentId == commentId));
+        }
+
         allow read: if canSeePost(post());
         allow create: if signedIn()
-          && request.resource.data.keys().hasOnly(['authorId', 'name', 'text', 'createdAt'])
+          && request.resource.data.keys().hasOnly(['authorId', 'name', 'text', 'createdAt', 'parentId', 'likeCount', 'replyCount', 'lastReply'])
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.name is string
           && request.resource.data.name.size() > 0
@@ -248,12 +276,40 @@ service cloud.firestore {
           && request.resource.data.text.size() > 0
           && request.resource.data.text.size() <= 1000
           && request.resource.data.createdAt == request.time
+          && countOf(request.resource.data, 'likeCount') == 0
+          && countOf(request.resource.data, 'replyCount') == 0
+          && request.resource.data.get('lastReply', null) == null
           && canSeePost(post())
           && postAfter().commentCount == post().commentCount + 1
-          && postAfter().lastComment == commentId;
+          && postAfter().lastComment == commentId
+          && (request.resource.data.get('parentId', null) == null || parentCounts(request.resource.data.parentId, 1));
+        // Ninguém muda o texto de um comentário: só os contadores, junto com a curtida ou a resposta que eles contam.
+        allow update: if canSeePost(post()) && (countsLike() || countsReply());
         allow delete: if (isUser(resource.data.authorId) || isUser(post().authorId))
           && (!existsAfter(doc('posts', postId))
-              || (postAfter().commentCount == post().commentCount - 1 && postAfter().lastComment == commentId));
+              || (postAfter().commentCount == post().commentCount - 1 && postAfter().lastComment == commentId
+                  && (resource.data.get('parentId', null) == null
+                      || !exists(commentPath(resource.data.parentId))
+                      || parentCounts(resource.data.parentId, -1))));
+
+        match /likes/{likerId} {
+          function comment() {
+            return get(commentPath(commentId)).data;
+          }
+          function commentAfter() {
+            return getAfter(commentPath(commentId)).data;
+          }
+          allow read: if canSeePost(post());
+          allow create: if isUser(likerId)
+            && request.resource.data.keys().hasOnly(['createdAt'])
+            && request.resource.data.createdAt == request.time
+            && canSeePost(post())
+            && commentAfter().likeCount == countOf(comment(), 'likeCount') + 1;
+          // Ao apagar o post ou o comentário, quem apaga leva junto as curtidas dele.
+          allow delete: if (isUser(post().authorId) && !existsAfter(doc('posts', postId)))
+            || ((isUser(post().authorId) || isUser(comment().authorId)) && !existsAfter(commentPath(commentId)))
+            || (isUser(likerId) && commentAfter().likeCount == countOf(comment(), 'likeCount') - 1);
+        }
       }
     }
 

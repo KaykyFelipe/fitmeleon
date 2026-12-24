@@ -14,6 +14,7 @@ import { toExercises } from '@/workouts/plan-store';
 import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
+import { knowLikes, type Liked } from './likes';
 import { deletePhotos, uploadPhotos, type LocalPhoto } from './photos';
 import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Comment, type Photo, type Post } from './post';
 
@@ -24,7 +25,6 @@ const MAX_COMMENTS = 200;
 const posts = () => collection(firebase().db, 'posts');
 const postDoc = (id: string) => doc(posts(), id);
 const commentsOf = (id: string) => collection(postDoc(id), 'comments');
-const likeDoc = (id: string, uid: string) => doc(postDoc(id), 'likes', uid);
 const blocks = () => collection(firebase().db, 'blocks');
 
 const numbers = (v: unknown) => (Array.isArray(v) ? v.map(num).filter((n) => n !== null) : []);
@@ -75,6 +75,21 @@ function toPost(snap: DocumentSnapshot): Post | null {
   };
 }
 
+/** Quanto a lista espera para já abrir com as curtidas certas. Numa rede ruim, ela abre sem elas. */
+const LIKES_WAIT_MS = 1500;
+
+/** Mostra a lista só quando já se sabe o que a pessoa curtiu nela. O que chega depois passa na frente do que esperava. */
+function withLikes(uid: string | undefined): (targets: Liked[], show: () => void) => void {
+  let turn = 0;
+  return (targets, show) => {
+    const mine = ++turn;
+    const wait = uid ? knowLikes(uid, targets) : null;
+    if (!wait) return show();
+    void Promise.race([wait, new Promise((r) => setTimeout(r, LIKES_WAIT_MS))]).then(() => mine === turn && show());
+  };
+}
+const likedPost = (p: Post): Liked => ({ postId: p.id, likes: p.likes });
+
 export type Blocked = { id: string; name: string };
 
 /** Quem a pessoa bloqueou e quem a bloqueou: os dois lados somem. `mine` são os que ela pode desbloquear. */
@@ -117,17 +132,22 @@ export function useFeed(uid: string | undefined): Remote<Post[]> {
     const since = Timestamp.fromMillis(Date.now() - FEED_DAYS * DAY_MS);
     const recent = [where('createdAt', '>=', since), orderBy('createdAt', 'desc')] as const;
     const stops = ([[setEveryone, query(posts(), where('visibility', '==', 'public'), ...recent, limit(MAX_POSTS))], [setMine, query(posts(), where('authorId', '==', uid), ...recent, limit(MAX_MINE))]] as const).map(
-      ([show, wanted]) =>
-        onSnapshot(
+      ([show, wanted]) => {
+        const ready = withLikes(uid);
+        return onSnapshot(
           wanted,
           { includeMetadataChanges: true },
           (snap) => {
             // Sem internet, "nenhum post" pode ser só falta de cópia no aparelho.
             if (snap.empty && snap.metadata.fromCache) show({ uid, error: true });
-            else show({ uid, value: snap.docs.map(toPost).filter((p) => p !== null) });
+            else {
+              const value = snap.docs.map(toPost).filter((p) => p !== null);
+              ready(value.map(likedPost), () => show({ uid, value }));
+            }
           },
           () => show({ uid, error: true }),
-        ),
+        );
+      },
     );
     return () => stops.forEach((stop) => stop());
   }, [uid]);
@@ -143,14 +163,22 @@ export function useFeed(uid: string | undefined): Remote<Post[]> {
 }
 
 /** Um post só, para a tela dele. `null` quando foi apagado ou a pessoa não pode ver. */
-export function usePost(id: string): Remote<Post | null> {
+export function usePost(id: string, uid: string | undefined): Remote<Post | null> {
   const sample = useDemo();
   const example = useDemoFeed();
   const [state, setState] = useState<Loaded<Post | null> | null>(null);
   useEffect(() => {
     if (sample || !id) return;
-    return onSnapshot(postDoc(id), (snap) => setState({ uid: id, value: toPost(snap) }), () => setState({ uid: id, value: null }));
-  }, [id, sample]);
+    const ready = withLikes(uid);
+    return onSnapshot(
+      postDoc(id),
+      (snap) => {
+        const value = toPost(snap);
+        ready(value ? [likedPost(value)] : [], () => setState({ uid: id, value }));
+      },
+      () => setState({ uid: id, value: null }),
+    );
+  }, [id, sample, uid]);
   return sample ? { status: 'ready', value: example.posts.find((p) => p.id === id) ?? null } : remote(state, id);
 }
 
@@ -161,57 +189,31 @@ export function useComments(id: string, uid: string | undefined): Remote<Comment
   const [state, setState] = useState<Loaded<Comment[]> | null>(null);
   useEffect(() => {
     if (sample || !id) return;
+    const ready = withLikes(uid);
     return onSnapshot(
       query(commentsOf(id), orderBy('createdAt', 'asc'), limit(MAX_COMMENTS)),
-      (snap) =>
-        setState({
-          uid: id,
-          value: snap.docs.map((c) => {
-            const d = c.data({ serverTimestamps: 'estimate' });
-            return { id: c.id, authorId: text(d.authorId), name: text(d.name) || 'Alguém', text: text(d.text), at: (d.createdAt?.toDate?.() as Date | undefined) ?? new Date() };
-          }),
-        }),
+      (snap) => {
+        const value = snap.docs.map((c): Comment => {
+          const d = c.data({ serverTimestamps: 'estimate' });
+          return {
+            id: c.id,
+            authorId: text(d.authorId),
+            name: text(d.name) || 'Alguém',
+            text: text(d.text),
+            at: (d.createdAt?.toDate?.() as Date | undefined) ?? new Date(),
+            parentId: text(d.parentId) || null,
+            likes: Math.max(0, num(d.likeCount) ?? 0),
+            replies: Math.max(0, num(d.replyCount) ?? 0),
+          };
+        });
+        ready(value.map((c) => ({ postId: id, commentId: c.id, likes: c.likes })), () => setState({ uid: id, value }));
+      },
       () => setState({ uid: id, error: true }),
     );
-  }, [id, sample]);
+  }, [id, sample, uid]);
   if (sample) return { status: 'ready', value: example.comments[id] ?? [] };
   const found = remote(state, id);
   return found.status === 'ready' ? { status: 'ready', value: found.value.filter((c) => !hidden.has(c.authorId)) } : found;
-}
-
-/** Se a pessoa já curtiu. O número vem do post; `toggle` acende na hora e desfaz se não gravar. */
-export function useEnergy(post: Post, uid: string | undefined): { on: boolean; toggle: () => void } {
-  const sample = useDemo();
-  const example = useDemoFeed();
-  const [found, setFound] = useState<{ key: string; on: boolean } | null>(null);
-  const [busy, setBusy] = useState(false);
-  const key = `${uid}/${post.id}`;
-  useEffect(() => {
-    if (sample || !uid) return;
-    let alive = true;
-    getDoc(likeDoc(post.id, uid)).then((snap) => alive && setFound({ key: `${uid}/${post.id}`, on: snap.exists() }), () => {});
-    return () => {
-      alive = false;
-    };
-  }, [post.id, sample, uid]);
-
-  const on = sample ? example.liked.includes(post.id) : found?.key === key && found.on;
-  const toggle = () => {
-    if (sample) return demo.like(post.id, !on);
-    // Sem saber se já deu, somar de novo seria recusado.
-    if (!uid || busy || found?.key !== key) return;
-    setBusy(true);
-    setFound({ key, on: !on });
-    const batch = writeBatch(firebase().db);
-    if (on) batch.delete(likeDoc(post.id, uid));
-    else batch.set(likeDoc(post.id, uid), { createdAt: serverTimestamp() });
-    batch.update(postDoc(post.id), { likeCount: increment(on ? -1 : 1) });
-    batch
-      .commit()
-      .catch(() => setFound({ key, on }))
-      .finally(() => setBusy(false));
-  };
-  return { on, toggle };
 }
 
 export const newPostId = () => (isDemo() ? `demo-${Date.now()}` : doc(posts()).id);
@@ -249,29 +251,39 @@ export async function deletePost(uid: string, post: Post) {
     getDocs(query(collection(postDoc(post.id), 'likes'), limit(MAX_COMMENTS))),
     getDocs(query(collection(firebase().db, 'users', uid, 'activities'), where('postId', '==', post.id), limit(1))),
   ]);
+  const inside = await Promise.all(comments.docs.filter((c) => (num(c.data().likeCount) ?? 0) > 0).map((c) => getDocs(query(collection(c.ref, 'likes'), limit(MAX_COMMENTS)))));
   const batch = writeBatch(firebase().db);
-  [...comments.docs, ...likes.docs].forEach((d) => batch.delete(d.ref));
+  [...comments.docs, ...likes.docs, ...inside.flatMap((l) => l.docs)].forEach((d) => batch.delete(d.ref));
   workouts.docs.forEach((d) => batch.update(d.ref, { postId: null }));
   batch.delete(postDoc(post.id));
   await withTimeout(batch.commit());
   await deletePhotos(post.photos);
 }
 
-export function addComment(uid: string, postId: string, name: string, body: string) {
-  if (isDemo()) return Promise.resolve(demo.comment(postId, { id: `demo-${Date.now()}`, authorId: 'eu', name, text: body, at: new Date() }));
+/** Responde ao post ou, com `parentId`, a um comentário dele. O post conta a conversa inteira; o comentário, só as respostas a ele. */
+export function addComment(uid: string, postId: string, parentId: string | null, name: string, body: string) {
+  if (isDemo()) return Promise.resolve(demo.comment(postId, { id: `demo-${Date.now()}`, authorId: 'eu', name, text: body, at: new Date(), parentId, likes: 0, replies: 0 }));
   const comment = doc(commentsOf(postId));
   const batch = writeBatch(firebase().db);
-  batch.set(comment, { authorId: uid, name, text: body, createdAt: serverTimestamp() });
+  batch.set(comment, { authorId: uid, name, text: body, parentId, likeCount: 0, replyCount: 0, lastReply: null, createdAt: serverTimestamp() });
   batch.update(postDoc(postId), { commentCount: increment(1), lastComment: comment.id });
+  if (parentId) batch.update(doc(commentsOf(postId), parentId), { replyCount: increment(1), lastReply: comment.id });
   return withTimeout(batch.commit());
 }
 
-export function removeComment(postId: string, commentId: string) {
-  if (isDemo()) return Promise.resolve(demo.uncomment(postId, commentId));
+/** As respostas a ele continuam na conversa, sem ele. */
+export async function removeComment(postId: string, { id: commentId, parentId }: Pick<Comment, 'id' | 'parentId'>) {
+  if (isDemo()) return demo.uncomment(postId, commentId);
+  const [likes, parent] = await Promise.all([
+    getDocs(query(collection(doc(commentsOf(postId), commentId), 'likes'), limit(MAX_COMMENTS))),
+    parentId ? getDoc(doc(commentsOf(postId), parentId)) : null,
+  ]);
   const batch = writeBatch(firebase().db);
   batch.delete(doc(commentsOf(postId), commentId));
+  likes.docs.forEach((l) => batch.delete(l.ref));
   batch.update(postDoc(postId), { commentCount: increment(-1), lastComment: commentId });
-  return withTimeout(batch.commit());
+  if (parent?.exists()) batch.update(parent.ref, { replyCount: increment(-1), lastReply: commentId });
+  await withTimeout(batch.commit());
 }
 
 /** O nome fica guardado para a lista de Configurações, onde dá para desfazer. */
