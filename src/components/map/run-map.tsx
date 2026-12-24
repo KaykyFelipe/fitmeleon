@@ -93,6 +93,8 @@ const KmMarks = memo(
 export function LiveMap({ segments, color, here, top, bottom, locked = false, label }: LiveMapProps) {
   const camera = useRef<Camera>(null);
   const [follow, setFollow] = useState(true);
+  /** Voltando para a pessoa, o zoom vai junto com o lugar até chegar: uma ordem nova para a câmera cancela a anterior. */
+  const rezoom = useRef(false);
   const { missing, drawn, events } = useStreets();
   const { lat, lng } = here;
   const { settled, tip, count } = splitRoute(segments);
@@ -102,6 +104,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
     if (!follow || missing) return;
     camera.current?.setCamera({
       centerCoordinate: [lng, lat],
+      zoomLevel: rezoom.current ? ZOOM : undefined,
       padding: { paddingTop: top, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 },
       animationMode: 'easeTo',
       animationDuration: 600,
@@ -109,7 +112,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
   }, [bottom, follow, lat, lng, missing, top]);
 
   const recenter = () => {
-    camera.current?.setCamera({ zoomLevel: ZOOM, animationMode: 'easeTo', animationDuration: 300 });
+    rezoom.current = true;
     setFollow(true);
   };
   return (
@@ -132,6 +135,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
             attributionPosition={{ bottom: bottom + 8, left: 104 }}
             onCameraChanged={(state) => {
               if (follow && state.gestures.isGestureActive) setFollow(false);
+              if (Math.abs(state.properties.zoom - ZOOM) < 0.01) rezoom.current = false;
             }}>
             <Camera
               ref={camera}
