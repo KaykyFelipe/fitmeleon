@@ -109,6 +109,13 @@
 | 24/12/2026 | O menu "…" e o segurar perdem a cor: saem a gota, o contorno de neon que piscava e o fio de luz. Cartão e opções aparecem juntos, na velocidade do X. Substitui o desenho próprio decidido no mesmo dia. | Cliente |
 | 24/12/2026 | Tocar na foto abre ela na tela inteira, com voltar e opções em cima e comentar e curtir embaixo, como no X. | Cliente |
 | 24/12/2026 | Na foto em tela cheia não há Seguir, Repostar nem Salvar, que aparecem no X: o app ainda não tem essas ações. | Proposta do desenvolvimento |
+| 24/12/2026 | Segurar é igual no app todo: a coisa se solta da lista e abre as opções no menu de vidro. Vale para post, comentário, ficha, exercício e atividade. Na pasta, substitui o segurar que abria direto a evolução. No treino ao vivo, segurar continua pegando o exercício para mudar a ordem. | Cliente |
+| 24/12/2026 | Dá para ordenar as fichas, arrastando ou pelo menu, e renomear sem abrir o editor. | Cliente |
+| 24/12/2026 | A pasta da frente é sempre a próxima da vez: arrumar a pilha recomeça o rodízio dali. | Proposta do desenvolvimento |
+| 24/12/2026 | Toda folha que sobe de baixo fecha puxando para baixo. | Cliente |
+| 24/12/2026 | O editor da ficha vira uma lista limpa, com uma folha por exercício, e explica bi-set, tri-set e drop-set. O músculo se escolhe pelo desenho do corpo. | Cliente pediu; o desenho é proposta do desenvolvimento |
+| 24/12/2026 | O mesmo exercício tem variações por equipamento, como tríceps na polia e com halter. Cada variação é um exercício, com carga e evolução próprias, porque o peso de um aparelho não vale para o outro. | Cliente pediu as variações; a carga separada é proposta do desenvolvimento |
+| 24/12/2026 | O catálogo ganha 27 variações, com o boneco de cada uma. Elas também precisam da revisão do profissional de educação física. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

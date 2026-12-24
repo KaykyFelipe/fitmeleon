@@ -141,6 +141,7 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
   const [sheet, setSheet] = useState<'health' | 'new' | null>(null);
+  const [sorting, setSorting] = useState(false);
   const [failed, setFailed] = useState(false);
   const { color } = modalities[sport];
 
@@ -179,8 +180,6 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
     router.push(workoutScreen(sport));
   };
   const show = (plan: Plan) => router.push({ pathname: '/ficha/[id]', params: { id: plan.id } });
-  // Só a musculação guarda carga, e a evolução da ficha é a da carga.
-  const evolve = sport === 'gym' ? (plan: Plan) => router.push({ pathname: '/evolucao-ficha/[id]', params: { id: plan.id } }) : undefined;
   const play = async (plan: Plan) => {
     // Sem conta não há onde guardar, e um treino já aberto só dá lugar com confirmação: a ficha explica os dois.
     if (!uid || open) return show(plan);
@@ -219,14 +218,27 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
             )}
 
             <View style={styles.head}>
-              <Text style={styles.section} accessibilityRole="header">
-                Minhas fichas
-              </Text>
-              <Tap style={styles.add} onPress={() => (free ? setSheet('new') : create())} accessibilityLabel={free ? 'Nova ficha ou treino sem ficha' : 'Nova ficha'}>
-                <View style={[styles.plus, { borderColor: `${color}80` }]}>
-                  <MaterialCommunityIcons name="plus" size={20} color={color} />
-                </View>
-              </Tap>
+              <View style={styles.flex}>
+                <Text style={styles.section} accessibilityRole="header">
+                  Minhas fichas
+                </Text>
+                {sorting && (
+                  <Animated.Text entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={styles.tip}>
+                    Arraste. A da frente é a próxima.
+                  </Animated.Text>
+                )}
+              </View>
+              {sorting ? (
+                <Tap style={[styles.ready, { backgroundColor: color }]} onPress={() => setSorting(false)}>
+                  <Text style={styles.readyText}>Pronto</Text>
+                </Tap>
+              ) : (
+                <Tap style={styles.add} onPress={() => (free ? setSheet('new') : create())} accessibilityLabel={free ? 'Nova ficha ou treino sem ficha' : 'Nova ficha'}>
+                  <View style={[styles.plus, { borderColor: `${color}80` }]}>
+                    <MaterialCommunityIcons name="plus" size={20} color={color} />
+                  </View>
+                </Tap>
+              )}
             </View>
             {failed && (
               <Text style={card.text} accessibilityRole="alert">
@@ -236,7 +248,7 @@ function SportArea({ sport }: { sport: WorkoutModality }) {
             {plans.status === 'error' ? (
               <Text style={card.text}>Não deu para carregar suas fichas. Confira a internet.</Text>
             ) : mine.length > 0 ? (
-              <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} onOpen={show} onPlay={play} onHold={evolve} />
+              <FolderStack plans={mine} history={list} now={now} width={width - SIDE * 2} uid={uid} sorting={sorting && mine.length > 1} onSorting={setSorting} onOpen={show} onPlay={play} />
             ) : (
               ready && (
                 <View>
@@ -309,6 +321,9 @@ const useStyles = themed(({ colors }) => ({
   section: { fontFamily: fonts.titleMedium, fontSize: 15, lineHeight: 20, color: colors.text, marginLeft: 4 },
   add: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   plus: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  tip: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary, marginLeft: 4 },
+  ready: { height: 36, paddingHorizontal: 18, marginRight: 6, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  readyText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
   resume: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48, paddingHorizontal: 14, borderRadius: 24, borderWidth: 1, backgroundColor: colors.card },
   resumeText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   start: { marginTop: 14 },

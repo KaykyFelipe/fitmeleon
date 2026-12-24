@@ -1,14 +1,23 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Pressable, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { Question } from '@/components/hold/drop';
+import { Holdable } from '@/components/hold/holdable';
+import { HoldMenu, useMenu, type Done, type Opened } from '@/components/hold/menu';
 import type { IconName } from '@/components/onboarding/controls';
 import { modalityLabel } from '@/components/profile/modality-picker';
+import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
+import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
+import { isDemo } from '@/profile/demo';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { activityLine, relativeDay } from '@/workouts/describe';
+import { deleteWorkout } from '@/workouts/save';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 
 export const MODALITY_ICON: Record<WorkoutModality, IconName> = { run: 'run', gym: 'dumbbell', crossfit: 'weight-lifter', home: 'home-variant' };
@@ -27,31 +36,67 @@ export function ModalityIcon({ modality, kind, size = 52 }: { modality: WorkoutM
   );
 }
 
-/** Uma atividade na lista. As primeiras surgem em cascata. */
+/** As opções de uma atividade. */
+function ActivityMenu({ activity, onOpen, onLeave, onClosed, ...opened }: Opened & Done & { activity: Activity; onOpen: () => void }) {
+  const { user } = useAuth();
+  const menu = useMenu({ onLeave, onClosed });
+  const [asking, setAsking] = useState(false);
+  const { close } = menu;
+  const erase = async () => {
+    if (isDemo()) return notify('Os dados de exemplo estão ligados: nada é apagado.', { bad: true });
+    try {
+      if (user) await deleteWorkout(user.uid, activity.id);
+      notify('Treino apagado');
+    } catch {
+      notify('Não deu para apagar. Confira a internet e tente de novo.', { bad: true });
+    }
+  };
+  return (
+    <HoldMenu
+      {...opened}
+      menu={menu}
+      options={[
+        { label: 'Ver detalhes', icon: 'chart-box-outline', onPress: () => close(onOpen) },
+        { label: 'Apagar treino', icon: 'trash-can-outline', danger: true, onPress: () => setAsking(true) },
+      ]}
+      open={{ label: 'Abrir o treino', onPress: onOpen }}
+      question={asking ? <Question title="Apagar este treino?" text="Ele sai do gráfico, da sequência e dos recordes." yes="Apagar" danger onYes={() => close(erase)} onNo={() => close()} /> : null}
+    />
+  );
+}
+
+/** Uma atividade na lista. As primeiras surgem em cascata. Segurar abre as opções. */
 export function ActivityRow({ activity, now, index }: { activity: Activity; now: Date; index: number }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
+  const open = () => router.push({ pathname: '/atividade/[id]', params: { id: activity.id } });
+  const content = (
+    <View style={styles.row}>
+      <ModalityIcon modality={activity.modality} kind={activity.run?.kind} />
+      <View style={styles.text}>
+        <Text style={styles.title} numberOfLines={1}>
+          {activity.title || activityLabel(activity)}
+        </Text>
+        <Text style={styles.sub}>
+          {activityLabel(activity)} · {relativeDay(activity.startAt, now)}
+        </Text>
+        <Text style={styles.numbers} numberOfLines={1}>
+          {activityLine(activity)}
+        </Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
+    </View>
+  );
   return (
     <Animated.View entering={reduce || index > 8 ? undefined : FadeInDown.duration(260).delay(index * 45)}>
-      <Pressable
-        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-        onPress={() => router.push({ pathname: '/atividade/[id]', params: { id: activity.id } })}
-        accessibilityRole="button">
-        <ModalityIcon modality={activity.modality} kind={activity.run?.kind} />
-        <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={1}>
-            {activity.title || activityLabel(activity)}
-          </Text>
-          <Text style={styles.sub}>
-            {activityLabel(activity)} · {relativeDay(activity.startAt, now)}
-          </Text>
-          <Text style={styles.numbers} numberOfLines={1}>
-            {activityLine(activity)}
-          </Text>
-        </View>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
-      </Pressable>
+      <Holdable radius={18} preview={() => content} menu={(opened, done) => <ActivityMenu {...opened} {...done} activity={activity} onOpen={open} />}>
+        {(row) => (
+          <Tap onPress={row.tapped(open)} accessibilityHint="Segure para ver as opções">
+            {content}
+          </Tap>
+        )}
+      </Holdable>
     </Animated.View>
   );
 }
@@ -62,7 +107,6 @@ const useStyles = themed(({ colors }) => ({
     flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder,
     backgroundColor: colors.card,
   },
-  pressed: { opacity: 0.7 },
   text: { flex: 1, gap: 2 },
   title: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   sub: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },

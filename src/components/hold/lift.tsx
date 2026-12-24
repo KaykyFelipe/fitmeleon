@@ -11,7 +11,7 @@ import { GLIDE, SNAP, themed, TIME } from '@/theme';
 import { LINE, PAD, Shade, type Box, type Room, type Spot } from './drop';
 
 export type Frame = { x: number; y: number; width: number; height: number };
-/** O dedo de quem segurou o post e ainda não soltou. */
+/** O dedo de quem segurou e ainda não soltou. */
 export type Finger = Spot & { on: boolean };
 
 /** O que se soltou da lista. */
@@ -23,6 +23,10 @@ export type Lifted = {
   radius: number;
   /** Só a foto ou o mapa: sem fundo, o de baixo aparece até ela carregar. */
   bare?: boolean;
+  /** Forma própria, como a pasta: sem fundo, sem sombra e sem cortar os cantos. */
+  loose?: boolean;
+  /** Mexer o dedo leva a coisa embora, em vez de escolher uma opção. */
+  carried?: boolean;
   finger: SharedValue<Finger>;
   preview: ReactNode;
   /** Já está desenhado por cima: o de baixo pode sumir. */
@@ -34,6 +38,8 @@ const GAP = 12;
 const CARD_RADIUS = 24;
 /** Quanto puxar para o cartão voltar para a lista. */
 const LET_GO = 120;
+/** Quanto escorregar o dedo para ele começar a escolher. */
+const SLIDE = 12;
 
 /** Onde o cartão e as opções cabem juntos: perto de onde o post estava, e sempre inteiros na tela. */
 export function placeLift(frame: Frame, height: number, menu: number, room: Room) {
@@ -50,6 +56,8 @@ type Props = {
   leave: SharedValue<number>;
   hover: SharedValue<number>;
   options: number;
+  /** O que o toque no cartão faz. */
+  label: string;
   onPick: (index: number) => void;
   onOpen: () => void;
   onClose: () => void;
@@ -57,12 +65,12 @@ type Props = {
 };
 
 /**
- * O post levantado da lista: vira um cartão, e as opções chegam com ele, logo embaixo.
+ * O que se levantou da lista: vira um cartão, e as opções chegam com ele, logo embaixo.
  * Puxar encolhe os dois juntos, como elástico; puxar mais devolve o post. Quem ainda não soltou o dedo pode escorregar até uma opção.
  */
-export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPick, onOpen, onClose, children }: Props) {
+export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label, onPick, onOpen, onClose, children }: Props) {
   const styles = useStyles();
-  const { frame, width: drawn, finger, preview, radius, bare, onReady } = lifted;
+  const { frame, width: drawn, finger, preview, radius, bare, loose, carried, onReady } = lifted;
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const open = useSharedValue(0);
@@ -123,11 +131,13 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPic
   useAnimatedReaction(
     () => finger.get(),
     (now, before) => {
+      if (carried) return;
       if (now.on) {
         const start = from.get() ?? { x: now.x, y: now.y };
         if (!from.get()) from.set(start);
         const at = place.get();
-        const chosen = under(now);
+        // As opções podem nascer debaixo do dedo parado: soltar sem mexer não escolhe nada.
+        const chosen = hover.get() >= 0 || Math.hypot(now.x - start.x, now.y - start.y) > SLIDE ? under(now) : -1;
         if (chosen !== hover.get()) {
           hover.set(chosen);
           if (chosen >= 0) scheduleOnRN(haptic.select);
@@ -178,7 +188,7 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPic
       left: between(frame.x, room.left),
       top: between(frame.y, top.get()),
       height: Math.max(0, between(frame.height / first, tall.get() / size)),
-      borderRadius: between(radius, CARD_RADIUS / size),
+      borderRadius: loose ? 0 : between(radius, CARD_RADIUS / size),
       // Voltando, ele se desfaz em cima do post, que já está lá embaixo.
       opacity: place.get() === null ? 0 : reduce ? open.get() * away : Math.min(1, away * 2.4),
       transform: [{ scale }],
@@ -194,8 +204,8 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPic
         <Shade style={behind} />
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [window.width / 2, frame.y + frame.height / 2, 0] }, group]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={tapped(onClose)} accessibilityRole="button" accessibilityLabel="Fechar o menu" />
-          <Animated.View style={[styles.card, bare && styles.bare, { width: drawn }, card]}>
-            <Pressable style={styles.fill} onPress={tapped(onOpen)} accessibilityRole="link" accessibilityLabel="Abrir o post">
+          <Animated.View style={[styles.card, bare && styles.bare, loose && styles.loose, { width: drawn }, card]}>
+            <Pressable style={styles.fill} onPress={tapped(onOpen)} accessibilityRole="link" accessibilityLabel={label}>
               <View style={styles.preview} onLayout={(e) => measure(e.nativeEvent.layout.height)}>
                 {preview}
               </View>
@@ -212,6 +222,7 @@ const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
   card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, boxShadow: `0 22px 60px ${shadow(0.6)}` },
   bare: { backgroundColor: 'transparent' },
+  loose: { backgroundColor: 'transparent', boxShadow: 'none', overflow: 'visible' },
   /** Fica solto do cartão, que corta o que não cabe: assim dá para medir a altura inteira. */
   preview: { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none' },
 }));

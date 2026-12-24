@@ -96,8 +96,9 @@ export function Folder({ name, meta, modality, width, height, depth = 0, side = 
   const ear = earLeft(side, width);
   const papers = first && !ghost;
 
+  // A frente nunca passa de fechada: inclinada para trás, por pouco que seja, o iPhone a desenha atrás do fundo e dos papéis, e ela some.
   const front = useAnimatedStyle(() => ({
-    transform: [{ perspective: width * 4.4 }, { rotateX: `${interpolate(p.get(), [-0.1, 0, 1, 1.3], [3, 0, OPEN_ANGLE, OPEN_ANGLE - 7], 'clamp')}deg` }],
+    transform: [{ perspective: width * 4.4 }, { rotateX: `${interpolate(p.get(), [0, 1, 1.3], [0, OPEN_ANGLE, OPEN_ANGLE - 7], 'clamp')}deg` }],
   }));
   /** A pilha de papéis fechada some enquanto eles saem em leque. */
   const stack = useAnimatedStyle(() => ({ opacity: interpolate(p.get(), [0.1, 0.5], [1, 0], 'clamp') }));

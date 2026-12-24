@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { Glass } from '@/components/glass';
 import type { IconName } from '@/components/onboarding/controls';
+import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, GLIDE, SNAP, themed, TIME, useTheme } from '@/theme';
@@ -48,6 +49,8 @@ type Props = {
   onPick: (index: number) => void;
   /** A pergunta em que o menu se transforma. */
   question: ReactNode;
+  /** Altura do meio da pergunta, em parte da tela. Com teclado, ela fica mais para cima. */
+  middle?: number;
 };
 
 // Fica fora da animação de propósito: escrita dentro dela, o otimizador do React a tira de lá e o app fecha no celular.
@@ -57,7 +60,7 @@ function between(a: number, b: number, t: number) {
 }
 
 /** O menu de vidro: cresce do ponto tocado e assenta na hora. Ao excluir, o mesmo vidro corre para o meio da tela e vira a pergunta. */
-export function Drop({ options, born, box, leave, stage, hover, onPick, question }: Props) {
+export function Drop({ options, born, box, leave, stage, hover, onPick, question, middle: at = 0.5 }: Props) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
@@ -73,7 +76,7 @@ export function Drop({ options, born, box, leave, stage, hover, onPick, question
     const s = stage.get();
     // Já no meio da tela, a pergunta não volta para o ponto tocado: só some no lugar.
     const size = reduce ? 1 : show.get() * (away + (1 - away) * s);
-    const middle = { left: (window.width - CONFIRM_WIDTH) / 2, top: (window.height - asked.get()) / 2 };
+    const middle = { left: (window.width - CONFIRM_WIDTH) / 2, top: window.height * at - asked.get() / 2 };
     return {
       left: between(box.left, middle.left, s),
       top: between(box.top, middle.top, s),
@@ -134,6 +137,42 @@ function Line({ option, index, hover, onPress }: { option: Option; index: number
   );
 }
 
+/** A pergunta de um menu, com as duas respostas lado a lado. Com um campo no meio, ela serve também para escrever. */
+export function Question({ title, text, yes, danger = false, disabled = false, onYes, onNo, children }: {
+  title: string;
+  text?: string;
+  yes: string;
+  danger?: boolean;
+  disabled?: boolean;
+  onYes: () => void;
+  onNo: () => void;
+  children?: ReactNode;
+}) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.ask}>
+      <Text style={styles.title} accessibilityRole="header">
+        {title}
+      </Text>
+      {text && <Text style={styles.text}>{text}</Text>}
+      <View style={styles.middle}>{children}</View>
+      <View style={styles.answers}>
+        <View style={styles.fill}>
+          <Tap style={styles.answer} onPress={onNo}>
+            <Text style={styles.answerText}>Cancelar</Text>
+          </Tap>
+        </View>
+        <View style={styles.fill}>
+          <Tap style={[styles.answer, disabled && styles.off]} onPress={onYes} disabled={disabled}>
+            <Text style={[styles.answerText, danger && { color: colors.danger }]}>{yes}</Text>
+          </Tap>
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /** Escurece o que está atrás. Não recebe toque: apagado, o iPhone o ignoraria. */
 export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) => {
   const styles = useStyles();
@@ -147,5 +186,14 @@ const useStyles = themed(({ colors, shadow }) => ({
   pressed: { backgroundColor: colors.veil },
   label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16 },
   question: { position: 'absolute', left: -1, top: -1, width: CONFIRM_WIDTH },
+  fill: { flex: 1 },
+  ask: { padding: 14, paddingTop: 22 },
+  title: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text, textAlign: 'center' },
+  text: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: colors.soft, textAlign: 'center', marginTop: 6, paddingHorizontal: 18 },
+  middle: { paddingTop: 22 },
+  answers: { flexDirection: 'row', gap: 8 },
+  answer: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
+  answerText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
+  off: { opacity: 0.4 },
   shade: { backgroundColor: colors.shade, pointerEvents: 'none' },
 }));

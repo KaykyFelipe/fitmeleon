@@ -191,11 +191,11 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
 
-**Biblioteca de exercícios.** Abre por "criar ficha". 62 movimentos (40 de musculação e 22 funcionais), com busca por nome, músculo no corpo e equipamento. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
+**Biblioteca de exercícios.** Abre por "criar ficha". 89 movimentos (67 de musculação e 22 funcionais), com busca por nome, músculo no corpo e equipamento. O mesmo exercício com outro equipamento é outro exercício, com a própria carga: supino reto na barra, com halteres e na máquina. A página do exercício tem o boneco fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. Os desenhos são próprios. O boneco mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
 **Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
 
-- **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios pelo boneco, com busca por nome, músculo ou equipamento. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida, não recomendação de carga.
+- **Montagem:** a pessoa repete o último treino de musculação ou escolhe os exercícios do mesmo jeito que na ficha. Cada um começa com as séries, a carga e as repetições da última vez. Sem histórico, começa em 3 séries de 10, com a barra vazia (20 kg), 5 kg ou só o peso do corpo. São pontos de partida, não recomendação de carga.
 - **Durante:** uma tabela com todos os exercícios, um cartão para cada. Cada linha é uma série, com o que foi feito da última vez, a carga, as repetições e o botão de marcar. Carga e repetições já vêm da última vez, em cinza; ficam brancas quando a pessoa muda ou marca. Carga acima da última vez fica lilás.
 - **Marcar:** em qualquer ordem, e tocar de novo desmarca. O exercício da vez tem a borda roxa e, quando ele termina, o próximo sobe para o alto da tela. Dá para adicionar e tirar séries.
 - **Mudar a ordem:** segurar o nome de um exercício por um terço de segundo encolhe os cartões em uma lista, com ele na mão. É só arrastar e soltar no lugar. As séries já feitas vão junto. Quem não consegue arrastar usa Subir e Descer nos três pontos do cartão.
@@ -219,9 +219,15 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 **Minhas fichas.** Cada ficha é uma pasta, e a pessoa dá o nome que quiser: "Segunda-feira", "A", "Perna pesada". As pastas de cada tipo têm orelha e marca próprias: halter, relevo do percurso, kettlebell e casa.
 
 - **Pilha:** as pastas sobem uma a uma. A próxima da vez fica na frente, com a cor cheia, os papéis e um botão. As outras aparecem atrás, só com o nome.
-- **Próxima da vez:** é a que segue a última feita, na ordem em que as fichas foram criadas, e depois da última volta para a primeira. Treino sem ficha não muda a vez. A pessoa pode abrir qualquer uma.
+- **Próxima da vez:** é a que segue a última feita, na ordem da pilha, e depois da última volta para a primeira. Quem arruma a pilha escolhe também a próxima: o rodízio recomeça da pasta que ficou na frente. Treino sem ficha não muda a vez. A pessoa pode abrir qualquer uma.
 - **Quantas:** até sete de cada tipo.
+- **Segurar a pasta:** ela se solta da pilha e abre as opções no mesmo menu de vidro dos posts: pôr como a próxima, ordenar, renomear, editar exercícios, ver evolução (só na Musculação), duplicar e apagar. Renomear é no próprio menu, sem abrir outra tela. Na ficha aberta, segurar a pasta abre as mesmas opções, menos as de ordem.
+- **Mudar a ordem:** segurar e arrastar, sem soltar, leva a pasta para outro lugar da pilha. Em "Ordenar fichas", todas ganham um risco e andam na hora, até tocar em Pronto. Quem não consegue arrastar usa "Pôr como a próxima".
 - **Criar e editar:** o "+" oferece nova ficha ou treinar sem ficha. São até 20 exercícios, em ordem. Sem nome, a ficha recebe um sugerido pelo conteúdo. O que não foi salvo fica guardado no aparelho, um rascunho por tipo.
+- **A lista da ficha:** cada exercício é um cartão com o boneco, o nome, as séries e o equipamento. Tocar abre a folha dele. Segurar abre as opções: editar, fazer bi-set, subir, descer e tirar. O risco da direita arrasta na hora; soltar em cima de outro faz bi-set.
+- **A folha do exercício:** o equipamento, as séries, as repetições (com as contagens mais comuns a um toque), o bi-set e o drop-set, cada um com uma linha de explicação. Trocar o equipamento troca o exercício no mesmo lugar, com as mesmas séries.
+- **Bi-set e tri-set:** a pessoa marca com quem fazer junto, e um desenho mostra a volta: os exercícios colados e o descanso só no fim. Na lista, os que se fazem juntos ficam em um cartão só, com as letras A, B e C e "sem descanso" entre eles.
+- **Escolher exercícios:** primeiro o músculo, em dez recortes do corpo com ele aceso; depois, se quiser, o equipamento. As variações do mesmo exercício ficam em um cartão só, e tocar no equipamento muda o boneco e o nome. Dá para pôr vários de uma vez. A busca é pelo nome, e o que não existe pode ser criado.
 
 | Tipo | O que a ficha guarda |
 |---|---|
@@ -230,8 +236,8 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 | Crossfit | Formato (For Time, AMRAP, EMOM ou outro) e movimentos, com o total de repetições, que pode ficar em branco |
 | Casa | Rounds (1 a 20) e exercícios, com as repetições de cada round |
 
-- **Abrir:** a pasta tocada sobe, as outras caem, a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições, e diz se tem bi-set ou drop-set.
-- **Evolução da ficha:** só na Musculação. Segurar a pasta, na aba Treinos ou na ficha aberta, abre a evolução dela; o botão de gráfico na ficha faz o mesmo. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
+- **Abrir:** as outras pastas caem, e a tocada continua do mesmo lugar até a tela da ficha, onde a frente tomba e os três primeiros exercícios saem em leque, em papéis. Embaixo, a lista inteira. Na Musculação, cada exercício mostra todas as séries da última vez, com carga e repetições, e diz se tem bi-set ou drop-set. Segurar um exercício deixa trocar o equipamento sem abrir o editor.
+- **Evolução da ficha:** só na Musculação. Abre pelo botão de gráfico na ficha e pela opção "Ver evolução", ao segurar a pasta. A própria pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
 - **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha, com o bi-set e o drop-set já montados. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar treino.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
@@ -423,13 +429,13 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. A tela do tipo já está pronta embaixo |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
-| Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |
+| Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, as outras caem em 240 ms, e ela vai do lugar em que estava até a tela da ficha |
 | Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
 | Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
 | Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
 | Curtir | A língua vai e volta em 220 ms, o camaleão pula com mola e a cor corre da cabeça ao rabo em 320 ms. Com menos movimento ligado, só muda de cor |
 | Menu "…" | Cresce do ponto tocado com mola curta e assenta em 200 ms, só com o vidro. Fecha em 150 ms |
-| Segurar o post | Ele cresce 2% em 300 ms e se solta com a mesma mola do menu, que chega junto. Nada pisca nem muda de cor |
+| Segurar post, pasta, exercício ou atividade | A coisa cresce 2% em 300 ms e se solta com a mesma mola do menu, que chega junto. Nada pisca nem muda de cor |
 | Excluir | O post falha e apaga como um tubo, e a lista fecha o espaço em 260 ms |
 | Aviso no alto | Cai de trás da ilha do iPhone, abre e some depois de 2,2 segundos (4,2 quando algo deu errado) |
 | Campo de comentar | Abre em cartão com mola e fecha em 180 ms |
@@ -439,7 +445,9 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
 | Linha que se desenha | 800 ms |
 | Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
-| Pasta aberta | A frente tomba 62°, com mola, a luz sai de dentro e os papéis saem em leque |
+| Pasta aberta | A frente tomba 62°, com mola, a luz sai de dentro e os papéis saem em leque. Ao fechar, os papéis entram primeiro, e só então a frente sobe, sem passar do ponto |
+| Arrumar as fichas | A pasta vai com o dedo, as outras abrem espaço com mola e o celular vibra a cada lugar |
+| Folha que sobe de baixo | Sobe em 320 ms e desce com o dedo. Solta depois de 110 pontos, ou com um puxão, ela sai; antes disso, volta |
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
@@ -459,7 +467,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
 | `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, elevação e `splits`, os segundos de cada quilômetro completo), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
-| `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série), formato do WOD, rounds, datas | o dono | o dono |
+| `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série), formato do WOD, rounds, `orderedAt` (quando a pessoa arrumou a pilha), datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |

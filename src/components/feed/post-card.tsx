@@ -16,7 +16,7 @@ import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
 import { Held } from './held';
 import { Bubble, ShareUp } from './icons';
-import type { Frame } from './lift';
+import type { Frame } from '@/components/hold/lift';
 import { LikeChameleon } from './like-chameleon';
 import { PhotoViewer } from './photo-viewer';
 import { PostHead } from './post-head';

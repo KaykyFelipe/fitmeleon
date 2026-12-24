@@ -99,6 +99,17 @@ export const MOVES = {
   shrug: { front: true, a: { sh: [115, 47], hip: [108, 88], ft: [110, 152], kn: [109, 120], ha: [126, 99] }, b: { sh: [115, 37], ha: [126, 89] }, bend: { el: -1 } },
   abduct: { front: true, a: { sh: [115, 50], hip: [108, 96], ft: [110, 146], kn: [109, 108], ha: [124, 98] }, b: { ft: [138, 146], kn: [138, 106] }, bend: { el: -1 }, prop: 'M76 116H124M100 116V148' },
   adduct: { front: true, a: { sh: [115, 50], hip: [108, 96], ft: [138, 146], kn: [138, 106], ha: [124, 98] }, b: { ft: [110, 146], kn: [109, 108] }, bend: { el: -1 }, prop: 'M76 116H124M100 116V148' },
+  /** O mesmo movimento com outro equipamento. */
+  chestPress: { a: { sh: [82, 54], hip: [84, 98], ft: [116, 148], ha: [100, 70] }, b: { ha: [134, 60] }, prop: SEAT },
+  seatedPress: { a: { sh: [82, 54], hip: [84, 98], ft: [116, 148], ha: [96, 54] }, b: { ha: [88, 1] }, prop: SEAT },
+  machineRow: { a: { sh: [88, 54], hip: [84, 98], ft: [116, 148], ha: [138, 68] }, b: { sh: [84, 54], ha: [100, 76] }, prop: 'M66 110H110M88 110V148M112 74V104M112 104H136V148' },
+  cableCurl: { a: { ...STAND, ha: [108, 91] }, b: { ha: [120, 50] }, cable: [172, 148] },
+  cableFront: { a: { ...STAND, ha: [104, 92] }, b: { ha: [150, 42] }, arc: true, cable: [50, 148] },
+  cableLateral: { front: true, a: { sh: [115, 42], hip: [108, 86], ft: [110, 150], kn: [109, 118], ha: [126, 94] }, b: { ha: [167, 44] }, bend: { el: -1 }, arc: true, cable: [100, 148] },
+  cableSkull: { a: { sh: [72, 96], hip: [116, 98], ft: [152, 148], ha: [68, 44] }, b: { ha: [46, 72] }, bend: { el: 1 }, prop: 'M50 110H132M62 110V148M122 110V148', cable: [28, 146] },
+  cableOverhead: { a: { ...STAND, ha: [96, -12] }, b: { ha: [80, 24] }, bend: { el: 1 }, cable: [50, 148] },
+  cableCrunch: { a: { sh: [94, 70], hip: [84, 112], ft: [56, 148], ha: [112, 48] }, b: { sh: [120, 96], ha: [134, 74] }, bend: { el: 1 }, cable: [150, -26] },
+  kickback: { a: { sh: [122, 66], hip: [84, 88], ft: [96, 150], ha: [104, 104] }, b: { ha: [70, 80] }, bend: { el: 1 }, arc: false },
 } as const satisfies Record<string, MoveShape>;
 
 export type MoveId = keyof typeof MOVES;

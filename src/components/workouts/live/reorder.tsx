@@ -70,8 +70,13 @@ export type Held = { item: number; y: number; released: 'done' | 'canceled' | nu
 /** Onde vai cair: no lugar `to` ou, para fazer juntos, em cima de `onto`. */
 type Spot = { to: number; onto: number | null };
 
-type Props = {
-  blocks: LiveItem[][];
+/** O que a lista mostra de cada exercício: o do treino ao vivo ou o da ficha. */
+type Named = { name: string };
+
+type Props<T extends Named> = {
+  blocks: T[][];
+  /** A linha de baixo do nome. */
+  note: (block: T[]) => string;
   held: Held;
   /** Quais dá para fazer junto com o que está na mão. */
   joinable: boolean[];
@@ -81,9 +86,10 @@ type Props = {
   onDone: (to: number, onto: number | null) => void;
 };
 
-const nameOf = (block: LiveItem[]) => block.map((e) => e.name).join(' + ');
+const nameOf = (block: Named[]) => block.map((e) => e.name).join(' + ');
 
-function progress(block: LiveItem[]) {
+/** No treino: quantas séries já foram. */
+export function progress(block: LiveItem[]) {
   const made = block.reduce((sum, e) => sum + madeSeries(e), 0);
   const all = block.reduce((sum, e) => sum + seriesOf(e.sets).length, 0);
   const text = made === all ? 'Feito' : `${block.every((e) => e.skipped) ? 'Pulado · ' : ''}${made} de ${count(all, 'série', 'séries')}`;
@@ -94,7 +100,7 @@ function progress(block: LiveItem[]) {
  * Enquanto um exercício está na mão, os cartões viram linhas baixas, para a lista inteira caber perto do dedo. Entre dois, ele muda de lugar;
  * em cima de um, como quem junta dois apps em uma pasta, vira bi-set.
  */
-export function Reorder({ blocks, held, joinable, drag, color, clock, onDone }: Props) {
+export function Reorder<T extends Named>({ blocks, note, held, joinable, drag, color, clock, onDone }: Props<T>) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -237,7 +243,7 @@ export function Reorder({ blocks, held, joinable, drag, color, clock, onDone }: 
                     {nameOf(block)}
                   </Text>
                   <Text style={styles.text} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                    {progress(block)}
+                    {note(block)}
                   </Text>
                 </View>
                 <MaterialCommunityIcons name="drag-horizontal-variant" size={24} color={mine ? colors.text : colors.textSecondary} />

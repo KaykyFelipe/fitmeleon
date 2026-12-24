@@ -39,6 +39,8 @@ export type Plan = {
   format: WodFormat | null;
   /** Só no treino em casa. */
   rounds: number | null;
+  /** Quando a pessoa arrumou a pilha, em milissegundos. A partir daí, a vez começa da primeira. */
+  orderedAt?: number;
 };
 
 export const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'] as const;
@@ -66,13 +68,20 @@ export const freeLetter = (plans: Plan[]): string | null => LETTERS.find((l) => 
 /** A lista de treinos vem do mais novo para o mais antigo. */
 export const lastDone = (plan: Plan, history: Activity[]): Activity | undefined => history.find((a) => a.planId === plan.id);
 
-/** As fichas a partir da próxima da vez: a que vem depois da última feita. Sem nenhuma feita, começa na primeira. */
+/**
+ * As fichas a partir da próxima da vez: a que vem depois da última feita. Sem nenhuma feita, começa na primeira.
+ * Quem arruma a pilha escolhe também a próxima: só contam os treinos feitos depois disso.
+ */
 export function rotation(plans: Plan[], history: Activity[]): Plan[] {
   const sorted = byLetter(plans);
-  const last = history.find((a) => sorted.some((p) => p.id === a.planId));
+  const since = Math.max(0, ...plans.map((p) => p.orderedAt ?? 0));
+  const last = history.find((a) => a.startAt.getTime() > since && sorted.some((p) => p.id === a.planId));
   const next = last ? (sorted.findIndex((p) => p.id === last.planId) + 1) % sorted.length : 0;
   return [...sorted.slice(next), ...sorted.slice(0, next)];
 }
+
+/** As fichas na ordem que a pessoa deu, com a primeira sendo a próxima da vez. */
+export const reordered = (plans: Plan[], now: number): Plan[] => plans.slice(0, LETTERS.length).map((p, i) => ({ ...p, letter: LETTERS[i], orderedAt: now }));
 
 const midnight = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
 
@@ -164,20 +173,48 @@ export function dropText(e: PlanExercise): string | null {
   return names.length === 1 ? `Drop-set na ${names[0]} série` : `Drop-set na ${names.slice(0, -1).join(', ')} e ${names[names.length - 1]} séries`;
 }
 
-/** Liga o drop-set na última série, ou tira todos. */
-export const toggleDrop = (list: PlanExercise[], i: number): PlanExercise[] =>
-  list.map((e, j) => (j === i ? { ...e, drops: hasDrops(e) ? [] : dropped(e, e.sets - 1, 1) } : e));
+/** Em quais séries a carga baixa. `custom` é o que veio de um treino feito, série por série. */
+export type DropWhere = 'none' | 'last' | 'all' | 'custom';
+export function dropWhere(e: PlanExercise): DropWhere {
+  if (!hasDrops(e)) return 'none';
+  const on = Array.from({ length: e.sets }, (_, k) => (e.drops?.[k] ?? 0) > 0);
+  if (e.sets > 1 && on.every(Boolean)) return 'all';
+  return on.findIndex(Boolean) === e.sets - 1 ? 'last' : 'custom';
+}
+export const setDrops = (list: PlanExercise[], i: number, where: Exclude<DropWhere, 'custom'>): PlanExercise[] =>
+  list.map((e, j) => (j === i ? { ...e, drops: where === 'none' ? [] : Array.from({ length: e.sets }, (_, k) => (where === 'all' || k === e.sets - 1 ? 1 : 0)) } : e));
 
-/** Dá para fazer o exercício junto com o de cima, ou ele já é. */
-export const canJoinUp = (list: PlanExercise[], i: number): boolean => {
+/** O mesmo exercício com outro equipamento, no mesmo lugar e com as mesmas séries. Se ele já está na ficha, nada muda. */
+export const swapExercise = (list: PlanExercise[], i: number, name: string): PlanExercise[] =>
+  list.some((e, j) => j !== i && sameName(e.name) === sameName(name)) ? list : list.map((e, j) => (j === i ? { ...e, name } : e));
+
+/** Faz estes exercícios, e só eles, juntos, no lugar do primeiro. Com um só, ele volta a ficar sozinho. */
+export function together(list: PlanExercise[], members: number[]): PlanExercise[] {
+  const mine = [...members].sort((a, b) => a - b).slice(0, MAX_TOGETHER);
+  if (mine.length === 0) return list;
+  const at = blockAt(list, mine[0]);
+  const blocks = blocksOf(list).flatMap((b, k) => {
+    const rest = b.filter((i) => !mine.includes(i));
+    if (k !== at) return [rest];
+    // Quem estava junto e vinha antes continua antes.
+    return [rest.filter((i) => i < mine[0]), mine, rest.filter((i) => i > mine[0])];
+  });
+  return fromBlocks(list, blocks.filter((b) => b.length > 0));
+}
+
+/** Leva um exercício, ou um bi-set inteiro, para outro lugar da fila. */
+export function moveBlockTo(list: PlanExercise[], from: number, to: number): PlanExercise[] {
   const blocks = blocksOf(list);
-  const mine = blockAt(list, i);
-  return i > 0 && (Boolean(list[i]?.joined) || canJoin(blocks[mine - 1], blocks[mine]));
-};
+  if (from === to || !blocks[from] || !blocks[to]) return list;
+  return fromBlocks(list, spliced(spliced(blocks, from, 1), to, 0, blocks[from]));
+}
 
-/** Junta com o exercício de cima, ou separa dele. */
-export const toggleJoin = (list: PlanExercise[], i: number): PlanExercise[] =>
-  canJoinUp(list, i) ? list.map((e, j) => (j === i ? { ...e, joined: !e.joined } : e)) : list;
+/** Dois blocos viram um, com o que chegou logo depois. */
+export function joinBlocksIn(list: PlanExercise[], from: number, onto: number): PlanExercise[] {
+  const blocks = blocksOf(list);
+  if (!canJoin(blocks[from], blocks[onto])) return list;
+  return fromBlocks(list, blocks.map((b, k) => (k === onto ? [...b, ...blocks[from]] : b)).filter((_, k) => k !== from));
+}
 
 /** Quem fazia bi-set com ele fica sozinho, e não junto com o de cima. */
 export const removeExercise = (list: PlanExercise[], i: number): PlanExercise[] =>
@@ -195,16 +232,6 @@ export const stepMeters = (list: PlanExercise[], i: number, up: boolean): PlanEx
     const step = now < 1000 || (now === 1000 && !up) ? 100 : 500;
     return { ...e, meters: Math.min(50_000, Math.max(100, now + (up ? step : -step))) };
   });
-
-/** Dentro do bi-set, troca com o de cima. O primeiro dele, ou um exercício sozinho, sobe com o bloco inteiro. */
-export function moveUp(list: PlanExercise[], i: number): PlanExercise[] {
-  if (i <= 0 || i >= list.length) return list;
-  const blocks = blocksOf(list);
-  const mine = blockAt(list, i);
-  const at = blocks[mine].indexOf(i);
-  if (at > 0) return fromBlocks(list, blocks.map((b, k) => (k === mine ? spliced(b, at - 1, 2, i, b[at - 1]) : b)));
-  return fromBlocks(list, spliced(blocks, mine - 1, 2, blocks[mine], blocks[mine - 1]));
-}
 
 /** Nome para quem não escreveu nenhum: a distância na corrida e, no resto, os músculos ("Peito e tríceps"). */
 export const suggestedName = (exercises: PlanExercise[], modality: WorkoutModality = 'gym'): string =>

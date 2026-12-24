@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import { bodyPaint, lastDays } from './body-paint.ts';
-import { EXERCISES, findExercise, searchExercises } from './catalog.ts';
+import { EXERCISES, findExercise, searchExercises, variantsOf } from './catalog.ts';
 import { suggestions } from './exercises.ts';
 import { BONES, FIGURE_BOX, figureFrame, moveBox, MOVES, type MoveId, type MoveShape } from './figure.ts';
 import { BODY, MUSCLE_IDS, MUSCLES } from './muscles.ts';
@@ -25,6 +25,18 @@ test('catálogo: sem nome repetido, e todo músculo tem desenho e exercício pri
   assert.equal(findExercise('Exercício que inventei'), undefined);
 });
 
+test('variações: mesmo músculo principal, um exercício por equipamento', () => {
+  for (const e of EXERCISES) {
+    const all = variantsOf(e.name);
+    if (all.length === 0) continue;
+    assert.ok(all.includes(e), e.name);
+    assert.ok(all.every((v) => v.primary === e.primary), e.name);
+    assert.equal(new Set(all.map((v) => v.equipment)).size, all.length, e.name);
+  }
+  assert.deepEqual(variantsOf('triceps na polia').map((e) => e.equipment), ['Polia', 'Halteres']);
+  assert.deepEqual(variantsOf('Exercício que inventei'), []);
+});
+
 test('busca por nome, músculo e equipamento', () => {
   assert.equal(searchExercises({ text: 'triceps polia' }, MUSCLES)[0].name, 'Tríceps na polia');
   const chest = searchExercises({ muscle: 'chest' }, MUSCLES);
@@ -41,7 +53,7 @@ test('sugestões: o que a pessoa já usou vem antes, e o músculo também encont
   const back = suggestions('gym', 'costas', []);
   assert.ok(back.length > 3 && back.every((n) => findExercise(n)?.primary === 'back'));
   assert.equal(findExercise(suggestions('moves', 'costas', [])[0])?.kind, 'functional');
-  assert.deepEqual(suggestions('gym', 'Stiff', []), []);
+  assert.deepEqual(suggestions('gym', 'Face pull', []), []);
 });
 
 test('boneco: ossos não esticam e nada sai do quadro', () => {

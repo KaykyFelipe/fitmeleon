@@ -25,7 +25,7 @@ import { BodyMap, type BodyColors } from '../body-map';
 import { ExerciseCard, lineTop, ROW, type Editing, type Field } from './exercise-card';
 import { GoBar } from './go-bar';
 import { Keypad } from './keypad';
-import { Reorder, type Held } from './reorder';
+import { progress, Reorder, type Held } from './reorder';
 import { RestBar } from './rest-bar';
 
 /** Duração do treino. Tocar pausa. */
@@ -350,7 +350,7 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
         </ScrollView>
         {held && (
           <Reorder
-            blocks={blocks.map((b) => b.map((i) => items[i]))} held={held} joinable={blocks.map((_, b) => canPair(session, held.item, b))} drag={drag} color={color}
+            blocks={blocks.map((b) => b.map((i) => items[i]))} note={progress} held={held} joinable={blocks.map((_, b) => canPair(session, held.item, b))} drag={drag} color={color}
             clock={clock} onDone={place}
           />
         )}

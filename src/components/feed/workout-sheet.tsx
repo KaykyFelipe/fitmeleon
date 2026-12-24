@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, type SharedValue } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
-import { Sheet } from '@/components/sheet';
+import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { BodyMap } from '@/components/workouts/body-map';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
@@ -74,7 +74,7 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
         });
   const title = attachment.title || 'Treino';
   // Os dois lados iguais: o título fica no meio.
-  const end = copy ? 78 : MIN_TOUCH - 10;
+  const end = copy ? 84 : MIN_TOUCH - 10;
   const header = (
     <View style={styles.header}>
       <View style={{ width: end }}>
@@ -92,7 +92,9 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
               {copy.state === 'busy' ? (
                 <ActivityIndicator size="small" color={colors.onColor} />
               ) : (
-                <Text style={[styles.useText, copy.state === 'plans' && { color: light }]}>{copy.state === 'plans' ? 'Fichas' : 'Usar'}</Text>
+                <Text style={[styles.useText, copy.state === 'plans' && { color: light }]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+                  {copy.state === 'plans' ? 'Fichas' : 'Usar'}
+                </Text>
               )}
             </View>
           </Tap>
@@ -102,7 +104,7 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
   );
   return (
     <Sheet visible title={title} color={color} onClose={onClose} header={header}>
-      <ScrollView style={{ maxHeight: window.height * 0.68 }} contentContainerStyle={styles.content} onLayout={(e) => setWidth(e.nativeEvent.layout.width)} showsVerticalScrollIndicator={false}>
+      <SheetScroll style={{ maxHeight: window.height * 0.68 }} contentContainerStyle={styles.content} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {copy?.message && (
           <Text style={styles.message} accessibilityRole="alert">
             {copy.message}
@@ -148,7 +150,7 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
             ))}
           </View>
         )}
-      </ScrollView>
+      </SheetScroll>
     </Sheet>
   );
 }
@@ -158,8 +160,8 @@ const useStyles = themed(({ colors }) => ({
   right: { alignItems: 'flex-end' },
   close: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: -11, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, fontFamily: fonts.title, fontSize: 18, lineHeight: 23, color: colors.text, textAlign: 'center' },
-  use: { minWidth: 72, height: 34, paddingHorizontal: 16, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  useText: { fontFamily: fonts.title, fontSize: 14.5, color: colors.onColor },
+  use: { minWidth: 72, height: 34, paddingHorizontal: 12, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  useText: { fontFamily: fonts.title, fontSize: 14.5, lineHeight: 19, color: colors.onColor },
   content: { gap: 16, paddingBottom: 8 },
   message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.soft },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
