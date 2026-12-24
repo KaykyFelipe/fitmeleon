@@ -1,10 +1,10 @@
-import { BlurView } from 'expo-blur';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Blur } from '@/components/glass';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { GLIDE, ignite, TIME } from '@/theme';
@@ -201,8 +201,7 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
     <GestureDetector gesture={pull}>
       <View style={styles.fill}>
         <Animated.View style={[StyleSheet.absoluteFill, behind]}>
-          {/* O desfoque do Android não alcança o que está atrás de uma janela: lá, o fundo só escurece. */}
-          {Platform.OS !== 'android' && <BlurView style={StyleSheet.absoluteFill} intensity={14} tint="dark" />}
+          <Blur intensity={14} />
         </Animated.View>
         <Shade style={behind} />
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [window.width / 2, frame.y + frame.height / 2, 0] }, group]}>

@@ -222,6 +222,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text, textAlign: 'center' },
   text: { fontFamily: fonts.body, fontSize: 14.5, lineHeight: 20, color: '#b3b8bf', textAlign: 'center', marginTop: 6, marginBottom: 22, paddingHorizontal: 18 },
   answers: { flexDirection: 'row', gap: 8 },
-  answer: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: '#32363c' },
+  answer: { height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255, 255, 255, 0.13)' },
   answerText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
 });

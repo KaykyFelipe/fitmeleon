@@ -391,6 +391,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 - **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
 - **Área de toque:** no mínimo 44 × 44.
 - **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
+- **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade e os avisos. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque escuro com um fio de luz na borda. No Android 11 ou anterior, e nos avisos do Android, o fundo é quase fechado, sem desfoque.
 - **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. A aba do treino é a exceção: aberta, tem sempre a cor do tipo.
 
 ### Neon
@@ -420,7 +421,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
 | Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
 | Curtir | A língua vai e volta em 220 ms, o camaleão pula com mola e a cor corre da cabeça ao rabo em 320 ms. Com menos movimento ligado, só muda de cor |
-| Menu "…" | Uma gota na cor do post nasce no ponto tocado e estica; a cor escorre em 320 ms e sobra o vidro escuro. Fechando, volta a ser gota em 210 ms |
+| Menu "…" | Uma gota na cor do post nasce no ponto tocado e estica; a cor escorre em 320 ms e sobra o vidro. Fechando, volta a ser gota em 210 ms |
 | Segurar o post | Ele cresce 2% em 420 ms e se solta com mola. O contorno falha e acende como neon, e a gota do menu pinga do fio de luz |
 | Excluir | O post falha e apaga como um tubo, e a lista fecha o espaço em 260 ms |
 | Aviso no alto | Cai de trás da ilha do iPhone, abre e some depois de 2,2 segundos (4,2 quando algo deu errado) |
@@ -515,7 +516,7 @@ Garmin Connect: depois da versão 1
 | Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
-| Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
+| Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque escuro. Uma peça só, `src/components/glass.tsx` |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |

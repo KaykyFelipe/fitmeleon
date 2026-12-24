@@ -3,9 +3,12 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Modal, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 
+import { Glass } from '@/components/glass';
 import { useReduceMotion } from '@/lib/motion';
 import { MODALITY_ORDER } from '@/profile/stats';
 import { colors, fonts, MIN_TOUCH, MODALITIES, type WorkoutModality } from '@/theme';
+
+const MENU_RADIUS = 16;
 
 /** Fora dos posts, "Treino" aparece como Musculação, para não confundir com as outras modalidades. */
 export const modalityLabel = (m: WorkoutModality) => (m === 'gym' ? 'Musculação' : MODALITIES[m].label);
@@ -41,6 +44,7 @@ export function ModalityPicker({ value, onChange }: Props) {
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel="Fechar" />
         {anchor && (
           <Animated.View entering={reduce ? undefined : FadeInUp.duration(160)} style={[styles.menu, anchor]}>
+            <Glass radius={MENU_RADIUS} />
             {MODALITY_ORDER.map((m) => (
               <Pressable
                 key={m}
@@ -70,7 +74,7 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   text: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   menu: {
-    position: 'absolute', width: 168, padding: 6, gap: 2, borderRadius: 16, backgroundColor: '#202326', borderWidth: 1, borderColor: colors.cardBorder,
+    position: 'absolute', width: 168, padding: 6, gap: 2, borderRadius: MENU_RADIUS, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255, 255, 255, 0.22)',
   },
   option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 10 },
   optionActive: { backgroundColor: 'rgba(255,255,255,0.08)' },

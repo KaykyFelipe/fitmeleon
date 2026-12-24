@@ -1,13 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { BlurView } from 'expo-blur';
-import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState, type ComponentProps, type ComponentRef, type RefObject } from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Glass } from '@/components/glass';
 import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -44,23 +43,6 @@ const NO_POST = ['treinos', 'evolucao'];
 
 /** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o botão não cobrirem nada. */
 export const useTabBarSpace = (withPost = true): number => useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (withPost ? FAB_SIZE + 6 : 0);
-
-/** Fora do Liquid Glass, um fio de luz em volta faz a cápsula parecer vidro. */
-const RIM = 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)';
-
-/** Vidro da barra: Liquid Glass no iPhone com iOS 26 ou superior; desfoque com tinta escura nos outros. */
-function Glass({ target }: { target?: RefObject<ComponentRef<typeof View> | null> }) {
-  if (Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable()) {
-    return <GlassView style={StyleSheet.absoluteFill} glassEffectStyle="regular" colorScheme="dark" />;
-  }
-  return (
-    <>
-      {/* No Android 11 ou anterior o desfoque pesa: fica só o fundo translúcido. */}
-      <BlurView style={StyleSheet.absoluteFill} intensity={45} tint="dark" blurTarget={target} blurMethod="dimezisBlurViewSdk31Plus" />
-      <View style={[StyleSheet.absoluteFill, styles.tint]} />
-    </>
-  );
-}
 
 function Face({ icon, label, color }: { icon: IconName; label: string; color: string }) {
   return (
@@ -196,7 +178,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
       <View style={[styles.rail, { bottom: margin }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <Animated.View style={[styles.capsule, capsule]} accessibilityRole="tablist">
-            <Glass target={blurTargets?.[current]} />
+            <Glass radius={TAB_BAR_HEIGHT / 2} target={blurTargets?.[current]} />
             <View style={[styles.row, { width: inner }]}>
               {state.routes.map((route, index) => {
                 const focused = state.index === index;
@@ -237,7 +219,6 @@ const styles = StyleSheet.create({
   layer: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
   rail: { position: 'absolute', left: SIDE_MARGIN, right: SIDE_MARGIN, height: TAB_BAR_HEIGHT, pointerEvents: 'box-none' },
   capsule: { height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, overflow: 'hidden', borderWidth: BORDER, borderColor: 'rgba(255, 255, 255, 0.22)' },
-  tint: { backgroundColor: 'rgba(15, 17, 22, 0.72)', borderRadius: TAB_BAR_HEIGHT / 2, boxShadow: RIM },
   /** Largura fixa: ao recolher, a cápsula corta a fileira em vez de espremer os ícones. */
   row: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: BAR_PADDING },
   item: { height: TAB_BAR_HEIGHT, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },

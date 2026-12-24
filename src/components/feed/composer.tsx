@@ -4,6 +4,7 @@ import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, Vi
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Glass, type Target } from '@/components/glass';
 import { Wire } from '@/components/neon';
 import { Tap } from '@/components/tap';
 import { MAX_COMMENT } from '@/feed/post';
@@ -16,12 +17,15 @@ const FACE = 30;
 const QUOTE = 52;
 const BAR = 46;
 const LINE = 21;
+const RADIUS = 26;
 
 type Props = {
   field: RefObject<ComponentRef<typeof TextInput> | null>;
   /** A quem a pessoa responde, e o que essa pessoa disse. */
   to: { name: string; text: string; isPost: boolean };
   me: string;
+  /** A lista que passa por baixo do campo. */
+  behind: Target;
   color: string;
   text: string;
   onChange: (text: string) => void;
@@ -33,7 +37,7 @@ type Props = {
 };
 
 /** O campo de comentar flutua no fim da tela. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon. */
-export function Composer({ field, to, me, color, text, onChange, busy, message, onSend, onExpand }: Props) {
+export function Composer({ field, to, me, behind, color, text, onChange, busy, message, onSend, onExpand }: Props) {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const typing = useKeyboardOpen();
@@ -61,6 +65,7 @@ export function Composer({ field, to, me, color, text, onChange, busy, message, 
       </Animated.View>
       <View style={[styles.place, { paddingBottom: typing ? 8 : Math.max(insets.bottom, 12) }]}>
         <View style={styles.card}>
+          <Glass radius={RADIUS} target={behind} />
           <Animated.View style={[StyleSheet.absoluteFill, styles.rim, { borderColor: `${color}aa`, boxShadow: `0 0 22px ${color}33` }, rim]} />
           <Animated.View style={[styles.quote, quote]} aria-hidden={!wide}>
             <View style={styles.side}>
@@ -126,10 +131,10 @@ const styles = StyleSheet.create({
   shade: { flex: 1, backgroundColor: 'rgba(5, 6, 7, 0.55)' },
   place: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, pointerEvents: 'box-none' },
   card: {
-    width: '100%', maxWidth: 540, alignSelf: 'center', borderRadius: 26, paddingHorizontal: 14, backgroundColor: '#1c1f23', borderWidth: 1, borderColor: '#33373d',
+    width: '100%', maxWidth: 540, alignSelf: 'center', borderRadius: RADIUS, paddingHorizontal: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255, 255, 255, 0.22)',
     boxShadow: '0 10px 34px rgba(0, 0, 0, 0.55)',
   },
-  rim: { margin: -1, borderRadius: 26, borderWidth: 1, pointerEvents: 'none' },
+  rim: { margin: -StyleSheet.hairlineWidth, borderRadius: RADIUS, borderWidth: 1, pointerEvents: 'none' },
   quote: { flexDirection: 'row', gap: 12, overflow: 'hidden' },
   side: { width: FACE, alignItems: 'center', paddingTop: 12, marginLeft: 3 },
   wire: { flex: 1, marginTop: 7, marginBottom: -4 },
