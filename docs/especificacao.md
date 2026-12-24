@@ -520,6 +520,7 @@ Garmin Connect: depois da versão 1
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |
+| Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais, o boneco e o corpo do código do app |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
 
@@ -547,6 +548,8 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
+
+**Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
 **Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
@@ -589,5 +592,7 @@ Depois da versão 1: Garmin direto, desafios, plano semanal, Premium e, se fizer
 | Tela do Novo post | Prévia em vídeo aprovada em 23/12/2026; o menu do Fitmeleon app v2.mp4 não vale mais |
 | 12 medalhas em PNG, 800 × 1100 | Fitmeleon medalhas v2.zip |
 | Logos e ícones por modalidade, em SVG e PNG | Fitmeleon logos v4.zip |
+| Logos novas, em neon | Nome em `assets/brand/`; rosto e halter em `site/publico/img/marca/`, das imagens enviadas em 24/12/2026 |
+| Site | `site/`, com guia em `site/LEIA-ME.md` |
 
 Preços, limites e regras das lojas foram consultados em dezembro de 2026.
