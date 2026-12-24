@@ -3,12 +3,11 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-23.2';
-export const LEGAL_DATE = '23 de dezembro de 2026';
+export const LEGAL_VERSION = '2026-12-24.1';
+export const LEGAL_DATE = '24 de dezembro de 2026';
 
-/** Preencher antes do lançamento (docs/decisoes.md, "Ainda em aberto"). */
-const CONTACT = '[e-mail de contato, a definir]';
-const OWNER = '[nome ou razão social do responsável, a definir]';
+/** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
+export const CONTACT = 'fitmeleon.app@gmail.com';
 
 export type LegalSection = { title: string; paragraphs: string[] };
 export type LegalDocument = { title: string; intro: string; sections: LegalSection[] };
@@ -21,7 +20,6 @@ export const TERMS: LegalDocument = {
       title: '1. O que é o Fitmeleon',
       paragraphs: [
         'O Fitmeleon é um app para registrar treinos e refeições e compartilhar sua evolução com outras pessoas.',
-        `O responsável pelo app é ${OWNER}.`,
         'O app está em fase de testes. Recursos podem mudar, falhar ou ser retirados.',
       ],
     },
@@ -97,7 +95,7 @@ export const PRIVACY: LegalDocument = {
   sections: [
     {
       title: '1. Quem cuida dos seus dados',
-      paragraphs: [`O controlador dos dados é ${OWNER}. Contato para assuntos de privacidade: ${CONTACT}.`],
+      paragraphs: [`O Fitmeleon cuida dos dados usados no app. Contato para assuntos de privacidade: ${CONTACT}.`],
     },
     {
       title: '2. Dados que usamos',

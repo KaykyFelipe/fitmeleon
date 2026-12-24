@@ -1,0 +1,184 @@
+<main id="conteudo">
+
+<!-- O palco: um celular fixo no meio, e a cor de cada esporte toma a página como o cartão toma a tela no app. -->
+<section class="palco">
+  <i class="marco" id="treinos"></i>
+  <div class="fixa">
+    <div class="cena abertura">
+      <div class="placa" aria-hidden="true">
+        <i class="clarao"></i>
+        <svg class="apagada" viewBox="0 0 1080 1080" fill="none" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"><path d="M184 254A336 336 0 0 1 520 588V857A336 332 0 0 1 184 527Z"/><path d="M896 254A336 336 0 0 0 560 588V857A336 332 0 0 0 896 527Z"/><circle cx="745" cy="488" r="84"/><path d="M335 524C324 516 330 497 346 499C374 505 367 549 331 550C293 550 281 500 309 477C347 443 423 458 433 526C443 614 447 690 496 760M594 746C700 752 770 700 830 630"/></svg>
+        <div class="acesa"><img src="/img/marca/rosto-brilho.webp" width="720" height="720" alt=""><img src="/img/marca/rosto-neon.svg" width="1080" height="1080" alt="" fetchpriority="high"></div>
+      </div>
+      <div class="chamada">
+        <h1>Seu treino tem cor.</h1>
+        <p class="mao">mostra a sua <svg viewBox="0 0 190 34" fill="none" aria-hidden="true"><path pathLength="1" d="M4 22C40 12 96 10 150 15C172 17 184 25 177 30C171 34 163 29 166 24C168 20 174 21 173 25"/></svg></p>
+        <p>Musculação, corrida, crossfit e treino em casa em um app só. Cada esporte acende o Fitmeleon com a sua cor.</p>
+        <div class="lojas">{{lojas}}</div>
+      </div>
+      [[fone tipos | Tela Qual é o treino?, com quatro cartões: Musculação em roxo, Corrida em azul, Crossfit em vermelho e Casa em verde]]
+    </div>
+
+    <article class="cena" data-cor="casa" data-origem="0.5 0.807">
+      <div class="dizer"><h2>Casa</h2><p>Sala também é lugar de treino. Monte a ficha com exercícios e repetições, e o app guarda os rounds e o tempo.</p></div>
+      [[fone casa | Tela de treino em casa, com calorias, rounds e tempo do dia e as fichas em pastas verdes]]
+      <div class="lado"><svg class="marca" aria-hidden="true"><use href="#m-casa"/></svg><svg class="boneco" data-move="pushup" data-parte="chest" aria-hidden="true"></svg><p class="conta" aria-hidden="true"><b>0</b> flexões enquanto você rola</p></div>
+    </article>
+
+    <article class="cena" data-cor="corrida">
+      <div class="dizer"><h2>Corrida</h2><p>O celular grava pelo GPS, até sem internet e com a tela apagada. Vale também para caminhada, pedalada e trilha.</p></div>
+      [[fone gravando | Corrida sendo gravada: percurso azul em neon, 5,34 quilômetros, ritmo médio de 5:23 por quilômetro]]
+      <div class="lado"><svg class="marca" aria-hidden="true"><use href="#m-corrida"/></svg><svg class="boneco" data-move="run" data-parte="thigh" aria-hidden="true"></svg><p class="conta" aria-hidden="true"><b>0</b> passadas enquanto você rola</p></div>
+    </article>
+
+    <article class="cena" data-cor="treino">
+      <div class="dizer"><h2>Musculação</h2><p>Cada ficha é uma pasta, com o nome que você quiser. A próxima da vez fica na frente, e a carga da última vez já vem preenchida.</p></div>
+      [[fone musculacao | Tela de Musculação, com calorias, carga e tempo do dia e as fichas em pastas roxas]]
+      <div class="lado"><svg class="marca" aria-hidden="true"><use href="#m-treino"/></svg><svg class="boneco" data-move="row" data-carga="bar" data-parte="chest" aria-hidden="true"></svg><p class="conta" aria-hidden="true"><b>0</b> remadas enquanto você rola</p></div>
+    </article>
+
+    <article class="cena" data-cor="crossfit">
+      <div class="dizer"><h2>Crossfit</h2><p>For Time, AMRAP ou EMOM. Anote os movimentos, o resultado, se foi RX ou adaptado e se bateu o seu recorde.</p></div>
+      [[fone crossfit | Tela de Crossfit, com calorias, tempo e repetições do dia e as fichas em pastas vermelhas]]
+      <div class="lado"><svg class="marca" aria-hidden="true"><use href="#m-crossfit"/></svg><svg class="boneco" data-move="swing" data-carga="bell" data-parte="hip" aria-hidden="true"></svg><p class="conta" aria-hidden="true"><b>0</b> swings enquanto você rola</p></div>
+    </article>
+
+    <article class="cena" data-cor="refeicao">
+      <div class="dizer"><h2>Refeição</h2><p>Hoje você já posta o prato, com foto e texto, para quem treina junto. O registro de calorias e macros está em construção.</p></div>
+      [[fone post-refeicao | Novo post de refeição, em laranja: Marmita da semana pronta, arroz, feijão, frango e muita couve]]
+      <div class="lado"><svg class="marca" viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="60" cy="60" r="53" stroke-width="13"/><circle cx="60" cy="60" r="30" stroke-width="6"/></g></svg><svg class="refeicao" viewBox="0 0 330 300" aria-hidden="true"></svg><p class="conta" aria-hidden="true"><b>0</b> garfadas enquanto você rola</p></div>
+    </article>
+  </div>
+</section>
+
+<!-- Treino ao vivo: a cada série marcada, o músculo ganha cor. -->
+<section class="vivo" id="ao-vivo" data-cor="treino">
+  <div class="fixa">
+    <div class="dizer">
+      <h2>Marque a série.<br>O corpo acende.</h2>
+      <p>Carga e repetições já vêm da última vez. Você marca a série, o descanso começa sozinho e o músculo ganha cor.</p>
+      <p class="placar"><span><b id="carga">6.000</b> kg levantados</span><span><b id="series">16</b> de 16 séries</span></p>
+    </div>
+    <svg id="corpo" viewBox="0 0 316 394" role="img" aria-label="Corpo de frente e de costas: costas, bíceps, antebraços e lombar acesos em roxo depois do treino"></svg>
+    [[fones vivo-0 | Treino ao vivo começando: nenhuma de 16 séries feita ; vivo-2 | Duas séries de puxada na frente marcadas ; vivo-4 | Quatro séries feitas, com o descanso de um minuto correndo ; vivo-8 | Oito de 16 séries feitas ; vivo-12 | Doze de 16 séries feitas ; vivo-16 | Todas as 16 séries feitas, 6.000 quilos no total]]
+  </div>
+</section>
+
+<section class="detalhes" data-cor="treino">
+  <div><h3>Bi-set e tri-set</h3><p>Solte um exercício em cima do outro. Os dois viram um cartão, e o descanso só começa no fim da volta.</p></div>
+  <div><h3>Drop-set</h3><p>Um botão abre a próxima linha com 20% menos carga, sem descanso no meio.</p></div>
+  <div><h3>Fechou o app?</h3><p>O treino fica guardado a cada série. Abra de novo e continue de onde parou.</p></div>
+</section>
+
+<!-- Corrida: o percurso se desenha; depois, as pontas se apagam, como no post. -->
+<section class="rota" id="corrida" data-cor="corrida">
+  <div class="fixa">
+    <svg id="percurso" aria-hidden="true"></svg>
+    <div class="meio">
+      <div class="fala um">
+        <h2>Celular no bolso, percurso na tela.</h2>
+        <p>Toque em Iniciar treino e guarde o celular. O app mede distância, tempo e ritmo, e marca cada quilômetro no caminho.</p>
+      </div>
+      <div class="fala dois">
+        <h2>No post, o mapa para antes da sua porta.</h2>
+        <p>O app corta os primeiros e os últimos 200 metros antes de publicar. O percurso inteiro só aparece para você.</p>
+      </div>
+      <p class="placar" aria-hidden="true"><span><b id="km">5,34</b> km</span><span><b id="tempo">28:47</b> tempo</span><span><b id="ritmo">5:23</b> por km</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- Novo post: tocar em uma bola muda a página, como no app. -->
+<section class="post" id="comunidade" data-cor="corrida">
+  <div class="lavagem"></div>
+  <div class="dizer">
+    <h2>Escolha a cor do post.</h2>
+    <p>Refeição, treino, corrida, crossfit, casa ou progresso. Toque em uma bola: a tela inteira muda, aqui e no app.</p>
+    <div class="bolas" role="group" aria-label="Cor do post">
+      <button type="button" data-cor="refeicao" aria-pressed="false"><svg aria-hidden="true"><use href="#i-refeicao"/></svg><span>Refeição</span></button>
+      <button type="button" data-cor="treino" aria-pressed="false"><svg aria-hidden="true"><use href="#i-treino"/></svg><span>Treino</span></button>
+      <button type="button" data-cor="corrida" aria-pressed="true"><svg aria-hidden="true"><use href="#i-corrida"/></svg><span>Corrida</span></button>
+      <button type="button" data-cor="crossfit" aria-pressed="false"><svg aria-hidden="true"><use href="#i-crossfit"/></svg><span>Crossfit</span></button>
+      <button type="button" data-cor="casa" aria-pressed="false"><svg aria-hidden="true"><use href="#i-casa"/></svg><span>Casa</span></button>
+      <button type="button" data-cor="progresso" aria-pressed="false"><svg aria-hidden="true"><use href="#i-progresso"/></svg><span>Progresso</span></button>
+    </div>
+    <p class="nota">Você decide quem vê cada post: todos ou só seguidores. Treino nenhum é publicado sem você tocar em Postar.</p>
+  </div>
+  [[fones post-corrida | Novo post de corrida, em azul ; post-refeicao | Novo post de refeição, em laranja ; post-treino | Novo post de treino, em roxo ; post-crossfit | Novo post de crossfit, em vermelho ; post-casa | Novo post de treino em casa, em verde ; post-progresso | Novo post de progresso, em branco]]
+</section>
+
+<section class="curtir">
+  <button type="button" id="gostei" aria-pressed="false" aria-label="Curtir">
+    <svg viewBox="-12 .5 35.5 21.5" aria-hidden="true">
+      <path class="lingua" d="M2.6 11.7C-2 11.2 -6 10.4 -10 8.6" pathLength="1"/>
+      <circle class="isca" cx="-10.6" cy="8.3" r="1.5"/>
+      <g class="gotas"><circle cx="11" cy="9" r="1"/><circle cx="11" cy="9" r="1"/><circle cx="11" cy="9" r="1"/><circle cx="11" cy="9" r="1"/><circle cx="11" cy="9" r="1"/></g>
+      <g class="bicho"><use class="sem" href="#camaleao" x="1" y="1.5" width="21.5" height="21.5"/><clipPath id="pintura"><rect x="0" y="-2" width="0" height="30"/></clipPath><g class="tinta" clip-path="url(#pintura)"><use class="com" href="#camaleao" x="1" y="1.5" width="21.5" height="21.5"/></g></g>
+    </svg>
+  </button>
+  <div class="dizer">
+    <h2>Curtir é dar cor ao camaleão.</h2>
+    <p>No lugar do coração, um camaleão cinza. Você toca, ele estica a língua, pega uma cor e se pinta da cabeça ao rabo.</p>
+    <p class="nota"><b id="curtidas">41</b> curtidas no post do Caio. <span id="convite">Toque no camaleão.</span></p>
+  </div>
+  [[fone feed | Feed do Fitmeleon: Caio postou uma corrida com o percurso em azul, Bia um treino, Lu uma refeição e Théo um crossfit]]
+</section>
+
+<section class="evolucao" id="evolucao" data-cor="casa">
+  <div class="dizer">
+    <h2>Quatro semanas ou doze meses em um painel.</h2>
+    <p>Tempo de treino, dias seguidos, recordes e músculos. Escolha o período e a tela inteira se refaz.</p>
+  </div>
+  <div class="leque">
+    [[fone sequencia | Resumo da semana, gráfico de 12 semanas e sequência de 6 semanas com o calendário de dezembro nas cores dos treinos]]
+    [[fone evolucao | Painel de evolução: 15 horas e 51 minutos de treino em 24 dias, com uma coluna por semana e um cartão por esporte]]
+    [[fone recordes | Lista de recordes e o corpo com os músculos treinados em quatro semanas]]
+  </div>
+  <p class="nota">Telas reais do app, com dados de exemplo.</p>
+</section>
+
+<!-- A ficha de papel do app, agora com as regras de privacidade. -->
+<section class="privacidade" id="privacidade">
+  <div class="papel">
+    <svg class="olho" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><g class="aberto"><circle cx="12" cy="12" r="10" fill="#0b0c0d"/><circle cx="14.2" cy="9.8" r="4" fill="#fff"/></g><path class="fechado" d="M4 11C8 16 16 16 20 11M7 14L5.5 16.5M12 15.2V18M17 14L18.5 16.5" stroke="#0b0c0d"/></svg>
+    <h2>O que é do corpo fica com você.</h2>
+    <dl>
+      <div><dt>Peso, sono e batimentos</dt><dd>Só você vê. Sempre.</dd></div>
+      <div><dt>Altura, meta e alergias</dt><dd>O app só pergunta se você autorizar, e dá para dizer não.</dd></div>
+      <div><dt>Percurso da corrida</dt><dd>No post, sai sem os 200 metros de cada ponta.</dd></div>
+      <div><dt>Fotos</dt><dd>Perdem os dados da câmera, inclusive o lugar, antes de subir.</dd></div>
+      <div><dt>Anúncios</dt><dd>Seus dados não são vendidos, e os de saúde não entram em anúncio.</dd></div>
+      <div><dt>Seus direitos na LGPD</dt><dd>Você pode pedir cópia, correção ou exclusão de tudo.</dd></div>
+    </dl>
+    <p class="papeis"><a href="/lgpd/">Seus dados e a LGPD</a><a href="/privacidade/">Política de Privacidade</a><a href="/termos/">Termos de Uso</a></p>
+  </div>
+</section>
+
+<section class="luzes">
+  <div class="dizer"><h2>O que ainda está apagado</h2><p>O Fitmeleon está em fase de testes. Estas são as próximas partes a acender.</p></div>
+  <ul>
+    <li data-cor="refeicao"><strong>Dieta</strong><span>Registro de refeições com calorias, proteína, carboidrato e gordura.</span></li>
+    <li data-cor="treino"><strong>Medalhas</strong><span>Doze medalhas de metal, do primeiro quilômetro à semana com os quatro esportes.</span></li>
+    <li data-cor="crossfit"><strong>Saúde do celular</strong><span>Treinos e passos do Apple Saúde e do Health Connect, se você conectar.</span></li>
+    <li data-cor="corrida"><strong>Seguir amigos</strong><span>Uma aba só com quem você acompanha.</span></li>
+  </ul>
+</section>
+
+<section class="duvidas">
+  <h2>Perguntas de quem vai baixar</h2>
+  <details><summary>Quanto custa?</summary><p>Nada. Esta versão é gratuita. Se um dia houver um plano pago, ele será opcional, com o preço na tela antes de você contratar.</p></details>
+  <details><summary>Funciona em iPhone e Android?</summary><p>O app é feito para os dois.</p></details>
+  <details><summary>Preciso de relógio para gravar a corrida?</summary><p>Não. O GPS do celular mede distância, tempo e ritmo.</p></details>
+  <details><summary>O app monta meu treino ou minha dieta?</summary><p>Não. Você monta as suas fichas e registra o que faz. O Fitmeleon não prescreve e não substitui um profissional de educação física, nutrição ou saúde.</p></details>
+  <details><summary>Quem pode usar?</summary><p>Pessoas com 18 anos ou mais.</p></details>
+  <details><summary>Como apago minha conta?</summary><p>Por e-mail. O caminho está em <a href="/lgpd/#excluir">Excluir a conta e os dados</a>.</p></details>
+</section>
+
+<section class="final" id="baixar">
+  <div class="placa" aria-hidden="true"><div class="acesa"><img src="/img/marca/halter-brilho.webp" width="720" height="720" alt="" loading="lazy"><img src="/img/marca/halter-neon.svg" width="1080" height="1080" alt="" loading="lazy"></div></div>
+  <h2>Acenda o seu primeiro treino.</h2>
+  <div class="lojas">{{lojas}}</div>
+  <p>Grátis, para iPhone e Android. Ao criar a conta, você lê e aceita os <a href="/termos/">Termos de Uso</a> e a <a href="/privacidade/">Política de Privacidade</a>.</p>
+</section>
+
+</main>
