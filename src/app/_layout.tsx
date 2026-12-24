@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
+import { Notices } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { FORCE_MOTION } from '@/lib/motion';
@@ -90,6 +91,7 @@ export default function RootLayout() {
             <StatusBar style="light" />
             {FORCE_MOTION && <ReducedMotionConfig mode={ReduceMotion.Never} />}
             <RootNavigator />
+            <Notices />
           </DraftProvider>
         </AuthProvider>
       </ThemeProvider>

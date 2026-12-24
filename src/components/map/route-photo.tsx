@@ -8,10 +8,17 @@ import { mapboxStaticUrl } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { colors, fonts, mix } from '@/theme';
 
-type Props = { route: string[]; color: string; width: number; height: number };
+type Props = {
+  route: string[];
+  color: string;
+  width: number;
+  height: number;
+  /** Cópia de um mapa que já está na tela: aparece pronta, sem clarear. */
+  still?: boolean;
+};
 
 /** Imagem do mapa com o percurso do post. Sem token ou sem internet, fica só o desenho em neon. */
-export function RoutePhoto({ route, color, width, height }: Props) {
+export function RoutePhoto({ route, color, width, height, still = false }: Props) {
   const [failed, setFailed] = useState<string | null>(null);
   const url = MAPBOX_TOKEN ? mapboxStaticUrl(route, MAPBOX_TOKEN, { width, height, color }) : null;
   const small = width < 160;
@@ -24,7 +31,7 @@ export function RoutePhoto({ route, color, width, height }: Props) {
       accessibilityLabel="Mapa do percurso, sem o começo e o fim">
       {url && failed !== url ? (
         <>
-          <Image source={url} style={StyleSheet.absoluteFill} contentFit="cover" transition={250} onError={() => setFailed(url)} />
+          <Image source={url} style={StyleSheet.absoluteFill} contentFit="cover" transition={still ? 0 : 250} cachePolicy="memory-disk" onError={() => setFailed(url)} />
           {/* A imagem vem com a marca do Mapbox, que os termos deles não deixam tirar. O crédito em texto também é obrigatório: aqui ele vai sem a tarja branca. */}
           <Text style={styles.credit} maxFontSizeMultiplier={1}>
             © Mapbox © OpenStreetMap
