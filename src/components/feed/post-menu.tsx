@@ -28,7 +28,8 @@ type Props = {
   mine: boolean;
   /** Dono do post tira comentário dos outros. */
   canDelete?: boolean;
-  color: string;
+  /** Já dentro de uma janela, como a foto em tela cheia: o iPhone não abre uma por cima da outra. */
+  inside?: boolean;
   /** Começou a fechar. */
   onLeave: () => void;
   onClosed: () => void;
@@ -41,7 +42,7 @@ type Step = 'menu' | 'delete' | 'report' | 'reported' | 'block' | 'blocked';
 const EDGE = 12;
 
 /** As opções de um post ou comentário: excluir o que é seu; denunciar e bloquear o que é dos outros. */
-export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, color, onLeave, onClosed, onOpen, onDelete }: Props) {
+export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, inside = false, onLeave, onClosed, onOpen, onDelete }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const card = useCard();
@@ -66,7 +67,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, co
       onClosed();
       then?.();
     };
-    leave.set(withTiming(1, { duration: 210 }, () => scheduleOnRN(finish)));
+    leave.set(withTiming(1, { duration: 150 }, () => scheduleOnRN(finish)));
   };
   /** Denunciar e bloquear seguem em uma folha, na mesma janela. */
   const follow = (next: Step) => {
@@ -112,10 +113,8 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, co
   const drop = at && (
     <Drop
       options={options}
-      color={color}
       born={at.born}
       box={at.box}
-      wait={lifted ? TIME.fade : 0}
       leave={leave}
       stage={stage}
       hover={hover}
@@ -125,64 +124,66 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, co
   );
   const choosing = step === 'menu' || step === 'delete';
   // Uma janela só para tudo: o iPhone não abre uma enquanto a outra fecha.
-  return (
-    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (choosing ? close() : done())}>
-      <GestureHandlerRootView style={styles.fill}>
-        <View style={[StyleSheet.absoluteFill, { pointerEvents: choosing ? 'auto' : 'none' }]}>
-          {lifted ? (
-            <Lift
-              lifted={lifted}
-              color={color}
-              room={room}
-              menu={{ width: MENU_WIDTH, height, left: spot.x > window.width / 2 ? room.right - MENU_WIDTH : room.left }}
-              onPlace={(box, born) => setPlace({ box, born })}
-              leave={leave}
-              stage={stage}
-              hover={hover}
-              options={options.length}
-              onPick={(i) => step === 'menu' && options[i]?.onPress()}
-              onOpen={() => close(step === 'menu' ? onOpen : undefined)}
-              onClose={() => close()}>
-              <Shade style={dim} />
-              {drop}
-            </Lift>
-          ) : (
+  const all = (
+    <>
+      <View style={[StyleSheet.absoluteFill, { pointerEvents: choosing ? 'auto' : 'none' }]}>
+        {lifted ? (
+          <Lift
+            lifted={lifted}
+            room={room}
+            menu={{ width: MENU_WIDTH, height, left: spot.x > window.width / 2 ? room.right - MENU_WIDTH : room.left }}
+            onPlace={(box, born) => setPlace({ box, born })}
+            leave={leave}
+            hover={hover}
+            options={options.length}
+            onPick={(i) => step === 'menu' && options[i]?.onPress()}
+            onOpen={() => close(step === 'menu' ? onOpen : undefined)}
+            onClose={() => close()}>
+            <Shade style={dim} />
+            {drop}
+          </Lift>
+        ) : (
+          <>
+            <Shade style={dim} />
+            <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityRole="button" accessibilityLabel="Fechar o menu" />
+            {drop}
+          </>
+        )}
+      </View>
+      {!choosing && <SheetBody title={TITLES[step](target.name)} onClose={done}>
+      {failed && <Text style={card.text}>Não deu certo. Confira a internet e tente de novo.</Text>}
+        <View style={styles.list}>
+          {step === 'report' &&
+            REPORT_REASONS.map((reason) => (
+              <DialogOption
+                key={reason}
+                label={reason}
+                onPress={() => run(() => report(uid, { postId: target.postId, authorId: target.authorId, commentId: target.commentId }, reason), 'reported')}
+              />
+            ))}
+          {step === 'reported' && (
             <>
-              <Shade style={dim} />
-              <Pressable style={StyleSheet.absoluteFill} onPress={() => close()} accessibilityRole="button" accessibilityLabel="Fechar o menu" />
-              {drop}
+              <Text style={card.text}>Obrigado por avisar. A equipe vai olhar. {target.name} não fica sabendo quem denunciou.</Text>
+              <DialogOption label={`Bloquear ${target.name}`} danger onPress={() => setStep('block')} />
+              <Cta label="Fechar" onPress={done} />
             </>
           )}
+          {step === 'block' && (
+            <>
+              <Text style={card.text}>Você não vê mais os posts e comentários de {target.name}, nem {target.name} os seus. Dá para desfazer em Configurações.</Text>
+              <Cta label="Bloquear" color={colors.danger} busy={busy} onPress={() => run(() => block(uid, { id: target.authorId, name: target.name }), 'blocked')} />
+              <DialogOption label="Voltar" onPress={done} />
+            </>
+          )}
+          {step === 'blocked' && <Cta label="Fechar" onPress={done} />}
         </View>
-        {!choosing && <SheetBody title={TITLES[step](target.name)} onClose={done}>
-        {failed && <Text style={card.text}>Não deu certo. Confira a internet e tente de novo.</Text>}
-          <View style={styles.list}>
-            {step === 'report' &&
-              REPORT_REASONS.map((reason) => (
-                <DialogOption
-                  key={reason}
-                  label={reason}
-                  onPress={() => run(() => report(uid, { postId: target.postId, authorId: target.authorId, commentId: target.commentId }, reason), 'reported')}
-                />
-              ))}
-            {step === 'reported' && (
-              <>
-                <Text style={card.text}>Obrigado por avisar. A equipe vai olhar. {target.name} não fica sabendo quem denunciou.</Text>
-                <DialogOption label={`Bloquear ${target.name}`} danger onPress={() => setStep('block')} />
-                <Cta label="Fechar" onPress={done} />
-              </>
-            )}
-            {step === 'block' && (
-              <>
-                <Text style={card.text}>Você não vê mais os posts e comentários de {target.name}, nem {target.name} os seus. Dá para desfazer em Configurações.</Text>
-                <Cta label="Bloquear" color={colors.danger} busy={busy} onPress={() => run(() => block(uid, { id: target.authorId, name: target.name }), 'blocked')} />
-                <DialogOption label="Voltar" onPress={done} />
-              </>
-            )}
-            {step === 'blocked' && <Cta label="Fechar" onPress={done} />}
-          </View>
-        </SheetBody>}
-      </GestureHandlerRootView>
+      </SheetBody>}
+    </>
+  );
+  if (inside) return <View style={StyleSheet.absoluteFill}>{all}</View>;
+  return (
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (choosing ? close() : done())}>
+      <GestureHandlerRootView style={styles.fill}>{all}</GestureHandlerRootView>
     </Modal>
   );
 }

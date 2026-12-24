@@ -1,7 +1,7 @@
 export { mix } from './colors';
 export { fontAssets, fonts } from './fonts';
 export { MODALITIES, MODALITY_COLORS, POST_TYPE_ORDER } from './modalities';
-export { GLIDE, ignite, SPRING, STAGGER, TIME } from './motion';
+export { GLIDE, ignite, SNAP, SPRING, STAGGER, TIME } from './motion';
 export { loadAppearance, setAppearance, themed, useAppearance, useTheme } from './theme';
 export type { Appearances, Theme } from './theme';
 export type { PostType, WorkoutModality } from './modalities';

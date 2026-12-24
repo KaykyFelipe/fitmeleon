@@ -20,10 +20,18 @@ const OUT = 110;
 const CATCH = OUT * 2;
 const TONGUE = 15;
 
-function Drawing({ size, on }: { size: number; on: boolean }) {
+type Tints = {
+  /** Traço e fundo, quando ele não está sobre o fundo do app. */
+  ink?: string;
+  paper?: string;
+};
+
+function Drawing({ size, on, ink, paper }: { size: number; on: boolean } & Tints) {
   const { colors, modalities } = useTheme();
   const id = useSvgId('camaleao');
-  const paint = on ? `url(#${id})` : colors.icon;
+  const quiet = ink ?? colors.icon;
+  const under = paper ?? colors.background;
+  const paint = on ? `url(#${id})` : quiet;
   const line = { stroke: paint, strokeWidth: 1.6, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <Svg width={size} height={size} viewBox="1 1.5 21.5 21.5">
@@ -38,9 +46,9 @@ function Drawing({ size, on }: { size: number; on: boolean }) {
       )}
       <Path d={LEGS} fill="none" {...line} />
       <Path d={TAIL} fill="none" {...line} />
-      <Path d={BODY} fill={on ? paint : colors.background} {...line} />
-      <Circle cx={7.4} cy={9.7} r={on ? 1.9 : 1.4} fill={on ? colors.background : colors.icon} />
-      {on && <Circle cx={7} cy={9.3} r={0.75} fill={colors.text} />}
+      <Path d={BODY} fill={on ? paint : under} {...line} />
+      <Circle cx={7.4} cy={9.7} r={on ? 1.9 : 1.4} fill={on ? under : quiet} />
+      {on && <Circle cx={7} cy={9.3} r={0.75} fill={ink ?? colors.text} />}
     </Svg>
   );
 }
@@ -65,10 +73,10 @@ type Props = {
   /** Muda a cada toque. Sem toque, como ao abrir o feed, a cor já vem pronta. */
   taps: number;
   size: number;
-};
+} & Tints;
 
 /** O curtir do Fitmeleon: o camaleão estica a língua, pega a cor e ela corre da cabeça ao rabo. */
-export function LikeChameleon({ on, taps, size }: Props) {
+export function LikeChameleon({ on, taps, size, ink, paper }: Props) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const seen = useRef(taps);
@@ -113,9 +121,9 @@ export function LikeChameleon({ on, taps, size }: Props) {
         <View style={styles.tip} />
       </Animated.View>
       <Animated.View style={body}>
-        <Drawing size={size} on={false} />
+        <Drawing size={size} on={false} ink={ink} paper={paper} />
         <Animated.View style={[styles.paint, paint]}>
-          <Drawing size={size} on />
+          <Drawing size={size} on ink={ink} paper={paper} />
         </Animated.View>
       </Animated.View>
     </View>

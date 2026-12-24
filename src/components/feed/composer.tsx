@@ -29,6 +29,7 @@ type Props = {
   color: string;
   text: string;
   onChange: (text: string) => void;
+  onFocus: () => void;
   busy: boolean;
   message: string | null;
   onSend: () => void;
@@ -37,7 +38,7 @@ type Props = {
 };
 
 /** O campo de comentar flutua no fim da tela. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon. */
-export function Composer({ field, to, me, behind, color, text, onChange, busy, message, onSend, onExpand }: Props) {
+export function Composer({ field, to, me, behind, color, text, onChange, onFocus, busy, message, onSend, onExpand }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -95,7 +96,10 @@ export function Composer({ field, to, me, behind, color, text, onChange, busy, m
               onContentSizeChange={(e) => Platform.OS === 'web' && setTall(e.nativeEvent.contentSize.height)}
               value={text}
               onChangeText={onChange}
-              onFocus={() => setFocused(true)}
+              onFocus={() => {
+                onFocus();
+                setFocused(true);
+              }}
               onBlur={() => setFocused(false)}
               maxLength={MAX_COMMENT}
               multiline

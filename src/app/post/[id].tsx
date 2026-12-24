@@ -44,6 +44,7 @@ export default function PostScreen() {
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
+  const sent = useRef(false);
   const [under] = useState(newTarget);
   const list = comments.status === 'ready' ? comments.value : null;
   const { above, focus, replies } = useMemo(() => conversation(list ?? [], c ?? null), [c, list]);
@@ -64,14 +65,19 @@ export default function PostScreen() {
   }
 
   const { color } = modalities[found.type];
+  /** Limpa o campo e fecha o teclado. Ao fechar, o corretor do iPhone ainda troca a última palavra e a devolveria ao campo: até ele ser tocado de novo, nada entra. */
+  const clear = () => {
+    sent.current = true;
+    setText('');
+    field.current?.blur();
+  };
   const body = text.trim();
   const send = async () => {
     if (!body || busy || (!uid && !demo)) return;
     setBusy(true);
     setMessage(null);
     // O comentário aparece na hora: o cartão já fecha, e o texto volta se não gravar.
-    setText('');
-    field.current?.blur();
+    clear();
     if (!focus) setTimeout(() => scroll.current?.scrollToEnd({ animated: !reduce }), TIME.swap);
     try {
       await addComment(uid ?? '', id, focus?.id ?? null, author.name, body);
@@ -140,13 +146,14 @@ export default function PostScreen() {
             behind={under}
             color={color}
             text={text}
-            onChange={setText}
+            onChange={(next) => !sent.current && setText(next)}
+            onFocus={() => (sent.current = false)}
             busy={busy}
             message={message}
             onSend={send}
             onExpand={() => {
               router.push({ pathname: '/responder/[id]', params: { id, ...(c && { c }), ...(body && { texto: text }) } });
-              setText('');
+              clear();
             }}
           />
         </View>
