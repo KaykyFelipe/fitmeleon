@@ -13,23 +13,24 @@ import { Cta } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
 import { useAuthor } from '@/feed/author';
-import { addComment, usePost } from '@/feed/data';
-import { MAX_COMMENT, numbersOf } from '@/feed/post';
+import { addComment, useComments, usePost } from '@/feed/data';
+import { MAX_COMMENT, numbersOf, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
 import { colors, fonts, MIN_TOUCH, mix, MODALITIES } from '@/theme';
 
-/** Responder a um post: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
+/** Responder a um post ou, com `c`, a um comentário dele: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
 export default function ReplyScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, c } = useLocalSearchParams<{ id: string; c?: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const demo = useDemo();
   const uid = user?.uid;
   const author = useAuthor(uid);
-  const post = usePost(id);
+  const post = usePost(id, uid);
+  const comments = useComments(id, uid);
   const now = useNow(60_000);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [text, setText] = useState('');
@@ -52,9 +53,12 @@ export default function ReplyScreen() {
   }, [dirty]);
 
   const found = post.status === 'ready' ? post.value : null;
+  const to = c && comments.status === 'ready' ? (comments.value.find((x) => x.id === c) ?? null) : null;
+  const loading = post.status === 'loading' || (Boolean(c) && comments.status === 'loading');
+  const target = found && (c ? to : found);
   const color = found ? MODALITIES[found.type].color : colors.action;
   const light = mix(color, '#ffffff', 0.18);
-  const ready = body !== '' && state === 'idle' && author.ready && found !== null && (Boolean(uid) || demo);
+  const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);
 
   const send = async () => {
     if (state === 'queued') return close();
@@ -62,7 +66,7 @@ export default function ReplyScreen() {
     setMessage(null);
     setState('sending');
     try {
-      await addComment(uid ?? '', id, author.name, body);
+      await addComment(uid ?? '', id, c ?? null, author.name, body);
       haptic.success();
       close();
     } catch (error) {
@@ -80,7 +84,7 @@ export default function ReplyScreen() {
     }
   };
 
-  const numbers = found?.attachment ? numbersOf(found.attachment).map((n) => n.value).join(' · ') : '';
+  const numbers = !c && found?.attachment ? numbersOf(found.attachment).map((n) => n.value).join(' · ') : '';
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       <View style={[styles.head, { paddingTop: insets.top }]}>
@@ -96,11 +100,11 @@ export default function ReplyScreen() {
         </Tap>
       </View>
 
-      {!found ? (
-        post.status === 'loading' ? (
+      {!found || !target ? (
+        loading ? (
           <ActivityIndicator color={colors.action} style={styles.loading} />
         ) : (
-          <Text style={[card.text, styles.gone]}>Este post não está mais aqui.</Text>
+          <Text style={[card.text, styles.gone]}>{c && found ? 'Este comentário não está mais aqui.' : 'Este post não está mais aqui.'}</Text>
         )
       ) : (
         <ScrollView
@@ -113,15 +117,22 @@ export default function ReplyScreen() {
           onLayout={() => scroll.current?.scrollToEnd({ animated: false })}>
           <View style={styles.row}>
             <View style={styles.side}>
-              <Avatar name={found.name} color={color} />
+              <Avatar name={target.name} color={c ? undefined : color} />
               <Wire color={color} style={styles.wire} />
             </View>
             <View style={styles.post}>
               <View style={styles.line}>
-                <PostHead post={found} now={new Date(Math.max(now, found.at.getTime()))} />
+                {to ? (
+                  <Text style={styles.name} numberOfLines={1}>
+                    {to.name}
+                    <Text style={styles.time}> · {timeAgo(to.at, new Date(Math.max(now, to.at.getTime())))}</Text>
+                  </Text>
+                ) : (
+                  <PostHead post={found} now={new Date(Math.max(now, found.at.getTime()))} />
+                )}
               </View>
-              {found.text !== '' && <Text style={styles.text}>{found.text}</Text>}
-              {found.photos.length > 0 && (
+              {target.text !== '' && <Text style={styles.text}>{target.text}</Text>}
+              {!to && found.photos.length > 0 && (
                 <View style={styles.photos}>
                   {found.photos.map((p, i) => (
                     <Image key={p.url} source={p.url} style={[styles.photo, { aspectRatio: Math.min(1.6, Math.max(0.8, p.width / p.height)) }]} contentFit="cover" accessibilityLabel={`Foto ${i + 1} do post`} />
@@ -134,7 +145,7 @@ export default function ReplyScreen() {
                 </Text>
               )}
               <Text style={styles.to}>
-                Respondendo a <Text style={{ color: light }}>{found.name}</Text>
+                Respondendo a <Text style={{ color: light }}>{target.name}</Text>
               </Text>
             </View>
           </View>
@@ -195,6 +206,8 @@ const styles = StyleSheet.create({
   wire: { flex: 1, minHeight: 20, marginVertical: 9 },
   post: { flex: 1, minWidth: 0, paddingBottom: 20 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 21 },
+  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: colors.text },
+  time: { fontFamily: fonts.body, color: colors.textSecondary },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
   photos: { flexDirection: 'row', gap: 6, marginTop: 8 },
   photo: { height: 110, borderRadius: 12, backgroundColor: colors.card },

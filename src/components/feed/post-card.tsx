@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { Tap } from '@/components/tap';
-import { deletePost, useEnergy } from '@/feed/data';
+import { deletePost } from '@/feed/data';
+import { useLike } from '@/feed/likes';
 import { labelOf, shareText, type Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
 import { isDemo } from '@/profile/demo';
@@ -13,6 +14,7 @@ import { count } from '@/workouts/describe';
 import { copyToPlan } from '@/workouts/plan-store';
 import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
+import type { Spot } from './balloon';
 import { Bubble, ShareUp } from './icons';
 import { LikeChameleon } from './like-chameleon';
 import { PostHead } from './post-head';
@@ -29,23 +31,29 @@ type Props = {
   now: Date;
   /** Na tela do post: o texto é maior e tocar nele não abre nada. */
   open?: boolean;
+  /** Continua no comentário de baixo: a linha liga os dois, e não há divisão entre eles. */
+  linked?: boolean;
   onDeleted?: () => void;
 };
 
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
-export function PostCard({ post, uid, now, open = false, onDeleted }: Props) {
+export function PostCard({ post, uid, now, open = false, linked = false, onDeleted }: Props) {
   const { type, attachment } = post;
   const { color } = MODALITIES[type];
   const light = mix(color, '#ffffff', 0.18);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
-  const { on, toggle } = useEnergy(post, uid);
+  const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
   const [taps, setTaps] = useState(0);
-  const [menu, setMenu] = useState(false);
+  const [menu, setMenu] = useState<Spot | null>(null);
   const [seeing, setSeeing] = useState(false);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
   const label = labelOf(type, MODALITIES, attachment);
 
   const show = open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
+  const hold = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
+    haptic.tap();
+    setMenu({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
+  };
   const copyWorkout = async () => {
     if (!attachment || copy === 'busy') return;
     if (isDemo() || !uid) return setCopy('demo');
@@ -96,19 +104,20 @@ export function PostCard({ post, uid, now, open = false, onDeleted }: Props) {
   return (
     <>
       {/* O post inteiro abre ao toque. Para o leitor de tela, quem abre é o texto: um botão só esconderia os de dentro. */}
-      <Pressable style={({ pressed }) => [styles.row, pressed && show && styles.pressed]} onPress={show} disabled={!show} accessible={false}>
+      <Pressable style={({ pressed }) => [styles.row, !linked && styles.end, pressed && show && styles.pressed]} onPress={show} onLongPress={hold} accessible={false}>
         <View style={styles.side}>
           <Avatar name={post.name} color={color} />
+          {linked && <View style={styles.link} />}
         </View>
         <View style={styles.content}>
           <View style={styles.head}>
             <PostHead post={post} now={now} />
-            <Tap style={styles.more} onPress={() => setMenu(true)} accessibilityLabel={`Opções do post de ${post.name}`}>
+            <Tap style={styles.more} onPress={(e) => setMenu({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })} accessibilityLabel={`Opções do post de ${post.name}`}>
               <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
             </Tap>
           </View>
           {show ? (
-            <Pressable onPress={show} accessibilityRole="button" accessibilityHint="Abre o post e os comentários">
+            <Pressable onPress={show} onLongPress={hold} accessibilityRole="button" accessibilityHint="Abre o post e os comentários">
               {words}
             </Pressable>
           ) : (
@@ -116,7 +125,7 @@ export function PostCard({ post, uid, now, open = false, onDeleted }: Props) {
           )}
           {(photos.length > 0 || route.length > 0) && (
             <View style={styles.media}>
-              <PostMedia route={route} photos={photos} color={color} onPress={show} />
+              <PostMedia route={route} photos={photos} color={color} />
             </View>
           )}
           <View style={styles.actions}>
@@ -162,14 +171,15 @@ export function PostCard({ post, uid, now, open = false, onDeleted }: Props) {
 
       {/* Fora da área de toque: o que se toca neles não abre o post. */}
       {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
-      {menu && uid !== undefined && (
+      {menu && (uid || isDemo()) && (
         <PostMenu
+          spot={menu}
           target={{ postId: post.id, authorId: post.authorId, name: post.name }}
-          uid={uid}
+          uid={uid ?? ''}
           mine={mine}
-          onClose={() => setMenu(false)}
+          onClose={() => setMenu(null)}
           onDelete={async () => {
-            await deletePost(uid, post);
+            await deletePost(uid ?? '', post);
             onDeleted?.();
           }}
         />
@@ -182,8 +192,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: {
     flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
-    borderBottomWidth: 1, borderBottomColor: '#2b2f34',
   },
+  end: { borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
+  link: { flex: 1, width: 2, borderRadius: 1, marginTop: 7, marginBottom: -7, backgroundColor: '#3a3e44' },
   pressed: { backgroundColor: '#121416' },
   side: { width: AVATAR, alignItems: 'center', paddingTop: 2 },
   content: { flex: 1, minWidth: 0 },

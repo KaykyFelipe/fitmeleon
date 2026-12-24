@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, drawing, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, conversation, drawing, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -97,4 +97,20 @@ test('há quanto tempo', () => {
   assert.equal(timeAgo(ago(3), now), '3 h');
   assert.equal(timeAgo(ago(26), now), 'ontem');
   assert.equal(timeAgo(ago(24 * 20), now), '3 dez');
+});
+
+test('conversa: respostas ligadas a quem responderam, vistas do post e de um comentário', () => {
+  const c = (id: string, parentId: string | null = null) => ({ id, authorId: id, name: id, text: id, at: now, parentId, likes: 0, replies: 0 });
+  const list = [c('a'), c('b'), c('a1', 'a'), c('a2', 'a'), c('a1x', 'a1'), c('solta', 'apagado')];
+  const ids = (x: { id: string }[]) => x.map((y) => y.id);
+  const all = conversation(list, null);
+  assert.deepEqual(all.replies.map((r) => [r.comment.id, r.next?.id ?? null, r.more, r.lost]), [['a', 'a1', 2, false], ['b', null, 0, false], ['solta', null, 0, true]]);
+  const inside = conversation(list, 'a1x');
+  assert.deepEqual([ids(inside.above), inside.focus?.id, inside.replies], [['a', 'a1'], 'a1x', []]);
+  assert.deepEqual(conversation(list, 'a').replies.map((r) => [r.comment.id, r.next?.id ?? null, r.more]), [['a1', 'a1x', 0], ['a2', null, 0]]);
+  // Comentário apagado, e um círculo que só um dado errado criaria.
+  assert.deepEqual(conversation(list, 'apagado'), { above: [], focus: null, replies: [] });
+  const loop = [c('x', 'y'), c('y', 'x')];
+  assert.deepEqual(ids(conversation(loop, 'x').above), ['y']);
+  assert.equal(conversation(loop, 'x').replies[0].more, 0);
 });

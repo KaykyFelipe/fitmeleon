@@ -22,10 +22,10 @@ const LET_GO = 90;
 /** No navegador, o clique na foto aberta chegaria ao post, que está em volta dela no código, e abriria ele. */
 const alone: object = Platform.OS === 'web' ? { onClick: (e: { stopPropagation: () => void }) => e.stopPropagation() } : {};
 
-type Props = { photo: Picture; label: string; radius: number; onPress?: () => void };
+type Props = { photo: Picture; label: string; radius: number };
 
-/** Foto do post. Segurar faz ela saltar da tela, como no iPhone; tocar segue para o post. */
-export function PeekPhoto({ photo, label, radius, onPress }: Props) {
+/** Foto do post. Tocar ou segurar faz ela saltar da tela, como no iPhone, sem abrir o post. */
+export function PeekPhoto({ photo, label, radius }: Props) {
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [from, setFrom] = useState<Frame | null>(null);
@@ -43,14 +43,13 @@ export function PeekPhoto({ photo, label, radius, onPress }: Props) {
       <Pressable
         style={styles.fill}
         delayLongPress={HOLD}
-        onPress={onPress}
+        onPress={open}
         onLongPress={open}
         onPressIn={() => !reduce && press.set(withDelay(TIME.touch, withTiming(1, { duration: HOLD - TIME.touch })))}
         onPressOut={() => press.set(withTiming(0, { duration: TIME.fade }))}
         accessibilityRole="imagebutton"
         accessibilityLabel={label}
-        accessibilityActions={[{ name: 'longpress', label: 'Ampliar a foto' }]}
-        onAccessibilityAction={open}>
+        accessibilityHint="Amplia a foto">
         {/* Aberta, a foto sai do lugar: fica o espaço vazio até ela voltar. */}
         <Animated.View style={[styles.fill, sink, from && styles.away]}>
           <Image source={photo.url} style={styles.fill} contentFit="cover" transition={200} />

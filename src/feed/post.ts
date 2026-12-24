@@ -51,7 +51,17 @@ export type Post = {
   at: Date;
 };
 
-export type Comment = { id: string; authorId: string; name: string; text: string; at: Date };
+export type Comment = {
+  id: string;
+  authorId: string;
+  name: string;
+  text: string;
+  at: Date;
+  /** Comentário que este responde. `null` responde ao post. */
+  parentId: string | null;
+  likes: number;
+  replies: number;
+};
 
 export const MAX_TEXT = 500;
 export const MAX_COMMENT = 500;
@@ -163,6 +173,46 @@ export const musclesOf = (a: Attachment) =>
     sets: a.exercises.flatMap((e) => Array.from({ length: Math.min(20, e.sets) }, () => ({ exercise: e.name, reps: e.reps, weightKg: 0, record: false }))),
     moves: a.moves.map((m) => ({ name: m.replace(/^\d+ /, ''), reps: null })),
   });
+
+export type Reply = {
+  comment: Comment;
+  /** O comentário que ele responde foi apagado, ou é de alguém bloqueado. */
+  lost: boolean;
+  /** A primeira resposta a ele, que aparece ligada logo embaixo. */
+  next: Comment | null;
+  /** Quantas outras respostas a conversa tem, contando as respostas das respostas. */
+  more: number;
+};
+
+/** A conversa vista do post (`id` nulo) ou de um comentário: o que vem antes dele e as respostas. */
+export function conversation(list: Comment[], id: string | null): { above: Comment[]; focus: Comment | null; replies: Reply[] } {
+  const byId = new Map(list.map((c) => [c.id, c]));
+  const under = new Map<string | null, Comment[]>();
+  for (const c of list) {
+    const parent = c.parentId !== null && byId.has(c.parentId) ? c.parentId : null;
+    under.set(parent, [...(under.get(parent) ?? []), c]);
+  }
+  const size = (c: Comment, seen: Set<string>): number => {
+    if (seen.has(c.id)) return 0;
+    seen.add(c.id);
+    return 1 + (under.get(c.id) ?? []).reduce((sum, r) => sum + size(r, seen), 0);
+  };
+  const focus = id === null ? null : (byId.get(id) ?? null);
+  const above: Comment[] = [];
+  // Um dado errado no banco não pode prender o app em círculo.
+  const seen = new Set<string | null>([id]);
+  for (let up = focus?.parentId ?? null; up !== null && !seen.has(up) && byId.has(up); up = byId.get(up)!.parentId) {
+    seen.add(up);
+    above.unshift(byId.get(up)!);
+  }
+  const replies = (id !== null && !focus ? [] : (under.get(id) ?? [])).map((comment) => ({
+    comment,
+    lost: id === null && comment.parentId !== null,
+    next: under.get(comment.id)?.[0] ?? null,
+    more: Math.max(0, size(comment, new Set()) - 2),
+  }));
+  return { above, focus, replies };
+}
 
 /** "agora", "5 min", "3 h", "ontem", "qua", "16 dez". */
 export function timeAgo(at: Date, now: Date): string {

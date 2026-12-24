@@ -68,12 +68,14 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Sem posts, o mural fica apagado:** um post desenhado em tubos de neon sem luz, que falha tentando ligar uma vez, a frase "Este mural está apagado" e o botão **Acender o mural**, que abre o Novo post. Seguindo e Explorar mostram o mesmo desenho, com um texto próprio, até existirem.
 - **O feed é uma lista contínua, com o layout do X:** uma linha fina de ponta a ponta separa os posts. À esquerda, a foto do autor com aro na cor do que foi feito; à direita, nome, tipo e tempo em uma linha, o texto logo abaixo, o local e o quadro com cantos redondos.
 - **Todo post tem:** menu "…" e, juntos à esquerda, curtir com número, comentar com número e compartilhar. Com treino, o botão **Ver treino** fica à direita, na mesma linha, e os números aparecem ao abrir.
-- **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira.
+- **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira. O feed, o post aberto e as respostas mostram sempre o mesmo estado, e o post já aparece com a curtida certa.
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
-- **Segurar a foto** faz ela saltar da tela, com o fundo desfocado (no Android, escurecido). Puxar ou tocar fecha, e ela volta para o lugar.
+- **Tocar na foto, ou segurar,** abre só a foto, não o post: ela salta da tela, com o fundo desfocado (no Android, escurecido). Puxar ou tocar fecha, e ela volta para o lugar.
 - **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
-- **Tocar em qualquer espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
-- **Menu "…":** no próprio post, apagar. No dos outros, denunciar, com motivo, e bloquear. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também apaga comentários nele.
+- **Tocar em qualquer outro espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
+- **Respostas:** cada comentário tem curtir e responder, com número, e uma linha liga a resposta a quem ela responde. O post mostra a primeira resposta de cada comentário e **Ver mais respostas**. Tocar em um comentário abre a conversa dele: o que veio antes em cima, as respostas embaixo. O número do post conta a conversa inteira.
+- **Menu "…":** abre em cima do ponto tocado, para baixo ou para cima conforme o espaço, sempre inteiro na tela. Segurar o post ou o comentário abre o mesmo menu. No que é seu, só **Excluir**, com uma pergunta antes. No dos outros, denunciar, com motivo, e bloquear, que as lojas de apps exigem. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também exclui comentários nele.
+- **Comentário excluído** leva as curtidas dele. As respostas continuam, com o aviso "A mensagem respondida não está mais aqui".
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta, Evolução e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Na aba do treino ele não aparece.
 
@@ -416,7 +418,8 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
 | Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
 | Curtir | A língua vai e volta em 220 ms, o camaleão pula com mola e a cor corre da cabeça ao rabo em 320 ms. Com menos movimento ligado, só muda de cor |
-| Segurar a foto | Ela afunda 4% e, em 300 ms, salta para o meio da tela com mola. Ao fechar, volta em 240 ms |
+| Menu "…" | Cresce com mola a partir do ponto tocado |
+| Tocar ou segurar a foto | Ela afunda 4% e salta para o meio da tela com mola. Ao fechar, volta em 240 ms |
 | Fio da resposta | Enche de cima para baixo em 800 ms, do post até quem responde |
 | Mural apagado | Pisca, tenta ligar uma vez e apaga, em 2 s. Só ao chegar na tela |
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
@@ -454,9 +457,10 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, energias, comentários, data | conforme a visibilidade | o autor; energias e comentários mudam só junto com a energia ou o comentário que contam |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
-| `posts/{id}/comments/{id}` | autor, nome, texto, data | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post |
+| `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
+| `posts/{id}/comments/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
 | `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
