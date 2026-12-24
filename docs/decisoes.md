@@ -90,6 +90,8 @@
 | 24/12/2026 | O menu "…" abre em cima do ponto tocado, só com **Excluir** no que é da pessoa, e pergunta antes. | Cliente |
 | 24/12/2026 | No post dos outros, o menu mantém Denunciar e Bloquear: a App Store e o Google Play exigem os dois em app com conteúdo de usuários. | Proposta do desenvolvimento |
 | 24/12/2026 | Tocar na foto abre só a foto, sem abrir o post. | Cliente |
+| 24/12/2026 | Segurar o post, os três pontinhos, responder e excluir seguem os movimentos do X, com desenho próprio: cartão com contorno de neon, menu que nasce como gota na cor do post e fio de luz entre os dois. | Cliente |
+| 24/12/2026 | O menu do cartão levantado tem só as opções que já existem: Excluir no que é seu; Denunciar e Bloquear no dos outros. | Cliente |
 | 24/12/2026 | O site `fitmeleon.com` fica na pasta `site/`, fora do app, em uma VPS da Hostinger. | Cliente |
 | 24/12/2026 | O site usa só as logos novas, em neon. As antigas ficam de fora. | Cliente |
 | 24/12/2026 | Ao rolar a página, as animações mostram o app: um celular fixo no meio, e a cor de cada esporte toma a tela. | Cliente pediu as animações; o desenho é proposta do desenvolvimento |

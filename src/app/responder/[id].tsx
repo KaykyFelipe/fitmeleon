@@ -12,6 +12,7 @@ import { Wire } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
 import { card } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
 import { MAX_COMMENT, numbersOf, timeAgo } from '@/feed/post';
@@ -23,7 +24,7 @@ import { colors, fonts, MIN_TOUCH, mix, MODALITIES } from '@/theme';
 
 /** Responder a um post ou, com `c`, a um comentário dele: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
 export default function ReplyScreen() {
-  const { id, c } = useLocalSearchParams<{ id: string; c?: string }>();
+  const { id, c, texto } = useLocalSearchParams<{ id: string; c?: string; texto?: string }>();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const demo = useDemo();
@@ -33,7 +34,7 @@ export default function ReplyScreen() {
   const comments = useComments(id, uid);
   const now = useNow(60_000);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [text, setText] = useState('');
+  const [text, setText] = useState(texto ?? '');
   // No celular o campo cresce sozinho; no navegador, não.
   const [tall, setTall] = useState(0);
   const [state, setState] = useState<'idle' | 'sending' | 'queued'>('idle');
@@ -69,6 +70,7 @@ export default function ReplyScreen() {
       await addComment(uid ?? '', id, c ?? null, author.name, body);
       haptic.success();
       close();
+      notify('Resposta enviada', { color });
     } catch (error) {
       // Sem internet, o Firestore guarda a resposta e manda depois: tentar de novo publicaria duas.
       const late = error instanceof Error && error.message === 'tempo esgotado';

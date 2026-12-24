@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Platform, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { Platform, Pressable, Share, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Tap } from '@/components/tap';
 import { deletePost } from '@/feed/data';
@@ -14,15 +14,16 @@ import { count } from '@/workouts/describe';
 import { copyToPlan } from '@/workouts/plan-store';
 import { chooseSport } from '@/workouts/sport';
 import { Avatar, AVATAR } from './avatar';
-import type { Spot } from './balloon';
+import { Held } from './held';
 import { Bubble, ShareUp } from './icons';
 import { LikeChameleon } from './like-chameleon';
 import { PostHead } from './post-head';
-import { PostMedia } from './post-media';
-import { PostMenu } from './post-menu';
+import { PostMedia, RADIUS } from './post-media';
+import { Replies } from './replies';
 import { workoutIcon } from './workout-chip';
 import { WorkoutSheet } from './workout-sheet';
 
+const GAP = 10;
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
 type Props = {
@@ -33,27 +34,21 @@ type Props = {
   open?: boolean;
   /** Continua no comentário de baixo: a linha liga os dois, e não há divisão entre eles. */
   linked?: boolean;
+  /** Na tela do post, comentar é no campo dela. */
+  onReply?: () => void;
   onDeleted?: () => void;
 };
 
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
-export function PostCard({ post, uid, now, open = false, linked = false, onDeleted }: Props) {
+export function PostCard({ post, uid, now, open = false, linked = false, onReply, onDeleted }: Props) {
   const { type, attachment } = post;
   const { color } = MODALITIES[type];
-  const light = mix(color, '#ffffff', 0.18);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
-  const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
-  const [taps, setTaps] = useState(0);
-  const [menu, setMenu] = useState<Spot | null>(null);
+  const media = useRef<ComponentRef<typeof View>>(null);
   const [seeing, setSeeing] = useState(false);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
-  const label = labelOf(type, MODALITIES, attachment);
 
   const show = open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
-  const hold = (e: { nativeEvent: { pageX: number; pageY: number } }) => {
-    haptic.tap();
-    setMenu({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });
-  };
   const copyWorkout = async () => {
     if (!attachment || copy === 'busy') return;
     if (isDemo() || !uid) return setCopy('demo');
@@ -85,6 +80,70 @@ export function PostCard({ post, uid, now, open = false, linked = false, onDelet
       ? { state: copy === 'busy' ? ('busy' as const) : copy === 'done' || copy === 'full' ? ('plans' as const) : ('idle' as const), message: copyMessage, onPress: copyWorkout, onPlans: seePlans }
       : undefined;
 
+  const look = { post, uid, now, open };
+  return (
+    <>
+      <Held
+        target={{ postId: post.id, authorId: post.authorId, name: post.name }}
+        uid={uid}
+        mine={mine}
+        color={color}
+        media={{
+          box: media,
+          radius: RADIUS,
+          preview: (width) => <PostMedia route={attachment?.route ?? []} photos={post.photos} color={color} width={width} />,
+        }}
+        preview={(width) => (
+          <>
+            <PostBody {...look} mediaWidth={width - AVATAR - GAP * 3} linked={post.comments > 0} last />
+            {post.comments > 0 && <Replies post={post} uid={uid} now={now} />}
+          </>
+        )}
+        onOpen={show}
+        remove={() => deletePost(uid ?? '', post)}
+        onDeleted={onDeleted}>
+        {({ menu, tapped }) => (
+          <PostBody
+            {...look}
+            linked={linked}
+            media={media}
+            onMenu={menu}
+            tapped={tapped}
+            onOpen={show}
+            onReply={onReply ?? (() => router.push({ pathname: '/responder/[id]', params: { id: post.id } }))}
+            onWorkout={() => setSeeing(true)}
+          />
+        )}
+      </Held>
+      {/* Fora da área de toque: o que se toca nela não abre o post. */}
+      {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
+    </>
+  );
+}
+
+type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
+  /** Sem divisão embaixo: é o cartão levantado. */
+  last?: boolean;
+  /** Largura da foto ou do mapa, quando já se sabe. */
+  mediaWidth?: number;
+  media?: RefObject<ComponentRef<typeof View> | null>;
+  tapped?: (run?: () => void) => (() => void) | undefined;
+  onMenu?: (e: GestureResponderEvent) => void;
+  onOpen?: () => void;
+  onReply?: () => void;
+  onWorkout?: () => void;
+};
+
+/** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
+function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onWorkout }: BodyProps) {
+  const { type, attachment, photos } = post;
+  const { color } = MODALITIES[type];
+  const light = mix(color, '#ffffff', 0.18);
+  const mine = post.authorId === (isDemo() ? 'eu' : uid);
+  const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
+  const [taps, setTaps] = useState(0);
+  const label = labelOf(type, MODALITIES, attachment);
+  const route = attachment?.route ?? [];
   const words = (
     <>
       {post.text !== '' && <Text style={[styles.text, open && styles.large]}>{post.text}</Text>}
@@ -98,100 +157,80 @@ export function PostCard({ post, uid, now, open = false, linked = false, onDelet
       )}
     </>
   );
-  const photos = post.photos;
-  const route = attachment?.route ?? [];
 
+  // O post inteiro abre ao toque. Para o leitor de tela, quem abre é o texto: um botão só esconderia os de dentro.
   return (
-    <>
-      {/* O post inteiro abre ao toque. Para o leitor de tela, quem abre é o texto: um botão só esconderia os de dentro. */}
-      <Pressable style={({ pressed }) => [styles.row, !linked && styles.end, pressed && show && styles.pressed]} onPress={show} onLongPress={hold} accessible={false}>
-        <View style={styles.side}>
-          <Avatar name={post.name} color={color} />
-          {linked && <View style={styles.link} />}
+    <Pressable style={({ pressed }) => [styles.row, !linked && !last && styles.end, pressed && onOpen && styles.pressed]} onPress={tapped(onOpen)} accessible={false}>
+      <View style={styles.side}>
+        <Avatar name={post.name} color={color} />
+        {linked && <View style={styles.link} />}
+      </View>
+      <View style={styles.content}>
+        <View style={styles.head}>
+          <PostHead post={post} now={now} />
+          <Tap style={styles.more} onPress={onMenu} accessibilityLabel={`Opções do post de ${post.name}`}>
+            <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
+          </Tap>
         </View>
-        <View style={styles.content}>
-          <View style={styles.head}>
-            <PostHead post={post} now={now} />
-            <Tap style={styles.more} onPress={(e) => setMenu({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })} accessibilityLabel={`Opções do post de ${post.name}`}>
-              <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
-            </Tap>
+        {onOpen ? (
+          <Pressable onPress={tapped(onOpen)} accessibilityRole="button" accessibilityHint="Abre o post e os comentários">
+            {words}
+          </Pressable>
+        ) : (
+          words
+        )}
+        {(photos.length > 0 || route.length > 0) && (
+          <View ref={media} style={styles.media} collapsable={false}>
+            <PostMedia route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} />
           </View>
-          {show ? (
-            <Pressable onPress={show} onLongPress={hold} accessibilityRole="button" accessibilityHint="Abre o post e os comentários">
-              {words}
-            </Pressable>
-          ) : (
-            words
-          )}
-          {(photos.length > 0 || route.length > 0) && (
-            <View style={styles.media}>
-              <PostMedia route={route} photos={photos} color={color} />
-            </View>
-          )}
-          <View style={styles.actions}>
-            <Tap
-              style={styles.action}
-              hitSlop={3}
-              onPress={() => {
-                if (!on) haptic.success();
-                setTaps(taps + 1);
-                toggle();
-              }}
-              accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
-              accessibilityState={{ selected: on }}>
-              <LikeChameleon on={on} taps={taps} size={23} />
-              {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{post.likes.toLocaleString('pt-BR')}</Text>}
+        )}
+        <View style={styles.actions}>
+          <Tap
+            style={styles.action}
+            hitSlop={3}
+            onPress={() => {
+              if (!on) haptic.success();
+              setTaps(taps + 1);
+              toggle();
+            }}
+            accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
+            accessibilityState={{ selected: on }}>
+            <LikeChameleon on={on} taps={taps} size={23} />
+            {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{post.likes.toLocaleString('pt-BR')}</Text>}
+          </Tap>
+          <Tap
+            style={styles.action}
+            hitSlop={3}
+            onPress={onReply}
+            accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
+            <Bubble size={17.5} />
+            {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
+          </Tap>
+          {/* O que é só para seguidores não sai do app pela mão de outra pessoa. */}
+          {canShare && (mine || post.visibility === 'public') && (
+            <Tap style={styles.action} hitSlop={3} onPress={() => void Share.share({ message: shareText(post, label) }).catch(() => {})} accessibilityLabel="Compartilhar">
+              <ShareUp size={17.5} />
             </Tap>
-            <Tap
-              style={styles.action}
-              hitSlop={3}
-              onPress={() => router.push({ pathname: '/responder/[id]', params: { id: post.id } })}
-              accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
-              <Bubble size={17.5} />
-              {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
+          )}
+          <View style={styles.flex} />
+          {attachment && (
+            <Tap hitSlop={{ top: 8, bottom: 8 }} onPress={onWorkout} accessibilityLabel={`Ver treino: ${attachment.title || label}`}>
+              <View style={[styles.workout, { borderColor: `${color}99` }]}>
+                <MaterialCommunityIcons name={workoutIcon(attachment)} size={14} color={light} />
+                <Text style={[styles.workoutText, { color: light }]}>Ver treino</Text>
+              </View>
             </Tap>
-            {/* O que é só para seguidores não sai do app pela mão de outra pessoa. */}
-            {canShare && (mine || post.visibility === 'public') && (
-              <Tap style={styles.action} hitSlop={3} onPress={() => void Share.share({ message: shareText(post, label) }).catch(() => {})} accessibilityLabel="Compartilhar">
-                <ShareUp size={17.5} />
-              </Tap>
-            )}
-            <View style={styles.flex} />
-            {attachment && (
-              <Tap hitSlop={{ top: 8, bottom: 8 }} onPress={() => setSeeing(true)} accessibilityLabel={`Ver treino: ${attachment.title || label}`}>
-                <View style={[styles.workout, { borderColor: `${color}99` }]}>
-                  <MaterialCommunityIcons name={workoutIcon(attachment)} size={14} color={light} />
-                  <Text style={[styles.workoutText, { color: light }]}>Ver treino</Text>
-                </View>
-              </Tap>
-            )}
-          </View>
+          )}
         </View>
-      </Pressable>
-
-      {/* Fora da área de toque: o que se toca neles não abre o post. */}
-      {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
-      {menu && (uid || isDemo()) && (
-        <PostMenu
-          spot={menu}
-          target={{ postId: post.id, authorId: post.authorId, name: post.name }}
-          uid={uid ?? ''}
-          mine={mine}
-          onClose={() => setMenu(null)}
-          onDelete={async () => {
-            await deletePost(uid ?? '', post);
-            onDeleted?.();
-          }}
-        />
-      )}
-    </>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: {
-    flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
+    flexDirection: 'row', gap: GAP, paddingHorizontal: GAP, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
   },
   end: { borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
   link: { flex: 1, width: 2, borderRadius: 1, marginTop: 7, marginBottom: -7, backgroundColor: '#3a3e44' },

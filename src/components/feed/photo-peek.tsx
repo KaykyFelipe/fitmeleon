@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -14,7 +14,6 @@ import { colors, GLIDE, TIME } from '@/theme';
 type Picture = { url: string; width: number; height: number };
 type Frame = { x: number; y: number; width: number; height: number };
 
-const HOLD = 300;
 const EDGE = 14;
 /** Quanto puxar a foto para ela fechar. */
 const LET_GO = 90;
@@ -22,15 +21,22 @@ const LET_GO = 90;
 /** No navegador, o clique na foto aberta chegaria ao post, que está em volta dela no código, e abriria ele. */
 const alone: object = Platform.OS === 'web' ? { onClick: (e: { stopPropagation: () => void }) => e.stopPropagation() } : {};
 
-type Props = { photo: Picture; label: string; radius: number };
+type Props = {
+  photo: Picture;
+  label: string;
+  radius: number;
+  /** Cópia de uma foto que já está na tela: aparece pronta, sem clarear. */
+  still?: boolean;
+  /** Descarta o toque de quem segurou e soltou. */
+  tapped?: (run?: () => void) => (() => void) | undefined;
+};
 
-/** Foto do post. Tocar ou segurar faz ela saltar da tela, como no iPhone, sem abrir o post. */
-export function PeekPhoto({ photo, label, radius }: Props) {
+/** Foto do post. Tocar faz ela saltar da tela, sem abrir o post. Quem cuida de segurar é `Held`. */
+export function PeekPhoto({ photo, label, radius, still = false, tapped = (run) => run }: Props) {
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const [from, setFrom] = useState<Frame | null>(null);
   const press = useSharedValue(0);
-  // Afunda um pouco enquanto a pessoa segura, e só depois de um instante, para não mexer ao rolar.
   const sink = useAnimatedStyle(() => ({ transform: [{ scale: 1 - press.get() * 0.04 }] }));
   const open = () =>
     box.current?.measureInWindow((x, y, width, height) => {
@@ -42,17 +48,15 @@ export function PeekPhoto({ photo, label, radius }: Props) {
     <View ref={box} style={styles.fill} collapsable={false}>
       <Pressable
         style={styles.fill}
-        delayLongPress={HOLD}
-        onPress={open}
-        onLongPress={open}
-        onPressIn={() => !reduce && press.set(withDelay(TIME.touch, withTiming(1, { duration: HOLD - TIME.touch })))}
+        onPress={() => tapped(open)?.()}
+        onPressIn={() => !reduce && press.set(withTiming(1, { duration: TIME.touch }))}
         onPressOut={() => press.set(withTiming(0, { duration: TIME.fade }))}
         accessibilityRole="imagebutton"
         accessibilityLabel={label}
         accessibilityHint="Amplia a foto">
         {/* Aberta, a foto sai do lugar: fica o espaço vazio até ela voltar. */}
         <Animated.View style={[styles.fill, sink, from && styles.away]}>
-          <Image source={photo.url} style={styles.fill} contentFit="cover" transition={200} />
+          <Image source={photo.url} style={styles.fill} contentFit="cover" transition={still ? 0 : 200} cachePolicy="memory-disk" />
         </Animated.View>
       </Pressable>
       {from && (
@@ -128,7 +132,7 @@ function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; 
         <GestureDetector gesture={Gesture.Exclusive(pull, touch)}>
           <Animated.View style={[styles.picture, picture]} accessible accessibilityRole="image" accessibilityLabel="Foto ampliada">
             {/* O toque fica com a moldura: no navegador, a imagem se deixaria arrastar como arquivo. */}
-            <Image source={photo.url} style={[styles.fill, styles.still]} contentFit="cover" />
+            <Image source={photo.url} style={[styles.fill, styles.still]} contentFit="cover" cachePolicy="memory-disk" />
           </Animated.View>
         </GestureDetector>
       </GestureHandlerRootView>
