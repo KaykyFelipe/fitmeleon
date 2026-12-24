@@ -197,7 +197,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 - As imagens são próprias. O corpo sai do MakeHuman, que é de uso livre (CC0), e as poses, os aparelhos e a luz foram feitos para o Fitmeleon. Nada vem de outro app nem de banco de imagens.
 - Cada exercício é uma folha de 16 quadros, que vai e volta. Nas listas aparece um quadro só, parado, para a tela rolar leve. Quem pede menos movimento no aparelho vê sempre o quadro parado.
-- As imagens são cinzas, e a cor do músculo é posta na hora. Por isso servem nos dois modos e nos quatro tipos. Ficam em `assets/moves`, `assets/body` e `assets/gear`, dentro do app, e funcionam sem internet.
+- As imagens são cinzas, e a cor do músculo é posta na hora. Por isso servem nos dois modos e nos quatro tipos. Ficam em `assets/moves`, `assets/body` e `assets/gear`, dentro do app, e funcionam sem internet. Exercício novo no catálogo precisa da imagem dele, gerada por `ferramentas/manequim`.
 
 **Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
 
