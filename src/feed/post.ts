@@ -1,0 +1,183 @@
+import type { Activity, WodFormat } from '@/profile/types';
+import type { PostType, WorkoutModality } from '@/theme';
+// Caminhos com extensão: os testes rodam no Node.
+import { decodePolyline, distanceM, encodePolyline, simplifyRoute, type Point } from '../lib/geo.ts';
+import { formatHours } from '../profile/stats.ts';
+import { workoutPaint } from '../workouts/body-paint.ts';
+import { count, kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
+import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
+import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
+import { pathOf, routeShape } from '../workouts/run-shape.ts';
+
+/** O que é um post e o que um treino leva para dentro dele (docs/especificacao.md, seções 3 e 6). Lógica pura. */
+
+export type Visibility = 'public' | 'followers';
+export type Photo = { url: string; path: string; width: number; height: number };
+
+/**
+ * Cópia do treino que vai junto do post. Peso, batimento e calorias ficam de fora, e as regras do banco
+ * recusam qualquer campo que não esteja aqui.
+ */
+export type Attachment = {
+  modality: WorkoutModality;
+  title: string;
+  durationS: number;
+  kind: RunKind | null;
+  distanceM: number;
+  /** Segundos de cada quilômetro completo. */
+  splits: number[];
+  /** O percurso de verdade, sem os 200 metros de cada ponta: um texto em formato polyline por trecho. Vazio sem mapa. */
+  route: string[];
+  volumeKg: number;
+  sets: number;
+  exercises: PlanExercise[];
+  moves: string[];
+  rounds: number | null;
+  wod: { format: WodFormat; result: string; rx: boolean } | null;
+};
+
+export type Post = {
+  id: string;
+  authorId: string;
+  name: string;
+  type: PostType;
+  text: string;
+  place: string | null;
+  visibility: Visibility;
+  attachment: Attachment | null;
+  photos: Photo[];
+  likes: number;
+  comments: number;
+  at: Date;
+};
+
+export type Comment = { id: string; authorId: string; name: string; text: string; at: Date };
+
+export const MAX_TEXT = 500;
+export const MAX_COMMENT = 500;
+export const MAX_PLACE = 60;
+export const MAX_PHOTOS = 2;
+export const DAY_MS = 86_400_000;
+/** O mural mostra a última semana. */
+export const FEED_DAYS = 7;
+export const SHAPE = { width: 1000, height: 600 } as const;
+const HIDDEN_M = 200;
+
+/** Último treino daquele tipo que terminou nas últimas 24 horas e ainda não foi publicado. A lista vem do mais novo para o mais antigo. */
+export function readyToPost(activities: Activity[], type: PostType, now: number): Activity | undefined {
+  return activities.find((a) => {
+    const end = a.startAt.getTime() + a.durationS * 1000;
+    return a.modality === type && !a.postId && end > now - DAY_MS && a.startAt.getTime() <= now;
+  });
+}
+
+/** Tira os primeiros e os últimos metros, contados pelo caminho todo. Percurso curto demais some por inteiro. */
+export function trimSegments(segments: Point[][], trimM = HIDDEN_M): Point[][] {
+  let walked = 0;
+  const at = segments.map((s) => s.map((p, i) => (walked += i ? distanceM(s[i - 1], p) : 0)));
+  const total = walked;
+  if (total <= trimM * 2) return [];
+  return segments.map((s, i) => s.filter((_, j) => at[i][j] >= trimM && at[i][j] <= total - trimM)).filter((s) => s.length > 1);
+}
+
+/** O percurso como vai para o post. Quem mora onde a corrida começou não aparece: as pontas saem antes de gravar. */
+export const publicRoute = (segments: Point[][]): string[] => simplifyRoute(trimSegments(segments)).map(encodePolyline);
+
+/** Percurso que veio no post de outra pessoa: só passa o que for mesmo um caminho na Terra. */
+export const safeRoute = (lines: string[]): string[] =>
+  lines.slice(0, 20).filter((l) => {
+    if (l.length > 4000 || !/^[?-~]+$/.test(l)) return false;
+    const points = decodePolyline(l);
+    return points.length > 1 && points.every((p) => Math.abs(p.lat) <= 85 && Math.abs(p.lng) <= 180);
+  });
+
+/** O percurso só como desenho, em um quadro de `SHAPE`: é o que aparece quando o mapa não carrega. */
+export function drawing(route: string[]): string[] {
+  const lines = route.map(decodePolyline);
+  return (routeShape(lines, { ...SHAPE, pad: 0 })?.lines ?? []).filter((l) => l.length > 1).map(pathOf);
+}
+
+export function attachmentOf(a: Activity, segments: Point[][] = []): Attachment {
+  return {
+    modality: a.modality,
+    title: a.title.slice(0, 80),
+    durationS: a.durationS,
+    kind: a.run ? kindOf(a) : null,
+    distanceM: Math.round(a.run?.distanceM ?? 0),
+    splits: (a.run?.splits ?? []).slice(0, 100),
+    route: publicRoute(segments),
+    volumeKg: Math.round(volumeKg(a)),
+    // O drop-set é a mesma série com menos carga.
+    sets: a.sets.filter((s) => !s.drop).length,
+    exercises: exercisesFrom(a),
+    moves: a.moves.slice(0, 20).map((m) => (m.reps ? `${m.reps} ${m.name}` : m.name)),
+    rounds: a.rounds ?? null,
+    wod: a.wod ? { format: a.wod.format, result: a.wod.result, rx: a.wod.rx } : null,
+  };
+}
+
+/** Os números da faixa, no máximo três, do mais importante ao menos. */
+export function numbersOf(a: Attachment): { value: string; label: string }[] {
+  const time = a.durationS > 0 && { value: formatHours(a.durationS), label: 'tempo' };
+  const list = (() => {
+    switch (a.modality) {
+      case 'run': {
+        const paced = a.distanceM > 0 && a.durationS > 0;
+        const speed = a.kind === 'ride' ? { value: kmhText(kmh(a.distanceM, a.durationS)), label: 'km/h' } : { value: pace(a.distanceM, a.durationS).replace('/km', ''), label: 'ritmo /km' };
+        return [
+          a.distanceM > 0 && { value: `${(a.distanceM / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`, label: 'distância' },
+          paced && speed,
+          time,
+        ];
+      }
+      case 'gym':
+        return [
+          a.volumeKg >= 1000
+            ? { value: `${(a.volumeKg / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} t`, label: 'carga' }
+            : a.volumeKg > 0 && { value: kg(a.volumeKg), label: 'carga' },
+          time,
+          a.sets > 0 && { value: String(a.sets), label: a.sets === 1 ? 'série' : 'séries' },
+        ];
+      case 'crossfit':
+        return [a.wod?.result ? { value: a.wod.result, label: 'resultado' } : time, a.wod && { value: a.wod.rx ? 'RX' : 'Adaptado', label: a.wod.format }];
+      case 'home':
+        return [
+          time,
+          a.moves.length > 0 && { value: String(a.moves.length), label: a.moves.length === 1 ? 'exercício' : 'exercícios' },
+          a.rounds !== null && a.rounds > 0 && { value: String(a.rounds), label: a.rounds === 1 ? 'round' : 'rounds' },
+        ];
+    }
+  })();
+  return list.filter((n) => typeof n === 'object' && n !== null);
+}
+
+/** "Treino", "Caminhada": na área de Corrida, o post tem o nome do que foi feito. */
+export const labelOf = (type: PostType, labels: Record<PostType, { label: string }>, a: Attachment | null) =>
+  type === 'run' && a?.kind ? RUN_KINDS[a.kind].label : labels[type].label;
+
+/** Músculos que o treino do post trabalhou, de 0 a 1. A lista vem de outra pessoa: exercício fora do catálogo não pinta nada. */
+export const musclesOf = (a: Attachment) =>
+  workoutPaint({
+    modality: a.modality,
+    run: a.modality === 'run' ? { distanceM: a.distanceM, elevationM: null, kind: a.kind ?? 'run' } : null,
+    sets: a.exercises.flatMap((e) => Array.from({ length: Math.min(20, e.sets) }, () => ({ exercise: e.name, reps: e.reps, weightKg: 0, record: false }))),
+    moves: a.moves.map((m) => ({ name: m.replace(/^\d+ /, ''), reps: null })),
+  });
+
+/** "agora", "5 min", "3 h", "ontem", "qua", "16 dez". */
+export function timeAgo(at: Date, now: Date): string {
+  const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
+  if (minutes < 1) return 'agora';
+  if (minutes < 60) return `${minutes} min`;
+  if (minutes < 24 * 60) return `${Math.floor(minutes / 60)} h`;
+  const day = relativeDay(at, now);
+  return day === shortDate(at, now) ? day : day.toLowerCase();
+}
+
+/** Texto do compartilhar. */
+export function shareText(post: Post, label: string): string {
+  const numbers = post.attachment ? numbersOf(post.attachment).map((n) => `${n.value} ${n.label.replace(' /km', '')}`).join(' · ') : '';
+  return [`${post.name} no Fitmeleon (${label})`, post.text, numbers].filter(Boolean).join('\n');
+}
+
+export const energy = (n: number) => count(n, 'energia', 'energias');

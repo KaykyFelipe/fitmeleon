@@ -1,20 +1,23 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HAS_MAP, LiveMap } from '@/components/map/run-map';
 import { Chameleon } from '@/components/onboarding/chameleon';
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
+import type { Point } from '@/lib/geo';
 import type { GpsAccess } from '@/lib/gps';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, mix, MIN_TOUCH } from '@/theme';
 import type { Signal } from '@/workouts/run';
 import { RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { SignalBars } from './signal';
+import { GLASS } from './glass';
 
 const RINGS = [158, 208, 260];
 
@@ -34,7 +37,7 @@ function Ring({ size, index, color, searching }: { size: number; index: number; 
 type Words = { title: string; text: string; button: string };
 const settings = 'Abrir os ajustes';
 const accessWords = (word: string): Record<Exclude<GpsAccess, 'granted'>, Words> => ({
-  ask: { title: 'Preciso do GPS', text: `É ele que mede a distância e desenha o percurso. O app só usa enquanto a ${word} está gravando, e o percurso fica só com você.`, button: 'Permitir o GPS' },
+  ask: { title: 'Preciso do GPS', text: `É ele que mede a distância e desenha o percurso. O app só usa enquanto a ${word} está gravando, e o percurso só aparece para outras pessoas se você postar.`, button: 'Permitir o GPS' },
   blocked: { title: 'GPS bloqueado', text: `Libere a localização do Fitmeleon nos ajustes do celular para gravar a ${word}.`, button: settings },
   approximate: { title: 'Falta a localização exata', text: 'Com a aproximada, o erro passa de um quilômetro. Ligue "Localização exata" para o Fitmeleon.', button: Platform.OS === 'android' ? 'Permitir a exata' : settings },
   off: { title: 'Localização desligada', text: `Ligue a localização do celular para gravar a ${word}.`, button: settings },
@@ -55,6 +58,8 @@ type Props = {
   kind: RunKind;
   access: GpsAccess | null;
   signal: Signal;
+  /** Onde a pessoa está, quando o GPS já respondeu. */
+  here: Point | null;
   accuracy: number | null;
   vibrate: boolean;
   color: string;
@@ -68,8 +73,8 @@ type Props = {
   onBack: () => void;
 };
 
-/** Antes de sair: o camaleão procura o sinal, e a pessoa confere se está tudo pronto. */
-export function Before({ kind, access, signal, accuracy, vibrate, color, busy, message, onVibrate, onAsk, onBattery, onStart, onBack }: Props) {
+/** Antes de sair: o camaleão procura o sinal. Quando o GPS acha a pessoa, o mapa toma a tela, com ela no meio. */
+export function Before({ kind, access, signal, here, accuracy, vibrate, color, busy, message, onVibrate, onAsk, onBattery, onStart, onBack }: Props) {
   const insets = useSafeAreaInsets();
   const light = mix(color, '#ffffff', 0.42);
   // Em celular baixo, o camaleão encolhe para as opções aparecerem sem rolar.
@@ -81,66 +86,89 @@ export function Before({ kind, access, signal, accuracy, vibrate, color, busy, m
   const icon: IconName = missing ? 'crosshairs-gps' : 'play';
   const canAsk = access === 'ask' || (access === 'approximate' && Platform.OS === 'android');
 
+  const [sheet, setSheet] = useState(300);
+  const onMap = HAS_MAP && !missing && here !== null;
+
+  const status = (
+    <View style={styles.status} accessibilityLiveRegion="polite">
+      <Text style={[styles.big, onMap && styles.bigOnMap]}>{title}</Text>
+      <View style={styles.line}>
+        {!missing && <SignalBars signal={signal} color={light} />}
+        <Text style={styles.text}>
+          {text}
+          {!missing && signal !== 'searching' && accuracy !== null && `, precisão de ${Math.round(accuracy)} m`}
+        </Text>
+      </View>
+    </View>
+  );
+  const option = !missing && (
+    <View style={styles.option}>
+      <MaterialCommunityIcons name="vibrate" size={25} color={light} />
+      <View style={styles.flex}>
+        <Text style={styles.optionTitle}>Vibrar a cada km</Text>
+        <Text style={styles.optionText}>Um toque longo no bolso</Text>
+      </View>
+      <Toggle color={color} value={vibrate} onValueChange={onVibrate} accessibilityLabel="Vibrar a cada quilômetro" />
+    </View>
+  );
+  const footer = (
+    <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
+      {message && (
+        <Text style={styles.message} accessibilityRole="alert">
+          {message}
+        </Text>
+      )}
+      {!missing && Platform.OS !== 'web' && (
+        <Tap style={styles.hint} onPress={onBattery} accessibilityHint="Explica como funciona">
+          <MaterialCommunityIcons name="cellphone-lock" size={19} color={light} />
+          <Text style={styles.hintText}>Pode apagar a tela: a {word} continua</Text>
+          <MaterialCommunityIcons name="information-outline" size={17} color={colors.textSecondary} />
+        </Tap>
+      )}
+      <Tap
+        style={[styles.start, { backgroundColor: color }, (busy || access === null) && styles.off]}
+        disabled={busy || access === null}
+        onPress={() => (!missing ? onStart() : canAsk ? onAsk() : access && openSettings(access))}>
+        <MaterialCommunityIcons name={icon} size={29} color={colors.onColor} />
+        <Text style={styles.startText}>{missing?.button ?? 'Começar'}</Text>
+      </Tap>
+    </View>
+  );
+
   return (
     <View style={styles.screen}>
-      <Light color={color} />
+      {onMap ? <LiveMap segments={[]} color={color} here={here} top={insets.top + 60} bottom={sheet} label="Mapa de onde você está" /> : <Light color={color} />}
       <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
-        <Tap style={styles.close} onPress={onBack} accessibilityLabel="Trocar o tipo">
+        <Tap style={[styles.close, onMap && styles.glass]} onPress={onBack} accessibilityLabel="Trocar o tipo">
           <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
         </Tap>
-        <Text style={styles.title} accessibilityRole="header">
+        <Text style={[styles.title, onMap && styles.titleOnMap]} accessibilityRole="header">
           {label}
         </Text>
       </View>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={{ ...styles.radar, height: 264 * scale }}>
-          {RINGS.map((size, i) => (
-            <Ring key={size} size={size * scale} index={i} color={color} searching={searching} />
-          ))}
-          <Chameleon size={112 * scale} color={color} look={searching ? { x: -0.6, y: -0.8 } : { x: 0.35, y: -0.9 }} background="#0b1524" />
-        </View>
-        <View style={styles.status} accessibilityLiveRegion="polite">
-          <Text style={styles.big}>{title}</Text>
-          <View style={styles.line}>
-            {!missing && <SignalBars signal={signal} color={light} />}
-            <Text style={styles.text}>
-              {text}
-              {!missing && signal !== 'searching' && accuracy !== null && `, precisão de ${Math.round(accuracy)} m`}
-            </Text>
+      {onMap ? (
+        <View style={styles.sheet} onLayout={(e) => setSheet(Math.round(e.nativeEvent.layout.height))}>
+          <View style={styles.sheetContent}>
+            {status}
+            {option}
           </View>
+          {footer}
         </View>
-        {!missing && (
-          <View style={styles.option}>
-            <MaterialCommunityIcons name="vibrate" size={25} color={light} />
-            <View style={styles.flex}>
-              <Text style={styles.optionTitle}>Vibrar a cada km</Text>
-              <Text style={styles.optionText}>Um toque longo no bolso</Text>
+      ) : (
+        <>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={{ ...styles.radar, height: 264 * scale }}>
+              {RINGS.map((size, i) => (
+                <Ring key={size} size={size * scale} index={i} color={color} searching={searching} />
+              ))}
+              <Chameleon size={112 * scale} color={color} look={searching ? { x: -0.6, y: -0.8 } : { x: 0.35, y: -0.9 }} background="#0b1524" />
             </View>
-            <Toggle color={color} value={vibrate} onValueChange={onVibrate} accessibilityLabel="Vibrar a cada quilômetro" />
-          </View>
-        )}
-      </ScrollView>
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
-        {message && (
-          <Text style={styles.message} accessibilityRole="alert">
-            {message}
-          </Text>
-        )}
-        {!missing && Platform.OS !== 'web' && (
-          <Tap style={styles.hint} onPress={onBattery} accessibilityHint="Explica como funciona">
-            <MaterialCommunityIcons name="cellphone-lock" size={19} color={light} />
-            <Text style={styles.hintText}>Pode apagar a tela: a {word} continua</Text>
-            <MaterialCommunityIcons name="information-outline" size={17} color={colors.textSecondary} />
-          </Tap>
-        )}
-        <Tap
-          style={[styles.start, { backgroundColor: color }, (busy || access === null) && styles.off]}
-          disabled={busy || access === null}
-          onPress={() => (!missing ? onStart() : canAsk ? onAsk() : access && openSettings(access))}>
-          <MaterialCommunityIcons name={icon} size={29} color={colors.onColor} />
-          <Text style={styles.startText}>{missing?.button ?? 'Começar'}</Text>
-        </Tap>
-      </View>
+            {status}
+            {option}
+          </ScrollView>
+          {footer}
+        </>
+      )}
     </View>
   );
 }
@@ -153,11 +181,18 @@ const styles = StyleSheet.create({
   head: { ...column, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingBottom: 6 },
   close: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   title: { fontFamily: fonts.title, fontSize: 21, lineHeight: 28, color: colors.text },
+  glass: { backgroundColor: GLASS },
+  titleOnMap: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: GLASS, fontSize: 18, lineHeight: 38 },
+  sheet: {
+    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 18, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#26344a', backgroundColor: colors.background,
+  },
+  sheetContent: { ...column, paddingHorizontal: 16, paddingBottom: 6, gap: 14 },
   content: { ...column, flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, gap: 20 },
   radar: { alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute' },
   status: { alignItems: 'center', gap: 4 },
   big: { fontFamily: fonts.title, fontSize: 27, lineHeight: 34, color: colors.text, textAlign: 'center' },
+  bigOnMap: { fontSize: 22, lineHeight: 28 },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
   text: { flexShrink: 1, fontFamily: fonts.body, fontSize: 14.5, lineHeight: 21, color: '#c6d0de', textAlign: 'center' },
   option: {

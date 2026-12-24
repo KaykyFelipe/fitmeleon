@@ -12,7 +12,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 
 | Área | Entra na versão 1 | Fica para depois |
 |---|---|---|
-| Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
+| Feed | Para você, Seguindo, Explorar, dar energia (curtir), comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
@@ -30,7 +30,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos na aba do treino. O segundo lugar da barra é o do treino: começa como **Treinos** e, depois da primeira escolha, fica com o nome, o ícone e a cor do tipo aberto: **Musculação, Corrida, Crossfit ou Casa**. Explorar é a terceira aba do topo do Início.
 
-- **Início** → Feed (Para você, Seguindo, Explorar) → Menu do Novo post (seis tipos) → Novo post (publica e volta ao feed).
+- **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
 - **Treinos** → escolha do tipo → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). Tocar de novo na aba, ou segurar e arrastar, troca de tipo. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem o corpo dos últimos 7 dias e a evolução por exercício.
@@ -65,17 +65,23 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando.
 - **Ao rolar para cima:** tudo volta, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
 - **Tocar em Início com o Início aberto** volta ao topo do feed.
-- **Todo post tem:** foto do autor com aro na cor da modalidade, nome, tempo, tipo e detalhe, menu "…", curtir com número, comentar com número e compartilhar.
-- **Curtir:** o coração se preenche com a cor da modalidade.
+- **Sem posts, o mural fica apagado:** um post desenhado em tubos de neon sem luz, que falha tentando ligar uma vez, a frase "Este mural está apagado" e o botão **Acender o mural**, que abre o Novo post. Seguindo e Explorar mostram o mesmo desenho, com um texto próprio, até existirem.
+- **O feed é uma lista contínua:** à esquerda, a foto do autor com aro e um fio de neon na cor do que foi feito; à direita, nome e tempo, tipo e detalhe, texto e quadro com cantos redondos.
+- **Todo post tem:** menu "…", dar energia com número, comentar com número e compartilhar. O treino fica em uma linha compacta, com o ícone, o nome, os números e **Ver treino**.
+- **Dar energia:** é o "curtir" do Fitmeleon, com um raio no lugar do coração. O raio se enche na cor do post e um clarão corre pelo fio. Tocar de novo tira.
+- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o boneco fazendo cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
+- **Tocar no post** abre a tela dele, com os comentários e o campo para comentar.
+- **Menu "…":** no próprio post, apagar. No dos outros, denunciar, com motivo, e bloquear. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também apaga comentários nele.
+- **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta, Evolução e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Na aba do treino ele não aparece.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
-| Refeição | Foto 4:5, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
-| Corrida | Título, distância, ritmo, tempo, mapa, local, recorde | Ver splits |
-| Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios, recorde | Copiar treino |
-| Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Nenhuma |
-| Casa | Duração, exercícios, dias seguidos | Nenhuma |
+| Refeição | Até 2 fotos, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
+| Corrida | Título, distância, ritmo, tempo, mapa de ruas com o percurso em azul, local, até 2 fotos (com foto, o mapa fica só dentro de Ver treino) | Ver treino: mapa e tempo de cada quilômetro |
+| Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios | Ver treino, com Usar: vira uma ficha de Musculação, sem as cargas |
+| Crossfit | Nome do WOD, movimentos, resultado, RX ou adaptado | Ver treino |
+| Casa | Duração, exercícios, rounds | Ver treino |
 | Progresso | Fotos de antes e depois, período | Nenhuma |
 
 O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de Clubes e sai da versão 1.
@@ -83,14 +89,27 @@ O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de
 ### Explorar
 O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em alta perto de você e Quem combina com você. **Proposta:** a versão 1 entrega busca de pessoas, posts em alta e sugestões de quem seguir. Os desafios ficam para a etapa seguinte.
 
-### Menu e tela do Novo post
-1. O toque no botão de Novo post abre o fundo desfocado com a pergunta "Que cor tem seu dia hoje?".
-2. As opções sobem em cascata: Refeição, Treino, Corrida, Crossfit, Casa e Progresso.
-3. A escolha abre o Novo post já com o tipo marcado. O tipo não é perguntado de novo.
-4. A tela tem só texto, foto ou vídeo, câmera e local. O botão Postar usa a cor do tipo.
-5. O post publicado aparece no topo do feed.
+### Novo post
+1. O botão de Novo post abre a tela, que sobe de baixo. Não há menu antes: a cor se escolhe dentro dela.
+2. As proporções são as do X (Twitter): "x" e Postar pequenos e no alto, texto ao lado da foto com o fio de neon, e uma só linha de botões em cima do teclado. O seletor de quem pode ver fica acima do texto.
+3. Seis bolas dão a cor do post: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
+4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
+5. O treino não entra sozinho: aparece como sugestão, com nome, dia e hora, e entra quando a pessoa toca. Quem vem do botão Postar da corrida já a encontra anexada. Depois, ele ocupa uma linha, com "x" para tirar e **Ver** para abrir. Na corrida, a chave para postar sem o mapa fica dentro dele.
+6. Com o teclado aberto, a foto diminui para o post inteiro caber na tela. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
+7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
+8. Fechar com texto ou foto pede confirmação.
+9. Se o post não sair, o aviso diz se foi a internet ou se o servidor recusou.
 
-**Estado atual (22/12/2026):** o botão já está nas abas, mas ainda abre um aviso de que os posts chegam junto com o feed, na etapa 3.
+**Percurso no post:** o caminho real sobre o mapa de ruas, sem os primeiros e os últimos 200 metros, que o app tira antes de gravar. Com menos de 400 metros, o mapa não vai, e a tela explica o motivo. Quem posta pode tirar o mapa e deixar só os números. Sem internet ou sem o token do Mapbox, aparece só o desenho do caminho, em neon. A marca do Mapbox fica na imagem porque os termos deles exigem; o crédito em texto vai pequeno, sem tarja.
+
+**Fotos:** o app refaz cada imagem antes de subir, com até 1.600 pontos no lado maior. A nova nasce sem os dados da câmera, inclusive o lugar onde a foto foi tirada. O seletor é o do sistema, e o app não pede acesso à galeria.
+
+**Estado atual (24/12/2026):** o feed Para você, o Novo post, a energia, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
+- **Seguir pessoas:** Seguindo e Explorar esperam por isso. Até lá, um post "Só seguidores" só aparece para quem o escreveu.
+- **Vídeo, antes e depois do Progresso e foto do perfil.**
+- **Ver macros:** chega quando a Dieta registrar refeições.
+- **Avisos** de energia e comentário.
+- **Ordem do Para você:** por enquanto, do mais novo ao mais antigo.
 
 | Tipo | Texto de convite |
 |---|---|
@@ -101,9 +120,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 | Casa | O que rolou no treino em casa? |
 | Progresso | Conta sua evolução |
 
-**Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post anexa sozinho a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, com um "x" para tirar. Sem atividade, o post sai só com texto e foto.
+**Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post sugere a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, e a pessoa toca para anexar. Sem atividade, o post sai só com texto e foto.
 
-**Decidido:** no primeiro post, o app pergunta quem pode ver ("Todos" ou "Só seguidores") e lembra a escolha, que pode ser trocada a cada post.
+**Decidido:** quem pode ver ("Todos" ou "Só seguidores") se escolhe no alto do Novo post, sem pergunta na hora de postar. Começa em "Todos", e o app lembra a escolha no aparelho. Conta privada começa em "Só seguidores".
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
@@ -116,12 +135,12 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Estado atual (22/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
-- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o desenho do percurso e o tempo de cada quilômetro. Editar fica para depois.
+- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
 - **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão.
+**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. De cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -217,15 +236,15 @@ Uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida az
 - **O que muda com o tipo:** o nome nas telas, no aviso do celular e no histórico, e o ícone. A pedalada mostra velocidade em km/h no lugar do ritmo.
 - **Nas contas:** todos os tipos ficam na área de Corrida, com a cor azul, e contam para tempo, sequência e calendário. Os quilômetros da semana, do gráfico e da comparação são só os feitos a pé: um passeio de bicicleta esconderia semanas de corrida. Recorde compara só com o mesmo tipo.
 
-- **Antes de sair:** o camaleão procura o sinal, e a tela mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
+- **Antes de sair:** o camaleão procura o sinal. Quando o GPS acha a pessoa, o mapa de ruas toma a tela, com ela no meio, e a folha de baixo mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
 - **Contagem:** 3, 2, 1. Tocar na tela larga na hora.
-- **Correndo:** distância grande, tempo, ritmo médio, ritmo do quilômetro atual e quanto falta para o próximo. O percurso cresce como a cauda do camaleão, enrolada na largada, com um marco por quilômetro (de 5 em 5 acima de 10 km e de 10 em 10 acima de 25 km).
+- **Correndo:** o mapa de ruas ocupa a tela, e uma faixa azul em neon marca o caminho feito, com um número por quilômetro (de 5 em 5 acima de 10 km e de 10 em 10 acima de 25 km). O mapa anda com a pessoa; se ela arrastar ou aproximar, ele para, e um botão volta para onde ela está. Na folha de baixo, a distância e o ritmo médio em letras grandes, o tempo, o ritmo do quilômetro atual e quanto falta para o próximo. As ruas precisam de internet; a gravação, não. Sem o mapa, aparece o desenho do percurso, e o app tenta de novo a cada 20 segundos.
 - **Travar, pausar e terminar:** travada, a tela só responde ao segurar para destravar. Terminar também é segurando; o toque curto pergunta antes. Na pausa, nem o tempo nem o caminho contam, e dá para descartar com confirmação. Sair da tela não para a corrida: o botão da aba mostra como ela está.
 - **Se o app fechar:** cada ponto é guardado no aparelho na hora. Ao voltar em até um minuto, a corrida segue; depois disso, ela volta pausada na última notícia do GPS. A pessoa continua ou termina.
 - **Se a tela da corrida derrubar o app:** na volta, ela não abre sozinha de novo. A corrida fica pausada, o GPS desliga, e a aba de Corrida avisa e oferece continuar ou encerrar, guardando ou descartando.
 - **Que ponto conta:** precisão de até 30 m, passo de pelo menos 5 m (12 m com a pessoa parada) e velocidade de até 12,5 m/s a pé ou 30 m/s de bicicleta. Sem sinal por um trecho, os dois lados se ligam em linha reta.
-- **Fim:** percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra do mesmo tipo para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
-- **Falta:** trocar o tipo depois de gravar; pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Postar chega com o feed. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
+- **Fim:** mapa com o percurso, distância, tempo, ritmo e uma barra por quilômetro, com a mais rápida em branco. "a mais longa!" e "recorde!" só aparecem com outra do mesmo tipo para comparar. A corrida se salva sozinha, só para a pessoa. Sem internet, fica no aparelho e sobe depois.
+- **Falta:** trocar o tipo depois de gravar; pausa automática e cartão na tela bloqueada; depois, voz a cada quilômetro, comparação com a última corrida e corrida guiada pela ficha. Depois de salva, o botão Postar abre o Novo post com ela. A elevação não é medida, porque a altura do GPS erra demais. Quando a importação da saúde existir, a mesma corrida gravada no relógio e no app precisa entrar uma vez só.
 
 **Evolução por exercício.** Conta os treinos de musculação. A aba Evolução mostra os exercícios treinados há menos tempo, com o melhor número do último treino e quanto ele mudou. Tocar abre a página do exercício, que também abre pela ficha, pelo treino ao vivo e pelo detalhe da atividade.
 
@@ -311,7 +330,7 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 
 ### Feed
 - **Seguindo:** posts de quem a pessoa segue, do mais novo ao mais antigo.
-- **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, curtidas, comentários e novidade. Uma fórmula simples basta no começo.
+- **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, energias, comentários e novidade. Uma fórmula simples basta no começo. Os da própria pessoa entram junto, mesmo os só para seguidores.
 - Pessoas bloqueadas somem dos dois lados.
 
 ### Atividades importadas
@@ -376,6 +395,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 - Neon é título curto, contorno, número do momento e conquista. Texto de leitura, lista, formulário e aviso são sempre chapados.
 - Tela vazia é o mesmo desenho, apagado, com uma frase que diz como acender.
 - Cor nunca vem sozinha: sempre com ícone ou nome.
+- No iPhone, a luz do alto da tela fica fora da rolagem, que começa abaixo da ilha: do iOS 26 em diante, o sistema cobre com uma faixa opaca o que rola por baixo da hora e da bateria.
 - As peças ficam em `src/components/neon`. Todas aparecem na **Vitrine** (Configurações, só no desenvolvimento), acesas, apagadas e sem movimento.
 
 ### Movimento
@@ -389,9 +409,11 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
 | Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, ela sobe e as outras caem, em 330 ms |
 | Mostradores do dia | Os tracinhos acendem em volta e o número sobe |
-| + aberto | Gira 135° e passa pelas cinco cores em 2,4 s, em ciclo |
-| Opções do menu | Entram com 45 ms de diferença, 450 ms cada |
-| Novo post | Sobe de baixo em 420 ms |
+| Novo post | Sobe de baixo. Trocar a cor leva 320 ms |
+| Postar | Uma linha de luz desce a tela em 800 ms, uma vez, e o post novo entra |
+| Dar energia | O raio pula com mola e um clarão desce o fio em 800 ms |
+| Fio do post | Enche de cima para baixo em 800 ms quando o post aparece |
+| Mural apagado | Pisca, tenta ligar uma vez e apaga, em 2 s. Só ao chegar na tela |
 | Tubo ligando | Acende, falha duas vezes e firma, em 0,4 s. Nunca em ciclo |
 | Linha que se desenha | 800 ms |
 | Toque em botão ou cartão | Afunda 4% em 90 ms, volta com mola e vibra de leve |
@@ -427,9 +449,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `posts/{id}` | autor (cópia de nome e foto), tipo, texto, local, quem pode ver, cópia da atividade ou refeição anexada (sem batimento), mídias, percurso público cortado, curtidas, comentários, data | conforme a visibilidade | o autor; o servidor atualiza contadores e percurso |
-| `posts/{id}/likes/{uid}` | data | quem vê o post | a própria pessoa |
-| `posts/{id}/comments/{id}` | autor, texto, data | quem vê o post | o autor do comentário |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, energias, comentários, data | conforme a visibilidade | o autor; energias e comentários mudam só junto com a energia ou o comentário que contam |
+| `posts/{id}/likes/{uid}` (a energia) | data | quem vê o post | a própria pessoa |
+| `posts/{id}/comments/{id}` | autor, nome, texto, data | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post |
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
 | `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
@@ -456,7 +478,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 
 - **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
-- **Mapas reais:** no feed, imagem estática do Mapbox no estilo escuro, com o percurso em `#3d8bff`. No detalhe, mapa interativo com splits. O nome do local vem do ponto de partida, por exemplo "Parque Ibirapuera, São Paulo".
+- **Mapas reais:** estilo escuro do Mapbox, com o percurso em `#3d8bff`. No feed, imagem estática, que recebe só o percurso já sem as pontas. Na corrida, no resumo e no detalhe, mapa nativo (`@rnmapbox/maps` 10.3), com o envio de localização do Mapbox desligado: o percurso inteiro é desenhado no aparelho. Mover o mapa no detalhe fica para depois. No navegador, que serve só para desenvolver, aparece o desenho sem ruas. O logo e os créditos do Mapbox ficam visíveis, por exigência dele.
 - **GPS do celular:** `expo-location` com `expo-task-manager`. No Android, um serviço com aviso fixo mantém a gravação com a tela apagada; no iPhone, o modo de localização em segundo plano, com o sinal azul do sistema. Nenhum dos dois pede a localização "o tempo todo". Fechar o app na lista de recentes para o GPS no iPhone.
 - **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
@@ -467,7 +489,7 @@ Um código só para iPhone e Android, com Expo e React Native, e o Firebase no s
 ```
 Celular: Saúde do sistema (Apple Saúde, Health Connect) → App Fitmeleon (Expo) ← Mapbox
                                      ↕ cada pessoa só lê o que pode ver (Security Rules)
-Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, percurso público, avisos)
+Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, corte do percurso público, avisos)
                                      → Expo Push (avisos no celular)
 Garmin Connect: depois da versão 1
 ```
@@ -481,7 +503,7 @@ Garmin Connect: depois da versão 1
 | Liquid Glass | `expo-glass-effect` | Funciona no iOS 26 ou superior. Nos outros, fundo translúcido com desfoque |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
-| Mapa | Mapbox | Imagem estática no feed e mapa interativo só no detalhe |
+| Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.
@@ -514,7 +536,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 **Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
 Regras de segurança (**Proposta**):
-- O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no servidor (Cloud Function).
+- O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
 - A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
@@ -531,7 +553,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: uma corrida real aparece com mapa num iPhone e num Android.
 2. **Perfil e atividades.** Perfil, lista de atividades, importação e registro manual de séries, WOD, casa e refeição.
    - Pronto quando: um treino registrado aparece na lista sem duplicar.
-3. **Feed e Novo post.** Seis tipos de post, menu do +, fotos, curtir, comentar, seguir e as abas Para você e Seguindo.
+3. **Feed e Novo post.** Seis tipos de post, fotos, dar energia, comentar, seguir e as abas Para você e Seguindo.
    - Pronto quando: duas contas conseguem postar, seguir uma à outra e comentar.
 4. **Resumo e medalhas.** Esta semana, gráfico de 12 semanas, sequência com chama e as 12 medalhas 3D.
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.
@@ -549,7 +571,7 @@ Depois da versão 1: Garmin direto, desafios, plano semanal, Premium e, se fizer
 | Telas editáveis | Canvas do app: Início, Perfil e Conexões de saúde |
 | Vídeo de referência | Fitmeleon app v4.mp4 |
 | Chama e medalhas 3D | Fitmeleon app v5.mp4 |
-| Menu e tela do Novo post | Fitmeleon app v2.mp4 |
+| Tela do Novo post | Prévia em vídeo aprovada em 23/12/2026; o menu do Fitmeleon app v2.mp4 não vale mais |
 | 12 medalhas em PNG, 800 × 1100 | Fitmeleon medalhas v2.zip |
 | Logos e ícones por modalidade, em SVG e PNG | Fitmeleon logos v4.zip |
 

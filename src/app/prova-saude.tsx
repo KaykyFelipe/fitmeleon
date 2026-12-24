@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RouteMap } from '@/components/route-map';
+import { RouteOverview } from '@/components/map/run-map';
 import { formatDate, formatDistance, formatDuration, formatPace } from '@/lib/format';
 import { health, type ImportedRun } from '@/lib/health';
 import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
@@ -150,7 +150,11 @@ function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => vo
         <Stat label="Tempo" value={formatDuration(run.durationS)} />
       </View>
 
-      {run.routeStatus === 'data' && <RouteMap points={run.route} />}
+      {run.routeStatus === 'data' && (
+        <View style={styles.route}>
+          <RouteOverview segments={[run.route]} color={MODALITIES.run.color} label="Mapa do percurso" />
+        </View>
+      )}
       {run.routeStatus === 'consent_required' && (
         <Pressable style={styles.routeButton} onPress={onShowRoute} accessibilityRole="button">
           <MaterialCommunityIcons name="map-marker-path" size={20} color={MODALITIES.run.color} />
@@ -222,6 +226,7 @@ const styles = StyleSheet.create({
   stat: { gap: 2 },
   statValue: { fontFamily: fonts.number, fontSize: 20, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
+  route: { height: 200 },
   routeButton: {
     minHeight: MIN_TOUCH,
     flexDirection: 'row',

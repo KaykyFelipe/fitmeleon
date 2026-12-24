@@ -64,6 +64,20 @@
 | 23/12/2026 | No fim do treino, a pergunta que já existia também leva o bi-set e o drop-set para a ficha, e na próxima vez eles já vêm montados. | Cliente aprovou a proposta em imagem |
 | 23/12/2026 | Drop-set não conta como série nova nos números, no corpo e na evolução, mas soma no volume. São no máximo três exercícios juntos e quatro drop-sets por série. | Proposta do desenvolvimento |
 | 23/12/2026 | Juntar e separar também ficam nas opções do exercício, para quem não consegue arrastar, e o editor da ficha liga e desliga o bi-set e o drop-set. | Proposta do desenvolvimento |
+| 23/12/2026 | O Início sem posts vira um mural apagado, em neon, com o botão Acender o mural. A folha sai: não dizia nada sobre o app. | Pedido do cliente; o desenho foi aprovado em vídeo |
+| 23/12/2026 | Os posts misturam o X e o Fitfolio: lista contínua com fio de neon na cor do que foi feito, números por cima da foto e um raio, "dar energia", no lugar do coração. | Cliente aprovou a proposta em vídeo |
+| 23/12/2026 | A cor do post é escolhida dentro do Novo post, e a tela inteira muda com ela. O menu com fundo desfocado sai. | Cliente aprovou a proposta em vídeo |
+| 23/12/2026 | Sem servidor por enquanto: o próprio app soma energias e comentários, e as regras do banco só aceitam a conta junto com a energia ou o comentário. | Proposta do desenvolvimento |
+| 23/12/2026 | O percurso publicado é só um desenho, sem coordenadas e sem os 200 metros de cada ponta. | Proposta do desenvolvimento |
+| 23/12/2026 | A corrida passa a mostrar um mapa de ruas real na tela inteira, com uma faixa azul crescendo no caminho feito, e o ritmo médio e a distância em destaque. | Cliente |
+| 23/12/2026 | O post de corrida mostra o mapa real com o percurso, no lugar do desenho em neon. Substitui a decisão de publicar só o desenho, sem coordenadas. | Cliente |
+| 23/12/2026 | O percurso do post continua sem os 200 metros de cada ponta, e quem posta pode tirar o mapa. | Proposta do desenvolvimento |
+| 23/12/2026 | O mapa usa o estilo escuro do Mapbox, para combinar com o app, e não manda a localização da pessoa para o Mapbox. | Proposta do desenvolvimento |
+| 24/12/2026 | O app não pergunta mais quem pode ver na hora de postar: vale o seletor do alto da tela, que começa em "Todos". Substitui a pergunta do primeiro post. | Cliente |
+| 24/12/2026 | O Novo post segue as proporções do X, e o post inteiro cabe com o teclado aberto. | Cliente |
+| 24/12/2026 | O treino vai no post em uma linha, e **Ver treino** abre os detalhes. Substitui a faixa de números na foto, Ver splits e Copiar treino. | Cliente |
+| 24/12/2026 | O treino das últimas 24 horas vira sugestão no Novo post, em vez de entrar sozinho. | Proposta do desenvolvimento |
+| 24/12/2026 | A marca do Mapbox continua no mapa, porque os termos deles exigem. Para tirar, é preciso trocar de fornecedor de mapa. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

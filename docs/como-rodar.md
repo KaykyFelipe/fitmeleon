@@ -27,7 +27,14 @@ npx firebase deploy --only firestore:rules,firestore:indexes,storage
 ```
 O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do projeto não é segredo: ele também aparece no `.env` e no próprio app.
 
-## 5. Ver o app
+## 5. Ligar o mapa de ruas (uma vez)
+1. Crie uma conta em [mapbox.com](https://account.mapbox.com). O cadastro pode pedir um cartão. A cota grátis cobre 25 mil pessoas por mês no app e 50 mil imagens por mês no feed.
+2. Na página inicial da conta, copie o **Default public token**, que começa com `pk.`. Ele pode ficar dentro do app. O que começa com `sk.` é secreto e não é usado aqui.
+3. No `.env`, preencha `EXPO_PUBLIC_MAPBOX_TOKEN=` com ele.
+
+O mapa é uma biblioteca nativa: precisa de um app novo no celular. Sem o token, ou no navegador, a corrida mostra só o desenho do percurso.
+
+## 6. Ver o app
 - **Visual rápido no navegador:** `npm run web`. Serve para conferir telas; a saúde do celular não funciona no navegador. Se o computador estiver com as animações desligadas, o app também desliga as dele; para vê-las mesmo assim, use `EXPO_PUBLIC_FORCE_MOTION=1` no `.env`.
   O neon é desenhado pelo Skia, que no navegador precisa do arquivo `public/canvaskit.wasm`. O `npm run web` copia esse arquivo sozinho. Se abrir o app com `npx expo start` e apertar `w`, rode antes `npx setup-skia-web public`.
 - **Peças em neon:** Configurações → **Vitrine**, só no desenvolvimento. Mostra cada peça acesa, apagada e sem movimento.
@@ -37,14 +44,14 @@ O arquivo `.firebaserc` já aponta os comandos para o `fitmeleon-a08e3`. O ID do
   npx eas-cli@latest login
   npx eas-cli@latest build --profile development --platform ios      # ou android
   ```
-  Instale o app gerado no celular e depois rode `npx expo start` para carregar o código. Quando um pull request traz uma biblioteca nativa nova, como o Skia e o `expo-haptics`, gere e instale de novo.
+  Instale o app gerado no celular e depois rode `npx expo start` para carregar o código. Quando um pull request traz uma biblioteca nativa nova, como o Skia, o `expo-haptics` e o mapa, gere e instale de novo.
 - **No iPhone sem conta paga da Apple:** siga `docs/instalar-no-iphone.md`.
 - **Testar a leitura da saúde:** siga `docs/prova-saude.md`.
 
-## 6. Verificações
+## 7. Verificações
 ```bash
 npm run typecheck     # tipos do TypeScript
 npm run lint          # padrões de código
-npm run test:unit     # funções de percurso (corte de 200 m, polyline do Mapbox)
+npm run test:unit     # funções de percurso (corte de 200 m, percurso no mapa)
 npm run test:rules    # regras do Firestore no emulador (precisa de Java 25)
 ```

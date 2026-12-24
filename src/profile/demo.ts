@@ -91,7 +91,9 @@ export function demoRoute(meters: number): Point[] {
   const turn = Array.from({ length: 361 }, (_, i) => at(i / 360));
   const length = turn.reduce((sum, p, i) => (i ? sum + Math.hypot(p.x - turn[i - 1].x, p.y - turn[i - 1].y) : 0), 0);
   const degrees = meters / length / 111_195;
-  return turn.map(({ x, y }) => ({ lat: y * degrees, lng: x * degrees }));
+  // Em volta do Parque Ibirapuera, em São Paulo. Longe do equador, um grau de longitude é mais curto.
+  const [lat, lng] = [-23.5874, -46.6576];
+  return turn.map(({ x, y }) => ({ lat: lat + y * degrees, lng: lng + (x * degrees) / Math.cos((lat * Math.PI) / 180) }));
 }
 
 export function demoActivities(now: Date): Activity[] {

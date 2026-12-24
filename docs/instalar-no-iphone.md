@@ -18,9 +18,25 @@ npx eas-cli@latest init
 ```
 O `init` liga o projeto à sua conta e grava o identificador no `app.json`.
 
+Antes de enviar, apague do `.env` as linhas sem valor (como `EXPO_PUBLIC_FORCE_MOTION=`): o Expo recusa variável vazia. As seis linhas `EXPO_PUBLIC_FIREBASE_*` precisam estar preenchidas. Para o mapa de ruas da corrida e do feed, preencha também `EXPO_PUBLIC_MAPBOX_TOKEN` (veja `docs/como-rodar.md`): sem ele, aparece só o desenho do percurso.
+
 Envie as variáveis do `.env` ao Expo. O `.env` não vai junto com o projeto e, sem elas, o app abre sem conexão com o Firebase:
 ```bash
 npx eas-cli@latest env:push preview --path .env
+```
+
+Confira se as seis chaves do Firebase chegaram, porque elas entram no app na hora da compilação:
+```bash
+npx eas-cli@latest env:list preview
+```
+
+Publique também as regras de acesso, uma vez e sempre que elas mudarem. Sem isso, o app não consegue postar:
+```bash
+npx firebase deploy --only firestore:rules,firestore:indexes
+```
+As fotos dos posts precisam também do Storage ativo, que pede o plano Blaze (veja `docs/como-rodar.md`). Sem ele, dá para postar sem foto:
+```bash
+npx firebase deploy --only storage
 ```
 
 ## 2. Gerar o .ipa

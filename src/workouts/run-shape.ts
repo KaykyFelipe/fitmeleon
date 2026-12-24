@@ -1,5 +1,5 @@
 // Caminho com extensão: os testes rodam no Node.
-import { distanceM, downsample, type Point } from '../lib/geo.ts';
+import { downsample, kmPoints, type Point } from '../lib/geo.ts';
 
 /** O percurso virando desenho: a cauda do camaleão, enrolada na largada. Lógica pura. */
 
@@ -29,9 +29,6 @@ function curl(start: XY, toward: XY): XY[] {
   });
 }
 
-/** De quantos em quantos quilômetros marcar, para os números não se amontoarem. */
-const markEvery = (km: number) => (km <= 10 ? 1 : km <= 25 ? 5 : 10);
-
 /** Encaixa o percurso no quadro, com o norte para cima. `null` sem nenhum ponto. */
 export function routeShape(segments: Point[][], { width, height, pad }: Size): RouteShape | null {
   const all = segments.flat();
@@ -52,22 +49,8 @@ export function routeShape(segments: Point[][], { width, height, pad }: Size): R
   const toward = lines.flat().find((p) => Math.hypot(p.x - start.x, p.y - start.y) >= CURL) ?? lines[0][lines[0].length - 1];
   const lastLine = lines[lines.length - 1];
 
-  const marks: Mark[] = [];
-  let walked = 0;
-  for (const s of segments) {
-    for (let i = 1; i < s.length; i++) {
-      const step = distanceM(s[i - 1], s[i]);
-      const km = Math.floor(walked / 1000) + 1;
-      if (walked + step >= km * 1000) {
-        const part = (km * 1000 - walked) / step;
-        const [a, b] = [place(s[i - 1]), place(s[i])];
-        marks.push({ km, x: a.x + (b.x - a.x) * part, y: a.y + (b.y - a.y) * part });
-      }
-      walked += step;
-    }
-  }
-  const every = markEvery(walked / 1000);
-  return { curl: curl(start, toward), lines, end: lastLine[lastLine.length - 1], marks: marks.filter((m) => m.km % every === 0) };
+  const marks = kmPoints(segments).map((p): Mark => ({ km: p.km, ...place(p) }));
+  return { curl: curl(start, toward), lines, end: lastLine[lastLine.length - 1], marks };
 }
 
 /** Texto SVG de uma linha. */

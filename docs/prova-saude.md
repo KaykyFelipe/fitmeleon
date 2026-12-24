@@ -4,7 +4,7 @@ Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece co
 
 ## Antes de começar
 - Tenha pelo menos uma corrida **com GPS** nos últimos 30 dias, gravada pelo relógio ou por um app de corrida (Strava, Nike Run Club, Apple Watch, Samsung Health etc.).
-- Opcional: coloque `EXPO_PUBLIC_MAPBOX_TOKEN` no `.env` para ver o mapa de verdade. Sem token, o app desenha só a linha do percurso.
+- Opcional: coloque `EXPO_PUBLIC_MAPBOX_TOKEN` no `.env` para ver o mapa de ruas (veja `docs/como-rodar.md`). Sem token, o app desenha só a linha do percurso.
 - Gere e instale o app de desenvolvimento (veja `docs/como-rodar.md`, passo 5). O Expo Go não serve: as bibliotecas de saúde precisam do app próprio.
 
 ## iPhone (Apple Saúde)

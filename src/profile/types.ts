@@ -39,6 +39,8 @@ export type Activity = {
   rounds?: number | null;
   /** Ficha usada no treino. */
   planId?: string | null;
+  /** Post em que o treino foi publicado. */
+  postId?: string | null;
 };
 
 /** Perfil público de `users/{uid}`. Só existe depois que a pessoa salva em Editar perfil. */

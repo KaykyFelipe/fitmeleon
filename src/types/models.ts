@@ -4,7 +4,7 @@
  */
 import type { Timestamp } from 'firebase/firestore';
 
-import type { PostType, WorkoutModality } from '@/theme';
+import type { WorkoutModality } from '@/theme';
 
 export type Visibility = 'public' | 'followers';
 
@@ -89,29 +89,7 @@ export type Meal = {
   postId: string | null;
 };
 
-export type PostMedia = { url: string; kind: 'photo' | 'video'; width: number; height: number; order: number };
-
-/** Cópia dos números que o post mostra (sem batimento, peso nem sono). */
-export type PostAttachment =
-  | { kind: 'activity'; activityId: string; modality: WorkoutModality; title: string; durationS: number; run: Omit<RunData, 'hasRoute'> | null; sets: WorkoutSet[] | null; wod: WodData | null; calories: number | null }
-  | { kind: 'meal'; mealId: string; kcal: number | null; proteinG: number | null; carbsG: number | null; fatG: number | null };
-
-/** posts/{id} */
-export type Post = {
-  authorId: string;
-  author: { username: string; name: string; photoUrl: string | null };
-  type: PostType;
-  text: string;
-  place: string | null;
-  visibility: Visibility;
-  attachment: PostAttachment | null;
-  media: PostMedia[];
-  /** Percurso sem os primeiros e os últimos 200 m, gerado pelo servidor. */
-  publicRoute: LatLng[] | null;
-  likeCount: number;
-  commentCount: number;
-  createdAt: Timestamp;
-};
+/** posts/{id}: veja `src/feed/post.ts`, que diz o que vai no post, e as regras em `firebase/firestore.rules`. */
 
 export type FollowStatus = 'pending' | 'accepted';
 

@@ -77,8 +77,8 @@ export default function BoasVindasScreen() {
     <View style={styles.screen}>
       <Glow color={color} strength={0.3} />
       <ScrollView
-        style={styles.flex}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 20 }]}
+        style={[styles.flex, { marginTop: insets.top }]}
+        contentContainerStyle={[styles.content, { paddingTop: 20 }]}
         showsVerticalScrollIndicator={false}>
         <Reveal style={styles.center}>
           <Image source={require('@/assets/brand/fitmeleon-logotipo-branco.png')} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />

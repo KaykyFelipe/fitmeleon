@@ -1,9 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/components/onboarding/controls';
+import { LiveMap } from '@/components/map/run-map';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
 import { formatDuration } from '@/lib/format';
@@ -11,11 +13,11 @@ import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { colors, fonts, mix, MIN_TOUCH, TIME } from '@/theme';
 import { activeMs, averagePace, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
-import { liveFonts } from '@/workouts/run-fonts';
+import { LIVE_GAP, liveFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
+import { GLASS } from './glass';
 import { HoldRing } from './hold-ring';
-import { RouteTail } from './route-tail';
 import { SignalBars } from './signal';
 
 const GPS: Record<Signal, string> = { searching: 'Sem sinal', weak: 'GPS fraco', good: 'GPS bom', strong: 'GPS forte' };
@@ -35,13 +37,16 @@ function Side({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const SAY = { '/km': 'por quilômetro', 'km/h': 'quilômetros por hora' };
 
-function Stat({ label, value, unit, size }: { label: string; value: string; unit?: keyof typeof SAY; size: number }) {
+/** Um número da corrida. A unidade vai no rótulo, para o número sair maior. */
+function Stat({ label, value, unit, say, size }: { label: string; value: string; unit?: string; say?: string; size: number }) {
   return (
-    <View accessible accessibilityLabel={`${label}: ${value === '--' ? 'ainda não medido' : value}${unit && value !== '--' ? ` ${SAY[unit]}` : ''}`}>
-      <Text style={styles.statLabel}>{label}</Text>
-      <Text style={[styles.stat, { fontSize: size }]} maxFontSizeMultiplier={1.1}>
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value === '--' ? 'ainda não medido' : `${value}${say ? ` ${say}` : ''}`}`}>
+      <Text style={[styles.value, { fontSize: size, lineHeight: size * 1.18 }]} numberOfLines={1} maxFontSizeMultiplier={1}>
         {value}
-        {unit && <Text style={styles.unit}> {unit}</Text>}
+      </Text>
+      <Text style={styles.statLabel} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+        {label}
+        {unit && ` (${unit})`}
       </Text>
     </View>
   );
@@ -62,7 +67,7 @@ type Props = {
   locked: boolean;
 };
 
-/** Gravando: a distância é o que se lê de relance. Sair da tela não para a gravação. */
+/** Gravando: o mapa na tela inteira, com a faixa azul crescendo, e os números embaixo. Sair da tela não para a gravação. */
 export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish, onAskFinish, onDiscard, onLeave, onLock, locked }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -80,84 +85,98 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
   const left = Math.max(1, Math.ceil(next * 1000 - meters));
   const signal = signalOf(session.accuracy, now - session.seenAt);
   const time = formatDuration(Math.floor(activeMs(session, now) / 1000));
-  const { big, small } = liveFonts(window, km, time);
+  const pace = rateText(kind, averagePace(session, now));
+  const unit = rateUnit(kind);
+  const { big, small } = liveFonts(window, km, pace, time);
+  const [sheet, setSheet] = useState(340);
+  const here = track[track.length - 1];
 
   return (
     <View style={styles.screen}>
-      <Light color={color} />
+      {here ? (
+        <LiveMap
+          segments={segments(track)}
+          color={color}
+          here={here}
+          top={insets.top + 60}
+          bottom={sheet}
+          locked={locked}
+          label={`Mapa do percurso, ${km} quilômetros`}
+        />
+      ) : (
+        <>
+          <Light color={color} />
+          <View style={[styles.waiting, { paddingTop: insets.top + 60, paddingBottom: sheet }]}>
+            <Text style={styles.hint}>{paused ? 'O mapa aparece aqui' : 'Esperando o GPS achar você. O tempo já está contando.'}</Text>
+          </View>
+        </>
+      )}
       <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
         {!locked && (
           <Tap style={styles.round} onPress={onLeave} accessibilityLabel="Sair da tela" accessibilityHint={`A ${word} continua gravando`}>
             <MaterialCommunityIcons name="chevron-down" size={27} color={colors.text} />
           </Tap>
         )}
-        <Text style={[styles.title, locked && styles.titleAlone]} numberOfLines={1} accessibilityRole="header">
-          {label}
-        </Text>
+        <View style={styles.name}>
+          <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+            {label}
+          </Text>
+        </View>
         <View style={styles.chip}>
           {paused ? <MaterialCommunityIcons name="pause" size={15} color={light} /> : <SignalBars signal={signal} color={light} />}
           <Text style={styles.chipText}>{paused ? 'Pausada' : GPS[signal]}</Text>
         </View>
       </View>
 
-      <View style={styles.route}>
-        {track.length > 0 ? (
-          <RouteTail segments={segments(track)} color={color} runner={paused ? 'paused' : 'moving'} label={`Desenho do percurso, ${km} quilômetros`} />
-        ) : (
-          <View style={styles.waiting}>
-            <Text style={styles.hint}>{paused ? 'O percurso aparece aqui' : 'Esperando o GPS achar você. O tempo já está contando.'}</Text>
+      <View style={[styles.sheet, { paddingBottom: insets.bottom + 10 }]} onLayout={(e) => setSheet(Math.round(e.nativeEvent.layout.height))}>
+        <View style={styles.panel}>
+          <View style={styles.row}>
+            <Stat size={big} label="Distância" value={km} unit="km" say="quilômetros" />
+            <Stat size={big} label={kind === 'ride' ? 'Velocidade média' : 'Ritmo médio'} value={pace} unit={unit} say={SAY[unit]} />
           </View>
-        )}
-      </View>
-
-      <View style={styles.panel}>
-        <Text style={[styles.distance, { fontSize: big, lineHeight: big * 1.02 }]} numberOfLines={1} maxFontSizeMultiplier={1} accessibilityLabel={`${km} quilômetros`}>
-          {km}
-          <Text style={[styles.km, { color: light }]}> km</Text>
-        </Text>
-        <View style={styles.stats}>
-          <Stat size={small} label="Tempo" value={time} />
-          <Stat size={small} label={kind === 'ride' ? 'Média' : 'Ritmo médio'} value={rateText(kind, averagePace(session, now))} unit={rateUnit(kind)} />
-          <Stat size={small} label="Neste km" value={rateText(kind, kmPace(session, now))} unit={rateUnit(kind)} />
-        </View>
-        <View style={styles.bar}>
-          <View style={[styles.done, { backgroundColor: color, width: `${(meters % 1000) / 10}%` }]} />
-        </View>
-        <Text style={styles.hint}>
-          {session.interrupted
-            ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
-            : `Faltam ${left.toLocaleString('pt-BR')} m para o km ${next}`}
-        </Text>
-        {message && (
-          <Text style={styles.message} accessibilityRole="alert">
-            {message}
+          <View style={styles.row}>
+            <Stat size={small} label="Tempo" value={time} />
+            <Stat size={small} label="Neste km" value={rateText(kind, kmPace(session, now))} unit={unit} say={SAY[unit]} />
+          </View>
+          <View style={styles.bar}>
+            <View style={[styles.done, { backgroundColor: color, width: `${(meters % 1000) / 10}%` }]} />
+          </View>
+          <Text style={styles.hint}>
+            {session.interrupted
+              ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
+              : `Faltam ${left.toLocaleString('pt-BR')} m para o km ${next}`}
           </Text>
-        )}
-      </View>
+          {message && (
+            <Text style={styles.message} accessibilityRole="alert">
+              {message}
+            </Text>
+          )}
+        </View>
 
-      <Animated.View
-        key={locked ? 'locked' : 'open'}
-        entering={reduce ? undefined : FadeIn.duration(TIME.fade)}
-        style={[styles.controls, { paddingBottom: insets.bottom + 18 }]}>
-        {locked ? (
-          <HoldRing icon="lock-open-variant-outline" label="Segure para destravar" onDone={() => onLock(false)} />
-        ) : (
-          <>
-            {paused ? <Side icon="trash-can-outline" label="Descartar" onPress={onDiscard} /> : <Side icon="lock-outline" label="Travar" onPress={() => onLock(true)} />}
-            <Tap style={styles.main} onPress={paused ? onResume : onPause} disabled={busy}>
-              <View style={[styles.mainIcon, { backgroundColor: color }]}>
-                <MaterialCommunityIcons name={paused ? 'play' : 'pause'} size={52} color={colors.onColor} />
+        <Animated.View
+          key={locked ? 'locked' : 'open'}
+          entering={reduce ? undefined : FadeIn.duration(TIME.fade)}
+          style={styles.controls}>
+          {locked ? (
+            <HoldRing icon="lock-open-variant-outline" label="Segure para destravar" onDone={() => onLock(false)} />
+          ) : (
+            <>
+              {paused ? <Side icon="trash-can-outline" label="Descartar" onPress={onDiscard} /> : <Side icon="lock-outline" label="Travar" onPress={() => onLock(true)} />}
+              <Tap style={styles.main} onPress={paused ? onResume : onPause} disabled={busy}>
+                <View style={[styles.mainIcon, { backgroundColor: color }]}>
+                  <MaterialCommunityIcons name={paused ? 'play' : 'pause'} size={52} color={colors.onColor} />
+                </View>
+                <Text style={styles.label} maxFontSizeMultiplier={1.2}>
+                  {paused ? 'Continuar' : 'Pausar'}
+                </Text>
+              </Tap>
+              <View style={styles.beside}>
+                <HoldRing icon="flag-checkered" label="Segure para terminar" onDone={onFinish} onTap={onAskFinish} />
               </View>
-              <Text style={styles.label} maxFontSizeMultiplier={1.2}>
-                {paused ? 'Continuar' : 'Pausar'}
-              </Text>
-            </Tap>
-            <View style={styles.beside}>
-              <HoldRing icon="flag-checkered" label="Segure para terminar" onDone={onFinish} onTap={onAskFinish} />
-            </View>
-          </>
-        )}
-      </Animated.View>
+            </>
+          )}
+        </Animated.View>
+      </View>
     </View>
   );
 }
@@ -167,25 +186,26 @@ const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   head: { ...column, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
-  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
-  title: { flex: 1, fontFamily: fonts.title, fontSize: 21, lineHeight: 28, color: colors.text },
-  titleAlone: { marginLeft: 10, lineHeight: MIN_TOUCH },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32, paddingLeft: 10, paddingRight: 13, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.09)' },
+  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
+  name: { flex: 1, alignItems: 'flex-start' },
+  title: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: GLASS, fontFamily: fonts.title, fontSize: 18, lineHeight: 38, color: colors.text },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingLeft: 11, paddingRight: 14, borderRadius: 17, backgroundColor: GLASS },
   chipText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text },
-  route: { ...column, flex: 1, minHeight: 110 },
-  waiting: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
-  panel: { ...column, paddingHorizontal: 24 },
-  distance: { fontFamily: fonts.title, letterSpacing: -4, color: colors.text },
-  km: { fontSize: 32, letterSpacing: 0 },
-  stats: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, marginTop: 6 },
+  waiting: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
+  /** A folha dos números cobre o pé do mapa. */
+  sheet: {
+    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#26344a', backgroundColor: colors.background,
+  },
+  panel: { ...column, paddingHorizontal: 22, gap: 6 },
+  row: { flexDirection: 'row', gap: LIVE_GAP },
+  stat: { flex: 1, minWidth: 0 },
+  value: { fontFamily: fonts.title, letterSpacing: -0.5, color: colors.text, fontVariant: ['tabular-nums'] },
   statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: '#b9c4d4' },
-  stat: { fontFamily: fonts.title, lineHeight: 37, color: colors.text, fontVariant: ['tabular-nums'] },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 13, color: '#b9c4d4' },
-  bar: { height: 9, borderRadius: 5, marginTop: 10, marginBottom: 7, backgroundColor: '#1d2733', overflow: 'hidden' },
-  done: { height: 9, borderRadius: 5 },
+  bar: { height: 7, borderRadius: 5, marginTop: 6, backgroundColor: '#1d2733', overflow: 'hidden' },
+  done: { height: 7, borderRadius: 5 },
   hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: '#b9c4d4' },
   message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#ff8a7d', marginTop: 4 },
-  controls: { ...column, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 22, paddingTop: 14, minHeight: 150 },
+  controls: { ...column, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 22, paddingTop: 12, minHeight: 134 },
   /** Os menores ficam na altura do meio do botão grande. */
   beside: { marginTop: 15 },
   side: { width: 92, alignItems: 'center', gap: 7, marginTop: 15 },
