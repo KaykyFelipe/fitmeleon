@@ -4,7 +4,7 @@ www.fitmeleon.com {
 }
 
 fitmeleon.com {
-	root * /var/www/fitmeleon
+	root * /srv
 	encode zstd gzip
 	file_server
 
@@ -31,10 +31,12 @@ fitmeleon.com {
 		-Server
 	}
 
-	# Registro de acesso (IP, data, página e navegador). Quem apaga os antigos é o logrotate.
+	# Registro de acesso (IP, data, página e navegador). Um arquivo por semana, guardado por cerca de seis meses.
 	log {
 		output file /var/log/caddy/fitmeleon.log {
-			roll_disabled
+			roll_interval 168h
+			roll_keep 26
+			roll_keep_for 4368h
 		}
 	}
 }

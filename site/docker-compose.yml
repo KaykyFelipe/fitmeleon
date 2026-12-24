@@ -1,0 +1,21 @@
+# Baixa o código do GitHub, monta as páginas e liga o site. Na VPS, quem usa este arquivo é servidor/instalar.sh.
+name: fitmeleon-site
+services:
+  site:
+    container_name: fitmeleon-site
+    image: fitmeleon-site
+    build:
+      context: ${CODIGO:-https://github.com/KaykyFelipe/fitmeleon.git#main}
+      dockerfile: site/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      # Certificados HTTPS e registros de acesso sobrevivem às atualizações.
+      - certificados:/data
+      - registros:/var/log/caddy
+volumes:
+  certificados:
+  registros:

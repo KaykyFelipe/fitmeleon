@@ -97,6 +97,7 @@
 | 24/12/2026 | Ao rolar a página, as animações mostram o app: um celular fixo no meio, e a cor de cada esporte toma a tela. | Cliente pediu as animações; o desenho é proposta do desenvolvimento |
 | 24/12/2026 | Os textos legais do site são os mesmos do app, tirados de `src/legal/documents.ts`. Mudou lá, muda no site. | Proposta do desenvolvimento |
 | 24/12/2026 | O site mostra Dieta, Medalhas, Saúde do celular e Seguir amigos como partes ainda por vir, e as lojas como "Em breve" até existir o link. | Proposta do desenvolvimento |
+| 24/12/2026 | O site roda em um contêiner Docker chamado `fitmeleon-site`. | Cliente |
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
