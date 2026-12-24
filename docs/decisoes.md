@@ -101,7 +101,7 @@
 | 24/12/2026 | O site divide a VPS com o bot de ofertas: o Caddy do bot recebe o `fitmeleon.com` e repassa para o contêiner. | Proposta do desenvolvimento |
 | 24/12/2026 | O botão **Baixar o app** do site abre `/app/`, uma página só para isso. A seção de baixar continua na página inicial. | Cliente |
 | 24/12/2026 | O contato do Fitmeleon é `fitmeleon.app@gmail.com`, no site e nos textos legais. O nome do responsável não aparece. A versão dos textos subiu, e o app pede novo aceite. | Cliente |
-| 24/12/2026 | O ícone do site na aba do navegador é a logo com o halter, em fundo transparente. As formas são maiores e mais simples que as da logo, e as anilhas ficam escuras na aba clara e brancas na escura, para dar leitura em 16 pixels. | Cliente pediu o halter e o fundo; as cores são proposta do desenvolvimento |
+| 24/12/2026 | O ícone do site na aba do navegador é o rosto preenchido, em fundo transparente. Substitui a versão com o halter, que não dava leitura. | Cliente |
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
