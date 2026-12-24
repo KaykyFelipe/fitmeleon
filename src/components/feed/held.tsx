@@ -76,7 +76,7 @@ export function Held({ target, uid, mine, canDelete, preview, media, onOpen, rem
     const inside = picture && x >= picture.x && x <= picture.x + picture.width && y >= picture.y && y <= picture.y + picture.height;
     const lifted: Lifted =
       media && picture && inside
-        ? { ...at(picture), radius: media.radius, finger, preview: media.preview(at(picture).width), onReady: () => {} }
+        ? { ...at(picture), radius: media.radius, bare: true, finger, preview: media.preview(at(picture).width), onReady: () => {} }
         : { ...at(row), radius: 0, finger, preview: preview(at(row).width), onReady: () => setAway(true) };
     setOpen({ spot: { x, y }, lifted });
   });

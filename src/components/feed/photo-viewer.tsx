@@ -54,6 +54,8 @@ type Props = {
   index: number;
   from: Frame;
   radius: number;
+  /** A foto já está desenhada por cima: a do post pode sumir. */
+  onReady: () => void;
   /** A pessoa passou para a outra foto: é ela que fecha de volta no post. */
   onTurn: (index: number) => void;
   onClosed: () => void;
@@ -65,12 +67,13 @@ type Props = {
 };
 
 /** A foto na tela inteira. Voltar e opções em cima; quem postou, comentar e curtir embaixo. Um toque esconde tudo, puxar devolve ao post. */
-export function PhotoViewer({ post, uid, now, index, from, radius, onTurn, onClosed, onReply, onShare, menu }: Props) {
+export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTurn, onClosed, onReply, onShare, menu }: Props) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [first] = useState(index);
   const [foot, setFoot] = useState<number | null>(null);
+  const [drawn, setDrawn] = useState(false);
   const [shown, setShown] = useState(true);
   const [spot, setSpot] = useState<Spot | null>(null);
   const [taps, setTaps] = useState(0);
@@ -101,11 +104,19 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onTurn, onClo
   const many = places.length > 1;
   const current = places[index];
 
+  // Se a foto demorar, ela abre assim mesmo e chega no caminho.
   useEffect(() => {
-    if (foot !== null) open.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SNAP));
-    // Só na primeira medida: um texto que cresce não abre a foto de novo.
+    const timer = setTimeout(() => setDrawn(true), 120);
+    return () => clearTimeout(timer);
+  }, []);
+  const ready = drawn && foot !== null;
+  useEffect(() => {
+    if (!ready) return;
+    onReady();
+    open.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SNAP));
+    // Só uma vez: um texto que cresce não abre a foto de novo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [foot !== null]);
+  }, [ready]);
 
   /** O iPhone não troca de tela nem abre o teclado com uma janela ainda saindo: o que vem depois espera por ela. */
   const leave = (then?: () => void) => {
@@ -211,7 +222,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onTurn, onClo
           <GestureDetector gesture={touch}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {post.photos.map((p, i) => (
-                <Picture key={p.url} url={p.url} label={many ? `Foto ${i + 1} de ${places.length}` : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} {...{ open, page, drag, zoom, shift }} />
+                <Picture key={p.url} url={p.url} label={many ? `Foto ${i + 1} de ${places.length}` : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
               ))}
             </View>
           </GestureDetector>
@@ -312,6 +323,7 @@ type PictureProps = {
   active: boolean;
   place: { from: Frame; to: Frame };
   radius: number;
+  onDrawn: () => void;
   open: SharedValue<number>;
   page: SharedValue<number>;
   drag: SharedValue<Spot>;
@@ -319,7 +331,7 @@ type PictureProps = {
   shift: SharedValue<Spot>;
 };
 
-function Picture({ url, label, i, active, place, radius, open, page, drag, zoom, shift }: PictureProps) {
+function Picture({ url, label, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
@@ -347,7 +359,7 @@ function Picture({ url, label, i, active, place, radius, open, page, drag, zoom,
   return (
     <Animated.View style={[styles.picture, style]} accessible accessibilityRole="image" accessibilityLabel={label} aria-hidden={!active}>
       {/* O toque fica com a tela: no navegador, a imagem se deixaria arrastar como arquivo. */}
-      <Image source={url} style={styles.still} contentFit="cover" cachePolicy="memory-disk" />
+      <Image source={url} style={styles.still} contentFit="cover" cachePolicy="memory-disk" onDisplay={onDrawn} />
     </Animated.View>
   );
 }

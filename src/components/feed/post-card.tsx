@@ -50,7 +50,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const media = useRef<ComponentRef<typeof View>>(null);
   const [seeing, setSeeing] = useState(false);
-  const [photo, setPhoto] = useState<{ index: number; from: Frame } | null>(null);
+  const [photo, setPhoto] = useState<{ index: number; from: Frame; ready: boolean } | null>(null);
   const [copy, setCopy] = useState<'busy' | 'done' | 'full' | 'demo' | 'error' | null>(null);
 
   const show = open ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id } });
@@ -120,6 +120,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
               index={photo.index}
               from={photo.from}
               radius={RADIUS}
+              onReady={() => setPhoto({ ...photo, ready: true })}
               onTurn={(index) => setPhoto({ ...photo, index })}
               onClosed={() => setPhoto(null)}
               onReply={reply}
@@ -142,8 +143,8 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
             onOpen={show}
             onReply={reply}
             onShare={share}
-            away={photo?.index}
-            onPhoto={(index, from) => setPhoto({ index, from })}
+            away={photo?.ready ? photo.index : undefined}
+            onPhoto={(index, from) => setPhoto({ index, from, ready: false })}
             onWorkout={() => setSeeing(true)}
           />
         )}

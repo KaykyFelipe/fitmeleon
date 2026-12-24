@@ -35,8 +35,10 @@ export function PostMedia({ route, photos, color, width: known = 0, tapped, onPh
   // De retrato 4:5 a paisagem 16:10: foto muito comprida não toma a tela inteira.
   const ratio = photos.length > 1 ? 1.25 : photos[0] ? Math.min(1.6, Math.max(0.8, photos[0].width / photos[0].height)) : MAP_RATIO;
   const height = Math.round(width / ratio);
+  // Atrás de foto não vai cor: ela apareceria na beirada ao apertar, e piscaria na cópia que ainda não carregou.
+  const ground = photos.length > 0 ? (known > 0 ? 'transparent' : colors.card) : mix(color, colors.background, 0.86);
   return (
-    <View style={[styles.frame, { backgroundColor: mix(color, colors.background, 0.86), height: height || 180 }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+    <View style={[styles.frame, { backgroundColor: ground, height: height || 180 }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
       {photos.length > 0
         ? photos.map((p, i) => (
             <Thumb key={p.url} url={p.url} still={known > 0} away={away === i} tapped={tapped} label={photos.length > 1 ? `Foto ${i + 1} do post` : 'Foto do post'} onOpen={(from) => onPhoto?.(i, from)} />

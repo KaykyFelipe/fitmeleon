@@ -21,6 +21,8 @@ export type Lifted = {
   /** Largura em que foi desenhado na lista. */
   width: number;
   radius: number;
+  /** Só a foto ou o mapa: sem fundo, o de baixo aparece até ela carregar. */
+  bare?: boolean;
   finger: SharedValue<Finger>;
   preview: ReactNode;
   /** Já está desenhado por cima: o de baixo pode sumir. */
@@ -60,7 +62,7 @@ type Props = {
  */
 export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPick, onOpen, onClose, children }: Props) {
   const styles = useStyles();
-  const { frame, width: drawn, finger, preview, radius, onReady } = lifted;
+  const { frame, width: drawn, finger, preview, radius, bare, onReady } = lifted;
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const open = useSharedValue(0);
@@ -192,7 +194,7 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPic
         <Shade style={behind} />
         <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: [window.width / 2, frame.y + frame.height / 2, 0] }, group]}>
           <Pressable style={StyleSheet.absoluteFill} onPress={tapped(onClose)} accessibilityRole="button" accessibilityLabel="Fechar o menu" />
-          <Animated.View style={[styles.card, { width: drawn }, card]}>
+          <Animated.View style={[styles.card, bare && styles.bare, { width: drawn }, card]}>
             <Pressable style={styles.fill} onPress={tapped(onOpen)} accessibilityRole="link" accessibilityLabel="Abrir o post">
               <View style={styles.preview} onLayout={(e) => measure(e.nativeEvent.layout.height)}>
                 {preview}
@@ -209,6 +211,7 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, onPic
 const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
   card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, boxShadow: `0 22px 60px ${shadow(0.6)}` },
+  bare: { backgroundColor: 'transparent' },
   /** Fica solto do cartão, que corta o que não cabe: assim dá para medir a altura inteira. */
   preview: { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none' },
 }));
