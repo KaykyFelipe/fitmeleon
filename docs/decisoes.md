@@ -98,6 +98,7 @@
 | 24/12/2026 | Os textos legais do site são os mesmos do app, tirados de `src/legal/documents.ts`. Mudou lá, muda no site. | Proposta do desenvolvimento |
 | 24/12/2026 | O site mostra Dieta, Medalhas, Saúde do celular e Seguir amigos como partes ainda por vir, e as lojas como "Em breve" até existir o link. | Proposta do desenvolvimento |
 | 24/12/2026 | O site roda em um contêiner Docker chamado `fitmeleon-site`. | Cliente |
+| 24/12/2026 | O site divide a VPS com o bot de ofertas: o Caddy do bot recebe o `fitmeleon.com` e repassa para o contêiner. | Proposta do desenvolvimento |
 | 24/12/2026 | O site não usa cookies nem ferramenta de rastreamento. | Proposta do desenvolvimento |
 
 ## Ainda em aberto

@@ -77,6 +77,11 @@ O script diz qual é. Os casos comuns:
   ```bash
   systemctl disable --now nginx apache2
   ```
+- **Um Caddy em contêiner**, como o `bot-caddy`: o site entra por ele, em uma porta interna. Rode uma vez, com o nome do contêiner:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/KaykyFelipe/fitmeleon/main/site/servidor/instalar.sh | CADDY=bot-caddy bash
+  ```
+  O script guarda uma cópia do Caddyfile dele, acrescenta o `fitmeleon.com` e recarrega sem reiniciar. Se algo falhar, desfaz. Depois disso, o comando normal já serve para atualizar. Se um dia o Caddyfile do outro projeto for trocado, rode de novo.
 - **Outro contêiner** (Traefik do n8n, Coolify, EasyPanel) ou um painel de hospedagem: **não desligue**, porque derruba o que já funciona ali. O site precisa entrar por dentro desse programa; peça ajuda dizendo qual é.
 
 ## Antes de divulgar
@@ -106,7 +111,7 @@ npx serve site/pronto
 |---|---|
 | `paginas/` | Textos e estrutura de cada página |
 | `publico/` | Estilo, animações, fontes e imagens, copiados como estão |
-| `Dockerfile`, `docker-compose.yml` | O contêiner `fitmeleon-site` |
+| `Dockerfile`, `docker-compose*.yml` | O contêiner `fitmeleon-site` |
 | `servidor/` | Instalação na VPS e configuração do Caddy |
 | `config.mjs` | Endereço do site e links das lojas |
 | `montar.mjs` | Junta tudo em `pronto/`, que não vai para o git |
