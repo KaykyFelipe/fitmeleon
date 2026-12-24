@@ -80,8 +80,13 @@ export async function copyToPlan(uid: string, name: string, exercises: PlanExerc
   return true;
 }
 
-/** Os treinos feitos com a ficha continuam no histórico. */
-export const deletePlan = (uid: string, id: string) => withTimeout(deleteDoc(doc(plans(uid), id)));
+const planDraftKey = (uid: string | undefined, slot: string) => `fitmeleon.ficha.${uid}.${slot}`;
+
+/** Os treinos feitos com a ficha continuam no histórico. A mudança que não foi salva vai junto com ela. */
+export async function deletePlan(uid: string, id: string) {
+  await withTimeout(deleteDoc(doc(plans(uid), id)));
+  await AsyncStorage.removeItem(planDraftKey(uid, id)).catch(() => {});
+}
 
 /** Treino começado e não salvo que ocupa o lugar de um novo. `planId` diz de qual ficha ele é. */
 export async function openWorkout(uid: string, modality: WorkoutModality): Promise<{ planId: string | null } | null> {
@@ -109,7 +114,7 @@ export type PlanDraft = Pick<Plan, 'id' | 'name' | 'exercises' | 'format' | 'rou
 export function usePlanDraft(uid: string | undefined, slot: string) {
   const [state, setState] = useState<{ slot: string; draft: PlanDraft | null } | null>(null);
   const latest = useRef<PlanDraft | null>(null);
-  const key = `fitmeleon.ficha.${uid}.${slot}`;
+  const key = planDraftKey(uid, slot);
 
   useEffect(() => {
     let alive = true;

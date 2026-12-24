@@ -109,6 +109,8 @@
 | 24/12/2026 | O menu "…" e o segurar perdem a cor: saem a gota, o contorno de neon que piscava e o fio de luz. Cartão e opções aparecem juntos, na velocidade do X. Substitui o desenho próprio decidido no mesmo dia. | Cliente |
 | 24/12/2026 | Tocar na foto abre ela na tela inteira, com voltar e opções em cima e comentar e curtir embaixo, como no X. | Cliente |
 | 24/12/2026 | Na foto em tela cheia não há Seguir, Repostar nem Salvar, que aparecem no X: o app ainda não tem essas ações. | Proposta do desenvolvimento |
+| 24/12/2026 | A ficha é apagada por uma lixeira no topo dela, ao lado do lápis, em todos os tipos de treino. Antes era preciso abrir a edição e descer até o fim. | Cliente |
+| 24/12/2026 | A lixeira pergunta antes de apagar, e o botão sai do fim da tela de editar, para existir um caminho só. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

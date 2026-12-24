@@ -5,11 +5,13 @@ import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, Vi
 import Animated, { SlideInDown, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Dialog, DialogOption } from '@/components/dialog';
 import { Folder } from '@/components/neon';
-import { Cta, TextButton } from '@/components/onboarding/controls';
+import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { Thumb } from '@/components/workouts/exercise-picker';
 import { Papers, PAPERS_ABOVE } from '@/components/workouts/folder-papers';
 import { LastSets } from '@/components/workouts/last-sets';
@@ -17,11 +19,12 @@ import { useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
+import { useDemo } from '@/profile/demo';
 import type { Activity } from '@/profile/types';
 import { fonts, GLIDE, MIN_TOUCH, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { comboText } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
-import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
+import { beginPlan, deletePlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { exerciseText, planMeta, type Plan, type PlanExercise } from '@/workouts/plans';
 
 const HEIGHT = 250;
@@ -67,15 +70,28 @@ function OpenFolder({ plan, history, meta, clock, onHold }: { plan: Plan; histor
   );
 }
 
-type ReadyProps = { plan: Plan; uid: string | undefined; activities: ReturnType<typeof useMyActivities> };
+/** Botão do topo, ao lado do nome. */
+function Action({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable style={({ pressed }) => [styles.action, pressed && styles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
+      <MaterialCommunityIcons name={icon} size={23} color={colors.text} />
+    </Pressable>
+  );
+}
 
-function Ready({ plan, uid, activities }: ReadyProps) {
+type ReadyProps = { plan: Plan; uid: string | undefined; activities: ReturnType<typeof useMyActivities>; onRemove: () => void };
+
+function Ready({ plan, uid, activities, onRemove }: ReadyProps) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
+  const demo = useDemo();
+  const [removing, setRemoving] = useState(false);
   const [other, setOther] = useState<{ planId: string | null } | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -112,6 +128,20 @@ function Ready({ plan, uid, activities }: ReadyProps) {
     }
   };
 
+  const remove = async () => {
+    if (!uid) return;
+    setRemoving(false);
+    onRemove();
+    router.dismissTo('/treinos');
+    try {
+      await deletePlan(uid, plan.id);
+      notify('Ficha apagada', { color });
+    } catch (error) {
+      const late = error instanceof Error && error.message === 'tempo esgotado';
+      notify(late ? 'Sem internet. A ficha é apagada quando ela voltar.' : 'Não deu para apagar. Confira a internet e tente de novo.', { bad: true });
+    }
+  };
+
   return (
     <View style={styles.screen}>
       <ScreenHeader
@@ -119,18 +149,13 @@ function Ready({ plan, uid, activities }: ReadyProps) {
         fallback="/treinos"
         right={
           <View style={styles.actions}>
-            {modality === 'gym' && (
-              <Pressable style={({ pressed }) => [styles.edit, pressed && styles.pressed]} onPress={evolve} accessibilityRole="button" accessibilityLabel="Evolução da ficha">
-                <MaterialCommunityIcons name="chart-bar" size={23} color={colors.text} />
-              </Pressable>
-            )}
-            <Pressable
-              style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-              onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })}
-              accessibilityRole="button"
-              accessibilityLabel="Editar ficha">
-              <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
-            </Pressable>
+            {modality === 'gym' && <Action icon="chart-bar" label="Evolução da ficha" onPress={evolve} />}
+            <Action icon="pencil-outline" label="Editar ficha" onPress={() => router.push({ pathname: '/editar-ficha', params: { id: plan.id } })} />
+            <Action
+              icon="trash-can-outline"
+              label="Apagar ficha"
+              onPress={() => (demo ? notify('Os dados de exemplo estão ligados: apagar está desativado.', { bad: true }) : setRemoving(true))}
+            />
           </View>
         }
       />
@@ -192,6 +217,16 @@ function Ready({ plan, uid, activities }: ReadyProps) {
           )}
         </Animated.View>
       )}
+
+      {removing && (
+        <Dialog
+          title={`Apagar “${plan.name}”?`}
+          text="A ficha some, e não dá para desfazer. Os treinos que você já fez continuam no histórico."
+          onClose={() => setRemoving(false)}>
+          <Cta label="Manter a ficha" color={color} onPress={() => setRemoving(false)} />
+          <DialogOption label="Apagar" danger onPress={remove} />
+        </Dialog>
+      )}
     </View>
   );
 }
@@ -204,8 +239,10 @@ export default function FichaScreen() {
   const { user } = useAuth();
   const plans = useMyPlans(user?.uid);
   const activities = useMyActivities(user?.uid);
-  const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined;
-  if (plan) return <Ready plan={plan} uid={user?.uid} activities={activities} />;
+  /** A ficha que a pessoa apagou: ela sai da lista antes de a tela terminar de fechar. */
+  const [removed, setRemoved] = useState<Plan | null>(null);
+  const plan = removed ?? (plans.status === 'ready' ? plans.value.find((p) => p.id === id) : undefined);
+  if (plan) return <Ready plan={plan} uid={user?.uid} activities={activities} onRemove={() => setRemoved(plan)} />;
   return (
     <View style={styles.screen}>
       <ScreenHeader title="Ficha" fallback="/treinos" />
@@ -227,7 +264,7 @@ const useStyles = themed(({ colors }) => ({
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
   actions: { flexDirection: 'row' },
-  edit: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  action: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   content: { ...column, paddingHorizontal: 16, paddingBottom: 24, gap: 12 },
   meta: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   folder: { alignSelf: 'center', paddingTop: PAPERS_ABOVE + 6 },

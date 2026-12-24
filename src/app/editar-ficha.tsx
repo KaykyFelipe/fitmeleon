@@ -20,7 +20,7 @@ import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { onlyDigits } from '@/workouts/form';
 import { lastWorkout } from '@/workouts/live';
 import { sportOf } from '@/workouts/open-exercise';
-import { deletePlan, savePlan, useMyPlans, usePlanDraft } from '@/workouts/plan-store';
+import { savePlan, useMyPlans, usePlanDraft } from '@/workouts/plan-store';
 import {
   canJoinUp, changeExercise, distance, dropText, exercisesFrom, freeLetter, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveUp, newPlanExercise, ofSport,
   removeExercise, RUN_STEPS, setTotal, stepMeters, suggestedName, toggleDrop, toggleJoin, type PlanExercise,
@@ -74,9 +74,8 @@ export default function EditarFichaScreen() {
   const { color } = modalities[modality];
   const words = WORDS[modality];
   const { ready, draft, update, clear } = usePlanDraft(uid, id ?? (modality === 'gym' ? 'nova' : `nova-${modality}`));
-  const [state, setState] = useState<'idle' | 'saving' | 'deleting'>('idle');
+  const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
 
   const all = plans.status === 'ready' ? ofSport(plans.value, modality) : [];
   // Depois de salvar uma ficha nova, ela já chega na lista antes de a tela fechar.
@@ -117,7 +116,6 @@ export default function EditarFichaScreen() {
   const last = modality === 'gym' && exercises.length === 0 ? lastWorkout(history) : null;
   const suggestion = suggestedName(exercises, modality);
   const full = exercises.length >= MAX_PLAN_EXERCISES;
-  const busy = state !== 'idle';
 
   const change = (next: (list: PlanExercise[]) => PlanExercise[]) => {
     setMessage(null);
@@ -127,7 +125,7 @@ export default function EditarFichaScreen() {
   const save = async () => {
     // Sem rascunho não há mudança: é só voltar.
     if (!draft || !uid) return router.back();
-    setState('saving');
+    setBusy(true);
     setMessage(null);
     try {
       await savePlan(uid, { id: draft.id, modality, letter, name: name.trim() || suggestion || `Ficha ${letter}`, exercises, format, rounds }, !saved);
@@ -137,23 +135,7 @@ export default function EditarFichaScreen() {
       await clear();
     } catch {
       setMessage('Não deu para salvar. A ficha continua guardada neste aparelho: confira a internet e toque em Salvar de novo.');
-      setState('idle');
-    }
-  };
-
-  const remove = async () => {
-    if (!saved || !uid) return;
-    if (!confirming) return setConfirming(true);
-    setState('deleting');
-    setMessage(null);
-    try {
-      await deletePlan(uid, saved.id);
-      router.dismissTo('/treinos');
-      await clear();
-    } catch {
-      setMessage('Não deu para apagar. Confira a internet e tente de novo.');
-      setConfirming(false);
-      setState('idle');
+      setBusy(false);
     }
   };
 
@@ -269,13 +251,6 @@ export default function EditarFichaScreen() {
         )}
 
         {draft && <TextButton label={id ? 'Desfazer mudanças' : 'Começar de novo'} onPress={clear} disabled={busy} />}
-        {saved && id && (
-          <TextButton
-            label={state === 'deleting' ? 'Apagando…' : confirming ? 'Toque de novo para apagar. Seus treinos ficam.' : 'Apagar ficha'}
-            onPress={remove}
-            disabled={busy || demo}
-          />
-        )}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
@@ -284,7 +259,7 @@ export default function EditarFichaScreen() {
             {demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
           </Text>
         )}
-        <Cta label="Salvar ficha" onPress={save} busy={state === 'saving'} disabled={exercises.length === 0 || demo || !uid || state === 'deleting'} color={color} />
+        <Cta label="Salvar ficha" onPress={save} busy={busy} disabled={exercises.length === 0 || demo || !uid} color={color} />
       </View>
     </KeyboardAvoidingView>
   );
