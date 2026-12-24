@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -7,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Blur, useCanBlur } from '@/components/glass';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, GLIDE, TIME } from '@/theme';
@@ -69,6 +69,7 @@ export function PeekPhoto({ photo, label, radius, still = false, tapped = (run) 
 }
 
 function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; radius: number; onClosed: () => void }) {
+  const blurs = useCanBlur();
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
@@ -125,9 +126,8 @@ function Peek({ photo, from, radius, onClosed }: { photo: Picture; from: Frame; 
     <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={close}>
       <GestureHandlerRootView style={styles.fill}>
         <Animated.View style={[StyleSheet.absoluteFill, back]}>
-          {/* O desfoque do Android não alcança o que está atrás de uma janela: lá, o fundo só escurece mais. */}
-          {Platform.OS !== 'android' && <BlurView style={StyleSheet.absoluteFill} intensity={40} tint="dark" />}
-          <Pressable style={[styles.fill, styles.shade]} onPress={close} accessibilityRole="button" accessibilityLabel="Fechar a foto" />
+          <Blur intensity={40} />
+          <Pressable style={[styles.fill, { backgroundColor: blurs ? 'rgba(9, 10, 11, 0.45)' : 'rgba(9, 10, 11, 0.9)' }]} onPress={close} accessibilityRole="button" accessibilityLabel="Fechar a foto" />
         </Animated.View>
         <GestureDetector gesture={Gesture.Exclusive(pull, touch)}>
           <Animated.View style={[styles.picture, picture]} accessible accessibilityRole="image" accessibilityLabel="Foto ampliada">
@@ -144,6 +144,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   away: { opacity: 0 },
   still: { pointerEvents: 'none' },
-  shade: { backgroundColor: Platform.OS === 'android' ? 'rgba(9, 10, 11, 0.9)' : 'rgba(9, 10, 11, 0.45)' },
   picture: { position: 'absolute', overflow: 'hidden', backgroundColor: colors.card, boxShadow: '0 18px 50px rgba(0, 0, 0, 0.55)' },
 });

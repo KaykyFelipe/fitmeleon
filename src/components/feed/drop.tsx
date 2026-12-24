@@ -3,6 +3,7 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
+import { Glass } from '@/components/glass';
 import type { IconName } from '@/components/onboarding/controls';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -54,7 +55,7 @@ type Props = {
 };
 
 /**
- * O menu como uma gota de tinta: nasce na cor do post, estica, assenta, e a cor escorre até sobrar o vidro escuro.
+ * O menu como uma gota de tinta: nasce na cor do post, estica, assenta, e a cor escorre até sobrar o vidro.
  * Ao excluir, a mesma gota corre para o meio da tela e vira a pergunta.
  */
 // Fica fora da animação de propósito: escrita dentro dela, o otimizador do React a tira de lá e o app fecha no celular.
@@ -117,6 +118,7 @@ export function Drop({ options, color, born, box, wait = 0, leave, stage, hover,
 
   return (
     <Animated.View style={[styles.box, { borderColor: `${color}66` }, shape]} accessibilityViewIsModal>
+      <Glass radius={question ? CONFIRM_RADIUS : RADIUS} />
       <Animated.View style={[styles.list, list, { pointerEvents: question ? 'none' : 'auto' }]} aria-hidden={question !== null}>
         {options.map((o, i) => (
           <Line key={o.label} option={o} index={i} tall={tall} hover={hover} onPress={() => onPick(i)} />
@@ -176,7 +178,7 @@ export function Thread({ color, show }: { color: string; show: SharedValue<numbe
 export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['style'] }) => <Animated.View style={[StyleSheet.absoluteFill, styles.shade, style]} />;
 
 const styles = StyleSheet.create({
-  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, backgroundColor: '#22252a', boxShadow: '0 16px 46px rgba(0, 0, 0, 0.65)' },
+  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, boxShadow: '0 16px 46px rgba(0, 0, 0, 0.65)' },
   list: { position: 'absolute', left: -1, top: -1, width: MENU_WIDTH, paddingVertical: PAD },
   option: { height: LINE, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20 },
   pressed: { backgroundColor: 'rgba(255, 255, 255, 0.09)' },

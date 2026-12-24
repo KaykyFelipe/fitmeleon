@@ -5,10 +5,12 @@ import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, with
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Glass } from '@/components/glass';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, fonts, GLIDE, TIME } from '@/theme';
 
 type Notice = { id: number; text: string; color: string; bad: boolean };
+const RADIUS = 22;
 const STAY_MS = 2200;
 const STAY_BAD_MS = 4200;
 
@@ -62,6 +64,7 @@ function Pill({ id, text, color, bad }: Notice) {
   return (
     <View style={[styles.place, { top: insets.top + 8 }]}>
       <Animated.View style={[styles.pill, { borderColor: `${color}88`, boxShadow: `0 0 18px ${color}44, 0 10px 30px rgba(0, 0, 0, 0.5)` }, style]}>
+        <Glass radius={RADIUS} />
         <Pressable style={styles.row} onPress={() => change(null)} accessibilityRole="alert">
           <Animated.View style={[styles.row, words]}>
             <MaterialCommunityIcons name={bad ? 'alert-circle' : 'check-circle'} size={18} color={color} />
@@ -77,7 +80,7 @@ function Pill({ id, text, color, bad }: Notice) {
 
 const styles = StyleSheet.create({
   place: { position: 'absolute', left: 24, right: 24, alignItems: 'center', pointerEvents: 'box-none' },
-  pill: { maxWidth: 420, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 22, borderWidth: 1, backgroundColor: '#22252a' },
+  pill: { maxWidth: 420, paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
 });

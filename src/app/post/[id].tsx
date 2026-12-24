@@ -8,6 +8,7 @@ import { AVATAR } from '@/components/feed/avatar';
 import { CommentRow } from '@/components/feed/comment-row';
 import { Composer, COMPOSER_SPACE } from '@/components/feed/composer';
 import { PostCard } from '@/components/feed/post-card';
+import { BehindGlass, newTarget } from '@/components/glass';
 import { card } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
@@ -40,6 +41,7 @@ export default function PostScreen() {
   const field = useRef<ComponentRef<typeof TextInput>>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const moved = useRef(false);
+  const [under] = useState(newTarget);
   const list = comments.status === 'ready' ? comments.value : null;
   const { above, focus, replies } = useMemo(() => conversation(list ?? [], c ?? null), [c, list]);
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -86,62 +88,67 @@ export default function PostScreen() {
 
   const row = { post: found, uid, now: new Date(now) };
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
-      <ScreenHeader title={c ? 'Conversa' : 'Post'} fallback="/" />
-      <View style={styles.flex}>
-        <ScrollView ref={scroll} onScrollBeginDrag={() => (moved.current = true)} style={styles.flex} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + COMPOSER_SPACE }}>
-          <PostCard post={found} uid={uid} now={new Date(Math.max(now, found.at.getTime()))} open={!c} linked={focus !== null} onReply={() => field.current?.focus()} onDeleted={close} />
-          {above.map((a) => (
-            <CommentRow key={a.id} {...row} comment={a} linked />
-          ))}
-          {focus && (
-            // A tela abre no comentário tocado; o que veio antes fica logo acima, para quem rolar.
-            <View onLayout={(e) => !moved.current && scroll.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 64), animated: false })}>
-              <CommentRow {...row} comment={focus} focus onDeleted={close} />
-            </View>
-          )}
-          {c && list && !focus && <Text style={[card.text, styles.center]}>Este comentário não está mais aqui.</Text>}
-          <View style={styles.comments}>
-            {comments.status === 'loading' && <ActivityIndicator color={color} />}
-            {comments.status === 'error' && <Text style={card.text}>Não deu para carregar os comentários. Confira a internet.</Text>}
-            {comments.status === 'ready' && replies.length === 0 && (!c || focus) && (
-              <Text style={[card.text, styles.center]}>{focus ? 'Ninguém respondeu ainda.' : 'Ninguém comentou ainda. Manda uma força.'}</Text>
-            )}
-            {replies.map(({ comment, next, more, lost }, i) => (
-              <Animated.View key={comment.id} entering={reduce || i > 8 ? undefined : FadeInDown.duration(240).delay(i * 40)}>
-                <CommentRow {...row} comment={comment} linked={next !== null} lost={lost} />
-                {next && <CommentRow {...row} comment={next} linked={more > 0} />}
-                {next && more > 0 && (
-                  <Tap style={styles.moreReplies} onPress={() => router.push({ pathname: '/post/[id]', params: { id, c: comment.id } })}>
-                    <View style={styles.dots}>
-                      {[0, 1, 2].map((d) => (
-                        <View key={d} style={styles.dot} />
-                      ))}
-                    </View>
-                    <Text style={[styles.moreText, { color: mix(color, '#ffffff', 0.18) }]}>{more === 1 ? 'Ver mais 1 resposta' : `Ver mais ${more} respostas`}</Text>
-                  </Tap>
+    <BehindGlass>
+      <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
+        <ScreenHeader title={c ? 'Conversa' : 'Post'} fallback="/" />
+        <View style={styles.flex}>
+          <BehindGlass target={under}>
+            <ScrollView ref={scroll} onScrollBeginDrag={() => (moved.current = true)} style={styles.flex} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: insets.bottom + COMPOSER_SPACE }}>
+              <PostCard post={found} uid={uid} now={new Date(Math.max(now, found.at.getTime()))} open={!c} linked={focus !== null} onReply={() => field.current?.focus()} onDeleted={close} />
+              {above.map((a) => (
+                <CommentRow key={a.id} {...row} comment={a} linked />
+              ))}
+              {focus && (
+                // A tela abre no comentário tocado; o que veio antes fica logo acima, para quem rolar.
+                <View onLayout={(e) => !moved.current && scroll.current?.scrollTo({ y: Math.max(0, e.nativeEvent.layout.y - 64), animated: false })}>
+                  <CommentRow {...row} comment={focus} focus onDeleted={close} />
+                </View>
+              )}
+              {c && list && !focus && <Text style={[card.text, styles.center]}>Este comentário não está mais aqui.</Text>}
+              <View style={styles.comments}>
+                {comments.status === 'loading' && <ActivityIndicator color={color} />}
+                {comments.status === 'error' && <Text style={card.text}>Não deu para carregar os comentários. Confira a internet.</Text>}
+                {comments.status === 'ready' && replies.length === 0 && (!c || focus) && (
+                  <Text style={[card.text, styles.center]}>{focus ? 'Ninguém respondeu ainda.' : 'Ninguém comentou ainda. Manda uma força.'}</Text>
                 )}
-              </Animated.View>
-            ))}
-          </View>
-        </ScrollView>
-        <Composer
-          field={field}
-          to={focus ? { name: focus.name, text: focus.text, isPost: false } : { name: found.name, text: found.text, isPost: true }}
-          me={author.name}
-          color={color}
-          text={text}
-          onChange={setText}
-          busy={busy}
-          message={message}
-          onSend={send}
-          onExpand={() => {
-            router.push({ pathname: '/responder/[id]', params: { id, ...(c && { c }), ...(body && { texto: text }) } });
-            setText('');
-          }}
-        />
-      </View>
-    </KeyboardAvoidingView>
+                {replies.map(({ comment, next, more, lost }, i) => (
+                  <Animated.View key={comment.id} entering={reduce || i > 8 ? undefined : FadeInDown.duration(240).delay(i * 40)}>
+                    <CommentRow {...row} comment={comment} linked={next !== null} lost={lost} />
+                    {next && <CommentRow {...row} comment={next} linked={more > 0} />}
+                    {next && more > 0 && (
+                      <Tap style={styles.moreReplies} onPress={() => router.push({ pathname: '/post/[id]', params: { id, c: comment.id } })}>
+                        <View style={styles.dots}>
+                          {[0, 1, 2].map((d) => (
+                            <View key={d} style={styles.dot} />
+                          ))}
+                        </View>
+                        <Text style={[styles.moreText, { color: mix(color, '#ffffff', 0.18) }]}>{more === 1 ? 'Ver mais 1 resposta' : `Ver mais ${more} respostas`}</Text>
+                      </Tap>
+                    )}
+                  </Animated.View>
+                ))}
+              </View>
+            </ScrollView>
+          </BehindGlass>
+          <Composer
+            field={field}
+            to={focus ? { name: focus.name, text: focus.text, isPost: false } : { name: found.name, text: found.text, isPost: true }}
+            me={author.name}
+            behind={under}
+            color={color}
+            text={text}
+            onChange={setText}
+            busy={busy}
+            message={message}
+            onSend={send}
+            onExpand={() => {
+              router.push({ pathname: '/responder/[id]', params: { id, ...(c && { c }), ...(body && { texto: text }) } });
+              setText('');
+            }}
+          />
+        </View>
+      </KeyboardAvoidingView>
+    </BehindGlass>
   );
 }
 
