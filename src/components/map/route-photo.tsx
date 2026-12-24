@@ -6,7 +6,7 @@ import { Grid, RouteNeon, ROUTE_RATIO } from '@/components/feed/route-neon';
 import { drawing } from '@/feed/post';
 import { mapboxStaticUrl } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
-import { colors, fonts, mix } from '@/theme';
+import { fonts, mix, useTheme } from '@/theme';
 
 type Props = {
   route: string[];
@@ -19,8 +19,9 @@ type Props = {
 
 /** Imagem do mapa com o percurso do post. Sem token ou sem internet, fica só o desenho em neon. */
 export function RoutePhoto({ route, color, width, height, still = false }: Props) {
+  const { colors, dark } = useTheme();
   const [failed, setFailed] = useState<string | null>(null);
-  const url = MAPBOX_TOKEN ? mapboxStaticUrl(route, MAPBOX_TOKEN, { width, height, color }) : null;
+  const url = MAPBOX_TOKEN ? mapboxStaticUrl(route, MAPBOX_TOKEN, { width, height, color, dark }) : null;
   const small = width < 160;
   const inside = Math.min(width, height * ROUTE_RATIO);
   return (
@@ -33,7 +34,7 @@ export function RoutePhoto({ route, color, width, height, still = false }: Props
         <>
           <Image source={url} style={StyleSheet.absoluteFill} contentFit="cover" transition={still ? 0 : 250} cachePolicy="memory-disk" onError={() => setFailed(url)} />
           {/* A imagem vem com a marca do Mapbox, que os termos deles não deixam tirar. O crédito em texto também é obrigatório: aqui ele vai sem a tarja branca. */}
-          <Text style={styles.credit} maxFontSizeMultiplier={1}>
+          <Text style={[styles.credit, { color: dark ? '#a9aeb5' : colors.textSecondary }]} maxFontSizeMultiplier={1}>
             © Mapbox © OpenStreetMap
           </Text>
         </>
@@ -49,5 +50,5 @@ export function RoutePhoto({ route, color, width, height, still = false }: Props
 
 const styles = StyleSheet.create({
   box: { overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
-  credit: { position: 'absolute', right: 8, bottom: 5, fontFamily: fonts.body, fontSize: 9, lineHeight: 12, color: '#a9aeb5' },
+  credit: { position: 'absolute', right: 8, bottom: 5, fontFamily: fonts.body, fontSize: 9, lineHeight: 12 },
 });

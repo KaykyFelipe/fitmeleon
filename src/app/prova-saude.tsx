@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RouteOverview } from '@/components/map/run-map';
 import { formatDate, formatDistance, formatDuration, formatPace } from '@/lib/format';
 import { health, type ImportedRun } from '@/lib/health';
-import { colors, fonts, MIN_TOUCH, MODALITIES } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 type State =
   | { kind: 'idle' }
@@ -25,6 +25,8 @@ const SOURCE_NAME = Platform.OS === 'ios' ? 'Apple Saúde' : 'Health Connect';
  * Nada é salvo no Firebase nem publicado: a tela só lê e mostra.
  */
 export default function ProvaSaudeScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<State>({ kind: 'idle' });
 
@@ -136,10 +138,12 @@ export default function ProvaSaudeScreen() {
 }
 
 function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => void }) {
+  const { modalities } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.card}>
       <View style={styles.runHeader}>
-        <View style={[styles.dot, { backgroundColor: MODALITIES.run.color }]} />
+        <View style={[styles.dot, { backgroundColor: modalities.run.color }]} />
         <Text style={styles.cardTitle}>Corrida · {formatDate(run.startAt)}</Text>
       </View>
       {run.recordedBy && <Text style={styles.secondary}>Gravada por {run.recordedBy}</Text>}
@@ -152,12 +156,12 @@ function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => vo
 
       {run.routeStatus === 'data' && (
         <View style={styles.route}>
-          <RouteOverview segments={[run.route]} color={MODALITIES.run.color} label="Mapa do percurso" />
+          <RouteOverview segments={[run.route]} color={modalities.run.color} label="Mapa do percurso" />
         </View>
       )}
       {run.routeStatus === 'consent_required' && (
         <Pressable style={styles.routeButton} onPress={onShowRoute} accessibilityRole="button">
-          <MaterialCommunityIcons name="map-marker-path" size={20} color={MODALITIES.run.color} />
+          <MaterialCommunityIcons name="map-marker-path" size={20} color={modalities.run.color} />
           <Text style={styles.routeButtonText}>Mostrar percurso</Text>
         </Pressable>
       )}
@@ -167,6 +171,7 @@ function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => vo
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat}>
       <Text style={styles.statValue}>{value}</Text>
@@ -176,6 +181,8 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function Notice({ icon, text }: { icon: 'cellphone-off' | 'alert-circle-outline'; text: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={[styles.card, styles.notice]}>
       <MaterialCommunityIcons name={icon} size={22} color={colors.textSecondary} />
@@ -184,7 +191,7 @@ function Notice({ icon, text }: { icon: 'cellphone-off' | 'alert-circle-outline'
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, modalities }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   header: {
     flexDirection: 'row',
@@ -202,7 +209,7 @@ const styles = StyleSheet.create({
   primary: {
     minHeight: 48,
     borderRadius: 24,
-    backgroundColor: MODALITIES.run.color,
+    backgroundColor: modalities.run.color,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -237,7 +244,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.cardBorder,
   },
-  routeButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: MODALITIES.run.color },
+  routeButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: modalities.run.color },
   secondaryButton: {
     minHeight: MIN_TOUCH,
     borderRadius: MIN_TOUCH / 2,
@@ -247,4 +254,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   secondaryButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
-});
+}));

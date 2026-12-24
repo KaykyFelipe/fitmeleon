@@ -368,30 +368,37 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 
 ## 5. Identidade visual
 
-O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão de Novo post e a aba ativa.
+O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão de Novo post e a aba ativa.
 
-| Uso | Cor |
-|---|---|
-| Casa e ações gerais | `#3ecb74` |
-| Corrida | `#3d8bff` |
-| Crossfit | `#ff5140` |
-| Musculação | `#a071ff` |
-| Dieta e refeição | `#ff9d2e` |
-| Progresso | `#ffffff` |
-| Fundo | `#0b0c0d` |
-| Cartão | `#16181a` |
-| Borda do cartão | `#2a2d30` |
-| Linha divisória | `#22252a` |
-| Texto secundário | `#a4a9ae` |
-| Verde do logo | `#1fa85a` |
-| Tubo apagado, só desenho | `#2b2f35` |
-| Contorno de controle desligado | `#6b727b` |
+**Qual modo aparece:** o do celular, e o app troca junto com ele. Em Configurações, **Aparência** tem três escolhas: Do celular (padrão), Claro e Escuro. A escolha vale na hora, sem sair da tela nem perder o que está em andamento, e fica guardada no aparelho.
+
+| Uso | Escuro | Claro |
+|---|---|---|
+| Casa e ações gerais | `#3ecb74` | `#12803d` |
+| Corrida | `#3d8bff` | `#1a69dc` |
+| Crossfit | `#ff5140` | `#d6301f` |
+| Musculação | `#a071ff` | `#7440ee` |
+| Dieta e refeição | `#ff9d2e` | `#b35700` |
+| Progresso | `#ffffff` | `#101214` |
+| Fundo | `#0b0c0d` | `#ffffff` |
+| Cartão | `#16181a` | `#f4f5f7` |
+| Borda do cartão | `#2a2d30` | `#dce0e5` |
+| Linha divisória | `#22252a` | `#e6e9ed` |
+| Texto | `#ffffff` | `#101214` |
+| Texto secundário | `#a4a9ae` | `#59616a` |
+| Texto e ícone sobre cor | `#0b0c0d` | `#ffffff` |
+| Verde do logo | `#1fa85a` | `#1fa85a` |
+| Tubo apagado, só desenho | `#2b2f35` | `#d5dae0` |
+| Contorno de controle desligado | `#6b727b` | `#818993` |
+
+No claro, as cores das modalidades são mais fechadas, para o texto colorido continuar legível no branco. A lista completa está em `src/theme/colors.ts`.
 
 - **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem de Iniciar treino. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
-- **Texto sobre cor:** `#0b0c0d` nos botões coloridos.
+- **Logo:** sempre o mesmo desenho e as mesmas cores. No escuro, em neon; no claro, o brilho lavaria as letras, e elas vêm cheias. Na tela de entrada, letras brancas no escuro e pretas no claro. A abertura também tem as duas versões. O ícone do app não muda.
+- **Papel continua papel:** as folhas da ficha são brancas nos dois modos, com tinta escura.
 - **Área de toque:** no mínimo 44 × 44.
-- **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo escuro translúcido e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
-- **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade e os avisos. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque escuro com um fio de luz na borda. No Android 11 ou anterior, e nos avisos do Android, o fundo é quase fechado, sem desfoque.
+- **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo translúcido, escuro ou claro conforme o modo, e um fio de luz na borda; no Android 11 ou anterior, só o fundo translúcido. A aba ativa acende, ícone e nome.
+- **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade e os avisos. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque com a cor do modo e um fio na borda. No Android 11 ou anterior, e nos avisos do Android, o fundo é quase fechado, sem desfoque.
 - **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. A aba do treino é a exceção: aberta, tem sempre a cor do tipo.
 
 ### Neon
@@ -399,7 +406,7 @@ O tema escuro é o padrão, e a cor sempre indica a modalidade. O verde também 
 O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento importante tem dois estados: **vidro apagado** e **gás aceso**, na cor da modalidade.
 
 - O que acende o tubo é um dado real: um passo, uma série, um treino, uma refeição.
-- Um neon grande por tela. O resto é cartão escuro e texto branco.
+- Um neon grande por tela. O resto é cartão liso e texto na cor do modo.
 - Neon é título curto, contorno, número do momento e conquista. Texto de leitura, lista, formulário e aviso são sempre chapados.
 - Tela vazia é o mesmo desenho, apagado, com uma frase que diz como acender.
 - Cor nunca vem sozinha: sempre com ícone ou nome.
@@ -494,7 +501,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 
 - **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
-- **Mapas reais:** estilo escuro do Mapbox, com o percurso em `#3d8bff`. No feed, imagem estática, que recebe só o percurso já sem as pontas. Na corrida, no resumo e no detalhe, mapa nativo (`@rnmapbox/maps` 10.3), com o envio de localização do Mapbox desligado: o percurso inteiro é desenhado no aparelho. Mover o mapa no detalhe fica para depois. No navegador, que serve só para desenvolver, aparece o desenho sem ruas. O logo e os créditos do Mapbox ficam visíveis, por exigência dele.
+- **Mapas reais:** estilo escuro ou claro do Mapbox, conforme o modo, com o percurso no azul de Corrida. No feed, imagem estática, que recebe só o percurso já sem as pontas. Na corrida, no resumo e no detalhe, mapa nativo (`@rnmapbox/maps` 10.3), com o envio de localização do Mapbox desligado: o percurso inteiro é desenhado no aparelho. Mover o mapa no detalhe fica para depois. No navegador, que serve só para desenvolver, aparece o desenho sem ruas. O logo e os créditos do Mapbox ficam visíveis, por exigência dele.
 - **GPS do celular:** `expo-location` com `expo-task-manager`. No Android, um serviço com aviso fixo mantém a gravação com a tela apagada; no iPhone, o modo de localização em segundo plano, com o sinal azul do sistema. Nenhum dos dois pede a localização "o tempo todo". Fechar o app na lista de recentes para o GPS no iPhone.
 - **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
@@ -516,7 +523,7 @@ Garmin Connect: depois da versão 1
 | Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
-| Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque escuro. Uma peça só, `src/components/glass.tsx` |
+| Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |

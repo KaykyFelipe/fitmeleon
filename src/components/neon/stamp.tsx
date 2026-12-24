@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { Keyframe } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 /** Cai grande e bate no lugar, como carimbo no papel. */
 const Press = new Keyframe({
@@ -14,7 +14,10 @@ const Press = new Keyframe({
 type Props = { text: string; color?: string; size?: number; delay?: number };
 
 /** Carimbo de conquista, com letra à mão. Só para o que a pessoa acabou de conquistar. */
-export function Stamp({ text, color = colors.text, size = 34, delay = 0 }: Props) {
+export function Stamp({ text, color: given, size = 34, delay = 0 }: Props) {
+  const { colors } = useTheme();
+  const color = given ?? colors.text;
+  const styles = useStyles();
   const reduce = useReduceMotion();
   return (
     <View style={styles.tilt} accessible accessibilityRole="alert" accessibilityLabel={text}>
@@ -25,8 +28,8 @@ export function Stamp({ text, color = colors.text, size = 34, delay = 0 }: Props
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   tilt: { alignSelf: 'center', transform: [{ rotate: '-5deg' }] },
   paper: { paddingHorizontal: 18, paddingVertical: 6 },
   text: { fontFamily: fonts.handwriting, color: colors.onColor },
-});
+}));

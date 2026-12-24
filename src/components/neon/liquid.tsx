@@ -4,7 +4,7 @@ import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming } from 
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, mix, TIME } from '@/theme';
+import { mix, TIME, useTheme } from '@/theme';
 import { Gas, NeonCanvas, type Box } from './canvas';
 import { useFlow, useLight } from './light';
 
@@ -30,6 +30,7 @@ type Props = {
 
 /** Recipiente de vidro que enche. A onda aparece enquanto sobe e depois descansa. */
 export function Liquid({ path, box, width, color, level, on = true, delay = 0, style }: Props) {
+  const { colors } = useTheme();
   const reduce = useReduceMotion();
   const light = useLight(on, delay);
   const full = Math.min(1, Math.max(0, level));

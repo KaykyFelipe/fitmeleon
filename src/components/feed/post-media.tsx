@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { RoutePhoto } from '@/components/map/route-photo';
-import { colors, mix } from '@/theme';
+import { mix, useTheme } from '@/theme';
 import { PeekPhoto } from './photo-peek';
 
 type Picture = { url: string; width: number; height: number };
@@ -20,6 +20,7 @@ export const RADIUS = 15;
 
 /** O quadro do post: a foto inteira, sem nada por cima, ou o mapa do percurso. */
 export function PostMedia({ route, photos, color, width: known = 0, tapped }: Props) {
+  const { colors } = useTheme();
   const [width, setWidth] = useState(known);
   if (photos.length === 0 && route.length === 0) return null;
   // De retrato 4:5 a paisagem 16:10: foto muito comprida não toma a tela inteira.

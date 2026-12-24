@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { FirebaseError } from 'firebase/app';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import { Cta } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
 import { useAuth } from '@/lib/auth';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 const ERRORS: Record<string, string> = {
   'auth/invalid-credential': 'E-mail ou senha incorretos.',
@@ -29,7 +29,10 @@ type Props = {
 };
 
 /** E-mail e senha, mais Google no navegador. Usado em "Entrar" e no fim do onboarding. */
-export function AccountForm({ mode, color = colors.action, onSubmit }: Props) {
+export function AccountForm({ mode, color: given, onSubmit }: Props) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -119,7 +122,7 @@ export function AccountForm({ mode, color = colors.action, onSubmit }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   form: { gap: 12 },
   input: {
     minHeight: 54, borderRadius: 16, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16,
@@ -128,7 +131,7 @@ const styles = StyleSheet.create({
   password: { flexDirection: 'row', alignItems: 'center', paddingRight: 4 },
   passwordInput: { flex: 1, minHeight: 50, fontFamily: fonts.body, fontSize: 16, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
   eye: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  error: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#ff5140', textAlign: 'center' },
+  error: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.alert, textAlign: 'center' },
   or: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
   google: {
     minHeight: 52, borderRadius: 26, borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card,
@@ -136,4 +139,4 @@ const styles = StyleSheet.create({
   },
   googleText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   disabled: { opacity: 0.6 },
-});
+}));

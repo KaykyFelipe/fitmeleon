@@ -1,13 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Folder } from '@/components/neon';
 import { Cta, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { Thumb } from '@/components/workouts/exercise-picker';
@@ -18,7 +18,7 @@ import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, GLIDE, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
+import { fonts, GLIDE, MIN_TOUCH, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { comboText } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
@@ -43,6 +43,7 @@ function detail({ modality, rounds, format }: Plan, e: PlanExercise): string {
 
 /** A pasta abre sozinha ao entrar; tocar nela fecha e abre. */
 function OpenFolder({ plan, history, meta, clock, onHold }: { plan: Plan; history: Activity[]; meta: string; clock: ReturnType<typeof useMoveClock>; onHold?: () => void }) {
+  const styles = useStyles();
   const width = Math.min(useWindowDimensions().width - 32, 338);
   const reduce = useReduceMotion();
   const [opened, setOpened] = useState(true);
@@ -69,6 +70,9 @@ function OpenFolder({ plan, history, meta, clock, onHold }: { plan: Plan; histor
 type ReadyProps = { plan: Plan; uid: string | undefined; activities: ReturnType<typeof useMyActivities> };
 
 function Ready({ plan, uid, activities }: ReadyProps) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const clock = useMoveClock();
@@ -89,7 +93,7 @@ function Ready({ plan, uid, activities }: ReadyProps) {
     }, [modality, uid]),
   );
 
-  const { color } = MODALITIES[plan.modality];
+  const { color } = modalities[plan.modality];
   const words = WORDS[plan.modality];
   const history = activities.status === 'ready' ? activities.value : [];
   const meta = planMeta(plan, history, now);
@@ -193,6 +197,9 @@ function Ready({ plan, uid, activities }: ReadyProps) {
 }
 
 export default function FichaScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { user } = useAuth();
   const plans = useMyPlans(user?.uid);
@@ -215,7 +222,7 @@ export default function FichaScreen() {
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   loading: { marginTop: 120 },
   notice: { padding: 24, textAlign: 'center' },
@@ -230,4 +237,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   name: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   footer: { ...column, paddingHorizontal: 16, paddingTop: 10, gap: 8, borderTopWidth: 1, borderTopColor: colors.divider },
-});
+}));

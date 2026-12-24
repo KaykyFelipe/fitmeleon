@@ -1,17 +1,18 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, TextInput, View } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { MUSCLES } from '@/workouts/muscles';
 import { ExerciseOption, optionGrid } from './exercise-option';
 import { MoveFigure } from './move-figure';
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -21,6 +22,8 @@ export function Field({ label, children }: { label: string; children: ReactNode 
 }
 
 export function Input({ style, ...props }: ComponentProps<typeof TextInput>) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return <TextInput placeholderTextColor={colors.textSecondary} {...props} style={[styles.input, style]} />;
 }
 
@@ -40,6 +43,8 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
   placeholder: string;
   accessibilityLabel: string;
 }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(closing.current), []);
@@ -107,6 +112,8 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
 }
 
 export function IconButton({ icon, label, onPress, disabled = false }: { icon: IconName; label: string; onPress: () => void; disabled?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable style={[styles.icon, disabled && styles.off]} onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label}>
       <MaterialCommunityIcons name={icon} size={20} color={colors.textSecondary} />
@@ -115,6 +122,7 @@ export function IconButton({ icon, label, onPress, disabled = false }: { icon: I
 }
 
 export function AddButton({ label, onPress, color }: { label: string; onPress: () => void; color: string }) {
+  const styles = useStyles();
   return (
     <Pressable style={styles.add} onPress={onPress} accessibilityRole="button" accessibilityLabel={label}>
       <MaterialCommunityIcons name="plus" size={18} color={color} />
@@ -123,7 +131,7 @@ export function AddButton({ label, onPress, color }: { label: string; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   field: { gap: 8 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary },
   input: {
@@ -134,7 +142,7 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: 'row', gap: 8 },
   nameField: { flex: 1, minWidth: 0 },
   chosenName: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text },
-  chosen: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 8, borderRadius: 14, backgroundColor: '#0f1112' },
+  chosen: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 8, borderRadius: 14, backgroundColor: colors.well },
   chosenFigure: { width: 100, height: 82, alignItems: 'center', justifyContent: 'center' },
   chosenText: { flex: 1, gap: 2 },
   pressed: { opacity: 0.7 },
@@ -142,4 +150,4 @@ const styles = StyleSheet.create({
   icon: { width: MIN_TOUCH, height: 48, alignItems: 'center', justifyContent: 'center' },
   add: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: MIN_TOUCH },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
-});
+}));

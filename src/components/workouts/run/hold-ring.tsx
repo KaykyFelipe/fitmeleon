@@ -6,7 +6,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { haptic } from '@/lib/haptics';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const SIZE = 62;
@@ -18,6 +18,8 @@ type Props = { icon: IconName; label: string; onDone: () => void; onTap?: () => 
 
 /** Botão que só vale segurando, para um esbarrão no bolso não terminar a corrida. O leitor de tela ativa direto. */
 export function HoldRing({ icon, label, onDone, onTap }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const fill = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const done = useRef(false);
@@ -55,7 +57,7 @@ export function HoldRing({ icon, label, onDone, onTap }: Props) {
       <View style={styles.ring}>
         <View style={styles.top}>
           <Svg width={SIZE} height={SIZE}>
-            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke="#2b3644" strokeWidth={4} fill="none" />
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.skyTrack} strokeWidth={4} fill="none" />
             <AnimatedCircle
               cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.text} strokeWidth={4} strokeLinecap="round" fill="none"
               strokeDasharray={[LENGTH, LENGTH]} animatedProps={props}
@@ -71,10 +73,10 @@ export function HoldRing({ icon, label, onDone, onTap }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { width: 92, alignItems: 'center', gap: 7 },
   ring: { width: SIZE, height: SIZE, alignItems: 'center', justifyContent: 'center' },
   /** O círculo do SVG começa na direita. Girado, ele enche a partir de cima. */
   top: { ...StyleSheet.absoluteFill, transform: [{ rotate: '-90deg' }] },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: '#dbe4f0', textAlign: 'center' },
-});
+  label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.sky, textAlign: 'center' },
+}));

@@ -7,7 +7,7 @@ import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useReduceMotion } from '@/lib/motion';
 import { smoothPath } from '@/lib/smooth-path';
 import type { ChartData } from '@/profile/stats';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 const HEIGHT = 132;
 const TOP = 14;
@@ -19,6 +19,8 @@ type Props = { data: ChartData; color: string; label: string; duration: number }
 
 /** Gráfico das 12 semanas: a linha se desenha da esquerda para a direita e a semana atual ganha destaque. */
 export function WeekChart({ data, color, label, duration }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const gradient = useSvgId('area');
   const [width, setWidth] = useState(0);
@@ -92,11 +94,11 @@ export function WeekChart({ data, color, label, duration }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   reveal: { position: 'absolute', left: 0, top: 0, height: HEIGHT, overflow: 'hidden' },
   axis: { position: 'absolute', right: 0, width: AXIS - 12, fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.textSecondary },
   halo: { position: 'absolute', width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 11, height: 11, borderRadius: 6 },
   months: { height: 20 },
   month: { position: 'absolute', top: 2, fontFamily: fonts.bodyMedium, fontSize: 11, color: colors.textSecondary },
-});
+}));

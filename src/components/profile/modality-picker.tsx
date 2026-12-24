@@ -6,7 +6,7 @@ import Animated, { FadeInUp } from 'react-native-reanimated';
 import { Glass } from '@/components/glass';
 import { useReduceMotion } from '@/lib/motion';
 import { MODALITY_ORDER } from '@/profile/stats';
-import { colors, fonts, MIN_TOUCH, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, MIN_TOUCH, MODALITIES, themed, useTheme, type WorkoutModality } from '@/theme';
 
 const MENU_RADIUS = 16;
 
@@ -17,6 +17,8 @@ type Props = { value: WorkoutModality; onChange: (m: WorkoutModality) => void };
 
 /** Pílula com a modalidade do card Esta semana; o toque abre as quatro opções logo abaixo. */
 export function ModalityPicker({ value, onChange }: Props) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const button = useRef<ComponentRef<typeof View>>(null);
@@ -35,7 +37,7 @@ export function ModalityPicker({ value, onChange }: Props) {
         accessibilityRole="button"
         aria-expanded={anchor !== null}
         accessibilityLabel={`Modalidade: ${modalityLabel(value)}`}>
-        <View style={[styles.dot, { backgroundColor: MODALITIES[value].color }]} />
+        <View style={[styles.dot, { backgroundColor: modalities[value].color }]} />
         <Text style={styles.text}>{modalityLabel(value)}</Text>
         <MaterialCommunityIcons name={anchor ? 'chevron-up' : 'chevron-down'} size={18} color={colors.text} />
       </Pressable>
@@ -55,7 +57,7 @@ export function ModalityPicker({ value, onChange }: Props) {
                 style={[styles.option, m === value && styles.optionActive]}
                 accessibilityRole="menuitem"
                 accessibilityLabel={modalityLabel(m)}>
-                <View style={[styles.dot, { backgroundColor: MODALITIES[m].color }]} />
+                <View style={[styles.dot, { backgroundColor: modalities[m].color }]} />
                 <Text style={styles.text}>{modalityLabel(m)}</Text>
               </Pressable>
             ))}
@@ -66,7 +68,7 @@ export function ModalityPicker({ value, onChange }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   pill: {
     flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 14, borderRadius: MIN_TOUCH / 2,
     backgroundColor: colors.background, borderWidth: 1, borderColor: colors.cardBorder,
@@ -74,8 +76,8 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: 4 },
   text: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   menu: {
-    position: 'absolute', width: 168, padding: 6, gap: 2, borderRadius: MENU_RADIUS, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255, 255, 255, 0.22)',
+    position: 'absolute', width: 168, padding: 6, gap: 2, borderRadius: MENU_RADIUS, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline,
   },
   option: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 10 },
-  optionActive: { backgroundColor: 'rgba(255,255,255,0.08)' },
-});
+  optionActive: { backgroundColor: colors.veil },
+}));

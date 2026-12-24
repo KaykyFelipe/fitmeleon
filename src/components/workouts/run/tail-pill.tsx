@@ -8,7 +8,7 @@ import type { IconName } from '@/components/onboarding/controls';
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, TIME } from '@/theme';
+import { fonts, mix, themed, TIME, useTheme } from '@/theme';
 import type { RunKind } from '@/workouts/run-kinds';
 
 const HEIGHT = 72;
@@ -41,6 +41,8 @@ type Props = {
 
 /** Botão largo com um caminho em neon que termina no botão redondo. */
 export function TailPill({ title, text, icon, trail, color, width, strong = true, delay, onPress }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const id = useSvgId('caminho');
   const still = useReduceMotion() || delay === undefined;
   const drawn = useSharedValue(0);
@@ -48,7 +50,7 @@ export function TailPill({ title, text, icon, trail, color, width, strong = true
     if (!still) drawn.set(withDelay(delay ?? 0, withTiming(1, { duration: TIME.trace, easing: Easing.inOut(Easing.quad) })));
   }, [delay, drawn, still]);
   const reveal = useAnimatedStyle(() => ({ width: still ? width : width * drawn.get() }));
-  const light = mix(color, '#ffffff', 0.55);
+  const light = lift(color, 0.55);
   const viewBox = `${BASE - width} 0 ${width} ${HEIGHT}`;
   return (
     <Tap style={[styles.button, { borderColor: strong ? color : `${color}66` }]} onPress={onPress} accessibilityLabel={`${title}. ${text}`}>
@@ -91,11 +93,11 @@ export function TailPill({ title, text, icon, trail, color, width, strong = true
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   button: { flexDirection: 'row', alignItems: 'center', height: HEIGHT, borderRadius: HEIGHT / 2, borderWidth: 1.5, overflow: 'hidden', backgroundColor: colors.card },
   reveal: { position: 'absolute', left: 0, top: 0, height: HEIGHT, overflow: 'hidden' },
   words: { flex: 1, paddingLeft: 22 },
   title: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.text },
-  text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: '#d3e3ff', fontVariant: ['tabular-nums'] },
+  text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sky, fontVariant: ['tabular-nums'] },
   round: { width: 52, height: 52, borderRadius: 26, marginRight: 8.5, alignItems: 'center', justifyContent: 'center' },
-});
+}));

@@ -4,7 +4,7 @@ import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, w
 import Svg, { Path } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts } from '@/theme';
+import { fonts, useTheme } from '@/theme';
 
 export const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -12,7 +12,9 @@ export const AnimatedPath = Animated.createAnimatedComponent(Path);
 const SLACK = 6;
 
 /** Texto que se escreve da esquerda para a direita. */
-export function WriteOn({ text, size = 24, color = colors.text, delay = 0 }: { text: string; size?: number; color?: string; delay?: number }) {
+export function WriteOn({ text, size = 24, color: given, delay = 0 }: { text: string; size?: number; color?: string; delay?: number }) {
+  const { colors } = useTheme();
+  const color = given ?? colors.text;
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   const p = useSharedValue(reduce ? 1 : 0);
@@ -44,7 +46,9 @@ export function WriteOn({ text, size = 24, color = colors.text, delay = 0 }: { t
 type StrokeProps = { d: string; length: number; width: number; height: number; viewBox: string; color?: string; stroke?: number; delay?: number; duration?: number };
 
 /** Traço que se desenha sozinho. `length` é o comprimento aproximado do caminho (para mais). */
-export function DrawnStroke({ d, length, width, height, viewBox, color = colors.text, stroke = 4, delay = 0, duration = 700 }: StrokeProps) {
+export function DrawnStroke({ d, length, width, height, viewBox, color: given, stroke = 4, delay = 0, duration = 700 }: StrokeProps) {
+  const { colors } = useTheme();
+  const color = given ?? colors.text;
   const reduce = useReduceMotion();
   const p = useSharedValue(reduce ? 1 : 0);
 
@@ -72,7 +76,9 @@ export function DrawnStroke({ d, length, width, height, viewBox, color = colors.
 }
 
 /** Sublinhado que termina no rabo enrolado do camaleão. */
-export function TailUnderline({ width = 190, color = colors.action, delay = 0 }: { width?: number; color?: string; delay?: number }) {
+export function TailUnderline({ width = 190, color: given, delay = 0 }: { width?: number; color?: string; delay?: number }) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
   return (
     <DrawnStroke
       d="M4 22 C50 13 120 13 172 20 C196 23 206 12 197 6 C189 1 180 8 185 13 C188 16 192 14 191 11"

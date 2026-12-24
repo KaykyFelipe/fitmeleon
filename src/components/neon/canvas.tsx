@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import { colors, core } from '@/theme';
+import { useTheme } from '@/theme';
 
 /** Área do desenho: x, y, largura e altura. */
 export type Box = readonly [number, number, number, number];
@@ -44,6 +44,7 @@ type GasProps = {
 
 /** Um traço em neon: vidro por baixo; por cima, halo largo, halo curto, tubo na cor e miolo claro. Vai dentro de `NeonCanvas`. */
 export function Gas({ path, color, stroke, light, filled, halo = 1 }: GasProps) {
+  const { colors, core } = useTheme();
   const end = useDerivedValue(() => filled?.get() ?? 1);
   // Com ponta redonda, um traço de tamanho zero ainda deixa uma bolinha.
   const opacity = useDerivedValue(() => (end.get() > 0.002 ? light.get() : 0));

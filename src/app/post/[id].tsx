@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View, type TextInput } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, Text, View, type TextInput } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { CommentRow } from '@/components/feed/comment-row';
 import { Composer, COMPOSER_SPACE } from '@/components/feed/composer';
 import { PostCard } from '@/components/feed/post-card';
 import { BehindGlass, newTarget } from '@/components/glass';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
@@ -21,10 +21,13 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
-import { colors, fonts, MIN_TOUCH, mix, MODALITIES, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 
 /** Um post aberto, com os comentários. Com `c`, a conversa a partir de um comentário: o que veio antes em cima, as respostas embaixo. */
 export default function PostScreen() {
+  const { colors, lift, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { id, c } = useLocalSearchParams<{ id: string; c?: string }>();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
@@ -60,7 +63,7 @@ export default function PostScreen() {
     );
   }
 
-  const { color } = MODALITIES[found.type];
+  const { color } = modalities[found.type];
   const body = text.trim();
   const send = async () => {
     if (!body || busy || (!uid && !demo)) return;
@@ -122,7 +125,7 @@ export default function PostScreen() {
                             <View key={d} style={styles.dot} />
                           ))}
                         </View>
-                        <Text style={[styles.moreText, { color: mix(color, '#ffffff', 0.18) }]}>{more === 1 ? 'Ver mais 1 resposta' : `Ver mais ${more} respostas`}</Text>
+                        <Text style={[styles.moreText, { color: lift(color, 0.18) }]}>{more === 1 ? 'Ver mais 1 resposta' : `Ver mais ${more} respostas`}</Text>
                       </Tap>
                     )}
                   </Animated.View>
@@ -154,15 +157,15 @@ export default function PostScreen() {
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, minWidth: 0 },
   loading: { marginTop: 60 },
   message: { marginTop: 48, textAlign: 'center' },
   center: { textAlign: 'center', marginTop: 28, paddingHorizontal: 16 },
   comments: column,
-  moreReplies: { flexDirection: 'row', alignItems: 'center', gap: 10, height: MIN_TOUCH, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
+  moreReplies: { flexDirection: 'row', alignItems: 'center', gap: 10, height: MIN_TOUCH, paddingHorizontal: 10, borderBottomWidth: 1, borderBottomColor: colors.rowLine },
   dots: { width: AVATAR, alignItems: 'center', gap: 4 },
-  dot: { width: 2.5, height: 2.5, borderRadius: 1.25, backgroundColor: '#5a6068' },
+  dot: { width: 2.5, height: 2.5, borderRadius: 1.25, backgroundColor: colors.glassStrong },
   moreText: { fontFamily: fonts.bodyMedium, fontSize: 14.5 },
-});
+}));

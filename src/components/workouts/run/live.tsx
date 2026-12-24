@@ -11,18 +11,19 @@ import { Light } from '@/components/training/light';
 import { formatDuration } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
-import { colors, fonts, mix, MIN_TOUCH, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { activeMs, averagePace, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
 import { LIVE_GAP, liveFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
-import { GLASS } from './glass';
 import { HoldRing } from './hold-ring';
 import { SignalBars } from './signal';
 
 const GPS: Record<Signal, string> = { searching: 'Sem sinal', weak: 'GPS fraco', good: 'GPS bom', strong: 'GPS forte' };
 
 function Side({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Tap style={styles.side} onPress={onPress}>
       <View style={styles.sideIcon}>
@@ -39,6 +40,7 @@ const SAY = { '/km': 'por quilômetro', 'km/h': 'quilômetros por hora' };
 
 /** Um número da corrida. A unidade vai no rótulo, para o número sair maior. */
 function Stat({ label, value, unit, say, size }: { label: string; value: string; unit?: string; say?: string; size: number }) {
+  const styles = useStyles();
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value === '--' ? 'ainda não medido' : `${value}${say ? ` ${say}` : ''}`}`}>
       <Text style={[styles.value, { fontSize: size, lineHeight: size * 1.18 }]} numberOfLines={1} maxFontSizeMultiplier={1}>
@@ -69,6 +71,8 @@ type Props = {
 
 /** Gravando: o mapa na tela inteira, com a faixa azul crescendo, e os números embaixo. Sair da tela não para a gravação. */
 export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish, onAskFinish, onDiscard, onLeave, onLock, locked }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const reduce = useReduceMotion();
@@ -77,7 +81,7 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
   const { label, word } = RUN_KINDS[kind];
   const paused = isPaused(session);
   const now = useNow(paused ? null : 500);
-  const light = mix(color, '#ffffff', 0.55);
+  const light = lift(color, 0.55);
 
   const meters = session.distanceM;
   const km = kmText(meters);
@@ -183,34 +187,34 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   head: { ...column, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
-  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: GLASS, alignItems: 'center', justifyContent: 'center' },
+  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, backgroundColor: colors.smoke, alignItems: 'center', justifyContent: 'center' },
   name: { flex: 1, alignItems: 'flex-start' },
-  title: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: GLASS, fontFamily: fonts.title, fontSize: 18, lineHeight: 38, color: colors.text },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingLeft: 11, paddingRight: 14, borderRadius: 17, backgroundColor: GLASS },
+  title: { overflow: 'hidden', borderRadius: 19, paddingHorizontal: 15, backgroundColor: colors.smoke, fontFamily: fonts.title, fontSize: 18, lineHeight: 38, color: colors.text },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 34, paddingLeft: 11, paddingRight: 14, borderRadius: 17, backgroundColor: colors.smoke },
   chipText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.text },
   waiting: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 40 },
   /** A folha dos números cobre o pé do mapa. */
   sheet: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: '#26344a', backgroundColor: colors.background,
+    position: 'absolute', left: 0, right: 0, bottom: 0, paddingTop: 16, borderTopLeftRadius: 28, borderTopRightRadius: 28, borderTopWidth: 1, borderColor: colors.skyLine, backgroundColor: colors.background,
   },
   panel: { ...column, paddingHorizontal: 22, gap: 6 },
   row: { flexDirection: 'row', gap: LIVE_GAP },
   stat: { flex: 1, minWidth: 0 },
   value: { fontFamily: fonts.title, letterSpacing: -0.5, color: colors.text, fontVariant: ['tabular-nums'] },
-  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: '#b9c4d4' },
-  bar: { height: 7, borderRadius: 5, marginTop: 6, backgroundColor: '#1d2733', overflow: 'hidden' },
+  statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sky },
+  bar: { height: 7, borderRadius: 5, marginTop: 6, backgroundColor: colors.skyTrack, overflow: 'hidden' },
   done: { height: 7, borderRadius: 5 },
-  hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: '#b9c4d4' },
-  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#ff8a7d', marginTop: 4 },
+  hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.sky },
+  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 4 },
   controls: { ...column, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 22, paddingTop: 12, minHeight: 134 },
   /** Os menores ficam na altura do meio do botão grande. */
   beside: { marginTop: 15 },
   side: { width: 92, alignItems: 'center', gap: 7, marginTop: 15 },
-  sideIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: '#1a222d', alignItems: 'center', justifyContent: 'center' },
+  sideIcon: { width: 62, height: 62, borderRadius: 31, backgroundColor: colors.skyHigh, alignItems: 'center', justifyContent: 'center' },
   main: { width: 94, alignItems: 'center', gap: 6 },
   mainIcon: { width: 94, height: 94, borderRadius: 47, alignItems: 'center', justifyContent: 'center' },
-  label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: '#dbe4f0', textAlign: 'center' },
-});
+  label: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.sky, textAlign: 'center' },
+}));

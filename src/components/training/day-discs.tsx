@@ -6,7 +6,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop 
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, MODALITIES, STAGGER, TIME, type WorkoutModality } from '@/theme';
+import { fonts, mix, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { BEST_OF, type Disc } from '@/workouts/day';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -33,7 +33,8 @@ function ticks(cx: number, n: number): string {
 
 /** O que liga os três círculos: barra com anilhas, percurso, alças de kettlebell ou corda de pular. Só enfeite. */
 function Scene({ modality, width }: { modality: WorkoutModality; width: number }) {
-  const { color } = MODALITIES[modality];
+  const { colors, modalities } = useTheme();
+  const { color } = modalities[modality];
   const metal = useSvgId('metal');
   const y = CENTER;
   switch (modality) {
@@ -85,8 +86,10 @@ function Scene({ modality, width }: { modality: WorkoutModality; width: number }
   }
 }
 
-/** Fundo escuro e a volta de tracinhos. Trocar de dia anda do número antigo até o novo. */
+/** Fundo liso e a volta de tracinhos. Trocar de dia anda do número antigo até o novo. */
 function Dial({ cx, share, color, order }: { cx: number; share: number; color: string; order: number }) {
+  const { colors, dark, lift } = useTheme();
+  const base = dark ? '#101214' : '#ffffff';
   const reduce = useReduceMotion();
   const fill = useSvgId('disco');
   // Um dia com treino acende pelo menos um tracinho.
@@ -101,15 +104,15 @@ function Dial({ cx, share, color, order }: { cx: number; share: number; color: s
     <>
       <Defs>
         <RadialGradient id={fill}>
-          <Stop offset="0" stopColor={mix(color, '#101214', 0.74)} />
-          <Stop offset="1" stopColor="#101214" />
+          <Stop offset="0" stopColor={mix(color, base, dark ? 0.74 : 0.82)} />
+          <Stop offset="1" stopColor={base} />
         </RadialGradient>
       </Defs>
       <Circle cx={cx} cy={CENTER} r={R + 3} fill={colors.background} />
       <Circle cx={cx} cy={CENTER} r={R} fill={`url(#${fill})`} stroke={mix(color, colors.card, 0.55)} strokeWidth={1.5} />
       <G>
-        <Path d={ticks(cx, TICKS)} stroke="#30343a" {...line} />
-        <AnimatedPath d={ticks(cx, reduce ? target : 0)} animatedProps={on} stroke={mix(color, '#ffffff', 0.15)} {...line} />
+        <Path d={ticks(cx, TICKS)} stroke={dark ? '#30343a' : colors.glass} {...line} />
+        <AnimatedPath d={ticks(cx, reduce ? target : 0)} animatedProps={on} stroke={lift(color, 0.15)} {...line} />
       </G>
     </>
   );
@@ -127,7 +130,9 @@ type Props = {
 
 /** Os três números do dia. A volta de cada círculo mostra quanto o dia chegou do melhor dos últimos 30. */
 export function DayDiscs({ discs, modality, width, onOpen, onConnect }: Props) {
-  const { color } = MODALITIES[modality];
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const { color } = modalities[modality];
   return (
     <View style={{ width, height: HEIGHT }}>
       <Svg width={width} height={HEIGHT} style={StyleSheet.absoluteFill} aria-hidden>
@@ -182,11 +187,11 @@ export function DayDiscs({ discs, modality, width, onOpen, onConnect }: Props) {
 
 const SLOT = 92;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, dark }) => ({
   disc: { position: 'absolute', top: CENTER - R, width: SLOT, alignItems: 'center' },
   pressed: { opacity: 0.6 },
   center: { width: R * 2, height: R * 2, alignItems: 'center', justifyContent: 'center' },
   value: { fontFamily: fonts.title, letterSpacing: -0.5, color: colors.text, fontVariant: ['tabular-nums'] },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 10, lineHeight: 12, color: '#b9bec4' },
+  unit: { fontFamily: fonts.bodyMedium, fontSize: 10, lineHeight: 12, color: dark ? '#b9bec4' : colors.textSecondary },
   label: { marginTop: 6, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
-});
+}));

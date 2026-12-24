@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Cta, TextButton } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { openBatterySettings } from '@/lib/gps-recorder';
 
@@ -9,6 +9,7 @@ type Props = { visible: boolean; color: string; onClose: () => void; onStart?: (
 
 /** Como a gravação segue com a tela apagada. No Android, algumas marcas desligam o app para poupar bateria, e só a pessoa libera. */
 export function BatterySheet({ visible, color, onClose, onStart }: Props) {
+  const card = useCard();
   return (
     <Sheet visible={visible} onClose={onClose} title="Com a tela apagada">
       <Text style={[card.text, styles.text]}>

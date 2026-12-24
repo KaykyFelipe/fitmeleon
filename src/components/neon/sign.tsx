@@ -3,7 +3,7 @@ import { BlurMask, Canvas, Group, Text as Glyphs, useFont } from '@shopify/react
 import { useState } from 'react';
 import { StyleSheet, Text, View, type AccessibilityRole } from 'react-native';
 
-import { colors, core, fonts } from '@/theme';
+import { fonts, useTheme } from '@/theme';
 import { useLight } from './light';
 
 const BLEED = 28;
@@ -12,6 +12,7 @@ type Props = { text: string; color: string; size?: number; on?: boolean; delay?:
 
 /** Palavra curta em contorno de tubo. Para título e conquista, nunca para texto de leitura. */
 export function Sign({ text, color, size = 44, on = true, delay, role = 'header' }: Props) {
+  const { colors, core } = useTheme();
   const light = useLight(on, delay);
   const font = useFont(SpaceGrotesk_700Bold, size);
   const [width, setWidth] = useState(0);

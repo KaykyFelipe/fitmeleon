@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { colors } from '@/theme';
+import { themed } from '@/theme';
 import { useLight } from './light';
 
 /** Halo em volta de um retângulo. Sombra nativa: bem mais leve que desenhar o brilho a cada quadro. */
@@ -16,6 +16,7 @@ type Props = { color: string; on?: boolean; delay?: number; radius?: number; sty
 
 /** Cartão escuro cuja borda acende. */
 export function GlowCard({ color, on = true, delay, radius = 20, style, children }: Props) {
+  const styles = useStyles();
   const light = useLight(on, delay);
   const glow = useAnimatedStyle(() => ({ opacity: light.get() }));
   return (
@@ -26,7 +27,7 @@ export function GlowCard({ color, on = true, delay, radius = 20, style, children
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   card: { backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder, padding: 16, gap: 12 },
   border: { position: 'absolute', left: -1, top: -1, right: -1, bottom: -1, pointerEvents: 'none' },
-});
+}));

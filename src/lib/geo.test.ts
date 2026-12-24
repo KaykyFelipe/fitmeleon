@@ -80,6 +80,7 @@ test('endereço da imagem do mapa: estilo, cor, token e tamanho', () => {
   const size = { width: 302, height: 200, color: '#3d8bff' };
   const url = mapboxStaticUrl([encodePolyline(straightLine(5))], 'pk.teste', size);
   assert.match(url, /mapbox\/dark-v11\/static\/path-14\+3d8bff-0\.3\(.+\),path-5\+3d8bff-1\(.+\)\/auto\/302x200@2x/);
+  assert.match(mapboxStaticUrl([encodePolyline(straightLine(5))], 'pk.teste', { ...size, dark: false }), /mapbox\/light-v11\/static/);
   // O crédito em texto o app escreve por cima, sem a tarja; a marca do Mapbox continua na imagem.
   assert.match(url, /attribution=false/);
   assert.doesNotMatch(url, /logo=false/);

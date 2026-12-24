@@ -1,10 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
+import { Pressable, Text, Vibration, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, MIN_TOUCH, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, mix, themed, TIME, useTheme } from '@/theme';
 import { clockText, type LiveSession } from '@/workouts/live';
 
 type Props = {
@@ -20,6 +20,8 @@ type Props = {
 
 /** Descanso: a barra esvazia com o tempo, sem tapar a tabela. Tocar no tempo pausa e continua. */
 export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd }: Props) {
+  const { colors } = useTheme();
+  const barStyles = useBarStyles();
   const reduce = useReduceMotion();
   const { endsAt, total } = rest;
   const [now, setNow] = useState(Date.now);
@@ -46,7 +48,7 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
     <Animated.View
       entering={reduce ? undefined : SlideInDown.duration(TIME.swap)}
       exiting={reduce ? undefined : SlideOutDown.duration(TIME.fade)}
-      style={[barStyles.bar, slim && barStyles.slim, { backgroundColor: mix(color, colors.background, 0.3) }]}>
+      style={[barStyles.bar, slim && barStyles.slim, { backgroundColor: mix(color, colors.ink, 0.3) }]}>
       <Animated.View
         style={[barStyles.fill, { backgroundColor: color, width: `${share * 100}%` }, !reduce && { transitionProperty: 'width', transitionDuration: 200, transitionTimingFunction: 'linear' }]}
       />
@@ -71,6 +73,7 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
 }
 
 export function Small({ label, spoken, onPress, strong = false }: { label: string; spoken: string; onPress: () => void; strong?: boolean }) {
+  const barStyles = useBarStyles();
   return (
     <Pressable style={({ pressed }) => [barStyles.small, strong && barStyles.strong, pressed && barStyles.pressed]} onPress={onPress} accessibilityRole="button" accessibilityLabel={spoken}>
       <Text style={[barStyles.smallText, strong && barStyles.strongText]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
@@ -81,7 +84,7 @@ export function Small({ label, spoken, onPress, strong = false }: { label: strin
 }
 
 /** A barra do que vem sem descanso tem a mesma forma. */
-export const barStyles = StyleSheet.create({
+export const useBarStyles = themed(({ colors }) => ({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 72, borderRadius: 36, paddingLeft: 20, paddingRight: 12, overflow: 'hidden' },
   slim: { height: 48, borderRadius: 24, paddingRight: 2 },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
@@ -96,4 +99,4 @@ export const barStyles = StyleSheet.create({
   strong: { backgroundColor: colors.background, paddingHorizontal: 15 },
   strongText: { color: colors.text },
   pressed: { opacity: 0.7 },
-});
+}));

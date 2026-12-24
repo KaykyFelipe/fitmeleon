@@ -1,7 +1,7 @@
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { ActivityIndicator, AppState, BackHandler, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, AppState, BackHandler, View } from 'react-native';
 
 import { AddExercise } from '@/components/workouts/live/add-exercise';
 import { ExerciseList } from '@/components/workouts/live/exercise-list';
@@ -14,14 +14,13 @@ import { useMoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { colors, MODALITIES } from '@/theme';
+import { themed, useTheme } from '@/theme';
 import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession } from '@/workouts/live-store';
 import { savePlan, useMyPlans } from '@/workouts/plan-store';
 import { hasChanges, planChanges, type PlanExercise } from '@/workouts/plans';
 import { openDrafts, saveWorkout } from '@/workouts/save';
 
-const color = MODALITIES.gym.color;
 /** De quanto em quanto tempo conferir se a pessoa esqueceu o treino ligado. */
 const IDLE_CHECK_MS = 15_000;
 
@@ -40,6 +39,8 @@ function KeepAwake() {
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/treinos'));
 
 export default function TreinoAoVivoScreen() {
+  const { color } = useTheme().modalities.gym;
+  const styles = useStyles();
   const clock = useMoveClock();
   const { user } = useAuth();
   const uid = user?.uid;
@@ -220,7 +221,7 @@ export default function TreinoAoVivoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   loading: { marginTop: 120 },
-});
+}));

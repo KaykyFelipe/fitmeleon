@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 
 import { Gas, NeonCanvas, type Box } from '@/components/neon';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, STAGGER } from '@/theme';
+import { fonts, STAGGER, themed, useTheme } from '@/theme';
 
 /** O desenho de um post: foto redonda, fio, nome, texto, quadro com o halter, raio e números. */
 const BOX: Box = [12, 4, 362, 246];
@@ -26,7 +26,10 @@ type Props = {
 };
 
 /** Mural sem posts: um post desenhado em tubos apagados, que falha tentando ligar e espera alguém acender. */
-export function DarkMural({ title, text, onLight, color = colors.action }: Props) {
+export function DarkMural({ title, text, onLight, color: given }: Props) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const width = Math.min(useWindowDimensions().width, MAX_WIDTH) - 32;
   const light = useSharedValue(0);
@@ -75,11 +78,11 @@ export function DarkMural({ title, text, onLight, color = colors.action }: Props
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { alignItems: 'center', gap: 26 },
   words: { alignItems: 'center', gap: 10, paddingHorizontal: 16 },
   title: { fontFamily: fonts.title, fontSize: 27, lineHeight: 33, letterSpacing: -0.4, color: colors.text, textAlign: 'center' },
   text: { fontFamily: fonts.body, fontSize: 15.5, lineHeight: 22, color: colors.textSecondary, textAlign: 'center' },
   button: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 54, paddingHorizontal: 34, borderRadius: 27 },
   label: { fontFamily: fonts.title, fontSize: 16, color: colors.onColor },
-});
+}));

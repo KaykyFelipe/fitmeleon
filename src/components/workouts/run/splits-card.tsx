@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, mix, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 import { rateText, rateUnit } from '@/workouts/run';
 import type { RunKind } from '@/workouts/run-kinds';
 
@@ -16,6 +16,8 @@ const SIDE = 16;
 const LOW = 34;
 
 function Bar({ rate, km, height, width, best, color, index }: { rate: string; km: number; height: number; width: number; best: boolean; color: string; index: number }) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const grown = useSharedValue(0);
   useEffect(() => {
@@ -25,7 +27,7 @@ function Bar({ rate, km, height, width, best, color, index }: { rate: string; km
   return (
     <View style={[styles.column, { width }]} accessible accessibilityLabel={`Quilômetro ${km}: ${rate}${best ? ', o mais rápido' : ''}`}>
       <Animated.View style={[styles.bar, best && styles.best, style]}>
-        <Text style={[styles.time, { color: best ? colors.onColor : mix(color, '#ffffff', 0.6) }]} maxFontSizeMultiplier={1}>
+        <Text style={[styles.time, { color: best ? colors.onColor : lift(color, 0.6) }]} maxFontSizeMultiplier={1}>
           {rate}
         </Text>
       </Animated.View>
@@ -36,8 +38,10 @@ function Bar({ rate, km, height, width, best, color, index }: { rate: string; km
   );
 }
 
-/** Uma barra por quilômetro, pela velocidade: começa do zero, e a mais rápida é a mais alta, em branco. */
+/** Uma barra por quilômetro, pela velocidade: começa do zero, e a mais rápida é a mais alta, em destaque. */
 export function SplitsCard({ kind, splits, color, record = false }: { kind: RunKind; splits: number[]; color: string; record?: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [room, setRoom] = useState(0);
   if (splits.length === 0) return null;
   const fastest = Math.min(...splits);
@@ -71,7 +75,7 @@ export function SplitsCard({ kind, splits, color, record = false }: { kind: RunK
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   card: { borderRadius: 28, paddingVertical: 16, gap: 14 },
   head: { flexDirection: 'row', alignItems: 'flex-start', paddingHorizontal: 20 },
   flex: { flex: 1 },
@@ -81,7 +85,7 @@ const styles = StyleSheet.create({
   bars: { flexGrow: 1, alignItems: 'flex-end', gap: GAP, paddingHorizontal: SIDE, minHeight: HEIGHT + 22 },
   column: { gap: 5 },
   bar: { borderRadius: 13, backgroundColor: colors.onColor, overflow: 'hidden' },
-  best: { backgroundColor: '#ffffff' },
+  best: { backgroundColor: colors.text },
   time: { fontFamily: fonts.title, fontSize: 15, lineHeight: 20, marginTop: 8, textAlign: 'center' },
   km: { fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 16, color: colors.onColor, textAlign: 'center' },
-});
+}));

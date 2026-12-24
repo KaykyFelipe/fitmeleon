@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, MIN_TOUCH, SPRING, TIME } from '@/theme';
+import { MIN_TOUCH, SPRING, themed, TIME, useTheme } from '@/theme';
 
 const WIDTH = 56;
 const HEIGHT = 32;
@@ -15,7 +15,10 @@ const TRAVEL = WIDTH - HEIGHT;
 type Props = { value: boolean; onValueChange: (value: boolean) => void; accessibilityLabel: string; color?: string; disabled?: boolean };
 
 /** Chave que é um olho: fechado está desligada, aberto está ligada. Pisca ao mudar. */
-export function NeonSwitch({ value, onValueChange, accessibilityLabel, color = colors.action, disabled }: Props) {
+export function NeonSwitch({ value, onValueChange, accessibilityLabel, color: given, disabled }: Props) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const on = useSharedValue(value ? 1 : 0);
   const lid = useSharedValue(value ? 1 : 0);
@@ -65,7 +68,7 @@ export function NeonSwitch({ value, onValueChange, accessibilityLabel, color = c
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   touch: { minWidth: WIDTH, minHeight: MIN_TOUCH, justifyContent: 'center' },
   disabled: { opacity: 0.4 },
   track: { width: WIDTH, height: HEIGHT, borderRadius: HEIGHT / 2, borderWidth: 1.5, borderColor: colors.glassStrong, justifyContent: 'center' },
@@ -74,4 +77,4 @@ const styles = StyleSheet.create({
   fixed: { position: 'absolute', marginLeft: 0 },
   pupil: { position: 'absolute', left: 6, top: 6, width: 12, height: 12, borderRadius: 6, backgroundColor: colors.onColor },
   shine: { position: 'absolute', left: 13, top: 7, width: 4, height: 4, borderRadius: 2, backgroundColor: colors.text },
-});
+}));

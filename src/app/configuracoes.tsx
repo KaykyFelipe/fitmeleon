@@ -1,19 +1,21 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Toggle } from '@/components/toggle';
 import { unblock, useBlocks } from '@/feed/data';
 import { useAuth } from '@/lib/auth';
 import { setDemo, useDemo } from '@/profile/demo';
-import { colors, fonts } from '@/theme';
+import { fonts, MIN_TOUCH, setAppearance, themed, useAppearance, useTheme, type Appearances } from '@/theme';
 
 function Row({ icon, label, hint, onPress, right }: { icon: IconName; label: string; hint?: string; onPress?: () => void; right?: ReactNode }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable style={styles.row} onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? 'button' : undefined}>
       <MaterialCommunityIcons name={icon} size={22} color={colors.textSecondary} />
@@ -26,7 +28,44 @@ function Row({ icon, label, hint, onPress, right }: { icon: IconName; label: str
   );
 }
 
+const LOOKS: { value: Appearances; label: string; icon: IconName }[] = [
+  { value: 'system', label: 'Do celular', icon: 'cellphone' },
+  { value: 'light', label: 'Claro', icon: 'white-balance-sunny' },
+  { value: 'dark', label: 'Escuro', icon: 'weather-night' },
+];
+
+/** Claro, escuro ou o que estiver no celular. Vale na hora e fica guardado neste aparelho. */
+function Look() {
+  const { colors, dark } = useTheme();
+  const styles = useStyles();
+  const chosen = useAppearance();
+  return (
+    <View style={styles.look}>
+      <Row
+        icon="theme-light-dark"
+        label="Aparência"
+        hint={chosen === 'system' ? `Segue o celular, que está no modo ${dark ? 'escuro' : 'claro'}` : `Sempre no modo ${dark ? 'escuro' : 'claro'}`}
+      />
+      <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel="Aparência">
+        {LOOKS.map(({ value, label, icon }) => {
+          const on = value === chosen;
+          return (
+            <Pressable key={value} style={[styles.option, on && styles.optionOn]} onPress={() => setAppearance(value)} accessibilityRole="radio" aria-checked={on}>
+              <MaterialCommunityIcons name={icon} size={20} color={on ? colors.action : colors.textSecondary} />
+              <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1}>
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export default function ConfiguracoesScreen() {
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const demo = useDemo();
@@ -39,6 +78,9 @@ export default function ConfiguracoesScreen() {
         <View style={[card.box, styles.group]}>
           <Row icon="account-outline" label="Conta" hint={user?.email ?? 'Sem conta'} />
           <Row icon="heart-pulse" label="Conexões de saúde" hint="Prova: ler uma corrida com percurso" onPress={() => router.push('/prova-saude')} />
+        </View>
+        <View style={[card.box, styles.group]}>
+          <Look />
         </View>
         <View style={[card.box, styles.group]}>
           <Row icon="file-document-outline" label="Termos de Uso" onPress={() => router.push('/termos')} />
@@ -78,12 +120,21 @@ export default function ConfiguracoesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 8, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   group: { paddingVertical: 4, gap: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 56, paddingVertical: 8 },
+  look: { paddingBottom: 12 },
+  options: { flexDirection: 'row', gap: 8 },
+  option: {
+    flex: 1, minHeight: MIN_TOUCH + 16, borderRadius: 14, borderWidth: 1.5, borderColor: colors.cardBorder,
+    alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4,
+  },
+  optionOn: { borderColor: colors.action, backgroundColor: `${colors.action}1f` },
+  optionText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary },
+  optionTextOn: { fontFamily: fonts.bodySemiBold, color: colors.text },
   label: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
-});
+}));

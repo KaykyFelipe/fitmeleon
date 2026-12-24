@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { Gas, NeonCanvas, useFlow, useLight, type Box } from '@/components/neon';
 import { SHAPE } from '@/feed/post';
-import { mix } from '@/theme';
+import { mix, useTheme } from '@/theme';
 
 const PAD = 90;
 const BOX: Box = [-PAD, -PAD, SHAPE.width + PAD * 2, SHAPE.height + PAD * 2];
@@ -31,12 +31,13 @@ export function RouteNeon({ shape, color, width, stroke = 5 }: { shape: string[]
 
 /** Quadriculado de caderno atrás do percurso. */
 export function Grid({ color, width, height }: { color: string; width: number; height: number }) {
+  const { colors } = useTheme();
   const step = 34;
   const across = Array.from({ length: Math.ceil(width / step) }, (_, i) => `M${i * step + 17} 0V${height}`);
   const down = Array.from({ length: Math.ceil(height / step) }, (_, i) => `M0 ${i * step + 17}H${width}`);
   return (
     <Svg width={width} height={height} style={styles.grid} aria-hidden>
-      <Path d={[...across, ...down].join('')} stroke={mix(color, '#0b0c0d', 0.74)} strokeWidth={1} fill="none" />
+      <Path d={[...across, ...down].join('')} stroke={mix(color, colors.background, 0.74)} strokeWidth={1} fill="none" />
     </Svg>
   );
 }

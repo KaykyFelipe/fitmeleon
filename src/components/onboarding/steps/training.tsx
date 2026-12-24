@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
 import { toggle, type Muscle } from '@/onboarding/flow';
 import { ACTIVITIES, DURATIONS, LEVELS, MODALITY_OPTIONS, MUSCLES, PLACES, WEEK } from '@/onboarding/options';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { MuscleFigure } from '../art';
 import { Chip, ChipRow, OptionCard, Segmented } from '../controls';
 import { DrawnStroke } from '../handwriting';
@@ -14,6 +14,8 @@ import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
 
 export function ModalitiesStep() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const { answers, set } = useStep();
   const count = answers.modalities.length;
   const cta = count === 0 ? 'Continuar' : count === 1 ? 'Essa é a minha' : `Essas ${count} são as minhas`;
@@ -22,6 +24,7 @@ export function ModalitiesStep() {
       <View style={styles.grid}>
         {MODALITY_OPTIONS.map((o, i) => {
           const selected = answers.modalities.includes(o.value);
+          const { color } = modalities[o.value];
           return (
             <Reveal key={o.value} index={i + 2} pop style={styles.gridCell}>
               <Pressable
@@ -34,14 +37,14 @@ export function ModalitiesStep() {
                     style={[
                       styles.modality,
                       {
-                        borderColor: selected ? o.color : colors.cardBorder,
-                        backgroundColor: selected ? o.color : colors.card,
+                        borderColor: selected ? color : colors.cardBorder,
+                        backgroundColor: selected ? color : colors.card,
                         transform: [{ scale: pressed ? 0.96 : 1 }],
                         transitionProperty: ['borderColor', 'backgroundColor', 'transform'],
                         transitionDuration: 260,
                       },
                     ]}>
-                    <MaterialCommunityIcons name={o.icon} size={44} color={selected ? colors.onColor : o.color} />
+                    <MaterialCommunityIcons name={o.icon} size={44} color={selected ? colors.onColor : color} />
                     <Text style={[styles.modalityLabel, selected && { color: colors.onColor }]}>{o.label}</Text>
                   </Animated.View>
                 )}
@@ -55,6 +58,7 @@ export function ModalitiesStep() {
 }
 
 export function LevelStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   return (
     <Step eyebrow="Todo mundo começou de algum lugar" title="Há quanto tempo você treina?" cta="Continuar">
@@ -83,6 +87,7 @@ function TurnIn({ children }: { children: ReactNode }) {
 }
 
 export function MusclesStep() {
+  const styles = useStyles();
   const { answers, set, next, color } = useStep();
   const [side, setSide] = useState<'frente' | 'costas'>('frente');
   const count = answers.muscles.length;
@@ -119,6 +124,8 @@ export function MusclesStep() {
 }
 
 export function RoutineStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   const count = answers.days.length;
   const cta = count === 0 ? 'Continuar' : `${count} ${count === 1 ? 'dia' : 'dias'}, ${answers.minutes} min`;
@@ -168,6 +175,7 @@ export function RoutineStep() {
 }
 
 export function PlaceStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   return (
     <Step eyebrow="Cada lugar tem seu treino" title="Onde você mais treina?" cta="É lá mesmo">
@@ -183,6 +191,7 @@ export function PlaceStep() {
 }
 
 export function ActivityStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   return (
     <Step eyebrow="Fora do treino" title="Como é o seu dia?" cta="Meu dia é assim">
@@ -197,7 +206,7 @@ export function ActivityStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   center: { alignItems: 'center' },
   list: { gap: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center' },
@@ -209,4 +218,4 @@ const styles = StyleSheet.create({
   day: { flex: 1, alignItems: 'center', gap: 8 },
   dayLetter: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.textSecondary },
   dayBox: { width: '100%', maxWidth: 54, minHeight: MIN_TOUCH + 10, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-});
+}));

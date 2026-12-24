@@ -12,7 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
-import { colors, fonts, MIN_TOUCH, MODALITIES, SPRING, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, SPRING, themed, TIME, useTheme } from '@/theme';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -45,6 +45,7 @@ const NO_POST = ['treinos', 'evolucao'];
 export const useTabBarSpace = (withPost = true): number => useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (withPost ? FAB_SIZE + 6 : 0);
 
 function Face({ icon, label, color }: { icon: IconName; label: string; color: string }) {
+  const styles = useStyles();
   return (
     <>
       <MaterialCommunityIcons name={icon} size={25} color={color} />
@@ -69,6 +70,8 @@ type ItemProps = {
 
 /** Uma aba da barra. Ao recolher, o Início vai para o centro do círculo, e as outras deslizam na direção dele e somem. */
 function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress }: ItemProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const stays = name === 'index';
   const lit = useSharedValue(focused ? 1 : 0);
@@ -110,6 +113,8 @@ function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress 
 
 /** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some enquanto a página desce. */
 function NewPostButton({ color, bottom, collapse, away }: { color: string; bottom: number; collapse: SharedValue<number>; away: boolean }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const gone = useSharedValue(0);
   useEffect(() => {
@@ -157,6 +162,8 @@ type Props = BottomTabBarProps & {
  * A aba ativa acende na cor do dia, e Treinos, na cor do tipo aberto. Tocar em Treinos abre sempre a página com todos os tipos.
  */
 export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const margin = useBarMargin();
   const dayColor = useDayColor();
   const sport = useOpenSport();
@@ -198,7 +205,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
                     index={index}
                     slot={slot}
                     focused={focused}
-                    color={isWorkouts && sport ? MODALITIES[sport].color : dayColor}
+                    color={isWorkouts && sport ? modalities[sport].color : dayColor}
                     collapse={collapse}
                     hidden={compact && route.name !== 'index'}
                     onPress={onPress}
@@ -214,11 +221,11 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   /** A tela inteira; fora da barra e do botão, o toque passa direto. */
   layer: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
   rail: { position: 'absolute', left: SIDE_MARGIN, right: SIDE_MARGIN, height: TAB_BAR_HEIGHT, pointerEvents: 'box-none' },
-  capsule: { height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, overflow: 'hidden', borderWidth: BORDER, borderColor: 'rgba(255, 255, 255, 0.22)' },
+  capsule: { height: TAB_BAR_HEIGHT, borderRadius: TAB_BAR_HEIGHT / 2, overflow: 'hidden', borderWidth: BORDER, borderColor: colors.hairline },
   /** Largura fixa: ao recolher, a cápsula corta a fileira em vez de espremer os ícones. */
   row: { position: 'absolute', top: 0, bottom: 0, left: 0, flexDirection: 'row', alignItems: 'center', paddingHorizontal: BAR_PADDING },
   item: { height: TAB_BAR_HEIGHT, minWidth: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
@@ -228,5 +235,5 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14 },
   /** O centro do botão fica à mesma distância da borda que o centro do Início recolhido. */
   fabPlace: { position: 'absolute', right: SIDE_MARGIN + (TAB_BAR_HEIGHT - FAB_SIZE) / 2 },
-  fab: { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center', boxShadow: '0 6px 14px rgba(0, 0, 0, 0.45)' },
-});
+  fab: { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 14px ${shadow(0.45)}` },
+}));

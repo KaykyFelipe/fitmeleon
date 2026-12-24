@@ -1,9 +1,10 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import * as SystemUI from 'expo-system-ui';
+import { useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
@@ -13,22 +14,28 @@ import { isFirebaseConfigured } from '@/lib/firebase';
 import { FORCE_MOTION } from '@/lib/motion';
 import { DraftProvider } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
-import { colors, fontAssets } from '@/theme';
+import { fontAssets, loadAppearance, type Theme, useTheme } from '@/theme';
 // Só por importar: o GPS entrega os pontos da corrida mesmo quando o sistema abre o app sem tela.
 import '@/workouts/run-store';
 
 SplashScreen.preventAutoHideAsync();
 
-const theme = {
-  ...DarkTheme,
-  colors: { ...DarkTheme.colors, background: colors.background, card: colors.card, primary: colors.action },
+/** As telas do navegador do app: o fundo que aparece entre uma e outra. */
+const navigation = ({ dark, colors }: Theme) => {
+  const base = dark ? DarkTheme : DefaultTheme;
+  return { ...base, colors: { ...base.colors, background: colors.background, card: colors.card, primary: colors.action } };
 };
 
 function RootNavigator() {
+  const { colors } = useTheme();
   const { user, loading, terms } = useAuth();
   const [fontsLoaded] = useFonts(fontAssets);
   useSaveOnboarding();
-  const ready = fontsLoaded && !loading && !(user && terms === 'loading');
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    loadAppearance().then(() => setPainted(true));
+  }, []);
+  const ready = painted && fontsLoaded && !loading && !(user && terms === 'loading');
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -83,12 +90,18 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  const theme = useTheme();
+  const { colors, dark } = theme;
+  // O fundo por trás do app, que aparece ao girar e quando o teclado abre.
+  useEffect(() => {
+    SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
+  }, [colors]);
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
-      <ThemeProvider value={theme}>
+      <ThemeProvider value={navigation(theme)}>
         <AuthProvider>
           <DraftProvider>
-            <StatusBar style="light" />
+            <StatusBar style={dark ? 'light' : 'dark'} />
             {FORCE_MOTION && <ReducedMotionConfig mode={ReduceMotion.Never} />}
             <RootNavigator />
             <Notices />

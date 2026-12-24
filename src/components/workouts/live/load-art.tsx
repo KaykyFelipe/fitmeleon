@@ -1,22 +1,26 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, type PostType, themed, useTheme } from '@/theme';
 import { BAR_KG, platesFor } from '@/workouts/live';
 
-const PLATE: Record<number, { color: string; height: number }> = {
-  20: { color: MODALITIES.gym.color, height: 62 },
-  15: { color: MODALITIES.meal.color, height: 56 },
-  10: { color: MODALITIES.run.color, height: 50 },
-  5: { color: MODALITIES.home.color, height: 40 },
-  2.5: { color: MODALITIES.crossfit.color, height: 32 },
-  1.25: { color: colors.textSecondary, height: 26 },
+/** Cada peso tem a sua cor, como na academia. A menor é cinza. */
+const PLATE: Record<number, { of?: PostType; height: number }> = {
+  20: { of: 'gym', height: 62 },
+  15: { of: 'meal', height: 56 },
+  10: { of: 'run', height: 50 },
+  5: { of: 'home', height: 40 },
+  2.5: { of: 'crossfit', height: 32 },
+  1.25: { height: 26 },
 };
 const STEEL = '#8b9097';
 
 /** Um lado da barra. Cada anilha entra deslizando de fora para dentro. */
 function Side({ plates, left }: { plates: number[]; left: boolean }) {
+  const { colors, modalities } = useTheme();
+  const paint = ({ of }: { of?: PostType }) => (of ? modalities[of].color : colors.textSecondary);
+  const styles = useStyles();
   const reduce = useReduceMotion();
   // Muita carga: as anilhas ficam mais finas para caber na barra.
   const width = Math.min(14, 92 / plates.length - 3);
@@ -28,7 +32,7 @@ function Side({ plates, left }: { plates: number[]; left: boolean }) {
         <Animated.View
           key={`${i}-${p}`}
           entering={reduce ? undefined : Enter.springify().damping(14).delay(i * 45)}
-          style={[styles.plate, { width: p >= 10 ? width : width * 0.75, height: PLATE[p].height, backgroundColor: PLATE[p].color }]}>
+          style={[styles.plate, { width: p >= 10 ? width : width * 0.75, height: PLATE[p].height, backgroundColor: paint(PLATE[p]) }]}>
           {p >= 10 && width >= 13 && <Text style={styles.plateText}>{p}</Text>}
         </Animated.View>
       ))}
@@ -46,6 +50,7 @@ function barText(kg: number): string {
 
 /** As anilhas de cada lado, contando uma barra de 20 kg. Sem altura para o desenho, só o texto. */
 export function Barbell({ kg, art }: { kg: number; art: boolean }) {
+  const styles = useStyles();
   const { plates } = platesFor(kg);
   return (
     <View style={styles.box}>
@@ -62,7 +67,7 @@ export function Barbell({ kg, art }: { kg: number; art: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   box: { alignItems: 'center', gap: 2, paddingBottom: 10 },
   art: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: '100%', height: 66 },
   bar: { position: 'absolute', left: 0, right: 0, top: 30, height: 6, borderRadius: 3, backgroundColor: STEEL },
@@ -73,4 +78,4 @@ const styles = StyleSheet.create({
   plate: { borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   plateText: { fontFamily: fonts.title, fontSize: 9, color: colors.onColor },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary, textAlign: 'center' },
-});
+}));

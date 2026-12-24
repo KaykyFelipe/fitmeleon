@@ -1,8 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import type { Activity } from '@/profile/types';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { suggestions } from '@/workouts/exercises';
 import { EMPTY_MOVE, onlyDigits, type MoveForm } from '@/workouts/form';
 import { AddButton, IconButton, Input, NameInput } from './fields';
@@ -12,6 +12,8 @@ type Props = { title: string; value: MoveForm[]; onChange: (v: MoveForm[]) => vo
 
 /** Movimentos do WOD ou do treino em casa, com o total de repetições. */
 export function MovesEditor({ title, value, onChange, history, color }: Props) {
+  const card = useCard();
+  const styles = useStyles();
   const clock = useMoveClock();
   const change = (i: number, patch: Partial<MoveForm>) => onChange(value.map((m, j) => (j === i ? { ...m, ...patch } : m)));
 
@@ -48,8 +50,8 @@ export function MovesEditor({ title, value, onChange, history, color }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   title: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   hint: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   reps: { width: 76, textAlign: 'center', fontFamily: fonts.titleMedium },
-});
+}));

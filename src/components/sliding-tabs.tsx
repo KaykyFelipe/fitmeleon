@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MIN_TOUCH, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME } from '@/theme';
 
 type Props<T extends string> = {
   tabs: readonly T[];
@@ -19,6 +19,7 @@ const BAR = 48;
 
 /** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 320 ms. */
 export function SlidingTabs<T extends string>({ tabs, active, onChange, hidden = false, titled = false }: Props<T>) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   const index = tabs.indexOf(active);
@@ -52,11 +53,11 @@ export function SlidingTabs<T extends string>({ tabs, active, onChange, hidden =
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   tabs: { flexDirection: 'row' },
   tab: { flex: 1, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.textSecondary },
   textActive: { fontFamily: fonts.bodySemiBold, color: colors.text },
   titled: { fontFamily: fonts.titleMedium, fontSize: 16 },
   bar: { position: 'absolute', left: 0, bottom: 0, width: BAR, height: 3, borderRadius: 2, backgroundColor: colors.action },
-});
+}));

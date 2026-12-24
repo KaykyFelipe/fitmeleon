@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,15 +13,20 @@ import { Glow } from '@/components/onboarding/glow';
 import { DrawnStroke, TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { Reveal } from '@/components/onboarding/reveal';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 type TileId = 'run' | 'gym' | 'crossfit' | 'meal';
 const ORDER: TileId[] = ['run', 'gym', 'crossfit', 'meal'];
 const TURN = 1900;
+/** A mesma logo para fundo escuro e para fundo claro. */
+const WHITE = require('@/assets/brand/fitmeleon-logotipo-branco.png');
+const INK = require('@/assets/brand/fitmeleon-logotipo.png');
 
 /** Cartão que acende na cor da modalidade quando chega a sua vez. */
 function Tile({ id, active, index, short, children }: { id: TileId; active: boolean; index: number; short: boolean; children: ReactNode }) {
-  const { color, label } = MODALITIES[id];
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const { color, label } = modalities[id];
   return (
     <Reveal delay={250 + index * 90} pop style={styles.tileCell}>
       <Animated.View
@@ -43,21 +48,27 @@ function Tile({ id, active, index, short, children }: { id: TileId; active: bool
   );
 }
 
-const Bars = ({ active }: { active: boolean }) => (
-  <View style={styles.bars}>
-    {[18, 30, 24, 42].map((h, i) => (
-      <Animated.View
-        key={i}
-        style={[
-          styles.bar,
-          { height: active ? h : 12, backgroundColor: MODALITIES.gym.color, transitionProperty: 'height', transitionDuration: 420, transitionDelay: i * 70 },
-        ]}
-      />
-    ))}
-  </View>
-);
+const Bars = ({ active }: { active: boolean }) => {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  return (
+    <View style={styles.bars}>
+      {[18, 30, 24, 42].map((h, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            styles.bar,
+            { height: active ? h : 12, backgroundColor: modalities.gym.color, transitionProperty: 'height', transitionDuration: 420, transitionDelay: i * 70 },
+          ]}
+        />
+      ))}
+    </View>
+  );
+};
 
 export default function BoasVindasScreen() {
+  const { colors, dark, modalities } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const reduce = useReduceMotion();
@@ -65,7 +76,7 @@ export default function BoasVindasScreen() {
   const short = useWindowDimensions().height < 740;
   const [turn, setTurn] = useState(0);
   const active = ORDER[turn % ORDER.length]!;
-  const color = MODALITIES[active].color;
+  const color = modalities[active].color;
 
   useEffect(() => {
     if (reduce) return;
@@ -81,7 +92,7 @@ export default function BoasVindasScreen() {
         contentContainerStyle={[styles.content, { paddingTop: 20 }]}
         showsVerticalScrollIndicator={false}>
         <Reveal style={styles.center}>
-          <Image source={require('@/assets/brand/fitmeleon-logotipo-branco.png')} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
+          <Image source={dark ? WHITE : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
         </Reveal>
 
         <View style={[styles.middle, short && styles.middleShort]}>
@@ -99,7 +110,7 @@ export default function BoasVindasScreen() {
                 width={110}
                 height={50}
                 viewBox="0 0 100 50"
-                color={MODALITIES.run.color}
+                color={modalities.run.color}
                 duration={active === 'run' ? 1100 : 0}
               />
             </Tile>
@@ -110,7 +121,7 @@ export default function BoasVindasScreen() {
               <Text style={styles.timer}>6:48</Text>
             </Tile>
             <Tile id="meal" index={3} short={short} active={active === 'meal'}>
-              <MaterialCommunityIcons name="food-apple" size={40} color={MODALITIES.meal.color} />
+              <MaterialCommunityIcons name="food-apple" size={40} color={modalities.meal.color} />
             </Tile>
           </View>
 
@@ -137,7 +148,7 @@ export default function BoasVindasScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, modalities }) => ({
   screen: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   flex: { flex: 1 },
   content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: 12, gap: 20 },
@@ -153,9 +164,9 @@ const styles = StyleSheet.create({
   tileLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13 },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 7, height: 44 },
   bar: { width: 11, borderRadius: 4 },
-  timer: { fontFamily: fonts.title, fontSize: 34, color: MODALITIES.crossfit.color },
+  timer: { fontFamily: fonts.title, fontSize: 34, color: modalities.crossfit.color },
   title: { fontFamily: fonts.title, fontSize: 32, lineHeight: 40, color: colors.text, textAlign: 'center' },
   streak: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' },
   text: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
   actions: { width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 8, gap: 4 },
-});
+}));

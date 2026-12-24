@@ -1,6 +1,6 @@
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -14,7 +14,7 @@ import { useAuth } from '@/lib/auth';
 import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { colors, fonts, mix, MODALITIES, STAGGER, TIME, type WorkoutModality } from '@/theme';
+import { fonts, mix, STAGGER, type Theme, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import type { Load } from '@/workouts/catalog';
 import { moveBox, type MoveId } from '@/workouts/figure';
 import type { Muscle } from '@/workouts/muscles';
@@ -47,7 +47,7 @@ const DRAWINGS: Record<WorkoutModality, Drawing> = {
 };
 
 /** Boneco escuro sobre a cor do cartão, com o músculo e a carga em branco. */
-const onCard = (color: string): Look => {
+const onCard = (color: string, colors: Theme['colors']): Look => {
   const near = mix(color, colors.background, 0.86);
   const [far, arm, prop] = [0.62, 0.74, 0.45].map((k) => mix(color, colors.background, k));
   return { near, far, arm, prop, weight: colors.text, hole: colors.text, pin: near };
@@ -58,9 +58,11 @@ export type Rect = { x: number; y: number; width: number; height: number };
 type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; clock: SharedValue<number>; onPick: (from: Rect) => void };
 
 function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const place = useRef<ComponentRef<typeof View>>(null);
-  const { color } = MODALITIES[sport];
+  const { color } = modalities[sport];
   const { move, load, muscle, ...at } = DRAWINGS[sport];
   const box = moveBox(move);
   const tall = height * at.height;
@@ -78,7 +80,7 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
             <Mark modality={sport} size={mark} />
           </View>
           <View style={[styles.figure, { right: at.right, bottom: height * at.bottom }]}>
-            <MoveFigure move={move} load={load} muscle={muscle} color={colors.text} width={wide} height={tall} clock={clock} look={onCard(color)} />
+            <MoveFigure move={move} load={load} muscle={muscle} color={colors.text} width={wide} height={tall} clock={clock} look={onCard(color, colors)} />
           </View>
           <View style={[styles.words, big ? styles.low : styles.middle]}>
             <Text style={[styles.name, { fontSize: size, lineHeight: size * 1.2 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
@@ -97,6 +99,7 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
 
 /** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima. */
 export function SportPage({ onPick }: { onPick: (sport: WorkoutModality, from: Rect) => void }) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
   const { height } = useWindowDimensions();
@@ -156,6 +159,7 @@ export function SportPage({ onPick }: { onPick: (sport: WorkoutModality, from: R
 
 /** O cartão tocado cresce até tomar a tela, e a cor dele se desfaz sobre a tela do tipo, que já está pronta embaixo. */
 export function Bloom({ color, from, onEnd }: { color: string; from: Rect; onEnd: () => void }) {
+  const styles = useStyles();
   const { width, height } = useWindowDimensions();
   const p = useSharedValue(0);
   useEffect(() => {
@@ -180,7 +184,7 @@ export function Bloom({ color, from, onEnd }: { color: string; from: Rect; onEnd
   return <Animated.View style={[styles.bloom, { backgroundColor: color }, grow]} />;
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   page: { paddingTop: TOP, paddingHorizontal: SIDE, gap: GAP, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   /** A folga até o primeiro cartão já conta o espaço entre eles. */
   head: { minHeight: HEAD - GAP, gap: 2 },
@@ -195,4 +199,4 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.title, letterSpacing: -0.3, color: colors.onColor },
   line: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.onColor, opacity: 0.86 },
   bloom: { position: 'absolute', pointerEvents: 'none' },
-});
+}));

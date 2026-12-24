@@ -9,13 +9,15 @@ import { askNotifications, canNotify } from '@/lib/notifications';
 import { useDraft } from '@/onboarding/draft';
 import { firstName, type HealthGroup } from '@/onboarding/flow';
 import { HEALTH_GROUPS, MODALITY_OPTIONS } from '@/onboarding/options';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { Chameleon } from '../chameleon';
 import { WriteOn } from '../handwriting';
 import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
 
 export function NotificationsStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, next, color } = useStep();
   const [asking, setAsking] = useState(false);
   const allow = async () => {
@@ -62,6 +64,8 @@ const NODE = 38;
 
 /** Camaleão no centro, ligado a cada tipo de dado. A linha só acende quando a chave está ligada. */
 function HealthHub({ groups, color }: { groups: Record<HealthGroup, boolean>; color: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const nodes = HEALTH_GROUPS.map((g, i) => {
     const angle = (i / HEALTH_GROUPS.length) * Math.PI * 2 - Math.PI / 2;
     return { ...g, x: HUB / 2 + Math.cos(angle) * ORBIT, y: HUB / 2 + Math.sin(angle) * ORBIT, on: groups[g.value] };
@@ -88,6 +92,8 @@ function HealthHub({ groups, color }: { groups: Record<HealthGroup, boolean>; co
 }
 
 function Toggle({ label, on, color, onPress }: { label: string; on: boolean; color: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable style={styles.toggleRow} onPress={onPress} accessibilityRole="switch" aria-checked={on} accessibilityLabel={label}>
       <Text style={styles.toggleLabel}>{label}</Text>
@@ -99,6 +105,7 @@ function Toggle({ label, on, color, onPress }: { label: string; on: boolean; col
 }
 
 export function HealthStep() {
+  const styles = useStyles();
   const { answers, set, next, color } = useStep();
   const groups = answers.healthGroups;
   const any = Object.values(groups).some(Boolean);
@@ -129,6 +136,8 @@ export function HealthStep() {
 }
 
 export function AccountStep() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const { answers, color } = useStep();
   const { finish } = useDraft();
   const mine = MODALITY_OPTIONS.filter((m) => answers.modalities.includes(m.value));
@@ -138,7 +147,7 @@ export function AccountStep() {
         <Chameleon size={92} color={color} look={{ x: 0, y: 0.8 }} />
         <View style={styles.dots}>
           {mine.map((m) => (
-            <View key={m.value} style={[styles.dot, { backgroundColor: m.color }]} />
+            <View key={m.value} style={[styles.dot, { backgroundColor: modalities[m.value].color }]} />
           ))}
         </View>
       </Reveal>
@@ -149,7 +158,7 @@ export function AccountStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   center: { alignItems: 'center', gap: 12 },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
@@ -173,7 +182,7 @@ const styles = StyleSheet.create({
   toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH },
   toggleLabel: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   toggle: { width: 48, height: 28, borderRadius: 14, padding: 4 },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: colors.text },
+  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-});
+}));

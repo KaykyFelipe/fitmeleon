@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
 import type { Muscle } from '@/onboarding/flow';
-import { colors } from '@/theme';
+import { themed, useTheme } from '@/theme';
 import { useSvgId } from './use-svg-id';
 
 /** Chama da sequência, com um leve tremular. */
@@ -102,11 +102,12 @@ type FigureProps = { side: Side; selected: Muscle[]; color: string; onToggle: (m
 
 /** Corpo geométrico, com cada grupo muscular tocável. */
 export function MuscleFigure({ side, selected, color, onToggle }: FigureProps) {
+  const { colors, dark } = useTheme();
   const base = colors.divider;
   const group = (muscle: Muscle, shapes: React.ReactNode) => {
     const on = selected.includes(muscle);
     return (
-      <G fill={on ? color : '#3a3f45'} stroke={on ? color : colors.background} strokeOpacity={on ? 0.35 : 1} strokeWidth={on ? 5 : 1.5}>
+      <G fill={on ? color : dark ? '#3a3f45' : colors.glassStrong} stroke={on ? color : colors.background} strokeOpacity={on ? 0.35 : 1} strokeWidth={on ? 5 : 1.5}>
         {shapes}
       </G>
     );
@@ -162,6 +163,7 @@ export function MuscleFigure({ side, selected, color, onToggle }: FigureProps) {
 
 /** Foto de pessoa fictícia: inicial com aro na cor da modalidade. */
 export function Initial({ letter, color, size = 44 }: { letter: string; color: string; size?: number }) {
+  const styles = useStyles();
   return (
     <View style={[styles.ring, { width: size, height: size, borderRadius: size / 2, borderColor: color }]}>
       <Animated.Text style={[styles.initial, { fontSize: size * 0.4 }]}>{letter}</Animated.Text>
@@ -169,7 +171,7 @@ export function Initial({ letter, color, size = 44 }: { letter: string; color: s
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   ring: { borderWidth: 2.5, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   initial: { fontFamily: 'SpaceGrotesk_700Bold', color: colors.text },
-});
+}));

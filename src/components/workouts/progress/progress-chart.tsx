@@ -7,7 +7,7 @@ import { Gas, NeonCanvas, useFlow, useLight } from '@/components/neon';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { smoothPath } from '@/lib/smooth-path';
-import { colors, fonts, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 import { shortDate } from '@/workouts/describe';
 
 const HEIGHT = 176;
@@ -54,6 +54,8 @@ type Props = {
 
 /** Um ponto por treino ou por registro de peso. Tocar, ou passar o mouse, mostra os números daquele dia. Use `key` com a medida para a linha se desenhar de novo. */
 export function ProgressChart({ points, color, lines, now, edgeName = (at) => shortDate(at, now), selected, onSelect, describe }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   const [low, high] = [lines[0], lines[lines.length - 1]];
@@ -126,11 +128,11 @@ export function ProgressChart({ points, color, lines, now, edgeName = (at) => sh
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   plot: { height: HEIGHT },
   axis: { position: 'absolute', right: 0, fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
   dot: { position: 'absolute', borderWidth: 2 },
   hit: { position: 'absolute', top: 0, bottom: 0 },
   dates: { flexDirection: 'row', justifyContent: 'space-between', paddingRight: AXIS - 16, marginTop: 2 },
   date: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.textSecondary },
-});
+}));

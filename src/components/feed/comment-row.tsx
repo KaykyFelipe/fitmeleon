@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 
 import { removeComment } from '@/feed/data';
 import { isDemo } from '@/profile/demo';
-import { MODALITIES } from '@/theme';
+import { useTheme } from '@/theme';
 import { CommentBody, type CommentProps } from './comment-body';
 import { Held } from './held';
 import { Replies } from './replies';
 
 /** Um comentário, com as mesmas ações de um post: curtir, responder, abrir a conversa dele e segurar para ver as opções. */
 export function CommentRow({ comment, post, uid, now, linked = false, focus = false, lost = false, onDeleted }: CommentProps & { onDeleted?: () => void }) {
+  const { modalities } = useTheme();
   const me = isDemo() ? 'eu' : uid;
   const mine = comment.authorId === me;
   const show = focus ? undefined : () => router.push({ pathname: '/post/[id]', params: { id: post.id, c: comment.id } });
@@ -19,7 +20,7 @@ export function CommentRow({ comment, post, uid, now, linked = false, focus = fa
       uid={uid}
       mine={mine}
       canDelete={mine || post.authorId === me}
-      color={MODALITIES[post.type].color}
+      color={modalities[post.type].color}
       preview={() => (
         <>
           <CommentBody {...look} focus={focus} lost={lost} linked={comment.replies > 0} last />

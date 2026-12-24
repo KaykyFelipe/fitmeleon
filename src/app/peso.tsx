@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Chip, Cta, TextButton } from '@/components/onboarding/controls';
 import { Ruler } from '@/components/onboarding/dials';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Field, IconButton } from '@/components/workouts/fields';
 import { useAuth } from '@/lib/auth';
@@ -14,7 +14,7 @@ import { haptic } from '@/lib/haptics';
 import { useDemo } from '@/profile/demo';
 import { changeText, dateOf, MAX_KG, MIN_KG, numberText, toKg, toUnit, weightText, type Weight, type WeightLog } from '@/profile/weight';
 import { allowBodyData, deleteWeight, saveWeight, useMyWeights } from '@/profile/weight-store';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { dayId, onlyDecimal, parseNumber } from '@/workouts/form';
 
@@ -26,6 +26,9 @@ const NO_WEIGHT_KG = 70;
 
 /** Quem pulou os dados do corpo ao criar a conta precisa autorizar antes de qualquer pergunta sobre peso (LGPD). */
 function Consent({ uid }: { uid: string }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const [state, setState] = useState<'idle' | 'saving' | 'error'>('idle');
   const allow = async () => {
     setState('saving');
@@ -63,6 +66,8 @@ function Consent({ uid }: { uid: string }) {
 type RowProps = { entry: Weight; before: Weight | undefined; unit: WeightLog['unit']; now: Date; onEdit: () => void; onDelete: () => Promise<void>; locked: boolean };
 
 function Row({ entry, before, unit, now, onEdit, onDelete, locked }: RowProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [state, setState] = useState<'idle' | 'asking' | 'deleting' | 'error'>('idle');
   const when = relativeDay(dateOf(entry.day), now);
   const value = weightText(entry.weightKg, unit);
@@ -111,6 +116,8 @@ function Row({ entry, before, unit, now, onEdit, onDelete, locked }: RowProps) {
 }
 
 function Editor({ log, uid }: { log: WeightLog; uid: string | undefined }) {
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const demo = useDemo();
   const { entries, unit } = log;
@@ -256,6 +263,9 @@ function Editor({ log, uid }: { log: WeightLog; uid: string | undefined }) {
 
 /** Registrar, corrigir e apagar o peso. Um por dia, sempre privado (docs/especificacao.md, seção 3). */
 export default function PesoScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const { user } = useAuth();
   const weights = useMyWeights(user?.uid);
   return (
@@ -274,7 +284,7 @@ export default function PesoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   loading: { marginTop: 120 },
@@ -303,5 +313,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16, paddingTop: 12, gap: 10, width: '100%', maxWidth: 560, alignSelf: 'center',
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.divider,
   },
-  message: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: '#ff7a6b' },
-});
+  message: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.danger },
+}));

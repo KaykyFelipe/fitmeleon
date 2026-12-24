@@ -5,7 +5,7 @@ import Animated, {
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 import type { Load } from '@/workouts/catalog';
 import { figureFrame, moveBox, MOVES, SEGMENT, type Frame, type MoveId, type MoveShape, type Segment } from '@/workouts/figure';
 import type { Muscle } from '@/workouts/muscles';
@@ -15,11 +15,9 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** `pin` é o miolo da anilha; sem ele, a cor da carga. */
 export type Look = Record<'prop' | 'near' | 'far' | 'arm' | 'weight' | 'hole', string> & { pin?: string };
-/** Cores do boneco no fundo escuro do app e no papel branco das fichas. */
-const LOOK: Record<'dark' | 'paper', Look> = {
-  dark: { prop: '#3a3f44', near: '#868c94', far: '#565b61', arm: '#6a7078', weight: colors.text, hole: `${colors.background}66` },
-  paper: { prop: '#d3d0de', near: '#7d838b', far: '#a2a7ad', arm: '#8e949b', weight: colors.onColor, hole: 'rgba(255, 255, 255, 0.5)' },
-};
+/** Cores do boneco no fundo do app e no papel branco das fichas. O papel é branco nos dois modos. */
+const DARK: Look = { prop: '#3a3f44', near: '#868c94', far: '#565b61', arm: '#6a7078', weight: '#ffffff', hole: '#0b0c0d66' };
+const PAPER: Look = { prop: '#d3d0de', near: '#7d838b', far: '#a2a7ad', arm: '#8e949b', weight: '#0b0c0d', hole: 'rgba(255, 255, 255, 0.5)' };
 
 /** Grossura do trecho aceso: a mesma da parte do corpo que ele cobre. */
 const LIT_WIDTH: Record<Segment, number> = { chest: 20, waist: 20, hip: 22, shoulder: 14, upper: 11, fore: 9, thigh: 13, shin: 12 };
@@ -128,7 +126,9 @@ type Props = {
 };
 
 /** Boneco fazendo o exercício, com o músculo principal aceso na cor da modalidade. */
-export function MoveFigure({ move, load, muscle, color, width, height, clock, paper = false, look = LOOK[paper ? 'paper' : 'dark'] }: Props) {
+export function MoveFigure({ move, load, muscle, color, width, height, clock, paper = false, look: own }: Props) {
+  const { dark } = useTheme();
+  const look = own ?? (paper || !dark ? PAPER : DARK);
   const shape: MoveShape = MOVES[move];
   const segment = SEGMENT[muscle];
   const frame = useDerivedValue(() => figureFrame(shape, clock.get(), segment));

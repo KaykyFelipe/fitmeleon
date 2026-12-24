@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { timeAgo, type Comment, type Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
 import { Avatar, AVATAR } from './avatar';
 import { Bubble } from './icons';
@@ -36,6 +36,8 @@ type BodyProps = CommentProps & {
 
 /** O desenho do comentário. A lista e o cartão levantado mostram o mesmo. */
 export function CommentBody({ comment, post, uid, now, linked = false, focus = false, lost = false, last = false, tapped = (run) => run, onMenu, onOpen, onReply }: BodyProps) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { on, toggle } = useLike({ postId: post.id, commentId: comment.id, likes: comment.likes }, uid);
   const [taps, setTaps] = useState(0);
   const at = new Date(Math.max(now.getTime(), comment.at.getTime()));
@@ -88,14 +90,14 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingTop: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  end: { borderBottomWidth: 1, borderBottomColor: '#2b2f34' },
-  pressed: { backgroundColor: '#121416' },
+  end: { borderBottomWidth: 1, borderBottomColor: colors.rowLine },
+  pressed: { backgroundColor: colors.pressed },
   side: { width: AVATAR, alignItems: 'center' },
   /** Desce até encostar na foto de quem respondeu, que começa 12 pontos abaixo. */
-  link: { flex: 1, width: 2, borderRadius: 1, marginTop: 5, marginBottom: -8, backgroundColor: '#3a3e44' },
+  link: { flex: 1, width: 2, borderRadius: 1, marginTop: 5, marginBottom: -8, backgroundColor: colors.thread },
   content: { flex: 1, minWidth: 0 },
   head: { flexDirection: 'row', alignItems: 'center', height: 21 },
   name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15.5, lineHeight: 21, color: colors.text },
@@ -108,4 +110,4 @@ const styles = StyleSheet.create({
   action: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 40, paddingHorizontal: 7 },
   actionText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
   lit: { color: colors.text },
-});
+}));

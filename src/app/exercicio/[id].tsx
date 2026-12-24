@@ -1,17 +1,17 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Empty } from '@/components/neon';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { BodyMap, type BodyColors } from '@/components/workouts/body-map';
 import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { ExerciseProgress } from '@/components/workouts/progress/exercise-progress';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
-import { colors, fonts, MODALITIES } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { EXERCISES } from '@/workouts/catalog';
 import { joinNames } from '@/workouts/describe';
 import { MUSCLES, sideOf } from '@/workouts/muscles';
@@ -24,6 +24,9 @@ const BODY = 100;
 const CLIMB = 'M4 54C20 50 26 40 40 42S62 30 74 30S98 12 116 6';
 
 export default function ExercicioScreen() {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const clock = useMoveClock();
@@ -36,7 +39,7 @@ export default function ExercicioScreen() {
   const history = activities.status === 'ready' ? trained(activities.value).find((t) => t.id === id) : undefined;
   // Exercício que a pessoa escreveu: não tem desenho, mas tem evolução.
   const name = exercise?.name ?? history?.name ?? nome;
-  const { color } = MODALITIES[sportOf(esporte)];
+  const { color } = modalities[sportOf(esporte)];
 
   if (!name) {
     return (
@@ -82,7 +85,7 @@ export default function ExercicioScreen() {
         )}
 
         {history ? (
-          <ExerciseProgress sessions={history.sessions} color={MODALITIES.gym.color} now={now} />
+          <ExerciseProgress sessions={history.sessions} color={modalities.gym.color} now={now} />
         ) : activities.status === 'error' ? (
           <Text style={card.text}>Não deu para carregar a sua evolução. Confira a internet.</Text>
         ) : (
@@ -99,10 +102,10 @@ export default function ExercicioScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 16, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
   missing: { textAlign: 'center', padding: 32 },
   stage: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   main: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30, color: colors.text },
-});
+}));

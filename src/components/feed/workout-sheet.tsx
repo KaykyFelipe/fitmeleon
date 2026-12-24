@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, type SharedValue } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
@@ -11,7 +11,7 @@ import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { musclesOf, numbersOf, type Attachment } from '@/feed/post';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MIN_TOUCH, mix } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { comboText, count } from '@/workouts/describe';
 import { workoutIcon } from './workout-chip';
@@ -20,6 +20,7 @@ const FIGURE = 50;
 
 /** Um exercício, com o boneco fazendo o movimento dentro do aro. */
 function Row({ name, side, note, color, clock, index }: { name: string; side: string; note: string | null; color: string; clock: SharedValue<number>; index: number }) {
+  const styles = useStyles();
   const reduce = useReduceMotion();
   const known = findExercise(name);
   return (
@@ -56,10 +57,12 @@ type Props = {
 
 /** O treino inteiro de um post: números, corpo pintado e exercícios. Na corrida, o mapa e cada quilômetro. */
 export function WorkoutSheet({ attachment, color, copy, children, onClose }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const window = useWindowDimensions();
   const clock = useMoveClock();
   const [width, setWidth] = useState(0);
-  const light = mix(color, '#ffffff', 0.25);
+  const light = lift(color, 0.25);
   const muscles = Object.fromEntries([...musclesOf(attachment)].map(([m, level]) => [m, { color, level }]));
   const body = Object.keys(muscles).length > 0;
   const rows =
@@ -150,7 +153,7 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   right: { alignItems: 'flex-end' },
   close: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: -11, alignItems: 'center', justifyContent: 'center' },
@@ -158,7 +161,7 @@ const styles = StyleSheet.create({
   use: { minWidth: 72, height: 34, paddingHorizontal: 16, borderRadius: 17, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   useText: { fontFamily: fonts.title, fontSize: 14.5, color: colors.onColor },
   content: { gap: 16, paddingBottom: 8 },
-  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: '#d5d8dc' },
+  message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.soft },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   numbers: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 10 },
   value: { fontFamily: fonts.title, fontSize: 22, lineHeight: 27, color: colors.text, fontVariant: ['tabular-nums'] },
@@ -172,5 +175,5 @@ const styles = StyleSheet.create({
   words: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text },
   note: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
-  side: { fontFamily: fonts.title, fontSize: 15, color: '#d5d8dc', fontVariant: ['tabular-nums'] },
-});
+  side: { fontFamily: fonts.title, fontSize: 15, color: colors.soft, fontVariant: ['tabular-nums'] },
+}));

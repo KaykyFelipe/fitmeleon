@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import type { Activity } from '@/profile/types';
-import { colors, fonts } from '@/theme';
+import { fonts, themed } from '@/theme';
 import { ActivityRow } from './activity-row';
 
 const PAGE = 20;
 
 /** Aba Atividades do Perfil, da mais nova à mais antiga. */
 export function ActivityList({ activities, now }: { activities: Activity[]; now: Date }) {
+  const card = useCard();
+  const styles = useStyles();
   const [shown, setShown] = useState(PAGE);
 
   if (activities.length === 0) {
@@ -39,9 +41,9 @@ export function ActivityList({ activities, now }: { activities: Activity[]; now:
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   list: { gap: 10 },
   empty: { alignItems: 'center', paddingVertical: 32 },
   emptyTitle: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
   center: { textAlign: 'center' },
-});
+}));

@@ -10,7 +10,7 @@ import { Tap } from '@/components/tap';
 import { MAX_COMMENT } from '@/feed/post';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
-import { colors, fonts, GLIDE, MIN_TOUCH, mix, TIME } from '@/theme';
+import { fonts, GLIDE, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { Avatar } from './avatar';
 
 const FACE = 30;
@@ -38,6 +38,8 @@ type Props = {
 
 /** O campo de comentar flutua no fim da tela. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon. */
 export function Composer({ field, to, me, behind, color, text, onChange, busy, message, onSend, onExpand }: Props) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const typing = useKeyboardOpen();
@@ -56,7 +58,7 @@ export function Composer({ field, to, me, behind, color, text, onChange, busy, m
   const bar = useAnimatedStyle(() => ({ height: Math.max(0, open.get()) * BAR, opacity: Math.max(0, open.get() * 1.6 - 0.6) }));
   const face = useAnimatedStyle(() => ({ width: Math.max(0, open.get()) * (FACE + 12), opacity: open.get(), transform: [{ scale: 0.5 + open.get() * 0.5 }] }));
   const rim = useAnimatedStyle(() => ({ opacity: Math.min(1, open.get()) }));
-  const light = mix(color, '#ffffff', 0.18);
+  const light = lift(color, 0.18);
 
   return (
     <>
@@ -126,26 +128,26 @@ export function Composer({ field, to, me, behind, color, text, onChange, busy, m
 /** Espaço que a lista deixa livre para o campo fechado não cobrir o último comentário. */
 export const COMPOSER_SPACE = 92;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   flex: { flex: 1, minWidth: 0 },
-  shade: { flex: 1, backgroundColor: 'rgba(5, 6, 7, 0.55)' },
+  shade: { flex: 1, backgroundColor: colors.shade },
   place: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, pointerEvents: 'box-none' },
   card: {
-    width: '100%', maxWidth: 540, alignSelf: 'center', borderRadius: RADIUS, paddingHorizontal: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255, 255, 255, 0.22)',
-    boxShadow: '0 10px 34px rgba(0, 0, 0, 0.55)',
+    width: '100%', maxWidth: 540, alignSelf: 'center', borderRadius: RADIUS, paddingHorizontal: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline,
+    boxShadow: `0 10px 34px ${shadow(0.55)}`,
   },
   rim: { margin: -StyleSheet.hairlineWidth, borderRadius: RADIUS, borderWidth: 1, pointerEvents: 'none' },
   quote: { flexDirection: 'row', gap: 12, overflow: 'hidden' },
   side: { width: FACE, alignItems: 'center', paddingTop: 12, marginLeft: 3 },
   wire: { flex: 1, marginTop: 7, marginBottom: -4 },
   to: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.textSecondary, marginTop: 11 },
-  said: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: '#c9ccd1' },
+  said: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.soft },
   write: { flexDirection: 'row', alignItems: 'flex-start', minHeight: 48, paddingVertical: 13 },
   face: { height: LINE, marginTop: -1, paddingLeft: 3, justifyContent: 'center' },
   input: { flex: 1, minHeight: LINE, maxHeight: LINE * 5, padding: 0, paddingTop: 0, paddingBottom: 0, fontFamily: fonts.body, fontSize: 16, lineHeight: LINE, color: colors.text, textAlignVertical: 'top' },
-  message: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: '#ff8a7d', paddingBottom: 6 },
+  message: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.danger, paddingBottom: 6 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10, overflow: 'hidden' },
   expand: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: -9, alignItems: 'center', justifyContent: 'center' },
   count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
   send: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-});
+}));

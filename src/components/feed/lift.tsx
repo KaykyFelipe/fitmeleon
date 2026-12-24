@@ -7,7 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Blur } from '@/components/glass';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { GLIDE, ignite, TIME } from '@/theme';
+import { GLIDE, ignite, themed, TIME } from '@/theme';
 import { LINE, PAD, Shade, Thread, type Box, type Room, type Spot } from './drop';
 
 export type Frame = { x: number; y: number; width: number; height: number };
@@ -61,6 +61,7 @@ type Props = {
  * Puxar encolhe os dois juntos, como elástico; puxar mais devolve o post. Quem ainda não soltou o dedo pode escorregar até uma opção.
  */
 export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, options, onPick, onOpen, onClose, children }: Props) {
+  const styles = useStyles();
   const { frame, width: drawn, finger, preview, radius, onReady } = lifted;
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
@@ -224,11 +225,11 @@ export function Lift({ lifted, color, room, menu, onPlace, leave, stage, hover, 
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
-  card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: '#131518', boxShadow: '0 22px 60px rgba(0, 0, 0, 0.6)' },
+  card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, boxShadow: `0 22px 60px ${shadow(0.6)}` },
   /** Fica solto do cartão, que corta o que não cabe: assim dá para medir a altura inteira. */
   preview: { position: 'absolute', left: 0, right: 0, top: 0, pointerEvents: 'none' },
   rim: { borderWidth: 1.5, pointerEvents: 'none' },
   thread: { position: 'absolute', height: THREAD, pointerEvents: 'none' },
-});
+}));

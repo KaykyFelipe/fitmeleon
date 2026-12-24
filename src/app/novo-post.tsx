@@ -13,7 +13,7 @@ import { WorkoutChip } from '@/components/feed/workout-chip';
 import { WorkoutSheet } from '@/components/feed/workout-sheet';
 import { Wire } from '@/components/neon';
 import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
@@ -32,7 +32,7 @@ import { relativeDay } from '@/workouts/describe';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
-import { colors, fonts, MIN_TOUCH, mix, MODALITIES, POST_TYPE_ORDER, TIME, type PostType } from '@/theme';
+import { fonts, MIN_TOUCH, POST_TYPE_ORDER, type PostType, themed, TIME, useTheme } from '@/theme';
 import { useRoute } from '@/workouts/route';
 import { useSport } from '@/workouts/sport';
 
@@ -47,7 +47,9 @@ const GAP = 12;
 
 /** Uma cor do dia. A escolhida cresce e ganha o anel branco; as outras ficam mais apagadas. */
 function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () => void }) {
-  const { color, label } = MODALITIES[type];
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
+  const { color, label } = modalities[type];
   return (
     <View style={styles.flex}>
       <Tap style={styles.ballBox} onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={label}>
@@ -56,7 +58,7 @@ function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () 
             styles.ball,
             FADE,
             { backgroundColor: color, opacity: on ? 1 : 0.55, transform: [{ scale: on ? 1.14 : 1 }] },
-            on && { boxShadow: `0 0 0 2px ${colors.background}, 0 0 0 3.5px #ffffff, 0 0 14px 3px ${color}88` },
+            on && { boxShadow: `0 0 0 2px ${colors.background}, 0 0 0 3.5px ${colors.text}, 0 0 14px 3px ${color}88` },
           ]}>
           <MaterialCommunityIcons name={POST_ICON[type]} size={15} color={colors.onColor} />
         </Animated.View>
@@ -75,6 +77,9 @@ function photoSize(p: LocalPhoto, total: number, room: number, tallest: number) 
 
 /** Novo post: a tela inteira pega a cor do que a pessoa fez, como um camaleão. */
 export default function NovoPostScreen() {
+  const { colors, lift, modalities } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const typing = useKeyboardOpen();
@@ -111,8 +116,8 @@ export default function NovoPostScreen() {
   const waiting = MODALITY_ORDER.map((m) => readyToPost(done, m, opened)).filter((a) => a !== undefined);
   const newest = waiting.sort((a, b) => b.startAt.getTime() - a.startAt.getTime())[0];
   const type = picked ?? newest?.modality ?? sport ?? 'gym';
-  const { color, label, prompt } = MODALITIES[type];
-  const light = mix(color, '#ffffff', 0.18);
+  const { color, label, prompt } = modalities[type];
+  const light = lift(color, 0.18);
 
   const ready = readyToPost(done, type, opened);
   const workout = ready && (withWorkout === undefined ? type === tipo : withWorkout === ready.id) ? ready : undefined;
@@ -229,7 +234,7 @@ export default function NovoPostScreen() {
               <MaterialCommunityIcons name="chevron-down" size={15} color={light} />
             </Tap>
             <Text style={styles.type} numberOfLines={1}>
-              {labelOf(type, MODALITIES, attachment)}
+              {labelOf(type, modalities, attachment)}
             </Text>
           </View>
           <TextInput
@@ -242,7 +247,7 @@ export default function NovoPostScreen() {
             autoFocus
             scrollEnabled={false}
             placeholder={prompt}
-            placeholderTextColor="#7b8188"
+            placeholderTextColor={colors.placeholder}
             selectionColor={color}
             cursorColor={color}
             accessibilityLabel="Texto do post"
@@ -257,7 +262,7 @@ export default function NovoPostScreen() {
                 maxLength={MAX_PLACE}
                 autoFocus
                 placeholder="Onde foi? Escreva o lugar"
-                placeholderTextColor="#7b8188"
+                placeholderTextColor={colors.placeholder}
                 selectionColor={color}
                 cursorColor={color}
                 accessibilityLabel="Lugar"
@@ -378,7 +383,7 @@ export default function NovoPostScreen() {
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   light: { position: 'absolute', top: 0, left: 0, right: 0, height: 330, pointerEvents: 'none' },
@@ -395,7 +400,7 @@ const styles = StyleSheet.create({
   audience: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 26, paddingHorizontal: 9, borderRadius: 13, borderWidth: 1 },
   audienceText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5 },
   input: { minHeight: 30, padding: 0, fontFamily: fonts.body, fontSize: 18, lineHeight: 24, color: colors.text, textAlignVertical: 'top' },
-  place: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingLeft: 12, borderRadius: 16, borderWidth: 1, borderColor: '#3a3e44' },
+  place: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingLeft: 12, borderRadius: 16, borderWidth: 1, borderColor: colors.thread },
   placeInput: { flex: 1, minWidth: 0, minHeight: MIN_TOUCH, fontFamily: fonts.body, fontSize: 15, color: colors.text },
   remove: { width: MIN_TOUCH, height: MIN_TOUCH, marginVertical: -8, alignItems: 'center', justifyContent: 'center' },
   suggest: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: MIN_TOUCH, paddingHorizontal: 12, borderRadius: 16, borderWidth: 1, borderStyle: 'dashed' },
@@ -418,4 +423,4 @@ const styles = StyleSheet.create({
   tool: { width: 40, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, marginRight: 12, fontVariant: ['tabular-nums'] },
   options: { gap: 10 },
-});
+}));

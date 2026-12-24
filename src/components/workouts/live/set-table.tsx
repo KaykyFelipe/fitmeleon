@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
-import { BackHandler, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,7 @@ import { Light } from '@/components/training/light';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, mix, MIN_TOUCH, STAGGER } from '@/theme';
+import { fonts, MIN_TOUCH, mix, STAGGER, themed, useTheme } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { findExercise, sameName } from '@/workouts/catalog';
 import { blockAt, blocksOf } from '@/workouts/combos';
@@ -30,6 +30,8 @@ import { RestBar } from './rest-bar';
 
 /** Duração do treino. Tocar pausa. */
 function Clock({ session, onPause }: { session: LiveSession; onPause: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 500);
@@ -49,17 +51,21 @@ function Clock({ session, onPause }: { session: LiveSession; onPause: () => void
   );
 }
 
-const Stat = ({ label, value }: { label: string; value: string }) => (
-  <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
-    <Text style={styles.statLabel}>{label}</Text>
-    <Text style={styles.statValue} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-      {value}
-    </Text>
-  </View>
-);
+const Stat = ({ label, value }: { label: string; value: string }) => {
+  const styles = useStyles();
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`}>
+      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statValue} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+        {value}
+      </Text>
+    </View>
+  );
+};
 
 /** Os músculos ganham cor conforme as séries são marcadas. */
 function Body({ session, history, color }: { session: LiveSession; history: Activity[]; color: string }) {
+  const styles = useStyles();
   const colored: BodyColors = {};
   if (doneSets(session) > 0) {
     const activity = { id: session.id, ...sessionActivity(session, history) };
@@ -95,6 +101,8 @@ const GAP = 12;
 
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
 export function SetTable({ session, history, color, clock, apply, onStop, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const { width, height } = useWindowDimensions();
@@ -394,18 +402,18 @@ export function SetTable({ session, history, color, clock, apply, onStop, onFini
 
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1 },
   top: { ...column, paddingHorizontal: 12, gap: 6, paddingBottom: 10 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 22, backgroundColor: '#ffffff14', alignItems: 'center', justifyContent: 'center' },
+  round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: 22, backgroundColor: colors.veil, alignItems: 'center', justifyContent: 'center' },
   title: { flex: 1, fontFamily: fonts.title, fontSize: 20, letterSpacing: -0.3, color: colors.text },
   finish: { height: MIN_TOUCH, borderRadius: 22, paddingHorizontal: 17, alignItems: 'center', justifyContent: 'center' },
   finishText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
   stats: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingHorizontal: 6, minHeight: 56 },
   stat: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   label: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  statLabel: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: '#c4bdd6' },
+  statLabel: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.lilac },
   statValue: { fontFamily: fonts.title, fontSize: 18, lineHeight: 24, letterSpacing: -0.2, color: colors.text },
   clock: { fontVariant: ['tabular-nums'] },
   body: { flex: 1, flexDirection: 'row', justifyContent: 'flex-end', gap: 5 },
@@ -414,4 +422,4 @@ const styles = StyleSheet.create({
   moreText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
   hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
   footer: { ...column, paddingHorizontal: 12, paddingTop: 8 },
-});
+}));

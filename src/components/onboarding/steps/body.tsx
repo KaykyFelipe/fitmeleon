@@ -5,7 +5,7 @@ import Svg, { Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { clamp, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, type Answers } from '@/onboarding/flow';
 import { GOALS } from '@/onboarding/options';
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { BodyShape } from '../body-shape';
 import { Chameleon } from '../chameleon';
 import { OptionCard, Segmented } from '../controls';
@@ -16,6 +16,7 @@ import { Step, useStep } from '../step';
 import { useSvgId } from '../use-svg-id';
 
 export function GoalStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   return (
     <Step eyebrow="Sem resposta certa" title="O que você quer alcançar?" underline cta="É isso que eu quero">
@@ -34,6 +35,7 @@ const PROMISES = ['Só você vê. Nunca aparece no perfil nem no feed.', 'Não u
 
 /** Dado sensível (LGPD): o aceite é separado dos termos e vem antes de qualquer pergunta sobre o corpo. */
 export function BodyConsentStep() {
+  const styles = useStyles();
   const { next, color } = useStep();
   return (
     <Step
@@ -68,6 +70,8 @@ export function BodyConsentStep() {
 const SHAPES = [0, 0.2, 0.4, 0.6, 0.8, 1];
 
 export function ShapeStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, set, next, color } = useStep();
   return (
     <Step
@@ -111,6 +115,7 @@ const HEIGHT = { min: 120, max: 220 };
 const BAR = 190;
 
 export function HeightStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
   const { heightCm, heightUnit } = answers;
   const fill = 26 + ((heightCm - HEIGHT.min) / (HEIGHT.max - HEIGHT.min)) * (BAR - 26);
@@ -163,6 +168,7 @@ function WeightRuler({ label, kg, range, unit, color, onChange }: {
 }
 
 function BigWeight({ kg, unit }: { kg: number; unit: Answers['weightUnit'] }) {
+  const styles = useStyles();
   return (
     <Text style={[styles.big, styles.centerText]}>
       {formatWeight(kg, unit)}
@@ -190,6 +196,7 @@ export function WeightStep() {
 }
 
 export function TargetStep() {
+  const styles = useStyles();
   const { answers, set, next, color } = useStep();
   const { weightKg, weightUnit, goal } = answers;
   const range = targetRange(answers) ?? { min: weightKg, max: weightKg };
@@ -218,30 +225,33 @@ export function TargetStep() {
 }
 
 const PACE_LEVELS = [
-  { until: 0.4, label: 'Leve', text: 'Mais fácil de manter', color: '#3ecb74' },
-  { until: 0.75, label: 'Equilibrado', text: 'Um bom meio-termo', color: '#ffd35c' },
-  { until: 1, label: 'Puxado', text: 'Pede mais disciplina', color: '#ff9d2e' },
-];
+  { until: 0.4, label: 'Leve', text: 'Mais fácil de manter', tint: 'action' },
+  { until: 0.75, label: 'Equilibrado', text: 'Um bom meio-termo', tint: 'gold' },
+  { until: 1, label: 'Puxado', text: 'Pede mais disciplina', tint: 'warm' },
+] as const;
 
 export function PaceStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, set, next } = useStep();
   const range = paceRange(answers);
   const pace = clamp(answers.paceKg ?? Number(((range.min + range.max) / 2).toFixed(1)), range);
   const share = (pace - range.min) / (range.max - range.min || 1);
   const level = PACE_LEVELS.find((l) => share <= l.until + 1e-6)!;
+  const color = colors[level.tint];
   const unit = answers.weightUnit;
   const perWeek = (kg: number) => (unit === 'kg' ? kg : kg * LB_PER_KG).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   return (
     <Step eyebrow="No seu tempo" title="Em que ritmo?" cta="Vou nesse ritmo" onCta={() => next({ paceKg: pace })}>
       <Reveal index={2} pop style={styles.center}>
-        <Chameleon size={92} color={level.color} look={{ x: share * 2 - 1, y: 0.3 }} />
+        <Chameleon size={92} color={color} look={{ x: share * 2 - 1, y: 0.3 }} />
       </Reveal>
       <Reveal index={3}>
         <Text style={[styles.big, styles.centerText]}>
           {perWeek(pace)}
           <Text style={styles.unit}> {unit}/semana</Text>
         </Text>
-        <Text style={[styles.level, { color: level.color }]}>{level.label}</Text>
+        <Text style={[styles.level, { color }]}>{level.label}</Text>
         <Text style={styles.small}>{level.text}</Text>
       </Reveal>
       <Reveal index={4}>
@@ -253,7 +263,7 @@ export function PaceStep() {
           major={2}
           spacing={30}
           value={pace}
-          color={level.color}
+          color={color}
           onChange={(v) => set({ paceKg: v })}
           format={perWeek}
         />
@@ -263,6 +273,8 @@ export function PaceStep() {
 }
 
 export function ProjectionStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
   const { answers, today, color } = useStep();
   const area = useSvgId('area');
   const [result] = useState(() => projection(answers, today));
@@ -309,7 +321,7 @@ export function ProjectionStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   center: { alignItems: 'center' },
   centerText: { textAlign: 'center' },
   list: { gap: 10 },
@@ -335,4 +347,4 @@ const styles = StyleSheet.create({
   chartEnd: { position: 'absolute', right: 0 },
   chartLabelText: { fontFamily: fonts.title, fontSize: 18 },
   axis: { width: 300, alignSelf: 'center', flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
-});
+}));

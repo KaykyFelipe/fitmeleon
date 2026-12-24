@@ -8,7 +8,7 @@ import { modalityLabel } from '@/components/profile/modality-picker';
 import { useReduceMotion } from '@/lib/motion';
 import { addDays, monthGrid, MONTHS } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
-import { colors, fonts, MIN_TOUCH, MODALITIES, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { dayName, daysBetween } from '@/workouts/day';
 
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
@@ -25,6 +25,8 @@ type Props = {
 };
 
 function Arrow({ icon, label, off = false, onPress }: { icon: 'chevron-left' | 'chevron-right'; label: string; off?: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <Pressable style={({ pressed }) => [styles.arrow, pressed && styles.pressed]} onPress={onPress} disabled={off} accessibilityRole="button" accessibilityLabel={label}>
       <MaterialCommunityIcons name={icon} size={28} color={off ? colors.cardBorder : colors.textSecondary} />
@@ -34,6 +36,8 @@ function Arrow({ icon, label, off = false, onPress }: { icon: 'chevron-left' | '
 
 /** Mês com um ponto na cor do treino de cada dia. Tocar em um dia leva a ele. */
 function Calendar({ ago, onChange, now, activities, color }: Props) {
+  const { colors, modalities } = useTheme();
+  const styles = useStyles();
   const day = addDays(now, -ago);
   // Meses para trás a partir do atual.
   const [back, setBack] = useState((now.getFullYear() - day.getFullYear()) * 12 + now.getMonth() - day.getMonth());
@@ -71,7 +75,7 @@ function Calendar({ ago, onChange, now, activities, color }: Props) {
                 <Text style={[styles.number, { color: chosen ? colors.onColor : c.future ? colors.glassStrong : colors.text }]} maxFontSizeMultiplier={1.2}>
                   {c.day}
                 </Text>
-                <View style={[styles.dot, c.modality && { backgroundColor: chosen ? colors.onColor : MODALITIES[c.modality].color }]} />
+                <View style={[styles.dot, c.modality && { backgroundColor: chosen ? colors.onColor : modalities[c.modality].color }]} />
               </Pressable>
             </View>
           );
@@ -83,6 +87,7 @@ function Calendar({ ago, onChange, now, activities, color }: Props) {
 
 /** O dia que a tela mostra, sozinho no centro. As setas passam um dia, e o toque no nome abre o calendário. */
 export function DayBar(props: Props) {
+  const styles = useStyles();
   const { ago, onChange, now } = props;
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
@@ -129,16 +134,16 @@ export function DayBar(props: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   bar: { height: DAY_BAR, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   arrow: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   // Largura fixa: as setas não saem do lugar quando "Hoje" vira "Anteontem".
   name: { width: 136, minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   nameText: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30, letterSpacing: -0.3, color: colors.text },
-  backdrop: { flex: 1, backgroundColor: 'rgba(9, 10, 11, 0.86)' },
+  backdrop: { flex: 1, backgroundColor: colors.backdrop },
   place: { width: '100%', maxWidth: 420, alignSelf: 'center', paddingHorizontal: 24, paddingTop: 10 },
-  card: { padding: 12, borderRadius: 26, borderWidth: 1, borderColor: '#34383d', backgroundColor: '#1a1c20' },
+  card: { padding: 12, borderRadius: 26, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.raised },
   between: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   month: { fontFamily: fonts.titleMedium, fontSize: 16, color: colors.text },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
@@ -148,4 +153,4 @@ const styles = StyleSheet.create({
   today: { borderWidth: 1.5, borderColor: colors.textSecondary },
   number: { fontFamily: fonts.titleMedium, fontSize: 15, lineHeight: 19 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
-});
+}));

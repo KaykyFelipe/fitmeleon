@@ -1,9 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import type { ComponentProps, ReactNode } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { colors, fonts, MIN_TOUCH } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 export type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -11,7 +11,10 @@ const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity',
 
 type CtaProps = { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; color?: string; icon?: IconName };
 
-export function Cta({ label, onPress, disabled = false, busy = false, color = colors.action, icon }: CtaProps) {
+export function Cta({ label, onPress, disabled = false, busy = false, color: given, icon }: CtaProps) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   const off = disabled || busy;
   return (
     <Pressable onPress={onPress} disabled={off} accessibilityRole="button">
@@ -33,6 +36,7 @@ export function Cta({ label, onPress, disabled = false, busy = false, color = co
 }
 
 export function TextButton({ label, onPress, disabled }: { label: string; onPress: () => void; disabled?: boolean }) {
+  const styles = useStyles();
   return (
     <Pressable style={styles.textButton} onPress={onPress} disabled={disabled} accessibilityRole="button">
       <Text style={styles.textButtonLabel}>{label}</Text>
@@ -51,7 +55,10 @@ type OptionProps = {
   multiple?: boolean;
 };
 
-export function OptionCard({ label, hint, icon, selected, onPress, color = colors.action, multiple = false }: OptionProps) {
+export function OptionCard({ label, hint, icon, selected, onPress, color: given, multiple = false }: OptionProps) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} accessibilityRole={multiple ? 'checkbox' : 'radio'} aria-checked={selected} accessibilityLabel={label}>
       {({ pressed }) => (
@@ -79,7 +86,10 @@ export function OptionCard({ label, hint, icon, selected, onPress, color = color
   );
 }
 
-export function Chip({ label, icon, selected, onPress, color = colors.action, single = false }: Omit<OptionProps, 'hint' | 'multiple'> & { single?: boolean }) {
+export function Chip({ label, icon, selected, onPress, color: given, single = false }: Omit<OptionProps, 'hint' | 'multiple'> & { single?: boolean }) {
+  const { colors } = useTheme();
+  const color = given ?? colors.action;
+  const styles = useStyles();
   return (
     <Pressable onPress={onPress} accessibilityRole={single ? 'radio' : 'checkbox'} aria-checked={selected} accessibilityLabel={label}>
       {({ pressed }) => (
@@ -101,14 +111,19 @@ export function Chip({ label, icon, selected, onPress, color = colors.action, si
   );
 }
 
-export const ChipRow = ({ children }: { children: ReactNode }) => <View style={styles.chipRow}>{children}</View>;
+export const ChipRow = ({ children }: { children: ReactNode }) => {
+  const styles = useStyles();
+  return <View style={styles.chipRow}>{children}</View>;
+};
 
 export function Segmented<T extends string>({ options, value, onChange }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
   return (
     <View style={styles.segmented} accessibilityRole="radiogroup">
       {options.map((o) => (
         <Pressable key={o.value} onPress={() => onChange(o.value)} accessibilityRole="radio" aria-checked={o.value === value}>
-          <Animated.View style={[styles.segment, FADE, { backgroundColor: o.value === value ? colors.text : 'rgba(255,255,255,0)' }]}>
+          <Animated.View style={[styles.segment, FADE, { backgroundColor: o.value === value ? colors.text : `${colors.text}00` }]}>
             <Text style={[styles.segmentText, o.value === value && { color: colors.onColor }]}>{o.label}</Text>
           </Animated.View>
         </Pressable>
@@ -117,7 +132,7 @@ export function Segmented<T extends string>({ options, value, onChange }: { opti
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   cta: { flexDirection: 'row', gap: 8, minHeight: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20 },
   ctaText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.onColor },
@@ -141,4 +156,4 @@ const styles = StyleSheet.create({
   },
   segment: { minHeight: 40, minWidth: 64, paddingHorizontal: 18, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   segmentText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.textSecondary },
-});
+}));

@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useComments } from '@/feed/data';
 import { conversation, type Post } from '@/feed/post';
-import { colors, fonts, MODALITIES, mix, TIME } from '@/theme';
+import { fonts, themed, TIME, useTheme } from '@/theme';
 import { AVATAR } from './avatar';
 import { CommentBody } from './comment-body';
 
@@ -12,6 +12,8 @@ const FEW = 2;
 
 /** As primeiras respostas de um post ou comentário, dentro do cartão levantado. Enquanto chegam, o lugar delas já aparece. */
 export function Replies({ post, uid, now, to = null }: { post: Post; uid: string | undefined; now: Date; to?: string | null }) {
+  const { lift, modalities } = useTheme();
+  const styles = useStyles();
   const comments = useComments(post.id, uid);
   if (comments.status === 'error') return null;
   if (comments.status === 'loading') {
@@ -33,15 +35,15 @@ export function Replies({ post, uid, now, to = null }: { post: Post; uid: string
       {replies.slice(0, FEW).map(({ comment }, i) => (
         <CommentBody key={comment.id} comment={comment} post={post} uid={uid} now={now} linked={i < Math.min(replies.length, FEW) - 1} last />
       ))}
-      {rest > 0 && <Text style={[styles.rest, { color: mix(MODALITIES[post.type].color, '#ffffff', 0.18) }]}>{rest === 1 ? 'Mais 1 resposta' : `Mais ${rest} respostas`}</Text>}
+      {rest > 0 && <Text style={[styles.rest, { color: lift(modalities[post.type].color, 0.18) }]}>{rest === 1 ? 'Mais 1 resposta' : `Mais ${rest} respostas`}</Text>}
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   empty: { flexDirection: 'row', gap: 10, paddingHorizontal: 10, paddingVertical: 12 },
   face: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: colors.glass },
   lines: { flex: 1, gap: 9, paddingTop: 5 },
   line: { height: 9, borderRadius: 5, backgroundColor: colors.glass },
   rest: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, paddingLeft: AVATAR + 20, paddingBottom: 14 },
-});
+}));

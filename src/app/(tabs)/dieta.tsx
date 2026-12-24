@@ -1,11 +1,12 @@
 import { PlaceholderScreen } from '@/components/placeholder-screen';
-import { MODALITIES } from '@/theme';
+import { useTheme } from '@/theme';
 
 export default function DietaScreen() {
+  const { modalities } = useTheme();
   return (
     <PlaceholderScreen
       title="Dieta"
-      accent={MODALITIES.meal.color}
+      accent={modalities.meal.color}
       description="Registrar refeição e macros (kcal, proteína, carbo e gordura). A tela ainda será desenhada e entra na etapa 2."
     />
   );

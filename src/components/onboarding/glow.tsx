@@ -2,11 +2,12 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 import { useSvgId } from './use-svg-id';
 
 /** Luz de fundo que muda de cor com a pessoa. Um véu por cima deixa só o brilho no topo. */
 export function Glow({ color, strength = 0.22 }: { color: string; strength?: number }) {
+  const { colors } = useTheme();
   const veil = useSvgId('veu');
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>

@@ -1,11 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { changeOf, trailOf, type Bars } from '@/profile/panel';
-import { colors, fonts, MODALITIES, type WorkoutModality } from '@/theme';
+import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { ChangeChip } from './change-chip';
 import { Measure } from './measure';
 import { MiniBars, Spark } from './spark';
@@ -14,7 +14,9 @@ type Props = { modality: WorkoutModality; data: Bars; selected: boolean; onPress
 
 /** Um esporte no período, na medida dele. Tocar mostra só ele no gráfico de cima. */
 export function SportCard({ modality, data, selected, onPress }: Props) {
-  const { color } = MODALITIES[modality];
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const { color } = modalities[modality];
   const change = changeOf(data, modality);
   const trail = trailOf(data);
   // WOD e treino em casa são espaçados: ligados por uma linha, pareceriam subir e cair o tempo todo.
@@ -42,7 +44,7 @@ export function SportCard({ modality, data, selected, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   card: { paddingHorizontal: 14, paddingTop: 13, paddingBottom: 12, borderRadius: 22, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card },
   name: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   nameText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.text },
@@ -51,4 +53,4 @@ const styles = StyleSheet.create({
   foot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, minHeight: 24, marginTop: 3 },
   /** Em tela estreita, corta o começo do desenho em vez de empurrar o número. */
   spark: { flexShrink: 1, alignItems: 'flex-end', overflow: 'hidden' },
-});
+}));

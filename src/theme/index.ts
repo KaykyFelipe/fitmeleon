@@ -1,7 +1,9 @@
-export { colors, core, mix } from './colors';
+export { mix } from './colors';
 export { fontAssets, fonts } from './fonts';
-export { MODALITIES, POST_TYPE_ORDER } from './modalities';
+export { MODALITIES, MODALITY_COLORS, POST_TYPE_ORDER } from './modalities';
 export { GLIDE, ignite, SPRING, STAGGER, TIME } from './motion';
+export { loadAppearance, setAppearance, themed, useAppearance, useTheme } from './theme';
+export type { Appearances, Theme } from './theme';
 export type { PostType, WorkoutModality } from './modalities';
 
 /** Área mínima de toque (44 × 44). */

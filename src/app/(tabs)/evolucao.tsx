@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MusclesCard } from '@/components/evolution/muscles-card';
@@ -10,7 +10,7 @@ import { RecordsCard } from '@/components/evolution/records-card';
 import { WeightCard } from '@/components/evolution/weight-card';
 import { Cta } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
-import { card } from '@/components/profile/card';
+import { useCard } from '@/components/profile/card';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { Light } from '@/components/training/light';
 import { ProgressSection } from '@/components/workouts/progress/progress-section';
@@ -23,12 +23,14 @@ import { periodOf, within, type Period, type PeriodId } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
 import type { WeightLog } from '@/profile/weight';
 import { useMyWeights } from '@/profile/weight-store';
-import { colors, fonts } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 
 type PanelProps = { activities: Activity[]; weights: Remote<WeightLog | null>; period: Period; now: Date };
 
 /** Use `key` com o período: tudo cresce de novo. */
 function Panel({ activities, weights, period, now }: PanelProps) {
+  const styles = useStyles();
+  const card = useCard();
   const trained = within(activities, period).length > 0;
   return (
     <View style={styles.cards}>
@@ -51,6 +53,9 @@ function Panel({ activities, weights, period, now }: PanelProps) {
 
 /** Aba Evolução: um período escolhido no alto muda a tela toda. */
 export default function EvolucaoScreen() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const card = useCard();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
   const { user } = useAuth();
@@ -119,7 +124,7 @@ export default function EvolucaoScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { paddingTop: 12, paddingHorizontal: 16, gap: 12, width: '100%', maxWidth: 560, alignSelf: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 44 },
@@ -131,4 +136,4 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   empty: { alignItems: 'center', gap: 16, paddingVertical: 16 },
   words: { alignItems: 'center', gap: 4 },
-});
+}));

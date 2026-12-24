@@ -2,7 +2,7 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { smoothPath } from '@/lib/smooth-path';
-import { colors } from '@/theme';
+import { useTheme } from '@/theme';
 
 const EDGE = 5;
 
@@ -50,6 +50,7 @@ export function Spark({ values, color, width = 58, height = 34, at, range, area 
 
 /** Colunas pequenas, para o que não acontece toda semana. A vazia vira um risco. */
 export function MiniBars({ values, color, width = 58, height = 24 }: Size & { values: number[]; color: string }) {
+  const { colors } = useTheme();
   const slot = width / values.length;
   const top = Math.max(...values);
   return (

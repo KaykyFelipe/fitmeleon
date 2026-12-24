@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, MIN_TOUCH, TIME } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import type { LiveItem, Place } from '@/workouts/live';
 import { number } from './exercise-card';
-import { barStyles, Small } from './rest-bar';
+import { useBarStyles, Small } from './rest-bar';
 
 type Props = {
   go: Place;
@@ -20,6 +20,9 @@ type Props = {
 
 /** No lugar do descanso, o que vem sem ele: a carga mais baixa do drop-set ou o outro exercício do bi-set. */
 export function GoBar({ go, items, color, slim, onShow, onSkip }: Props) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const barStyles = useBarStyles();
   const reduce = useReduceMotion();
   const narrow = useWindowDimensions().width < 360;
   const item = items[go.item];
@@ -58,7 +61,7 @@ export function GoBar({ go, items, color, slim, onShow, onSkip }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   shrink: { flexShrink: 1 },
   whole: { flexShrink: 0 },
@@ -68,4 +71,4 @@ const styles = StyleSheet.create({
   valueNarrow: { fontSize: 16.5, lineHeight: 22 },
   labelNarrow: { fontSize: 11.5 },
   valueSlim: { fontSize: 16, lineHeight: 21 },
-});
+}));

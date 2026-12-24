@@ -5,13 +5,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { useReduceMotion } from '@/lib/motion';
-import { colors, fonts, TIME } from '@/theme';
+import { fonts, themed, TIME } from '@/theme';
 import { clockText, elapsedMs, type LiveSession } from '@/workouts/live';
 
 type Props = { session: LiveSession; next: string; color: string; onResume: () => void; onLeave: () => void; onCancel: () => void };
 
 /** Treino pausado: o relógio fica parado até a pessoa voltar, mesmo com o app fechado. */
 export function Paused({ session, next, color, onResume, onLeave, onCancel }: Props) {
+  const styles = useStyles();
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   // Com `pausedAt` preenchido, o tempo não depende da hora de agora.
@@ -43,7 +44,7 @@ export function Paused({ session, next, color, onResume, onLeave, onCancel }: Pr
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = themed(({ colors }) => ({
   /** Por cima do descanso, que também para. */
   screen: { ...StyleSheet.absoluteFill, zIndex: 6, backgroundColor: colors.background, paddingHorizontal: 16 },
   middle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 },
@@ -52,4 +53,4 @@ const styles = StyleSheet.create({
   clock: { fontFamily: fonts.title, fontSize: 64, lineHeight: 74, color: colors.text, fontVariant: ['tabular-nums'] },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 23, color: colors.textSecondary, textAlign: 'center' },
   actions: { width: '100%', maxWidth: 528, alignSelf: 'center', gap: 6 },
-});
+}));
