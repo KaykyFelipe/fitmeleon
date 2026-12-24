@@ -21,6 +21,12 @@ export function formatPace(meters: number | null, seconds: number): string {
   return `${formatDuration(secPerKm)} /km`;
 }
 
+/** "Quarta, 23 de dezembro" */
+export function formatLongDay(date: Date): string {
+  const [weekday, day] = date.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }).split(', ');
+  return `${weekday[0].toUpperCase()}${weekday.slice(1).replace('-feira', '')}, ${day}`;
+}
+
 export function formatDate(date: Date): string {
   return date.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short' });
 }

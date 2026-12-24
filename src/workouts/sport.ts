@@ -7,12 +7,14 @@ import type { WorkoutModality } from '@/theme';
 import { latest, toChoice, type SportChoice } from './sports';
 
 /**
- * Último tipo de treino aberto. Fica no banco, para valer em qualquer aparelho, e no aparelho, para abrir na hora e sem
- * internet. `null` é quem ainda não escolheu nenhum: a aba se chama Treinos.
+ * O tipo de treino aberto e o último escolhido.
+ * `open` é a tela que a aba Treinos mostra: um tipo, ou `null` para a página com todos. Vale só enquanto o app está aberto.
+ * `choice` fica no banco, para valer em qualquer aparelho, e no aparelho, para vir na hora e sem internet; `null` é quem
+ * ainda não escolheu nenhum.
  */
-type State = { uid: string | undefined; choice: SportChoice | null };
+type State = { uid: string | undefined; choice: SportChoice | null; open: WorkoutModality | null };
 
-let state: State = { uid: undefined, choice: null };
+let state: State = { uid: undefined, choice: null, open: null };
 const listeners = new Set<() => void>();
 const show = (next: State) => {
   state = next;
@@ -45,11 +47,11 @@ const writeServer = (uid: string, { sport, at }: SportChoice) =>
   setDoc(settings(uid), { sport, sportAt: Timestamp.fromMillis(at) }, { merge: true }).catch(() => {});
 
 async function load(uid: string | undefined) {
-  if (state.uid !== uid) show({ uid, choice: null });
+  if (state.uid !== uid) show({ uid, choice: null, open: null });
   // A pessoa pode escolher enquanto o app ainda lê: a escolha dela é a mais nova e ganha das outras.
   const settle = (found: SportChoice | null) => {
     const next = latest(state.choice, found);
-    if (state.uid === uid && next !== state.choice) show({ uid, choice: next });
+    if (state.uid === uid && next !== state.choice) show({ ...state, choice: next });
   };
   const local = await readLocal(uid);
   settle(local);
@@ -61,27 +63,31 @@ async function load(uid: string | undefined) {
   if (state.choice.at > (local?.at ?? -1)) writeLocal(uid, state.choice);
 }
 
-/** Uma vez só, nas abas: troca de conta troca também o tipo aberto. */
+/** Uma vez só, nas abas: troca de conta troca também o último tipo e volta para a página. */
 export function useSportSync(uid: string | undefined) {
   useEffect(() => {
     load(uid);
   }, [uid]);
 }
 
+/** Abre a tela do tipo e lembra dele. */
 export function chooseSport(sport: WorkoutModality) {
   const choice = { sport, at: Date.now() };
-  show({ ...state, choice });
+  show({ ...state, choice, open: sport });
   writeLocal(state.uid, choice);
   if (state.uid) writeServer(state.uid, choice);
 }
 
-export function useSport(): WorkoutModality | null {
-  return useSyncExternalStore(
-    (l) => {
-      listeners.add(l);
-      return () => listeners.delete(l);
-    },
-    () => state.choice?.sport ?? null,
-    () => null,
-  );
-}
+/** Volta para a página com todos os tipos. */
+export const leaveSport = () => show({ ...state, open: null });
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => listeners.delete(l);
+};
+
+/** O último tipo escolhido. */
+export const useSport = (): WorkoutModality | null => useSyncExternalStore(subscribe, () => state.choice?.sport ?? null, () => null);
+
+/** O tipo na tela da aba Treinos; `null` é a página com todos. */
+export const useOpenSport = (): WorkoutModality | null => useSyncExternalStore(subscribe, () => state.open, () => null);

@@ -2,7 +2,7 @@ import type { MoveId } from './figure.ts';
 import type { Muscle } from './muscles.ts';
 
 /** O que fica na mão do boneco. */
-export type Load = 'bar' | 'dumbbell' | 'ball' | 'none';
+export type Load = 'bar' | 'dumbbell' | 'ball' | 'bell' | 'none';
 export const EQUIPMENT = ['Barra', 'Halteres', 'Polia', 'Máquina', 'Peso do corpo', 'Outros'] as const;
 export type Equipment = (typeof EQUIPMENT)[number];
 

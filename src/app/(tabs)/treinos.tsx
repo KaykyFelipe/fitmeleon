@@ -1,8 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import { BackHandler, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
@@ -17,7 +17,7 @@ import { DayBar } from '@/components/training/day-bar';
 import { DayDiscs } from '@/components/training/day-discs';
 import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
 import { Light } from '@/components/training/light';
-import { MODALITY_ICON } from '@/components/workouts/activity-row';
+import { Bloom, SportPage, type Rect } from '@/components/training/sport-page';
 import { RunButton } from '@/components/workouts/run/run-button';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
@@ -25,18 +25,20 @@ import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
-import { colors, fonts, MIN_TOUCH, MODALITIES, STAGGER, TIME, type WorkoutModality } from '@/theme';
+import { colors, fonts, MIN_TOUCH, MODALITIES, TIME, type WorkoutModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
 import { kmText } from '@/workouts/run';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import { closeRun, discardRun, finishRun, NO_ACCOUNT, sendRuns, useRun } from '@/workouts/run-store';
-import { chooseSport, useSport } from '@/workouts/sport';
+import { chooseSport, leaveSport, useOpenSport } from '@/workouts/sport';
 import { SPORTS } from '@/workouts/sports';
 
 const SIDE = 16;
 const MAX_WIDTH = 560;
+/** Abaixo disso, o botão do canto encostaria na seta do dia. */
+const NARROW = 348;
 
 /** Treinar sem partir de uma ficha. A Corrida tem o próprio botão, Iniciar treino, embaixo das fichas. */
 const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string; hint: string }> = {
@@ -100,10 +102,21 @@ function FreeRun({ uid, color, width }: { uid: string; color: string; width: num
   );
 }
 
-type AreaProps = { sport: WorkoutModality; ago: number; onDay: (ago: number) => void };
+/** Volta para a página dos tipos. Os quatro pontos têm as cores e a ordem dos cartões. */
+function AllSports({ narrow }: { narrow: boolean }) {
+  return (
+    <View style={[styles.all, narrow && styles.allNarrow]}>
+      <Tap style={styles.allButton} onPress={leaveSport} accessibilityLabel="Ver todos os tipos de treino">
+        {SPORTS.map((s) => (
+          <View key={s} style={[styles.dot, { backgroundColor: MODALITIES[s].color }]} />
+        ))}
+      </Tap>
+    </View>
+  );
+}
 
 /** A tela de um tipo de treino. Tudo nela é só dele, menos a sequência, que conta todos. */
-function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
+function SportArea({ sport }: { sport: WorkoutModality }) {
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
   const width = Math.min(useWindowDimensions().width, MAX_WIDTH);
@@ -113,6 +126,8 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
   const demo = useDemo();
   const activities = useMyActivities(uid);
   const plans = useMyPlans(uid);
+  /** Quantos dias atrás a tela mostra; 0 é hoje. */
+  const [ago, setAgo] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
   const [sheet, setSheet] = useState<'health' | 'new' | null>(null);
@@ -126,8 +141,13 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
       setNow(new Date());
       setFailed(false);
       if (uid) openWorkout(uid, sport).then((w) => alive && setOpen(w));
+      const back = BackHandler.addEventListener('hardwareBackPress', () => {
+        leaveSport();
+        return true;
+      });
       return () => {
         alive = false;
+        back.remove();
       };
     }, [sport, uid]),
   );
@@ -166,6 +186,7 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
       <Light color={color} />
       <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={{ paddingTop: 11, paddingBottom: bottom }}>
         <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
+          <AllSports narrow={width < NARROW} />
           <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
           <View style={styles.discs}>
             <DayDiscs
@@ -243,43 +264,33 @@ function SportArea({ sport, ago, onDay: setAgo }: AreaProps) {
   );
 }
 
-/** Quem chega aqui sem ter escolhido, por um link ou por outra tela, escolhe aqui mesmo. */
-function Chooser() {
-  const insets = useSafeAreaInsets();
-  const bottom = useTabBarSpace(false);
-  const reduce = useReduceMotion();
-  return (
-    <ScrollView style={styles.screen} contentContainerStyle={[styles.chooser, { paddingTop: insets.top + 40, paddingBottom: bottom }]}>
-      <Text style={styles.question} accessibilityRole="header">
-        Qual é o treino?
-      </Text>
-      <Text style={[card.text, styles.center]}>A aba fica com a cara dele. Para trocar, toque nela de novo ou segure e arraste.</Text>
-      <View style={styles.sports}>
-        {SPORTS.map((s, i) => (
-          <Animated.View key={s} entering={reduce ? undefined : FadeInDown.duration(260).delay(i * STAGGER)}>
-            <Tap style={[styles.sport, { backgroundColor: MODALITIES[s].color }]} onPress={() => chooseSport(s)} accessibilityLabel={modalityLabel(s)}>
-              <MaterialCommunityIcons name={MODALITY_ICON[s]} size={30} color={colors.onColor} />
-              <Text style={styles.sportName}>{modalityLabel(s)}</Text>
-            </Tap>
-          </Animated.View>
-        ))}
-      </View>
-    </ScrollView>
-  );
-}
-
-/** Aba Treinos: um tipo de treino por vez, o último aberto. Trocar de tipo mantém o dia. */
+/** Aba Treinos: a página com todos os tipos e, depois do toque, a tela de um deles. */
 export default function TreinosScreen() {
-  const sport = useSport();
-  const [ago, setAgo] = useState(0);
-  return sport ? <SportArea key={sport} sport={sport} ago={ago} onDay={setAgo} /> : <Chooser />;
+  const reduce = useReduceMotion();
+  const sport = useOpenSport();
+  const [bloom, setBloom] = useState<{ color: string; from: Rect } | null>(null);
+  const end = useCallback(() => setBloom(null), []);
+  const pick = (next: WorkoutModality, from: Rect) => {
+    if (!reduce) setBloom({ color: MODALITIES[next].color, from });
+    chooseSport(next);
+  };
+  return (
+    <View style={styles.screen}>
+      {sport ? <SportArea key={sport} sport={sport} /> : <SportPage onPick={pick} />}
+      {bloom && <Bloom {...bloom} onEnd={end} />}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1, gap: 2 },
-  center: { textAlign: 'center' },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  /** Na linha do dia, no canto. */
+  all: { position: 'absolute', left: SIDE, top: 0, zIndex: 1 },
+  allNarrow: { left: 4 },
+  allButton: { width: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9, borderRadius: 14, borderWidth: 1, borderColor: '#34383d', backgroundColor: '#1b1e22', flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
+  dot: { width: 9, height: 9, borderRadius: 3 },
   discs: { marginTop: 6 },
   body: { paddingHorizontal: SIDE, marginTop: 6 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH, marginRight: -6 },
@@ -296,9 +307,4 @@ const styles = StyleSheet.create({
   choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: '#34383d', backgroundColor: colors.card },
   round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   choiceTitle: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
-  chooser: { paddingHorizontal: 24, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  question: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.text, textAlign: 'center' },
-  sports: { gap: 12, marginTop: 20 },
-  sport: { flexDirection: 'row', alignItems: 'center', gap: 16, height: 76, paddingHorizontal: 22, borderRadius: 24 },
-  sportName: { fontFamily: fonts.title, fontSize: 22, color: colors.onColor },
 });
