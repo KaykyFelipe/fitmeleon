@@ -116,5 +116,5 @@ npx serve site/pronto
 
 - **Telas do app:** são reais, tiradas do **Dados de exemplo** (Perfil → engrenagem). Para trocar uma, ponha a nova em `publico/img/telas/` com o mesmo nome, em WebP de 780 × 1688.
 - **Reduzir movimento:** com essa opção ligada no aparelho, ou sem JavaScript, a página aparece inteira e parada.
-- **Logos:** só as novas, em neon. O nome veio de `assets/brand/`; o rosto e o halter foram redesenhados em vetor, a partir das imagens enviadas pelo cliente em 24/12/2026 (`assets/brand/*-neon.svg`), e exportados em 2160 × 2160.
+- **Logos:** só as novas, em neon. O nome veio de `assets/brand/`; o rosto e o halter foram redesenhados em vetor, a partir das imagens enviadas pelo cliente em 24/12/2026 (`assets/brand/*-neon.svg`). No site, o traço é vetor (`*-neon.svg`) e só o brilho atrás dele é imagem (`*-brilho.webp`).
 - **Fontes:** Space Grotesk, Inter e Caveat Brush, as mesmas do app, com licença livre SIL OFL 1.1.
