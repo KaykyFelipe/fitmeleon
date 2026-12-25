@@ -1,19 +1,21 @@
 import {
   isHealthDataAvailableAsync,
+  queryStatisticsCollectionForQuantity,
   queryWorkoutSamples,
   requestAuthorization,
   WorkoutActivityType,
   type Quantity,
 } from '@kingstinct/react-native-healthkit';
 
-import type { HealthService, ImportedRun } from './types';
+import { Linking } from 'react-native';
 
-const READ_TYPES = [
-  'HKWorkoutTypeIdentifier',
-  'HKWorkoutRouteTypeIdentifier',
-  'HKQuantityTypeIdentifierDistanceWalkingRunning',
-  'HKQuantityTypeIdentifierActiveEnergyBurned',
-] as const;
+import type { HealthNeed, HealthService, ImportedRun } from './types';
+
+const STEPS = 'HKQuantityTypeIdentifierStepCount';
+const READ_TYPES = {
+  daily: [STEPS, 'HKWorkoutTypeIdentifier', 'HKQuantityTypeIdentifierActiveEnergyBurned'],
+  workouts: ['HKWorkoutTypeIdentifier', 'HKWorkoutRouteTypeIdentifier', 'HKQuantityTypeIdentifierDistanceWalkingRunning', 'HKQuantityTypeIdentifierActiveEnergyBurned'],
+} as const satisfies Record<HealthNeed, readonly string[]>;
 
 /** Converte uma quantidade de distância do HealthKit para metros. */
 function toMeters(q: Quantity | undefined): number | null {
@@ -53,7 +55,24 @@ export const health: HealthService = {
   availability: async () => ((await isHealthDataAvailableAsync()) ? 'available' : 'unavailable'),
 
   // A Apple não diz ao app se a leitura foi negada: `true` só significa que a pergunta foi feita.
-  requestAccess: () => requestAuthorization({ toRead: READ_TYPES }),
+  requestAccess: async (needs) => ((await requestAuthorization({ toRead: [...new Set(needs.flatMap((n) => [...READ_TYPES[n]]))] })) ? needs : []),
+
+  // Por dias, como no app Saúde: o que atravessa a meia-noite é dividido entre os dois dias.
+  readSteps: async (from, to) => {
+    const days = await queryStatisticsCollectionForQuantity(STEPS, ['cumulativeSum'], from, { day: 1 }, { unit: 'count', filter: { date: { startDate: from, endDate: to } } });
+    const own = days.find((d) => d.startDate && Math.abs(d.startDate.getTime() - from.getTime()) < 3600 * 1000);
+    return own?.sumQuantity ? Math.round(own.sumQuantity.quantity) : null;
+  },
+
+  readWorkouts: async (from, to) => {
+    const workouts = await queryWorkoutSamples({ limit: 0, ascending: false, filter: { date: { startDate: from, endDate: to } } });
+    return workouts.flatMap((w) => {
+      const calories = toKcal(w.totalEnergyBurned);
+      return calories ? [{ startAt: w.startDate, durationS: toSeconds(w.duration), calories }] : [];
+    });
+  },
+
+  open: () => Linking.openURL('x-apple-health://'),
 
   readRecentRuns: async (days) => {
     const startDate = new Date(Date.now() - days * 24 * 3600 * 1000);

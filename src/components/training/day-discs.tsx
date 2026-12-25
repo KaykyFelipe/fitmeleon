@@ -124,8 +124,8 @@ type Props = {
   width: number;
   /** Abre o treino do dia, se houve. */
   onOpen?: () => void;
-  /** Explica de onde vêm as calorias, enquanto ninguém informou nenhuma. */
-  onConnect: () => void;
+  /** Conecta as calorias, enquanto nenhuma fonte está ligada e ninguém informou nenhuma. */
+  onConnect?: () => void;
 };
 
 /** Os três números do dia. A volta de cada círculo mostra quanto o dia chegou do melhor dos últimos 30. */
@@ -142,7 +142,7 @@ export function DayDiscs({ discs, modality, width, onOpen, onConnect }: Props) {
         ))}
       </Svg>
       {discs.map(({ label, value, unit, share }, i) => {
-        const connect = label === 'Calorias' && value === null;
+        const connect = label === 'Calorias' && value === null && onConnect !== undefined;
         const said = value === null ? 'sem número neste dia' : `${value} ${unit}${share > 0 ? `, ${Math.round(share * 100)}% do seu melhor dia em ${BEST_OF}` : ''}`;
         const size = (value ?? '').length > 4 ? 15 : (value ?? '').length > 3 ? 17 : 19;
         const inside: ReactNode = connect ? (

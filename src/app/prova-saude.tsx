@@ -48,7 +48,7 @@ export default function ProvaSaudeScreen() {
         setState({ kind: 'unavailable', message: 'Atualize o Health Connect pela Play Store e tente de novo.' });
         return;
       }
-      await health.requestAccess();
+      await health.requestAccess(['workouts']);
       setState({ kind: 'loaded', runs: await health.readRecentRuns(DAYS) });
     } catch (e) {
       setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) });

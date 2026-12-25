@@ -55,4 +55,5 @@ No fim aparece um link. Abra e baixe o `.ipa`. O plano grátis dá 15 compilaç�
 ## Limites do Apple ID grátis
 - O app para de abrir depois de 7 dias. Instale o mesmo `.ipa` de novo, sem apagar o app, para manter os dados.
 - Até 3 apps instalados assim por iPhone.
-- **Não conte com a importação do app Saúde nem com avisos por push:** as duas dependem de permissões que entram na assinatura, e este `.ipa` sai sem assinatura. Para testar essas partes, use a versão de desenvolvimento com conta paga da Apple.
+- **Não conte com o app Saúde nem com avisos por push:** as duas dependem de permissões que entram na assinatura, e este `.ipa` sai sem assinatura. Para testar essas partes, use a versão de desenvolvimento com conta paga da Apple.
+- **Os passos funcionam mesmo assim:** se o Apple Saúde não responder, o app avisa e oferece o contador do próprio iPhone, que não depende da assinatura. Ele mostra os últimos sete dias.

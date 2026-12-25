@@ -4,7 +4,10 @@ import type { HealthService } from './types';
 export const health: HealthService = {
   source: null,
   availability: async () => 'unavailable',
-  requestAccess: async () => false,
+  requestAccess: async () => [],
+  readSteps: async () => null,
+  readWorkouts: async () => [],
+  open: async () => {},
   readRecentRuns: async () => [],
   requestRoute: async () => [],
 };

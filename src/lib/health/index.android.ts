@@ -1,16 +1,25 @@
 import {
+  aggregateRecord,
   ExerciseType,
   getSdkStatus,
   initialize,
+  openHealthConnectSettings,
   readRecords,
   requestExerciseRoute,
   requestPermission,
   SdkAvailabilityStatus,
+  type Permission,
 } from 'react-native-health-connect';
 
-import type { HealthService, ImportedRun, RouteStatus } from './types';
+import type { HealthNeed, HealthService, ImportedRun, RouteStatus } from './types';
 
 const RUN_TYPES: number[] = [ExerciseType.RUNNING, ExerciseType.RUNNING_TREADMILL];
+
+/** O primeiro de cada lista é o principal: sem ele, a conexão não serve. */
+const READ_TYPES = {
+  daily: ['Steps', 'ExerciseSession', 'TotalCaloriesBurned'],
+  workouts: ['ExerciseSession', 'Distance', 'TotalCaloriesBurned'],
+} as const satisfies Record<HealthNeed, readonly Permission['recordType'][]>;
 
 let initialized = false;
 async function ensureInitialized() {
@@ -28,15 +37,43 @@ export const health: HealthService = {
     return 'unavailable';
   },
 
-  requestAccess: async () => {
-    if (!(await ensureInitialized())) return false;
-    const granted = await requestPermission([
-      { accessType: 'read', recordType: 'ExerciseSession' },
-      { accessType: 'read', recordType: 'Distance' },
-      { accessType: 'read', recordType: 'TotalCaloriesBurned' },
-    ]);
-    return granted.some((p) => 'recordType' in p && p.recordType === 'ExerciseSession');
+  requestAccess: async (needs) => {
+    if (!(await ensureInitialized())) return [];
+    const types = [...new Set(needs.flatMap((n) => [...READ_TYPES[n]]))];
+    const granted = await requestPermission(types.map((recordType) => ({ accessType: 'read' as const, recordType })));
+    const has = (type: string) => granted.some((p) => 'recordType' in p && p.recordType === type);
+    return needs.filter((n) => has(READ_TYPES[n][0]));
   },
+
+  // A soma do Health Connect junta o Samsung Health, o relógio e o contador do Android 14 sem repetir nenhum passo.
+  readSteps: async (from, to) => {
+    if (!(await ensureInitialized())) return null;
+    const { COUNT_TOTAL, dataOrigins } = await aggregateRecord({
+      recordType: 'Steps',
+      timeRangeFilter: { operator: 'between', startTime: from.toISOString(), endTime: to.toISOString() },
+    });
+    return dataOrigins.length > 0 ? COUNT_TOTAL : null;
+  },
+
+  readWorkouts: async (from, to) => {
+    if (!(await ensureInitialized())) return [];
+    const { records } = await readRecords('ExerciseSession', { timeRangeFilter: { operator: 'between', startTime: from.toISOString(), endTime: to.toISOString() } });
+    const workouts = await Promise.all(
+      records.map(async ({ startTime, endTime, metadata }) => {
+        const origin = metadata?.dataOrigin;
+        const total = await aggregateRecord({
+          recordType: 'TotalCaloriesBurned',
+          timeRangeFilter: { operator: 'between', startTime, endTime },
+          ...(origin && { dataOriginFilter: [origin] }),
+        }).catch(() => null);
+        const calories = total && total.dataOrigins.length > 0 ? total.ENERGY_TOTAL.inKilocalories : 0;
+        return { startAt: new Date(startTime), durationS: (Date.parse(endTime) - Date.parse(startTime)) / 1000, calories };
+      }),
+    );
+    return workouts.filter((w) => w.calories > 0);
+  },
+
+  open: async () => openHealthConnectSettings(),
 
   // Sem permissão extra, o Health Connect só entrega os últimos 30 dias.
   readRecentRuns: async (days) => {

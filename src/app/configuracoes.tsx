@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,8 +8,10 @@ import type { IconName } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Toggle } from '@/components/toggle';
+import { HealthSheet, sourceName } from '@/components/training/health-sheet';
 import { unblock, useBlocks } from '@/feed/data';
 import { useAuth } from '@/lib/auth';
+import { useStepLink } from '@/lib/steps/store';
 import { setDemo, useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, setAppearance, themed, useAppearance, useTheme, type Appearances } from '@/theme';
 
@@ -70,6 +72,9 @@ export default function ConfiguracoesScreen() {
   const { user, signOut } = useAuth();
   const demo = useDemo();
   const { mine: blocked } = useBlocks(user?.uid);
+  const { colors } = useTheme();
+  const steps = useStepLink(user?.uid);
+  const [health, setHealth] = useState(false);
 
   return (
     <View style={styles.screen}>
@@ -77,6 +82,7 @@ export default function ConfiguracoesScreen() {
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
         <View style={[card.box, styles.group]}>
           <Row icon="account-outline" label="Conta" hint={user?.email ?? 'Sem conta'} />
+          <Row icon="shoe-print" label="Passos e calorias" hint={steps ? `Ligado: ${sourceName(steps.source)}` : 'Desligado'} onPress={() => setHealth(true)} />
           <Row icon="heart-pulse" label="Conexões de saúde" hint="Prova: ler uma corrida com percurso" onPress={() => router.push('/prova-saude')} />
         </View>
         <View style={[card.box, styles.group]}>
@@ -117,6 +123,7 @@ export default function ConfiguracoesScreen() {
           </Pressable>
         )}
       </ScrollView>
+      <HealthSheet visible={health} onClose={() => setHealth(false)} color={colors.action} uid={user?.uid} />
     </View>
   );
 }

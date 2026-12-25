@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -54,22 +55,26 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
       <WhenSeen style={styles.body}>
         {(seen) => (
           <>
-            <View style={styles.left}>
+            <Pressable
+              style={({ pressed }) => [styles.left, pressed && styles.pressed]}
+              onPress={() => router.push('/sequencia')}
+              accessibilityRole="button"
+              accessibilityHint="Abre a tela da Sequência">
               <View style={styles.flame}>
                 {seen && (
                   <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(13)} style={weeks === 0 && styles.flameOff}>
-                    <Flame size={78} />
+                    <Flame size={56} />
                   </Animated.View>
                 )}
-                <View style={styles.countBox}>{seen && <CountUp to={weeks} style={styles.count} />}</View>
               </View>
-              <Text style={styles.weeks}>{plural(weeks, 'semana', 'semanas')}</Text>
+              <View style={styles.countBox}>{seen && <CountUp to={weeks} style={styles.count} />}</View>
+              <Text style={styles.weeks}>{plural(weeks, 'semana seguida', 'semanas seguidas')}</Text>
               <Text style={styles.days}>
                 {activities.length === 0
                   ? 'O primeiro treino acende a chama'
                   : `${days} ${plural(days, 'dia seguido', 'dias seguidos')} · recorde ${record}`}
               </Text>
-            </View>
+            </Pressable>
 
             <View style={styles.grid}>
               {WEEKDAYS.map((d, i) => (
@@ -108,12 +113,13 @@ const useStyles = themed(({ colors }) => ({
   off: { opacity: 0.25 },
   month: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary },
   body: { flexDirection: 'row', gap: 16, minHeight: 176 },
-  left: { width: 104, alignItems: 'center' },
-  flame: { height: 98, justifyContent: 'center' },
+  left: { width: 112, alignItems: 'center' },
+  pressed: { opacity: 0.6 },
+  flame: { height: 70, justifyContent: 'center' },
   flameOff: { opacity: 0.25 },
-  countBox: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 14 },
-  count: { fontFamily: fonts.title, fontSize: 28, lineHeight: 34, color: colors.ink },
-  weeks: { fontFamily: fonts.titleMedium, fontSize: 15, color: colors.text },
+  countBox: { height: 38, alignItems: 'center' },
+  count: { fontFamily: fonts.title, fontSize: 32, lineHeight: 38, color: colors.text, textAlign: 'center' },
+  weeks: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 17, color: colors.text, textAlign: 'center' },
   days: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary, textAlign: 'center', marginTop: 2 },
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start' },
   cell: { width: `${100 / 7}%`, height: 26, alignItems: 'center', justifyContent: 'center' },

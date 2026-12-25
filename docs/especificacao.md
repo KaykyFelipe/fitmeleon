@@ -132,7 +132,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
-- **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama e a grade do mês.
+- **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de semanas embaixo dela e a grade do mês. Tocar na chama abre a tela da Sequência.
 - **Atividades:** lista com miniatura, título, tipo, data e números principais.
 - **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
 
@@ -143,7 +143,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
-- **Cartão de saúde:** convida a conectar; só vai dizer "Sincronizado" quando a conexão existir.
+- **Cartão de saúde:** convida a ligar os passos ou, já ligados, mostra a fonte e os passos de hoje. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
@@ -155,7 +155,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 - **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
-- **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, o botão de quatro pontos no canto, o botão Treinos ou o voltar do Android. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
+- **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão de quatro pontos no canto, o botão Treinos e o voltar do Android. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
 - **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
 
 **Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje.
@@ -170,14 +170,14 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 | Casa | Calorias, rounds, tempo |
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
-- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm da saúde do celular ou do registro; sem elas, o mostrador convida a conectar.
+- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm do registro ou da saúde do celular: as dos treinos gravados pelo relógio ou por outro app no mesmo horário. O mesmo treino gravado por dois apps conta uma vez. Enquanto nada está ligado, o mostrador convida a conectar.
 - Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar treino ou da saúde do celular.
 - **Pedalada:** o dia só com pedalada mostra a distância e a velocidade dela. Com treino a pé no mesmo dia, valem os quilômetros e o ritmo a pé.
 
 **Cards.**
 
-- **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Os passos virão do app Saúde (iPhone) ou do Health Connect (Android). Até essa conexão existir, o cartão mostra "Conectar" e explica o que falta. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
-- **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre a tela da Sequência.
+- **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Mostra os do dia que a tela está mostrando, e os de hoje andam enquanto ela está aberta. De onde vêm está em Conexões de saúde. Sem nada ligado, o cartão mostra "Conectar"; ligado e sem registro no dia, um traço. O toque abre a folha que liga, troca e desliga. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
+- **Sequência:** a chama e, ao lado, o número de semanas seguidas, na altura do número de passos, com um mini gráfico dos treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre a tela da Sequência.
 
 **Corpo.** Um manequim em 3D, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
 
@@ -233,6 +233,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Próxima da vez:** é a que segue a última feita, na ordem da pilha, e depois da última volta para a primeira. Quem arruma a pilha escolhe também a próxima: o rodízio recomeça da pasta que ficou na frente. Treino sem ficha não muda a vez. A pessoa pode abrir qualquer uma.
 - **Quantas:** até sete de cada tipo.
 - **Segurar a pasta:** ela se solta da pilha e abre as opções no mesmo menu de vidro dos posts: pôr como a próxima, ordenar, renomear, editar exercícios, ver evolução (só na Musculação), duplicar e apagar. Renomear é no próprio menu, sem abrir outra tela. Na ficha aberta, segurar a pasta abre as mesmas opções, menos as de ordem.
+- **Excluir puxando:** arrastar a pasta da direita para a esquerda mostra a lixeira com Excluir, sempre por cima da pilha. O toque nela apaga na hora, sem outra pergunta, e o aviso traz Desfazer por seis segundos. Só uma pasta fica puxada de cada vez: tocar nela, puxar outra ou rolar a tela devolve ao lugar. Quem usa leitor de tela tem a ação "Excluir a ficha". Os treinos já feitos com ela continuam no histórico.
 - **Tocar em um papel:** na ficha aberta, os três primeiros exercícios saem da pasta em papéis. Encostar em um deles solta o papel do leque; tocar abre a página do exercício, com o movimento e a evolução da pessoa. Um gráfico pequeno no canto do papel avisa. Os outros exercícios abrem a mesma página pela lista de baixo. A ficha de corrida é um roteiro, e os papéis dela não abrem nada.
 - **Mudar a ordem:** segurar e arrastar, sem soltar, leva a pasta para outro lugar da pilha. Em "Ordenar fichas", todas ganham um risco e andam na hora, até tocar em Pronto. Quem não consegue arrastar usa "Pôr como a próxima".
 - **Criar e editar:** o "+" oferece nova ficha ou treinar sem ficha. **Salvar** fica no alto, à direita, e **Adicionar exercícios** flutua embaixo, em vidro, perto do dedo. São até 20 exercícios, em ordem. Sem nome, a ficha recebe um sugerido pelo conteúdo. O que não foi salvo fica guardado no aparelho, um rascunho por tipo.
@@ -320,11 +321,21 @@ Aberta em "Registrar peso", na Evolução.
 - **Seus registros:** cada um com a diferença para o anterior. Tocar corrige, mesmo os antigos; a lixeira pede confirmação e apaga. O peso informado ao criar a conta é o primeiro da lista e também pode ser apagado.
 
 ### Conexões de saúde
-Mostra a fonte conectada e seis grupos de dados: Treinos, Distância e rotas, Frequência cardíaca, Passos e energia ativa, Peso e medidas, Sono. Os dois últimos começam desligados.
+**Passos e calorias: pronto.** Liga pelo cartão Passos, pelo mostrador de Calorias, pelo cartão do Perfil ou em Configurações. A pessoa escolhe uma fonte por vez:
 
-Dois ajustes em relação ao protótipo:
-- O seletor iPhone / Android some. O app mostra só o sistema do próprio celular.
-- No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. A Apple não informa ao app se a leitura foi negada. Sem dados recebidos, o texto deve ser "Nenhum dado recebido", com atalho para o app Saúde.
+| Celular | Fonte principal | Se ela não servir |
+|---|---|---|
+| iPhone | Apple Saúde, que já junta o iPhone e o relógio sem contar duas vezes | O contador do próprio iPhone, que guarda sete dias. Funciona até no app instalado sem conta paga da Apple |
+| Samsung | Health Connect, que recebe os passos do Samsung Health | O contador do próprio celular |
+| Outras marcas, Android 14 ou mais novo | Health Connect, que também conta os passos do aparelho | O contador do próprio celular |
+| Outras marcas, Android 8 a 13 | O contador do próprio celular | O Health Connect, instalado pela Play Store, para quem usa relógio |
+
+- **Contador do próprio celular no Android:** módulo do projeto, em `modules/step-recorder`, sobre o contador dos Serviços do Google. Conta com o app fechado, não pede conta do Google e guarda dez dias. Só conta a partir do momento em que a pessoa liga. Aparelho sem os Serviços do Google ou sem sensor de passos fica sem o número.
+- **Consentimento:** a folha diz o que o app vai ler, para quê, quem vê e como desligar, antes do pedido do celular. Ele fica registrado em `consents` (`purpose: 'saude'`, com os dados e a fonte). Desligar registra a retirada e para de ler na hora. Quem autorizou passos ao criar a conta já chega com eles ligados.
+- **Onde ficam os números:** só no celular. O app lê na hora de mostrar e não grava passos nem calorias da saúde no banco. Eles não entram em post nenhum.
+- **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, a folha diz "Nenhum passo recebido hoje", ensina o que conferir e oferece a outra fonte.
+
+**Falta:** os outros grupos do protótipo, com uma chave para cada um: Treinos, Distância e rotas, Frequência cardíaca, Peso e medidas, Sono. Os dois últimos começam desligados. No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. O seletor iPhone / Android do protótipo some: o app mostra só o sistema do próprio celular.
 
 ### Telas que faltam desenhar
 - Dieta: registrar refeição e macros
@@ -351,7 +362,7 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 **Recorde de carga (Proposta):** vale quando a carga passa a maior já registrada naquele exercício em treinos anteriores. Só a série mais pesada do treino leva o selo, e a primeira vez no exercício não conta. No crossfit, a própria pessoa marca o recorde. O selo é decidido ao salvar: apagar um treino antigo não refaz os selos dos outros.
 
 ### Sequência
-- **Semanas seguidas:** o número da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
+- **Semanas seguidas:** o número ao lado da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
 - **Dias seguidos e recorde:** o texto menor. O dia de hoje sem treino ainda não quebra a contagem.
 - **Refeição não conta** para a sequência.
 - **Onde é calculado:** por enquanto no aparelho, a partir das 1.000 atividades mais recentes da própria pessoa. Os totais vistos por outras pessoas e as medalhas serão do servidor (etapa 4).
@@ -360,9 +371,10 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 **A tela da Sequência.** Cheia, com a chama, o número de semanas, os sete dias da semana na cor e no ícone de cada treino, uma frase curta e Continuar.
 
 - **Quando abre sozinha:** depois de salvar um treino, na musculação, no registro à mão ou no fim da corrida. O primeiro treino da semana mostra a festa inteira. Nos outros dias, o primeiro treino do dia mostra a versão curta: a chama se forma no lugar e o dia acende. O segundo treino do mesmo dia não abre nada. Um treino antigo só abre a tela se fizer a sequência crescer.
-- **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola da semana anterior para a nova, e o cartão da semana sobe com o camaleão em cima. Ele acende o dia com a língua.
+- **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola da semana anterior para a nova, e o cartão da semana sobe. Uma brasa salta da chama, cai no dia e o acende.
+- **O número** fica fora da chama e forma uma peça só com o texto, "12 semanas seguidas", centrada embaixo dela. O texto vai em duas linhas, da altura do número.
 - **Sem fazer esperar:** um toque em qualquer lugar pula para o fim. Tocar na chama mostra a festa de novo.
-- **Pelo cartão em Treinos:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhuma semana, a chama aparece apagada.
+- **Pelo cartão em Treinos ou no Perfil:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhuma semana, a chama aparece apagada.
 - **Depois da corrida,** a tela abre por cima do resumo, e Continuar volta para ele.
 - Congelar a sequência não existe por enquanto. A ofensiva, que conta dias, fica para depois.
 
@@ -477,11 +489,13 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Painel de vidro dos filtros | Cresce do botão tocado com mola curta e volta para ele ao fechar. O camaleão espia pela borda e olha para o que foi tocado |
 | Virar o corpo | O manequim gira em 460 ms, ou acompanha o dedo e assenta de frente ou de costas |
 | Folha que sobe de baixo | De vidro, solta das bordas da tela. Sobe em 320 ms e desce com o dedo. Solta depois de 110 pontos, ou com um puxão, ela sai; antes disso, volta |
+| Ficha puxada para a esquerda | Vai com o dedo e para com o botão de excluir à mostra. Solta antes da metade, volta |
+| Voltar para os tipos de treino | A tela sai pela direita com o dedo, e a página vem por baixo na metade do passo. Solta antes de um terço, volta |
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
 | Sequência no Perfil | O número sobe de 0 em 900 ms e os dias surgem em cascata |
-| Tela da Sequência | A festa dura 5,5 s, e um toque pula para o fim: faísca e língua em 1,1 s, pele rachando em 0,6 s, estouro em 0,2 s, fogo tomando forma em 1 s, número rolando em 0,7 s, cartão da semana e dias em cascata. A versão curta dura 2,8 s. Com menos movimento ligado, tudo já aparece pronto |
+| Tela da Sequência | A festa dura 5,5 s, e um toque pula para o fim: faísca e língua em 1,1 s, pele rachando em 0,6 s, estouro em 0,2 s, fogo tomando forma em 1 s, número rolando em 0,7 s, cartão da semana, dias em cascata e a brasa, que cai em 0,5 s. A versão curta dura 2,8 s. Com menos movimento ligado, tudo já aparece pronto |
 | Troca de aba | Uma tela se dissolve na outra |
 
 Os tempos ficam em `src/theme/motion.ts`. A animação nunca faz a pessoa esperar. O app tem três vibrações: toque, seleção e sucesso. A festa da Sequência é a única cena longa, e um toque a encerra.
@@ -501,7 +515,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
-| `users/{uid}/healthConnections/{fonte}` | fonte, dados ligados, última sincronização | o dono | o dono |
+| `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
@@ -533,7 +547,7 @@ Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, p
 | Fonte | O que traz | Limite que afeta o app |
 |---|---|---|
 | Apple Saúde | Treinos, percurso, batimentos, passos, energia, peso, sono | O percurso pode chegar depois do treino, então o app precisa atualizar o mapa mais tarde |
-| Health Connect | Os mesmos grupos, incluindo o que o Samsung Health envia | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
+| Health Connect | Os mesmos grupos, incluindo o que o Samsung Health envia. No Android 14 ou mais novo, conta também os passos do aparelho | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
 | Garmin, versão 1 | Treino e batimentos, pela saúde do celular | O Garmin não envia o percurso ao Apple Saúde. A corrida entra sem mapa |
 | Garmin, depois | Atividade completa, e o treino do dia enviado ao relógio | Exige cadastro como empresa |
 

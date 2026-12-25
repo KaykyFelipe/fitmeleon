@@ -14,16 +14,19 @@ import { useCard } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
-import { HealthSheet, StepsCard, StreakMini } from '@/components/training/cards';
+import { StepsCard, StreakMini } from '@/components/training/cards';
 import { DayBar } from '@/components/training/day-bar';
 import { DayDiscs } from '@/components/training/day-discs';
 import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
+import { HealthSheet } from '@/components/training/health-sheet';
 import { Light } from '@/components/training/light';
 import { Bloom, SportPage, type Rect } from '@/components/training/sport-page';
 import { RunButton } from '@/components/workouts/run/run-button';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
+import { withCalories } from '@/lib/steps/daily';
+import { useDaySteps, useHealthWorkouts, useStepLink } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
@@ -131,6 +134,12 @@ function AllSports({ narrow, onPress }: { narrow: boolean; onPress: () => void }
   );
 }
 
+/** A tela saiu pela direita: agora sim ela fecha. Fora do componente, porque o otimizador do React a tiraria de dentro do gesto. */
+function gone(done?: boolean) {
+  'worklet';
+  if (done) scheduleOnRN(leaveSport);
+}
+
 type AreaProps = {
   sport: WorkoutModality;
   /** Quanto a tela já foi puxada para a direita. */
@@ -167,7 +176,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const goBack = useCallback(() => {
     if (reduce) return leaveSport();
     onPull();
-    pull.set(withTiming(window.width, { duration: TIME.swap, easing: Easing.out(Easing.cubic) }, (done) => done && scheduleOnRN(leaveSport)));
+    pull.set(withTiming(window.width, { duration: TIME.swap, easing: Easing.out(Easing.cubic) }, gone));
   }, [onPull, pull, reduce, window.width]);
 
   // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
@@ -191,6 +200,9 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const all = activities.status === 'ready' ? activities.value : [];
   const list = all.filter((a) => a.modality === sport);
   const day = addDays(now, -ago);
+  const link = useStepLink(uid);
+  const steps = useDaySteps(link, day);
+  const workouts = useHealthWorkouts(link);
   const [last] = onDay(list, day);
   const mine = plans.status === 'ready' ? rotation(ofSport(plans.value, sport), list) : [];
   const ready = plans.status === 'ready' || !isFirebaseConfigured;
@@ -228,7 +240,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
       // Sai com a pressa do dedo, sem arrastar o fim.
       const left = window.width - pull.get();
       const duration = Math.max(120, Math.min(TIME.swap, (left / Math.max(e.velocityX, 900)) * 1000));
-      pull.set(withTiming(window.width, { duration, easing: Easing.out(Easing.quad) }, (done) => done && scheduleOnRN(leaveSport)));
+      pull.set(withTiming(window.width, { duration, easing: Easing.out(Easing.quad) }, gone));
     })
     .onFinalize((_, done) => {
       if (!done && pull.get() > 0) pull.set(withSpring(0, SHUT));
@@ -245,11 +257,11 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
             <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
             <View style={styles.discs}>
               <DayDiscs
-                discs={dayDiscs(list, sport, day)}
+                discs={dayDiscs(withCalories(list, workouts), sport, day)}
                 modality={sport}
                 width={width}
                 onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
-                onConnect={() => setSheet('health')}
+                onConnect={link === null ? () => setSheet('health') : undefined}
               />
             </View>
 
@@ -313,13 +325,13 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
                 Cards
               </Text>
               <View style={styles.cards}>
-                <StepsCard key={ago} steps={demo ? demoSteps(day) : null} color={color} onConnect={() => setSheet('health')} />
+                <StepsCard key={ago} steps={demo ? demoSteps(day) : link === null ? 'off' : steps} color={color} onPress={() => setSheet('health')} />
                 <StreakMini activities={all} now={now} />
               </View>
             </View>
           </Animated.View>
 
-          <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} />
+          <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} uid={uid} />
           {free && (
             <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
               {freeLetter(mine) ? (

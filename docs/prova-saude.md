@@ -19,10 +19,32 @@ Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece co
 3. **Esperado:** a lista de corridas. Corridas gravadas por outro app mostram o botão **Mostrar percurso**.
 4. Toque em **Mostrar percurso** e autorize. **Esperado:** o mapa aparece.
 
+## Passos e calorias do dia
+Precisa de um app novo no celular: o contador é uma biblioteca nativa. Faça com a sua conta e com os dados de exemplo desligados.
+
+**iPhone**
+1. **Treinos → Musculação → cartão Passos → Conectar o Apple Saúde.** Libere Passos, Treinos e Energia ativa.
+2. **Esperado:** o número do cartão é o mesmo do app Saúde para hoje. Ande um pouco: em até meio minuto ele muda, sem sair da tela.
+3. Volte um dia pela seta. **Esperado:** os passos de ontem, iguais aos do app Saúde.
+4. App instalado sem conta paga da Apple: o app avisa que não tem acesso ao Apple Saúde e oferece o **contador do iPhone**. Libere Movimento. **Esperado:** passos de hoje e dos últimos seis dias.
+5. Com relógio: num dia com treino gravado no relógio e no Fitmeleon no mesmo horário, o mostrador **Calorias** traz as do relógio.
+
+**Samsung**
+1. No Samsung Health, abra as configurações, entre em **Health Connect** e libere Passos e Exercício.
+2. No Fitmeleon, **cartão Passos → Conectar o Health Connect** e libere Passos, Exercício e Calorias totais.
+3. **Esperado:** o número fica perto do Samsung Health. Ele pode atrasar alguns minutos, porque o Samsung Health envia de tempos em tempos.
+
+**Outras marcas (Motorola, Xiaomi e outras)**
+1. Com Android 14 ou mais novo, conecte o Health Connect. Logo depois de ligar aparece um traço: ande um pouco e volte. O Android passa a contar a partir dessa autorização.
+2. Com Android 13 ou mais antigo, use o **contador do celular** e libere Atividade física. Ele também começa a contar quando você liga, mesmo com o app fechado.
+
+**Desligar:** cartão Passos → **Desligar**. **Esperado:** o cartão volta a "Conectar", e o registro da retirada aparece em `consents`.
+
 ## O que anotar e me mandar
 - Aparelho e sistema (ex.: iPhone 15, iOS 26; Galaxy S24, Android 15).
 - App ou relógio que gravou a corrida.
 - Print da lista com o mapa, ou o texto do erro que apareceu.
+- Nos passos: o número do Fitmeleon e o do app Saúde, Samsung Health ou Health Connect, no mesmo minuto.
 
 ## Limites já conhecidos
 - **Garmin pelo Apple Saúde** chega sem percurso: o Garmin não envia o mapa ao Apple Saúde.

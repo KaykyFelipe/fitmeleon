@@ -1,15 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { CountUp } from '@/components/count-up';
 import { Flame } from '@/components/onboarding/art';
-import { Cta } from '@/components/onboarding/controls';
 import { useSvgId } from '@/components/onboarding/use-svg-id';
-import { useCard } from '@/components/profile/card';
-import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import { streak } from '@/profile/stats';
@@ -17,6 +14,7 @@ import type { Activity } from '@/profile/types';
 import { fonts, mix, themed, useTheme } from '@/theme';
 import { weekCounts } from '@/workouts/day';
 import { count } from '@/workouts/describe';
+import { SOURCE } from './health-sheet';
 
 const HEIGHT = 118;
 const FEET = 10;
@@ -24,8 +22,6 @@ const FEET = 10;
 const FULL = 10_000;
 const FIRE = '#ff7a2e';
 const BAR = 25;
-
-export const SOURCE = Platform.OS === 'ios' ? 'Apple Saúde' : Platform.OS === 'android' ? 'Health Connect' : 'app de saúde do celular';
 
 /** Fundo do cartão: a cor entra pelo canto de cima. O quadro por fora é que preenche: no iPhone, 100% no desenho desconta as margens do cartão. */
 function Wash({ from, to }: { from: string; to: string }) {
@@ -65,38 +61,33 @@ function Trail({ lit, color }: { lit: number; color: string }) {
   );
 }
 
-/** Passos do dia, na cor do tipo de treino. Sem a conexão de saúde não há número: o cartão convida a conectar. */
-export function StepsCard({ steps, color, onConnect }: { steps: number | null; color: string; onConnect: () => void }) {
+/** O número de passos: ainda lendo (`undefined`), sem registro neste dia (`null`) ou a contagem. `off`: nada ligado. */
+export type Steps = number | null | undefined | 'off';
+
+/** Passos do dia, na cor do tipo de treino. Sem nenhuma fonte ligada, o cartão convida a conectar; com uma, o toque mostra de onde eles vêm. */
+export function StepsCard({ steps, color, onPress }: { steps: Steps; color: string; onPress: () => void }) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
-  const inside = (
-    <>
-      <Wash from={mix(color, colors.card, 0.58)} to={mix(color, colors.card, 0.82)} />
-      <View style={styles.head}>
-        <MaterialCommunityIcons name="shoe-print" size={17} color={lift(color, 0.35)} />
-        <Text style={styles.title}>Passos</Text>
-      </View>
-      {steps === null ? (
-        <Text style={styles.connect} maxFontSizeMultiplier={1.2}>
-          Conectar
-        </Text>
-      ) : (
-        <CountUp to={steps} format={(n) => n.toLocaleString('pt-BR')} style={styles.steps} />
-      )}
-      <Trail lit={steps === null ? 0 : Math.min(FEET, Math.round((steps / FULL) * FEET))} color={color} />
-    </>
-  );
-  const box = [styles.box, { borderColor: mix(color, colors.card, 0.45) }];
-  if (steps !== null)
-    return (
-      <View style={styles.half} accessible accessibilityLabel={`${steps.toLocaleString('pt-BR')} passos`}>
-        <View style={box}>{inside}</View>
-      </View>
-    );
+  const n = typeof steps === 'number' ? steps : null;
+  const said = steps === 'off' ? `conectar com o ${SOURCE}` : steps === undefined ? 'lendo' : n === null ? 'sem registro neste dia' : n.toLocaleString('pt-BR');
   return (
     <View style={styles.half}>
-      <Tap style={box} onPress={onConnect} accessibilityLabel={`Passos: conectar com o ${SOURCE}`}>
-        {inside}
+      <Tap style={[styles.box, { borderColor: mix(color, colors.card, 0.45) }]} onPress={onPress} accessibilityLabel={`Passos: ${said}`}>
+        <Wash from={mix(color, colors.card, 0.58)} to={mix(color, colors.card, 0.82)} />
+        <View style={styles.head}>
+          <MaterialCommunityIcons name="shoe-print" size={17} color={lift(color, 0.35)} />
+          <Text style={styles.title}>Passos</Text>
+        </View>
+        {steps === 'off' ? (
+          <Text style={styles.connect} maxFontSizeMultiplier={1.2}>
+            Conectar
+          </Text>
+        ) : n === null ? (
+          <Text style={styles.steps}>{steps === undefined ? ' ' : '–'}</Text>
+        ) : (
+          <CountUp to={n} format={(k) => k.toLocaleString('pt-BR')} style={styles.steps} />
+        )}
+        <Trail lit={n === null ? 0 : Math.min(FEET, Math.round((n / FULL) * FEET))} color={color} />
       </Tap>
     </View>
   );
@@ -159,27 +150,7 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
   );
 }
 
-/** Enquanto a conexão de saúde não existe, diz a verdade: o que vai chegar, de onde e que só a pessoa vê. */
-export function HealthSheet({ visible, onClose, color }: { visible: boolean; onClose: () => void; color: string }) {
-  const { colors } = useTheme();
-  const card = useCard();
-  const styles = useStyles();
-  return (
-    <Sheet visible={visible} onClose={onClose} title="Passos e calorias">
-      <Text style={card.text}>
-        Eles vêm do {SOURCE}, que já conta sozinho. A conexão ainda está em construção: quando ficar pronta, você autoriza uma vez e os números aparecem aqui.
-      </Text>
-      <View style={styles.private}>
-        <MaterialCommunityIcons name="lock-outline" size={18} color={colors.textSecondary} />
-        <Text style={[card.text, styles.flex]}>Só você vê. Nada da sua saúde é publicado sozinho.</Text>
-      </View>
-      <Cta label="Entendi" onPress={onClose} color={color} />
-    </Sheet>
-  );
-}
-
 const useStyles = themed(({ colors }) => ({
-  flex: { flex: 1 },
   /** Metade certa da linha, seja qual for o texto. */
   half: { flex: 1, minWidth: 0 },
   box: { height: HEIGHT, borderRadius: 22, borderWidth: 1, paddingVertical: 13, paddingHorizontal: 14, overflow: 'hidden' },
@@ -201,5 +172,4 @@ const useStyles = themed(({ colors }) => ({
   bars: { height: BAR, flexDirection: 'row', alignItems: 'flex-end', gap: 3.5, marginTop: 4 },
   /** As barras se ajustam à largura do cartão, até 7 pontos cada uma. */
   bar: { flex: 1, maxWidth: 7 },
-  private: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 }));
