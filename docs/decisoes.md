@@ -145,6 +145,7 @@
 | 25/12/2026 | Conectar abre direto a tela do Apple Saúde ou do Health Connect, sem uma tela genérica do app antes. As Configurações ganham uma seção com o nome do app de cada celular e uma chave para cada dado. | Cliente |
 | 25/12/2026 | O cadastro pede só passos, treinos e calorias, que o app já usa. Batimentos, peso e sono saem até terem uso. | Proposta do desenvolvimento |
 | 25/12/2026 | Passos e calorias da saúde são lidos na hora e nunca saem do celular. No banco fica só o registro do consentimento. | Proposta do desenvolvimento |
+| 25/12/2026 | A festa da Sequência ganha sons de conquista. São compostos para o Fitmeleon, no espírito dos do Duolingo, sem copiar nenhum. | Cliente pediu os sons; a composição é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

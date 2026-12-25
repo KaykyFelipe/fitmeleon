@@ -383,7 +383,8 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 - **Quando abre sozinha:** depois de salvar um treino, na musculação, no registro à mão ou no fim da corrida. O primeiro treino da semana mostra a festa inteira. Nos outros dias, o primeiro treino do dia mostra a versão curta: a chama se forma no lugar e o dia acende. O segundo treino do mesmo dia não abre nada. Um treino antigo só abre a tela se fizer a sequência crescer.
 - **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola da semana anterior para a nova, e o cartão da semana sobe. Uma brasa salta da chama, cai no dia e o acende.
 - **O número** fica fora da chama e forma uma peça só com o texto, "12 semanas seguidas", centrada embaixo dela. O texto vai em duas linhas, da altura do número.
-- **Sem fazer esperar:** um toque em qualquer lugar pula para o fim. Tocar na chama mostra a festa de novo.
+- **Sons:** próprios do Fitmeleon, feitos em código. A faísca, o gole, a pele rachando, o estouro e o número rolando têm cada um o seu, e o dia aceso fecha com um toque de conquista. Só tocam depois de um treino ou ao rever a festa; quem só abre a tela não ouve nada. Não param a música da pessoa e respeitam o modo silencioso do iPhone.
+- **Sem fazer esperar:** um toque em qualquer lugar pula para o fim, e só a conquista toca. Tocar na chama mostra a festa de novo.
 - **Pelo cartão em Treinos ou no Perfil:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhuma semana, a chama aparece apagada.
 - **Depois da corrida,** a tela abre por cima do resumo, e Continuar volta para ele.
 - Congelar a sequência não existe por enquanto. A ofensiva, que conta dias, fica para depois.
@@ -585,6 +586,7 @@ Garmin Connect: depois da versão 1
 | Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
+| Sons | `expo-audio` | Só para tocar os sons do app, sem pedir o microfone. Os arquivos saem de `ferramentas/sons/gerar.py` |
 | Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |
 | Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |

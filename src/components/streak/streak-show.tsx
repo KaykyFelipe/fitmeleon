@@ -12,6 +12,7 @@ import { fonts, SHOW, themed, TIME, useTheme } from '@/theme';
 import { back, out, part } from './pace';
 import { RISE, SIGN, usePlace } from './place';
 import { Reels } from './reels';
+import { useShowSound } from './sound';
 import { Stage } from './stage';
 import { WeekDays } from './week-days';
 
@@ -47,24 +48,45 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
   const start = full ? 0 : SHOW.short;
   const clock = useSharedValue<number>(reduce ? SHOW.end : start);
   const buzz = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const sound = useShowSound();
+  const chimed = useRef(false);
 
   useEffect(() => {
-    if (reduce) return;
+    chimed.current = false;
+    if (reduce) {
+      if (target !== null) sound.chime();
+      return;
+    }
+    // Quem só veio olhar não ouve nada.
+    if (full || target !== null) sound.open(full);
     clock.set(start);
     clock.set(withTiming(SHOW.end, { duration: SHOW.end - start, easing: Easing.linear }));
     const marks: [number, () => void][] = [
       ...(full ? ([[SHOW.bait + SHOW.lick, haptic.tap], [SHOW.crack, haptic.select], [SHOW.crack + 260, haptic.select], [SHOW.blaze, haptic.success], [SHOW.rolled, haptic.select]] as [number, () => void][]) : []),
-      ...(target !== null ? ([[SHOW.touch, haptic.success]] as [number, () => void][]) : []),
+      ...(target !== null
+        ? ([[SHOW.ember, sound.day], [SHOW.touch, () => {
+            chimed.current = true;
+            haptic.success();
+          }]] as [number, () => void][])
+        : []),
       [SHOW.words, () => setDone(true)],
     ];
     const timers = marks.map(([at, run]) => setTimeout(run, at - start));
     buzz.current = timers;
-    return () => timers.forEach(clearTimeout);
-  }, [again, clock, full, reduce, start, target]);
+    return () => {
+      timers.forEach(clearTimeout);
+      sound.hush();
+    };
+  }, [again, clock, full, reduce, sound, start, target]);
 
   const skip = () => {
     // sem isso, o celular continuaria vibrando pela cena que a pessoa pulou
     buzz.current.forEach(clearTimeout);
+    // Pulou antes de o dia acender: a conquista toca agora. Depois disso, ela termina sozinha.
+    if (!chimed.current) {
+      sound.hush();
+      if (target !== null) sound.chime();
+    }
     cancelAnimation(clock);
     clock.set(SHOW.end);
     setDone(true);
