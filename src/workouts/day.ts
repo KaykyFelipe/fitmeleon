@@ -1,7 +1,7 @@
 import type { Activity } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
-import { addDays, formatHours, startOfWeek } from '../profile/stats.ts';
+import { addDays, formatHours } from '../profile/stats.ts';
 import { volumeKg } from './describe.ts';
 import { footMeters, isRide, kmh, rideMeters } from './run-kinds.ts';
 
@@ -119,15 +119,5 @@ export function dayDiscs(activities: Activity[], modality: WorkoutModality, day:
     // No ritmo, menos é melhor.
     const share = !n || all.length === 0 ? 0 : kind === 'pace' ? Math.min(...all) / n : n / Math.max(...all);
     return { label: LABELS[kind], value, unit, share };
-  });
-}
-
-/** Treinos de cada uma das últimas semanas, da mais antiga até a atual. */
-export function weekCounts(activities: Activity[], now: Date, weeks = 8): number[] {
-  const current = startOfWeek(now);
-  return Array.from({ length: weeks }, (_, i) => {
-    const from = addDays(current, (i - weeks + 1) * 7);
-    const to = addDays(from, 7);
-    return activities.filter((a) => a.startAt >= from && a.startAt < to).length;
   });
 }

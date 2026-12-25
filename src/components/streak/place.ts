@@ -16,7 +16,7 @@ export const DAY_ROW = 100;
 
 /** O letreiro, em partes do tamanho do número: o texto em duas linhas ao lado, da altura dele. */
 export const SIGN = { text: 0.34, line: 0.45, gap: 0.15 };
-/** Largura do texto do letreiro ("seguidas") e de um algarismo largo. */
+/** Largura do texto do letreiro ("seguidos") e de um algarismo largo. */
 const WORD = 1.5;
 const DIGIT = 0.65;
 

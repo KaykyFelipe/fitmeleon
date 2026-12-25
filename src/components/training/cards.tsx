@@ -10,10 +10,9 @@ import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
-import { streak } from '@/profile/stats';
+import { streak, weekGrid } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, themed, useTheme } from '@/theme';
-import { weekCounts } from '@/workouts/day';
 import { count } from '@/workouts/describe';
 
 const HEIGHT = 118;
@@ -21,7 +20,6 @@ const FEET = 10;
 /** Dez pegadas acesas: um número redondo para o desenho, não uma recomendação de saúde. */
 const FULL = 10_000;
 const FIRE = '#ff7a2e';
-const BAR = 25;
 
 /** Fundo do cartão: a cor entra pelo canto de cima. O quadro por fora é que preenche: no iPhone, 100% no desenho desconta as margens do cartão. */
 function Wash({ from, to }: { from: string; to: string }) {
@@ -93,55 +91,42 @@ export function StepsCard({ steps, color, onPress }: { steps: Steps; color: stri
   );
 }
 
-/** A chama, o número de semanas seguidas e os treinos das últimas oito em barrinhas. Conta todos os tipos de treino. */
+/** A chama, os dias seguidos e a semana em sete pontos, cada um na cor do treino. Conta todos os tipos. */
 export function StreakMini({ activities, now }: { activities: Activity[]; now: Date }) {
-  const { colors, dark } = useTheme();
+  const { colors, modalities } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
-  const { weeks } = streak(activities, now);
-  const bars = weekCounts(activities, now);
-  const most = Math.max(4, ...bars);
-  const id = useSvgId('fogo');
+  const { days } = streak(activities, now);
+  const week = weekGrid(activities, now);
   const narrow = useWindowDimensions().width < 370;
   return (
     <View style={styles.half}>
       <Tap
         style={[styles.box, { borderColor: mix(FIRE, colors.card, 0.66) }]}
         onPress={() => router.push('/sequencia')}
-        accessibilityLabel={`Sequência: ${count(weeks, 'semana seguida', 'semanas seguidas')}. Treinos nas últimas ${bars.length} semanas: ${bars.join(', ')}. Abrir a Sequência`}>
+        accessibilityLabel={`Sequência: ${count(days, 'dia seguido', 'dias seguidos')}. Nesta semana, ${count(week.filter((d) => d.modality).length, 'dia de treino', 'dias de treino')}. Abrir a Sequência`}>
         <Wash from={mix(FIRE, colors.card, 0.74)} to={mix(FIRE, colors.card, 0.9)} />
         <Text style={styles.title}>Sequência</Text>
         <View style={[styles.row, narrow && styles.tight]}>
-          <View style={[styles.flame, weeks === 0 && styles.off]}>
+          <View style={[styles.flame, days === 0 && styles.off]}>
             <Flame size={narrow ? 38 : 50} />
           </View>
           <View style={styles.chart}>
-            <View style={styles.weeks}>
-              <Text style={[styles.count, weeks > 99 && styles.small]} maxFontSizeMultiplier={1.1}>
-                {weeks}
+            <View style={styles.streak}>
+              <Text style={[styles.count, days > 99 && styles.small]} maxFontSizeMultiplier={1.1}>
+                {days}
               </Text>
               <Text style={styles.unit} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                {weeks === 1 ? 'semana' : narrow && weeks > 9 ? 'sem.' : 'semanas'}
+                {days === 1 ? 'dia' : 'dias'}
               </Text>
             </View>
-            <View style={styles.bars} aria-hidden>
-              {bars.map((n, i) => {
-                const height = n === 0 ? 3 : 6 + (n / most) * (BAR - 6);
-                const last = i === bars.length - 1;
-                return (
-                  <Animated.View key={i} style={styles.bar} entering={reduce ? undefined : FadeInDown.duration(220).delay(250 + i * 45)}>
-                    <Svg width="100%" height={height}>
-                      <Defs>
-                        <LinearGradient id={`${id}${i}`} x1="0" y1="0" x2="0" y2="1">
-                          <Stop offset="0" stopColor={last ? '#ffd35c' : dark ? '#a5642a' : '#f0b984'} />
-                          <Stop offset="1" stopColor={last ? '#ff5140' : dark ? '#7a4a20' : '#dd9a5f'} />
-                        </LinearGradient>
-                      </Defs>
-                      <Rect width="100%" height={height} rx={n === 0 ? 1.5 : 3} fill={n === 0 ? (dark ? '#5a3c22' : '#f0d3b8') : `url(#${id}${i})`} />
-                    </Svg>
-                  </Animated.View>
-                );
-              })}
+            <View style={styles.week} aria-hidden>
+              {week.map((d, i) => (
+                <Animated.View
+                  key={i} entering={reduce ? undefined : FadeInDown.duration(220).delay(250 + i * 45)}
+                  style={[styles.dot, { backgroundColor: d.modality ? modalities[d.modality].color : mix(FIRE, colors.card, d.future ? 0.72 : 0.5) }, d.today && styles.today]}
+                />
+              ))}
             </View>
           </View>
         </View>
@@ -165,11 +150,12 @@ const useStyles = themed(({ colors }) => ({
   off: { opacity: 0.4 },
   chart: { flex: 1, minWidth: 0 },
   /** Na altura e no tamanho do número de passos, ao lado. */
-  weeks: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginTop: 2 },
+  streak: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginTop: 2 },
   count: { fontFamily: fonts.title, fontSize: 28, lineHeight: 33, letterSpacing: -0.5, color: colors.text },
   small: { fontSize: 22 },
   unit: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 16, color: colors.soft },
-  bars: { height: BAR, flexDirection: 'row', alignItems: 'flex-end', gap: 3.5, marginTop: 4 },
-  /** As barras se ajustam à largura do cartão, até 7 pontos cada uma. */
-  bar: { flex: 1, maxWidth: 7 },
+  /** Os sete pontos se ajustam à largura do cartão. */
+  week: { height: 25, flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 4 },
+  dot: { flex: 1, maxWidth: 10, aspectRatio: 1, borderRadius: 5 },
+  today: { transform: [{ scale: 1.25 }] },
 }));

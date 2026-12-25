@@ -9,7 +9,7 @@ import { useMyActivities } from '@/profile/data';
 import { dropShow, waitingShow } from '@/profile/streak-show';
 import { themed, useTheme } from '@/theme';
 
-/** A Sequência em tela cheia: abre sozinha quando um treino acende a semana ou o dia, e também pelo cartão em Treinos. */
+/** A Sequência em tela cheia: abre sozinha quando um treino acende o dia, e também pelo cartão em Treinos. */
 export default function StreakScreen() {
   const { colors } = useTheme();
   const styles = useStyles();

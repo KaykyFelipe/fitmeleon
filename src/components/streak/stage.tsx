@@ -1,4 +1,4 @@
-import { BlurMask, Canvas, Circle, Group, interpolateColors, LinearGradient, Oval, Path, RadialGradient, vec } from '@shopify/react-native-skia';
+import { BlurMask, Canvas, Circle, Group, interpolateColors, LinearGradient, Oval, Path, RadialGradient, RoundedRect, vec } from '@shopify/react-native-skia';
 import { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -6,7 +6,8 @@ import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming, type S
 import { useReduceMotion } from '@/lib/motion';
 import { SHOW, useTheme, type WorkoutModality } from '@/theme';
 import { fireShape } from './fire';
-import { back, both, lerp, out, part, there } from './pace';
+import { flight } from './coin';
+import { back, both, lerp, out, part, shake, there } from './pace';
 import { FLAME, HEART, type Place } from './place';
 
 /** As folhas do ícone do app, nas medidas de assets/images/icon.png. O apoio dele é o meio da borda de baixo. */
@@ -172,6 +173,60 @@ function Spit({ i, from, top, to, clock }: { i: number; from: { x: number; y: nu
   );
 }
 
+/** Fagulha que a ficha deixa para trás enquanto sobe em brasa. */
+function Drip({ i, at, size, clock }: { i: number; at: { x: number; y: number }; size: number; clock: Clock }) {
+  const born = SHOW.leap + 30 + i * 42;
+  const side = i % 2 ? 1 : -1;
+  const k = useDerivedValue(() => part(clock.get(), born, born + 420));
+  const c = useDerivedValue(() => ({ x: at.x + side * size * (0.2 + 0.12 * i + 0.5 * k.get()), y: at.y - flight(born, size).up - size * 0.3 * k.get() + size * 2 * k.get() ** 2 }));
+  const r = useDerivedValue(() => (k.get() > 0 && k.get() < 1 ? 2.8 * (1 - k.get()) : 0));
+  return <Circle c={c} r={r} color={i % 2 ? '#ffd35c' : FIRE} />;
+}
+
+/** Lasca que voa do lugar onde a ficha bateu: um risco que gira, sobe e cai. */
+function Splinter({ i, count, at, size, clock, color }: { i: number; count: number; at: { x: number; y: number }; size: number; clock: Clock; color: string }) {
+  // Quase tudo sai para os lados e para cima, como em um respingo.
+  const angle = -Math.PI * (0.04 + (0.92 * i) / (count - 1)) + ((i * 37) % 10) / 60;
+  const far = size * (1.5 + ((i * 53) % 10) / 8);
+  const long = 3 + (i % 3) * 2;
+  const k = useDerivedValue(() => part(clock.get(), SHOW.land, SHOW.land + 620 + (i % 4) * 90));
+  const transform = useDerivedValue(() => {
+    const d = size * 0.75 + far * out(k.get());
+    return [
+      { translateX: at.x + Math.cos(angle) * d }, { translateY: at.y + Math.sin(angle) * d * 0.95 + size * 1.7 * k.get() ** 2 },
+      { rotate: angle + k.get() * (i % 2 ? 5 : -5) }, { scale: 1 - 0.6 * k.get() ** 2 },
+    ];
+  });
+  const opacity = useDerivedValue(() => (k.get() > 0 ? 1 - part(k.get(), 0.6, 1) : 0));
+  return (
+    <Group transform={transform} opacity={opacity}>
+      {i % 3 === 0 ? <Circle cx={0} cy={0} r={3} color={color} /> : <RoundedRect x={-long} y={-1.8} width={long * 2} height={3.6} r={1.8} color={color} />}
+    </Group>
+  );
+}
+
+/** O clarão e a onda do baque. O meio fica vazado, para não lavar a ficha. */
+function Impact({ at, size, clock, color }: { at: { x: number; y: number }; size: number; clock: Clock; color: string }) {
+  const flash = useDerivedValue(() => (clock.get() >= SHOW.land ? (1 - part(clock.get(), SHOW.land, SHOW.land + 320)) ** 2 * 0.9 : 0));
+  const k = useDerivedValue(() => out(part(clock.get(), SHOW.land, SHOW.land + 520)));
+  const r = useDerivedValue(() => size * (0.5 + 1.5 * k.get()));
+  const thick = useDerivedValue(() => 6 * (1 - k.get()));
+  const seen = useDerivedValue(() => (k.get() > 0 && k.get() < 1 ? 1 - k.get() * 0.4 : 0));
+  // O calor do buraco enquanto a ficha é forjada.
+  const heat = useDerivedValue(() => part(clock.get(), SHOW.touch, SHOW.touch + 90) * (1 - part(clock.get(), SHOW.leap + 60, SHOW.land - 200)) * 0.9);
+  return (
+    <>
+      <Circle c={at} r={size * 1.5} opacity={heat}>
+        <RadialGradient c={vec(at.x, at.y)} r={size * 1.5} colors={['#ff9d2e00', '#ff9d2e00', '#ff9d2ecc', '#ff7a2e00']} positions={[0, 0.32, 0.36, 1]} />
+      </Circle>
+      <Circle c={at} r={size * 2.4} opacity={flash}>
+        <RadialGradient c={vec(at.x, at.y)} r={size * 2.4} colors={['#ffc75a00', '#ffc75a00', '#ffc75ae6', '#ff9d2e00']} positions={[0, 0.2, 0.25, 1]} />
+      </Circle>
+      <Circle c={at} r={r} style="stroke" strokeWidth={thick} color={color} opacity={seen} />
+    </>
+  );
+}
+
 type Props = {
   clock: Clock;
   place: Place;
@@ -181,7 +236,7 @@ type Props = {
   modality: WorkoutModality | null;
   /** Uma brasa da chama acende o dia. */
   lights: boolean;
-  /** Nenhuma semana seguida: a chama fica apagada. */
+  /** Nenhum dia seguido: a chama fica apagada. */
   out: boolean;
 };
 
@@ -298,10 +353,10 @@ export function Stage({ clock, place, full, modality, lights, out: cold }: Props
     const t = clock.get();
     const { x, y, scale } = heart.get();
     const calm = part(t, SHOW.settle, SHOW.rolled);
-    // Um sopro quando ela assenta, outro quando o número para e outro quando a brasa salta.
+    // Um sopro quando ela assenta, outro quando o número para, outro quando a brasa salta e o último com o baque da ficha.
     const late = Math.max(0, t - SHOW.settle);
     const land = t > SHOW.settle ? 0.09 * Math.exp(-late / 130) * Math.sin(late / 48) : 0;
-    const puff = land + 0.07 * there(part(t, SHOW.rolled - 60, SHOW.rolled + 260)) + (lights ? 0.08 * there(part(t, SHOW.ember - 90, SHOW.ember + 210)) : 0);
+    const puff = land + 0.07 * there(part(t, SHOW.rolled - 60, SHOW.rolled + 260)) + (lights ? 0.08 * there(part(t, SHOW.ember - 90, SHOW.ember + 210)) + 0.1 * shake(t - SHOW.land, 170, 60) : 0);
     return [
       { translateX: x }, { translateY: y }, { rotate: (sway.get() - 0.5) * 3 * calm * TURN },
       { scaleX: scale * (1 + puff * 0.5) }, { scaleY: scale * (1 + puff + sway.get() * 0.03 * calm) },
@@ -398,6 +453,13 @@ export function Stage({ clock, place, full, modality, lights, out: cold }: Props
         </Group>
       </Group>
       {lights && !reduce && [4, 3, 2, 1, 0].map((i) => <Spit key={i} i={i} from={spit(0.3, 0.42)} top={spit(1.05, 0.02)} to={ball} clock={clock} />)}
+      {lights && !reduce && (
+        <>
+          <Impact at={ball} size={ball.size} clock={clock} color={lift(prey, 0.2)} />
+          {[0, 1, 2, 3, 4, 5].map((i) => <Drip key={i} i={i} at={ball} size={ball.size} clock={clock} />)}
+          {Array.from({ length: 18 }, (_, i) => <Splinter key={i} i={i} count={18} at={ball} size={ball.size} clock={clock} color={paints[i % paints.length]} />)}
+        </>
+      )}
       {!cold && !reduce && [0, 1, 2, 3, 4, 5].map((i) => <Ember key={i} i={i} place={place} air={air} clock={clock} />)}
     </Canvas>
   );

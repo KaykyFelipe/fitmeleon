@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
-import { dayDiscs, dayName, daysBetween, weekCounts } from './day.ts';
+import { dayDiscs, dayName, daysBetween } from './day.ts';
 
 const NOW = new Date(2026, 11, 22, 19);
 const at = (day: number, month = 11, year = 2026) => new Date(year, month, day, 7);
@@ -59,10 +59,4 @@ test('os tracinhos comparam com o melhor dia dos últimos 30', () => {
   const list = [workout(at(22), { sets: load(50) }), workout(at(10), { sets: load(100) }), workout(at(1, 10), { sets: load(500) })];
   assert.equal(dayDiscs(list, 'gym', NOW)[1].share, 0.5);
   assert.equal(dayDiscs(list, 'gym', at(10))[1].share, 1);
-});
-
-test('mini gráfico: treinos por semana, de segunda a domingo', () => {
-  // 22/12/2026 é uma terça: a semana começou no dia 21.
-  assert.deepEqual(weekCounts([workout(at(22)), workout(at(20)), workout(at(14)), workout(at(13))], NOW, 3), [1, 2, 1]);
-  assert.equal(weekCounts([], NOW).length, 8);
 });

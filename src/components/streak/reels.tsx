@@ -34,7 +34,7 @@ function Reel({ digits, size, color, clock, late }: { digits: string[]; size: nu
   );
 }
 
-/** O número de semanas em rodas, como um contador antigo. A das unidades dá uma volta a mais. */
+/** O número de dias em rodas, como um contador antigo. A das unidades dá uma volta a mais. */
 export function Reels({ from, to, size, color, clock }: { from: number; to: number; size: number; color: string; clock: SharedValue<number> }) {
   const wheels = reels(from, to);
   const blank = wheels.length - String(from).length;
