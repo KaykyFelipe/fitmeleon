@@ -37,7 +37,7 @@ const [MIN_CARD, MAX_CARD] = [88, 132];
  */
 type Drawing = { id: string; size: number; bottom: number; right: number; clear: number };
 const DRAWINGS: Record<WorkoutModality, Drawing> = {
-  gym: { id: 'remada-curvada', size: 0.96, bottom: 0, right: -10, clear: 0.76 },
+  gym: { id: 'remada-curvada', size: 0.92, bottom: 0, right: -14, clear: 0.76 },
   run: { id: 'corrida', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
   crossfit: { id: 'kettlebell-swing', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
   home: { id: 'flexao', size: 1.3, bottom: -0.16, right: 4, clear: 0.98 },
@@ -48,7 +48,7 @@ export type Rect = { x: number; y: number; width: number; height: number };
 type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; clock: SharedValue<number>; onPick: (from: Rect) => void };
 
 function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps) {
-  const { colors, modalities } = useTheme();
+  const { modalities } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
   const place = useRef<ComponentRef<typeof View>>(null);
@@ -68,9 +68,9 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
             <Mark modality={sport} size={mark} />
           </View>
           <View style={[styles.figure, { right: at.right, bottom: height * at.bottom }]}>
-            <MoveFigure id={at.id} color={colors.text} size={wide} clock={clock} />
+            <MoveFigure id={at.id} color={color} size={wide} clock={clock} />
           </View>
-          <View style={[styles.words, big ? styles.low : styles.middle]}>
+          <View style={[styles.words, big ? styles.high : styles.middle]}>
             <Text style={[styles.name, { fontSize: size, lineHeight: size * 1.2 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
               {modalityLabel(sport)}
             </Text>
@@ -182,7 +182,8 @@ const useStyles = themed(({ colors }) => ({
   mark: { position: 'absolute' },
   figure: { position: 'absolute' },
   words: { position: 'absolute', left: 20, right: 0, gap: 4 },
-  low: { bottom: 18 },
+  /** No cartão grande o nome fica em cima: embaixo passam as anilhas e os pés do manequim. */
+  high: { top: 18 },
   middle: { top: 0, bottom: 0, justifyContent: 'center' },
   name: { fontFamily: fonts.title, letterSpacing: -0.3, color: colors.onColor },
   line: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.onColor, opacity: 0.86 },

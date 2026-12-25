@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LEGAL_DATE, type LegalDocument } from '@/legal/documents';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
-/** Tela de leitura dos Termos de Uso e da Política de Privacidade. */
+/** Tela de leitura dos Termos de Uso, da Política de Privacidade e dos créditos. */
 export function LegalScreen({ document }: { document: LegalDocument }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -25,7 +25,7 @@ export function LegalScreen({ document }: { document: LegalDocument }) {
         <Text style={styles.title} accessibilityRole="header">
           {document.title}
         </Text>
-        <Text style={styles.text}>Versão de teste, de {LEGAL_DATE}. O texto ainda vai passar por revisão jurídica.</Text>
+        {!document.final && <Text style={styles.text}>Versão de teste, de {LEGAL_DATE}. O texto ainda vai passar por revisão jurídica.</Text>}
         <Text style={styles.text}>{document.intro}</Text>
         {document.sections.map((section) => (
           <View key={section.title} style={styles.section}>

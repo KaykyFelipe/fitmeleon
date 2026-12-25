@@ -79,7 +79,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Menu "…":** cresce do ponto tocado, em vidro e sem cor nenhuma, e abre para baixo ou para cima conforme o espaço, sempre inteiro na tela. No que é seu, só **Excluir**, com uma pergunta antes: o próprio menu vira a pergunta. No dos outros, denunciar, com motivo, e bloquear, que as lojas de apps exigem. O bloqueio some com posts e comentários dos dois lados e se desfaz em Configurações. O dono do post também exclui comentários nele.
 - **Comentário excluído** leva as curtidas dele. As respostas continuam, com o aviso "A mensagem respondida não está mais aqui".
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
-- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Em Treinos e na Evolução ele não aparece: na Evolução, cobriria os números.
+- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Aparece e some no lugar, sem pular. Em Treinos e na Evolução ele não aparece: na Evolução, cobriria os números.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -193,10 +193,11 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Biblioteca de exercícios.** Abre por "criar ficha". 109 movimentos (87 de musculação e 22 funcionais), na mesma lista da escolha de exercícios, com busca, equipamento e músculo. O mesmo exercício com outro equipamento é outro exercício, com a própria carga: supino reto na barra, com halteres e na máquina. A página do exercício tem o manequim fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. O manequim mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
-**O manequim.** Um corpo em 3D, com rosto e de short, faz cada exercício no aparelho certo: a torre da polia com placas e roldana, os trilhos do Smith, o banco, a barra com anilhas. Os músculos que trabalham acendem na cor do tipo, o principal mais forte.
+**O manequim.** Um corpo em 3D, com rosto, cabelo raspado e short, mostra a anatomia de verdade: cada músculo separado do vizinho, com as fibras na direção certa e o tendão claro nas pontas. Ele faz cada exercício no aparelho certo: a torre da polia com placas e roldana, os trilhos do Smith, o banco, a barra com anilhas. As mãos fecham no que seguram. Os músculos que trabalham acendem na cor do tipo, o principal mais forte, com as fibras à vista. O short nunca some: no glúteo e na coxa, a cor aparece através dele. Nos cartões da página dos tipos, acendem na cor do cartão.
 
-- As imagens são próprias. O corpo sai do MakeHuman, que é de uso livre (CC0), e as poses, os aparelhos e a luz foram feitos para o Fitmeleon. Nada vem de outro app nem de banco de imagens.
-- Cada exercício é uma folha de 16 quadros, que vai e volta. Nas listas aparece um quadro só, parado, para a tela rolar leve. Quem pede menos movimento no aparelho vê sempre o quadro parado.
+- As imagens são próprias. O corpo sai do MakeHuman, que é de uso livre (CC0). A posição dos músculos sai do BodyParts3D, uma base de anatomia que aceita uso comercial com crédito (CC BY 4.0). O volume, as fibras, o rosto, as poses, os aparelhos e a luz foram feitos para o Fitmeleon. Nada vem de outro app nem de banco de imagens.
+- O crédito ao BodyParts3D é obrigatório. Fica em Configurações, **Créditos**, com a frase que a licença pede.
+- Cada exercício é uma folha de 16 quadros, que vai e volta. Movimento que não tem volta anda em círculo, sempre para a frente: a corrida, com a passada completa em 24 quadros, e o double under. Nas listas aparece um quadro só, parado, para a tela rolar leve. Quem pede menos movimento no aparelho vê a posição final do exercício, parada. A imagem parada aparece primeiro, e o movimento começa quando a folha termina de carregar.
 - As imagens são cinzas, e a cor do músculo é posta na hora. Por isso servem nos dois modos e nos quatro tipos. Ficam em `assets/moves`, `assets/body` e `assets/gear`, dentro do app, e funcionam sem internet. Exercício novo no catálogo precisa da imagem dele, gerada por `ferramentas/manequim`.
 
 **Treino ao vivo.** É o que abre no botão ▶ de uma ficha de Musculação e em "Treinar sem ficha". O registro à mão continua disponível dentro dele, para quem já treinou. Com um treino aberto, a tela mostra "Continuar o treino aberto".
@@ -434,7 +435,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Momento | Comportamento |
 |---|---|
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
-| Novo post nas outras abas | Some em 180 ms e volta com mola |
+| Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
 | Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
 | Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. A tela do tipo já está pronta embaixo |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |

@@ -10,7 +10,8 @@ export const LEGAL_DATE = '24 de dezembro de 2026';
 export const CONTACT = 'fitmeleon.app@gmail.com';
 
 export type LegalSection = { title: string; paragraphs: string[] };
-export type LegalDocument = { title: string; intro: string; sections: LegalSection[] };
+/** `final`: o texto não é jurídico e não espera revisão, como o dos créditos. */
+export type LegalDocument = { title: string; intro: string; sections: LegalSection[]; final?: true };
 
 export const TERMS: LegalDocument = {
   title: 'Termos de Uso',

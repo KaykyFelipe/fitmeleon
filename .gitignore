@@ -57,5 +57,6 @@ public/canvaskit.wasm
 ferramentas/manequim/v/
 ferramentas/manequim/base/
 ferramentas/manequim/out/
+ferramentas/manequim/corpo/
 ferramentas/manequim/cat.json
 __pycache__/

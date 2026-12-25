@@ -10,7 +10,7 @@ RAIZ=../..
 
 if [ ! -x v/bin/python ]; then
   python3 -m venv v
-  v/bin/pip -q install bpy numpy pillow
+  v/bin/pip -q install bpy numpy pillow scipy
 fi
 
 # O corpo do MakeHuman e os pesos dos ossos: uso livre (CC0).
@@ -21,6 +21,23 @@ for t in caucasian-male-young universal-male-young-maxmuscle-averageweight unive
   baixar "makehuman/master/makehuman/data/targets/macrodetails/$t.target" "targets/macrodetails/$t.target"
 done
 for f in rig weights; do baixar "mpfb2/master/src/mpfb/data/rigs/standard/$f.game_engine.json" "rigs/$f.game_engine.json"; done
+
+# Os músculos: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+BP=https://dbarchive.biosciencedbc.jp/data/bodyparts3d/LATEST
+if [ ! -d base/bodyparts3d/isa_BP3D_4.0_obj_99 ]; then
+  mkdir -p base/bodyparts3d
+  for t in isa partof; do curl -sf -m 300 -o "base/bodyparts3d/${t}_element_parts.txt" "$BP/${t}_element_parts.txt"; done
+  # São 142 MB e a conexão deles costuma cair: tenta de novo de onde parou.
+  for _ in $(seq 40); do curl -sf -C - -o base/bodyparts3d/isa.zip "$BP/isa_BP3D_4.0_obj_99.zip" && break; unzip -tq base/bodyparts3d/isa.zip >/dev/null 2>&1 && break; sleep 3; done
+  unzip -q -o base/bodyparts3d/isa.zip -d base/bodyparts3d
+fi
+
+# O corpo com a anatomia encaixada e pintada. Apague a pasta corpo para refazer.
+if [ ! -f corpo/pele.npz ]; then
+  mkdir -p corpo
+  cc -O3 -shared -fPIC -o corpo/rast.so rast.c -lm
+  for passo in malha encaixe anatomia textura cor; do v/bin/python "$passo.py"; done
+fi
 
 node --input-type=module -e "
   import { writeFileSync } from 'node:fs';

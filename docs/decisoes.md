@@ -124,6 +124,10 @@
 | 24/12/2026 | Os filtros abrem em painéis de vidro que nascem do botão, com o camaleão na borda, e as folhas que sobem de baixo também viram vidro. | Cliente pediu a identidade do app e o vidro; o desenho é proposta do desenvolvimento |
 | 24/12/2026 | A ação principal da ficha fica no alto, à direita, e a de adicionar flutua embaixo, em vidro. Saem os botões grandes do rodapé. | Cliente pediu outra forma e outro lugar; o desenho é proposta do desenvolvimento |
 | 24/12/2026 | O site continua com o boneco em linhas, guardado em `site/desenhos`. | Proposta do desenvolvimento |
+| 25/12/2026 | O botão de Novo post aparece e some no lugar, sem pular. | Cliente |
+| 25/12/2026 | O manequim ganha o nível de detalhe do Hevy: anatomia, fibras, rosto, cabelo e mais resolução. O desenho é próprio. | Cliente |
+| 25/12/2026 | A posição dos músculos vem do BodyParts3D, que aceita uso comercial com crédito (CC BY 4.0). O app ganha a página Créditos, em Configurações. | Proposta do desenvolvimento |
+| 25/12/2026 | A corrida mostra a passada completa e segue sempre para a frente, em vez de ir e voltar. | Cliente pediu para corrigir a corrida; o ciclo é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

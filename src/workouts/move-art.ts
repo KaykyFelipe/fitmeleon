@@ -1,7 +1,7 @@
 // Gerado junto com as imagens de assets/moves. Não mude à mão.
 
-/** `sheet` e `lit`: a folha de quadros do corpo e a do músculo aceso. `still` e `stillLit`: as imagens paradas, para as listas. */
-export type MoveArt = { sheet: number; lit: number; still: number; stillLit: number };
+/** `sheet` e `lit`: a folha de quadros do corpo e a do músculo aceso. `still` e `stillLit`: as imagens paradas, para as listas. `loop`: anda em círculo, com esse tanto de quadros. */
+export type MoveArt = { sheet: number; lit: number; still: number; stillLit: number; loop?: number };
 
 /** Quadros de cada movimento, da posição inicial à final. */
 export const FRAMES = 16;
@@ -582,6 +582,7 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     lit: require('@/assets/moves/double-under-lit.webp'),
     still: require('@/assets/moves/double-under-still.webp'),
     stillLit: require('@/assets/moves/double-under-still-lit.webp'),
+    loop: 16,
   },
   'toes-to-bar': {
     sheet: require('@/assets/moves/toes-to-bar.webp'),
@@ -648,6 +649,7 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     lit: require('@/assets/moves/corrida-lit.webp'),
     still: require('@/assets/moves/corrida-still.webp'),
     stillLit: require('@/assets/moves/corrida-still-lit.webp'),
+    loop: 24,
   },
   'remo': {
     sheet: require('@/assets/moves/remo.webp'),
