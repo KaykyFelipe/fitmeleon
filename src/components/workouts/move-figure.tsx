@@ -42,18 +42,20 @@ export function useMoveClock(active = true): SharedValue<number> {
   return clock;
 }
 
-type LayersProps = { body: number; lit: number; color: string; width: number; height: number; onLoad?: () => void };
+type LayersProps = { body: number; lit: number; color: string; width: number; height: number; onLoad?: (part: 'body' | 'lit') => void; later?: boolean };
 
-/** A cor do músculo por baixo e o corpo por cima: no lugar do músculo aceso, a imagem do corpo só tem a luz e a sombra dele. */
-const Layers = ({ body, lit, color, width, height, onLoad }: LayersProps) => (
+/** A cor do músculo por baixo e o corpo por cima: no lugar do músculo aceso, a imagem do corpo só tem a luz e a sombra dele. `later`: espera as imagens menores da tela. */
+const Layers = ({ body, lit, color, width, height, onLoad, later }: LayersProps) => (
   <>
-    <Image source={lit} style={[styles.layer, { width, height }]} contentFit="fill" tintColor={color} allowDownscaling={false} />
-    <Image source={body} style={[styles.layer, { width, height }]} contentFit="fill" allowDownscaling={false} onLoad={onLoad} />
+    <Image source={lit} style={[styles.layer, { width, height }]} contentFit="fill" tintColor={color} allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => onLoad?.('lit')} />
+    <Image source={body} style={[styles.layer, { width, height }]} contentFit="fill" allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => onLoad?.('body')} />
   </>
 );
 
 function Moving({ art, color, size, clock }: { art: MoveArt; color: string; size: number; clock: SharedValue<number> }) {
-  const [ready, setReady] = useState(false);
+  // Só com as duas folhas prontas: sozinho, o corpo apareceria com o músculo vazado.
+  const [loaded, setLoaded] = useState({ body: false, lit: false });
+  const ready = loaded.body && loaded.lit;
   const loop = art.loop !== undefined;
   const frames = art.loop ?? FRAMES;
   const rows = Math.ceil(frames / COLUMNS);
@@ -65,7 +67,7 @@ function Moving({ art, color, size, clock }: { art: MoveArt; color: string; size
     <>
       {!ready && <Layers body={art.still} lit={art.stillLit} color={color} width={size} height={size} />}
       <Animated.View style={[{ width: size * COLUMNS, height: size * rows, opacity: ready ? 1 : 0 }, frame]}>
-        <Layers body={art.sheet} lit={art.lit} color={color} width={size * COLUMNS} height={size * rows} onLoad={() => setReady(true)} />
+        <Layers body={art.sheet} lit={art.lit} color={color} width={size * COLUMNS} height={size * rows} onLoad={(part) => setLoaded((was) => ({ ...was, [part]: true }))} later />
       </Animated.View>
     </>
   );

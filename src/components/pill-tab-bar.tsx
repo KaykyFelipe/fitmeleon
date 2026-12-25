@@ -116,7 +116,7 @@ function NewPostButton({ color, bottom, collapse, away }: { color: string; botto
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
-  const gone = useSharedValue(0);
+  const gone = useSharedValue(Number(away));
   useEffect(() => {
     gone.set(reduce ? Number(away) : withTiming(Number(away), { duration: TIME.fade }));
   }, [away, gone, reduce]);
