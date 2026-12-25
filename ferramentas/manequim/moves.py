@@ -226,7 +226,7 @@ def solto(p,s,dir=None,**k):
 OH=dict(lean=0,chest=0,look=0)
 # a barra parte de perto do queixo, com o cotovelo embaixo dela e um pouco à frente, contorna o rosto e termina em cima da cabeça
 DEV=keys((0,dict(STAND,lean=-3,chest=-7,look=-8,shrug=-2,hand=via((.24,.40,-.89),(-.40,.18,.90),(0,-.05,1),reach=12,off=.02)(.31))),(.42,dict(STAND,lean=-3,chest=-9,look=-9,shrug=-1,hand=via((.74,.50,-.45),(-.40,.12,.91),(0,0,1))(.32))),(.72,dict(STAND,lean=-1,chest=-5,look=-3,shrug=2,hand=via((.80,.42,.42),(-.32,-.06,.95),(0,-.1,1))(.32))),(1,solto(dict(STAND,**{**OH,'hand':cima(.32,.035)}),.32)))
-ex('desenvolvimento',DEV,BB(),28,6)
+ex('desenvolvimento',liso(DEV,.75),BB(),28,6)
 ex('desenvolvimento-com-halteres',vivo(ab(dict(STAND,hand=dict(alt=62,frt=22,fa=(.04,0,1),axis=(1,0,0),flip=-1)),dict(hand=dict(alt=166,frt=5,fa=(-.16,0,1),axis=(1,0,0),flip=-1))),lean=(-1,-2,0),chest=(-4,-6,-1),look=(-2,-4,2),hf=(.004,.012,0),shrug=(-2,0,7),bend=(6,-2),hu=(-.005,-.004,-.003)),DB(),25,6)
 ex('desenvolvimento-na-maquina',vivo(ab(dict(SEAT,hand=dict(alt=60,frt=14,fa=(.02,0,1),axis=(1,0,0),flip=-1)),dict(hand=dict(alt=163,frt=20,fa=(-.10,0,1),axis=(1,0,0),flip=-1))),chest=(-3,-4,0),look=(-2,2),shrug=(-2,0,6)),both(SB,STACK(-.62),LEVERS((.52,-.52,1.35),None,.10,-.62)),32,8)
 UP=dict(hip=(0,.60),lean=-6,chest=-6,look=-2,foot=dict(at=(.24,.46,F),out=18))
