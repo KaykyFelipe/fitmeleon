@@ -51,6 +51,7 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 | `look.py`, `frame.py`, `bake.py` | Luz, materiais, músculos acesos e câmera |
 | `previa.py`, `filme.py` | Mostram uma pose ou o movimento inteiro antes de gerar |
 | `conferir.py`, `angulos.py` | Medem a pose: se a mão chega, se o pé escorrega e os ângulos de cada junta |
+| `saltos.py` | Mede o movimento: cotovelo ou joelho que pula de um quadro para o outro e antebraços que se cruzam |
 | `final.py`, `body.py`, `equip.py` | Desenham os quadros em `out/` |
 | `pack.py`, `packbody.py`, `gearpack.py`, `index.py` | Juntam os quadros e escrevem os índices |
 

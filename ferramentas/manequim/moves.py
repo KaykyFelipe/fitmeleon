@@ -91,6 +91,20 @@ def preso(a,b,**d):
     Assim o braço começa esticado de verdade, com a escápula cedendo ao peso."""
     b=dict(a,**b); A,B=(fixa(vivo(lambda t,p=p:p,**d)(x))['hand'] for p,x in((a,0),(b,1)))
     return vivo(lambda t:dict(mix({k:v for k,v in a.items() if k!='hand'},{k:v for k,v in b.items() if k!='hand'},t),hand=mix(A,B,t)),**{k:v for k,v in d.items() if k not in('bend','reach')})
+def liso(f,w=.8,N=120):
+    """O mesmo caminho em velocidade mais igual: onde o corpo anda muito em pouco tempo entram mais quadros, e nada salta de um para o outro."""
+    c=[]
+    def r(t):
+        if not c:
+            V=[]; a=None
+            for i in range(N+1):
+                OS.solve(f(i/N)); b=[tuple(map(float,v)) for q in 'lr' for v in (OS.elbow[q],OS.X['hand_'+q],OS.knee[q],OS.ank[q])]+[tuple(map(float,OS.X['spine_03']))]
+                if a: V.append(max(math.dist(x,y) for x,y in zip(a,b)))
+                a=b
+            V=[sum(V[max(0,i-3):i+4])/len(V[max(0,i-3):i+4]) for i in range(N)]; m=sum(V)/N; d=0; c.append(0)
+            for v in V: d+=w*v/m+1-w; c.append(d)
+        x=t*c[-1]; i=next((i for i in range(N) if c[i+1]>=x),N-1); return f(min(1,(i+(x-c[i])/(c[i+1]-c[i]))/N))
+    return r
 def ex(name,pose,gear=None,az=35,el=8,**k): M[name]=dict(pose=pose,gear=gear or (lambda g,m,t:None),az=az,el=el,**k)
 # ---- aparelhos por exercício
 def BB(**k): return lambda g,m,t:g.barbell(P(0,*m.gripfu),**k)
@@ -196,16 +210,27 @@ PLANK=lambda su,**k:(lambda an:dict(hip=(-.92+.985*C(an),.13+.985*S(an)),lean=90
 FL=lambda s,f:dict(at=(s,f,.0),axis=(1,0,0),pole=(.6,-1,.05),flip=-1,dir=(0,1,0),curl=FLAT,thumb=(-10,0,0),off=.036); FLX=lambda su:PLANK(su,hand=FL(.36,.37)); SU=acha(FLX,168,.45,.72)
 ex('flexao',vivo(lambda t:FLX(.275+(SU-.275)*t),chest=(-3,0,3),look=(-6,2),reach=(-22,-6,8)),None,52,14)
 # ---- ombros
-def passa(a,b,f):
-    """Em linha reta, com um desvio para a frente no meio: a barra contorna o rosto."""
-    def r(t): p=mix(a,b,t); h=p['hand']; return dict(p,hand=dict(h,at=(h['at'][0],h['at'][1]+4*f*t*(1-t),h['at'][2])))
-    return r
+# a barra que sobe por dentro do braço: cada ponto diz para onde vão braço, antebraço e mão. Guiar só a mão faz o cotovelo saltar quando ela passa rente ao ombro
+def via(ua,fa,dir,reach=10,off=.03): return lambda s:dict(ua=ua,fa=fa,dir=dir,s=s,axis=(1,0,0),flip=-1,reach=reach,off=off)
+ALTA=via((1,-.12,.05),(-.72,.35,-.60),(0,.5,-.85)) # puxada alta, cotovelo para fora
+VOLTA_=via((.93,-.05,-.38),(-.88,.30,.36),(0,.55,.83)) # o cotovelo cai por fora
+BAIXO=via((.62,.22,-.76),(-.52,.22,.82),(0,.1,1)) # passa por baixo da barra
+CHEGA=via((.34,.72,-.62),(-.04,-.62,.76),(0,-.35,.94),reach=28,off=.015) # e vem para a frente, com a barra perto do pescoço
+QUEIXO=via((.36,.80,-.48),(-.02,-.30,.95),(0,-.15,1),reach=22,off=.02)
+def OMBRO(p,s): return dict(p,hand=via((.16,.92,-.34),(.10,-.90,.42),(0,-.75,.66),reach=34,off=.0)(s)) # barra no ombro, cotovelo à frente, escápula aberta
+SAI=via((.55,.62,-.55),(-.25,-.05,.97),(0,-.2,1)) # sai rente ao rosto
+TESTA=via((.62,.45,.35),(-.30,-.10,.95),(0,-.25,1))
+def solto(p,s,dir=None,**k):
+    """A mesma pose, com o braço dito por direções."""
+    OS.solve(p); v=lambda w:(float(w[0]),-float(w[1]),float(w[2])); E=OS.elbow['l']; fa=v((lambda w:w/((w@w)**.5))(OS.X['hand_l']-E)); return dict(p,hand=via(v((E-OS.sh['l'])/.293),fa,dir or (0,fa[1],fa[2]),**k)(s))
 OH=dict(lean=0,chest=0,look=0)
-ex('desenvolvimento',vivo(passa(dict(STAND,lean=-3,chest=-5,look=-6,hand=bar(.31,.16,1.635,(.2,.3,-1))),fixa(dict(STAND,**{**OH,'hand':cima(.32,.035)})),.085),chest=(-2,-6,0),look=(-2,-9,3),hf=(.004,.016,-.002),shrug=(-2,0,7),hu=(-.005,-.004,-.003)),BB(),28,6)
+# a barra parte de perto do queixo, com o cotovelo embaixo dela e um pouco à frente, contorna o rosto e termina em cima da cabeça
+DEV=keys((0,dict(STAND,lean=-3,chest=-7,look=-8,shrug=-2,hand=via((.24,.40,-.89),(-.40,.18,.90),(0,-.05,1),reach=12,off=.02)(.31))),(.42,dict(STAND,lean=-3,chest=-9,look=-9,shrug=-1,hand=via((.74,.50,-.45),(-.40,.12,.91),(0,0,1))(.32))),(.72,dict(STAND,lean=-1,chest=-5,look=-3,shrug=2,hand=via((.80,.42,.42),(-.32,-.06,.95),(0,-.1,1))(.32))),(1,solto(dict(STAND,**{**OH,'hand':cima(.32,.035)}),.32)))
+ex('desenvolvimento',DEV,BB(),28,6)
 ex('desenvolvimento-com-halteres',vivo(ab(dict(STAND,hand=dict(alt=62,frt=22,fa=(.04,0,1),axis=(1,0,0),flip=-1)),dict(hand=dict(alt=166,frt=5,fa=(-.16,0,1),axis=(1,0,0),flip=-1))),lean=(-1,-2,0),chest=(-4,-6,-1),look=(-2,-4,2),hf=(.004,.012,0),shrug=(-2,0,7),bend=(6,-2),hu=(-.005,-.004,-.003)),DB(),25,6)
 ex('desenvolvimento-na-maquina',vivo(ab(dict(SEAT,hand=dict(alt=60,frt=14,fa=(.02,0,1),axis=(1,0,0),flip=-1)),dict(hand=dict(alt=163,frt=20,fa=(-.10,0,1),axis=(1,0,0),flip=-1))),chest=(-3,-4,0),look=(-2,2),shrug=(-2,0,6)),both(SB,STACK(-.62),LEVERS((.52,-.52,1.35),None,.10,-.62)),32,8)
 UP=dict(hip=(0,.60),lean=-6,chest=-6,look=-2,foot=dict(at=(.24,.46,F),out=18))
-ex('desenvolvimento-no-smith',vivo(ab(dict(UP,hand=bar(.39,.125,1.215,(.2,.3,-1))),dict(hand=fixa(dict(UP,hand=cima(.39,.125)))['hand'])),chest=(-3,-5,0),look=(-3,-6,2),shrug=(-2,0,6)),both(BACKREST((0,.60),-6,.80),SMITH(.125,h=1.98)),32,8)
+ex('desenvolvimento-no-smith',vivo(ab(dict(UP,hand=bar(.39,.125,1.262,(1.1,1,-1))),dict(hand=fixa(dict(UP,hand=cima(.39,.125)))['hand'])),chest=(-3,-5,0),look=(-3,-6,2),shrug=(-2,0,6)),both(BACKREST((0,.60),-6,.80),SMITH(.125,h=1.98)),32,8)
 # o braço sobe um pouco à frente do corpo, na linha da escápula, até a altura do ombro
 lat=lambda t,frt=None:lado(5+84*t,curva(t,[(0,6),(.5,12),(1,17)]) if frt is None else frt,curva(t,[(0,168),(.5,161),(1,155)]),rel=1)
 LEVA=dict(lean=(2,0,-1),chest=(3,0,-3),look=(3,0,-1),shrug=(-3,-1,6),bend=(8,0,-10),hf=(-.004,.006),hu=(-.005,-.004,-.003)) # o ombro puxa e a mão vem atrás
@@ -451,8 +476,8 @@ ex('agachamento-com-salto',keys((0,JDN),(.3,dict(JDN,hip=(-.17,.80),lean=30,ches
 FK=lambda t:0
 PX=dict(dir=(0,0,-1)); VR=dict(dir=(0,1,0)); AP=dict(dir=(0,-.5,.87)); AL=dict(dir=(0,-.25,1))
 apoio=lambda p,s=.30:fixa(dict(p,hand=rel(s,.10,.02,(.25,1,-.35),**AP))) # barra nos ombros, cotovelo alto
-FS=dict(hip=(-.25,.55),lean=26,chest=16,look=2,foot=SF); EMP=dict(hip=(.01,1.058),lean=0,chest=-3,look=0,foot=SF); THB=apoio(FS); THS=apoio(EMP); THP=fixa(dict(EMP,chest=0,hand=cima(.33,.035,**AL)))
-ex('thruster',keys((0,THB),(.25,apoio(mix(FS,EMP,.5))),(.5,THS),(.74,dict(EMP,hand=bar(.32,.165,1.86,(.6,.8,-.8),**AL))),(1,THP)),BB(),32,6)
+FS=dict(hip=(-.25,.55),lean=26,chest=16,look=2,foot=SF); EMP=dict(hip=(.01,1.058),lean=0,chest=-3,look=0,foot=SF); 
+ex('thruster',liso(keys((0,OMBRO(dict(FS),.30)),(.25,OMBRO(dict(mix(FS,EMP,.5)),.30)),(.46,OMBRO(dict(EMP),.30)),(.54,dict(EMP,chest=-4,look=-3,hand=QUEIXO(.30))),(.64,dict(EMP,chest=-5,look=-4,hand=SAI(.31))),(.80,dict(EMP,chest=-4,look=-3,hand=TESTA(.32))),(1,solto(dict(EMP,chest=0,hand=cima(.33,.035)),.33,(0,-.25,1))))),BB(),32,6)
 BL=lambda f,u,s=.13:dict(at=(s,f,u),axis=(0,.3,1),pole=(.8,.1,-1),flip=1,curl=(26,28,20),thumb=(0,0,0),off=.0)
 WB=dict(FS,look=0,hand=BL(.26,.93)); WS=dict(EMP,look=-12,hand=BL(.27,1.45)); WU=dict(hip=(0,1.10),lean=0,chest=-4,look=-26,foot=dict(SF,at=(.20,0,.15),pitch=28,toe=-28),hand=BL(.19,2.21))
 ex('wall-ball',keys((0,WB),(.55,WS),(1,WU)),lambda g,m,t:g.ball((Vector(m.grip['l'])+Vector(m.grip['r']))/2+Vector((0,-.03,.02)),.135,'rubber'),38,6)
@@ -473,22 +498,24 @@ def ttb(t):
     return dict(HG,hip=h,lean=-45*t,chest=-40*t,look=-8-14*t,foot=dict(at=(.07,h[0]+r*S(a),h[1]-r*C(a)),free=40-20*t,out=2,pole=(0,C(a),S(a))))
 ex('toes-to-bar',ttb,BAR(2.36,.80),48,4)
 MF=dict(at=(.06,-.06,1.48),free=40,out=2); MT=lambda x:dict(hip=(-.05,x),lean=8,chest=7,look=4,foot=dict(MF,at=(.06,-.12,x-.96)),hand=bar(.33,0,2.36,(.5,-1,.1))); MU=MT(acha(MT,170,2.1,2.7))
-ex('muscle-up',keys((0,HG),(.42,dict(hip=(-.14,1.76),lean=-4,chest=-10,look=-6,foot=dict(at=(.06,.02,.86),free=40,out=2),hand=bar(.35,0,2.36,(.6,-.5,-1)))),(.64,dict(hip=(-.20,2.02),lean=24,chest=22,look=6,foot=dict(at=(.06,.06,1.10),free=40,out=2),hand=bar(.34,0,2.36,(.6,-1,.35)))),(1,MU)),BAR(2.36,.70),35,4)
+ex('muscle-up',liso(keys((0,HG),(.42,dict(hip=(-.14,1.76),lean=-4,chest=-10,look=-6,foot=dict(at=(.06,.02,.86),free=40,out=2),hand=bar(.35,0,2.36,(.6,-.5,-1)))),(.64,dict(hip=(-.20,2.02),lean=24,chest=22,look=6,foot=dict(at=(.06,.06,1.10),free=40,out=2),hand=bar(.34,0,2.36,(.6,-1,.35)))),(1,MU))),BAR(2.36,.70),35,4)
 HS=lambda su:dict(hip=(0,su+.5),lean=180,chest=180,look=196,foot=dict(at=(.07,.02,su+.5+.975),free=55,out=2,pole=(0,-1,.0)),hand=dict(at=(.31,-.08,.0),axis=(1,0,0),pole=(.6,.9,.2),flip=1,dir=(0,-1,0),curl=FLAT,thumb=(-10,0,0),off=.036)); HT=acha(HS,169,.45,.80)
 ex('handstand-push-up',lambda t:mix(HS(.385),HS(HT),t),None,150,4)
 PE_=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0,pole=(.24,1,0)); AG=dict(at=(.22,0,F),out=20,pitch=0,toe=0,pole=(.24,1,0)); FLR=dict(hip=(-.33,.6),lean=55,chest=49,look=18,foot=PE_)
 EXTN=dict(hip=(.03,1.10),lean=-6,chest=-9,look=-2,foot=dict(at=(.15,-.03,.16),out=12,pitch=34,toe=-34,pole=(.24,1,0)))
-LG=lambda s,f,**k:pend(s,f,pole=(1,-.7,.1),**k); estica=lambda s:fixa(dict(EXTN,hand=LG(s,.17)))
+LG=lambda s,f,**k:pend(s,f,pole=(1,-.7,.1),**k); estica=lambda s:solto(dict(EXTN,hand=LG(s,.17)),s)
 def puxa(s,tc,depois,f2=0):
     """Do chão à ponta do pé com o braço esticado e a barra rente à perna; só então o corpo entra debaixo dela."""
     F2=lambda p:dict(p,foot2=dict(p['foot'])) if f2 else p
     a=keys((0,F2(pega(dict(FLR,hand=LG(s,.085))))),(.5,F2(dict(DM,hip=(-.27,.90),lean=50,chest=45,foot=PE_,hand=LG(s,.125)))),(1,F2(dict(EXTN,hand=LG(s,.17))))); b=keys((0,F2(estica(s))),*[((t-tc)/(1-tc),p) for t,p in depois])
     return lambda t:a(t/tc) if t<=tc else b((t-tc)/(1-tc))
-ex('snatch',puxa(.50,.42,[(.66,dict(hip=(-.10,.90),lean=10,chest=6,look=0,foot=dict(AG,at=(.19,-.01,F)),hand=bar(.50,.24,1.40,(1,-.6,.1)))),(1,fixa(dict(hip=(-.25,.53),lean=33,chest=22,look=6,foot=AG,hand=cima(.50,.05,pole=(.8,.2,-.6)))))]),BB(),34,6)
-CLN=apoio(dict(hip=(-.25,.57),lean=26,chest=16,look=2,foot=AG))
-ex('clean',puxa(.30,.42,[(.68,dict(hip=(-.08,.92),lean=8,chest=4,look=0,foot=dict(AG,at=(.19,-.01,F)),hand=bar(.30,.25,1.22,(1,-.6,-.2),**VR))),(1,CLN)]),BB(),34,6)
-JR=dict(hip=(.0,1.058),lean=0,chest=-3,look=0,foot=dict(PE_),foot2=dict(PE_)); F2=lambda p:dict(p,foot2=dict(p['foot']))
-ex('clean-and-jerk',puxa(.31,.27,[(.43,dict(JR,hip=(-.05,.99),lean=6,chest=3,hand=bar(.31,.25,1.29,(1,-.6,-.2),**VR))),(.58,apoio(JR,.31)),(.76,dict(JR,hip=(0,1.02),foot=dict(PE_,at=(.13,.14,F)),foot2=dict(PE_,at=(.14,-.20,.10),pitch=18,toe=-18),hand=bar(.33,.165,1.83,(.6,.8,-.8),**AL))),(1,fixa(dict(hip=(0,.90),lean=0,chest=0,look=0,foot=dict(at=(.12,.36,F),out=8,pitch=0,toe=0,pole=(.1,1,0)),foot2=dict(at=(.12,-.50,.15),out=6,pitch=46,toe=-46,pole=(.1,1,0)),hand=cima(.33,.035,**AL))))],1),BB(),34,6)
+ex('snatch',liso(puxa(.50,.42,[(.58,dict(hip=(-.05,1.0),lean=6,chest=3,look=0,foot=dict(AG,at=(.18,-.01,F+.02)),hand=via((1,-.10,-.10),(.02,.45,-.9),(0,.5,-.85))(.50))),(.70,dict(hip=(-.12,.86),lean=13,chest=9,look=1,foot=AG,hand=via((1,.02,-.12),(.05,.75,.62),(0,.5,.85))(.50))),(.83,dict(hip=(-.19,.68),lean=24,chest=16,look=4,foot=AG,hand=via((.95,.10,.32),(-.05,.05,1),(0,-.1,1))(.50))),(1,solto(dict(hip=(-.25,.53),lean=33,chest=22,look=6,foot=AG,hand=cima(.50,.05,pole=(.8,.2,-.6))),.50))])),BB(),34,6)
+CLN=dict(hip=(-.25,.57),lean=26,chest=16,look=2,foot=AG)
+ex('clean',liso(puxa(.30,.40,[(.56,dict(hip=(-.05,1.0),lean=6,chest=2,look=0,foot=dict(AG,at=(.18,-.01,F+.02)),hand=ALTA(.30))),(.69,dict(hip=(-.11,.88),lean=12,chest=6,look=0,foot=AG,hand=VOLTA_(.30))),(.80,dict(hip=(-.17,.74),lean=18,chest=10,look=0,foot=AG,hand=BAIXO(.30))),(.86,dict(hip=(-.21,.67),lean=22,chest=13,look=0,foot=AG,hand=CHEGA(.30))),(.93,OMBRO(dict(hip=(-.23,.62),lean=24,chest=14,look=1,foot=AG),.30)),(1,OMBRO(dict(CLN),.30))])),BB(),34,6)
+JR=dict(hip=(.0,1.044),lean=0,chest=-3,look=0,foot=dict(PE_),foot2=dict(PE_))
+ex('clean-and-jerk',liso(puxa(.31,.25,[(.35,dict(JR,hip=(-.03,1.03),lean=4,chest=1,hand=ALTA(.31))),(.42,dict(JR,hip=(-.05,.99),lean=5,chest=1,hand=VOLTA_(.31))),(.48,dict(JR,hip=(-.05,.985),lean=5,chest=0,hand=BAIXO(.31))),(.52,dict(JR,hip=(-.02,1.02),lean=2,chest=-2,hand=CHEGA(.31))),(.57,OMBRO(dict(JR),.31)),(.66,OMBRO(dict(JR,hip=(-.02,.985),lean=1,chest=-2),.31)),(.71,dict(JR,hip=(-.01,1.03),chest=-4,look=-3,hand=QUEIXO(.31))),
+ (.76,dict(JR,hip=(0,1.045),chest=-5,look=-4,foot=dict(PE_,at=(.13,.10,F)),foot2=dict(PE_,at=(.14,-.14,.10),pitch=18,toe=-18),hand=SAI(.32))),(.86,dict(JR,hip=(0,.98),chest=-4,look=-3,foot=dict(PE_,at=(.12,.24,F)),foot2=dict(PE_,at=(.13,-.34,.12),pitch=32,toe=-32),hand=TESTA(.32))),
+ (1,solto(dict(hip=(0,.90),lean=0,chest=0,look=0,foot=dict(at=(.12,.36,F),out=8,pitch=0,toe=0,pole=(.1,1,0)),foot2=dict(at=(.12,-.50,.15),out=6,pitch=46,toe=-46,pole=(.1,1,0)),hand=cima(.33,.035)),.33,(0,-.25,1)))],1)),BB(),34,6)
 M['deadlift']=dict(M['levantamento-terra']); 
 def clm(t):
     p=PLANK(.62,hand=FL(.23,.50)); a=dict(p['foot']); b=dict(at=(.10,.02,.16),pitch=58,out=2,toe=-52,pole=(0,.5,-1)); p['hip']=(p['hip'][0],p['hip'][1]+.05); v=math.sin(math.pi*t); p['hip']=(p['hip'][0],p['hip'][1]+.02*v); f1,f2=mix(a,b,t),mix(b,a,t) # na troca, os dois pés saem do chão
@@ -520,7 +547,7 @@ ex('corrida',run,None,64,5)
 ERG=dict(look=2,foot=dict(at=(.12,.74,.32),pitch=-48,out=4,up=(0,S(48),C(48)),pole=(.15,.2,1)))
 def ergg(g,m,t): h=M['remo']['pose'](t)['hip']; g.cyl(P(0,-.75,.20),P(0,1.40,.28),.03,'metal'); g.box(P(0,h[0],h[1]-.125),(.30,.26,.06),None,'pad',.025); g.cyl(P(-.05,1.42,.42),P(.05,1.42,.42),.24,'rubber',bev=.02); g.cyl(P(-.055,1.42,.42),P(.055,1.42,.42),.15,'frame',bev=.01); [g.box(P(x*.13,.84,.30),(.12,.03,.28),Matrix.Rotation(math.radians(-42),3,'X'),'rubber',.01) for x in(-1,1)]; f,u=m.gripfu; g.cyl(P(-.24,f,u),P(.24,f,u),.016); g.cable(P(0,f,u),P(0,1.34,.62)); g.cyl(P(-.25,-.72,.03),P(.25,-.72,.03),.026,'frame'); g.cyl(P(0,-.72,.03),P(0,-.72,.20),.026,'frame'); g.cyl(P(-.25,1.42,.05),P(.25,1.42,.05),.026,'frame'); g.cyl(P(0,1.42,.05),P(0,1.42,.20),.026,'frame')
 RM=lambda hf,le,**h:fixa(dict(ERG,hip=(hf,.40),lean=le,chest=le,**h))
-ex('remo',keys((0,RM(.16,28,hand=sag(80,170,2,s=.20))),(.48,RM(-.15,20,hand=sag(74,170,2,s=.20))),(.68,RM(-.235,2,hand=sag(66,166,2,s=.20))),(1,dict(ERG,hip=(-.235,.40),lean=-20,chest=-18,hand=bar(.20,-.17,.72,(.5,-1,-.1))))),ergg,58,10)
+ex('remo',liso(keys((0,RM(.16,28,hand=sag(80,170,2,s=.20))),(.48,RM(-.15,20,hand=sag(74,170,2,s=.20))),(.68,RM(-.235,2,hand=sag(66,166,2,s=.20))),(1,dict(ERG,hip=(-.235,.40),lean=-20,chest=-18,hand=bar(.20,-.17,.72,(.5,-1,-.1)))))),ergg,58,10)
 CF=dict(at=(.07,.23,.52),free=30,out=4,pole=(.35,1,.2)); CO=dict(hip=(-.12,1.02),lean=6,chest=2,look=-14,foot=CF); cg=lambda:dict(axis=(0,0,1),flip=1)
 CO=fixa(dict(CO,hand=dict(pend=(.0,.20),cima=1,cot=166,pole=(1,-.2,-.3),axis=(0,0,1),flip=1,dir=(-.5,1,0)))); CU=CO['hand']['at'][2]
 def climb(t): return mix(dict(CO,hand2=dict(at=(0,.20,CU-.13),axis=(0,0,1),dir=(-.5,1,0),pole=(1,-.2,-.5),flip=1)),dict(hip=(-.07,1.46),lean=-2,chest=-6,look=-12,foot=CF,hand=dict(at=(0,.20,CU),axis=(0,0,1),dir=(-.5,1,0),pole=(1,-.35,-.8),flip=1),hand2=dict(at=(0,.20,CU-.13),axis=(0,0,1),dir=(-.5,1,0),pole=(1,-.35,-.8),flip=1)),t)
@@ -532,7 +559,9 @@ BJ=fixa(dict(hip=(0,1.32),lean=0,chest=-4,look=-6,foot=dict(at=(.14,-.03,.34),pi
 BU=lambda s,f,u,d,p:dict(FL(s,f),at=(s,f,u),dir=d,pole=p)
 BS['hand']=BU(.27,.30,.66,(0,.55,-.84),(.6,-1,-.2))
 BR_=dict(hip=(.0,1.085),lean=3,chest=0,look=-2,foot=dict(at=(.15,-.02,.155),pitch=34,out=12,toe=-34,pole=PB),hand=BU(.25,.34,1.52,(0,.45,.9),(.7,-.2,-1)))
-ex('burpee',keys((0,BF),(.2,BA),(.46,BCR),(.66,BS),(.84,BR_),(1,BJ)),None,58,8)
+# o pulo que traz os pés: o quadril sobe e as pernas passam por baixo dele, sem o joelho raspar o chão
+BP=dict(hip=(-.10,.64),lean=98,chest=95,look=60,foot=dict(at=(.15,-.34,.20),pitch=58,out=8,toe=-34,pole=PB),hand=FL(.34,.37))
+ex('burpee',liso(keys((0,BF),(.2,BA),(.34,BP),(.48,BCR),(.66,BS),(.84,BR_),(1,BJ))),None,58,8)
 
 from quadros import CICLO,PARTES,DESCE
 for k_,n_ in CICLO.items(): M[k_]['ciclo']=n_
