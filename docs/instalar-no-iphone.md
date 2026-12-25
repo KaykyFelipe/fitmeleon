@@ -12,6 +12,11 @@ A Apple só permite compilar app de iPhone em um Mac. Por isso a compilação ro
 1. No GitHub, abra o repositório → **Settings → Secrets and variables → Actions → New repository secret**.
 2. Em **Name**, escreva `ENV_DO_APP`. Em **Secret**, cole o conteúdo inteiro do seu `.env`. Toque em **Add secret**.
 
+Não tem o `.env` neste computador? Se ele já foi enviado ao Expo, baixe de volta (não gasta geração):
+```bash
+npx eas-cli@latest env:pull preview --path .env
+```
+
 **A cada app novo:**
 1. Aba **Actions → Gerar o app para iPhone → Run workflow**, com a `main` escolhida.
 2. Quando terminar, abra a execução e baixe **Fitmeleon-iPhone**, no fim da página. Descompacte: o `.ipa` está dentro.

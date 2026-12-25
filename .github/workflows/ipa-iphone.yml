@@ -45,7 +45,7 @@ jobs:
             echo "As seis chaves do Firebase estão presentes."
             echo "CHAVES=sim" >> "$GITHUB_ENV"
           elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "::error::Cole o conteúdo do seu .env no segredo ENV_DO_APP (Settings → Secrets and variables → Actions)."
+            echo "::error::Cole o conteúdo do seu .env no segredo ENV_DO_APP (Settings → Secrets and variables → Actions). Sem o arquivo? npx eas-cli@latest env:pull preview --path .env"
             exit 1
           else
             echo "::warning::Sem as chaves: compila só para testar a receita e não entrega o .ipa."
