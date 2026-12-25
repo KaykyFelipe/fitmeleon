@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Cta, TextButton } from '@/components/onboarding/controls';
@@ -8,9 +8,9 @@ import { useReduceMotion } from '@/lib/motion';
 import { streak, weekGrid } from '@/profile/stats';
 import { phrase, type Spark } from '@/profile/streak-spark';
 import type { Activity } from '@/profile/types';
-import { fonts, SHOW, themed, TIME } from '@/theme';
+import { fonts, SHOW, themed, TIME, useTheme } from '@/theme';
 import { back, out, part } from './pace';
-import { LABEL, RISE, usePlace } from './place';
+import { RISE, SIGN, usePlace } from './place';
 import { Reels } from './reels';
 import { Stage } from './stage';
 import { WeekDays } from './week-days';
@@ -26,9 +26,10 @@ type Props = {
 
 /**
  * A Sequência em festa. Quando a semana acende, o camaleão pega a faísca do treino e engole; a pele dele racha, a luz sai
- * pelas frestas e estoura; o fogo se junta até virar a chama; o número rola e ele acende o dia com a língua. Um toque pula para o fim; tocar na chama repete.
+ * pelas frestas e estoura; o fogo se junta até virar a chama; o número rola e uma brasa salta dela para acender o dia. Um toque pula para o fim; tocar na chama repete.
  */
 export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) {
+  const { dark } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
   const { weeks } = streak(activities, now);
@@ -42,7 +43,7 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
   const latest = week.reduce((last, d, i) => (d.modality ? i : last), -1);
   const target = spark && !again ? spark.lit : again && latest >= 0 ? latest : null;
   const from = spark && !again ? spark.from : again ? Math.max(0, weeks - 1) : weeks;
-  const place = usePlace(target ?? today);
+  const place = usePlace(target ?? today, String(weeks).length);
   const start = full ? 0 : SHOW.short;
   const clock = useSharedValue<number>(reduce ? SHOW.end : start);
   const buzz = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -53,7 +54,7 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
     clock.set(withTiming(SHOW.end, { duration: SHOW.end - start, easing: Easing.linear }));
     const marks: [number, () => void][] = [
       ...(full ? ([[SHOW.bait + SHOW.lick, haptic.tap], [SHOW.crack, haptic.select], [SHOW.crack + 260, haptic.select], [SHOW.blaze, haptic.success], [SHOW.rolled, haptic.select]] as [number, () => void][]) : []),
-      ...(target !== null ? ([[SHOW.touch + SHOW.lick, haptic.success]] as [number, () => void][]) : []),
+      ...(target !== null ? ([[SHOW.touch, haptic.success]] as [number, () => void][]) : []),
       [SHOW.words, () => setDone(true)],
     ];
     const timers = marks.map(([at, run]) => setTimeout(run, at - start));
@@ -77,7 +78,7 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
 
   const label = useAnimatedStyle(() => {
     const k = out(part(clock.get(), SHOW.settle + 180, SHOW.settle + 180 + TIME.swap));
-    return { opacity: k, transform: [{ translateY: (1 - k) * 16 }] };
+    return { opacity: k, transform: [{ translateX: (1 - k) * -14 }] };
   });
   const number = useAnimatedStyle(() => {
     const k = part(clock.get(), SHOW.settle - 60, SHOW.settle + 160);
@@ -88,17 +89,29 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
     const k = out(part(clock.get(), SHOW.words, SHOW.words + TIME.swap));
     return { opacity: k, transform: [{ translateY: (1 - k) * 14 }] };
   });
-  const digits = String(weeks).length;
-  const size = place.flame * (digits > 2 ? 0.26 : digits > 1 ? 0.36 : 0.42);
-  const title = weeks === 0 ? 'Chama apagada' : weeks === 1 ? 'semana seguida' : 'semanas seguidas';
+  const size = place.number;
+  const plural = weeks === 1 ? '' : 's';
+  const text = { fontSize: Math.round(size * SIGN.text), lineHeight: Math.round(size * SIGN.line) };
 
   return (
     <Pressable style={styles.screen} onPress={done ? undefined : skip} accessible={false}>
-      <Animated.View style={[styles.line, { top: place.label, height: LABEL }, label]}>
-        <Text style={styles.title} accessibilityRole="header" accessibilityLabel={weeks === 0 ? title : `${weeks} ${title}`} maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit>
-          {title}
-        </Text>
-      </Animated.View>
+      {/* O número e o texto são uma peça só, centrada embaixo da chama. */}
+      <View
+        style={[styles.sign, { top: place.sign, height: size, gap: size * SIGN.gap }]}
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={weeks === 0 ? 'Chama apagada' : `${weeks} semana${plural} seguida${plural}`}>
+        {weeks > 0 && (
+          <Animated.View style={number}>
+            <Reels key={again} from={from} to={weeks} size={size} color={dark ? '#ffb23e' : '#d8440e'} clock={clock} />
+          </Animated.View>
+        )}
+        <Animated.View style={label}>
+          <Text style={[styles.title, text]} maxFontSizeMultiplier={1}>
+            {weeks === 0 ? 'Chama apagada' : `semana${plural}\nseguida${plural}`}
+          </Text>
+        </Animated.View>
+      </View>
       <Animated.View style={[styles.place, { top: place.card, left: place.side, right: place.side }, card]}>
         <WeekDays week={week} target={target} size={place.ball.size} clock={clock} />
       </Animated.View>
@@ -108,13 +121,8 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
         </Text>
       </Animated.View>
 
-      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} licks={target !== null} out={weeks === 0} />
+      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} lights={target !== null} out={weeks === 0} />
 
-      {weeks > 0 && (
-        <Animated.View style={[styles.line, { top: place.flameTop + place.flameTall * 0.71 - size * 0.58 }, number]} aria-hidden>
-          <Reels key={again} from={from} to={weeks} size={size} clock={clock} />
-        </Animated.View>
-      )}
       {done && weeks > 0 && !reduce && (
         <Pressable
           style={[styles.place, { top: place.flameTop, left: (place.width - place.flame) / 2, width: place.flame, height: place.flameTall }]}
@@ -134,9 +142,9 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
 
 const useStyles = themed(({ colors }) => ({
   screen: { ...StyleSheet.absoluteFill, backgroundColor: colors.background, overflow: 'hidden' },
-  line: { position: 'absolute', left: 0, right: 0, alignItems: 'center', justifyContent: 'center' },
+  sign: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   place: { position: 'absolute' },
-  title: { fontFamily: fonts.title, fontSize: 27, lineHeight: 34, color: colors.text },
+  title: { fontFamily: fonts.title, letterSpacing: -0.3, color: colors.text, includeFontPadding: false },
   words: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 23, color: colors.soft, textAlign: 'center', paddingHorizontal: 8 },
   foot: { position: 'absolute', gap: 4 },
 }));

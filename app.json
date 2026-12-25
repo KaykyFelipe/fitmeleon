@@ -21,6 +21,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "permissions": [
+        "android.permission.health.READ_STEPS",
         "android.permission.health.READ_EXERCISE",
         "android.permission.health.READ_EXERCISE_ROUTES",
         "android.permission.health.READ_DISTANCE",
@@ -50,12 +51,18 @@
       [
         "@kingstinct/react-native-healthkit",
         {
-          "NSHealthShareUsageDescription": "O Fitmeleon lê seus treinos, percursos, distância e calorias do app Saúde para montar suas atividades. Nada é publicado sem você tocar em Postar.",
+          "NSHealthShareUsageDescription": "O Fitmeleon lê seus passos, treinos, percursos, distância e calorias do app Saúde para mostrar o seu dia e montar suas atividades. Nada é publicado sem você tocar em Postar.",
           "NSHealthUpdateUsageDescription": false,
           "background": false
         }
       ],
       "react-native-health-connect",
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "O Fitmeleon usa o contador de passos do iPhone para mostrar quantos passos você deu no dia. Só você vê."
+        }
+      ],
       [
         "expo-image-picker",
         {

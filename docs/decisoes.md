@@ -138,6 +138,13 @@
 | 25/12/2026 | A figura do exercício aparece nítida desde o começo: a primeira pose vai em uma imagem própria, do mesmo tamanho dos quadros. | Cliente pediu para corrigir; a imagem própria é proposta do desenvolvimento |
 | 25/12/2026 | Os 109 movimentos do manequim ganham fluidez: o corpo inteiro acompanha, com quase o dobro de quadros e ritmo de treino. O app cresce cerca de 28 MB por causa disso. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
 | 25/12/2026 | O peito do manequim fica preso às costelas quando o braço sobe, sem esticar até o ombro. No clean and jerk, o cotovelo dá a volta por fora e por baixo da barra. A mesma revisão corrigiu desenvolvimento, clean, thruster, snatch, muscle-up, remo e burpee. | Cliente pediu o peito e o clean and jerk; a revisão achou os outros |
+| 25/12/2026 | Arrastar a ficha da direita para a esquerda mostra a lixeira, e um toque apaga direto. | Cliente; o Desfazer de seis segundos é proposta do desenvolvimento |
+| 25/12/2026 | Arrastar a tela da esquerda para a direita, de qualquer ponto, volta para "Qual é o treino?", nos quatro tipos. | Cliente |
+| 25/12/2026 | Na Sequência, o número sai de dentro da chama e fica ao lado do texto. O camaleão sai de cima do cartão da semana: quem acende o dia é uma brasa da chama. | Cliente pediu o número alinhado, sem a logo e de outra forma; o desenho é proposta do desenvolvimento |
+| 25/12/2026 | Os passos vêm do Apple Saúde no iPhone e do Health Connect no Android, que recebe os do Samsung Health. Quem não tem nenhum dos dois usa o contador do próprio celular. | Cliente |
+| 25/12/2026 | Conectar abre direto a tela do Apple Saúde ou do Health Connect, sem uma tela genérica do app antes. As Configurações ganham uma seção com o nome do app de cada celular e uma chave para cada dado. | Cliente |
+| 25/12/2026 | O cadastro pede só passos, treinos e calorias, que o app já usa. Batimentos, peso e sono saem até terem uso. | Proposta do desenvolvimento |
+| 25/12/2026 | Passos e calorias da saúde são lidos na hora e nunca saem do celular. No banco fica só o registro do consentimento. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
@@ -150,4 +157,5 @@
 | Quais são os links do app na App Store e no Google Play? | Preencher em `site/config.mjs` quando o app for publicado. |
 | O ícone e a abertura do app também trocam para a logo nova? | Trocar, para o app e o site mostrarem a mesma marca. Precisa do arquivo original do rosto, em SVG ou PNG grande. |
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
+| A Política de Privacidade cita os passos? | Incluir. Hoje ela lista treinos, percursos, distância e calorias; os passos aparecem só no cadastro, nas Configurações e na tela do Apple Saúde. Mudar o texto pede um novo aceite a todas as pessoas, no app e no site. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |

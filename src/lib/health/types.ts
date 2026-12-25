@@ -1,4 +1,5 @@
 import type { Point } from '@/lib/geo';
+import type { HealthPart } from '@/lib/steps/types';
 
 export type HealthSource = 'apple_health' | 'health_connect';
 
@@ -24,13 +25,29 @@ export type ImportedRun = {
   routeStatus: RouteStatus;
 };
 
+/** Treino gravado por um relógio ou outro app, só com o que a conta das calorias do dia usa. */
+export type HealthWorkout = { startAt: Date; durationS: number; calories: number };
+
+/** O que pedir ao celular: os passos, as calorias dos treinos ou as corridas com percurso. */
+export type HealthNeed = HealthPart | 'workouts';
+
 export type HealthAvailability = 'available' | 'unavailable' | 'needs_update';
 
 export interface HealthService {
   readonly source: HealthSource | null;
   availability(): Promise<HealthAvailability>;
-  /** Pede acesso de leitura aos dados usados na prova: treinos, percurso, distância e calorias. */
-  requestAccess(): Promise<boolean>;
+  /**
+   * Abre a tela de permissão do próprio Apple Saúde ou Health Connect e devolve o que a pessoa liberou.
+   * No iPhone não dá para saber: volta tudo o que foi pedido.
+   * Falha quando o app foi instalado sem acesso ao Apple Saúde.
+   */
+  requestAccess(needs: HealthNeed[]): Promise<HealthNeed[]>;
+  /** Passos entre a meia-noite de `from` e `to`, sem contar duas vezes o que o relógio e o celular viram juntos. `null` sem nenhum registro. */
+  readSteps(from: Date, to: Date): Promise<number | null>;
+  /** Treinos com calorias no período, de qualquer app. */
+  readWorkouts(from: Date, to: Date): Promise<HealthWorkout[]>;
+  /** Abre o app de saúde do celular, para conferir as permissões. */
+  open(): Promise<void>;
   /** Corridas dos últimos `days` dias, da mais nova para a mais antiga. */
   readRecentRuns(days: number): Promise<ImportedRun[]>;
   /** Android: abre a autorização do percurso de uma corrida gravada por outro app. */

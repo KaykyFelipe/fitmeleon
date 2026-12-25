@@ -7,7 +7,7 @@ import { notify } from '@/components/toast';
 import { Input } from '@/components/workouts/fields';
 import { isDemo } from '@/profile/demo';
 import { fonts, themed } from '@/theme';
-import { deletePlan, duplicatePlan, renamePlan } from '@/workouts/plan-store';
+import { deletePlan, duplicatePlan, renamePlan, savePlan } from '@/workouts/plan-store';
 import { freeLetter, MAX_PLAN_NAME, type Plan } from '@/workouts/plans';
 
 type Props = Opened & Done & {
@@ -24,16 +24,26 @@ type Props = Opened & Done & {
 };
 
 /** Guarda, e avisa como foi. Sem internet, a mudança já aparece no aparelho e sobe depois. */
-export async function savePlanChange(work: () => Promise<unknown>, did?: string) {
+export async function savePlanChange(work: () => Promise<unknown>, did?: string, undo?: () => void) {
   if (isDemo()) return notify('Os dados de exemplo estão ligados: nada é salvo.', { bad: true });
   try {
     await work();
-    if (did) notify(did);
+    if (did) notify(did, undo && { action: { label: 'Desfazer', onPress: undo } });
   } catch (error) {
     const late = error instanceof Error && error.message === 'tempo esgotado';
     notify(late ? 'Sem internet. A mudança sobe quando ela voltar.' : 'Não deu para salvar. Confira a internet e tente de novo.', { bad: true });
   }
 }
+
+const NO_ACCOUNT = 'sem conta';
+
+/** Apaga a ficha e deixa alguns segundos para desfazer. Os treinos feitos com ela ficam no histórico. */
+export const erasePlan = (uid: string | undefined, plan: Plan) =>
+  savePlanChange(
+    () => (uid ? deletePlan(uid, plan.id) : Promise.reject(new Error(NO_ACCOUNT))),
+    'Ficha apagada',
+    () => void savePlanChange(() => (uid ? savePlan(uid, plan, true) : Promise.reject(new Error(NO_ACCOUNT))), 'Ficha de volta'),
+  );
 
 /** As opções de uma ficha: na pilha da aba Treinos e na ficha aberta. */
 export function PlanMenu({ plan, all, uid, onOpen, onSort, onNext, onDeleted, onLeave, onClosed, ...opened }: Props) {
@@ -43,7 +53,7 @@ export function PlanMenu({ plan, all, uid, onOpen, onSort, onNext, onDeleted, on
   const [name, setName] = useState(plan.name);
   const { close } = menu;
   const params = { id: plan.id };
-  const save = (work: (uid: string) => Promise<unknown>, did?: string) => void savePlanChange(() => (uid ? work(uid) : Promise.reject(new Error('sem conta'))), did);
+  const save = (work: (uid: string) => Promise<unknown>, did?: string) => void savePlanChange(() => (uid ? work(uid) : Promise.reject(new Error(NO_ACCOUNT))), did);
 
   const options: Option[] = [
     ...(onNext ? [{ label: 'Pôr como a próxima', icon: 'arrow-collapse-down', onPress: () => close(onNext) } as const] : []),
@@ -63,7 +73,7 @@ export function PlanMenu({ plan, all, uid, onOpen, onSort, onNext, onDeleted, on
   const erase = () =>
     close(() => {
       onDeleted?.();
-      save((id) => deletePlan(id, plan.id), 'Ficha apagada');
+      void erasePlan(uid, plan);
     });
 
   return (

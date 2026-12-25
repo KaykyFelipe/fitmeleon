@@ -1,8 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { Platform, Pressable, Share, Text, View } from 'react-native';
 
+import { useConnect } from '@/components/health/connect';
 import { ModalityRing } from '@/components/modality-ring';
+import { useAuth } from '@/lib/auth';
+import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
+import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { useCard } from './card';
@@ -10,8 +15,6 @@ import { useCard } from './card';
 /** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
 const AVATAR = 76;
-
-const HEALTH = Platform.select({ ios: 'Apple Saúde', android: 'Health Connect', default: 'a saúde do celular' });
 
 /** Nem todo navegador sabe compartilhar; sem isso, o botão não aparece. */
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
@@ -22,6 +25,33 @@ type Props = {
   profile: Profile | null | undefined;
   activityCount: number | null;
 };
+
+/** Desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
+function HealthCard() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { user } = useAuth();
+  const link = useHealthLink(user?.uid);
+  const connect = useConnect(user?.uid);
+  const [now] = useState(() => new Date());
+  const steps = useDaySteps(link, now);
+  const health = link ? link.steps !== 'phone' : FIRST[0] === 'health';
+  const name = health ? SOURCE : PHONE;
+  return (
+    <Pressable style={styles.health} onPress={() => (link ? router.push('/configuracoes') : void connect())} accessibilityRole="button">
+      <View style={styles.healthIcon}>
+        <MaterialCommunityIcons name={health ? 'heart' : 'shoe-print'} size={18} color={health ? '#ff2d55' : '#1a1a1a'} />
+      </View>
+      <View style={styles.flex}>
+        <Text style={styles.healthTitle}>{link ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : `Conectar o ${name}`}</Text>
+        <Text style={styles.healthText}>
+          {!link ? 'Para trazer seus passos e calorias' : typeof steps === 'number' ? `${steps.toLocaleString('pt-BR')} passos hoje. Só você vê` : 'Ligado. Só você vê'}
+        </Text>
+      </View>
+      <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
+    </Pressable>
+  );
+}
 
 export function ProfileHeader({ name, profile, activityCount }: Props) {
   const { colors, modalities } = useTheme();
@@ -75,16 +105,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         )
       )}
 
-      <Pressable style={styles.health} onPress={() => router.push('/prova-saude')} accessibilityRole="button">
-        <View style={styles.healthIcon}>
-          <MaterialCommunityIcons name="heart" size={18} color="#ff2d55" />
-        </View>
-        <View style={styles.flex}>
-          <Text style={styles.healthTitle}>Conectar {HEALTH}</Text>
-          <Text style={styles.healthText}>Para trazer seus treinos e percursos</Text>
-        </View>
-        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
-      </Pressable>
+      <HealthCard />
 
       <View style={styles.buttons}>
         <Pressable style={[card.outline, styles.button]} onPress={edit} accessibilityRole="button">
