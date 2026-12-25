@@ -45,9 +45,9 @@ const DRAWINGS: Record<WorkoutModality, Drawing> = {
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; clock: SharedValue<number>; onPick: (from: Rect) => void };
+type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: SharedValue<number>; onPick: (from: Rect) => void };
 
-function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps) {
+function SportCard({ sport, big, height, line, index, still, clock, onPick }: CardProps) {
   const { modalities } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -58,7 +58,7 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
   const mark = height * (big ? 1.16 : 1.23);
   const size = Math.round(big ? Math.min(32, height * 0.16) : Math.min(25, height * 0.22));
   return (
-    <Animated.View entering={reduce ? undefined : FadeInDown.duration(260).delay(index * STAGGER)}>
+    <Animated.View entering={reduce || still ? undefined : FadeInDown.duration(260).delay(index * STAGGER)}>
       <View ref={place} collapsable={false}>
         <Tap
           style={[styles.card, { height, backgroundColor: color }]}
@@ -85,8 +85,8 @@ function SportCard({ sport, big, height, line, index, clock, onPick }: CardProps
   );
 }
 
-/** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima. */
-export function SportPage({ onPick }: { onPick: (sport: WorkoutModality, from: Rect) => void }) {
+/** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima. `waiting`: está por baixo da tela de um tipo, com os bonecos parados. */
+export function SportPage({ onPick, waiting = false }: { onPick: (sport: WorkoutModality, from: Rect) => void; waiting?: boolean }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
@@ -97,7 +97,10 @@ export function SportPage({ onPick }: { onPick: (sport: WorkoutModality, from: R
   const plans = useMyPlans(uid);
   const { run } = useRun(uid ?? NO_ACCOUNT);
   const last = useSport();
-  const clock = useMoveClock(useIsFocused());
+  const focused = useIsFocused();
+  // Montada por baixo, a página já aparece pronta para quem puxa a tela.
+  const [still] = useState(waiting);
+  const clock = useMoveClock(focused && !waiting);
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState<WorkoutModality[]>([]);
 
@@ -139,7 +142,7 @@ export function SportPage({ onPick }: { onPick: (sport: WorkoutModality, from: R
         </Text>
       </View>
       {sportOrder(done, now, last).map((s, i) => (
-        <SportCard key={s} sport={s} big={i === 0} height={i === 0 ? Math.round(small * BIG) : small} line={lineOf(s)} index={i} clock={clock} onPick={(from) => onPick(s, from)} />
+        <SportCard key={s} sport={s} big={i === 0} height={i === 0 ? Math.round(small * BIG) : small} line={lineOf(s)} index={i} still={still} clock={clock} onPick={(from) => onPick(s, from)} />
       ))}
     </ScrollView>
   );

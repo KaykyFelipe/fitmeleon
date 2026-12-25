@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeOut, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -16,11 +16,11 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { isDemo } from '@/profile/demo';
 import type { Activity } from '@/profile/types';
-import { GLIDE, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, GLIDE, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { savePlanOrder } from '@/workouts/plan-store';
 import { planMeta, planSize, reordered, type Plan } from '@/workouts/plans';
 import { launch } from './launch';
-import { PlanMenu, savePlanChange } from './plan-menu';
+import { erasePlan, PlanMenu, savePlanChange } from './plan-menu';
 
 /** Quanto de cada pasta de trás aparece: o nome inteiro, com a contagem ao lado, antes da orelha da pasta da frente. */
 const STEP = 56;
@@ -31,6 +31,12 @@ const PLAY = 48;
 const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
 /** As outras começam a cair, e a tela da ficha já abre com a escolhida no mesmo lugar. */
 const LEAVE_MS = 130;
+
+/** Largura do botão de excluir e o vão até a pasta que se afastou. */
+const BIN = 84;
+const ROOM = BIN + 8;
+/** Com que pressa o dedo sai para a pasta abrir ou fechar sozinha, mesmo sem chegar à metade. */
+const FLICK = 500;
 
 /** O que o botão da pasta da frente faz. A de corrida é um roteiro: só abre a ficha. */
 const ACTION: Record<WorkoutModality, { icon: IconName; label: string }> = {
@@ -56,6 +62,10 @@ type ItemProps = {
   drag: SharedValue<number>;
   sorting: boolean;
   canSort: boolean;
+  /** Afastada para a esquerda, com o botão de excluir à mostra. */
+  swiped: boolean;
+  onSwiped: (on: boolean) => void;
+  onErase: () => void;
   onOpen: () => void;
   onPlay: () => void;
   onGrab: () => void;
@@ -69,7 +79,29 @@ const clamp = (n: number, max: number) => {
   return Math.min(max, Math.max(0, n));
 };
 
-function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canSort, onOpen, onPlay, onGrab, onMove, onRelease, menu }: ItemProps) {
+/** O botão que aparece à direita quando a pasta se afasta. Fica por cima da pilha, para a orelha da pasta da frente não cobrir. */
+function Bin({ name, top, slide, front, layer, on, onPress }: { name: string; top: SharedValue<number>; slide: SharedValue<number>; front: boolean; layer: number; on: boolean; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const place = useAnimatedStyle(() => {
+    const k = Math.min(1, -slide.get() / ROOM);
+    // Indo embora de vez, a pasta leva o botão junto.
+    const gone = Math.max(0, Math.min(1, -slide.get() / ROOM - 1.5));
+    return { opacity: Math.max(0, Math.min(1, k * 1.6)) * (1 - gone), transform: [{ translateY: top.get() }, { translateX: (1 - k) * 28 }, { scale: 0.8 + 0.2 * k }] };
+  });
+  return (
+    <Animated.View style={[styles.bin, front ? styles.binTall : styles.binLow, { zIndex: layer, pointerEvents: on ? 'auto' : 'none' }, place]} aria-hidden={!on}>
+      <Tap style={[styles.binButton, front ? styles.binTall : styles.binLow]} onPress={onPress} accessibilityLabel={`Excluir a ficha ${name}`}>
+        <MaterialCommunityIcons name="trash-can-outline" size={front ? 26 : 21} color={colors.onColor} />
+        <Text style={styles.binText} maxFontSizeMultiplier={1.1}>
+          Excluir
+        </Text>
+      </Tap>
+    </Animated.View>
+  );
+}
+
+function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canSort, swiped, onSwiped, onErase, onOpen, onPlay, onGrab, onMove, onRelease, menu }: ItemProps) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -79,6 +111,10 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
   const top = useSharedValue(slot * STEP);
   const up = useSharedValue(0);
   const sort = useSharedValue(0);
+  /** Quanto a pasta foi puxada para a esquerda. */
+  const slide = useSharedValue(0);
+  const grabbed = useSharedValue(0);
+  const dragged = useSharedValue(false);
   const mine = picked === plan.id;
   const held = from !== null;
   useEffect(() => {
@@ -102,6 +138,9 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
   useEffect(() => {
     sort.set(withTiming(sorting ? 1 : 0, { duration: TIME.fade }));
   }, [sort, sorting]);
+  useEffect(() => {
+    slide.set(withSpring(swiped ? -ROOM : 0, SHUT));
+  }, [slide, swiped]);
   useAnimatedReaction(
     () => (from === null ? null : from * STEP + drag.get()),
     (y, before) => {
@@ -141,6 +180,42 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
       scheduleOnRN(onRelease, done);
     });
 
+  const away = useAnimatedStyle(() => ({ transform: [{ translateX: slide.get() }] }));
+  const settle = () => setTimeout(() => dragged.set(false), 60);
+  // Fechada, só puxar para a esquerda é com ela: para a direita, o gesto é da tela, que volta para os tipos de treino.
+  const swipe = Gesture.Pan()
+    .enabled(!sorting && picked === null)
+    .activeOffsetX(swiped ? [-10, 10] : -10)
+    .failOffsetY([-14, 14])
+    .onStart(() => {
+      grabbed.set(slide.get());
+      dragged.set(true);
+    })
+    .onUpdate((e) => {
+      const x = grabbed.get() + e.translationX;
+      // Passando do botão, ela cede só um pouco. Para a direita, não passa do lugar.
+      slide.set(x > 0 ? 0 : x < -ROOM ? -ROOM + (x + ROOM) * 0.2 : x);
+    })
+    .onEnd((e) => {
+      const open = Math.abs(e.velocityX) > FLICK ? e.velocityX < 0 : slide.get() < -ROOM / 2;
+      slide.set(withSpring(open ? -ROOM : 0, { ...SHUT, velocity: e.velocityX }));
+      if (open !== swiped) scheduleOnRN(onSwiped, open);
+    })
+    .onFinalize((_, done) => {
+      if (!done) slide.set(withSpring(swiped ? -ROOM : 0, SHUT));
+      scheduleOnRN(settle);
+    });
+  const erase = () => {
+    if (!reduce) slide.set(withTiming(-width - 40, { duration: 240, easing: Easing.in(Easing.quad) }));
+    setTimeout(onErase, reduce ? 0 : 160);
+  };
+  /** Com o botão à mostra, o toque na pasta só a devolve ao lugar. */
+  const tapped = () => {
+    if (dragged.get()) return;
+    if (swiped) onSwiped(false);
+    else onOpen();
+  };
+
   const depth = pile - 1 - slot;
   const front = depth === 0;
   const height = front ? FRONT : BACK;
@@ -151,39 +226,44 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
     <Folder name={plan.name} meta={meta} note={planSize(plan)} modality={plan.modality} width={width} height={height} depth={depth} side={side} gap={front ? PLAY + 12 : sorting ? 34 : 0} />
   );
   return (
-    <Animated.View style={[styles.item, { zIndex: held ? pile + 1 : slot }, place]} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)}>
-      <GestureDetector gesture={pan} touchAction={sorting ? 'none' : 'pan-y'}>
-        <View collapsable={false}>
-          <Holdable
-            loose
-            enabled={!sorting && picked === null}
-            preview={(w) => <Folder name={plan.name} meta={meta} modality={plan.modality} width={w} height={FRONT} side={side} />}
-            carry={canSort ? { drag, onGrab, onRelease } : undefined}
-            menu={menu}>
-            {(row) => (
-              <Tap
-                onPress={row.tapped(sorting ? undefined : onOpen)}
-                accessibilityHint={sorting ? 'Arraste para mudar de lugar' : 'Segure para ver as opções'}
-                accessibilityLabel={`Ficha ${plan.name}. ${front ? 'Próxima da vez. ' : ''}${modalityLabel(plan.modality)}. ${meta}`}>
-                {folder}
-              </Tap>
-            )}
-          </Holdable>
-          {/* O risco de arrastar, na faixa que cada pasta mostra. */}
-          <Animated.View style={[styles.grip, grip]}>
-            <MaterialCommunityIcons name="drag-horizontal-variant" size={26} color={front ? colors.onColor : colors.text} />
-          </Animated.View>
-          {front && (
-            // A posição fica por fora: dentro do Tap, a área de toque teria altura zero.
-            <Animated.View style={[styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>
-              <Tap style={styles.play} onPress={onPlay} accessibilityLabel={`${label} ${plan.name}`}>
-                <MaterialCommunityIcons name={icon} size={icon === 'play' ? 27 : 23} color={color} style={icon === 'play' && styles.nudge} />
-              </Tap>
+    <>
+      <Animated.View style={[styles.item, { zIndex: held ? pile + 1 : slot }, place]} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)}>
+        <GestureDetector gesture={Gesture.Race(pan, swipe)} touchAction={sorting ? 'none' : 'pan-y'}>
+          <Animated.View style={away} collapsable={false}>
+            <Holdable
+              loose
+              enabled={!sorting && !swiped && picked === null}
+              preview={(w) => <Folder name={plan.name} meta={meta} modality={plan.modality} width={w} height={FRONT} side={side} />}
+              carry={canSort ? { drag, onGrab, onRelease } : undefined}
+              menu={menu}>
+              {(row) => (
+                <Tap
+                  onPress={row.tapped(sorting ? undefined : tapped)}
+                  accessibilityActions={[{ name: 'delete', label: 'Excluir a ficha' }]}
+                  onAccessibilityAction={erase}
+                  accessibilityHint={sorting ? 'Arraste para mudar de lugar' : 'Segure para ver as opções. Deslize para a esquerda para excluir'}
+                  accessibilityLabel={`Ficha ${plan.name}. ${front ? 'Próxima da vez. ' : ''}${modalityLabel(plan.modality)}. ${meta}`}>
+                  {folder}
+                </Tap>
+              )}
+            </Holdable>
+            {/* O risco de arrastar, na faixa que cada pasta mostra. */}
+            <Animated.View style={[styles.grip, grip]}>
+              <MaterialCommunityIcons name="drag-horizontal-variant" size={26} color={front ? colors.onColor : colors.text} />
             </Animated.View>
-          )}
-        </View>
-      </GestureDetector>
-    </Animated.View>
+            {front && (
+              // A posição fica por fora: dentro do Tap, a área de toque teria altura zero.
+              <Animated.View style={[styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>
+                <Tap style={styles.play} onPress={onPlay} accessibilityLabel={`${label} ${plan.name}`}>
+                  <MaterialCommunityIcons name={icon} size={icon === 'play' ? 27 : 23} color={color} style={icon === 'play' && styles.nudge} />
+                </Tap>
+              </Animated.View>
+            )}
+          </Animated.View>
+        </GestureDetector>
+      </Animated.View>
+      {!sorting && picked === null && <Bin name={plan.name} top={top} slide={slide} front={front} layer={pile + 2} on={swiped} onPress={erase} />}
+    </>
   );
 }
 
@@ -197,12 +277,15 @@ type Props = {
   /** Arrumando a pilha: as pastas andam com o dedo, e tocar nelas não abre. */
   sorting: boolean;
   onSorting: (on: boolean) => void;
+  /** A ficha afastada, com o botão de excluir à mostra. Uma de cada vez; a tela a fecha quando rola. */
+  swiped: string | null;
+  onSwiped: (id: string | null) => void;
   onOpen: (plan: Plan) => void;
   onPlay: (plan: Plan) => void;
 };
 
-/** As fichas em uma pilha de pastas, com a próxima da vez na frente. Segurar abre as opções; segurar e arrastar muda a ordem. */
-export function FolderStack({ plans, history, now, width, uid, sorting, onSorting, onOpen, onPlay }: Props) {
+/** As fichas em uma pilha de pastas, com a próxima da vez na frente. Segurar abre as opções; segurar e arrastar muda a ordem; puxar para a esquerda mostra o botão de excluir. */
+export function FolderStack({ plans, history, now, width, uid, sorting, onSorting, swiped, onSwiped, onOpen, onPlay }: Props) {
   const reduce = useReduceMotion();
   const [picked, setPicked] = useState<string | null>(null);
   /** A ordem que a pessoa acabou de dar, enquanto ela não volta do banco. */
@@ -215,8 +298,11 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
   useFocusEffect(
     useCallback(() => {
       setPicked(null);
-      return () => clearTimeout(timer.current);
-    }, []),
+      return () => {
+        clearTimeout(timer.current);
+        onSwiped(null);
+      };
+    }, [onSwiped]),
   );
 
   const same = wanted?.length === plans.length && plans.every((p) => wanted.includes(p.id));
@@ -250,6 +336,12 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
     await savePlanChange(() => savePlanOrder(uid, reordered(next, Date.now())));
     setWanted(null);
   };
+  const erase = async (plan: Plan) => {
+    haptic.success();
+    // Apagada, a pasta já saiu da pilha quando isto termina. Se não deu, ela volta para o lugar.
+    await erasePlan(uid, plan);
+    onSwiped(null);
+  };
   const release = (done: boolean) => {
     if (!hand) return;
     // O celular interrompeu o gesto: nada muda de lugar.
@@ -269,6 +361,7 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
           <Item
             key={plan.id} plan={plan} slot={slot} pile={pile.length} meta={planMeta(plan, history, now)} width={width} picked={picked}
             from={hand?.id === plan.id ? hand.from : null} drag={drag} sorting={sorting} canSort={pile.length > 1}
+            swiped={swiped === plan.id} onSwiped={(on) => onSwiped(on ? plan.id : null)} onErase={() => erase(plan)}
             onOpen={() => open(plan)} onPlay={() => (plan.modality === 'run' ? open(plan) : onPlay(plan))}
             onGrab={() => {
               haptic.select();
@@ -313,4 +406,10 @@ const useStyles = themed(({ colors }) => ({
   corner: { position: 'absolute', right: 18, bottom: 142 - 35 - 29 - PLAY },
   play: { width: PLAY, height: PLAY, borderRadius: PLAY / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   nudge: { marginLeft: 2 },
+  /** Do lado de fora da pasta que se afastou, na altura da faixa que aparece dela. */
+  bin: { position: 'absolute', right: 0, top: 24, width: BIN },
+  binLow: { height: 48 },
+  binTall: { height: FRONT - 28 },
+  binButton: { width: BIN, borderRadius: 18, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: colors.danger },
+  binText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, lineHeight: 16, color: colors.onColor },
 }));

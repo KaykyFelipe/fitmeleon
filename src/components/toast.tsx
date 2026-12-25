@@ -9,10 +9,13 @@ import { Glass } from '@/components/glass';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 
-type Notice = { id: number; text: string; color?: string; bad: boolean };
+type Action = { label: string; onPress: () => void };
+type Notice = { id: number; text: string; color?: string; bad: boolean; action?: Action };
 const RADIUS = 22;
 const STAY_MS = 2200;
 const STAY_BAD_MS = 4200;
+/** Com o que desfazer, dá tempo de ler e tocar. */
+const STAY_ACTION_MS = 6000;
 
 let current: Notice | null = null;
 let count = 0;
@@ -22,9 +25,9 @@ const change = (next: Notice | null) => {
   listeners.forEach((l) => l());
 };
 
-/** Aviso curto no alto da tela. Um de cada vez: o novo toma o lugar do que estava. */
-export function notify(text: string, { color, bad = false }: { color?: string; bad?: boolean } = {}) {
-  change({ id: ++count, text, color, bad });
+/** Aviso curto no alto da tela, com um botão se der para desfazer. Um de cada vez: o novo toma o lugar do que estava. */
+export function notify(text: string, { color, bad = false, action }: { color?: string; bad?: boolean; action?: Action } = {}) {
+  change({ id: ++count, text, color, bad, action });
   AccessibilityInfo.announceForAccessibility(text);
 }
 
@@ -42,7 +45,7 @@ export function Notices() {
 }
 
 /** Sai de trás da ilha do iPhone, como uma gota que cai dela, e volta para lá. */
-function Pill({ id, text, color: given, bad }: Notice) {
+function Pill({ id, text, color: given, bad, action }: Notice) {
   const { colors, shadow } = useTheme();
   const color = bad ? colors.danger : (given ?? colors.action);
   const styles = useStyles();
@@ -56,9 +59,9 @@ function Pill({ id, text, color: given, bad }: Notice) {
   }, [out, reduce, wide]);
   useEffect(() => {
     const end = () => current?.id === id && change(null);
-    const timer = setTimeout(() => out.set(withTiming(0, { duration: TIME.fade }, (done) => done && scheduleOnRN(end))), bad ? STAY_BAD_MS : STAY_MS);
+    const timer = setTimeout(() => out.set(withTiming(0, { duration: TIME.fade }, (done) => done && scheduleOnRN(end))), action ? STAY_ACTION_MS : bad ? STAY_BAD_MS : STAY_MS);
     return () => clearTimeout(timer);
-  }, [bad, id, out]);
+  }, [action, bad, id, out]);
   const style = useAnimatedStyle(() => ({
     opacity: Math.min(1, out.get() * 2),
     transform: reduce ? [] : [{ translateY: (1 - out.get()) * -(insets.top + 30) }, { scaleX: 0.35 + wide.get() * 0.65 }, { scale: 0.5 + out.get() * 0.5 }],
@@ -76,6 +79,22 @@ function Pill({ id, text, color: given, bad }: Notice) {
             </Text>
           </Animated.View>
         </Pressable>
+        {action && (
+          <Animated.View style={words}>
+            <Pressable
+              style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+              hitSlop={{ top: 12, bottom: 12, left: 4, right: 12 }}
+              onPress={() => {
+                change(null);
+                action.onPress();
+              }}
+              accessibilityRole="button">
+              <Text style={styles.actionText} maxFontSizeMultiplier={1.3}>
+                {action.label}
+              </Text>
+            </Pressable>
+          </Animated.View>
+        )}
       </Animated.View>
     </View>
   );
@@ -83,7 +102,10 @@ function Pill({ id, text, color: given, bad }: Notice) {
 
 const useStyles = themed(({ colors }) => ({
   place: { position: 'absolute', left: 24, right: 24, alignItems: 'center', pointerEvents: 'box-none' },
-  pill: { maxWidth: 420, paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS, borderWidth: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 420, paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS, borderWidth: 1 },
+  row: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: 8 },
   text: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
+  action: { paddingLeft: 12, borderLeftWidth: 1, borderLeftColor: colors.line },
+  pressed: { opacity: 0.6 },
+  actionText: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, lineHeight: 20, color: colors.text },
 }));
