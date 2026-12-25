@@ -20,7 +20,14 @@ class Gear:
         return self.o[key]
     def _mat(self,o,m):
         if not o.data.materials: o.data.materials.append(MATS[m])
+    def viga(self,a,b,l=.05,h=.075,m='aco',ref=None,ponta=True):
+        """Tubo retangular de aço, como o das máquinas de academia. `h` é o lado que acompanha a altura (ou a frente, quando está em pé)."""
+        a,b=Vector(a),Vector(b); z=(b-a); L=z.length; z=z/max(L,1e-6); r=Vector(ref) if ref else (Vector((0,-1,0)) if abs(z.z)>.72 else Vector((0,0,1))); y=(r-z*r.dot(z)); y=y.normalized() if y.length>1e-4 else Vector((1,0,0)); x=y.cross(z); R=Matrix((x,y,z)).transposed()
+        self.box((a+b)/2,(l,h,round(L,4)),R,m,.010)
+        if ponta and max(a.z,b.z)<.075 and L>.2: # no chão: ponteiras de borracha
+            for p,q in((a,-1),(b,1)): self.box(p+z*q*.006,(l*1.08,h*1.08,.03),R,'rubber',.008)
     def cyl(self,a,b,r,m='metal',r2=None,seg=0,bev=.004):
+        if m=='frame' and .0235<=r<=.036 and (Vector(b)-Vector(a)).length>.15: return self.viga(a,b,r*1.75,r*2.35,'frame')
         seg=seg or (72 if r>.07 else 28)
         a,b=Vector(a),Vector(b); L=(b-a).length; k=f'cyl{len(self.used)}_{r:.4f}_{r2}_{m}'
         def mk(bm): 
@@ -81,13 +88,36 @@ class Gear:
         """Banco com o centro do estofado em (f,u); angle levanta o encosto."""
         R=Matrix.Rotation(math.radians(angle),3,'X'); self.box(P(0,f,u-.04),(w,L,.075),R,'pad',.03)
         d=R@Vector((0,1,0)); a=P(0,f,u-.09)+d*(L*.36); b=P(0,f,u-.09)-d*(L*.36)
-        for q in(a,b): self.cyl(q,(q.x,q.y,.03),.026,'frame'); self.cyl((-.22,q.y,.03),(.22,q.y,.03),.026,'frame')
+        for q in(a,b): self.viga(q,(q.x,q.y,.05),.055,.075); self.viga((-.24,q.y,.035),(.24,q.y,.035),.055,.07,'frame')
+        self.viga((a.x,a.y,.10),(b.x,b.y,.10),.05,.06,'frame'); self.viga(a+Vector((0,0,.045)),b+Vector((0,0,.045)),.09,.035,'frame')
         if seat: self.box(P(0,seat[0],seat[1]-.04),(w,seat[2],.075),Matrix.Rotation(math.radians(seat[3] if len(seat)>3 else 0),3,'X'),'pad',.03)
-    def tower(self,f,s=0,h=2.15,w=.30):
-        """Torre de polia: coluna, pilha de placas e topo."""
-        for x in(-w/2,w/2): self.cyl(P(s+x,f,.03),P(s+x,f,h),.024,'frame')
-        self.box(P(s,f,h),(w+.07,.09,.06),None,'frame',.012); self.box(P(s,f,.03),(w+.16,.34,.05),None,'frame',.012)
-        for k in range(9): self.box(P(s,f,.12+k*.062),(w-.09,.13,.054),None,'rubber' if k<6 else 'metal',.006)
-        self.cyl(P(s,f,.62),P(s,f,h-.05),.006)
+    sobe=0.
+    def tower(self,f,s=0,h=2.15,w=.34,lado=False,curso=.26,topo=True):
+        """Torre de pesos: duas colunas, guias cromadas, pilha de placas com o pino e a parte de cima, que sobe com o esforço (`sobe`, de 0 a 1).
+        `lado` põe as colunas uma atrás da outra, para uma torre vista de frente."""
+        e=(lambda x,y,u:P(s+y,f+x,u)) if lado else (lambda x,y,u:P(s+x,f+y,u)); cx=(lambda a,b,c:(b,a,c)) if lado else (lambda a,b,c:(a,b,c))
+        for x in(-w/2,w/2): self.box(e(x,0,h/2+.02),cx(.048,.085,h-.02),None,'aco',.010)
+        self.box(e(0,0,h),cx(w+.085,.105,.075),None,'aco',.014); self.box(e(0,0,.035),cx(w+.16,.40,.05),None,'frame',.014)
+        for x in(-.075,.075): self.cyl(e(x,0,.07),e(x,0,h-.04),.0085,'metal')
+        n,alt=14,.040; base=.085; pino=6; d=self.sobe*curso; cima=base+n*(alt+.003)
+        for k in range(n):
+            u=base+(k+.5)*(alt+.003)+(d if k>=pino else 0); self.box(e(0,0,u),cx(w-.075,.155,alt),None,'rubber',.006)
+            for q in(-1,1): self.box(e(0,q*.0785,u),cx(.045,.004,.012),None,'metal',.001)
+        self.box(e(0,0,cima+.02+d),cx(w-.09,.13,.034),None,'metal',.008); u=base+(pino+.5)*(alt+.003)+d; self.cyl(e(.0,-.115,u),e(.0,.115,u),.0085,'metal'); [self.ball(e(0,q*.118,u),.017,'pino') for q in(-1,1)]
+        self.cable(e(0,0,cima+.03+d),e(0,0,h-.03))
+        if topo: # roldanas no alto
+            for x in(-.055,.055): c=e(x,0,h+.075); self.pulley(c,(0,1,0) if not lado else (1,0,0),.042)
+    def came(self,c,r=.10,x=(1,0,0)):
+        """Disco do eixo da máquina, com o cubo de metal."""
+        c=Vector(c); a=Vector(x); self.cyl(c-a*.016,c+a*.016,r,'aco',seg=56); self.cyl(c-a*.022,c+a*.022,r*.72,'frame',seg=48); self.cyl(c-a*.034,c+a*.034,r*.24,'metal')
+    def rolo(self,s0,s1,f,u,r=.055):
+        """Rolo de espuma com as tampas."""
+        self.cyl(P(s0,f,u),P(s1,f,u),r,'pad',bev=.02); [self.cyl(P(x,f,u),P(x+d*.012,f,u),r*.62,'metal') for x,d in((s0,-1),(s1,1))]
+    def cavalete(self,f,s=.50,u=1.02,volta=-.30):
+        """Suportes da barra atrás da cabeça, com gancho."""
+        for x in(-s,s):
+            self.viga(P(x,f,.03),P(x,f,u+.10),.05,.07); self.viga(P(x,f+volta,.035),P(x,f+.34,.035),.05,.06,'frame'); self.box(P(x,f+.055,u-.035),(.05,.075,.022),None,'metal',.006); self.box(P(x,f+.092,u-.008),(.05,.014,.075),None,'metal',.005)
+            for k in range(5): self.cyl(P(x-.028,f,.45+k*.10),P(x+.028,f,.45+k*.10),.010,'rubber')
+        self.viga(P(-s,f,.30),P(s,f,.30),.045,.06,'frame')
     def pulley(self,c,axis=(1,0,0),r=.05): c=Vector(c); a=Vector(axis).normalized(); self.cyl(c-a*.014,c+a*.014,r,'metal',bev=.006); self.cyl(c-a*.022,c+a*.022,r*.35,'rubber')
     def cable(self,a,b): self.cyl(a,b,.0052,'wire')

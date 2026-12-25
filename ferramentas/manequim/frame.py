@@ -1,7 +1,7 @@
 from look import *; import math
 def setup(M,t,g,m):
     m.solve(M['pose'](t)); l,r=m.grip['l'],m.grip['r']; m.gripfu=(-l[1],l[2]); b=m.X['spine_03']+m.R['spine_03']@(m.head['neck_01']-m.head['spine_03'])+m.R['spine_03']@np.array([0,.085,-.06]); m.barpos=(-b[1],b[2])
-    g.begin(); M['gear'](g,m,t); g.end()
+    g.begin(); g.sobe=t; M['gear'](g,m,t); g.end()
 def frame(M,m,g,rig,er=[],ts=(0,.33,.66,1)):
     """Enquadra corpo e aparelho em todos os quadros; devolve também quanto o corpo ocupa."""
     if 'ciclo' in M: ts=[i/8 for i in range(8)]
