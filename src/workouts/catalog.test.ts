@@ -56,12 +56,18 @@ test('sugestões: o que a pessoa já usou vem antes, e o músculo também encont
   assert.deepEqual(suggestions('gym', 'Face pull', []), []);
 });
 
-test('manequim: todo exercício tem as quatro imagens, e não sobra imagem sem exercício', () => {
+test('manequim: todo exercício tem as imagens dele, e não sobra imagem sem exercício', () => {
   const dir = new URL('../../assets/moves/', import.meta.url);
   const files = new Set(readdirSync(dir));
   const index = readFileSync(new URL('./move-art.ts', import.meta.url), 'utf8');
   for (const e of EXERCISES) {
-    for (const end of ['', '-lit', '-still', '-still-lit']) assert.ok(files.delete(`${e.id}${end}.webp`), `${e.id}${end}`);
+    // As folhas de quadros são de uma a três; a primeira pose e a parada são sempre uma de cada.
+    const sheets = ['', '-2', '-3'].filter((n) => files.has(`${e.id}${n}.webp`));
+    assert.ok(sheets.includes(''), e.id);
+    for (const end of [...sheets.flatMap((n) => [n, `${n}-lit`]), '-first', '-first-lit', '-still', '-still-lit']) {
+      assert.ok(files.delete(`${e.id}${end}.webp`), `${e.id}${end}`);
+      assert.ok(index.includes(`'@/assets/moves/${e.id}${end}.webp'`), `${e.id}${end} no índice`);
+    }
     assert.ok(index.includes(`  '${e.id}': {`), e.id);
   }
   assert.deepEqual([...files], []);

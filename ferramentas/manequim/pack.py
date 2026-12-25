@@ -1,6 +1,8 @@
 """Junta os quadros: folha do corpo, folha do que acende e as duas imagens paradas."""
 import sys,os,json,numpy as np
-from PIL import Image,ImageChops
+from PIL import Image,ImageChops,ImageFilter
+from scipy.ndimage import uniform_filter
+import quadros as mp
 if __name__=='__main__': OUT=sys.argv[1]; ids=sys.argv[2].split(',') if len(sys.argv)>2 else sorted(d for d in os.listdir('out') if d[0]!='_' and os.path.exists(f'out/{d}/ok'))
 SQ=json.load(open('still.json')) if os.path.exists('still.json') else {}
 CONTRASTE=.055 # nas partes claras: o corpo. O equipamento, escuro, não muda
@@ -12,20 +14,28 @@ def layers(b,m,L0=.70):
     A=(1-K)+K*ar; C=((1-K)*B[...,:3]+K*ar*gr)/np.maximum(A,1e-4); top=np.concatenate([C,A*B[...,3:]],-1)
     un=np.zeros((*k.shape,4)); un[...,:3]=1; un[...,3]=(k>.02)*B[...,3]
     return [Image.fromarray((x*255).round().clip(0,255).astype(np.uint8),'RGBA') for x in(top,un)]
+def borda(rgb,a):
+    """Na beira do desenho, o limpador de ruído mistura o fundo preto e deixa pontos escuros. Ali vale a cor do corpo que está ao lado."""
+    op=(a>=250).astype(np.float32); f=lambda x:uniform_filter(x,3,mode='constant')
+    w=f(op); viz=np.stack([f(rgb[...,c].astype(np.float32)*op) for c in range(3)],-1)/np.maximum(w,1e-3)[...,None]; k=((a>0)&(a<250)&(w>.12))[...,None]; return np.where(k,viz.round().clip(0,255),rgb).astype(np.uint8)
 def tidy(i):
-    a=np.array(i); a[a[...,3]<3]=0; return Image.fromarray(a,'RGBA')
+    a=np.array(i); a[...,:3]=borda(a[...,:3],a[...,3]); a[a[...,3]<3]=0; return Image.fromarray(a,'RGBA')
 def meia(l,b):
     """A mancha vai na metade do tamanho: ela só leva cor, e cresce um pouco por baixo do corpo, que esconde a sobra."""
-    from PIL import ImageFilter
     a=l.getchannel('A').point(lambda v:255 if v>5 else 0).filter(ImageFilter.MaxFilter(5)); a=ImageChops.multiply(a,b.getchannel('A')); s=(l.width*2//3,l.height*2//3); q=Image.new('RGBA',s,(255,255,255,0)); q.putalpha(a.resize(s,Image.LANCZOS)); return q
+def folha(qs,s,C=4):
+    A=Image.new('RGBA',(C*s,-(-len(qs)//C)*s)); [A.paste(q,(k%C*s,k//C*s)) for k,q in enumerate(qs)]; return A
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True); tot=0; Q=int(os.environ.get('Q','62')); ST=int(os.environ.get('ST','276'))
+    os.makedirs(OUT,exist_ok=True); tot=0; Q=62; ST=276
+    def grava(nome,im,q,alfa):
+        global tot; f=f'{OUT}/{nome}.webp'; im.save(f,'WEBP',quality=q,alpha_quality=alfa,method=6); tot+=os.path.getsize(f)
     for n in ids:
-        fs=sorted(f for f in os.listdir(f'out/{n}') if f[0]=='b'); N=len(fs); C=4; R=-(-N//C); s=Image.open(f'out/{n}/{fs[0]}').width; h=s*2//3
-        A=Image.new('RGBA',(C*s,R*s)); B=Image.new('RGBA',(C*h,R*h)); fr=[]
-        for k,f in enumerate(fs):
-            b0,m=Image.open(f'out/{n}/{f}').convert('RGBA'),Image.open(f'out/{n}/m{f[1:]}').convert('RGBA'); b0.putalpha(Image.blend(b0.getchannel('A'),m.getchannel('A'),.4)); b0=tidy(b0); b,l=layers(b0,m); fr.append((b,l)); A.paste(b,((k%C)*s,(k//C)*s)); B.paste(meia(l,b0),((k%C)*h,(k//C)*h))
-        q=fr[round(SQ.get(n,.8)*(N-1))]
-        for suf,im,qq in(('',A,Q),('-lit',B,40),('-still',q[0].resize((ST,ST),Image.LANCZOS),82),('-still-lit',q[1].resize((ST,ST),Image.LANCZOS),40)):
-            f=f'{OUT}/{n}{suf}.webp'; im.save(f,'WEBP',quality=qq,alpha_quality=80 if 'lit' in suf else 70,method=6); tot+=os.path.getsize(f)
+        fs=sorted(f for f in os.listdir(f'out/{n}') if f[0]=='b'); fr=[]; P=mp.PARTES.get(n,2); assert len(fs)==(mp.CICLO.get(n) or 15*P+1),(n,len(fs))
+        for f in fs:
+            b0,m=Image.open(f'out/{n}/{f}').convert('RGBA'),Image.open(f'out/{n}/m{f[1:]}').convert('RGBA'); b0=tidy(b0); b,l=layers(b0,m); fr.append((b,l,meia(l,b0)))
+        s=fr[0][0].width
+        # a folha 1 leva os quadros 0, P, 2P...; as outras, os do meio. O movimento já pode começar com a primeira
+        for p in range(P): e=f'{n}-{p+1}' if p else n; grava(e,folha([x[0] for x in fr[p::P]],s),Q,70); grava(e+'-lit',folha([x[2] for x in fr[p::P]],s*2//3),40,80)
+        grava(n+'-first',fr[0][0],Q,70); grava(n+'-first-lit',fr[0][2],40,80)
+        q=fr[round(SQ.get(n,.8)*(len(fr)-1))]; grava(n+'-still',q[0].resize((ST,ST),Image.LANCZOS),82,70); grava(n+'-still-lit',q[1].resize((ST,ST),Image.LANCZOS),40,80)
     print(len(ids),'exercícios',round(tot/1024),'KB')

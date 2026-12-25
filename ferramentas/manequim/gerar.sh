@@ -2,6 +2,7 @@
 # Gera as imagens do manequim. Leia o LEIA-ME.md antes.
 #   bash gerar.sh                 os exercícios do catálogo que ainda não têm imagem
 #   bash gerar.sh supino-reto     refaz esse, ou vários separados por vírgula
+#   PROCESSOS=4 bash gerar.sh     quatro exercícios de cada vez
 #   bash gerar.sh corpo           o corpo de frente, de costas e girando
 #   bash gerar.sh aparelhos       os equipamentos dos filtros
 set -euo pipefail
@@ -10,7 +11,7 @@ RAIZ=../..
 
 if [ ! -x v/bin/python ]; then
   python3 -m venv v
-  v/bin/pip -q install bpy numpy pillow scipy
+  v/bin/pip -q install bpy numpy pillow scipy OpenEXR
 fi
 
 # O corpo do MakeHuman e os pesos dos ossos: uso livre (CC0).
@@ -57,7 +58,9 @@ else
   ids=$(node -p "JSON.parse(require('fs').readFileSync('cat.json','utf8')).map((e) => e.id).filter((i) => !require('fs').existsSync('$RAIZ/assets/moves/' + i + '.webp')).join()")
 fi
 if [ -n "$ids" ]; then
-  v/bin/python final.py 0/1 "$ids" | grep pronto
+  # Cada processo pega o próximo exercício livre. Um usa cerca de 1,7 GB de memória: PROCESSOS=4 bash gerar.sh, em uma máquina de 16 GB.
+  find out -name pego -type d -empty -delete 2>/dev/null || true
+  for _ in $(seq "${PROCESSOS:-1}"); do v/bin/python final.py "$ids" | grep pronto & sleep 1; done; wait
   v/bin/python pack.py "$RAIZ/assets/moves" "$ids"
 fi
 v/bin/python index.py

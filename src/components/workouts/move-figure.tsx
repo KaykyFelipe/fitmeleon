@@ -1,31 +1,22 @@
 import { Image } from 'expo-image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation, Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withSequence, withTiming, type SharedValue,
+} from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { FRAMES, MOVE_ART, type MoveArt } from '@/workouts/move-art';
+import { MOVE_ART, STEPS, type MoveArt, type Pair } from '@/workouts/move-art';
+import { AT_REST, CYCLE, moveAt } from '@/workouts/move-time';
 
-/** Os quadros ficam em uma folha só, quatro por linha. */
+/** Os quadros ficam em folhas, quatro por linha. */
 const COLUMNS = 4;
-/** Ida e volta de uma repetição. */
-const REP = 2600;
-/** Nos movimentos que andam em círculo, como a corrida, quantas voltas cabem em uma repetição. */
-const TURNS = 3;
+/** A partir deste tamanho a figura usa todas as folhas: em um papel ou cartão, com vários na tela, os quadros da primeira bastam. */
+const FULL = 200;
+/** O relógio com "menos movimento" ligado: a figura fica no fim do exercício, a posição que mais explica. */
+const STILL = -1;
 
-/** Sem movimento, o fim do exercício: a posição que mais explica. */
-const STILL = 0.5;
-
-/** O quadro de cada instante: na repetição, vai e volta com calma nas pontas; no movimento em círculo, segue sempre em frente. */
-function frameAt(time: number, frames: number, loop: boolean): number {
-  'worklet';
-  if (loop) return Math.floor(((time * TURNS) % 1) * frames) % frames;
-  const there = time < 0.5 ? time * 2 : 2 - time * 2;
-  const eased = there < 0.5 ? 2 * there * there : 1 - 2 * (1 - there) * (1 - there);
-  return Math.round(eased * (frames - 1));
-}
-
-/** Relógio do movimento, de 0 a 1 sem parar. Uma lista usa um só para todos os manequins. Com `active` falso, fora da tela, ele para. */
+/** Relógio do movimento, de 0 a 1 sem parar. Uma tela usa um só para todos os manequins. Com `active` falso, fora da tela, ele para, e depois segue de onde estava. */
 export function useMoveClock(active = true): SharedValue<number> {
   const reduce = useReduceMotion();
   const clock = useSharedValue(reduce ? STILL : 0);
@@ -35,40 +26,97 @@ export function useMoveClock(active = true): SharedValue<number> {
       return;
     }
     if (!active) return;
-    clock.set(0);
-    clock.set(withRepeat(withTiming(1, { duration: REP, easing: Easing.linear }), -1));
+    const from = Math.max(0, clock.get());
+    clock.set(
+      withSequence(
+        withTiming(1, { duration: (1 - from) * CYCLE, easing: Easing.linear }),
+        withTiming(0, { duration: 0 }),
+        withRepeat(withTiming(1, { duration: CYCLE, easing: Easing.linear }), -1),
+      ),
+    );
     return () => cancelAnimation(clock);
   }, [active, clock, reduce]);
   return clock;
 }
 
-type LayersProps = { body: number; lit: number; color: string; width: number; height: number; onLoad?: (part: 'body' | 'lit') => void; later?: boolean };
+type LayersProps = { art: Pair; color: string; width: number; height: number; onReady?: () => void; later?: boolean };
 
-/** A cor do músculo por baixo e o corpo por cima: no lugar do músculo aceso, a imagem do corpo só tem a luz e a sombra dele. `later`: espera as imagens menores da tela. */
-const Layers = ({ body, lit, color, width, height, onLoad, later }: LayersProps) => (
-  <>
-    <Image source={lit} style={[styles.layer, { width, height }]} contentFit="fill" tintColor={color} allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => onLoad?.('lit')} />
-    <Image source={body} style={[styles.layer, { width, height }]} contentFit="fill" allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => onLoad?.('body')} />
-  </>
-);
-
-function Moving({ art, color, size, clock }: { art: MoveArt; color: string; size: number; clock: SharedValue<number> }) {
-  // Só com as duas folhas prontas: sozinho, o corpo apareceria com o músculo vazado.
-  const [loaded, setLoaded] = useState({ body: false, lit: false });
-  const ready = loaded.body && loaded.lit;
-  const loop = art.loop !== undefined;
-  const frames = art.loop ?? FRAMES;
-  const rows = Math.ceil(frames / COLUMNS);
-  const frame = useAnimatedStyle(() => {
-    const at = frameAt(clock.get(), frames, loop);
-    return { transform: [{ translateX: -(at % COLUMNS) * size }, { translateY: -Math.floor(at / COLUMNS) * size }] };
-  });
+/** A cor do músculo por baixo e o corpo por cima: no lugar do músculo aceso, a imagem do corpo só tem a luz e a sombra dele. `later`: pode chegar depois das outras. */
+function Layers({ art: [body, lit], color, width, height, onReady, later }: LayersProps) {
+  // Só avisa com as duas prontas: sozinho, o corpo apareceria com o músculo vazado.
+  const got = useRef({ body: false, lit: false });
+  const came = (part: 'body' | 'lit') => {
+    got.current[part] = true;
+    if (got.current.body && got.current.lit) onReady?.();
+  };
   return (
     <>
-      {!ready && <Layers body={art.still} lit={art.stillLit} color={color} width={size} height={size} />}
-      <Animated.View style={[{ width: size * COLUMNS, height: size * rows, opacity: ready ? 1 : 0 }, frame]}>
-        <Layers body={art.sheet} lit={art.lit} color={color} width={size * COLUMNS} height={size * rows} onLoad={(part) => setLoaded((was) => ({ ...was, [part]: true }))} later />
-      </Animated.View>
+      <Image source={lit} style={[styles.layer, { width, height }]} contentFit="fill" tintColor={color} allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => came('lit')} />
+      <Image source={body} style={[styles.layer, { width, height }]} contentFit="fill" allowDownscaling={false} priority={later ? 'low' : 'normal'} onLoad={() => came('body')} />
+    </>
+  );
+}
+
+type SheetProps = {
+  art: Pair;
+  color: string;
+  size: number;
+  /** Qual das folhas em uso é esta, e quantas são. Os quadros se alternam entre elas. */
+  turn: number;
+  count: number;
+  /** Quadros da figura que anda em círculo. */
+  loop: number | undefined;
+  /** De 0 a 1; negativo enquanto não começou. */
+  progress: SharedValue<number>;
+  onReady: () => void;
+};
+
+/** Uma folha de quadros, recortada no quadro do instante. */
+function Sheet({ art, color, size, turn, count, loop, progress, onReady }: SheetProps) {
+  const rows = Math.ceil((loop ?? STEPS + 1) / COLUMNS);
+  const frame = useAnimatedStyle(() => {
+    const p = progress.get();
+    const now = p < 0 ? 0 : loop ? Math.floor(p * loop) % loop : Math.round(p * STEPS * count);
+    const at = Math.floor(now / count);
+    return { opacity: p >= 0 && now % count === turn ? 1 : 0, transform: [{ translateX: -(at % COLUMNS) * size }, { translateY: -Math.floor(at / COLUMNS) * size }] };
+  });
+  return (
+    <Animated.View style={[styles.layer, { width: size * COLUMNS, height: size * rows }, frame]}>
+      <Layers art={art} color={color} width={size * COLUMNS} height={size * rows} onReady={onReady} later={turn > 0} />
+    </Animated.View>
+  );
+}
+
+type MovingProps = { art: MoveArt; color: string; size: number; clock: SharedValue<number>; full: boolean; still: boolean };
+
+function Moving({ art, color, size, clock, full, still }: MovingProps) {
+  // As outras folhas têm os quadros do meio. O movimento começa com a primeira e fica mais liso quando elas chegam.
+  const sheets = full && !still ? art.sheets : art.sheets.slice(0, 1);
+  const [ready, setReady] = useState<number[]>([]);
+  const count = ready.length === sheets.length ? sheets.length : 1;
+  const { loop, down } = art;
+  const long = art.sheets.length > 2;
+  /** O instante do relógio em que a primeira folha ficou pronta: o movimento parte dali, da mesma pose que já estava na tela. */
+  const start = useSharedValue(-1);
+  const time = useDerivedValue(() => (start.get() < 0 ? -1 : clock.get() < 0 ? 0 : (clock.get() - start.get() + 1) % 1));
+  const progress = useDerivedValue(() => (time.get() < 0 ? -1 : clock.get() < 0 ? 1 : moveAt(time.get(), { loop: loop !== undefined, long, down })));
+  // A primeira pose, nítida, espera a folha. Ela ainda fica um instante por baixo, para não piscar na troca.
+  const first = useAnimatedStyle(() => ({ opacity: time.get() < 0 || (clock.get() >= 0 && time.get() < AT_REST) ? 1 : 0 }));
+  const came = (turn: number) => {
+    if (turn === 0) start.set(Math.max(0, clock.get()));
+    setReady((was) => (was.includes(turn) ? was : [...was, turn]));
+  };
+  return (
+    <>
+      {/* Parado, o que se vê é a última pose: mostrar a primeira antes seria um salto. */}
+      {!still && (
+        <Animated.View style={[styles.layer, first]}>
+          <Layers art={art.first} color={color} width={size} height={size} />
+        </Animated.View>
+      )}
+      {sheets.map((sheet, i) => (
+        <Sheet key={i} art={sheet} color={color} size={size} turn={i} count={count} loop={loop} progress={progress} onReady={() => came(i)} />
+      ))}
     </>
   );
 }
@@ -82,16 +130,25 @@ type Props = {
   size: number;
   /** Sem ele, o manequim fica parado: é o das listas. */
   clock?: SharedValue<number>;
+  /** Usa todos os quadros. Já vale para as grandes; em uma pequena, peça só quando ela estiver sozinha na tela. */
+  full?: boolean;
 };
 
 /** O manequim fazendo o exercício no aparelho certo, com os músculos que trabalham acesos na cor da modalidade. */
-export function MoveFigure({ id, color, size: wanted, clock }: Props) {
+export function MoveFigure({ id, color, size: wanted, clock, full }: Props) {
+  const reduce = useReduceMotion();
   const art = MOVE_ART[id];
   const size = Math.round(wanted);
   if (!art) return null;
+  const large = size >= FULL;
   return (
     <View style={[styles.box, { width: size, height: size }]}>
-      {clock ? <Moving key={id} art={art} color={color} size={size} clock={clock} /> : <Layers body={art.still} lit={art.stillLit} color={color} width={size} height={size} />}
+      {/* Parada e pequena, a imagem das listas já é nítida. */}
+      {clock && (large || !reduce) ? (
+        <Moving key={id} art={art} color={color} size={size} clock={clock} full={full ?? large} still={reduce} />
+      ) : (
+        <Layers art={art.still} color={color} width={size} height={size} />
+      )}
     </View>
   );
 }

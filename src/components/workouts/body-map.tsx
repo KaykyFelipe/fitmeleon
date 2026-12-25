@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
@@ -44,14 +44,16 @@ export function BodyMap({ side, height, colored = {}, selected = null, onPress, 
   const art = BODY_ART[side];
   const width = Math.round(height * BODY_RATIO);
   const lit = MUSCLE_IDS.filter((m) => art.muscles[m] && colored[m]);
+  // Sem o relevo, que é a imagem maior, o corpo apareceria antes como uma sombra lisa.
+  const [ready, setReady] = useState(false);
   const body = (
-    <View style={{ width, height, pointerEvents: 'none' }}>
+    <View style={{ width, height, pointerEvents: 'none', opacity: ready ? 1 : 0 }}>
       <Image source={art.shape} style={styles.fill} contentFit="fill" tintColor={FLESH} />
       {lit.map((m, i) => (
         <Lit key={m} source={art.muscles[m]!} color={colored[m]!.color} level={colored[m]!.level} delay={cascade ? 150 + i * 90 : 0} />
       ))}
       {selected && art.muscles[selected] && <Lit key={`tocado-${selected}`} source={art.muscles[selected]} color={colors.text} level={0.6} delay={0} />}
-      <Image source={art.relief} style={styles.fill} contentFit="fill" />
+      <Image source={art.relief} style={styles.fill} contentFit="fill" onLoad={() => setReady(true)} />
     </View>
   );
   if (!onPress) return body;
