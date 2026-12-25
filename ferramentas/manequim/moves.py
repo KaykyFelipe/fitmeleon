@@ -242,7 +242,7 @@ ex('rosca-scott',lambda t:dict(PRE,hand=sc(t)),both(scg,BB(L=1.2,plate=.11)),48,
 def scm(g,m,t):
     for x,q in((1,'l'),(-1,'r')): h=Vector(m.grip[q]); g.tube([P(.32*x,.295,.937),P(.32*x,.295,.937).lerp(Vector((.32*x,h.y,h.z)),.6),Vector((.32*x,h.y,h.z)),h],.019,'frame'); g.ball(P(.32*x,.295,.937),.045,'frame')
     g.cyl(m.grip['l'],m.grip['r'],.018,'rubber')
-ex('rosca-scott-na-maquina',lambda t:dict(PRE,hand=sc(t)),both(scg,scm,STACK(.90,0,1.5)),48,12)
+ex('rosca-scott-na-maquina',lambda t:dict(PRE,hand=sc(t)),both(scg,scm,STACK(-.50,0,1.6),lambda g,m,t:g.box(P(0,-.12,.035),(.07,.74,.05),None,'frame',.012)),48,12)
 PSH=dict(hip=(-.07,1.055),lean=11,chest=12,look=8,foot=FOOT)
 def pd(t,**k): return sag(9,74+98*t,4,para=(0,1,0),**k)
 ex('triceps-na-polia',lambda t:dict(PSH,hand=pd(t,s=.17)),CABLE(.68,1.98,'bar',-.16,.26),118,8)

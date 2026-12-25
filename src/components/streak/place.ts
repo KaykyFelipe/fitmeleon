@@ -32,14 +32,15 @@ export function usePlace(target: number) {
   // Tudo menos a chama tem altura certa. Ela fica com o que sobra, até um limite.
   const others = 14 + LABEL + 20 + TALL + DAY_ROW + 74;
   const free = height - insets.top - 20 - foot - others;
-  const flame = Math.round(Math.max(84, Math.min(196, width * 0.5, (free * FLAME.width) / FLAME.height)));
+  const flame = Math.round(Math.max(56, Math.min(196, width * 0.5, (free * FLAME.width) / FLAME.height)));
   const flameTall = (flame * FLAME.height) / FLAME.width;
   const flameTop = insets.top + 20 + Math.max(0, (free - flameTall) * 0.45);
   const label = flameTop + flameTall + 14;
   const card = label + LABEL + 20 + TALL;
   const inner = width - side * 2 - 20;
   const column = (i: number) => side + 10 + (inner / 7) * (i + 0.5);
-  const ball = { x: column(target), y: card + 62 };
+  // As bolinhas encolhem em tela estreita, para uma não encostar na outra.
+  const ball = { x: column(target), y: card + 62, size: Math.min(34, Math.floor(inner / 7 - 7)) };
   // Ele fica um dia para trás do que vai acender, sem passar da ponta do cartão.
   const sit = Math.min(width - side - 18 - SITTING / 2, Math.max(side + 18 + SITTING / 2, ball.x - inner / 7 - SITTING * 0.35));
   return {

@@ -95,20 +95,20 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
   return (
     <Pressable style={styles.screen} onPress={done ? undefined : skip} accessible={false}>
       <Animated.View style={[styles.line, { top: place.label, height: LABEL }, label]}>
-        <Text style={styles.title} accessibilityRole="header" accessibilityLabel={weeks === 0 ? title : `${weeks} ${title}`} maxFontSizeMultiplier={1.15} numberOfLines={1}>
+        <Text style={styles.title} accessibilityRole="header" accessibilityLabel={weeks === 0 ? title : `${weeks} ${title}`} maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit>
           {title}
         </Text>
       </Animated.View>
       <Animated.View style={[styles.place, { top: place.card, left: place.side, right: place.side }, card]}>
-        <WeekDays week={week} target={target} clock={clock} />
+        <WeekDays week={week} target={target} size={place.ball.size} clock={clock} />
       </Animated.View>
       <Animated.View style={[styles.place, { top: place.words, left: place.side, right: place.side }, words]}>
-        <Text style={styles.words} maxFontSizeMultiplier={1.3}>
+        <Text style={styles.words} maxFontSizeMultiplier={1.3} numberOfLines={2} adjustsFontSizeToFit>
           {phrase(spark?.kind ?? null, weeks, week)}
         </Text>
       </Animated.View>
 
-      <Stage key={again} clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} licks={target !== null} out={weeks === 0} />
+      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} licks={target !== null} out={weeks === 0} />
 
       {weeks > 0 && (
         <Animated.View style={[styles.line, { top: place.flameTop + place.flameTall * 0.71 - size * 0.58 }, number]} aria-hidden>
