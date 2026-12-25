@@ -19,7 +19,7 @@ def meia(l,b):
     from PIL import ImageFilter
     a=l.getchannel('A').point(lambda v:255 if v>5 else 0).filter(ImageFilter.MaxFilter(5)); a=ImageChops.multiply(a,b.getchannel('A')); s=(l.width*2//3,l.height*2//3); q=Image.new('RGBA',s,(255,255,255,0)); q.putalpha(a.resize(s,Image.LANCZOS)); return q
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True); tot=0; Q=int(os.environ.get('Q','62')); ST=int(os.environ.get('ST','220'))
+    os.makedirs(OUT,exist_ok=True); tot=0; Q=int(os.environ.get('Q','62')); ST=int(os.environ.get('ST','276'))
     for n in ids:
         fs=sorted(f for f in os.listdir(f'out/{n}') if f[0]=='b'); N=len(fs); C=4; R=-(-N//C); s=Image.open(f'out/{n}/{fs[0]}').width; h=s*2//3
         A=Image.new('RGBA',(C*s,R*s)); B=Image.new('RGBA',(C*h,R*h)); fr=[]
