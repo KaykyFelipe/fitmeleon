@@ -149,6 +149,7 @@
 | 25/12/2026 | A Sequência passa a contar dias seguidos, e não semanas. Vale no cartão de Treinos, no Perfil e na tela. Substitui a decisão de 25/12/2026 de contar semanas. | Cliente |
 | 25/12/2026 | A festa inteira aparece no primeiro treino da semana, quando a chama nasce do zero e nos dias marcantes. Nos outros dias, a versão curta. | Proposta do desenvolvimento |
 | 25/12/2026 | O dia ganha uma animação própria na barra: a ficha nasce da brasa, salta girando, esfria na cor do treino e bate no lugar. | Cliente pediu algo mais trabalhado, no ritmo do Duolingo; o desenho é proposta do desenvolvimento |
+| 25/12/2026 | O `.ipa` para iPhone também sai por uma receita do GitHub, sem gastar as gerações do Expo. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

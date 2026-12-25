@@ -1,0 +1,115 @@
+# Gera um .ipa de iPhone sem assinatura num Mac do GitHub, para o Sideloadly assinar com o Apple ID da pessoa.
+# Mesma receita de .eas/build/ipa-sem-assinatura.yml, sem gastar as gerações do Expo. Passo a passo em docs/instalar-no-iphone.md.
+name: Gerar o app para iPhone
+
+on:
+  # O botão "Run workflow", na aba Actions.
+  workflow_dispatch:
+  # Mudou a receita? Compila só para provar que ela funciona.
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/ipa-iphone.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: IPA sem assinatura
+    runs-on: macos-26
+    timeout-minutes: 100
+    env:
+      LANG: en_US.UTF-8
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Conferir as chaves do Firebase e do mapa
+        env:
+          ENV_DO_APP: ${{ secrets.ENV_DO_APP }}
+        run: |
+          # Só as variáveis públicas, que já vão dentro de qualquer app instalado. O resto do .env fica de fora.
+          printf '%s\n' "$ENV_DO_APP" | tr -d '\r' | grep -E '^EXPO_PUBLIC_(FIREBASE_[A-Z_]+|MAPBOX_TOKEN)=.+' > .env || true
+          faltando=0
+          for nome in API_KEY AUTH_DOMAIN PROJECT_ID STORAGE_BUCKET MESSAGING_SENDER_ID APP_ID; do
+            if ! grep -q "^EXPO_PUBLIC_FIREBASE_$nome=" .env; then
+              echo "Falta EXPO_PUBLIC_FIREBASE_$nome no segredo ENV_DO_APP."
+              faltando=1
+            fi
+          done
+          if [ "$faltando" = 0 ]; then
+            echo "As seis chaves do Firebase estão presentes."
+            echo "CHAVES=sim" >> "$GITHUB_ENV"
+          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "::error::Cole o conteúdo do seu .env no segredo ENV_DO_APP (Settings → Secrets and variables → Actions)."
+            exit 1
+          else
+            echo "::warning::Sem as chaves: compila só para testar a receita e não entrega o .ipa."
+          fi
+          grep -q '^EXPO_PUBLIC_MAPBOX_TOKEN=' .env || echo "::warning::Sem EXPO_PUBLIC_MAPBOX_TOKEN, a corrida e o feed saem sem o mapa de ruas."
+
+      - name: Escolher o Xcode
+        run: |
+          # O Expo SDK 58 pede o 26.4 ou mais novo. O 27.0 é o que o Expo usa; sem ele, fica o padrão da máquina.
+          if [ -d /Applications/Xcode_27.0.app ]; then sudo xcode-select -s /Applications/Xcode_27.0.app; fi
+          xcodebuild -version
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar as bibliotecas
+        run: npm ci --no-audit --no-fund
+
+      - name: Criar o projeto do iPhone
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Instalar pods
+        working-directory: ios
+        run: pod install
+
+      - name: Compilar sem assinatura
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild archive \
+            -workspace Fitmeleon.xcworkspace \
+            -scheme Fitmeleon \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath build/Fitmeleon.xcarchive \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" > "$RUNNER_TEMP/xcodebuild.log" 2>&1 || {
+              grep -nE "error:|\*\* ARCHIVE" "$RUNNER_TEMP/xcodebuild.log" | tail -40
+              tail -60 "$RUNNER_TEMP/xcodebuild.log"
+              exit 1
+            }
+
+      - name: Montar o .ipa
+        run: |
+          app=ios/build/Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app
+          test -f "$app/main.jsbundle"
+          if [ "$CHAVES" = sim ]; then
+            projeto=$(sed -n 's/^EXPO_PUBLIC_FIREBASE_PROJECT_ID=//p' .env | tr -d "\"'")
+            grep -aqF "$projeto" "$app/main.jsbundle" || { echo "::error::As chaves do Firebase não entraram no app."; exit 1; }
+          fi
+          mkdir -p saida/Payload
+          ditto "$app" saida/Payload/Fitmeleon.app
+          (cd saida && zip -qry Fitmeleon.ipa Payload)
+          ls -lh saida/Fitmeleon.ipa
+
+      - name: Entregar o .ipa
+        if: env.CHAVES == 'sim'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Fitmeleon-iPhone
+          path: saida/Fitmeleon.ipa
+          retention-days: 3
+          if-no-files-found: error
