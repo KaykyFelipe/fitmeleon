@@ -7,7 +7,7 @@ import { RoutePhoto } from '@/components/map/route-photo';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { mix, TIME, useTheme } from '@/theme';
-import type { Frame } from './lift';
+import type { Frame } from '@/components/hold/lift';
 
 type Picture = { url: string; width: number; height: number };
 type Tapped = (run?: () => void) => (() => void) | undefined;

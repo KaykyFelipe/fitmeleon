@@ -3,14 +3,14 @@ import { router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, View } from 'react-native';
 
-import { AddExercise } from '@/components/workouts/live/add-exercise';
+import { BehindGlass } from '@/components/glass';
 import { ExerciseList } from '@/components/workouts/live/exercise-list';
 import { Paused } from '@/components/workouts/live/paused';
 import { Popups, stopPopup, type Popup } from '@/components/workouts/live/popups';
 import { SetTable } from '@/components/workouts/live/set-table';
 import { Summary } from '@/components/workouts/live/summary';
 import { UpdatePlan } from '@/components/workouts/live/update-plan';
-import { useMoveClock } from '@/components/workouts/move-figure';
+import { ExercisePicker } from '@/components/workouts/picker/picker';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
@@ -41,7 +41,6 @@ const leave = () => (router.canGoBack() ? router.back() : router.replace('/trein
 export default function TreinoAoVivoScreen() {
   const { color } = useTheme().modalities.gym;
   const styles = useStyles();
-  const clock = useMoveClock();
   const { user } = useAuth();
   const uid = user?.uid;
   const demo = useDemo();
@@ -144,80 +143,82 @@ export default function TreinoAoVivoScreen() {
   };
 
   return (
-    <View style={styles.screen}>
-      {session.phase === 'list' && (
-        <ExerciseList
-          session={session}
-          history={history}
-          formDraft={formDraft}
-          color={color}
-          clock={clock}
-          apply={apply}
-          onCancel={() => setPopup({ kind: 'cancel' })}
-        />
-      )}
-      {session.phase === 'live' && (
-        <>
-          <KeepAwake />
-          <SetTable
+    <BehindGlass>
+      <View style={styles.screen}>
+        {session.phase === 'list' && (
+          <ExerciseList
             session={session}
             history={history}
+            formDraft={formDraft}
             color={color}
-            clock={clock}
             apply={apply}
-            onStop={() => setPopup(stopPopup(session))}
-            onFinish={conclude}
-            onMenu={(item) => setPopup({ kind: 'item', item })}
-            onDrop={(item) => setPopup({ kind: 'drop', item })}
-            onRest={() => setPopup({ kind: 'rest' })}
-            onAdd={() => setAdding(true)}
+            onCancel={() => setPopup({ kind: 'cancel' })}
           />
-          {adding && (
-            <AddExercise
+        )}
+        {session.phase === 'live' && (
+          <>
+            <KeepAwake />
+            <SetTable
               session={session}
               history={history}
               color={color}
-              clock={clock}
-              onPick={(name) => {
-                apply((s) => addItems(s, [name], history));
-                setAdding(false);
-              }}
-              onClose={() => setAdding(false)}
+              apply={apply}
+              onStop={() => setPopup(stopPopup(session))}
+              onFinish={conclude}
+              onMenu={(item) => setPopup({ kind: 'item', item })}
+              onDrop={(item) => setPopup({ kind: 'drop', item })}
+              onRest={() => setPopup({ kind: 'rest' })}
+              onAdd={() => setAdding(true)}
             />
-          )}
-          {session.pausedAt !== null && (
-            <Paused
-              session={session}
-              next={nextText(session)}
-              color={color}
-              onResume={() => apply((s) => resume(s, Date.now()))}
-              onLeave={leave}
-              onCancel={() => setPopup({ kind: 'cancel' })}
-            />
-          )}
-        </>
-      )}
-      {session.phase === 'end' && (
-        <Summary
-          session={session}
-          history={history}
-          color={color}
-          saving={saving}
-          disabled={demo || !uid || activities.status !== 'ready' || (session.planId !== null && plans.status === 'loading')}
-          message={demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
-          onTitle={(title) => apply((s) => ({ ...s, title }))}
-          onMinutes={(minutes) => apply((s) => setMinutes(s, minutes))}
-          onBack={() => apply((s) => ({ ...s, phase: 'live' }))}
-          onSave={() => (changes && hasChanges(changes) ? setAsking(true) : save(null))}
-        />
-      )}
-      {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}
-      {popup && (
-        <Popups
-          popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard}
-        />
-      )}
-    </View>
+            {adding && (
+              <ExercisePicker
+                title="Adicionar exercícios"
+                modality="gym"
+                kind="gym"
+                taken={session.items.map((i) => i.name)}
+                takenLabel="No treino"
+                history={history}
+                onAdd={(names) => {
+                  apply((s) => addItems(s, names, history));
+                  setAdding(false);
+                }}
+                onClose={() => setAdding(false)}
+              />
+            )}
+            {session.pausedAt !== null && (
+              <Paused
+                session={session}
+                next={nextText(session)}
+                color={color}
+                onResume={() => apply((s) => resume(s, Date.now()))}
+                onLeave={leave}
+                onCancel={() => setPopup({ kind: 'cancel' })}
+              />
+            )}
+          </>
+        )}
+        {session.phase === 'end' && (
+          <Summary
+            session={session}
+            history={history}
+            color={color}
+            saving={saving}
+            disabled={demo || !uid || activities.status !== 'ready' || (session.planId !== null && plans.status === 'loading')}
+            message={demo ? 'Os dados de exemplo estão ligados: salvar está desativado.' : message}
+            onTitle={(title) => apply((s) => ({ ...s, title }))}
+            onMinutes={(minutes) => apply((s) => setMinutes(s, minutes))}
+            onBack={() => apply((s) => ({ ...s, phase: 'live' }))}
+            onSave={() => (changes && hasChanges(changes) ? setAsking(true) : save(null))}
+          />
+        )}
+        {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}
+        {popup && (
+          <Popups
+            popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard}
+          />
+        )}
+      </View>
+    </BehindGlass>
   );
 }
 

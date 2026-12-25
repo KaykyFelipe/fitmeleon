@@ -9,7 +9,6 @@ import { sameName } from '@/workouts/catalog';
 import { suggestions } from '@/workouts/exercises';
 import { bestLoads, EMPTY_EXERCISE, EMPTY_SET, onlyDecimal, onlyDigits, type ExerciseForm, type SetForm } from '@/workouts/form';
 import { AddButton, IconButton, Input, NameInput } from './fields';
-import { useMoveClock } from './move-figure';
 
 type Props = { value: ExerciseForm[]; onChange: (v: ExerciseForm[]) => void; history: Activity[]; color: string };
 
@@ -21,7 +20,6 @@ export function ExercisesEditor({ value, onChange, history, color }: Props) {
   const styles = useStyles();
   const card = useCard();
   const reduce = useReduceMotion();
-  const clock = useMoveClock();
   const best = bestLoads(history);
 
   return (
@@ -38,7 +36,6 @@ export function ExercisesEditor({ value, onChange, history, color }: Props) {
               onChange={(name) => change({ name })}
               suggest={(typed) => suggestions('gym', typed, history)}
               color={color}
-              clock={clock}
               placeholder="Nome ou músculo. Ex.: costas"
               accessibilityLabel={`Exercício ${n}`}>
               {value.length > 1 && <IconButton icon="trash-can-outline" label={`Tirar exercício ${n}`} onPress={() => onChange(without(value, e))} />}

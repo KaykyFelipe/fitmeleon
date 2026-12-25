@@ -13,10 +13,10 @@ const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffec
 /** No Android 11 ou anterior o desfoque pesa: fica só o fundo, quase fechado. */
 const CAN_BLUR = Platform.OS !== 'android' || Platform.Version >= 31;
 
-/** Fundo do vidro com o desfoque por trás; e sem ele, quase fechado. */
+/** Fundo do vidro com o desfoque por trás; mais grosso, para texto comprido; e sem desfoque, quase fechado. */
 const FILL = {
-  dark: { blurred: 'rgba(19, 21, 26, 0.62)', closed: 'rgba(28, 31, 36, 0.96)' },
-  light: { blurred: 'rgba(255, 255, 255, 0.68)', closed: 'rgba(250, 251, 252, 0.97)' },
+  dark: { blurred: 'rgba(19, 21, 26, 0.62)', thick: 'rgba(19, 21, 26, 0.78)', closed: 'rgba(28, 31, 36, 0.96)' },
+  light: { blurred: 'rgba(255, 255, 255, 0.68)', thick: 'rgba(255, 255, 255, 0.82)', closed: 'rgba(250, 251, 252, 0.97)' },
 };
 
 const Behind = createContext<Target | undefined>(undefined);
@@ -70,7 +70,7 @@ export function Blur({ intensity, target }: { intensity: number; target?: Target
  * No iPhone é o Liquid Glass do sistema, sem tinta nossa: vale o que a pessoa escolheu nos Ajustes. Nos outros, desfoque com a cor do modo.
  * Quem recebe o vidro não pode ter cor de fundo.
  */
-export function Glass({ radius, target }: { radius: number; target?: Target }) {
+export function Glass({ radius, target, thick = false }: { radius: number; target?: Target; /** Folha com texto para ler. */ thick?: boolean }) {
   const { dark } = useTheme();
   const styles = useStyles();
   const blurs = useCanBlur(target);
@@ -78,7 +78,7 @@ export function Glass({ radius, target }: { radius: number; target?: Target }) {
   return (
     <View style={[StyleSheet.absoluteFill, styles.glass, { borderRadius: radius }]}>
       <Blur intensity={60} target={target} />
-      <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: radius, backgroundColor: FILL[dark ? 'dark' : 'light'][blurs ? 'blurred' : 'closed'] }]} />
+      <View style={[StyleSheet.absoluteFill, styles.rim, { borderRadius: radius, backgroundColor: FILL[dark ? 'dark' : 'light'][!blurs ? 'closed' : thick ? 'thick' : 'blurred'] }]} />
     </View>
   );
 }

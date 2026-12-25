@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { collection, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp, setDoc, type DocumentData } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch, type DocumentData } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
@@ -39,6 +39,7 @@ function toPlan(id: string, d: DocumentData): Plan | null {
     exercises,
     format: WOD_FORMATS.find((f) => f === d.format) ?? null,
     rounds: num(d.rounds),
+    ...(num(d.orderedAt) !== null && { orderedAt: num(d.orderedAt)! }),
   };
 }
 
@@ -69,6 +70,25 @@ export const savePlan = (uid: string, { id, ...plan }: Plan, isNew: boolean) =>
   withTimeout(
     setDoc(doc(plans(uid), id), { ...plan, updatedAt: serverTimestamp(), ...(isNew && { createdAt: serverTimestamp() }) }, { merge: true }),
   );
+
+/** Só o nome. O tipo vai junto porque as fichas antigas não o diziam, e o banco exige. */
+export const renamePlan = (uid: string, plan: Plan, name: string) =>
+  withTimeout(updateDoc(doc(plans(uid), plan.id), { name: name.trim().slice(0, MAX_PLAN_NAME), modality: plan.modality, updatedAt: serverTimestamp() }));
+
+/** Guarda a pilha arrumada, todas de uma vez: `list` já vem na ordem nova. */
+export function savePlanOrder(uid: string, list: Plan[]) {
+  const batch = writeBatch(firebase().db);
+  for (const p of list) batch.update(doc(plans(uid), p.id), { letter: p.letter, orderedAt: p.orderedAt, modality: p.modality, name: p.name });
+  return withTimeout(batch.commit());
+}
+
+/** Outra ficha igual, no primeiro lugar livre. `false` quando já não cabe. */
+export async function duplicatePlan(uid: string, plan: Plan, others: Plan[]): Promise<boolean> {
+  const letter = freeLetter(others);
+  if (!letter) return false;
+  await savePlan(uid, { ...plan, id: newId(), letter, name: `${plan.name.slice(0, MAX_PLAN_NAME - 8)} (cópia)` }, true);
+  return true;
+}
 
 /** Vira ficha de Musculação o treino visto no post de alguém, sem as cargas. `false` quando já não cabe outra. */
 export async function copyToPlan(uid: string, name: string, exercises: PlanExercise[]): Promise<boolean> {

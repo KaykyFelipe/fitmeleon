@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -28,17 +27,15 @@ export function Input({ style, ...props }: ComponentProps<typeof TextInput>) {
 }
 
 /**
- * Campo de nome do exercício. As sugestões aparecem enquanto ele está em uso, com o boneco fazendo o movimento: quem não
- * sabe o nome reconhece pelo desenho. Depois de escolhido, o boneco fica embaixo do campo.
+ * Campo de nome do exercício. As sugestões aparecem enquanto ele está em uso, com o manequim dele: quem não
+ * sabe o nome reconhece pelo desenho. Depois de escolhido, o manequim fica embaixo do campo.
  */
-export function NameInput({ value, onChange, suggest, color, clock, children, ...props }: {
+export function NameInput({ value, onChange, suggest, color, children, ...props }: {
   value: string;
   onChange: (name: string) => void;
   suggest: (typed: string) => string[];
   color: string;
-  /** Um relógio só para todos os bonecos da tela. */
-  clock: SharedValue<number>;
-  /** O que fica na mesma linha, à direita do campo. Os bonecos usam a largura toda, embaixo. */
+  /** O que fica na mesma linha, à direita do campo. Os manequins usam a largura toda, embaixo. */
   children?: ReactNode;
   placeholder: string;
   accessibilityLabel: string;
@@ -80,7 +77,7 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
           accessibilityRole="button"
           accessibilityLabel={`Ver como se faz: ${chosen.name}`}>
           <View style={styles.chosenFigure}>
-            <MoveFigure move={chosen.move} load={chosen.load} muscle={chosen.primary} color={color} width={92} height={74} clock={clock} />
+            <MoveFigure id={chosen.id} color={color} size={80} />
           </View>
           <View style={styles.chosenText}>
             <Text style={styles.chosenName}>{MUSCLES[chosen.primary]}</Text>
@@ -96,7 +93,6 @@ export function NameInput({ value, onChange, suggest, color, clock, children, ..
               key={o}
               name={o}
               color={color}
-              clock={clock}
               // Um toque demorado não pode perder a sugestão no meio do caminho.
               onPressIn={() => clearTimeout(closing.current)}
               onPress={() => {

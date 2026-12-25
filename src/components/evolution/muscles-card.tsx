@@ -17,7 +17,7 @@ import { ShareBar } from './share-bar';
 
 const FIRST = 5;
 /** Altura do corpo. Em tela estreita ele encolhe, para os nomes caberem ao lado. */
-const [BODY, SMALL_BODY, NARROW] = [196, 168, 380];
+const [BODY, SMALL_BODY, NARROW] = [186, 156, 380];
 
 /** Séries de musculação por músculo no período: o corpo de um lado e os números do outro. Some para quem não fez nenhuma. */
 export function MusclesCard({ activities, period }: { activities: Activity[]; period: Period }) {

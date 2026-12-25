@@ -52,3 +52,10 @@ example
 
 # motor de desenho do navegador, copiado por `npm run web`
 public/canvaskit.wasm
+
+# manequim: o que o gerador baixa e desenha
+ferramentas/manequim/v/
+ferramentas/manequim/base/
+ferramentas/manequim/out/
+ferramentas/manequim/cat.json
+__pycache__/

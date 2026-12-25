@@ -23,6 +23,9 @@ export const GLIDE = { mass: 1, damping: 17, stiffness: 170 } as const;
 /** Mola de menu: aparece junto com o toque e assenta em 0,2 s. */
 export const SNAP = { mass: 1, damping: 32, stiffness: 520 } as const;
 
+/** Mola que fecha: chega sem passar do ponto. Tampa e papel que voltam para dentro não podem atravessar o fundo. */
+export const SHUT = { mass: 1, damping: 30, stiffness: 210 } as const;
+
 /** Intervalo entre itens que entram em sequência. Use em até oito itens. */
 export const STAGGER = 60;
 

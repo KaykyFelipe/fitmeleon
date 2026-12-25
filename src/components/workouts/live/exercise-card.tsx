@@ -11,7 +11,7 @@ import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { comboName, countSeries, seriesAt } from '@/workouts/combos';
 import { count, joinNames, relativeDay } from '@/workouts/describe';
 import { MAX_SETS, rowName, sameRow, type DoneSet, type LiveItem, type Place } from '@/workouts/live';
-import { Thumb } from '../exercise-picker';
+import { Thumb } from '../thumb';
 import { HOLD_MS, HoldToMove } from './reorder';
 
 export type Field = 'kg' | 'reps';
@@ -63,7 +63,6 @@ type Props = {
   turn: Place | null;
   editing: Editing | null;
   color: string;
-  clock: SharedValue<number>;
   /** Quanto o dedo andou com o exercício na mão. */
   drag: SharedValue<number>;
   /** Segurou o nome: `y` é onde está o dedo, a partir do alto do cartão. */
@@ -84,7 +83,7 @@ type Props = {
 
 /** Um exercício do treino, com uma linha por série e a última vez ao lado do que será feito hoje. No bi-set, os dois dividem o cartão e as voltas. */
 export function ExerciseCard({
-  members, lines, now, restS, turn, editing, color, clock, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn,
+  members, lines, now, restS, turn, editing, color, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn,
 }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
@@ -123,7 +122,7 @@ export function ExerciseCard({
               <Pressable
                 style={styles.who} onPress={() => onOpen(item.name)} onLongPress={() => {}} delayLongPress={HOLD_MS} accessibilityRole="button"
                 accessibilityLabel={`Evolução e como se faz: ${item.name}`} accessibilityHint="Para mudar a ordem ou fazer bi-set, use as opções do exercício">
-                <Thumb name={item.name} color={color} clock={clock} />
+                <Thumb name={item.name} color={color} />
                 <View style={styles.flex}>
                   <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.2}>
                     {item.name}

@@ -1,14 +1,15 @@
 /// <reference types="node" />
-// Testes do catálogo, do boneco e da pintura do corpo. Rode com: npm run test:unit
+// Testes do catálogo, do manequim e da pintura do corpo. Rode com: npm run test:unit
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import { bodyPaint, lastDays } from './body-paint.ts';
-import { EXERCISES, findExercise, searchExercises } from './catalog.ts';
+import { anchorOf, muscleAt } from './body-touch.ts';
+import { EXERCISES, findExercise, searchExercises, variantsOf } from './catalog.ts';
 import { suggestions } from './exercises.ts';
-import { BONES, FIGURE_BOX, figureFrame, moveBox, MOVES, type MoveId, type MoveShape } from './figure.ts';
-import { BODY, MUSCLE_IDS, MUSCLES } from './muscles.ts';
+import { MUSCLE_IDS, MUSCLES, sideOf } from './muscles.ts';
 
 const now = new Date(2026, 11, 22, 19, 30);
 const act = (patch: Partial<Activity>): Activity => ({
@@ -16,13 +17,24 @@ const act = (patch: Partial<Activity>): Activity => ({
 });
 const sets = (exercise: string, n: number) => Array.from({ length: n }, () => ({ exercise, reps: 10, weightKg: 20, record: false }));
 
-test('catálogo: sem nome repetido, e todo músculo tem desenho e exercício principal', () => {
+test('catálogo: sem nome repetido, e o principal não se repete nos ajudantes', () => {
   assert.equal(new Set(EXERCISES.map((e) => e.id)).size, EXERCISES.length);
   for (const e of EXERCISES) assert.ok(!e.secondary.includes(e.primary), e.name);
-  for (const m of MUSCLE_IDS) assert.ok(BODY.front[m] || BODY.back[m], m);
   assert.equal(findExercise('  SUPINO   reto ')?.id, 'supino-reto');
   assert.equal(findExercise('Thruster 40 kg')?.name, 'Thruster');
   assert.equal(findExercise('Exercício que inventei'), undefined);
+});
+
+test('variações: mesmo músculo principal, um exercício por equipamento', () => {
+  for (const e of EXERCISES) {
+    const all = variantsOf(e.name);
+    if (all.length === 0) continue;
+    assert.ok(all.includes(e), e.name);
+    assert.ok(all.every((v) => v.primary === e.primary), e.name);
+    assert.equal(new Set(all.map((v) => v.equipment)).size, all.length, e.name);
+  }
+  assert.deepEqual(variantsOf('triceps na polia').map((e) => e.equipment), ['Polia', 'Halteres', 'Elástico']);
+  assert.deepEqual(variantsOf('Exercício que inventei'), []);
 });
 
 test('busca por nome, músculo e equipamento', () => {
@@ -41,34 +53,29 @@ test('sugestões: o que a pessoa já usou vem antes, e o músculo também encont
   const back = suggestions('gym', 'costas', []);
   assert.ok(back.length > 3 && back.every((n) => findExercise(n)?.primary === 'back'));
   assert.equal(findExercise(suggestions('moves', 'costas', [])[0])?.kind, 'functional');
-  assert.deepEqual(suggestions('gym', 'Stiff', []), []);
+  assert.deepEqual(suggestions('gym', 'Face pull', []), []);
 });
 
-test('boneco: ossos não esticam e nada sai do quadro', () => {
-  const right = FIGURE_BOX.x + FIGURE_BOX.width;
-  const bottom = FIGURE_BOX.y + FIGURE_BOX.height;
-  for (const [id, move] of Object.entries(MOVES) as [string, MoveShape][])
-    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
-      const f = figureFrame(move, t, 'chest');
-      for (const d of [f.leg, f.leg2, f.torso, f.upper, f.fore, f.lit]) {
-        assert.ok(!/NaN|Infinity/.test(d), id);
-        for (const [, x, y] of d.matchAll(/([\d.-]+) ([\d.-]+)/g))
-          assert.ok(Number(x) >= FIGURE_BOX.x && Number(x) <= right && Number(y) >= FIGURE_BOX.y && Number(y) <= bottom, `${id} em ${t}: ${x} ${y}`);
-      }
-      const size = (d: string) => {
-        const [a, b] = [...d.matchAll(/([\d.-]+) ([\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
-        return Math.hypot(a[0] - b[0], a[1] - b[1]);
-      };
-      assert.ok(Math.abs(size(f.upper) - BONES.upper) < 3, `braço de ${id} em ${t}: ${size(f.upper)}`);
-      assert.ok(size(f.fore) < BONES.fore + 6, `antebraço de ${id} em ${t}: ${size(f.fore)}`);
-    }
-});
-
-test('quadro do boneco: todo movimento tem um, dentro de medidas razoáveis', () => {
-  for (const id of Object.keys(MOVES) as MoveId[]) {
-    const b = moveBox(id);
-    assert.ok(b.width > 40 && b.width < 200 && b.height > 60 && b.height < 230, `${id}: ${JSON.stringify(b)}`);
+test('manequim: todo exercício tem as quatro imagens, e não sobra imagem sem exercício', () => {
+  const dir = new URL('../../assets/moves/', import.meta.url);
+  const files = new Set(readdirSync(dir));
+  const index = readFileSync(new URL('./move-art.ts', import.meta.url), 'utf8');
+  for (const e of EXERCISES) {
+    for (const end of ['', '-lit', '-still', '-still-lit']) assert.ok(files.delete(`${e.id}${end}.webp`), `${e.id}${end}`);
+    assert.ok(index.includes(`  '${e.id}': {`), e.id);
   }
+  assert.deepEqual([...files], []);
+});
+
+test('corpo: todo músculo tem onde tocar e onde a linha do nome encosta, no lado que mostra melhor', () => {
+  for (const m of MUSCLE_IDS)
+    for (const left of [true, false]) {
+      const at = anchorOf(sideOf(m), m, left);
+      assert.ok(at, m);
+      assert.equal(muscleAt(sideOf(m), ...at), m);
+    }
+  assert.equal(muscleAt('front', 0, 0), null);
+  assert.equal(muscleAt('front', 1, 1), null);
 });
 
 test('corpo: principal conta inteiro, ajudante conta metade', () => {

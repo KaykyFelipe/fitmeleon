@@ -1,16 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, Text, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
 
 import { fonts, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { MUSCLES } from '@/workouts/muscles';
 import { MoveFigure } from './move-figure';
 
-type Props = { name: string; color: string; clock: SharedValue<number>; onPress: () => void; onPressIn?: () => void };
+type Props = { name: string; color: string; onPress: () => void; onPressIn?: () => void };
 
-/** Exercício para escolher, com o boneco fazendo o movimento. */
-export function ExerciseOption({ name, color, clock, onPress, onPressIn }: Props) {
+/** Exercício para escolher, com o manequim dele. */
+export function ExerciseOption({ name, color, onPress, onPressIn }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const exercise = findExercise(name);
@@ -23,7 +22,7 @@ export function ExerciseOption({ name, color, clock, onPress, onPressIn }: Props
       accessibilityLabel={exercise ? `Usar ${name}. ${MUSCLES[exercise.primary]}, ${exercise.equipment}` : `Usar ${name}`}>
       <View style={styles.figure}>
         {exercise ? (
-          <MoveFigure move={exercise.move} load={exercise.load} muscle={exercise.primary} color={color} width={104} height={68} clock={clock} />
+          <MoveFigure id={exercise.id} color={color} size={92} />
         ) : (
           <MaterialCommunityIcons name="dumbbell" size={26} color={colors.textSecondary} />
         )}
@@ -43,6 +42,6 @@ const useStyles = themed(({ colors }) => ({
     flexGrow: 1, flexBasis: '45%', maxWidth: '49%', gap: 2, padding: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.cardBorder,
     backgroundColor: colors.well,
   },
-  figure: { height: 70, alignItems: 'center', justifyContent: 'center' },
+  figure: { height: 92, alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text, textAlign: 'center' },
 }));

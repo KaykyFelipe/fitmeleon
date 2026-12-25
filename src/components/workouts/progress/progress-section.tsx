@@ -6,8 +6,7 @@ import { Spark } from '@/components/evolution/spark';
 import { TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
-import { Thumb } from '@/components/workouts/exercise-picker';
-import { useMoveClock } from '@/components/workouts/move-figure';
+import { Thumb } from '@/components/workouts/thumb';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, useTheme } from '@/theme';
 import { openExercise } from '@/workouts/open-exercise';
@@ -20,7 +19,6 @@ export function ProgressSection({ activities }: { activities: Activity[] }) {
   const { modalities } = useTheme();
   const card = useCard();
   const styles = useStyles();
-  const clock = useMoveClock();
   const [all, setAll] = useState(false);
   const { color } = modalities.gym;
   const list = trained(activities);
@@ -38,7 +36,7 @@ export function ProgressSection({ activities }: { activities: Activity[] }) {
         const number = (n: number) => `${n.toLocaleString('pt-BR')} ${METRICS[metric].unit}`;
         return (
           <Tap key={t.id} style={styles.row} onPress={() => openExercise(t.name)}>
-            <Thumb name={t.name} color={color} clock={clock} />
+            <Thumb name={t.name} color={color} />
             <View style={styles.flex}>
               <Text style={styles.name}>{t.name}</Text>
               <Text style={card.text}>

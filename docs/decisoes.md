@@ -109,11 +109,26 @@
 | 24/12/2026 | O menu "…" e o segurar perdem a cor: saem a gota, o contorno de neon que piscava e o fio de luz. Cartão e opções aparecem juntos, na velocidade do X. Substitui o desenho próprio decidido no mesmo dia. | Cliente |
 | 24/12/2026 | Tocar na foto abre ela na tela inteira, com voltar e opções em cima e comentar e curtir embaixo, como no X. | Cliente |
 | 24/12/2026 | Na foto em tela cheia não há Seguir, Repostar nem Salvar, que aparecem no X: o app ainda não tem essas ações. | Proposta do desenvolvimento |
+| 24/12/2026 | Segurar é igual no app todo: a coisa se solta da lista e abre as opções no menu de vidro. Vale para post, comentário, ficha, exercício e atividade. Na pasta, substitui o segurar que abria direto a evolução. No treino ao vivo, segurar continua pegando o exercício para mudar a ordem. | Cliente |
+| 24/12/2026 | Dá para ordenar as fichas, arrastando ou pelo menu, e renomear sem abrir o editor. | Cliente |
+| 24/12/2026 | A pasta da frente é sempre a próxima da vez: arrumar a pilha recomeça o rodízio dali. | Proposta do desenvolvimento |
+| 24/12/2026 | Toda folha que sobe de baixo fecha puxando para baixo. | Cliente |
+| 24/12/2026 | O editor da ficha vira uma lista limpa, com uma folha por exercício, e explica bi-set, tri-set e drop-set. | Cliente pediu; o desenho é proposta do desenvolvimento |
+| 24/12/2026 | O mesmo exercício tem variações por equipamento, como tríceps na polia e com halter. Cada variação é um exercício, com carga e evolução próprias, porque o peso de um aparelho não vale para o outro. | Cliente pediu as variações; a carga separada é proposta do desenvolvimento |
+| 24/12/2026 | A escolha de exercícios segue a organização do Hevy: busca, filtro de equipamento e de músculo, lista corrida e vários de uma vez. | Cliente |
+| 24/12/2026 | O catálogo ganha 47 exercícios de musculação e três equipamentos: Smith, kettlebell e elástico. Eles também precisam da revisão do profissional de educação física. | Proposta do desenvolvimento |
+| 24/12/2026 | O boneco de linhas vira um manequim em 3D, que faz cada exercício no aparelho certo e acende os músculos. | Cliente |
+| 24/12/2026 | As imagens do manequim são próprias, sobre o corpo de uso livre (CC0) do MakeHuman. Nada é copiado do Hevy nem de outro app. | Proposta do desenvolvimento |
+| 24/12/2026 | Para escolher o músculo, o corpo aparece inteiro, de frente e com rosto, e gira para as costas. | Cliente pediu para não parecer de costas; o giro é proposta do desenvolvimento |
+| 24/12/2026 | Os equipamentos são objetos em 3D, no lugar de ícones. | Cliente |
+| 24/12/2026 | Os filtros abrem em painéis de vidro que nascem do botão, com o camaleão na borda, e as folhas que sobem de baixo também viram vidro. | Cliente pediu a identidade do app e o vidro; o desenho é proposta do desenvolvimento |
+| 24/12/2026 | A ação principal da ficha fica no alto, à direita, e a de adicionar flutua embaixo, em vidro. Saem os botões grandes do rodapé. | Cliente pediu outra forma e outro lugar; o desenho é proposta do desenvolvimento |
+| 24/12/2026 | O site continua com o boneco em linhas, guardado em `site/desenhos`. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
-| Quem revisa o catálogo de exercícios e os movimentos do boneco? | Um profissional de educação física com CREF, antes do lançamento. |
+| Quem revisa o catálogo de exercícios e os movimentos do manequim? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |

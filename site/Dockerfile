@@ -1,4 +1,4 @@
-# Site do Fitmeleon em um contêiner. A pasta de contexto é a raiz do repositório, porque o site usa textos e desenhos de src/.
+# Site do Fitmeleon em um contêiner. A pasta de contexto é a raiz do repositório, porque o site usa os textos legais de src/.
 FROM node:22-alpine AS paginas
 WORKDIR /app
 COPY site site
