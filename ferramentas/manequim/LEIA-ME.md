@@ -12,9 +12,13 @@ Gera as imagens de `assets/moves`, `assets/body` e `assets/gear`, e os índices 
 bash ferramentas/manequim/gerar.sh
 ```
 
-Cada exercício leva cerca de um minuto. Na primeira vez, o comando também baixa o Blender para Python (ocupa cerca de 1 GB) e o corpo.
+Cada exercício leva de dois a três minutos. Na primeira vez, o comando também baixa o Blender para Python, o corpo e a base de anatomia (cerca de 2 GB ao todo) e monta o corpo, o que leva uns cinco minutos. É preciso ter um compilador C (`cc`), `curl` e `unzip`.
+
+Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do começo. Ponha o `id` e o número de quadros em `CICLO`, no fim de `moves.py`.
 
 4. Rode os testes: um deles confere se todo exercício do catálogo tem imagem.
+
+Para olhar uma pose antes de gerar tudo: `v/bin/python previa.py saida.png 600 supino-reto:0,supino-reto:1`. O número depois do `id` é o ponto do movimento, de 0 a 1.
 
 Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da escolha de músculos, e `aparelhos`, os equipamentos dos filtros. O quadro que aparece parado nas listas se escolhe em `still.json`, de 0 (começo) a 1 (fim).
 
@@ -22,15 +26,23 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 
 | Arquivo | O que faz |
 |---|---|
-| `man.py` | O corpo, os ossos e a conta que leva mãos e pés ao lugar certo |
+| `malha.py` | O corpo em repouso, com olhos, ossos e textura |
+| `encaixe.py` | Encaixa a anatomia no corpo e descobre que músculo está em cada ponto |
+| `anatomia.py`, `textura.py`, `rast.c` | Volume, sulcos e direção das fibras |
+| `pintura.py`, `cor.py` | Rosto, cabelo, short e a pintura final do corpo |
+| `man.py` | Os ossos e a conta que leva mãos e pés ao lugar certo |
 | `gear.py` | Barras, halteres, bancos, polia, máquinas |
-| `moves.py` | As 109 poses |
+| `moves.py` | As 109 poses e os movimentos em círculo |
 | `look.py`, `frame.py`, `bake.py` | Luz, materiais, músculos acesos e câmera |
 | `final.py`, `body.py`, `equip.py` | Desenham os quadros em `out/` |
 | `pack.py`, `packbody.py`, `gearpack.py`, `index.py` | Juntam os quadros e escrevem os índices |
 
 ## Licença
 
-O corpo e os pesos dos ossos vêm do MakeHuman e do MPFB, em domínio público (CC0). As poses, os aparelhos e a luz são do Fitmeleon.
+O corpo e os pesos dos ossos vêm do MakeHuman e do MPFB, em domínio público (CC0).
+
+A posição dos músculos vem do BodyParts3D: *BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International*. A [licença](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html) permite adaptar e usar em produto, desde que o crédito apareça. No app, ele fica em Configurações, Créditos (`src/legal/credits.ts`): não tire de lá. O reto do abdômen, o grande dorsal, o serrátil e a lombar não vêm dessa base; foram desenhados por nós.
+
+O volume, as fibras, o rosto, as poses, os aparelhos e a luz são do Fitmeleon.
 
 As poses mostram a ideia do movimento e ainda precisam da revisão de um profissional de educação física.

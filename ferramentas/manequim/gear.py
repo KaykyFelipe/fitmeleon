@@ -25,13 +25,13 @@ class Gear:
         a,b=Vector(a),Vector(b); L=(b-a).length; k=f'cyl{len(self.used)}_{r:.4f}_{r2}_{m}'
         def mk(bm): 
             bmesh.ops.create_cone(bm,cap_ends=True,segments=seg,radius1=r,radius2=r2 or r,depth=1)
-            bmesh.ops.bevel(bm,geom=[e for e in bm.edges if abs(e.verts[0].co.z-e.verts[1].co.z)<1e-6],offset=min(bev,r*.3),segments=2,affect='EDGES') if r>.012 else None
+            bmesh.ops.bevel(bm,geom=[e for e in bm.edges if abs(e.verts[0].co.z-e.verts[1].co.z)<1e-6],offset=min(bev,r*.3),segments=2,profile=.5,affect='EDGES') if r>.012 else None
         o=self.get(k,mk); self._mat(o,m)
         o.matrix_world=Matrix.Translation((a+b)/2)@(b-a).to_track_quat('Z','Y').to_matrix().to_4x4()@Matrix.Diagonal((1,1,max(L,1e-4),1)); return o
     def box(self,c,size,rot=None,m='pad',bev=.018):
         k=f'box{len(self.used)}_{tuple(round(x,3) for x in size)}_{m}'
         def mk(bm):
-            bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=size,verts=bm.verts); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(bev,min(size)*.45),segments=4,affect='EDGES')
+            bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=size,verts=bm.verts); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(bev,min(size)*.45),segments=4,profile=.5,affect='EDGES')
         o=self.get(k,mk); self._mat(o,m); o.matrix_world=Matrix.Translation(Vector(c))@(rot.to_4x4() if rot is not None else Matrix()); return o
     def ball(self,c,r,m='rubber',scale=(1,1,1),rot=None):
         k=f'ball{len(self.used)}_{r:.4f}_{m}_{scale}'
@@ -44,12 +44,33 @@ class Gear:
         c=self.o[k].data; c.splines.clear(); s=c.splines.new('NURBS'); s.points.add(len(pts)-1)
         for q,p in zip(s.points,pts): q.co=(*p,1)
         s.order_u=3; s.use_endpoint_u=True; s.use_cyclic_u=closed; s.resolution_u=8; return self.o[k]
+    def torno(self,c,axis,perfil,m='rubber',seg=96,raios=0):
+        """Peça de torno: perfil em (distância no eixo, raio). `raios` marca reforços na face, como numa anilha."""
+        c=Vector(c); a=Vector(axis).normalized(); k=f'torno{len(self.used)}_{m}_{perfil[0]}_{len(perfil)}'
+        def mk(bm):
+            an=[]
+            for x,r in perfil: an.append([bm.verts.new((r*math.cos(2*math.pi*j/seg),r*math.sin(2*math.pi*j/seg),x)) for j in range(seg)])
+            for p,q in zip(an,an[1:]):
+                for j in range(seg): bm.faces.new((p[j],p[(j+1)%seg],q[(j+1)%seg],q[j]))
+            bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:])
+        o=self.get(k,mk); self._mat(o,m); o.matrix_world=Matrix.Translation(c)@a.to_track_quat('Z','Y').to_matrix().to_4x4()
+        if o.modifiers.get('b') is None: b=o.modifiers.new('b','BEVEL'); b.width=.0022; b.segments=2; b.limit_method='ANGLE'; b.angle_limit=math.radians(28)
+        return o
+    def anilha(self,c,a,R,L):
+        """Anilha de ferro: aba alta, face funda, seis reforços e cubo."""
+        c=Vector(c); a=Vector(a).normalized(); f=L*.30
+        self.torno(c,a,[(0,R*.10),(0,R*.24),(f*.9,R*.28),(f,R*.34),(f,R*.80),(f*.15,R*.85),(0,R*.975),(L*.12,R),(L*.88,R),(L,R*.975),(L-f*.15,R*.85),(L-f,R*.80),(L-f,R*.34),(L-f*.9,R*.28),(L,R*.24),(L,R*.10)])
+        q=a.to_track_quat('Z','Y').to_matrix()
+        for k in range(3):
+            d=q@Vector((math.cos(math.pi*k/3+.3),math.sin(math.pi*k/3+.3),0)); Z=Matrix((d,a.cross(d),a)).transposed()
+            for s in(1,-1): self.box(c+a*L*.5+d*s*R*.55,(R*.56,R*.075,L-f*1.1),Z,'rubber',.003)
+        self.cyl(c-a*.001,c+a*(L+.001),R*.13,'metal')
     # ---- peças
     def barbell(self,c,axis=(1,0,0),L=1.95,plate=.19,ez=False):
         c=Vector(c); a=Vector(axis).normalized(); h=L/2
         self.cyl(c-a*h,c+a*h,.0145)
         for s in(1,-1):
-            e=c+a*s*(h-.30); self.cyl(e-a*s*.02,e+a*s*.0,.030); self.cyl(e,e+a*s*.045,plate,'rubber',bev=.012); self.cyl(e+a*s*.044,e+a*s*.047,plate*.42,'metal'); self.cyl(e+a*s*.052,e+a*s*.085,plate*.82,'rubber',bev=.010); self.cyl(e+a*s*.02,e+a*s*.25,.024)
+            e=c+a*s*(h-.30); self.cyl(e-a*s*.024,e+a*s*.0,.030); self.anilha(e,a*s,plate,.046); self.anilha(e+a*s*.049,a*s,plate*.80,.036); self.cyl(e+a*s*.086,e+a*s*.106,.033,'metal'); self.cyl(e+a*s*.02,e+a*s*.302,.0245)
     def dumbbell(self,c,axis,L=.13,r=.052):
         c=Vector(c); a=Vector(axis).normalized(); self.cyl(c-a*L*.6,c+a*L*.6,.0155)
         for s in(1,-1): self.cyl(c+a*s*L*.5,c+a*s*(L*.5+.045),r,'rubber',seg=8,bev=.01); self.cyl(c+a*s*(L*.5+.045),c+a*s*(L*.5+.075),r*.86,'rubber',seg=8,bev=.01)

@@ -85,6 +85,7 @@ export default function ConfiguracoesScreen() {
         <View style={[card.box, styles.group]}>
           <Row icon="file-document-outline" label="Termos de Uso" onPress={() => router.push('/termos')} />
           <Row icon="shield-lock-outline" label="Política de Privacidade" onPress={() => router.push('/privacidade')} />
+          <Row icon="account-group-outline" label="Créditos" onPress={() => router.push('/creditos')} />
         </View>
         {user && blocked.length > 0 && (
           <View style={[card.box, styles.group]}>

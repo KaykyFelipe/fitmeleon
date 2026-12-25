@@ -51,7 +51,7 @@ def RAILS(f,h=2.05,s=.68):
 def SMITH(f,back=False,h=2.05):
     def r(g,m,t):
         u=(m.barpos if back else m.gripfu)[1]; RAILS(f,h)(g,m,t); g.cyl(P(-1.0,f,u),P(1.0,f,u),.0145)
-        for x in(-1,1): g.cyl(P(x*.64,f,u),P(x*.72,f,u),.04,'frame'); g.cyl(P(x*.80,f,u),P(x*.845,f,u),.19,'rubber',bev=.012); g.cyl(P(x*.846,f,u),P(x*.849,f,u),.08,'metal')
+        for x in(-1,1): g.cyl(P(x*.64,f,u),P(x*.72,f,u),.04,'frame'); g.anilha(P(x*.80,f,u),(x,0,0),.19,.046)
     return r
 def CABLE(tf,pu,att='bar',arm=.0,w=.22,h=2.1,s=0):
     """Torre em tf; a polia sai na altura pu, `arm` na direção da pessoa; att é o que se segura."""
@@ -226,7 +226,7 @@ hk=(-S(35),C(35))
 def hack(t): b=(.40+.96*hk[0],.24+.96*hk[1]); d=.44*t; h=(b[0]-hk[0]*d,b[1]-hk[1]*d); return dict(hip=h,lean=-35,chest=-35,look=-22,foot=dict(at=(.17,.40,.24),pitch=-22,out=14,up=(0,S(22),C(22))),hand=rel(.33,.21,.10,(.5,.3,-1),axis=(.2,1,.2),flip=1))
 def hackg(g,m,t):
     h=M['hack']['pose'](t)['hip']; n=(C(-35),-S(-35)); c=(h[0]+hk[0]*.28-n[0]*.165,h[1]+hk[1]*.28-n[1]*.165); R=Matrix.Rotation(math.radians(-35),3,'X'); g.box(P(0,*c),(.36,.08,.92),R,'pad',.03)
-    for x in(-1,1): g.cyl(P(x*.27,.28-n[0]*.30+0,.10),P(x*.27,.28+hk[0]*1.95-n[0]*.30,.10+hk[1]*1.95),.024,'metal'); sp=(h[0]+hk[0]*.57,h[1]+hk[1]*.57); g.box(P(x*.17,sp[0]+n[0]*.0,sp[1]+.02),(.11,.20,.07),R,'pad',.025); g.cyl(P(x*.32,h[0]+hk[0]*.3-n[0]*.22,h[1]+hk[1]*.3-n[1]*.22),P(x*.46,h[0]+hk[0]*.3-n[0]*.22,h[1]+hk[1]*.3-n[1]*.22),.16,'rubber',bev=.012)
+    for x in(-1,1): g.cyl(P(x*.27,.28-n[0]*.30+0,.10),P(x*.27,.28+hk[0]*1.95-n[0]*.30,.10+hk[1]*1.95),.024,'metal'); sp=(h[0]+hk[0]*.57,h[1]+hk[1]*.57); g.box(P(x*.17,sp[0]+n[0]*.0,sp[1]+.02),(.11,.20,.07),R,'pad',.025); [g.anilha(P(x*a_,h[0]+hk[0]*.3-n[0]*.22,h[1]+hk[1]*.3-n[1]*.22),(x,0,0),.17,.046) for a_ in(.32,.37,.42)]
     HANDLES((.2,1,.2),.06)(g,m,t); [g.tube([Vector(m.grip[q]),Vector(m.grip[q])+Vector((x*.03,.16,-.02)),P(x*.27,h[0]+hk[0]*.55-n[0]*.22,h[1]+hk[1]*.55-n[1]*.22)],.016,'frame') for x,q in((1,'l'),(-1,'r'))]
     g.box(P(0,.46,.15),(.62,.42,.035),Matrix.Rotation(math.radians(22),3,'X'),'frame',.01); g.cyl(P(0,.62,.22),P(0,.75,.03),.026,'frame'); g.box(P(0,.05,.03),(.60,1.3,.05),None,'frame',.012)
 ex('hack',hack,hackg,48,8)
@@ -234,7 +234,7 @@ def legp(t): d=.94-.40*t; h=(-.10,.40); return dict(hip=h,lean=-52,chest=-50,loo
 def legpg(g,m,t):
     BACKREST((-.10,.40),-52,.88,False,False)(g,m,t); g.box(P(0,.05,.25),(.36,.36,.08),Matrix.Rotation(math.radians(14),3,'X'),'pad',.03); a=(m.ank['l']+m.ank['r'])/2; f,u=-a[1],a[2]; R=Matrix.Rotation(math.radians(-45),3,'X'); n=(C(45),S(45)); c=(f+n[0]*.10-.06,u+n[1]*.10+.06); g.box(P(0,*c),(.58,.035,.44),R,'frame',.01)
     for x in(-1,1):
-        g.cyl(P(x*.40,.0,.12),P(x*.40,1.25,1.37),.026,'metal'); g.cyl(P(x*.40,1.25,1.37),P(x*.40,1.25,.03),.028,'frame'); g.cyl(P(x*.34,c[0]+.09,c[1]+.09),P(x*.62,c[0]+.09,c[1]+.09),.02); g.cyl(P(x*.47,c[0]+.09,c[1]+.09),P(x*.55,c[0]+.09,c[1]+.09),.18,'rubber',bev=.012); g.cyl(P(x*.33,-.02,.33),P(x*.33,.08,.33),.018,'rubber'); g.cyl(P(x*.40,-.45,.05),P(x*.40,1.25,.05),.026,'frame')
+        g.cyl(P(x*.40,.0,.12),P(x*.40,1.25,1.37),.026,'metal'); g.cyl(P(x*.40,1.25,1.37),P(x*.40,1.25,.03),.028,'frame'); g.cyl(P(x*.34,c[0]+.09,c[1]+.09),P(x*.62,c[0]+.09,c[1]+.09),.02); [g.anilha(P(x*a_,c[0]+.09,c[1]+.09),(x,0,0),.19,.044) for a_ in(.45,.50)]; g.cyl(P(x*.33,-.02,.33),P(x*.33,.08,.33),.018,'rubber'); g.cyl(P(x*.40,-.45,.05),P(x*.40,1.25,.05),.026,'frame')
     g.cyl(P(-.40,-.45,.05),P(.40,-.45,.05),.026,'frame'); g.cyl(P(-.40,1.25,1.37),P(.40,1.25,1.37),.026,'frame'); g.cyl(P(0,-.45,.05),P(0,-.42,.62),.03,'frame')
 ex('leg-press',legp,legpg,103,10)
 EX=dict(hip=(0,.66),lean=-12,chest=-12,look=-4,hand=dict(at=(.27,.02,.56),axis=(0,1,0),pole=(.6,-1,.1),flip=1)); KN=(.489,.665)
@@ -265,14 +265,15 @@ def bex(t): h=(.06,1.0); return dict(hip=h,lean=126-80*t,chest=134-90*t,look=120
 def bexg(g,m,t): R=Matrix.Rotation(math.radians(45),3,'X'); [g.box(P(x*.12,.07,.80),(.19,.09,.24),R,'pad',.03) for x in(-1,1)]; g.cyl(P(0,.12,.74),P(0,.16,.03),.03,'frame'); g.cyl(P(0,.16,.05),P(0,-.85,.05),.028,'frame'); a=m.ank['l']; f,u=-a[1],a[2]; [g.cyl(P(-.24,f+x[0],u+x[1]),P(.24,f+x[0],u+x[1]),.045,'pad',bev=.02) for x in((-.07,.13),)]; g.cyl(P(0,f-.07,u+.13),P(0,-.80,.05),.024,'frame'); g.box(P(0,f+.10,u-.10),(.46,.24,.03),Matrix.Rotation(math.radians(45),3,'X'),'frame',.01); g.cyl(P(0,f+.1,u-.1),P(0,-.45,.05),.024,'frame'); g.cyl(P(-.26,.16,.03),P(.26,.16,.03),.026,'frame'); g.cyl(P(-.26,-.85,.03),P(.26,-.85,.03),.026,'frame')
 ex('extensao-lombar',bex,bexg,128,14)
 def hip(t):
-    s=(-.46,.545); a=-56-37*t; h=(s[0]-.5*S(a),s[1]-.5*C(a)); return dict(hip=h,lean=a,chest=mix(-62,-84,t),look=mix(-32,-46,t),foot=dict(at=(.17,.47,F),out=12),hand=bar(.34,h[0]+.02,h[1]+.145,(1,-1,.3)))
+    # as escápulas ficam apoiadas no banco e o corpo gira em volta delas
+    a=-56-37*t; d=(-S(a),-C(a)); s=(-.43-.13*d[0]-.112*d[1],.432-.035*t-.13*d[1]+.112*d[0]); h=(s[0]+.5*d[0],s[1]+.5*d[1]); return dict(hip=h,lean=a,chest=mix(-62,-84,t),look=mix(-32,-46,t),foot=dict(at=(.17,.45,F),out=12),hand=bar(.34,h[0]+.02,h[1]+.145,(1,-1,.3)))
 def hipb(g,m,t): g.box(P(0,-.50,.375),(.95,.30,.085),None,'pad',.03); [(g.cyl(P(x,-.50,.34),P(x,-.50,.03),.026,'frame'),g.cyl(P(x,-.70,.03),P(x,-.30,.03),.024,'frame')) for x in(-.35,.35)]
-ex('elevacao-pelvica',hip,both(hipb,lambda g,m,t:(g.barbell(P(0,*m.gripfu)),g.cyl(P(-.17,*m.gripfu),P(.17,*m.gripfu),.045,'pad',bev=.015))),74,8)
+ex('elevacao-pelvica',hip,both(hipb,lambda g,m,t:(g.barbell(P(0,*m.gripfu)),g.cyl(P(-.17,*m.gripfu),P(.17,*m.gripfu),.045,'pad',bev=.015))),106,4)
 def hipm(g,m,t):
     hipb(g,m,t); f,u=m.gripfu; g.cyl(P(-.24,f,u),P(.24,f,u),.055,'pad',bev=.02); g.cyl(P(-.44,f,u),P(.44,f,u),.016)
-    for x in(-1,1): g.tube([P(x*.44,-.85,.32),P(x*.44,(f-.85)/2,(u+.32)/2+.04),P(x*.44,f,u)],.024,'frame'); g.ball(P(x*.44,-.85,.32),.045,'frame'); g.cyl(P(x*.44,-.85,.32),P(x*.44,-.85,.03),.028,'frame'); g.cyl(P(x*.44,f-.10,u-.01),P(x*.60,f-.10,u-.01),.14,'rubber',bev=.012)
+    for x in(-1,1): g.tube([P(x*.44,-.85,.32),P(x*.44,(f-.85)/2,(u+.32)/2+.04),P(x*.44,f,u)],.024,'frame'); g.ball(P(x*.44,-.85,.32),.045,'frame'); g.cyl(P(x*.44,-.85,.32),P(x*.44,-.85,.03),.028,'frame'); [g.anilha(P(x*a_,f-.10,u-.01),(x,0,0),.17,.046) for a_ in(.44,.49,.54)]
     g.cyl(P(-.44,-.85,.05),P(.44,-.85,.05),.026,'frame')
-ex('elevacao-pelvica-na-maquina',hip,hipm,74,8)
+ex('elevacao-pelvica-na-maquina',hip,hipm,58,8)
 def abd(t): a=6+36*t; k=.118+.489*S(a); f=.489*C(a); return dict(EX,hip=(0,.60),hand=dict(EX['hand'],at=(.27,-.10,.50)),foot=dict(at=(k,f+.10,.16),out=a*.55,pitch=-4,pole=(S(a)*1.0,C(a),.9)))
 def abdg(inn):
     def r(g,m,t):
@@ -295,7 +296,7 @@ ex('panturrilha-em-pe-com-halteres',lambda t:(lambda p:dict(p,hand=hang(.32,.02,
 ex('panturrilha-em-pe-no-smith',lambda t:calf(t,3,hand=BK),both(STEP,SMITH(-.10,True)),142,8)
 def scalf(t): p=-14+48*t; b=(.55,.16); an=(b[0]-.145*C(p),b[1]+.145*S(p)+.045); return dict(hip=(0,.60),lean=2,chest=2,look=6,foot=dict(at=(.12,*an),pitch=p,toe=-max(0,p),out=4),hand=dict(at=(.12,.40,an[1]+.63),axis=(1,0,0),pole=(1,-1,.0),flip=-1))
 def scalfg(g,m,t):
-    g.box(P(0,0,.465),(.34,.36,.08),None,'pad',.03); g.cyl(P(0,0,.03),P(0,0,.43),.03,'frame'); g.cyl(P(0,0,.05),P(0,.95,.05),.028,'frame'); g.box(P(0,.60,.09),(.52,.18,.10),None,'frame',.015); k=(m.knee['l']+m.knee['r'])/2; f,u=-k[1]-.09,k[2]+.105; g.cyl(P(-.24,f,u),P(.24,f,u),.05,'pad',bev=.02); h=m.gripfu; g.cyl(P(-.20,*h),P(.20,*h),.016); g.cyl(P(0,f,u),P(0,*h),.02,'frame'); g.tube([P(0,.95,.50),P(0,.72,.60),P(0,f,u)],.024,'frame'); g.cyl(P(0,.95,.05),P(0,.95,.50),.028,'frame'); g.cyl(P(-.30,.80,.62),P(.30,.80,.62),.016); [g.cyl(P(x*.17,.80,.62),P(x*.23,.80,.62),.13,'rubber',bev=.012) for x in(-1,1)]; g.cyl(P(-.26,.95,.03),P(.26,.95,.03),.026,'frame')
+    g.box(P(0,0,.465),(.34,.36,.08),None,'pad',.03); g.cyl(P(0,0,.03),P(0,0,.43),.03,'frame'); g.cyl(P(0,0,.05),P(0,.95,.05),.028,'frame'); g.box(P(0,.60,.09),(.52,.18,.10),None,'frame',.015); k=(m.knee['l']+m.knee['r'])/2; f,u=-k[1]-.09,k[2]+.105; g.cyl(P(-.24,f,u),P(.24,f,u),.05,'pad',bev=.02); h=m.gripfu; g.cyl(P(-.20,*h),P(.20,*h),.016); g.cyl(P(0,f,u),P(0,*h),.02,'frame'); g.tube([P(0,.95,.50),P(0,.72,.60),P(0,f,u)],.024,'frame'); g.cyl(P(0,.95,.05),P(0,.95,.50),.028,'frame'); g.cyl(P(-.30,.80,.62),P(.30,.80,.62),.016); [g.anilha(P(x*.17,.80,.62),(x,0,0),.15,.05) for x in(-1,1)]; g.cyl(P(-.26,.95,.03),P(.26,.95,.03),.026,'frame')
 ex('panturrilha-sentada',scalf,scalfg,118,8)
 # ---- abdômen
 EAR=dict(at=(.115,.02,.20),axis=(.2,-.3,1),pole=(1,.25,.35),flip=1,rel=1,dir=(-.6,-.3,.5),curl=(22,28,18),thumb=(0,0,0),off=.015)
@@ -331,7 +332,7 @@ def rope(g,m,t):
         x=math.cos(math.pi*k/12); r=.98*math.sin(math.pi*k/12)**.6; pts.append(Vector((x*.52,c.y-r*C(a),c.z+.02+r*S(a)*(1.0 if S(a)<0 else 1.05))))
     pts.append(q); g.tube(pts,.007,'band'); [g.cyl(Vector(m.grip[k])+Vector((0,.07,0)),Vector(m.grip[k])-Vector((0,.07,0)),.014,'rubber') for k in 'lr']
 ex('double-under',lambda t:(lambda h:dict(hip=(0,1.02+h),lean=3,chest=3,look=0,foot=dict(at=(.07,-.01,.14+h),pitch=36,out=6,toe=-26*(1-h/.22)),hand=dict(at=(.42,.14,1.10+h*.6),axis=(0,1,0),pole=(.1,-1,-.2),flip=1)))(.22*S(180*t)),rope,30,6)
-ex('toes-to-bar',ab(dict(HG,foot=dict(at=(.07,-.10,.25),free=35,out=2,pole=(0,1,0))),dict(hip=(-.24,1.36),lean=36,chest=12,look=6,foot=dict(at=(.07,.06,2.20),free=20,out=2,pole=(0,-.3,1)))),BAR(2.32,.62),76,4)
+ex('toes-to-bar',ab(dict(HG,foot=dict(at=(.07,-.10,.25),free=35,out=2,pole=(0,1,0))),dict(hip=(-.24,1.36),lean=36,chest=12,look=6,foot=dict(at=(.07,.06,2.20),free=20,out=2,pole=(0,-.3,1)))),BAR(2.32,.80),48,4)
 ex('muscle-up',keys((0,HG),(.55,dict(hip=(-.16,1.72),lean=6,chest=6,look=0,foot=dict(at=(.06,.10,.86),free=40,out=2),hand=bar(.34,0,2.32,(.7,-.6,-1)))),(1,dict(hip=(-.02,2.44),lean=12,chest=10,look=4,foot=dict(at=(.06,-.06,1.48),free=40,out=2),hand=bar(.30,0,2.32,(.5,-1,.1))))),BAR(2.32,.70),35,4)
 HS=lambda su:dict(hip=(0,su+.5),lean=180,chest=180,look=196,foot=dict(at=(.07,.02,su+.5+.975),free=55,out=2,pole=(0,-1,.0)),hand=dict(at=(.30,-.06,.0),axis=(1,0,0),pole=(.6,.9,.2),flip=1,dir=(0,-1,0),curl=FLAT,thumb=(-10,0,0),off=.036))
 ex('handstand-push-up',lambda t:mix(HS(.36),HS(.635),t),None,150,4)
@@ -347,11 +348,24 @@ ex('mountain-climber',clm,None,56,14)
 JK=lambda s,f,u,p:dict(at=(s,f,u),axis=(0,1,0),pole=p,flip=1,curl=OPEN,thumb=(0,0,0))
 def jack(t): a=12+150*t; h=.12*S(180*t); return dict(hip=(0,mix(1.05,1.0,t)+h),lean=0,chest=0,look=0,foot=dict(at=(.09+.36*t,0,F+.02+h),pitch=16,toe=-16,out=10+10*t),hand=JK(.225+.62*S(a),.04,1.55-.63*C(a)+h,(1,-.6,-.4+.4*t)))
 ex('polichinelo',jack,None,12,4)
+def ciclo(x,k):
+    """Curva fechada que passa pelos pontos (fração do ciclo, valor), lisa nas emendas."""
+    x%=1; n=len(k); i=max(j for j in range(-1,n) if (k[j][0]-(1 if j<0 else 0))<=x); P_=lambda j:(k[j%n][0]+(j//n),k[j%n][1])
+    (x0,y0),(x1,y1),(x2,y2),(x3,y3)=(P_(i+d) for d in(-1,0,1,2)); m1,m2=(y2-y0)/(x2-x0),(y3-y1)/(x3-x1); h=x2-x1; u=(x-x1)/h
+    return y1*(2*u**3-3*u*u+1)+h*m1*(u**3-2*u*u+u)+y2*(3*u*u-2*u**3)+h*m2*(u**3-u*u)
+# corrida: ângulo da coxa, dobra do joelho e ponta do pé ao longo de uma passada; 0 é o pé tocando o chão
+COXA=[(0,31),(.10,20),(.20,2),(.30,-17),(.38,-24),(.48,-12),(.60,20),(.72,46),(.80,52),(.90,43)]
+JOELHO=[(0,16),(.11,36),(.20,31),(.30,18),(.36,17),(.46,52),(.58,98),(.66,106),(.76,84),(.88,36),(.95,17)]
+PE=[(0,-6),(.12,-14),(.22,-8),(.32,22),(.38,30),(.50,18),(.70,4),(.88,-4)]
 def run(t):
-    A=dict(foot=dict(at=(.10,.36,.40),free=6,out=2),foot2=dict(at=(.10,-.42,.22),pitch=58,out=2,toe=-30),hand=neu(.24,-.20,1.20,(.35,-1,.2)),hand2=neu(.16,.34,1.42,(.35,-1,-.6)))
-    B=dict(foot=dict(at=(.10,-.42,.22),free=30,out=2),foot2=dict(at=(.10,.36,.40),free=6,out=2),hand=A['hand2'],hand2=A['hand']); A=dict(A,foot2=dict(at=(.10,-.42,.22),free=30,out=2)); K=dict(foot=dict(at=(.10,.0,F+.04),free=4,out=2),foot2=dict(at=(.10,-.28,.52),free=30,out=2)) if False else None
-    p=mix(A,B,t); lift=.16*S(180*t); p['foot']['at']=(p['foot']['at'][0],p['foot']['at'][1],p['foot']['at'][2]-.20*S(180*t)); p['foot2']['at']=(p['foot2']['at'][0],p['foot2']['at'][1],p['foot2']['at'][2]+.22*S(180*t)); return dict(p,hip=(0,1.02+.0*lift),lean=9,chest=9,look=2,twist=(12-24*t))
-ex('corrida',run,None,62,6)
+    LT,LC,LU,LL=.489,.497,.292,.286; u0=1.0+.030*C(720*(t-.40))
+    def perna(x):
+        th,k=ciclo(x,COXA),ciclo(x,JOELHO); g=th-k; f=LT*S(th)+LC*S(g); return dict(at=(.095-.02*max(0,S(th)),f,u0-LT*C(th)-LC*C(g)),pitch=-g+ciclo(x,PE),out=4,toe=-26*max(0,1-abs(x%1-.31)/.09),pole=(.04,1,.25),up=(0,S(g),C(g)))
+    def braco(x):
+        c=C(360*(x-.80)); al=-10+44*c; be=96+13*c; ff=al+be; s=.235+.03*(1-c)/2-.115*(1+c)/2; r=LL+.085
+        return dict(at=(s,LU*S(al)+r*S(ff),-LU*C(al)-r*C(ff)),axis=(.12,C(ff),S(ff)),pole=(.55,-1,-.35),flip=1,rel=1,curl=(66,84,48),fist=1)
+    return dict(hip=(0,u0),lean=7,chest=9,look=1,twist=-9*C(360*(t-.80)),face=0,foot=perna(t+.5),foot2=perna(t),hand=braco(t),hand2=braco(t+.5))
+ex('corrida',run,None,64,5)
 ERG=dict(look=2,foot=dict(at=(.12,.74,.32),pitch=-48,out=4,up=(0,S(48),C(48)),pole=(.15,.2,1)))
 def ergg(g,m,t): h=M['remo']['pose'](t)['hip']; g.cyl(P(0,-.75,.20),P(0,1.12,.28),.03,'metal'); g.box(P(0,h[0],h[1]-.125),(.30,.26,.06),None,'pad',.025); g.cyl(P(0,1.10,.42),P(0,1.10,.42),.02) if False else None; g.cyl(P(-.05,1.14,.42),P(.05,1.14,.42),.24,'rubber',bev=.02); g.cyl(P(-.055,1.14,.42),P(.055,1.14,.42),.15,'frame',bev=.01); [g.box(P(x*.13,.84,.30),(.12,.03,.28),Matrix.Rotation(math.radians(-42),3,'X'),'rubber',.01) for x in(-1,1)]; f,u=m.gripfu; g.cyl(P(-.24,f,u),P(.24,f,u),.016); g.cable(P(0,f,u),P(0,1.06,.62)); g.cyl(P(-.25,-.72,.03),P(.25,-.72,.03),.026,'frame'); g.cyl(P(0,-.72,.03),P(0,-.72,.20),.026,'frame'); g.cyl(P(-.25,1.14,.05),P(.25,1.14,.05),.026,'frame'); g.cyl(P(0,1.14,.05),P(0,1.14,.20),.026,'frame')
 ex('remo',keys((0,dict(ERG,hip=(.16,.40),lean=26,chest=26,hand=bar(.20,.88,.72,(.6,-.6,.1)))),(.6,dict(ERG,hip=(-.17,.40),lean=8,chest=8,hand=bar(.20,.50,.74,(.6,-.8,0)))),(1,dict(ERG,hip=(-.19,.40),lean=-18,chest=-16,hand=bar(.20,-.06,.74,(.6,-1,.1))))),ergg,58,10)
@@ -360,3 +374,7 @@ def climb(t):
 ex('corda',climb,lambda g,m,t:g.cyl(P(0,.20,.10),P(0,.20,2.40),.02,'band'),40,4)
 BPL=PLANK(.63,hand=FL(.28,.50)); BCR=dict(hip=(-.20,.50),lean=62,chest=62,look=30,foot=dict(at=(.17,.02,F+.03),pitch=22,out=14,toe=-22,pole=(.3,1,.2)),hand=dict(FL(.26,.50))); BJ=dict(hip=(0,1.30),lean=0,chest=-4,look=-6,foot=dict(at=(.13,-.03,.33),pitch=52,out=8,toe=-6,pole=(.3,1,0)),hand=dict(at=(.22,.04,2.42),axis=(1,0,0),pole=(1,.2,-.6),flip=-1,dir=(0,0,1),curl=FLAT,thumb=(-10,0,0),off=.036))
 ex('burpee',keys((0,BPL),(.5,BCR),(1,BJ)),None,58,8)
+
+# estes andam em círculo: o último quadro emenda no primeiro
+CICLO={'corrida':24,'double-under':16}
+for k_,n_ in CICLO.items(): M[k_]['ciclo']=n_

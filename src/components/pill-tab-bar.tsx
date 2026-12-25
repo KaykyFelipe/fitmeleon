@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState, type ComponentProps, type ComponentRef, type RefObject } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass';
@@ -12,7 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
-import { fonts, MIN_TOUCH, SPRING, themed, TIME, useTheme } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -111,20 +111,16 @@ function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress 
   );
 }
 
-/** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some enquanto a página desce. */
+/** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some no lugar enquanto a página desce. */
 function NewPostButton({ color, bottom, collapse, away }: { color: string; bottom: number; collapse: SharedValue<number>; away: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
   const gone = useSharedValue(0);
   useEffect(() => {
-    if (reduce) gone.set(away ? 1 : 0);
-    else gone.set(away ? withTiming(1, { duration: TIME.fade }) : withSpring(0, SPRING));
+    gone.set(reduce ? Number(away) : withTiming(Number(away), { duration: TIME.fade }));
   }, [away, gone, reduce]);
-  const place = useAnimatedStyle(() => ({
-    opacity: 1 - Math.min(1, Math.max(0, gone.get())),
-    transform: [{ translateY: collapse.get() * FAB_DROP + gone.get() * 90 }, { scale: 1 - gone.get() * 0.4 }],
-  }));
+  const place = useAnimatedStyle(() => ({ opacity: 1 - gone.get(), transform: [{ translateY: collapse.get() * FAB_DROP }] }));
   return (
     <Animated.View style={[styles.fabPlace, { bottom, pointerEvents: away ? 'none' : 'auto' }, place]}>
       <Pressable

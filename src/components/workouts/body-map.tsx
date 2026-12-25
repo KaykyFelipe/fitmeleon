@@ -12,7 +12,7 @@ import { MUSCLE_IDS, type Muscle, type Side } from '@/workouts/muscles';
 export type BodyColors = Partial<Record<Muscle, { color: string; level: number }>>;
 
 /** Cor da pele do manequim, por baixo da luz e da sombra. */
-export const FLESH = '#888b94';
+export const FLESH = '#b4b6bc';
 
 type Props = {
   side: Side;

@@ -85,6 +85,7 @@ function RootNavigator() {
       {/* Textos legais: abertos para todos, com ou sem conta. */}
       <Stack.Screen name="termos" />
       <Stack.Screen name="privacidade" />
+      <Stack.Screen name="creditos" />
     </Stack>
   );
 }

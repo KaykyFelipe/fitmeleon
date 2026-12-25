@@ -8,24 +8,41 @@ def mk(name,color,rough=.5,metal=0,body=False):
     em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(0,0,0,1); mix=N.new('ShaderNodeMixShader'); mode=N.new('ShaderNodeValue'); MODE.append(mode.outputs[0])
     L(mode.outputs[0],mix.inputs[0]); L(b.outputs[0],mix.inputs[1]); L(em.outputs[0],mix.inputs[2]); L(mix.outputs[0],out.inputs[0])
     if body:
-        def step(attr,lo,hi,a=0.,c=1.):
-            n=N.new('ShaderNodeAttribute'); n.attribute_name=attr; r=N.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs[1].default_value=lo; r.inputs[2].default_value=hi; r.inputs[3].default_value=a; r.inputs[4].default_value=c; L(n.outputs['Fac'],r.inputs[0]); return r.outputs[0]
-        def mixc(fac,a,c):
-            x=N.new('ShaderNodeMixRGB'); L(fac,x.inputs[0]) if not isinstance(fac,float) else None
-            for k,v in((1,a),(2,c)): L(v,x.inputs[k]) if not isinstance(v,tuple) else setattr(x.inputs[k],'default_value',(*v,1))
-            return x.outputs[0]
-        skin=mixc(step('line',0,.0075),tuple(c*.45 for c in color),color); skin=mixc(step('shorts',-.0012,.0012),skin,(.035,.038,.045)); skin=mixc(step('eye',.4,.6),skin,(.55,.55,.55)); L(skin,b.inputs['Base Color'])
-        cr=N.new('ShaderNodeCombineColor'); L(step('lit',-.0045,-.002),cr.inputs[0]); L(step('lit2',-.0045,-.002),cr.inputs[1])
-        L(cr.outputs[0],em.inputs[0])
+        def tex(im): t=N.new('ShaderNodeTexImage'); t.image=im; return t
+        PELE.start(); c=tex(PELE.cor); h=tex(PELE.alt); lit=tex(PELE.lit)
+        bp=N.new('ShaderNodeBump'); bp.inputs['Distance'].default_value=1; bp.inputs['Strength'].default_value=1; L(h.outputs[0],bp.inputs['Height']); L(bp.outputs[0],b.inputs['Normal'])
+        # a silhueta escurece, como num desenho a carvão: separa o corpo do fundo claro
+        lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; r=N.new('ShaderNodeMapRange'); r.interpolation_type='SMOOTHSTEP'; r.inputs[1].default_value=.55; r.inputs[2].default_value=1.; r.inputs[3].default_value=1.; r.inputs[4].default_value=BORDA; L(lw.outputs['Facing'],r.inputs[0])
+        x=N.new('ShaderNodeVectorMath'); x.operation='SCALE'; L(c.outputs[0],x.inputs[0]); L(r.outputs[0],x.inputs[3]); L(x.outputs[0],b.inputs['Base Color']); L(lit.outputs[0],em.inputs[0]); b.inputs['Specular IOR Level'].default_value=.22
     return m
+BORDA=.30
+class Pele:
+    """As texturas do corpo; light() troca o que acende e abre o short sobre o músculo aceso."""
+    def start(self):
+        z=np.load(AN+'pele.npz'); g=lambda a:np.clip(a,0,1)**(1/2.2); self.vest,self.nu,self.lab,self.carne,self.pano=g(z['cor']),g(z['nu']),z['lab'],z['carne'],z['pano']; a=z['alt']; S=len(a); self.S=S
+        self.NM=[str(x) for x in np.load(AN+'campos.npz')['NM']]
+        def im(n,s,f): i=bpy.data.images.new(n,s,s,float_buffer=f,is_data=f); return i
+        self.alt=im('alt',S,True); self.put(self.alt,a.astype(np.float32)); self.cor=im('cor',S,False); self.lit=im('lit',S,False); self.lit.colorspace_settings.name='Non-Color'
+    def put(self,i,a):
+        b=np.ones((self.S,self.S,4),np.float32); b[...,:3]=a[...,None] if a.ndim==2 else a; i.pixels.foreach_set(b[::-1].ravel()); i.update()
+    def light(self,p,s):
+        ms=[]
+        for g in(p,s):
+            lut=np.zeros(256,np.float32); [lut.__setitem__(self.NM.index(n),1) for k in g for n in GRUPO[k]]; ms.append(lut[self.lab]*self.carne)
+        # a malha do short é fina: o músculo aceso aparece por baixo, mais escuro; no glúteo, quase inteiro
+        k=np.maximum(*ms); v=np.full(256,.62,np.float32); v[[self.NM.index(n) for n in GRUPO['glutes']]]=.92; self.put(self.cor,self.vest*(1-k)+self.nu*(1-self.pano*(1-v[self.lab]))*k); self.put(self.lit,np.stack([ms[0],ms[1],np.zeros_like(k)],-1))
+    def corpo(self):
+        """Para o mapa do corpo: o short fica mais claro, para a cor do glúteo e da coxa aparecer através dele."""
+        self.put(self.cor,self.vest*(1-self.pano)+(self.nu*.34+.20)*self.pano)
+PELE=Pele()
 def studio(res,samples):
-    sc=scene(res,samples); bpy.data.worlds['w'].node_tree.nodes['Background'].inputs[1].default_value=.20
-    gear.mats(dict(metal=mk('metal',(.62,.64,.68),.28,.75),rubber=mk('rubber',(.085,.09,.10),.45),pad=mk('pad',(.10,.105,.12),.55),frame=mk('frame',(.33,.35,.39),.4,.3),wire=mk('wire',(.6,.62,.66),.4),band=mk('band',(.75,.77,.8),.5),body=mk('body',(.33,.34,.365),.46,0,True)))
+    sc=scene(res,samples); bpy.data.worlds['w'].node_tree.nodes['Background'].inputs[1].default_value=.17
+    gear.mats(dict(metal=mk('metal',(.50,.52,.56),.28,.75),rubber=mk('rubber',(.085,.09,.10),.45),pad=mk('pad',(.10,.105,.12),.55),frame=mk('frame',(.17,.18,.205),.42,.3),wire=mk('wire',(.6,.62,.66),.4),band=mk('band',(.75,.77,.8),.5),body=mk('body',(.33,.34,.365),.46,0,True)))
     return sc
 class Rig:
     """Luz e câmera giram juntas: a luz principal sempre vem do lado de quem olha."""
     def __init__(self):
-        self.l=[light('k',(0,0,0),120,.8),light('f',(0,0,0),18,2),light('r',(0,0,0),150,.7),light('r2',(0,0,0),70,.7)]; self.c=camera((0,-8,1),(0,0,1),ortho=2)
+        self.l=[light('k',(0,0,0),148,.8),light('f',(0,0,0),13,2),light('r',(0,0,0),62,.7),light('r2',(0,0,0),30,.7)]; self.c=camera((0,-8,1),(0,0,1),ortho=2)
     def aim(self,az,el,center,span):
         """az: 0 de frente, 90 do lado direito da imagem, 180 de costas."""
         c=Vector(center); R=Matrix.Rotation(math.radians(az),3,'Z')
@@ -38,5 +55,5 @@ class Rig:
 def shot(path,mask=False):
     sc=bpy.context.scene
     for m in MODE: m.default_value=1. if mask else 0.
-    sc.cycles.samples=8 if mask else SAMPLES[0]; sc.cycles.use_denoising=not mask; sc.render.filepath=path; bpy.ops.render.render(write_still=True)
+    sc.cycles.samples=8 if mask else SAMPLES[0]; sc.cycles.max_bounces=0 if mask else 3; sc.cycles.seed=int(mask); sc.cycles.use_denoising=not mask; sc.render.filepath=path; bpy.ops.render.render(write_still=True)
 SAMPLES=[14]
