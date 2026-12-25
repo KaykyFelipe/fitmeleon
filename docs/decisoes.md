@@ -136,7 +136,7 @@
 | 25/12/2026 | A festa inteira aparece no primeiro treino da semana. Nos outros dias, o primeiro treino do dia mostra uma versão curta. O cartão Sequência, em Treinos, passa a abrir essa tela. | Proposta do desenvolvimento |
 | 25/12/2026 | Tocar em um papel da pasta aberta abre o exercício, com a evolução. | Cliente |
 | 25/12/2026 | A figura do exercício aparece nítida desde o começo: a primeira pose vai em uma imagem própria, do mesmo tamanho dos quadros. | Cliente pediu para corrigir; a imagem própria é proposta do desenvolvimento |
-| 25/12/2026 | Os 109 movimentos do manequim ganham fluidez: o corpo inteiro acompanha, com quase o dobro de quadros e ritmo de treino. O app cresce cerca de TAMANHO MB por causa disso. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
+| 25/12/2026 | Os 109 movimentos do manequim ganham fluidez: o corpo inteiro acompanha, com quase o dobro de quadros e ritmo de treino. O app cresce cerca de 27 MB por causa disso. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
