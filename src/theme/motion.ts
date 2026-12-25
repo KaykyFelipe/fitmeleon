@@ -40,11 +40,12 @@ export const SHOW = {
   /** O número rola. */
   roll: 3140,
   rolled: 3880,
-  /** O cartão da semana sobe com o camaleão em cima, e os dias acendem um a um. */
+  /** O cartão da semana sobe, e os dias acendem um a um. */
   card: 3620,
   days: 4040,
-  /** O camaleão acende o dia de hoje com a língua. */
-  touch: 4580,
+  /** Uma brasa salta da chama e cai no dia de hoje, que acende. */
+  ember: 4220,
+  touch: 4700,
   words: 4920,
   end: 5500,
 } as const;

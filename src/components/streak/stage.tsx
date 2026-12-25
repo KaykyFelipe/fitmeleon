@@ -7,7 +7,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { SHOW, useTheme, type WorkoutModality } from '@/theme';
 import { fireShape } from './fire';
 import { back, both, lerp, out, part, there } from './pace';
-import { FLAME, HEART, RISE, SITTING, type Place } from './place';
+import { FLAME, HEART, type Place } from './place';
 
 /** As folhas do ícone do app, nas medidas de assets/images/icon.png. O apoio dele é o meio da borda de baixo. */
 const LEFT = 'M325 292 A176 176 0 0 1 501 467 V608 A176 174 0 0 1 325 435 Z';
@@ -150,24 +150,46 @@ function Ember({ i, place, air, clock }: { i: number; place: Place; air: Clock; 
   return <Circle c={c} r={1.6 + (i % 3) * 0.6} color={i % 2 ? '#ffd35c' : FIRE} opacity={opacity} />;
 }
 
+/** A brasa que salta de lado da chama, sobe um pouco e cai no dia que acende, com um rastro que se apaga. */
+function Spit({ i, from, top, to, clock }: { i: number; from: { x: number; y: number }; top: { x: number; y: number }; to: { x: number; y: number }; clock: Clock }) {
+  const k = useDerivedValue(() => part(clock.get() - i * 20, SHOW.ember, SHOW.touch));
+  const c = useDerivedValue(() => {
+    const t = k.get() ** 1.2;
+    const u = 1 - t;
+    return { x: u * u * from.x + 2 * u * t * top.x + t * t * to.x, y: u * u * from.y + 2 * u * t * top.y + t * t * to.y };
+  });
+  const opacity = useDerivedValue(() => (k.get() > 0 && k.get() < 1 ? 1 - i / 7 : 0));
+  return (
+    <Group opacity={opacity}>
+      {i === 0 && (
+        <Circle c={c} r={15} color="#ff9d2e" opacity={0.6}>
+          <BlurMask blur={11} style="normal" />
+        </Circle>
+      )}
+      <Circle c={c} r={8 - i} color={i === 0 ? '#ffc247' : FIRE} />
+      {i === 0 && <Circle c={c} r={3.6} color="#fff6d6" />}
+    </Group>
+  );
+}
+
 type Props = {
   clock: Clock;
   place: Place;
-  /** Com `full`, a cena inteira. Sem isso, a chama nasce no lugar e o camaleão já chega sentado. */
+  /** Com `full`, a cena inteira. Sem isso, a chama nasce já no lugar. */
   full: boolean;
   /** Tipo do treino que acendeu o dia. */
   modality: WorkoutModality | null;
-  /** O camaleão acende o dia com a língua. */
-  licks: boolean;
+  /** Uma brasa da chama acende o dia. */
+  lights: boolean;
   /** Nenhuma semana seguida: a chama fica apagada. */
   out: boolean;
 };
 
-/** O que se desenha por cima da tela: a faísca, o camaleão, a língua, o fogo e a chama. Só imagem. */
-export function Stage({ clock, place, full, modality, licks, out: cold }: Props) {
+/** O que se desenha por cima da tela: a faísca, o camaleão, o fogo, a chama e a brasa. Só imagem. */
+export function Stage({ clock, place, full, modality, lights, out: cold }: Props) {
   const { colors, modalities, dark, lift } = useTheme();
   const reduce = useReduceMotion();
-  const { width, height, hero, card, sit, ball } = place;
+  const { width, height, hero, ball } = place;
   const prey = modality ? modalities[modality].color : colors.action;
   const hidden = colors.glass;
 
@@ -181,12 +203,10 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
     air.set(withRepeat(withTiming(1, { duration: 3400, easing: Easing.linear }), -1));
   }, [air, cold, reduce, sway]);
 
-  // ---- o camaleão no meio da tela e, depois do fogo, sentado no cartão
+  // ---- o camaleão no meio da tela, até o fogo sair de dentro dele
   const big = hero / BODY;
-  const small = SITTING / BODY;
   const stand = { x: width / 2 - hero * 0.08, y: height * 0.5 + hero * 0.42 };
   const mouth = { x: stand.x + (MOUTH.x - FOOT.x) * big, y: stand.y + (MOUTH.y - FOOT.y) * big };
-  const lips = { x: sit + (MOUTH.x - FOOT.x) * small, y: card + 1 + (MOUTH.y - FOOT.y) * small };
   const hover = { x: mouth.x + hero * 0.3, y: mouth.y - hero * 0.72 };
 
   const fly = (t: number) => {
@@ -196,23 +216,9 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
     return { x: hover.x + (width * 0.62) * near + Math.sin(t / 90) * 4, y: hover.y - height * 0.2 * near + Math.sin(k * 10) * 58 * near + Math.cos(t / 120) * 5 };
   };
 
-  const seated = useDerivedValue(() => !full || clock.get() >= SHOW.full);
   const belly = { x: stand.x, y: stand.y - 128 * big };
-  const rise = useDerivedValue(() => {
-    const t = clock.get();
-    // O cartão para e ele ainda dá um pulinho com o embalo.
-    return (1 - out(part(t, SHOW.card, SHOW.card + RISE))) * (height - card + 80) - 16 * Math.sin(part(t, SHOW.card + RISE - 130, SHOW.card + RISE + 130) * Math.PI);
-  });
   const pose = useDerivedValue(() => {
     const t = clock.get();
-    if (seated.get()) {
-      const hop = licks ? there(part(t, SHOW.touch - 60, SHOW.touch + SHOW.lick * 2)) : 0;
-      return [
-        { translateX: sit }, { translateY: card + 1 + rise.get() },
-        { scaleX: small * (1 + hop * 0.08) }, { scaleY: small * (1 - hop * 0.12) },
-        { translateX: -FOOT.x }, { translateY: -FOOT.y },
-      ];
-    }
     const heat = part(t, SHOW.crack, SHOW.blaze);
     // Encolhe ao engolir e incha até não caber mais dentro da pele.
     const gulp = there(part(t, SHOW.gulp - 60, SHOW.gulp + 260));
@@ -223,52 +229,29 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
       { translateX: -FOOT.x }, { translateY: -FOOT.y },
     ];
   });
-  const seen = useDerivedValue(() => (seated.get() ? part(clock.get(), SHOW.card, SHOW.card + 60) : clock.get() < SHOW.blaze ? 1 : 0));
+  const seen = useDerivedValue(() => (clock.get() < SHOW.blaze ? 1 : 0));
 
   // A cor entra pela boca e desce pelo corpo.
   const flood = useDerivedValue(() => {
-    const r = seated.get() ? 900 : Math.max(0.01, both(part(clock.get(), SHOW.gulp, SHOW.crack - 40)) * 430);
+    const r = Math.max(0.01, both(part(clock.get(), SHOW.gulp, SHOW.crack - 40)) * 430);
     return `M${MOUTH.x - r} ${MOUTH.y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
   });
-  const after = SHOW.touch + SHOW.lick;
-  const skin = useDerivedValue(() => {
-    const t = clock.get();
-    if (!seated.get()) return prey;
-    return licks ? interpolateColors(t, [after, after + 90, after + 260], [full ? FIRE : hidden, HOT, prey]) : prey;
-  });
-  const pupil = useDerivedValue(() => (seated.get() || clock.get() > SHOW.gulp + 70 ? skin.get() : hidden));
+  const pupil = useDerivedValue(() => (clock.get() > SHOW.gulp + 70 ? prey : hidden));
 
-  // O olho segue a faísca, aperta quando esquenta e, sentado, olha para o dia que vai acender e depois para a chama.
+  // O olho segue a faísca e aperta quando esquenta.
   const gaze = useDerivedValue(() => {
     const t = clock.get();
-    let x = -0.5;
-    let y = -1;
-    if (!seated.get()) {
-      const p = t < SHOW.gulp ? fly(Math.min(t, SHOW.bait)) : mouth;
-      x = p.x - (stand.x + (EYE.x - FOOT.x) * big);
-      y = p.y - (stand.y + (EYE.y - FOOT.y) * big);
-    } else if (licks && t < after + 260) {
-      x = ball.x - sit;
-      y = ball.y - card + 20;
-    } else {
-      x = width / 2 - sit;
-      y = -place.flameTall;
-    }
+    const p = t < SHOW.gulp ? fly(Math.min(t, SHOW.bait)) : mouth;
+    const x = p.x - (stand.x + (EYE.x - FOOT.x) * big);
+    const y = p.y - (stand.y + (EYE.y - FOOT.y) * big);
     const far = Math.hypot(x, y) || 1;
     return { x: EYE.x + (x / far) * 24, y: EYE.y + (y / far) * 24 };
   });
-  const lid = useDerivedValue(() => {
-    const t = clock.get();
-    if (!seated.get()) return lerp(0.06, 1, part(t, 260, 420)) * lerp(1, 0.42, part(t, SHOW.crack + 120, SHOW.crack + 300));
-    const blink = Math.max(there(part(t, after + 60, after + 260)), there(part(air.get(), 0.9, 0.96)));
-    return 1 - blink * 0.94;
-  });
+  const lid = useDerivedValue(() => lerp(0.06, 1, part(clock.get(), 260, 420)) * lerp(1, 0.42, part(clock.get(), SHOW.crack + 120, SHOW.crack + 300)));
   const eye = useDerivedValue(() => ({ x: EYE.x - 51, y: EYE.y - 51 * lid.get(), width: 102, height: 102 * lid.get() }));
   const dot = useDerivedValue(() => 24 * Math.min(1, lid.get() * 1.4));
 
-  const seam = useDerivedValue(() =>
-    seated.get() ? colors.background : interpolateColors(clock.get(), [SHOW.crack + 260, SHOW.blaze - 80], [colors.background, HOT]),
-  );
+  const seam = useDerivedValue(() => interpolateColors(clock.get(), [SHOW.crack + 260, SHOW.blaze - 80], [colors.background, HOT]));
   // Só entre a primeira rachadura e o estouro: ao repetir, elas não podem piscar inteiras no primeiro quadro.
   const cracked = useDerivedValue(() => (clock.get() >= SHOW.crack && clock.get() < SHOW.blaze ? 1 : 0));
 
@@ -281,30 +264,23 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
     return { x: lerp(from.x, mouth.x, k), y: lerp(from.y, mouth.y, k) };
   });
   const alive = useDerivedValue(() => (full && clock.get() < SHOW.bait + SHOW.lick * 2 ? part(clock.get(), 60, 180) : 0));
-  const reach = useDerivedValue(() => {
-    const t = clock.get();
-    return seated.get() ? (licks ? there(part(t, SHOW.touch, SHOW.touch + SHOW.lick * 2)) : 0) : there(part(t, SHOW.bait, SHOW.bait + SHOW.lick * 2));
+  const reach = useDerivedValue(() => there(part(clock.get(), SHOW.bait, SHOW.bait + SHOW.lick * 2)));
+  const tip = useDerivedValue(() => {
+    const to = fly(SHOW.bait);
+    return { x: lerp(mouth.x, to.x, reach.get()), y: lerp(mouth.y, to.y, reach.get()) };
   });
   const tongue = useDerivedValue(() => {
     const k = reach.get();
-    const from = seated.get() ? lips : mouth;
-    const to = seated.get() ? ball : fly(SHOW.bait);
-    const x = lerp(from.x, to.x, k);
-    const y = lerp(from.y, to.y, k);
-    return `M${from.x} ${from.y}Q${(from.x + x) / 2 + (seated.get() ? 12 : 26) * k} ${(from.y + y) / 2 + (seated.get() ? -8 : 18) * k} ${x} ${y}`;
-  });
-  const tip = useDerivedValue(() => {
-    const from = seated.get() ? lips : mouth;
-    const to = seated.get() ? ball : fly(SHOW.bait);
-    return { x: lerp(from.x, to.x, reach.get()), y: lerp(from.y, to.y, reach.get()) };
+    const { x, y } = tip.get();
+    return `M${mouth.x} ${mouth.y}Q${(mouth.x + x) / 2 + 26 * k} ${(mouth.y + y) / 2 + 18 * k} ${x} ${y}`;
   });
   const licking = useDerivedValue(() => (reach.get() > 0.02 ? 1 : 0));
-  const thick = useDerivedValue(() => (seated.get() ? 5 : hero * 0.05));
-  const knob = useDerivedValue(() => (seated.get() ? 5.5 : hero * 0.055));
 
   // ---- o fogo: estoura no meio da tela, se junta até tomar forma e vai para o lugar da chama
   const unit = place.flame / FLAME.width;
   const cover = Math.hypot(width, height) * 0.62;
+  /** A brasa sai pelo lado do dia que ela vai acender. */
+  const spit = (x: number, y: number) => ({ x: width / 2 + (ball.x < width / 2 ? -1 : 1) * place.flame * x, y: place.flameTop + place.flameTall * y });
   const rest = { x: width / 2, y: place.flameTop + (HEART.y - 4) * unit };
   const forming = useDerivedValue(() => {
     const t = clock.get();
@@ -322,10 +298,10 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
     const t = clock.get();
     const { x, y, scale } = heart.get();
     const calm = part(t, SHOW.settle, SHOW.rolled);
-    // Um sopro quando ela assenta, outro quando o número para e outro quando o dia acende.
+    // Um sopro quando ela assenta, outro quando o número para e outro quando a brasa salta.
     const late = Math.max(0, t - SHOW.settle);
     const land = t > SHOW.settle ? 0.09 * Math.exp(-late / 130) * Math.sin(late / 48) : 0;
-    const puff = land + 0.07 * there(part(t, SHOW.rolled - 60, SHOW.rolled + 260)) + (licks ? 0.05 * there(part(t, after, after + 300)) : 0);
+    const puff = land + 0.07 * there(part(t, SHOW.rolled - 60, SHOW.rolled + 260)) + (lights ? 0.08 * there(part(t, SHOW.ember - 90, SHOW.ember + 210)) : 0);
     return [
       { translateX: x }, { translateY: y }, { rotate: (sway.get() - 0.5) * 3 * calm * TURN },
       { scaleX: scale * (1 + puff * 0.5) }, { scaleY: scale * (1 + puff + sway.get() * 0.03 * calm) },
@@ -378,28 +354,30 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
 
       {full && BEAMS.map((beam) => <Beam key={beam[0]} beam={beam} at={belly} reach={Math.max(width, height) * 0.55} clock={clock} />)}
 
-      <Group transform={pose} opacity={seen}>
-        <Path path={LEFT} color={hidden} />
-        <Path path={RIGHT} color={hidden} />
-        <Group clip={flood}>
-          <Path path={LEFT} color={skin} />
-          <Path path={RIGHT} color={skin} />
-        </Group>
-        <Path path={TAIL} style="stroke" strokeWidth={18} strokeCap="round" color={seam} />
-        <Path path={SMILE} style="stroke" strokeWidth={18} strokeCap="round" color={seam} />
-        <Oval rect={eye} color={colors.background} />
-        <Circle c={gaze} r={dot} color={pupil} />
-        {full && (
-          <Group clip={LEFT + RIGHT} opacity={cracked}>
-            {CRACKS.map(([path, late]) => <Crack key={late} path={path} late={late} clock={clock} />)}
+      {full && (
+        <>
+          <Group transform={pose} opacity={seen}>
+            <Path path={LEFT} color={hidden} />
+            <Path path={RIGHT} color={hidden} />
+            <Group clip={flood}>
+              <Path path={LEFT} color={prey} />
+              <Path path={RIGHT} color={prey} />
+            </Group>
+            <Path path={TAIL} style="stroke" strokeWidth={18} strokeCap="round" color={seam} />
+            <Path path={SMILE} style="stroke" strokeWidth={18} strokeCap="round" color={seam} />
+            <Oval rect={eye} color={colors.background} />
+            <Circle c={gaze} r={dot} color={pupil} />
+            <Group clip={LEFT + RIGHT} opacity={cracked}>
+              {CRACKS.map(([path, late]) => <Crack key={late} path={path} late={late} clock={clock} />)}
+            </Group>
           </Group>
-        )}
-      </Group>
 
-      <Group opacity={licking}>
-        <Path path={tongue} style="stroke" strokeWidth={thick} strokeCap="round" color={TONGUE} />
-        <Circle c={tip} r={knob} color={TONGUE} />
-      </Group>
+          <Group opacity={licking}>
+            <Path path={tongue} style="stroke" strokeWidth={hero * 0.05} strokeCap="round" color={TONGUE} />
+            <Circle c={tip} r={hero * 0.055} color={TONGUE} />
+          </Group>
+        </>
+      )}
 
       {full && (
         <Circle c={middle} r={wall}>
@@ -419,6 +397,7 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
           </Path>
         </Group>
       </Group>
+      {lights && !reduce && [4, 3, 2, 1, 0].map((i) => <Spit key={i} i={i} from={spit(0.3, 0.42)} top={spit(1.05, 0.02)} to={ball} clock={clock} />)}
       {!cold && !reduce && [0, 1, 2, 3, 4, 5].map((i) => <Ember key={i} i={i} place={place} air={air} clock={clock} />)}
     </Canvas>
   );

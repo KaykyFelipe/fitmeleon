@@ -12,12 +12,12 @@ import { DAY_ROW } from './place';
 const LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
 
-function Day({ cell, i, size, licked, clock }: { cell: DayCell; i: number; size: number; licked: boolean; clock: SharedValue<number> }) {
+function Day({ cell, i, size, hit, clock }: { cell: DayCell; i: number; size: number; hit: boolean; clock: SharedValue<number> }) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
-  const start = licked ? SHOW.touch + SHOW.lick : SHOW.days + i * STAGGER;
+  const start = hit ? SHOW.touch : SHOW.days + i * STAGGER;
   const lit = useAnimatedStyle(() => {
-    const k = part(clock.get(), start, start + (licked ? 380 : 260));
+    const k = part(clock.get(), start, start + (hit ? 380 : 260));
     return { opacity: k > 0 ? 1 : 0, transform: [{ scale: k > 0 ? 0.4 + 0.6 * back(k) : 0 }] };
   });
   // A onda que sai do dia que acabou de acender.
@@ -36,7 +36,7 @@ function Day({ cell, i, size, licked, clock }: { cell: DayCell; i: number; size:
         {cell.today && <View style={[styles.today, { width: size + 8, height: size + 8, borderRadius: size }]} />}
         {cell.modality && (
           <>
-            {licked && <Animated.View style={[styles.fill, round, { backgroundColor: color }, wave]} />}
+            {hit && <Animated.View style={[styles.fill, round, { backgroundColor: color }, wave]} />}
             <Animated.View style={[styles.fill, round, { backgroundColor: color }, lit]}>
               <MaterialCommunityIcons name={MODALITY_ICON[cell.modality]} size={Math.round(size * 0.56)} color={colors.onColor} />
             </Animated.View>
@@ -47,14 +47,14 @@ function Day({ cell, i, size, licked, clock }: { cell: DayCell; i: number; size:
   );
 }
 
-/** Os sete dias da semana, cada um na cor e no ícone do treino. `target` é o que o camaleão acende. */
+/** Os sete dias da semana, cada um na cor e no ícone do treino. `target` é o que a brasa acende. */
 export function WeekDays({ week, target, size, clock }: { week: DayCell[]; target: number | null; size: number; clock: SharedValue<number> }) {
   const styles = useStyles();
   const said = week.map((d, i) => (d.future ? null : `${NAMES[i]}${d.today ? ', hoje' : ''}: ${d.modality ? modalityLabel(d.modality) : 'sem treino'}`)).filter(Boolean);
   return (
     <View style={styles.card} accessible accessibilityLabel={`Nesta semana. ${said.join('. ')}`}>
       {week.map((cell, i) => (
-        <Day key={i} cell={cell} i={i} size={size} licked={target === i} clock={clock} />
+        <Day key={i} cell={cell} i={i} size={size} hit={target === i} clock={clock} />
       ))}
     </View>
   );

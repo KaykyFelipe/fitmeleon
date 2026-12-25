@@ -23,7 +23,7 @@ const FEET = 10;
 /** Dez pegadas acesas: um número redondo para o desenho, não uma recomendação de saúde. */
 const FULL = 10_000;
 const FIRE = '#ff7a2e';
-const BAR = 44;
+const BAR = 25;
 
 export const SOURCE = Platform.OS === 'ios' ? 'Apple Saúde' : Platform.OS === 'android' ? 'Health Connect' : 'app de saúde do celular';
 
@@ -102,7 +102,7 @@ export function StepsCard({ steps, color, onConnect }: { steps: number | null; c
   );
 }
 
-/** Semanas seguidas na chama e os treinos das últimas oito em barrinhas. Conta todos os tipos de treino. */
+/** A chama, o número de semanas seguidas e os treinos das últimas oito em barrinhas. Conta todos os tipos de treino. */
 export function StreakMini({ activities, now }: { activities: Activity[]; now: Date }) {
   const { colors, dark } = useTheme();
   const styles = useStyles();
@@ -111,7 +111,7 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
   const bars = weekCounts(activities, now);
   const most = Math.max(4, ...bars);
   const id = useSvgId('fogo');
-  const narrow = useWindowDimensions().width < 360;
+  const narrow = useWindowDimensions().width < 370;
   return (
     <View style={styles.half}>
       <Tap
@@ -121,18 +121,21 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
         <Wash from={mix(FIRE, colors.card, 0.74)} to={mix(FIRE, colors.card, 0.9)} />
         <Text style={styles.title}>Sequência</Text>
         <View style={[styles.row, narrow && styles.tight]}>
-          <View style={[styles.flame, narrow && styles.slim, weeks === 0 && styles.off]}>
-            <Flame size={narrow ? 46 : 54} />
-            <View style={styles.count}>
-              <Text style={[styles.weeks, weeks > 99 && styles.small]} maxFontSizeMultiplier={1}>
-                {weeks}
-              </Text>
-            </View>
+          <View style={[styles.flame, weeks === 0 && styles.off]}>
+            <Flame size={narrow ? 38 : 50} />
           </View>
           <View style={styles.chart}>
+            <View style={styles.weeks}>
+              <Text style={[styles.count, weeks > 99 && styles.small]} maxFontSizeMultiplier={1.1}>
+                {weeks}
+              </Text>
+              <Text style={styles.unit} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+                {weeks === 1 ? 'semana' : narrow && weeks > 9 ? 'sem.' : 'semanas'}
+              </Text>
+            </View>
             <View style={styles.bars} aria-hidden>
               {bars.map((n, i) => {
-                const height = n === 0 ? 4 : 8 + (n / most) * (BAR - 8);
+                const height = n === 0 ? 3 : 6 + (n / most) * (BAR - 6);
                 const last = i === bars.length - 1;
                 return (
                   <Animated.View key={i} style={styles.bar} entering={reduce ? undefined : FadeInDown.duration(220).delay(250 + i * 45)}>
@@ -143,15 +146,12 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
                           <Stop offset="1" stopColor={last ? '#ff5140' : dark ? '#7a4a20' : '#dd9a5f'} />
                         </LinearGradient>
                       </Defs>
-                      <Rect width="100%" height={height} rx={n === 0 ? 2 : 3} fill={n === 0 ? (dark ? '#5a3c22' : '#f0d3b8') : `url(#${id}${i})`} />
+                      <Rect width="100%" height={height} rx={n === 0 ? 1.5 : 3} fill={n === 0 ? (dark ? '#5a3c22' : '#f0d3b8') : `url(#${id}${i})`} />
                     </Svg>
                   </Animated.View>
                 );
               })}
             </View>
-            <Text style={styles.under} maxFontSizeMultiplier={1.2}>
-              {weeks === 1 ? 'semana' : 'semanas'}
-            </Text>
           </View>
         </View>
       </Tap>
@@ -188,18 +188,18 @@ const useStyles = themed(({ colors }) => ({
   steps: { marginTop: 7, fontFamily: fonts.title, fontSize: 28, lineHeight: 33, letterSpacing: -0.5, color: colors.text, fontVariant: ['tabular-nums'] },
   connect: { marginTop: 7, fontFamily: fonts.title, fontSize: 21, lineHeight: 33, color: colors.text },
   trail: { flexDirection: 'row', marginTop: 12 },
-  row: { flexDirection: 'row', gap: 12, marginTop: 4 },
-  tight: { gap: 6 },
-  flame: { width: 56, height: 68 },
-  slim: { width: 46 },
+  row: { flexDirection: 'row', gap: 10, marginTop: 5 },
+  tight: { gap: 7 },
+  flame: { marginLeft: -3, marginTop: 2 },
   off: { opacity: 0.4 },
-  count: { ...StyleSheet.absoluteFill, top: '40%', alignItems: 'center', justifyContent: 'center' },
-  weeks: { fontFamily: fonts.title, fontSize: 21, lineHeight: 25, color: colors.ink },
-  small: { fontSize: 15 },
-  bars: { height: BAR, flexDirection: 'row', alignItems: 'flex-end', gap: 3.5, marginTop: 3 },
   chart: { flex: 1, minWidth: 0 },
-  /** As barras se ajustam à largura do cartão, até 6 pontos cada uma. */
-  bar: { flex: 1, maxWidth: 6 },
-  under: { marginTop: 5, fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 15, color: colors.soft },
+  /** Na altura e no tamanho do número de passos, ao lado. */
+  weeks: { flexDirection: 'row', alignItems: 'baseline', gap: 5, marginTop: 2 },
+  count: { fontFamily: fonts.title, fontSize: 28, lineHeight: 33, letterSpacing: -0.5, color: colors.text },
+  small: { fontSize: 22 },
+  unit: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 12.5, lineHeight: 16, color: colors.soft },
+  bars: { height: BAR, flexDirection: 'row', alignItems: 'flex-end', gap: 3.5, marginTop: 4 },
+  /** As barras se ajustam à largura do cartão, até 7 pontos cada uma. */
+  bar: { flex: 1, maxWidth: 7 },
   private: { flexDirection: 'row', alignItems: 'center', gap: 10 },
 }));
