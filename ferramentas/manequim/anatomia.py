@@ -48,6 +48,9 @@ for k in range(5):
     R=cheio(Q,[(a,b*200) for a,b in p])&(arm<.5)&np.isin(out,[I['external oblique'],-1,I['lombar']]); out[R]=I[f'serrátil {k+1}']
 # sobra do oblíquo na axila: ali quem aparece é o grande dorsal
 out[(out==I['external oblique'])&(z>.560)&(th<128)]=I['grande dorsal']; out[(out==I['external oblique'])&(z>.600)]=-1
+# o peito acaba na dobra da axila. A ponta dele, já no braço, fica por baixo do deltoide e do bíceps: com o braço para cima, ela apareceria esticada
+pt=np.isin(out,[I['sternocostal pectoralis major'],I['clavicular pectoralis major']])&(W('upperarm')>.58); vz=np.isin(out,[I['clavicular deltoid'],I['long biceps brachii'],I['long triceps brachii']])&(W('upperarm')>.5)
+out[pt]=out[vz][cKDTree(np.c_[ax,y,z][vz]).query(np.c_[ax,y,z][pt])[1]]
 lo=cheio(PF,[(-.01,.50),(.022,.50),(.044,.44),(.056,.37),(.056,.31),(.036,.262),(-.01,.235)])&bk&~np.isin(out,[I[k] for k in('ascending trapezius','grande dorsal','gluteus maximus')]); out[(out==I['lombar'])]=-1; out[lo]=I['lombar']
 say('rótulos')
 # buracos estreitos se fecham com o vizinho; o que sobra é osso, tendão e fáscia

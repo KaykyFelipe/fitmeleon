@@ -138,7 +138,7 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
     <View style={styles.header}>
       <View style={[styles.figure, { width: figure, height: figure }]}>
         {known ? (
-          <MoveFigure id={known.id} color={color} size={figure} clock={clock} />
+          <MoveFigure id={known.id} color={color} size={figure} clock={clock} full />
         ) : (
           <MaterialCommunityIcons name="dumbbell" size={30} color={colors.textSecondary} />
         )}

@@ -17,7 +17,7 @@ import { Tap } from '@/components/tap';
 import { landing } from '@/components/training/launch';
 import { PlanMenu, savePlanChange } from '@/components/training/plan-menu';
 import { Thumb } from '@/components/workouts/thumb';
-import { Papers, PAPERS_ABOVE, PAPERS_IN_MS } from '@/components/workouts/folder-papers';
+import { Papers, PAPERS_ABOVE, PAPERS_IN_MS, PaperTouch } from '@/components/workouts/folder-papers';
 import { LastSets } from '@/components/workouts/last-sets';
 import { RowMenu } from '@/components/workouts/plan/exercise-rows';
 import { useAuth } from '@/lib/auth';
@@ -55,6 +55,7 @@ const TOP = 12;
 /**
  * A pasta continua o movimento da que foi tocada na pilha: parte do mesmo lugar, assenta e abre sozinha. Tocar fecha e abre.
  * Abrindo, a frente tomba e os papéis saem. Fechando, os papéis entram primeiro, e só então a frente sobe por cima deles.
+ * Tocar em um papel abre o exercício dele, com a evolução.
  */
 function OpenFolder({ plan, history, meta, menu }: { plan: Plan; history: Activity[]; meta: string; menu: (opened: Opened, done: Done) => ReactNode }) {
   const styles = useStyles();
@@ -65,6 +66,10 @@ function OpenFolder({ plan, history, meta, menu }: { plan: Plan; history: Activi
   const [opened, setOpened] = useState(true);
   const flap = useSharedValue(reduce ? 1 : 0);
   const papers = useSharedValue(reduce ? 1 : 0);
+  /** O papel debaixo do dedo. */
+  const finger = useSharedValue(-1);
+  /** A ficha de corrida é um roteiro: as partes dela não têm evolução. */
+  const touchable = plan.modality !== 'run';
   /** O espaço dos papéis em cima da pasta. */
   const room = useSharedValue(1);
   /** O que falta para a pasta sair do lugar que tinha na pilha. */
@@ -123,12 +128,13 @@ function OpenFolder({ plan, history, meta, menu }: { plan: Plan; history: Activi
           {(row) => (
             <Tap onPress={row.tapped(toggle)} accessibilityLabel={`${opened ? 'Fechar' : 'Abrir'} a pasta ${plan.name}`} accessibilityHint="Segure para ver as opções">
               <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={HEIGHT} side={0} nameSize={30} open={flap}>
-                <Papers plan={plan} history={history} open={target} width={width} />
+                <Papers plan={plan} history={history} open={target} width={width} finger={touchable ? finger : undefined} />
               </Folder>
             </Tap>
           )}
         </Holdable>
       </Animated.View>
+      {touchable && opened && <PaperTouch plan={plan} width={width} top={TOP} finger={finger} onOpen={(e) => openExercise(e.name)} />}
     </Animated.View>
   );
 }

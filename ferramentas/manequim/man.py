@@ -28,6 +28,9 @@ GRUPO={'chest':['clavicular pectoralis major','sternocostal pectoralis major'],'
  'quads':['rectus femoris','vastus lateralis','vastus medialis'],'hamstrings':['semitendinosus','semimembranosus','long biceps femoris','short biceps femoris'],
  'adductors':['gracilis','adductor longus','adductor magnus'],'calves':['medial gastrocnemius','lateral gastrocnemius','soleus']}
 
+SOBE=27 # quantos graus a clavícula acompanha o braço que sobe
+VOLTA=(.12,.21); LADO=(-.35,.35) # até onde do ombro, em metros, e de que lado dele valem os ossos do deltoide
+AXILA=(.3,.9) # em que trecho da mistura a pele da axila passa do tronco para o braço
 class Man:
     """Corpo pronto (malha.py e anatomia.py) preso ao esqueleto."""
     def __init__(self):
@@ -39,6 +42,20 @@ class Man:
             for osso,novo,(a,b),dist in(('upperarm','ombro',(.10,.85),False),('lowerarm','pulso',(.10,.92),True)):
                 o,n=f'{osso}_{q}',f'{novo}_{q}'; h,e=self.head[o],self.tail[o]; h=self.head[o]; e=self.head['lowerarm_'+q] if osso=='upperarm' else self.head['hand_'+q]; s=ss(a,b,((rest0-h)@(e-h))/((e-h)@(e-h))); j=names.index(o); v=w[:,j].copy()
                 w[:,j]=v*(1-s if dist else s); w=np.c_[w,v*(s if dist else 1-s)]; names.append(n); B.append(n); self.head[n],self.tail[n]=h,e; self.parent[n]=self.parent[o]
+        # axila: o peito e as costas são presos nas costelas. A passagem para o braço é curta, senão o braço que abre arrasta o canto do peito como uma asa
+        for q in 'lr':
+            h=self.head['upperarm_'+q]; ia=[names.index(f'{b}_{q}') for b in('upperarm','ombro')]; a=w[:,ia].sum(1); f_=[names.index(f'{b}_{q}') for b in('lowerarm','pulso','hand')]
+            e=self.head['lowerarm_'+q]-h; e=e/np.linalg.norm(e); c_=np.array([-e[2],0,e[0]])*np.sign(h[0]); c_=c_*np.sign(c_[2]); k=(1-ss(*LADO,((rest0-h)@c_)/np.maximum(np.linalg.norm(rest0-h,axis=1),1e-6)))*(rest0[:,0]*h[0]>0)*(w[:,f_].sum(1)<.01)*(a>0)*(a<1)
+            n_=a*(1-k)+k*ss(*AXILA,a); outros=[j for j in range(w.shape[1]) if j not in ia]; w[:,ia]*=(n_/np.maximum(a,1e-9))[:,None]; w[:,outros]*=((1-n_)/np.maximum(1-a,1e-9))[:,None]
+        # deltoide: entre o tronco e o braço, três ossos que giram um quarto, metade e três quartos do caminho. Só com as duas
+        # pontas, o braço que sobe puxa a carne para dentro da junta e o ombro murcha. Longe da junta a mistura continua direta
+        for q in 'lr':
+            h=self.head['upperarm_'+q]; ia=[names.index(f'{b}_{q}') for b in('upperarm','ombro')]; a=w[:,ia].sum(1); f_=[names.index(f'{b}_{q}') for b in('lowerarm','pulso','hand')]; k=(1-ss(*VOLTA,np.linalg.norm(rest0-h,axis=1)))*(rest0[:,0]*h[0]>0)*(w[:,f_].sum(1)<.01)*(a>0)
+            # só do lado de cima e de fora: a axila, do outro lado, tem de fechar em dobra, e não inchar
+            e=self.head['lowerarm_'+q]-h; e=e/np.linalg.norm(e); c_=np.array([-e[2],0,e[0]])*np.sign(h[0]); c_=c_*np.sign(c_[2]); k=k*ss(*LADO,((rest0-h)@c_)/np.maximum(np.linalg.norm(rest0-h,axis=1),1e-6))
+            x=np.clip(a,0,1)*4; tri=lambda n:np.clip(1-np.abs(x-n),0,1); outros=[j for j in range(w.shape[1]) if j not in ia]; corpo=np.maximum(w[:,outros].sum(1),1e-9)
+            w[:,outros]*=((1-k)+k*tri(0)/corpo*(corpo>1e-6))[:,None]; w[:,ia]*=((1-k)+k*tri(4)/np.maximum(a,1e-9))[:,None]
+            for n in(1,2,3): b=f'giro{n}_{q}'; w=np.c_[w,k*tri(n)]; names.append(b); B.append(b); self.head[b],self.tail[b]=self.head['upperarm_'+q],self.tail['upperarm_'+q]; self.parent[b]=self.parent['upperarm_'+q]
         w=np.round(w,2)
         co=M['co'].copy(); co[:nb]+=C['n']*C['rel'][:,None]; self.co=co; self.NM=[str(x) for x in C['NM']]; self.hard=np.r_[C['hard'],np.full(len(co)-nb,len(self.NM)-1)]
         me=bpy.data.meshes.new('corpo'); me.from_pydata(co.tolist(),[],M['F'].tolist()); me.polygons.foreach_set('use_smooth',[True]*len(me.polygons)); uv=me.uv_layers.new(name='uv'); uv.data.foreach_set('uv',M['uv'].ravel()); me.update()
@@ -56,7 +73,7 @@ class Man:
                 if x>0: vg.add(q.tolist(),float(x),'REPLACE')
         # tronco e ombros por mistura linear: com volume preservado, o braço para cima incha o peito e as costas em forma de saco.
         # Cotovelo, quadril e joelho preservam volume: na mistura linear eles murcham quando dobram fundo.
-        A=np.minimum(1,sum(w[:,names.index(f'{b}_{q}')] for q in 'lr' for b in('upperarm','ombro','lowerarm','pulso','hand') if f'{b}_{q}' in names)); so=np.zeros(len(co))
+        A=np.minimum(1,sum(w[:,names.index(f'{b}_{q}')] for q in 'lr' for b in('upperarm','ombro','giro1','giro2','giro3','lowerarm','pulso','hand') if f'{b}_{q}' in names)); so=np.zeros(len(co))
         for q in 'lr':
             h,e=self.head['upperarm_'+q],self.head['lowerarm_'+q]; lado_=(rest0[:,0]*h[0]>0); so=np.where(lado_,((rest0-h)@(e-h))/((e-h)@(e-h)),so)
         z=rest0[:,2]; vol=A*ss(.25,.62,so)+(1-A)*(1-ss(self.head['spine_01'][2],self.head['spine_03'][2],z)); longe=ss(.95,1.15,so); vol=np.round(np.maximum(vol,longe),2)
@@ -96,7 +113,8 @@ class Man:
             sh=X['spine_03']+Rc@(H['upperarm_'+q]-H['spine_03'])
             def ombro(alvo_):
                 # a clavícula acompanha o braço que sobe
-                v=Rc.T@(alvo_-sh); v=v/np.linalg.norm(v); lift=p.get('shrug',0)+max(0,v[2]+.15)*24; fwd=np.clip(-v[1],-1,1)*g.get('reach',10)
+                # e, com a barra rente ao ombro, olha para o cotovelo: a mão, tão perto, trocaria de lado de um quadro para o outro
+                v=Rc.T@(W_(g['ua']) if 'ua' in g else alvo_-sh); v=v/np.linalg.norm(v); lift=p.get('shrug',0)+max(0,v[2]+.15)*SOBE; fwd=np.clip(-v[1],-1,1)*g.get('reach',10)
                 Rk=Rc@np.array(Matrix.Rotation(math.radians(-lift*side),3,'Y'))@np.array(Matrix.Rotation(math.radians(-fwd*side),3,'Z'))
                 child('clavicle_'+q,Rk); return Rk,X['clavicle_'+q]+Rk@(H['upperarm_'+q]-H['clavicle_'+q])
             axis=W_(g.get('axis',(1,0,0))); dr=W_(g['dir']) if 'dir' in g else None; axis/=np.linalg.norm(axis)
@@ -130,6 +148,8 @@ class Man:
             # ombro: só o balanço do braço, com um quarto do giro dele
             v0=Rk@u0; v0=v0/np.linalg.norm(v0); v1=uu/np.linalg.norm(uu); Rs=np.array(Vector(v0).rotation_difference(Vector(v1)).to_matrix())@Rk; a0=Rs@hinge0; a1=Ru@hinge0; a0=a0-v1*(a0@v1); a1=a1-v1*(a1@v1); g_=math.atan2(np.cross(a0,a1)@v1,a0@a1); self.giro=getattr(self,'giro',{}); self.giro[q]=round(math.degrees(g_))
             put('ombro_'+q,np.array(Matrix.Rotation(g_*.25,3,Vector(v1)))@Rs,S0)
+            sw=Vector(v0).rotation_difference(Vector(v1))
+            for n in(1,2,3): put(f'giro{n}_{q}',np.array((Quaternion(Vector(v1),g_*.25*n/4)@Quaternion().slerp(sw,n/4)).to_matrix())@Rk,S0)
             Rl=self.frame(ll,hin)@self.frame(l0,hinge0).T; Rh=Bh@B0.T; self.pole=getattr(self,'pole',{}); self.pole[q]=pole
             # metade da torção do punho fica no antebraço
             ax=ll/np.linalg.norm(ll); a0=Rl@np.array(kn/np.linalg.norm(kn)); a1=Rh@np.array(kn/np.linalg.norm(kn)); a0=a0-ax*(a0@ax); a1=a1-ax*(a1@ax); tw=math.atan2(np.cross(a0,a1)@ax,a0@a1)
@@ -174,7 +194,7 @@ class Man:
     def braco(self,g,side,q,W_,sh,ombro,axis,dr,Lu,Ll):
         """A técnica em ângulos. Braço por alt/frt (0 ao lado do corpo, 90 na linha do ombro; frt 0 para o lado, 90 à frente, negativo atrás)
         ou por flx/abd (0 pendurado, 90 à frente, negativo atrás; abd abre para o lado). Antebraço por cot (180 é esticado), dobrando na direção
-        `para`, ou por fa, a direção dele. Com pend=(s,f), a mão fica nesse lugar e o braço, esticado para baixo, ou para cima com cima=1."""
+        `para`, ou por fa, a direção dele. Com ua, a direção do braço é dada direto. Com pend=(s,f), a mão fica nesse lugar e o braço, esticado para baixo, ou para cima com cima=1."""
         H=self.head; S=lambda d:math.sin(math.radians(d)); C=lambda d:math.cos(math.radians(d)); n1=lambda v:v/np.linalg.norm(v)
         mid=(H['middle_01_'+q]+H['ring_01_'+q])/2-H['hand_'+q]; Lm=np.linalg.norm(mid); flip=g.get('flip',1)
         def mao(fa,ax):
@@ -188,7 +208,8 @@ class Man:
                 _,S0=ombro(grip); y=(S0[1]-g['pend'][1]) if g.get('sob') else -g['pend'][1]; o,ax=mao(fa,axis); dx,dy=side*g['pend'][0]-o[0]-S0[0],y-o[1]-S0[1]
                 Wr=S0+np.array([dx,dy,sg*math.sqrt(max(1e-4,D*D-dx*dx-dy*dy))]); dn=n1(Wr-S0); a=(D*D+Lu*Lu-Ll*Ll)/(2*D); h=math.sqrt(max(0,Lu*Lu-a*a)); fa=n1(Wr-(S0+dn*a+n1(p_-dn*(p_@dn))*h)); grip=Wr+o
             return grip,p_,ax
-        if 'flx' in g: x,b=g['flx'],g.get('abd',0); a=W_((S(b),C(b)*S(x),-C(b)*C(x)))
+        if 'ua' in g: a=n1(W_(g['ua']))
+        elif 'flx' in g: x,b=g['flx'],g.get('abd',0); a=W_((S(b),C(b)*S(x),-C(b)*C(x)))
         else: a=W_((S(g['alt'])*C(g['frt']),S(g['alt'])*S(g['frt']),-C(g['alt'])))
         grip=sh+a*.6
         for _ in range(12):
@@ -207,7 +228,7 @@ class Osso(Man):
         M=np.load(AN+'malha.npz',allow_pickle=True); B=[str(x) for x in M['bones']]; self.order=[]
         self.head=dict(zip(B,M['head'])); self.tail=dict(zip(B,M['tail'])); self.parent={b:(str(p) or None) for b,p in zip(B,M['parent'])}
         for q in 'lr':
-            for osso,novo in(('upperarm','ombro'),('lowerarm','pulso')): self.parent[f'{novo}_{q}']=self.parent[f'{osso}_{q}']; self.head[f'{novo}_{q}']=self.head[f'{osso}_{q}']
+            for osso,novo in(('upperarm','ombro'),('upperarm','giro1'),('upperarm','giro2'),('upperarm','giro3'),('lowerarm','pulso')): self.parent[f'{novo}_{q}']=self.parent[f'{osso}_{q}']; self.head[f'{novo}_{q}']=self.head[f'{osso}_{q}']
     def cot(self,q='l'):
         a,b=self.elbow[q]-self.sh[q],self.X['hand_'+q]-self.elbow[q]; return 180-math.degrees(math.acos(max(-1,min(1,a@b/np.linalg.norm(a)/np.linalg.norm(b)))))
     def joe(self,q='l'):
