@@ -116,8 +116,8 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
     <View style={styles.half}>
       <Tap
         style={[styles.box, { borderColor: mix(FIRE, colors.card, 0.66) }]}
-        onPress={() => router.navigate({ pathname: '/perfil', params: { aba: 'Resumo', vez: String(Date.now()) } })}
-        accessibilityLabel={`Sequência: ${count(weeks, 'semana seguida', 'semanas seguidas')}. Treinos nas últimas ${bars.length} semanas: ${bars.join(', ')}. Ver no perfil`}>
+        onPress={() => router.push('/sequencia')}
+        accessibilityLabel={`Sequência: ${count(weeks, 'semana seguida', 'semanas seguidas')}. Treinos nas últimas ${bars.length} semanas: ${bars.join(', ')}. Abrir a Sequência`}>
         <Wash from={mix(FIRE, colors.card, 0.74)} to={mix(FIRE, colors.card, 0.9)} />
         <Text style={styles.title}>Sequência</Text>
         <View style={[styles.row, narrow && styles.tight]}>

@@ -149,23 +149,28 @@ export function todayModality(activities: Activity[], now: Date): WorkoutModalit
 
 export type DayCell = { day: number; modality: WorkoutModality | null; today: boolean; future: boolean };
 
-/** Grade do mês, de segunda a domingo; `null` são os espaços antes do dia 1. Com dois treinos no dia, vale o mais longo. */
-export function monthGrid(activities: Activity[], year: number, month: number, now: Date): (DayCell | null)[] {
+/** Quantos dias seguidos pedirem, a partir de `first`. Com dois treinos no dia, vale o mais longo. */
+function dayCells(activities: Activity[], first: Date, count: number, now: Date): DayCell[] {
   const longest = new Map<number, Activity>();
   for (const a of activities) {
     const key = dayKey(a.startAt);
     const other = longest.get(key);
     if (!other || a.durationS > other.durationS) longest.set(key, a);
   }
+  const today = dayKey(now);
+  return Array.from({ length: count }, (_, i) => {
+    const date = addDays(first, i);
+    const key = dayKey(date);
+    return { day: date.getDate(), modality: longest.get(key)?.modality ?? null, today: key === today, future: key > today };
+  });
+}
+
+/** Grade do mês, de segunda a domingo; `null` são os espaços antes do dia 1. */
+export function monthGrid(activities: Activity[], year: number, month: number, now: Date): (DayCell | null)[] {
   const first = new Date(year, month, 1);
   const blanks = (first.getDay() + 6) % 7;
-  const count = new Date(year, month + 1, 0).getDate();
-  const today = dayKey(now);
-  return [
-    ...Array<null>(blanks).fill(null),
-    ...Array.from({ length: count }, (_, i) => {
-      const key = dayKey(new Date(year, month, i + 1));
-      return { day: i + 1, modality: longest.get(key)?.modality ?? null, today: key === today, future: key > today };
-    }),
-  ];
+  return [...Array<null>(blanks).fill(null), ...dayCells(activities, first, new Date(year, month + 1, 0).getDate(), now)];
 }
+
+/** Os sete dias desta semana, de segunda a domingo. */
+export const weekGrid = (activities: Activity[], now: Date) => dayCells(activities, startOfWeek(now), 7, now);

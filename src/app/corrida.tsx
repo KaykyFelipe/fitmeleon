@@ -17,8 +17,9 @@ import { useNow } from '@/lib/now';
 import { useGps } from '@/lib/use-gps';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
+import { celebrate } from '@/profile/streak-show';
 import { themed, useTheme } from '@/theme';
-import { isPaused, signalOf } from '@/workouts/run';
+import { isPaused, runActivity, signalOf } from '@/workouts/run';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
 
@@ -96,6 +97,8 @@ export default function CorridaScreen() {
   };
   const finish = () => {
     setAsk(null);
+    // A Sequência abre por cima; o resumo da corrida espera embaixo dela.
+    if (run && activities.status === 'ready') celebrate(history, { id: run.session.id, ...runActivity(run.session) }, null);
     finishRun();
   };
   const end = () => ((run?.session.distanceM ?? 0) < SHORT_M ? setAsk('short') : finish());

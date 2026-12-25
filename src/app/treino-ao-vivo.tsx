@@ -14,6 +14,7 @@ import { ExercisePicker } from '@/components/workouts/picker/picker';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
+import { celebrate } from '@/profile/streak-show';
 import { themed, useTheme } from '@/theme';
 import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession } from '@/workouts/live-store';
@@ -133,9 +134,10 @@ export default function TreinoAoVivoScreen() {
     try {
       // A ficha vai primeiro: se o treino falhar depois, tentar de novo não pergunta outra vez.
       if (plan && exercises) await savePlan(uid, { ...plan, exercises }, false);
-      await saveWorkout(uid, session.id, sessionActivity(session, history));
+      const saved = sessionActivity(session, history);
+      await saveWorkout(uid, session.id, saved);
       await clear();
-      router.dismissTo('/treinos');
+      if (!celebrate(history, { id: session.id, ...saved }, '/treinos')) router.dismissTo('/treinos');
     } catch {
       setMessage('Não deu para salvar. O treino continua guardado neste aparelho: confira a internet e toque em Salvar de novo.');
       setSaving(false);
