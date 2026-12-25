@@ -9,7 +9,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { frameOf, Holdable } from '@/components/hold/holdable';
 import type { Done, Opened } from '@/components/hold/menu';
 import type { IconName } from '@/components/onboarding/controls';
-import { earLeft, Folder } from '@/components/neon';
+import { Folder } from '@/components/neon';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
@@ -18,18 +18,16 @@ import { isDemo } from '@/profile/demo';
 import type { Activity } from '@/profile/types';
 import { GLIDE, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { savePlanOrder } from '@/workouts/plan-store';
-import { planMeta, reordered, type Plan } from '@/workouts/plans';
+import { planMeta, planSize, reordered, type Plan } from '@/workouts/plans';
 import { launch } from './launch';
 import { PlanMenu, savePlanChange } from './plan-menu';
 
-/** Quanto de cada pasta de trás aparece. */
-const STEP = 50;
+/** Quanto de cada pasta de trás aparece: o nome inteiro, com a contagem ao lado, antes da orelha da pasta da frente. */
+const STEP = 56;
 const FRONT = 142;
 const BACK = 110;
 const PLAY = 48;
-/**
- * Lugar da orelha. Ela aparece por cima da pasta de trás, bem na linha do nome: por isso só a última da pilha, que não tem ninguém atrás, usa a esquerda.
- */
+/** Lugar da orelha. Só a última da pilha, que não tem ninguém atrás, usa a esquerda, embaixo de onde fica o nome. */
 const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
 /** As outras começam a cair, e a tela da ficha já abre com a escolhida no mesmo lugar. */
 const LEAVE_MS = 130;
@@ -150,7 +148,7 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
   const { icon, label } = ACTION[plan.modality];
   const side = sideAt(depth, pile);
   const folder = (
-    <Folder name={plan.name} meta={meta} modality={plan.modality} width={width} height={height} depth={depth} side={side} gap={front ? PLAY + 12 : width - 12 - earLeft(sideAt(depth - 1, pile), width)} />
+    <Folder name={plan.name} meta={meta} note={planSize(plan)} modality={plan.modality} width={width} height={height} depth={depth} side={side} gap={front ? PLAY + 12 : sorting ? 34 : 0} />
   );
   return (
     <Animated.View style={[styles.item, { zIndex: held ? pile + 1 : slot }, place]} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)}>
@@ -172,7 +170,7 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
             )}
           </Holdable>
           {/* O risco de arrastar, na faixa que cada pasta mostra. */}
-          <Animated.View style={[styles.grip, depth > 0 && sideAt(depth - 1, pile) === 2 && styles.clear, grip]}>
+          <Animated.View style={[styles.grip, grip]}>
             <MaterialCommunityIcons name="drag-horizontal-variant" size={26} color={front ? colors.onColor : colors.text} />
           </Animated.View>
           {front && (
@@ -311,9 +309,7 @@ export function FirstFolder({ modality, width, onCreate }: { modality: WorkoutMo
 const useStyles = themed(({ colors }) => ({
   item: { position: 'absolute', left: 0, right: 0 },
   /** Na faixa que aparece de cada pasta. */
-  grip: { position: 'absolute', right: 18, top: 38, pointerEvents: 'none' },
-  /** Longe da orelha da pasta da frente. */
-  clear: { right: 126 },
+  grip: { position: 'absolute', right: 18, top: 35, pointerEvents: 'none' },
   corner: { position: 'absolute', right: 18, bottom: 142 - 35 - 29 - PLAY },
   play: { width: PLAY, height: PLAY, borderRadius: PLAY / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   nudge: { marginLeft: 2 },

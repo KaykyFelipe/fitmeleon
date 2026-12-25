@@ -13,6 +13,7 @@ import { MovesEditor } from '@/components/workouts/moves-editor';
 import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
+import { celebrate } from '@/profile/streak-show';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
 import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
@@ -71,9 +72,12 @@ export default function RegistrarTreinoScreen() {
     }
     setSaving(true);
     try {
-      await saveWorkout(user.uid, form.id, toActivity(form, history, new Date()));
+      const saved = toActivity(form, history, new Date());
+      await saveWorkout(user.uid, form.id, saved);
       await clear();
-      router.dismissTo({ pathname: '/perfil', params: { aba: 'Atividades', vez: String(Date.now()) } });
+      const list = { pathname: '/perfil', params: { aba: 'Atividades', vez: String(Date.now()) } } as const;
+      // Sem a lista de treinos carregada, não dá para saber o que este acendeu.
+      if (activities.status !== 'ready' || !celebrate(history, { id: form.id, ...saved }, list)) router.dismissTo(list);
     } catch {
       setMessage('Não deu para salvar. O treino continua guardado neste aparelho: confira a internet e toque em Salvar de novo.');
       setSaving(false);

@@ -128,6 +128,12 @@
 | 25/12/2026 | O manequim ganha o nível de detalhe do Hevy: anatomia, fibras, rosto, cabelo e mais resolução. O desenho é próprio. | Cliente |
 | 25/12/2026 | A posição dos músculos vem do BodyParts3D, que aceita uso comercial com crédito (CC BY 4.0). O app ganha a página Créditos, em Configurações. | Proposta do desenvolvimento |
 | 25/12/2026 | A corrida mostra a passada completa e segue sempre para a frente, em vez de ir e voltar. | Cliente pediu para corrigir a corrida; o ciclo é proposta do desenvolvimento |
+| 25/12/2026 | As fichas de trás da pilha mostram quantos exercícios têm, ao lado do nome. | Cliente |
+| 25/12/2026 | Todos os 109 exercícios do manequim têm a execução revista a partir de guias de execução. No crossover, o braço abre só até a linha do ombro. | Cliente |
+| 25/12/2026 | Os aparelhos do manequim são desenhados inteiros, com torre de pesos, braço, apoios e estrutura. | Cliente |
+| 25/12/2026 | A Sequência ganha uma tela animada no ritmo da ofensiva do Duolingo, com o fogo se formando. A história e o desenho são do Fitmeleon: o camaleão engole a faísca do treino, a pele racha e o fogo vira a chama. | Cliente; a história é proposta do desenvolvimento |
+| 25/12/2026 | Sem congelar a sequência. A ofensiva, que conta dias, fica para depois. | Cliente |
+| 25/12/2026 | A festa inteira aparece no primeiro treino da semana. Nos outros dias, o primeiro treino do dia mostra uma versão curta. O cartão Sequência, em Treinos, passa a abrir essa tela. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

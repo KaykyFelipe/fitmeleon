@@ -60,6 +60,8 @@ function RootNavigator() {
         {/* O gesto de voltar do iPhone sairia do treino sem perguntar. */}
         <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
+        {/* Depois do treino, a Sequência entra no lugar dele. O gesto de voltar cairia num treino que já fechou. */}
+        <Stack.Screen name="sequencia" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* A pasta tocada sobe em Treinos e abre aqui: a tela se dissolve em vez de deslizar. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />

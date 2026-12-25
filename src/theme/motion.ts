@@ -14,6 +14,41 @@ export const TIME = {
   count: 900,
 } as const;
 
+/**
+ * A festa da Sequência, em milissegundos desde o começo. É a única cena longa do app: um relógio só leva todas as peças.
+ * Um toque pula para o fim.
+ */
+export const SHOW = {
+  /** A faísca chega voando e para na frente do camaleão. */
+  bait: 900,
+  /** A língua vai (e volta no mesmo tempo). */
+  lick: 120,
+  /** A cor desce pelo corpo. */
+  gulp: 1140,
+  /** A pele racha, e a luz sai pelas frestas. */
+  crack: 1500,
+  /** Estoura: os cacos voam e o fogo cobre a tela. */
+  blaze: 2140,
+  full: 2320,
+  /** O fogo se junta e toma a forma da chama. O que cobria a tela é puxado para dentro dela. */
+  form: 2200,
+  drain: 2860,
+  drained: 3260,
+  settle: 3180,
+  /** Aqui começa quem só veio olhar: a chama se forma já no lugar. */
+  short: 2700,
+  /** O número rola. */
+  roll: 3140,
+  rolled: 3880,
+  /** O cartão da semana sobe com o camaleão em cima, e os dias acendem um a um. */
+  card: 3620,
+  days: 4040,
+  /** O camaleão acende o dia de hoje com a língua. */
+  touch: 4580,
+  words: 4920,
+  end: 5500,
+} as const;
+
 /** Mola de pasta, papel, cartão e botão. */
 export const SPRING = { damping: 14, stiffness: 170 } as const;
 

@@ -6,13 +6,17 @@ Gera as imagens de `assets/moves`, `assets/body` e `assets/gear`, e os índices 
 
 1. Ponha o exercício em `src/workouts/catalog.ts`.
 2. Crie a pose dele em `moves.py`, copiando a de um parecido. Ela diz onde ficam mãos, pés e tronco no começo e no fim, qual é o aparelho e de que lado a câmera olha.
+
+   Escreva o braço em ângulos, como num guia de execução: `alt` é a altura dele em relação ao tronco (0 ao lado, 90 na linha do ombro), `frt` é quanto ele vai para a frente (negativo é atrás do tronco) e `cot`, a abertura do cotovelo (180 é esticado). As mãos andam em arco, como de verdade. Ligar dois pontos em linha reta entorta o movimento no meio do caminho.
+
+   O aparelho entra inteiro: estrutura, apoios, braço que se move e, quando houver, a torre de pesos (`tower` em `gear.py`), que sobe junto com o esforço.
 3. Rode, com Python 3.13 e o Node do projeto:
 
 ```bash
 bash ferramentas/manequim/gerar.sh
 ```
 
-Cada exercício leva de dois a três minutos. Na primeira vez, o comando também baixa o Blender para Python, o corpo e a base de anatomia (cerca de 2 GB ao todo) e monta o corpo, o que leva uns cinco minutos. É preciso ter um compilador C (`cc`), `curl` e `unzip`.
+Cada exercício leva de dois a três minutos. Se o comando parar no meio, ele aproveita os quadros prontos. Na primeira vez, o comando também baixa o Blender para Python, o corpo e a base de anatomia (cerca de 2 GB ao todo) e monta o corpo, o que leva uns cinco minutos. É preciso ter um compilador C (`cc`), `curl` e `unzip`.
 
 Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do começo. Ponha o `id` e o número de quadros em `CICLO`, no fim de `moves.py`.
 
@@ -21,6 +25,8 @@ Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do 
 Para olhar uma pose antes de gerar tudo: `v/bin/python previa.py saida.png 600 supino-reto:0,supino-reto:1`. O número depois do `id` é o ponto do movimento, de 0 a 1.
 
 Antes de gerar, rode `v/bin/python conferir.py`. Ele acusa o exercício em que a mão não chega na barra ou o pé escorrega. O burpee aparece sempre: nele a mão sai mesmo do chão.
+
+Para medir a execução, `v/bin/python angulos.py supino-reto` mostra os ângulos de cotovelo, ombro, joelho e quadril ao longo do movimento. Compare com um guia antes de desenhar.
 
 Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da escolha de músculos, e `aparelhos`, os equipamentos dos filtros. O quadro que aparece parado nas listas se escolhe em `still.json`, de 0 (começo) a 1 (fim).
 
@@ -36,6 +42,7 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 | `gear.py` | Barras, halteres, bancos, polia, máquinas |
 | `moves.py` | As 109 poses e os movimentos em círculo |
 | `look.py`, `frame.py`, `bake.py` | Luz, materiais, músculos acesos e câmera |
+| `conferir.py`, `angulos.py` | Medem a pose: se a mão chega, se o pé escorrega e os ângulos de cada junta |
 | `final.py`, `body.py`, `equip.py` | Desenham os quadros em `out/` |
 | `pack.py`, `packbody.py`, `gearpack.py`, `index.py` | Juntam os quadros e escrevem os índices |
 

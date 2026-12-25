@@ -177,7 +177,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 **Cards.**
 
 - **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Os passos virão do app Saúde (iPhone) ou do Health Connect (Android). Até essa conexão existir, o cartão mostra "Conectar" e explica o que falta. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
-- **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre o Resumo do Perfil.
+- **Sequência:** a chama com as semanas seguidas e, ao lado, um mini gráfico com os treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre a tela da Sequência.
 
 **Corpo.** Um manequim em 3D, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
 
@@ -193,8 +193,9 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Biblioteca de exercícios.** Abre por "criar ficha". 109 movimentos (87 de musculação e 22 funcionais), na mesma lista da escolha de exercícios, com busca, equipamento e músculo. O mesmo exercício com outro equipamento é outro exercício, com a própria carga: supino reto na barra, com halteres e na máquina. A página do exercício tem o manequim fazendo o movimento, o músculo principal, os que ajudam, o equipamento e a evolução da pessoa. O manequim mostra a ideia do movimento e não substitui a orientação de um profissional. O catálogo e os movimentos precisam da revisão de um profissional de educação física antes do lançamento.
 
-**O manequim.** Um corpo em 3D, com rosto, cabelo raspado e short, mostra a anatomia de verdade: cada músculo separado do vizinho, com as fibras na direção certa e o tendão claro nas pontas. Ele faz cada exercício no aparelho certo: a torre da polia com placas e roldana, os trilhos do Smith, o banco, a barra com anilhas. As mãos fecham no que seguram. Os músculos que trabalham acendem na cor do tipo, o principal mais forte, com as fibras à vista. O short nunca some: no glúteo e na coxa, a cor aparece através dele. Nos cartões da página dos tipos, acendem na cor do cartão.
+**O manequim.** Um corpo em 3D, com rosto, cabelo raspado e short, mostra a anatomia de verdade: cada músculo separado do vizinho, com as fibras na direção certa e o tendão claro nas pontas. Ele faz cada exercício no aparelho certo, desenhado inteiro: a torre com a pilha de pesos que sobe junto com o esforço, o pino e as roldanas; a cadeira extensora e a flexora com o disco do joelho, o braço com regulagem e o rolo; o crossover com as duas torres; o Smith com guias, travas e contrapeso; o banco com os suportes da barra. As mãos fecham no que seguram. Os músculos que trabalham acendem na cor do tipo, o principal mais forte, com as fibras à vista. O short nunca some: no glúteo e na coxa, a cor aparece através dele. Nos cartões da página dos tipos, acendem na cor do cartão.
 
+- **A execução é estudada.** Cada pose é escrita em ângulos de ombro, cotovelo, quadril e joelho, a partir de guias de execução, e medida antes de virar imagem: o braço estica no fim do supino e da puxada, a barra toca o peito sem entrar nele, a coluna fica reta no levantamento terra e o braço do crossover abre só até a linha do ombro. Continua valendo a revisão de um profissional.
 - As imagens são próprias. O corpo sai do MakeHuman, que é de uso livre (CC0). A posição dos músculos sai do BodyParts3D, uma base de anatomia que aceita uso comercial com crédito (CC BY 4.0). O volume, as fibras, o rosto, as poses, os aparelhos e a luz foram feitos para o Fitmeleon. Nada vem de outro app nem de banco de imagens.
 - O crédito ao BodyParts3D é obrigatório. Fica em Configurações, **Créditos**, com a frase que a licença pede.
 - Cada exercício é uma folha de 16 quadros, que vai e volta. Movimento que não tem volta anda em círculo, sempre para a frente: a corrida, com a passada completa em 24 quadros, e o double under. Nas listas aparece um quadro só, parado, para a tela rolar leve. Quem pede menos movimento no aparelho vê a posição final do exercício, parada. A imagem parada aparece primeiro, e o movimento começa quando a folha termina de carregar.
@@ -225,7 +226,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Minhas fichas.** Cada ficha é uma pasta, e a pessoa dá o nome que quiser: "Segunda-feira", "A", "Perna pesada". As pastas de cada tipo têm orelha e marca próprias: halter, relevo do percurso, kettlebell e casa.
 
-- **Pilha:** as pastas sobem uma a uma. A próxima da vez fica na frente, com a cor cheia, os papéis e um botão. As outras aparecem atrás, só com o nome.
+- **Pilha:** as pastas sobem uma a uma. A próxima da vez fica na frente, com a cor cheia, os papéis e um botão. As outras aparecem atrás, com o nome e, ao lado, quantos exercícios têm (na corrida, a distância; no crossfit, os movimentos). Se o nome for comprido, é ele que encurta.
 - **Próxima da vez:** é a que segue a última feita, na ordem da pilha, e depois da última volta para a primeira. Quem arruma a pilha escolhe também a próxima: o rodízio recomeça da pasta que ficou na frente. Treino sem ficha não muda a vez. A pessoa pode abrir qualquer uma.
 - **Quantas:** até sete de cada tipo.
 - **Segurar a pasta:** ela se solta da pilha e abre as opções no mesmo menu de vidro dos posts: pôr como a próxima, ordenar, renomear, editar exercícios, ver evolução (só na Musculação), duplicar e apagar. Renomear é no próprio menu, sem abrir outra tela. Na ficha aberta, segurar a pasta abre as mesmas opções, menos as de ordem.
@@ -352,6 +353,15 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 - **Onde é calculado:** por enquanto no aparelho, a partir das 1.000 atividades mais recentes da própria pessoa. Os totais vistos por outras pessoas e as medalhas serão do servidor (etapa 4).
 - **Grade do mês:** cada dia recebe a cor do treino. Com dois treinos no dia, vale o mais longo. Hoje tem borda branca.
 
+**A tela da Sequência.** Cheia, com a chama, o número de semanas, os sete dias da semana na cor e no ícone de cada treino, uma frase curta e Continuar.
+
+- **Quando abre sozinha:** depois de salvar um treino, na musculação, no registro à mão ou no fim da corrida. O primeiro treino da semana mostra a festa inteira. Nos outros dias, o primeiro treino do dia mostra a versão curta: a chama se forma no lugar e o dia acende. O segundo treino do mesmo dia não abre nada. Um treino antigo só abre a tela se fizer a sequência crescer.
+- **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola da semana anterior para a nova, e o cartão da semana sobe com o camaleão em cima. Ele acende o dia com a língua.
+- **Sem fazer esperar:** um toque em qualquer lugar pula para o fim. Tocar na chama mostra a festa de novo.
+- **Pelo cartão em Treinos:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhuma semana, a chama aparece apagada.
+- **Depois da corrida,** a tela abre por cima do resumo, e Continuar volta para ele.
+- Congelar a sequência não existe por enquanto. A ofensiva, que conta dias, fica para depois.
+
 ### Feed
 - **Seguindo:** posts de quem a pessoa segue, do mais novo ao mais antigo.
 - **Para você:** posts públicos dos últimos 7 dias, ordenados por modalidades em comum, curtidas, comentários e novidade. Uma fórmula simples basta no começo. Os da própria pessoa entram junto, mesmo os só para seguidores.
@@ -465,10 +475,11 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
-| Sequência | O número sobe de 0 em 900 ms e os dias surgem em cascata |
+| Sequência no Perfil | O número sobe de 0 em 900 ms e os dias surgem em cascata |
+| Tela da Sequência | A festa dura 5,5 s, e um toque pula para o fim: faísca e língua em 1,1 s, pele rachando em 0,6 s, estouro em 0,2 s, fogo tomando forma em 1 s, número rolando em 0,7 s, cartão da semana e dias em cascata. A versão curta dura 2,8 s. Com menos movimento ligado, tudo já aparece pronto |
 | Troca de aba | Uma tela se dissolve na outra |
 
-Os tempos ficam em `src/theme/motion.ts`. A animação nunca faz a pessoa esperar. O app tem três vibrações: toque, seleção e sucesso.
+Os tempos ficam em `src/theme/motion.ts`. A animação nunca faz a pessoa esperar. O app tem três vibrações: toque, seleção e sucesso. A festa da Sequência é a única cena longa, e um toque a encerra.
 
 Com "Reduzir movimento" ligado no celular, os tubos já aparecem acesos e as animações são trocadas por transições simples.
 

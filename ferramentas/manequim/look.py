@@ -37,7 +37,7 @@ class Pele:
 PELE=Pele()
 def studio(res,samples):
     sc=scene(res,samples); bpy.data.worlds['w'].node_tree.nodes['Background'].inputs[1].default_value=.17
-    gear.mats(dict(metal=mk('metal',(.50,.52,.56),.28,.75),rubber=mk('rubber',(.085,.09,.10),.45),pad=mk('pad',(.10,.105,.12),.55),frame=mk('frame',(.17,.18,.205),.42,.3),wire=mk('wire',(.6,.62,.66),.4),band=mk('band',(.75,.77,.8),.5),body=mk('body',(.33,.34,.365),.46,0,True)))
+    gear.mats(dict(metal=mk('metal',(.50,.52,.56),.28,.75),rubber=mk('rubber',(.085,.09,.10),.45),pad=mk('pad',(.10,.105,.12),.55),frame=mk('frame',(.17,.18,.205),.42,.3),aco=mk('aco',(.40,.42,.46),.36,.35),pino=mk('pino',(.86,.20,.10),.4),wire=mk('wire',(.6,.62,.66),.4),band=mk('band',(.75,.77,.8),.5),body=mk('body',(.33,.34,.365),.46,0,True)))
     return sc
 class Rig:
     """Luz e câmera giram juntas: a luz principal sempre vem do lado de quem olha."""

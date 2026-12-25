@@ -54,7 +54,16 @@ class Man:
             vg=ob.vertex_groups.new(name=str(g)); v=w[:,j]; ord_=np.argsort(v,kind='stable'); u,st=np.unique(v[ord_],return_index=True)
             for x,q in zip(u,np.split(ord_,st[1:])):
                 if x>0: vg.add(q.tolist(),float(x),'REPLACE')
-        m=ob.modifiers.new('a','ARMATURE'); m.object=ao; m.use_deform_preserve_volume=True
+        # tronco e ombros por mistura linear: com volume preservado, o braço para cima incha o peito e as costas em forma de saco.
+        # Cotovelo, quadril e joelho preservam volume: na mistura linear eles murcham quando dobram fundo.
+        A=np.minimum(1,sum(w[:,names.index(f'{b}_{q}')] for q in 'lr' for b in('upperarm','ombro','lowerarm','pulso','hand') if f'{b}_{q}' in names)); so=np.zeros(len(co))
+        for q in 'lr':
+            h,e=self.head['upperarm_'+q],self.head['lowerarm_'+q]; lado_=(rest0[:,0]*h[0]>0); so=np.where(lado_,((rest0-h)@(e-h))/((e-h)@(e-h)),so)
+        z=rest0[:,2]; vol=A*ss(.25,.62,so)+(1-A)*(1-ss(self.head['spine_01'][2],self.head['spine_03'][2],z)); longe=ss(.95,1.15,so); vol=np.round(np.maximum(vol,longe),2)
+        vg=ob.vertex_groups.new(name='volume'); ord_=np.argsort(vol,kind='stable'); u,st=np.unique(vol[ord_],return_index=True)
+        [vg.add(q.tolist(),float(x),'REPLACE') for x,q in zip(u,np.split(ord_,st[1:])) if x>0]
+        m=ob.modifiers.new('a','ARMATURE'); m.object=ao; m.use_deform_preserve_volume=False
+        m=ob.modifiers.new('v','ARMATURE'); m.object=ao; m.use_deform_preserve_volume=True; m.use_multi_modifier=True; m.vertex_group='volume'
         c=ob.modifiers.new('c','CORRECTIVE_SMOOTH'); c.iterations=22; c.factor=.5; c.use_only_smooth=False; c.smooth_type='LENGTH_WEIGHTED'
         self.rest={b.name:b.matrix_local.copy() for b in arm.bones}; self.order=[]
         def walk(b): self.order.append(b.name); [walk(c) for c in b.children]
@@ -82,15 +91,18 @@ class Man:
         for side,q in((1,'l'),(-1,'r')):
             g=p['hand'] if q=='l' or 'hand2' not in p else p['hand2']
             Rc=R['spine_03']; mids=X['spine_03']+Rc@((H['upperarm_l']+H['upperarm_r'])/2-H['spine_03']); rel=g.get('rel',0)
-            loc=(lambda v:Rc@v) if rel else (lambda v:v)
-            grip=(mids+Rc@P(*g['at'],side)) if rel else P(*g['at'],side)
-            # clavícula acompanha o braço que sobe
-            sh=X['spine_03']+Rc@(H['upperarm_'+q]-H['spine_03']); v=Rc.T@(grip-sh); v=v/np.linalg.norm(v)
-            lift=p.get('shrug',0)+max(0,v[2]+.15)*24; fwd=np.clip(-v[1],-1,1)*g.get('reach',10)
-            Rk=Rc@np.array(Matrix.Rotation(math.radians(-lift*side),3,'Y'))@np.array(Matrix.Rotation(math.radians(-fwd*side),3,'Z'))
-            child('clavicle_'+q,Rk); S0=X['clavicle_'+q]+Rk@(H['upperarm_'+q]-H['clavicle_'+q])
+            loc=(lambda v:Rc@v) if rel else (lambda v:v); W_=lambda v:loc(np.array([v[0]*side,-v[1],v[2]],float))
             u0=H['lowerarm_'+q]-H['upperarm_'+q]; l0=H['hand_'+q]-H['lowerarm_'+q]; Lu,Ll=np.linalg.norm(u0),np.linalg.norm(l0); hinge0=np.cross(u0,l0)
-            pole=loc(np.array([g['pole'][0]*side,-g['pole'][1],g['pole'][2]],float)); axis=loc(np.array([g['axis'][0]*side,-g['axis'][1],g['axis'][2]],float)); dr=loc(np.array([g['dir'][0]*side,-g['dir'][1],g['dir'][2]],float)) if 'dir' in g else None; axis/=np.linalg.norm(axis)
+            sh=X['spine_03']+Rc@(H['upperarm_'+q]-H['spine_03'])
+            def ombro(alvo_):
+                # a clavícula acompanha o braço que sobe
+                v=Rc.T@(alvo_-sh); v=v/np.linalg.norm(v); lift=p.get('shrug',0)+max(0,v[2]+.15)*24; fwd=np.clip(-v[1],-1,1)*g.get('reach',10)
+                Rk=Rc@np.array(Matrix.Rotation(math.radians(-lift*side),3,'Y'))@np.array(Matrix.Rotation(math.radians(-fwd*side),3,'Z'))
+                child('clavicle_'+q,Rk); return Rk,X['clavicle_'+q]+Rk@(H['upperarm_'+q]-H['clavicle_'+q])
+            axis=W_(g.get('axis',(1,0,0))); dr=W_(g['dir']) if 'dir' in g else None; axis/=np.linalg.norm(axis)
+            if 'at' in g: grip=(mids+Rc@P(*g['at'],side)) if rel else P(*g['at'],side); pole=W_(g['pole'])
+            else: grip,pole,axis=self.braco(g,side,q,W_,sh,ombro,axis,dr,Lu,Ll)
+            Rk,S0=ombro(grip)
             # base da mão em repouso: dedos, linha dos nós e palma
             mid=(H['middle_01_'+q]+H['ring_01_'+q])/2-H['hand_'+q]; kn=H['index_01_'+q]-H['pinky_01_'+q]; B0=self.frame(mid,kn); palm0=B0[:,2]*side
             Lm=np.linalg.norm(mid); flip=g.get('flip',1)
@@ -118,7 +130,7 @@ class Man:
             # ombro: só o balanço do braço, com um quarto do giro dele
             v0=Rk@u0; v0=v0/np.linalg.norm(v0); v1=uu/np.linalg.norm(uu); Rs=np.array(Vector(v0).rotation_difference(Vector(v1)).to_matrix())@Rk; a0=Rs@hinge0; a1=Ru@hinge0; a0=a0-v1*(a0@v1); a1=a1-v1*(a1@v1); g_=math.atan2(np.cross(a0,a1)@v1,a0@a1); self.giro=getattr(self,'giro',{}); self.giro[q]=round(math.degrees(g_))
             put('ombro_'+q,np.array(Matrix.Rotation(g_*.25,3,Vector(v1)))@Rs,S0)
-            Rl=self.frame(ll,hin)@self.frame(l0,hinge0).T; Rh=Bh@B0.T
+            Rl=self.frame(ll,hin)@self.frame(l0,hinge0).T; Rh=Bh@B0.T; self.pole=getattr(self,'pole',{}); self.pole[q]=pole
             # metade da torção do punho fica no antebraço
             ax=ll/np.linalg.norm(ll); a0=Rl@np.array(kn/np.linalg.norm(kn)); a1=Rh@np.array(kn/np.linalg.norm(kn)); a0=a0-ax*(a0@ax); a1=a1-ax*(a1@ax); tw=math.atan2(np.cross(a0,a1)@ax,a0@a1)
             self.tw=getattr(self,'tw',{}); self.tw[q]=math.degrees(tw)
@@ -159,8 +171,47 @@ class Man:
             pose[b]=M; par=self.parent[b]; pb=self.arm.pose.bones[b]
             pb.matrix_basis=(self.rest[b].inverted()@self.rest[par]@pose[par].inverted()@M) if par else self.rest[b].inverted()@M
         return self
+    def braco(self,g,side,q,W_,sh,ombro,axis,dr,Lu,Ll):
+        """A técnica em ângulos. Braço por alt/frt (0 ao lado do corpo, 90 na linha do ombro; frt 0 para o lado, 90 à frente, negativo atrás)
+        ou por flx/abd (0 pendurado, 90 à frente, negativo atrás; abd abre para o lado). Antebraço por cot (180 é esticado), dobrando na direção
+        `para`, ou por fa, a direção dele. Com pend=(s,f), a mão fica nesse lugar e o braço, esticado para baixo, ou para cima com cima=1."""
+        H=self.head; S=lambda d:math.sin(math.radians(d)); C=lambda d:math.cos(math.radians(d)); n1=lambda v:v/np.linalg.norm(v)
+        mid=(H['middle_01_'+q]+H['ring_01_'+q])/2-H['hand_'+q]; Lm=np.linalg.norm(mid); flip=g.get('flip',1)
+        def mao(fa,ax):
+            if g.get('neutro'): ax=n1(np.cross(fa,W_((side,0,0))))
+            hn=fa if dr is None else dr; hn=n1(hn-ax*(hn@ax)); pal=np.cross(hn,ax*flip)*side
+            if 'bend' in g: c,s_=C(g['bend']),S(g['bend']); hn,pal=hn*c+pal*s_,pal*c-hn*s_
+            return hn*Lm*g.get('deep',.92)+pal*g.get('off',.030),ax
+        if 'pend' in g:
+            sg=1 if g.get('cima') else -1; ca=math.radians(g.get('cot',172)); D=math.sqrt(Lu*Lu+Ll*Ll-2*Lu*Ll*math.cos(ca)); grip=sh+np.array([0,0,sg*.64]); fa=np.array([0,-.05,float(sg)]); p_=W_(g.get('pole',(.3,-1,0)))
+            for _ in range(40):
+                _,S0=ombro(grip); y=(S0[1]-g['pend'][1]) if g.get('sob') else -g['pend'][1]; o,ax=mao(fa,axis); dx,dy=side*g['pend'][0]-o[0]-S0[0],y-o[1]-S0[1]
+                Wr=S0+np.array([dx,dy,sg*math.sqrt(max(1e-4,D*D-dx*dx-dy*dy))]); dn=n1(Wr-S0); a=(D*D+Lu*Lu-Ll*Ll)/(2*D); h=math.sqrt(max(0,Lu*Lu-a*a)); fa=n1(Wr-(S0+dn*a+n1(p_-dn*(p_@dn))*h)); grip=Wr+o
+            return grip,p_,ax
+        if 'flx' in g: x,b=g['flx'],g.get('abd',0); a=W_((S(b),C(b)*S(x),-C(b)*C(x)))
+        else: a=W_((S(g['alt'])*C(g['frt']),S(g['alt'])*S(g['frt']),-C(g['alt'])))
+        grip=sh+a*.6
+        for _ in range(12):
+            _,S0=ombro(grip); E=S0+a*Lu
+            if 'fa' in g: fa=n1(W_(g['fa']))
+            else: pa=W_(g['para']); pa=n1(pa-a*(pa@a)); c=math.radians(180-g['cot']); fa=a*math.cos(c)+pa*math.sin(c)
+            Wr=E+fa*Ll; o,ax=mao(fa,axis); grip=Wr+o
+            if 's' in g: grip[0]=side*g['s']
+        dn=n1(Wr-S0); pole=E-S0-dn*((E-S0)@dn); return grip,(pole if np.linalg.norm(pole)>.004 else W_(g.get('para',(0,1,0)))*-1),ax
     CURL=-1
     POLEGAR=((.62,.42,.66),(.70,-.28,.62),(.52,-.80,.22)); PUNHO=((.66,.30,.66),(.72,-.45,.42),(.30,-.93,.05))
+
+class Osso(Man):
+    """Só as contas do esqueleto, sem malha: serve para achar uma pose antes de desenhar."""
+    def __init__(self):
+        M=np.load(AN+'malha.npz',allow_pickle=True); B=[str(x) for x in M['bones']]; self.order=[]
+        self.head=dict(zip(B,M['head'])); self.tail=dict(zip(B,M['tail'])); self.parent={b:(str(p) or None) for b,p in zip(B,M['parent'])}
+        for q in 'lr':
+            for osso,novo in(('upperarm','ombro'),('lowerarm','pulso')): self.parent[f'{novo}_{q}']=self.parent[f'{osso}_{q}']; self.head[f'{novo}_{q}']=self.head[f'{osso}_{q}']
+    def cot(self,q='l'):
+        a,b=self.elbow[q]-self.sh[q],self.X['hand_'+q]-self.elbow[q]; return 180-math.degrees(math.acos(max(-1,min(1,a@b/np.linalg.norm(a)/np.linalg.norm(b)))))
+    def joe(self,q='l'):
+        a,b=self.knee[q]-self.X['thigh_'+q],self.ank[q]-self.knee[q]; return 180-math.degrees(math.acos(max(-1,min(1,a@b/np.linalg.norm(a)/np.linalg.norm(b)))))
 
 def scene(res=400,samples=16):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples; sc.cycles.use_denoising=True

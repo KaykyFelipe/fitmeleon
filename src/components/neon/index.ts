@@ -2,7 +2,7 @@
 export { Gas, NeonCanvas, type Box } from './canvas';
 export { Empty } from './empty';
 export { Flame } from './flame';
-export { earLeft, Folder } from './folder';
+export { Folder } from './folder';
 export { GlowCard, halo } from './glow-card';
 export { useFlow, useLight } from './light';
 export { Liquid } from './liquid';

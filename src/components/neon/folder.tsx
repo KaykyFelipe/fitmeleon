@@ -57,12 +57,14 @@ export function Mark({ modality, size }: { modality: WorkoutModality; size: numb
 type Side = 0 | 1 | 2;
 
 /** Distância da orelha até a borda esquerda da pasta. */
-export const earLeft = (side: Side, width: number) => [18, (width - EAR_WIDTH) * 0.64, width - EAR_WIDTH - 18][side];
+const earLeft = (side: Side, width: number) => [18, (width - EAR_WIDTH) * 0.64, width - EAR_WIDTH - 18][side];
 
 type Props = {
   name: string;
-  /** "5 exercícios · há 3 dias". Só cabe na pasta da frente. */
+  /** "5 exercícios · há 3 dias", na pasta da frente. */
   meta?: string;
+  /** "5 exercícios", ao lado do nome, nas pastas de trás. */
+  note?: string;
   modality: WorkoutModality;
   width: number;
   height: number;
@@ -72,7 +74,7 @@ type Props = {
   side?: Side;
   /** Pasta que ainda não existe: só um convite, apagada. */
   ghost?: boolean;
-  /** Espaço livre à direita do texto: um botão por cima, ou a orelha da pasta da frente. */
+  /** Espaço livre à direita do texto, para um botão por cima. */
   gap?: number;
   nameSize?: number;
   /** 0 fechada, 1 aberta. */
@@ -82,7 +84,7 @@ type Props = {
 };
 
 /** A pasta de uma ficha. A frente tomba presa pela borda de baixo e solta a luz de dentro. */
-export function Folder({ name, meta, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize, open, children }: Props) {
+export function Folder({ name, meta, note, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize, open, children }: Props) {
   const { colors, shadow, modalities } = useTheme();
   const { color } = modalities[modality];
   const glow = useSvgId('luz');
@@ -143,12 +145,19 @@ export function Folder({ name, meta, modality, width, height, depth = 0, side = 
             <Mark modality={modality} size={height < 180 ? 136 : 170} />
           </View>
         )}
-        <Text
-          style={[first ? styles.name : styles.peek, nameSize !== undefined && { fontSize: nameSize, lineHeight: nameSize * 1.2 }, { color: ink, marginRight: gap }]}
-          numberOfLines={1}
-          maxFontSizeMultiplier={1.2}>
-          {name}
-        </Text>
+        <View style={[styles.line, { marginTop: first ? 20 : 7, marginRight: gap }]}>
+          <Text
+            style={[first ? styles.name : styles.peek, nameSize !== undefined && { fontSize: nameSize, lineHeight: nameSize * 1.2 }, { color: ink }]}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.2}>
+            {name}
+          </Text>
+          {!first && note && (
+            <Text style={[styles.note, { color: ink }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              {note}
+            </Text>
+          )}
+        </View>
         {first && meta && (
           <Text style={[styles.meta, { color: ink, marginRight: gap }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {meta}
@@ -163,7 +172,10 @@ const styles = StyleSheet.create({
   light: { position: 'absolute', left: '-12%', right: '-12%', pointerEvents: 'none' },
   front: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: RADIUS, paddingHorizontal: 18, overflow: 'hidden', transformOrigin: '50% 100%' },
   mark: { position: 'absolute', right: -14, top: -4 },
-  name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, marginTop: 20 },
-  peek: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, marginTop: 10 },
+  name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, flexShrink: 1 },
+  /** O nome cede espaço; a contagem fica sempre inteira. */
+  line: { flexDirection: 'row', alignItems: 'baseline', gap: 9 },
+  peek: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, flexShrink: 1 },
+  note: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, opacity: 0.72 },
   meta: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, marginTop: 7, opacity: 0.8 },
 });
