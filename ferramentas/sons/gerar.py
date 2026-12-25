@@ -11,7 +11,7 @@ import numpy as np
 SR = 44100
 OUT = 'assets/sounds'
 rng = np.random.default_rng(7)
-SHOW = dict(bait=900, lick=120, gulp=1140, crack=1500, blaze=2140, full=2320, settle=3180, short=2700, roll=3140, rolled=3880, ember=4220, touch=4700)
+SHOW = dict(bait=900, lick=120, gulp=1140, crack=1500, blaze=2140, full=2320, settle=3180, short=2700, roll=3140, rolled=3880, ember=4220, touch=4680, leap=4820, land=5600)
 NOTE = {n: 440 * 2 ** ((m - 69) / 12) for n, m in dict(C3=48, G3=55, C4=60, E4=64, G4=67, C5=72, D5=74, E5=76, G5=79, A5=81, C6=84, D6=86, E6=88, G6=91, C7=96, E7=100).items()}
 
 
@@ -103,6 +103,18 @@ def lands(track, at):
         track.add(at, mallet(NOTE[n], 900, 0.5), g)
 
 
+def rolls(track, base):
+    """O número rola, freando, e para."""
+    s = SHOW
+    run = ('C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6')
+    span = s['rolled'] - s['roll']
+    for i, n in enumerate(run):
+        k = i / len(run)
+        track.add(s['roll'] - base + 90 + (span - 90) * k ** 1.25, mallet(NOTE[n], 240), 0.13 + k * 0.05, -0.25 + 0.5 * k)
+    track.add(s['rolled'] - base, mallet(NOTE['G6'], 800), 0.26)
+    track.add(s['rolled'] - base, mallet(NOTE['C6'], 800), 0.2)
+
+
 def party():
     """Do começo até o número parar."""
     s = SHOW
@@ -134,46 +146,56 @@ def party():
     pull = air(500, 2600, s['settle'] - s['full'] - 60)
     track.add(s['full'] + 60, pull * np.linspace(0, 1, len(pull)) ** 2, 0.18)
     lands(track, s['settle'])
-    # o número rola, freando, e para
-    run = ('C5', 'D5', 'E5', 'G5', 'A5', 'C6', 'D6', 'E6')
-    span = s['rolled'] - s['roll']
-    for i, n in enumerate(run):
-        k = i / len(run)
-        track.add(s['roll'] + 90 + (span - 90) * k ** 1.25, mallet(NOTE[n], 240), 0.13 + k * 0.05, -0.25 + 0.5 * k)
-    track.add(s['rolled'], mallet(NOTE['G6'], 800), 0.26)
-    track.add(s['rolled'], mallet(NOTE['C6'], 800), 0.2)
+    rolls(track, 0)
     track.save('sequencia-festa')
 
 
 def flame():
     """A versão curta: a chama nasce já no lugar."""
     base = SHOW['short']
-    track = Track(1500)
+    track = Track(2100)
     light = air(700, 3000, SHOW['settle'] - base)
     track.add(0, light * np.linspace(0.1, 1, len(light)), 0.32)
     for i, n in enumerate(('G4', 'C5', 'E5')):
         track.add(120 + i * 110, mallet(NOTE[n], 300), 0.16)
     lands(track, SHOW['settle'] - base)
+    rolls(track, base)
     track.save('sequencia-chama', peak=0.62)
 
 
 def day():
-    """A brasa voa e o dia acende: é aqui que mora a conquista."""
-    hit = SHOW['touch'] - SHOW['ember']
-    track = Track(hit + 1900)
-    track.add(0, sweep(900, 2300, hit, 0.8), 0.07)
-    fall = air(1800, 6000, hit)
-    track.add(0, fall * np.linspace(0, 1, len(fall)), 0.07)
-    track.add(hit, thump(300, 190, 70), 0.55)
-    # três notas que sobem e a quarta que fica, com o acorde aberto por baixo
-    for late, n, g in ((0, 'G5', 0.36), (95, 'C6', 0.38), (190, 'E6', 0.4), (330, 'G6', 0.46)):
+    """A brasa cai na barra, a ficha salta girando e bate: é aqui que mora a conquista."""
+    s = SHOW
+    touch, leap, hit = (s[k] - s['ember'] for k in ('touch', 'leap', 'land'))
+    track = Track(hit + 2000)
+    # a brasa voa e cai
+    track.add(0, sweep(1900, 800, touch, 0.8), 0.08)
+    # o buraco chia de quente
+    hiss = air(5200, 7600, leap - touch + 120)
+    track.add(touch, hiss * np.linspace(1, 0.2, len(hiss)), 0.16)
+    track.add(touch, mallet(NOTE['C5'], 260), 0.22)
+    # a ficha salta: um puxão para cima e o vento de cada meia volta, freando no alto
+    track.add(leap, sweep(260, 1250, 260, 0.7), 0.3)
+    track.add(leap, thump(200, 170, 90), 0.3)
+    for i in range(6):
+        k = 1 - (1 - (i + 0.5) / 6) ** (1 / 2.4)
+        puff = air(1500 + i * 420, 2600 + i * 420, 70)
+        track.add(leap + 550 * k, puff * np.hanning(len(puff)), 0.2 - i * 0.014, (-1) ** i * 0.3)
+        track.add(leap + 550 * k, mallet(NOTE[('G5', 'A5', 'C6', 'D6', 'E6', 'G6')[i]], 180), 0.1)
+    # e despenca
+    track.add(hit - 190, sweep(1500, 420, 185), 0.14)
+    # o baque, a faísca e três notas que sobem até a que fica, com o acorde aberto por baixo
+    track.add(hit, thump(420, 230, 58), 0.95)
+    track.add(hit, snap(40), 0.3)
+    track.add(hit, air(5200, 1500, 260) * np.exp(-times(260) * 14), 0.2)
+    for late, n, g in ((0, 'G5', 0.38), (90, 'C6', 0.4), (180, 'E6', 0.42), (320, 'G6', 0.48)):
         track.add(hit + late, mallet(NOTE[n], 900), g)
         track.add(hit + late, bell(NOTE[n], 1400), g * 0.28)
     for n, pan in (('C4', 0), ('G4', -0.5), ('E5', 0.5), ('C5', 0)):
-        track.add(hit + 330, bell(NOTE[n], 1500), 0.13, pan)
+        track.add(hit + 320, bell(NOTE[n], 1500), 0.14, pan)
     for i, n in enumerate(('C7', 'E7', 'G6', 'C7', 'E7')):
-        track.add(hit + 440 + i * 72, mallet(NOTE[n], 380), 0.085 - i * 0.012, (-1) ** i * 0.7)
-    track.save('sequencia-dia', room=0.22, peak=0.6)
+        track.add(hit + 430 + i * 72, mallet(NOTE[n], 380), 0.09 - i * 0.012, (-1) ** i * 0.7)
+    track.save('sequencia-dia', room=0.2, peak=0.7)
 
 
 party()

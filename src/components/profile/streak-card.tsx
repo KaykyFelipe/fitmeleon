@@ -27,7 +27,7 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
   const [back, setBack] = useState(0);
   const shown = new Date(now.getFullYear(), now.getMonth() - back, 1);
   const cells = monthGrid(activities, shown.getFullYear(), shown.getMonth(), now);
-  const { weeks, days, record } = streak(activities, now);
+  const { days, record } = streak(activities, now);
   const month = MONTHS[shown.getMonth()] + (shown.getFullYear() === now.getFullYear() ? '' : ` ${shown.getFullYear()}`);
 
   return (
@@ -62,17 +62,15 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
               accessibilityHint="Abre a tela da Sequência">
               <View style={styles.flame}>
                 {seen && (
-                  <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(13)} style={weeks === 0 && styles.flameOff}>
+                  <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(13)} style={days === 0 && styles.flameOff}>
                     <Flame size={56} />
                   </Animated.View>
                 )}
               </View>
-              <View style={styles.countBox}>{seen && <CountUp to={weeks} style={styles.count} />}</View>
-              <Text style={styles.weeks}>{plural(weeks, 'semana seguida', 'semanas seguidas')}</Text>
-              <Text style={styles.days}>
-                {activities.length === 0
-                  ? 'O primeiro treino acende a chama'
-                  : `${days} ${plural(days, 'dia seguido', 'dias seguidos')} · recorde ${record}`}
+              <View style={styles.countBox}>{seen && <CountUp to={days} style={styles.count} />}</View>
+              <Text style={styles.unit}>{plural(days, 'dia seguido', 'dias seguidos')}</Text>
+              <Text style={styles.record}>
+                {activities.length === 0 ? 'O primeiro treino acende a chama' : `Recorde: ${record} ${plural(record, 'dia', 'dias')}`}
               </Text>
             </Pressable>
 
@@ -119,12 +117,13 @@ const useStyles = themed(({ colors }) => ({
   flameOff: { opacity: 0.25 },
   countBox: { height: 38, alignItems: 'center' },
   count: { fontFamily: fonts.title, fontSize: 32, lineHeight: 38, color: colors.text, textAlign: 'center' },
-  weeks: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 17, color: colors.text, textAlign: 'center' },
-  days: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary, textAlign: 'center', marginTop: 2 },
+  unit: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: 17, color: colors.text, textAlign: 'center' },
+  record: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary, textAlign: 'center', marginTop: 2 },
   grid: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', alignContent: 'flex-start' },
   cell: { width: `${100 / 7}%`, height: 26, alignItems: 'center', justifyContent: 'center' },
   weekday: { textAlign: 'center', fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 26, color: colors.textSecondary },
-  day: { width: 20, height: 20, borderRadius: 10 },
+  /** Em tela estreita encolhe, para uma não encostar na outra. */
+  day: { width: '80%', maxWidth: 20, aspectRatio: 1, borderRadius: 10 },
   future: { borderWidth: 1, borderColor: colors.cardBorder },
   today: { borderWidth: 2, borderColor: colors.text },
 }));

@@ -43,11 +43,14 @@ export const SHOW = {
   /** O cartão da semana sobe, e os dias acendem um a um. */
   card: 3620,
   days: 4040,
-  /** Uma brasa salta da chama e cai no dia de hoje, que acende. */
+  /** Uma brasa salta da chama e cai no lugar do dia, que fica em brasa. */
   ember: 4220,
-  touch: 4700,
-  words: 4920,
-  end: 5500,
+  touch: 4680,
+  /** Dali salta a ficha do dia: sobe girando, esfria até a cor do treino e bate no lugar. */
+  leap: 4820,
+  land: 5600,
+  words: 5760,
+  end: 6900,
 } as const;
 
 /** Mola de pasta, papel, cartão e botão. */

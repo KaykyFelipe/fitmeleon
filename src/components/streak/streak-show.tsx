@@ -9,7 +9,7 @@ import { streak, weekGrid } from '@/profile/stats';
 import { phrase, type Spark } from '@/profile/streak-spark';
 import type { Activity } from '@/profile/types';
 import { fonts, SHOW, themed, TIME, useTheme } from '@/theme';
-import { back, out, part } from './pace';
+import { back, out, part, shake } from './pace';
 import { RISE, SIGN, usePlace } from './place';
 import { Reels } from './reels';
 import { useShowSound } from './sound';
@@ -26,25 +26,25 @@ type Props = {
 };
 
 /**
- * A Sequência em festa. Quando a semana acende, o camaleão pega a faísca do treino e engole; a pele dele racha, a luz sai
- * pelas frestas e estoura; o fogo se junta até virar a chama; o número rola e uma brasa salta dela para acender o dia. Um toque pula para o fim; tocar na chama repete.
+ * A Sequência em festa. Na cena inteira, o camaleão pega a faísca do treino e engole; a pele dele racha, a luz sai
+ * pelas frestas e estoura; o fogo se junta até virar a chama; o número rola. Uma brasa salta dela, cai na barra e forja a ficha do dia, que salta girando e bate no lugar. Um toque pula para o fim; tocar na chama repete.
  */
 export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) {
   const { dark } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
-  const { weeks } = streak(activities, now);
+  const { days } = streak(activities, now);
   const week = weekGrid(activities, now);
   const today = week.findIndex((d) => d.today);
   const [again, setAgain] = useState(0);
   const [done, setDone] = useState(reduce);
 
   // Ao repetir, a cena é sempre a inteira, com o dia de hoje (ou o último da semana) como faísca.
-  const full = weeks > 0 && (again > 0 || spark?.kind === 'week');
+  const full = days > 0 && (again > 0 || Boolean(spark?.full));
   const latest = week.reduce((last, d, i) => (d.modality ? i : last), -1);
   const target = spark && !again ? spark.lit : again && latest >= 0 ? latest : null;
-  const from = spark && !again ? spark.from : again ? Math.max(0, weeks - 1) : weeks;
-  const place = usePlace(target ?? today, String(weeks).length);
+  const from = spark && !again ? spark.from : again ? Math.max(0, days - 1) : days;
+  const place = usePlace(target ?? today, String(days).length);
   const start = full ? 0 : SHOW.short;
   const clock = useSharedValue<number>(reduce ? SHOW.end : start);
   const buzz = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -62,9 +62,9 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
     clock.set(start);
     clock.set(withTiming(SHOW.end, { duration: SHOW.end - start, easing: Easing.linear }));
     const marks: [number, () => void][] = [
-      ...(full ? ([[SHOW.bait + SHOW.lick, haptic.tap], [SHOW.crack, haptic.select], [SHOW.crack + 260, haptic.select], [SHOW.blaze, haptic.success], [SHOW.rolled, haptic.select]] as [number, () => void][]) : []),
+      ...(full ? ([[SHOW.bait + SHOW.lick, haptic.tap], [SHOW.crack, haptic.select], [SHOW.crack + 260, haptic.select], [SHOW.blaze, haptic.success]] as [number, () => void][]) : []),
       ...(target !== null
-        ? ([[SHOW.ember, sound.day], [SHOW.touch, () => {
+        ? ([[SHOW.rolled, haptic.select], [SHOW.ember, sound.day], [SHOW.touch, haptic.select], [SHOW.leap, haptic.tap], [SHOW.land, () => {
             chimed.current = true;
             haptic.success();
           }]] as [number, () => void][])
@@ -92,7 +92,7 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
     setDone(true);
   };
   const replay = () => {
-    if (weeks === 0) return;
+    if (days === 0) return;
     haptic.tap();
     setDone(false);
     setAgain(again + 1);
@@ -106,13 +106,16 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
     const k = part(clock.get(), SHOW.settle - 60, SHOW.settle + 160);
     return { opacity: k, transform: [{ scale: 0.5 + 0.5 * back(k) }] };
   });
-  const card = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - out(part(clock.get(), SHOW.card, SHOW.card + RISE))) * (place.height - place.card + 80) }] }));
+  // Com o baque da ficha, a barra afunda e volta.
+  const card = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - out(part(clock.get(), SHOW.card, SHOW.card + RISE))) * (place.height - place.card + 80) + (target === null ? 0 : shake(clock.get() - SHOW.land, 130, 50) * 9) }],
+  }));
   const words = useAnimatedStyle(() => {
     const k = out(part(clock.get(), SHOW.words, SHOW.words + TIME.swap));
     return { opacity: k, transform: [{ translateY: (1 - k) * 14 }] };
   });
   const size = place.number;
-  const plural = weeks === 1 ? '' : 's';
+  const plural = days === 1 ? '' : 's';
   const text = { fontSize: Math.round(size * SIGN.text), lineHeight: Math.round(size * SIGN.line) };
 
   return (
@@ -122,15 +125,15 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
         style={[styles.sign, { top: place.sign, height: size, gap: size * SIGN.gap }]}
         accessible
         accessibilityRole="header"
-        accessibilityLabel={weeks === 0 ? 'Chama apagada' : `${weeks} semana${plural} seguida${plural}`}>
-        {weeks > 0 && (
+        accessibilityLabel={days === 0 ? 'Chama apagada' : `${days} dia${plural} seguido${plural}`}>
+        {days > 0 && (
           <Animated.View style={number}>
-            <Reels key={again} from={from} to={weeks} size={size} color={dark ? '#ffb23e' : '#d8440e'} clock={clock} />
+            <Reels key={again} from={from} to={days} size={size} color={dark ? '#ffb23e' : '#d8440e'} clock={clock} />
           </Animated.View>
         )}
         <Animated.View style={label}>
           <Text style={[styles.title, text]} maxFontSizeMultiplier={1}>
-            {weeks === 0 ? 'Chama apagada' : `semana${plural}\nseguida${plural}`}
+            {days === 0 ? 'Chama apagada' : `dia${plural}\nseguido${plural}`}
           </Text>
         </Animated.View>
       </View>
@@ -139,13 +142,13 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
       </Animated.View>
       <Animated.View style={[styles.place, { top: place.words, left: place.side, right: place.side }, words]}>
         <Text style={styles.words} maxFontSizeMultiplier={1.3} numberOfLines={2} adjustsFontSizeToFit>
-          {phrase(spark?.kind ?? null, weeks, week)}
+          {phrase(spark !== null, days, week)}
         </Text>
       </Animated.View>
 
-      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} lights={target !== null} out={weeks === 0} />
+      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} lights={target !== null} out={days === 0} />
 
-      {done && weeks > 0 && !reduce && (
+      {done && days > 0 && !reduce && (
         <Pressable
           style={[styles.place, { top: place.flameTop, left: (place.width - place.flame) / 2, width: place.flame, height: place.flameTall }]}
           onPress={replay}

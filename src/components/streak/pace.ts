@@ -34,3 +34,9 @@ export function there(k: number): number {
   'worklet';
   return k <= 0 || k >= 1 ? 0 : 1 - Math.abs(k * 2 - 1);
 }
+
+/** Mola que perde força: começa em 0, balança a cada `beat` ms e some em volta de `fade` ms. Parada antes do zero. */
+export function shake(t: number, fade: number, beat: number): number {
+  'worklet';
+  return t <= 0 || t > fade * 7 ? 0 : Math.exp(-t / fade) * Math.sin(t / beat);
+}

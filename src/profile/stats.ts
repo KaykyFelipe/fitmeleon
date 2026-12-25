@@ -113,19 +113,19 @@ export const MONTHS = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
 ];
 
-export type Streak = { weeks: number; days: number; record: number };
+/** `days`: dias seguidos com treino, até hoje. `record`: a maior série que a pessoa já fez. */
+export type Streak = { days: number; record: number };
 
-/** A semana (ou o dia) de hoje ainda sem treino não quebra a contagem. */
+/** O dia de hoje ainda sem treino não quebra a contagem. */
 export function streak(activities: Activity[], now: Date): Streak {
   const days = new Set(activities.map((a) => dayKey(a.startAt)));
-  const weeks = new Set(activities.map((a) => dayKey(startOfWeek(a.startAt))));
 
-  const countBack = (set: Set<number>, from: Date, step: number) => {
-    let cursor = set.has(dayKey(from)) ? from : addDays(from, -step);
+  const countBack = (from: Date) => {
+    let cursor = days.has(dayKey(from)) ? from : addDays(from, -1);
     let count = 0;
-    while (set.has(dayKey(cursor))) {
+    while (days.has(dayKey(cursor))) {
       count += 1;
-      cursor = addDays(cursor, -step);
+      cursor = addDays(cursor, -1);
     }
     return count;
   };
@@ -134,9 +134,9 @@ export function streak(activities: Activity[], now: Date): Streak {
   for (const a of activities) {
     // Conta só a partir do último dia de cada série de dias.
     if (days.has(dayKey(addDays(a.startAt, 1)))) continue;
-    record = Math.max(record, countBack(days, startOfDay(a.startAt), 1));
+    record = Math.max(record, countBack(startOfDay(a.startAt)));
   }
-  return { weeks: countBack(weeks, startOfWeek(now), 7), days: countBack(days, startOfDay(now), 1), record };
+  return { days: countBack(startOfDay(now)), record };
 }
 
 /** Modalidade do último treino de hoje: é ela que dá a cor do dia ao app. */

@@ -146,6 +146,9 @@
 | 25/12/2026 | O cadastro pede só passos, treinos e calorias, que o app já usa. Batimentos, peso e sono saem até terem uso. | Proposta do desenvolvimento |
 | 25/12/2026 | Passos e calorias da saúde são lidos na hora e nunca saem do celular. No banco fica só o registro do consentimento. | Proposta do desenvolvimento |
 | 25/12/2026 | A festa da Sequência ganha sons de conquista. São compostos para o Fitmeleon, no espírito dos do Duolingo, sem copiar nenhum. | Cliente pediu os sons; a composição é proposta do desenvolvimento |
+| 25/12/2026 | A Sequência passa a contar dias seguidos, e não semanas. Vale no cartão de Treinos, no Perfil e na tela. Substitui a decisão de 25/12/2026 de contar semanas. | Cliente |
+| 25/12/2026 | A festa inteira aparece no primeiro treino da semana, quando a chama nasce do zero e nos dias marcantes. Nos outros dias, a versão curta. | Proposta do desenvolvimento |
+| 25/12/2026 | O dia ganha uma animação própria na barra: a ficha nasce da brasa, salta girando, esfria na cor do treino e bate no lugar. | Cliente pediu algo mais trabalhado, no ritmo do Duolingo; o desenho é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
@@ -158,5 +161,6 @@
 | Quais são os links do app na App Store e no Google Play? | Preencher em `site/config.mjs` quando o app for publicado. |
 | O ícone e a abertura do app também trocam para a logo nova? | Trocar, para o app e o site mostrarem a mesma marca. Precisa do arquivo original do rosto, em SVG ou PNG grande. |
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
+| O dia de descanso quebra a sequência? | Hoje quebra. Quem treina três vezes por semana nunca passa de um ou dois dias. Vale deixar os dias de descanso da rotina fora da conta. |
 | A Política de Privacidade cita os passos? | Incluir. Hoje ela lista treinos, percursos, distância e calorias; os passos aparecem só no cadastro, nas Configurações e na tela do Apple Saúde. Mudar o texto pede um novo aceite a todas as pessoas, no app e no site. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |

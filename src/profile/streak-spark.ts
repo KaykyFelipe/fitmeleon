@@ -5,42 +5,45 @@ import type { Activity } from './types';
 /** Contas da tela da Sequência (docs/especificacao.md, seção 4). Todas recebem `now` para dar para testar. */
 
 export type Spark = {
-  /** `week`: a chama ganhou uma semana. `day`: a semana já estava garantida e hoje ganhou o primeiro treino. */
-  kind: 'week' | 'day';
-  /** Semanas seguidas antes do treino. */
+  /** A festa inteira: o primeiro treino da semana, a chama que nasce e os dias marcantes. Nos outros, a versão curta. */
+  full: boolean;
+  /** Dias seguidos antes do treino. */
   from: number;
   /** Dia da semana que acendeu, de 0 (segunda) a 6. `null` quando o treino é de outra semana. */
   lit: number | null;
 };
 
-/** O que o treino recém-salvo acendeu. `null` quando não mudou nada: o segundo do dia, ou o de um dia que passou. */
+/** O que o treino recém-salvo acendeu. `null` quando a sequência não cresceu: o segundo treino do dia, ou um antigo e solto. */
 export function spark(history: Activity[], saved: Activity, now: Date): Spark | null {
   const before = history.filter((a) => a.id !== saved.id);
-  const from = streak(before, now).weeks;
+  const from = streak(before, now).days;
+  const { days } = streak([saved, ...before], now);
+  if (days <= from) return null;
   const monday = startOfWeek(now);
   const at = Array.from({ length: 7 }, (_, i) => i).find((i) => saved.startAt >= addDays(monday, i) && saved.startAt < addDays(monday, i + 1)) ?? null;
-  const lit = at !== null && weekGrid(before, now)[at].modality === null ? at : null;
-  if (streak([saved, ...before], now).weeks > from) return { kind: 'week', from, lit };
-  return lit !== null && weekGrid(before, now)[lit].today ? { kind: 'day', from, lit } : null;
+  const week = weekGrid(before, now);
+  return { full: from === 0 || days in MARKS || week.every((d) => !d.modality), from, lit: at !== null && !week[at].modality ? at : null };
 }
 
 const MARKS: Record<number, string> = {
-  4: 'Um mês inteiro sem apagar.',
-  8: 'Dois meses de chama acesa.',
-  12: 'Três meses seguidos.\nJá é parte de você.',
-  26: 'Meio ano sem deixar apagar.',
-  52: 'Um ano inteiro.\nIsso é raro.',
+  7: 'Uma semana inteira\nsem apagar.',
+  14: 'Duas semanas de chama acesa.',
+  30: 'Um mês inteiro.\nJá é parte de você.',
+  50: 'Cinquenta dias seguidos.',
+  100: 'Cem dias.\nPouca gente chega aqui.',
+  200: 'Duzentos dias de chama acesa.',
+  365: 'Um ano inteiro.\nIsso é raro.',
 };
 
-/** A frase embaixo da semana. `kind` é nulo quando a pessoa só veio olhar. */
-export function phrase(kind: Spark['kind'] | null, weeks: number, week: DayCell[]): string {
-  const days = week.filter((d) => d.modality).length;
-  if (weeks === 0) return 'O primeiro treino acende a chama.';
-  if (days === 0) return 'Um treino até domingo mantém a chama acesa.';
-  if (kind === 'week') return MARKS[weeks] ?? (weeks === 1 ? 'Chama acesa.\nUm treino por semana já não deixa apagar.' : 'Semana garantida.\nO que vier agora é mais lenha.');
-  if (days === 7) return 'Sete de sete.\nSemana completa.';
-  if (days === 1) return 'Semana garantida.\nO que vier agora é mais lenha.';
-  return `${days} dias de treino nesta semana.\nMais lenha na chama.`;
+/** A frase embaixo da semana. `fresh`: um treino acabou de acender o dia. Sem isso, a pessoa só veio olhar. */
+export function phrase(fresh: boolean, days: number, week: DayCell[]): string {
+  const trained = week.filter((d) => d.modality).length;
+  if (days === 0) return 'Um treino hoje acende a chama.';
+  if (fresh && MARKS[days]) return MARKS[days];
+  if (!week.find((d) => d.today)?.modality) return 'A chama está acesa.\nTreine hoje para ela crescer.';
+  if (trained === 7) return 'Sete de sete.\nSemana completa.';
+  if (days === 1) return 'Chama acesa.\nAmanhã ela cresce com você.';
+  return trained > 1 ? `${trained} dias de treino nesta semana.\nMais lenha na chama.` : 'Mais um dia.\nMais lenha na chama.';
 }
 
 /** Os algarismos que rolam: de onde cada um sai e onde para, da esquerda para a direita. */

@@ -133,7 +133,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
-- **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de semanas embaixo dela e a grade do mês. Tocar na chama abre a tela da Sequência.
+- **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
 - **Atividades:** lista com miniatura, título, tipo, data e números principais.
 - **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
 
@@ -178,7 +178,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 **Cards.**
 
 - **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Mostra os do dia que a tela está mostrando, e os de hoje andam enquanto ela está aberta. Sem nada ligado, o cartão mostra "Conectar", e o toque abre direto a tela de permissão do celular. Ligado, o toque leva às Configurações; sem registro no dia, um traço. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
-- **Sequência:** a chama e, ao lado, o número de semanas seguidas, na altura do número de passos, com um mini gráfico dos treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre a tela da Sequência.
+- **Sequência:** a chama e, ao lado, o número de dias seguidos, na altura do número de passos. Embaixo, a semana em sete pontos, cada um na cor do treino. Conta todos os tipos. O toque abre a tela da Sequência.
 
 **Corpo.** Um manequim em 3D, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
 
@@ -372,22 +372,24 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 **Recorde de carga (Proposta):** vale quando a carga passa a maior já registrada naquele exercício em treinos anteriores. Só a série mais pesada do treino leva o selo, e a primeira vez no exercício não conta. No crossfit, a própria pessoa marca o recorde. O selo é decidido ao salvar: apagar um treino antigo não refaz os selos dos outros.
 
 ### Sequência
-- **Semanas seguidas:** o número ao lado da chama. Uma semana conta com pelo menos 1 treino. A semana atual só quebra a sequência quando termina sem treino.
-- **Dias seguidos e recorde:** o texto menor. O dia de hoje sem treino ainda não quebra a contagem.
+- **Dias seguidos:** o número ao lado da chama. Cada dia com pelo menos um treino soma um. O dia de hoje ainda sem treino não quebra a contagem; um dia que termina sem treino zera, inclusive o de descanso.
+- **Recorde:** a maior série de dias que a pessoa já fez, no cartão do Perfil.
 - **Refeição não conta** para a sequência.
 - **Onde é calculado:** por enquanto no aparelho, a partir das 1.000 atividades mais recentes da própria pessoa. Os totais vistos por outras pessoas e as medalhas serão do servidor (etapa 4).
 - **Grade do mês:** cada dia recebe a cor do treino. Com dois treinos no dia, vale o mais longo. Hoje tem borda branca.
 
-**A tela da Sequência.** Cheia, com a chama, o número de semanas, os sete dias da semana na cor e no ícone de cada treino, uma frase curta e Continuar.
+**A tela da Sequência.** Cheia, com a chama, o número de dias seguidos, os sete dias da semana na cor e no ícone de cada treino, uma frase curta e Continuar.
 
-- **Quando abre sozinha:** depois de salvar um treino, na musculação, no registro à mão ou no fim da corrida. O primeiro treino da semana mostra a festa inteira. Nos outros dias, o primeiro treino do dia mostra a versão curta: a chama se forma no lugar e o dia acende. O segundo treino do mesmo dia não abre nada. Um treino antigo só abre a tela se fizer a sequência crescer.
-- **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola da semana anterior para a nova, e o cartão da semana sobe. Uma brasa salta da chama, cai no dia e o acende.
-- **O número** fica fora da chama e forma uma peça só com o texto, "12 semanas seguidas", centrada embaixo dela. O texto vai em duas linhas, da altura do número.
-- **Sons:** próprios do Fitmeleon, feitos em código. A faísca, o gole, a pele rachando, o estouro e o número rolando têm cada um o seu, e o dia aceso fecha com um toque de conquista. Só tocam depois de um treino ou ao rever a festa; quem só abre a tela não ouve nada. Não param a música da pessoa e respeitam o modo silencioso do iPhone.
+- **Quando abre sozinha:** depois de salvar um treino que faz a sequência crescer, na musculação, no registro à mão ou no fim da corrida. A festa inteira aparece no primeiro treino da semana, quando a chama nasce do zero e nos dias marcantes: 7, 14, 30, 50, 100, 200 e 365. Nos outros dias vem a versão curta: a chama se forma no lugar, o número rola e o dia acende. O segundo treino do mesmo dia não abre nada.
+- **A festa:** a faísca do treino, na cor do tipo, passa voando, e o camaleão pega com a língua. A cor desce pelo corpo, a pele racha, a luz sai pelas frestas e ele estoura. O fogo líquido se junta até tomar a forma da chama, o número rola do dia anterior para o novo, e o cartão da semana sobe.
+- **O dia que acende,** nas duas versões: uma brasa salta da chama e cai no lugar do dia, que fica em brasa. Dali salta a ficha do dia, em três dimensões: sobe girando, esfria até a cor do treino, mostra o ícone no alto e bate no lugar. Com o baque, a barra afunda, os vizinhos pulam um depois do outro, saem lascas nas cores dos treinos e a faixa de fogo escorre do dia anterior até ele.
+- **A faixa de fogo** liga os dias seguidos da semana.
+- **O número** fica fora da chama e forma uma peça só com o texto, "12 dias seguidos", centrada embaixo dela. O texto vai em duas linhas, da altura do número.
+- **Sons:** próprios do Fitmeleon, feitos em código. A faísca, o gole, a pele rachando, o estouro, o número rolando e a ficha girando têm cada um o seu, e o baque dela fecha com um toque de conquista. Só tocam depois de um treino ou ao rever a festa; quem só abre a tela não ouve nada. Não param a música da pessoa e respeitam o modo silencioso do iPhone.
 - **Sem fazer esperar:** um toque em qualquer lugar pula para o fim, e só a conquista toca. Tocar na chama mostra a festa de novo.
-- **Pelo cartão em Treinos ou no Perfil:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhuma semana, a chama aparece apagada.
+- **Pelo cartão em Treinos ou no Perfil:** abre a versão curta, com um atalho para o mês no Perfil. Sem nenhum dia, a chama aparece apagada.
 - **Depois da corrida,** a tela abre por cima do resumo, e Continuar volta para ele.
-- Congelar a sequência não existe por enquanto. A ofensiva, que conta dias, fica para depois.
+- Congelar a sequência não existe por enquanto.
 
 ### Feed
 - **Seguindo:** posts de quem a pessoa segue, do mais novo ao mais antigo.
@@ -506,7 +508,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
 | Sequência no Perfil | O número sobe de 0 em 900 ms e os dias surgem em cascata |
-| Tela da Sequência | A festa dura 5,5 s, e um toque pula para o fim: faísca e língua em 1,1 s, pele rachando em 0,6 s, estouro em 0,2 s, fogo tomando forma em 1 s, número rolando em 0,7 s, cartão da semana, dias em cascata e a brasa, que cai em 0,5 s. A versão curta dura 2,8 s. Com menos movimento ligado, tudo já aparece pronto |
+| Tela da Sequência | A festa dura 6,9 s, e um toque pula para o fim: faísca e língua em 1,1 s, pele rachando em 0,6 s, estouro em 0,2 s, fogo tomando forma em 1 s, número rolando em 0,7 s, cartão da semana, dias em cascata, a brasa, que cai em 0,5 s, e a ficha do dia, que salta e bate em 0,8 s. O botão Continuar aparece aos 5,8 s. A versão curta dura 4,2 s, com o botão aos 3,1 s. Com menos movimento ligado, tudo já aparece pronto |
 | Troca de aba | Uma tela se dissolve na outra |
 
 Os tempos ficam em `src/theme/motion.ts`. A animação nunca faz a pessoa esperar. O app tem três vibrações: toque, seleção e sucesso. A festa da Sequência é a única cena longa, e um toque a encerra.

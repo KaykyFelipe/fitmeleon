@@ -61,7 +61,7 @@ test('conta nova: tudo zerado, sem número quebrado', () => {
   const { values, top } = chartData([], 'run', now);
   assert.ok(values.every((v) => v === 0));
   assert.equal(top, 2);
-  assert.deepEqual(streak([], now), { weeks: 0, days: 0, record: 0 });
+  assert.deepEqual(streak([], now), { days: 0, record: 0 });
   assert.equal(weekNumbers([], 'run', now)[0].value, '0 km');
 });
 
@@ -72,18 +72,13 @@ test('a escala cobre o maior valor', () => {
 });
 
 test('hoje sem treino ainda não quebra a sequência', () => {
-  assert.deepEqual(streak([at(1), at(2), at(3)], now), { weeks: 2, days: 3, record: 3 });
+  assert.deepEqual(streak([at(1), at(2), at(3)], now), { days: 3, record: 3 });
   assert.equal(streak([at(2), at(3)], now).days, 0);
-});
-
-test('semana atual sem treino não quebra as semanas seguidas', () => {
-  assert.equal(streak([at(3), at(10), at(17)], now).weeks, 3);
-  assert.equal(streak([at(10), at(17)], now).weeks, 0);
 });
 
 test('recorde guarda a maior série de dias e dois treinos no dia contam uma vez', () => {
   const list = [at(0), at(0), at(20), at(21), at(22), at(23)];
-  assert.deepEqual(streak(list, now), { weeks: 1, days: 1, record: 4 });
+  assert.deepEqual(streak(list, now), { days: 1, record: 4 });
 });
 
 test('grade do mês: começa na segunda e vale o treino mais longo', () => {

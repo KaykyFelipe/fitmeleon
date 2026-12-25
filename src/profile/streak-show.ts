@@ -20,7 +20,7 @@ export const dropShow = () => {
 };
 
 /**
- * Depois de um treino salvo: se ele acendeu a semana ou o dia, abre a tela da Sequência e devolve `true`.
+ * Depois de um treino salvo: se a sequência cresceu, abre a tela da Sequência e devolve `true`.
  * `next` troca a tela do treino pela da Sequência; sem ele, a Sequência abre por cima.
  */
 export function celebrate(history: Activity[], saved: Activity, next: Href | null, now = new Date()): boolean {
