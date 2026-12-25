@@ -17,7 +17,7 @@ def mk(name,color,rough=.5,metal=0,body=False):
     return m
 BORDA=.30
 class Pele:
-    """As texturas do corpo; light() troca o que acende e abre o short sobre o músculo aceso."""
+    """As texturas do corpo; light() troca o que acende e deixa a cor passar pelo short."""
     def start(self):
         z=np.load(AN+'pele.npz'); g=lambda a:np.clip(a,0,1)**(1/2.2); self.vest,self.nu,self.lab,self.carne,self.pano=g(z['cor']),g(z['nu']),z['lab'],z['carne'],z['pano']; a=z['alt']; S=len(a); self.S=S
         self.NM=[str(x) for x in np.load(AN+'campos.npz')['NM']]
@@ -29,8 +29,8 @@ class Pele:
         ms=[]
         for g in(p,s):
             lut=np.zeros(256,np.float32); [lut.__setitem__(self.NM.index(n),1) for k in g for n in GRUPO[k]]; ms.append(lut[self.lab]*self.carne)
-        # a malha do short é fina: o músculo aceso aparece por baixo, mais escuro; no glúteo, quase inteiro
-        k=np.maximum(*ms); v=np.full(256,.62,np.float32); v[[self.NM.index(n) for n in GRUPO['glutes']]]=.92; self.put(self.cor,self.vest*(1-k)+self.nu*(1-self.pano*(1-v[self.lab]))*k); self.put(self.lit,np.stack([ms[0],ms[1],np.zeros_like(k)],-1))
+        # a malha do short é fina: o músculo aceso aparece por baixo dela, mais escuro, e o short nunca some
+        k=np.maximum(*ms); self.put(self.cor,self.vest*(1-k)+self.nu*(1-self.pano*.38)*k); self.put(self.lit,np.stack([ms[0],ms[1],np.zeros_like(k)],-1))
     def corpo(self):
         """Para o mapa do corpo: o short fica mais claro, para a cor do glúteo e da coxa aparecer através dele."""
         self.put(self.cor,self.vest*(1-self.pano)+(self.nu*.34+.20)*self.pano)

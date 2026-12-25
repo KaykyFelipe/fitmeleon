@@ -20,6 +20,8 @@ Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do 
 
 Para olhar uma pose antes de gerar tudo: `v/bin/python previa.py saida.png 600 supino-reto:0,supino-reto:1`. O número depois do `id` é o ponto do movimento, de 0 a 1.
 
+Antes de gerar, rode `v/bin/python conferir.py`. Ele acusa o exercício em que a mão não chega na barra ou o pé escorrega. O burpee aparece sempre: nele a mão sai mesmo do chão.
+
 Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da escolha de músculos, e `aparelhos`, os equipamentos dos filtros. O quadro que aparece parado nas listas se escolhe em `still.json`, de 0 (começo) a 1 (fim).
 
 ## Os arquivos

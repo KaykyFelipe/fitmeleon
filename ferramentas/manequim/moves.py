@@ -18,7 +18,7 @@ def keys(*k):
     return f
 FOOT=dict(at=(.13,0,F),out=14); STAND=dict(hip=(0,HIP),lean=0,chest=0,look=0,foot=FOOT)
 def bar(s,f,u,pole,flip=-1,**k): return dict(at=(s,f,u),axis=(1,0,0),pole=pole,flip=flip,**k)
-def neu(s,f,u,pole,**k): return dict(at=(s,f,u),axis=(0,1,0),pole=pole,flip=1,**k)
+def neu(s,f,u,pole,ax=(0,1,0),**k): return dict(at=(s,f,u),axis=ax,pole=pole,flip=1,**k)
 def up(s,f,u,pole,**k): return dict(at=(s,f,u),axis=(0,0,1),pole=pole,flip=1,**k)
 def rel(s,f,u,pole,axis=(1,0,0),flip=-1,**k): return dict(at=(s,f,u),axis=axis,pole=pole,flip=flip,rel=1,**k)
 def hang(s=.33,f=.02,u=SH-ARM): return neu(s,f,u,(.3,-1,0))
@@ -30,6 +30,7 @@ def ex(name,pose,gear=None,az=35,el=8,**k): M[name]=dict(pose=pose,gear=gear or 
 def BB(**k): return lambda g,m,t:g.barbell(P(0,*m.gripfu),**k)
 def BACKBAR(g,m,t): g.barbell(P(0,*m.barpos))
 def DB(axis=(1,0,0)): return lambda g,m,t:[g.dumbbell(m.grip[q],((axis[0]*(1 if q=='l' else -1),-axis[1],axis[2]))) for q in 'lr']
+def DBE(g,m,t): [g.dumbbell(m.grip[q],m.eixo[q]) for q in 'lr'] # o halter gira com o antebraço
 def KB(g,m,t): [g.kettle(m.grip[q],axis=(0,1,0)) for q in 'lr']
 def KB1(g,m,t): g.kettle((m.grip['l']+m.grip['r'])/2)
 def both(*f): return lambda g,m,t:[x(g,m,t) for x in f]
@@ -165,14 +166,14 @@ BR=dict(hip=(0,.11),look=0,foot=dict(at=(.12,.93,.10),pitch=-78,out=6,pole=(.1,.
 ex('remada-com-elastico',ab(dict(BR,lean=8,chest=10,hand=up(.14,.62,.50,(.3,-1,-.6))),dict(lean=-4,chest=-6,hand=up(.19,.17,.47,(.2,-1,-.2)))),BAND((.10,1.0,.12)),128,14)
 # ---- braços
 def cu(t,s=.25,flip=1,f0=.03,**k): a=8+124*t; return bar(s,f0+.345*S(a),1.255-.345*C(a),(.05,-1,-.35),flip=flip,**k)
-def ham(t,s=.27): a=8+124*t; return neu(s,.03+.345*S(a),1.255-.345*C(a),(.05,-1,-.35))
+def ham(t,s=.27): a=8+124*t; return neu(s,.03+.345*S(a),1.255-.345*C(a),(.05,-1,-.35),ax=(0,C(a),S(a)))
 CST=dict(STAND,lean=-1,chest=-2)
 ex('rosca-direta',lambda t:dict(CST,hand=cu(t)),BB(L=1.4,plate=.12),34,6)
 ex('rosca-alternada',lambda t:dict(CST,hand=cu(t,.27),hand2=cu(1-t,.27)),DB(),30,6)
 ex('rosca-na-polia',lambda t:dict(CST,hand=cu(t,.20)),CABLE(.95,.16,'bar',-.10,.30,1.9),58,8)
 ex('rosca-com-elastico',lambda t:dict(CST,hand=cu(t)),BAND((.13,.03,.03)),34,6)
-ex('rosca-martelo',lambda t:dict(CST,hand=ham(t),hand2=ham(1-t)),DB((0,1,0)),34,6)
-ex('rosca-martelo-na-polia',lambda t:dict(CST,hand=dict(ham(t,.09),axis=(.25,.3,1))),CABLE(.95,.16,'rope',-.10,h=1.9),58,8)
+ex('rosca-martelo',lambda t:dict(CST,hand=ham(t),hand2=ham(1-t)),DBE,34,6)
+ex('rosca-martelo-na-polia',lambda t:dict(CST,hand=(lambda h:dict(h,axis=(.25,)+h['axis'][1:]))(ham(t,.09))),CABLE(.95,.16,'rope',-.10,h=1.9),58,8)
 ex('rosca-inversa',lambda t:dict(CST,hand=cu(t,.25,-1)),BB(L=1.4,plate=.12),34,6); ex('rosca-inversa-na-polia',lambda t:dict(CST,hand=cu(t,.20,-1)),CABLE(.95,.16,'bar',-.10,.30,1.9),58,8)
 PRE=dict(hip=(-.08,.66),lean=14,chest=16,look=16,foot=dict(at=(.24,.24,F),out=18))
 def sc(t,s=.19): a=52+112*t; return bar(s,.27+.345*S(a),.915-.345*C(a),(0,.55,-1),flip=1)
@@ -188,8 +189,8 @@ ex('triceps-na-polia',lambda t:dict(PSH,hand=pd(t)),CABLE(.68,1.98,'bar',-.16,.2
 def bndt(g,m,t): BAR(2.12,.45,.42)(g,m,t); [g.cyl(m.grip[q],P(.06*x,.42,2.12),.0085,'band') for x,q in((1,'l'),(-1,'r'))]
 ex('triceps-com-elastico',lambda t:dict(PSH,hand=neu(pd(t)['at'][0]-.02,pd(t)['at'][1],pd(t)['at'][2],(.12,-1,0))),bndt,118,8)
 KBK=dict(hip=(-.30,.97),lean=68,chest=66,look=40,foot=dict(at=(.14,-.04,F),out=8))
-def kk(t): a=-6-86*t; return neu(.27,-.10+.345*S(a),1.20-.345*C(a),(.15,-1,.9))
-ex('triceps-coice',lambda t:dict(KBK,hand=kk(t)),DB((0,1,0)),100,10)
+def kk(t): a=-6-86*t; return neu(.27,-.10+.345*S(a),1.20-.345*C(a),(.15,-1,.9),ax=(0,C(a),S(a)))
+ex('triceps-coice',lambda t:dict(KBK,hand=kk(t)),DBE,100,10)
 def sk(t): a=-112+116*t; return bar(.16,-.42+.35*S(a),.845+.35*C(a),(.15,.5,1))
 ex('triceps-testa',lambda t:dict(LIE,hand=sk(t)),both(FLATB,BB(L=1.2,plate=.11)),62,16)
 ex('triceps-testa-com-halteres',lambda t:dict(LIE,hand=dict(sk(t),axis=(0,-1,0),flip=1,at=(.20,)+sk(t)['at'][1:])) if False else dict(LIE,hand=dict(at=(.20,)+sk(t)['at'][1:],axis=(1,0,0),pole=(.15,.5,1),flip=-1)),both(FLATB,DB()),62,16)
@@ -316,9 +317,9 @@ JUP=dict(hip=(0,1.30),lean=0,chest=-4,look=-6,foot=dict(at=(.13,-.03,.33),pitch=
 JDN=dict(hip=(-.36,.60),lean=50,chest=42,look=10,foot=dict(at=(.16,0,F),pitch=0,out=14,toe=0),hand=dict(at=(.34,-.34,.72),axis=(0,1,0),pole=(.4,-1,.2),flip=1,curl=OPEN,thumb=(0,0,0)))
 ex('agachamento-com-salto',ab(JDN,JUP),None,42,8)
 FK=lambda t:0
-RK=bar(.30,.17,1.52,(.5,1,-.6),bend=-40)
-THB=dict(hip=(-.32,.54),lean=30,chest=20,look=2,foot=SF,hand=bar(.30,.10,1.01,(.45,1,-.45),bend=-40)); THS=dict(hip=(0,1.045),lean=0,chest=-3,look=0,foot=SF,hand=dict(RK)); THP=dict(hip=(0,1.045),lean=0,chest=0,look=0,foot=SF,hand=bar(.36,.0,2.17,(.8,.5,-1),bend=0))
-ex('thruster',keys((0,THB),(.55,THS),(1,THP)),BB(),32,6)
+PX=dict(dir=(0,0,-1)); VR=dict(dir=(0,1,0)); AP=dict(dir=(0,-.5,.87)); AL=dict(dir=(0,-.25,1)); RK=bar(.30,.12,1.575,(.25,1,-.4),**AP)
+THB=dict(hip=(-.32,.54),lean=30,chest=20,look=2,foot=SF,hand=bar(.30,.03,1.00,(.25,1,-.4),**AP)); THS=dict(hip=(0,1.045),lean=0,chest=-3,look=0,foot=SF,hand=dict(RK)); THP=dict(hip=(0,1.045),lean=0,chest=0,look=0,foot=SF,hand=bar(.36,.0,2.17,(.8,.5,-1),**AL))
+ex('thruster',keys((0,THB),(.5,THS),(.75,dict(THS,hand=bar(.33,.14,1.84,(.6,.8,-.8),**AL))),(1,THP)),BB(),32,6)
 BL=lambda f,u,s=.13:dict(at=(s,f,u),axis=(0,.3,1),pole=(.8,.1,-1),flip=1,curl=(26,28,20),thumb=(0,0,0),off=.0)
 WB=dict(hip=(-.32,.54),lean=30,chest=20,look=0,foot=SF,hand=BL(.24,.92)); WS=dict(hip=(0,1.045),lean=0,chest=-3,look=-12,foot=SF,hand=BL(.26,1.46)); WU=dict(hip=(0,1.07),lean=0,chest=-4,look=-26,foot=dict(SF,at=(.20,0,.14),pitch=26,toe=-26),hand=BL(.16,2.13))
 ex('wall-ball',keys((0,WB),(.55,WS),(1,WU)),lambda g,m,t:g.ball((Vector(m.grip['l'])+Vector(m.grip['r']))/2+Vector((0,-.03,.02)),.135,'rubber'),38,6)
@@ -332,15 +333,20 @@ def rope(g,m,t):
         x=math.cos(math.pi*k/12); r=.98*math.sin(math.pi*k/12)**.6; pts.append(Vector((x*.52,c.y-r*C(a),c.z+.02+r*S(a)*(1.0 if S(a)<0 else 1.05))))
     pts.append(q); g.tube(pts,.007,'band'); [g.cyl(Vector(m.grip[k])+Vector((0,.07,0)),Vector(m.grip[k])-Vector((0,.07,0)),.014,'rubber') for k in 'lr']
 ex('double-under',lambda t:(lambda h:dict(hip=(0,1.02+h),lean=3,chest=3,look=0,foot=dict(at=(.07,-.01,.14+h),pitch=36,out=6,toe=-26*(1-h/.22)),hand=dict(at=(.42,.14,1.10+h*.6),axis=(0,1,0),pole=(.1,-1,-.2),flip=1)))(.22*S(180*t)),rope,30,6)
-ex('toes-to-bar',ab(dict(HG,foot=dict(at=(.07,-.10,.25),free=35,out=2,pole=(0,1,0))),dict(hip=(-.24,1.36),lean=36,chest=12,look=6,foot=dict(at=(.07,.06,2.20),free=20,out=2,pole=(0,-.3,1)))),BAR(2.32,.80),48,4)
+def ttb(t):
+    """As pernas sobem em arco, quase esticadas, até o pé encostar na barra."""
+    a=-6+166*t; b=math.sin(math.pi*t); h=(-.24*t,1.21+.15*t); r=.955-.065*t-.03*b
+    return dict(HG,hip=h,lean=36*t,chest=12*t,look=-8+14*t,foot=dict(at=(.07,h[0]+r*S(a),h[1]-r*C(a)),free=40-20*t,out=2,pole=(0,C(a),S(a))))
+ex('toes-to-bar',ttb,BAR(2.32,.80),48,4)
 ex('muscle-up',keys((0,HG),(.55,dict(hip=(-.16,1.72),lean=6,chest=6,look=0,foot=dict(at=(.06,.10,.86),free=40,out=2),hand=bar(.34,0,2.32,(.7,-.6,-1)))),(1,dict(hip=(-.02,2.44),lean=12,chest=10,look=4,foot=dict(at=(.06,-.06,1.48),free=40,out=2),hand=bar(.30,0,2.32,(.5,-1,.1))))),BAR(2.32,.70),35,4)
 HS=lambda su:dict(hip=(0,su+.5),lean=180,chest=180,look=196,foot=dict(at=(.07,.02,su+.5+.975),free=55,out=2,pole=(0,-1,.0)),hand=dict(at=(.30,-.06,.0),axis=(1,0,0),pole=(.6,.9,.2),flip=1,dir=(0,-1,0),curl=FLAT,thumb=(-10,0,0),off=.036))
 ex('handstand-push-up',lambda t:mix(HS(.36),HS(.635),t),None,150,4)
 FLR=dict(hip=(-.40,.66),lean=56,chest=50,look=20,foot=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0)); EXTN=dict(hip=(.02,1.08),lean=-4,chest=-8,look=-2,foot=dict(at=(.15,-.03,.16),out=12,pitch=34,toe=-34))
-ex('snatch',keys((0,dict(FLR,hand=bar(.52,.10,.26,(.6,-1,0)))),(.5,dict(EXTN,hand=bar(.52,.14,1.12,(1,-.2,.6)))),(1,dict(hip=(-.18,.72),lean=20,chest=12,look=0,foot=dict(at=(.22,0,F),out=22,pitch=0,toe=0),hand=bar(.52,-.02,1.76,(1,.2,-.6))))),BB(),34,6)
-CLN=dict(hip=(-.20,.72),lean=18,chest=10,look=0,foot=dict(at=(.22,0,F),out=22,pitch=0,toe=0),hand=bar(.31,.16,1.215,(.45,1,-.35),bend=-40))
-ex('clean',keys((0,dict(FLR,hand=bar(.31,.10,.30,(.5,-1,0),bend=0))),(.5,dict(EXTN,hand=bar(.31,.14,1.05,(1,-.4,.5),bend=0))),(1,CLN)),BB(),34,6)
-ex('clean-and-jerk',keys((0,dict(FLR,hand=bar(.33,.10,.30,(.5,-1,0),bend=0),foot2=dict(FLR['foot']))),(.5,dict(hip=(0,1.045),lean=0,chest=-3,look=0,foot=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0),foot2=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0),hand=bar(.33,.17,1.52,(.5,1,-.6),bend=-40))),(1,dict(hip=(0,.90),lean=0,chest=0,look=0,foot=dict(at=(.12,.36,F),out=8,pitch=0,toe=0),foot2=dict(at=(.12,-.50,.15),out=6,pitch=46,toe=-46),hand=bar(.38,.0,2.03,(.8,.4,-1),bend=0)))),BB(),42,6)
+ex('snatch',keys((0,dict(FLR,hand=bar(.52,.10,.30,(.6,-1,0),dir=(.35,0,-1)))),(.42,dict(EXTN,hand=bar(.52,.14,1.12,(1,-.2,.6),dir=(.3,0,-1)))),(.7,dict(hip=(-.06,.94),lean=6,chest=2,look=0,foot=dict(at=(.19,-.01,F),out=18,pitch=0,toe=0),hand=bar(.52,.24,1.50,(1,-.7,-.3),dir=(.3,1,.1)))),(1,dict(hip=(-.18,.72),lean=20,chest=12,look=0,foot=dict(at=(.22,0,F),out=22,pitch=0,toe=0),hand=bar(.52,-.02,1.76,(1,.2,-.6),dir=(.35,-.25,1))))),BB(),34,6)
+CLN=dict(hip=(-.20,.72),lean=18,chest=10,look=0,foot=dict(at=(.22,0,F),out=22,pitch=0,toe=0),hand=bar(.31,.06,1.225,(.25,1,-.4),**AP)); PTR=lambda s,f=.10,u=.30:dict(FLR,hand=bar(s,f,u,(.5,-1,0),**PX))
+ex('clean',keys((0,PTR(.31)),(.42,dict(EXTN,hand=bar(.31,.14,1.05,(1,-.4,.5),**PX))),(.72,dict(hip=(-.06,.92),lean=6,chest=2,look=0,foot=dict(at=(.19,-.01,F),out=18,pitch=0,toe=0),hand=bar(.31,.26,1.24,(1,-.6,-.35),**VR))),(1,CLN)),BB(),34,6)
+JR=dict(hip=(0,1.045),lean=0,chest=-3,look=0,foot=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0),foot2=dict(at=(.15,-.02,F),out=16,pitch=0,toe=0))
+ex('clean-and-jerk',keys((0,dict(PTR(.33),foot2=dict(FLR['foot']))),(.25,dict(EXTN,foot2=dict(EXTN['foot']),hand=bar(.33,.14,1.05,(1,-.4,.5),**PX))),(.42,dict(JR,hip=(-.04,.99),lean=5,hand=bar(.33,.26,1.31,(1,-.6,-.35),**VR))),(.6,dict(JR,hand=bar(.32,.12,1.575,(.25,1,-.4),**AP))),(.78,dict(JR,hip=(0,1.0),foot=dict(at=(.13,.14,F),out=12,pitch=0,toe=0),foot2=dict(at=(.14,-.20,.10),out=11,pitch=18,toe=-18),hand=bar(.35,.13,1.80,(.6,.8,-.8),**AL))),(1,dict(hip=(0,.90),lean=0,chest=0,look=0,foot=dict(at=(.12,.36,F),out=8,pitch=0,toe=0),foot2=dict(at=(.12,-.50,.15),out=6,pitch=46,toe=-46),hand=bar(.38,.0,2.03,(.8,.4,-1),**AL)))),BB(),42,6)
 M['deadlift']=dict(M['levantamento-terra']); 
 def clm(t):
     p=PLANK(.62,hand=FL(.23,.50)); a=dict(p['foot']); b=dict(at=(.10,.02,.16),pitch=58,out=2,toe=-52,pole=(0,.5,-1)); p['hip']=(p['hip'][0],p['hip'][1]+.05); return dict(p,lean=p['lean']+6,foot=mix(a,b,t),foot2=mix(b,a,t))

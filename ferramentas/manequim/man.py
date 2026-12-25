@@ -96,14 +96,20 @@ class Man:
             Lm=np.linalg.norm(mid); flip=g.get('flip',1)
             hd=pole*0; wrist=grip.copy()
             fd=grip-S0
-            for it in range(30):
+            melhor=(9,None)
+            for it in range(240):
+                passo=.55 if it<30 else .55*(1-(it-30)/215)**2+.01
                 d=wrist-S0; D_=np.linalg.norm(d); D_=min(D_,(Lu+Ll)*.997); dn=d/np.linalg.norm(d); a=(D_*D_+Lu*Lu-Ll*Ll)/(2*D_); h=math.sqrt(max(0,Lu*Lu-a*a)); pn=pole-dn*(pole@dn); pn/=np.linalg.norm(pn)+1e-9
                 E=S0+dn*a+pn*h; Wr=S0+dn*D_; fa=(Wr-E)/np.linalg.norm(Wr-E)
                 # dedos atravessados ao que se segura; g['bend'] dobra o punho
                 hn=(fa if dr is None else dr); hn=hn-axis*(hn@axis); hn/=np.linalg.norm(hn)+1e-9
                 kn_=axis*flip; pal=np.cross(hn,kn_)*side
                 if 'bend' in g: c,s_=math.cos(math.radians(g['bend'])),math.sin(math.radians(g['bend'])); hn,pal=hn*c+pal*s_,pal*c-hn*s_
-                wrist=wrist*.45+.55*(grip-hn*Lm*g.get('deep',.92)-pal*g.get('off',.030))
+                alvo=grip-hn*Lm*g.get('deep',.92)-pal*g.get('off',.030); er=float(np.linalg.norm(Wr-alvo))
+                if er<melhor[0]: melhor=(er,(E,Wr,fa,hn,kn_,pal,pn,alvo))
+                if er<.0005 and it>=30: break
+                wrist=wrist*(1-passo)+passo*alvo
+            er,(E,Wr,fa,hn,kn_,pal,pn,alvo)=melhor; self.erro=getattr(self,'erro',{}); self.erro[q]=er; self.eixo=getattr(self,'eixo',{}); self.eixo[q]=(axis[0],axis[1],axis[2])
             Bh=self.frame(hn,kn_)
             uu=E-S0; ll=Wr-E; hin=np.cross(uu,ll); 
             if np.linalg.norm(hin)<.012*Lu: hin=np.cross(uu,-pn*1.0) if False else np.cross(pn,uu)*-1
@@ -117,7 +123,7 @@ class Man:
             ax=ll/np.linalg.norm(ll); a0=Rl@np.array(kn/np.linalg.norm(kn)); a1=Rh@np.array(kn/np.linalg.norm(kn)); a0=a0-ax*(a0@ax); a1=a1-ax*(a1@ax); tw=math.atan2(np.cross(a0,a1)@ax,a0@a1)
             self.tw=getattr(self,'tw',{}); self.tw[q]=math.degrees(tw)
             R0=Rl; put('pulso_'+q,np.array(Matrix.Rotation(tw*.92,3,Vector(ax)))@R0,E); Rl=np.array(Matrix.Rotation(tw*.10,3,Vector(ax)))@R0
-            put('lowerarm_'+q,Rl,E); put('hand_'+q,Rh,E+Rl@l0); self.grip[q]=grip
+            put('lowerarm_'+q,Rl,E); put('hand_'+q,Rh,E+Rl@l0); self.grip[q]=grip+(Wr-alvo) # se o braço não alcança, o peso vem até a mão
             curl=g.get('curl',(62,74,42)); kax=(B0[:,1])  # dobra em volta da linha dos nós
             for fg in('index','middle','ring','pinky'):
                 acc=0
