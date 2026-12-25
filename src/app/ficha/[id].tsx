@@ -11,6 +11,7 @@ import type { Done, Opened } from '@/components/hold/menu';
 import { Folder } from '@/components/neon';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
+import { BehindGlass } from '@/components/glass';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { landing } from '@/components/training/launch';
@@ -189,90 +190,92 @@ function Ready({ plan, all, uid, activities }: ReadyProps) {
   };
 
   return (
-    <View style={styles.screen}>
-      <ScreenHeader
-        title={plan.name}
-        fallback="/treinos"
-        right={
-          <View style={styles.actions}>
-            {modality === 'gym' && (
-              <Pressable style={({ pressed }) => [styles.edit, pressed && styles.pressed]} onPress={evolve} accessibilityRole="button" accessibilityLabel="Evolução da ficha">
-                <MaterialCommunityIcons name="chart-bar" size={23} color={colors.text} />
+    <BehindGlass>
+      <View style={styles.screen}>
+        <ScreenHeader
+          title={plan.name}
+          fallback="/treinos"
+          right={
+            <View style={styles.actions}>
+              {modality === 'gym' && (
+                <Pressable style={({ pressed }) => [styles.edit, pressed && styles.pressed]} onPress={evolve} accessibilityRole="button" accessibilityLabel="Evolução da ficha">
+                  <MaterialCommunityIcons name="chart-bar" size={23} color={colors.text} />
+                </Pressable>
+              )}
+              <Pressable
+                style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
+                onPress={edit}
+                accessibilityRole="button"
+                accessibilityLabel="Editar ficha">
+                <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
               </Pressable>
-            )}
-            <Pressable
-              style={({ pressed }) => [styles.edit, pressed && styles.pressed]}
-              onPress={edit}
-              accessibilityRole="button"
-              accessibilityLabel="Editar ficha">
-              <MaterialCommunityIcons name="pencil-outline" size={23} color={colors.text} />
-            </Pressable>
-          </View>
-        }
-      />
-      <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.meta}>{meta}</Text>
-        <OpenFolder
-          plan={plan} history={history} meta={meta}
-          menu={(opened, done) => <PlanMenu {...opened} {...done} plan={plan} all={all} uid={uid} onDeleted={() => router.dismissTo('/treinos')} />}
-        />
-
-        <Text style={[card.title, styles.list]} accessibilityRole="header">
-          {words.list}
-        </Text>
-        {plan.exercises.map((e, i) => {
-          const run = plan.modality === 'run';
-          if (modality === 'gym') {
-            return (
-              <LastSets
-                key={`${i}-${e.name}`} exercise={e} combo={comboText(plan.exercises, i)} index={i} history={history} now={now} color={color}
-                onOpen={() => openExercise(e.name)}
-                menu={(opened, done) => <RowMenu {...opened} {...done} options={optionsOf(e, i)} label={`Abrir ${e.name}`} onOpen={() => openExercise(e.name)} />}
-              />
-            );
+            </View>
           }
-          const line = detail(plan, e);
-          return (
-            <Pressable
-              key={`${i}-${e.name}`}
-              style={({ pressed }) => [card.box, styles.row, pressed && styles.pressed]}
-              onPress={() => openExercise(e.name)}
-              disabled={run}
-              accessibilityRole={run ? undefined : 'button'}>
-              <Thumb name={run ? 'Corrida' : e.name} color={color} />
-              <View style={styles.flex}>
-                <Text style={styles.name}>{e.name}</Text>
-                {line !== '' && <Text style={card.text}>{line}</Text>}
-              </View>
-              {!run && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
-            </Pressable>
-          );
-        })}
-        {!words.begin && <Text style={card.text}>Esta ficha é um roteiro para seguir correndo. Para gravar o percurso, toque em Iniciar treino, embaixo das fichas.</Text>}
-      </ScrollView>
+        />
+        <ScrollView contentContainerStyle={styles.content}>
+          <Text style={styles.meta}>{meta}</Text>
+          <OpenFolder
+            plan={plan} history={history} meta={meta}
+            menu={(opened, done) => <PlanMenu {...opened} {...done} plan={plan} all={all} uid={uid} onDeleted={() => router.dismissTo('/treinos')} />}
+          />
 
-      {words.begin && (
-        <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap).delay(220)} style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-          {failed && (
-            <Text style={card.text} accessibilityRole="alert">
-              Não deu para começar o treino. Tente de novo.
-            </Text>
-          )}
-          {other && !mine && <Text style={card.text}>Você tem outro treino aberto. Termine ou apague ele para usar esta ficha.</Text>}
-          {other ? (
-            <Cta label={mine ? 'Continuar treino' : 'Continuar o treino aberto'} icon="play" onPress={() => router.push(workoutScreen(plan.modality))} color={color} />
-          ) : (
-            <Cta label={words.begin} icon={plan.modality === 'gym' ? 'play' : 'check-bold'} onPress={begin} busy={Boolean(uid) && activities.status === 'loading'} disabled={!uid} color={color} />
-          )}
-          {other && !mine && (
-            <TextButton
-              label={confirming ? 'Toque de novo para apagar o outro treino' : 'Apagar o outro e usar esta ficha'}
-              onPress={() => (confirming ? begin() : setConfirming(true))}
-            />
-          )}
-        </Animated.View>
-      )}
-    </View>
+          <Text style={[card.title, styles.list]} accessibilityRole="header">
+            {words.list}
+          </Text>
+          {plan.exercises.map((e, i) => {
+            const run = plan.modality === 'run';
+            if (modality === 'gym') {
+              return (
+                <LastSets
+                  key={`${i}-${e.name}`} exercise={e} combo={comboText(plan.exercises, i)} index={i} history={history} now={now} color={color}
+                  onOpen={() => openExercise(e.name)}
+                  menu={(opened, done) => <RowMenu {...opened} {...done} options={optionsOf(e, i)} label={`Abrir ${e.name}`} onOpen={() => openExercise(e.name)} />}
+                />
+              );
+            }
+            const line = detail(plan, e);
+            return (
+              <Pressable
+                key={`${i}-${e.name}`}
+                style={({ pressed }) => [card.box, styles.row, pressed && styles.pressed]}
+                onPress={() => openExercise(e.name)}
+                disabled={run}
+                accessibilityRole={run ? undefined : 'button'}>
+                <Thumb name={run ? 'Corrida' : e.name} color={color} />
+                <View style={styles.flex}>
+                  <Text style={styles.name}>{e.name}</Text>
+                  {line !== '' && <Text style={card.text}>{line}</Text>}
+                </View>
+                {!run && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />}
+              </Pressable>
+            );
+          })}
+          {!words.begin && <Text style={card.text}>Esta ficha é um roteiro para seguir correndo. Para gravar o percurso, toque em Iniciar treino, embaixo das fichas.</Text>}
+        </ScrollView>
+
+        {words.begin && (
+          <Animated.View entering={reduce ? undefined : SlideInDown.duration(TIME.swap).delay(220)} style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+            {failed && (
+              <Text style={card.text} accessibilityRole="alert">
+                Não deu para começar o treino. Tente de novo.
+              </Text>
+            )}
+            {other && !mine && <Text style={card.text}>Você tem outro treino aberto. Termine ou apague ele para usar esta ficha.</Text>}
+            {other ? (
+              <Cta label={mine ? 'Continuar treino' : 'Continuar o treino aberto'} icon="play" onPress={() => router.push(workoutScreen(plan.modality))} color={color} />
+            ) : (
+              <Cta label={words.begin} icon={plan.modality === 'gym' ? 'play' : 'check-bold'} onPress={begin} busy={Boolean(uid) && activities.status === 'loading'} disabled={!uid} color={color} />
+            )}
+            {other && !mine && (
+              <TextButton
+                label={confirming ? 'Toque de novo para apagar o outro treino' : 'Apagar o outro e usar esta ficha'}
+                onPress={() => (confirming ? begin() : setConfirming(true))}
+              />
+            )}
+          </Animated.View>
+        )}
+      </View>
+    </BehindGlass>
   );
 }
 

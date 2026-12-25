@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 
+import { BehindGlass } from '@/components/glass';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { CatalogList } from '@/components/workouts/picker/catalog-list';
 import { useAuth } from '@/lib/auth';
@@ -19,13 +20,15 @@ export default function ExerciciosScreen() {
   const activities = useMyActivities(user?.uid);
   const sport = sportOf(esporte);
   return (
-    <View style={styles.screen}>
-      <ScreenHeader title="Exercícios" fallback="/treinos" />
-      <CatalogList
-        kind={sport === 'gym' ? 'gym' : 'moves'} history={activities.status === 'ready' ? activities.value : []} color={modalities[sport].color} muscle={MUSCLE_IDS.find((m) => m === musculo)}
-        onPress={(name) => router.push({ pathname: '/exercicio/[id]', params: { id: exerciseId(name), nome: name, esporte: sport } })}
-      />
-    </View>
+    <BehindGlass>
+      <View style={styles.screen}>
+        <ScreenHeader title="Exercícios" fallback="/treinos" />
+        <CatalogList
+          kind={sport === 'gym' ? 'gym' : 'moves'} history={activities.status === 'ready' ? activities.value : []} color={modalities[sport].color} muscle={MUSCLE_IDS.find((m) => m === musculo)}
+          onPress={(name) => router.push({ pathname: '/exercicio/[id]', params: { id: exerciseId(name), nome: name, esporte: sport } })}
+        />
+      </View>
+    </BehindGlass>
   );
 }
 
