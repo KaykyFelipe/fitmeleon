@@ -377,7 +377,7 @@ def abdg(inn):
             pe=P(x*abs(m.ank[q][0]),-m.ank[q][1]+.05,.055); g.box(pe,(.13,.28,.03),None,'aco',.01); g.viga(Vector((p1.x,p1.y,.39)),Vector((pe.x,pe.y+.10,.07)),.03,.045,'frame')
         STACK(-.62)(g,m,t); [(g.cyl(P(x*.27,-.16,.50),P(x*.27,-.04,.50),.019,'rubber'),g.tube([P(x*.12,-.02,.42),P(x*.27,-.02,.42),P(x*.27,-.04,.50)],.013,'frame')) for x in(-1,1)]
     return r
-ex('cadeira-abdutora',lambda t:abd(t),abdg(False),74,15); ex('cadeira-adutora',lambda t:abd(1-t),abdg(True),22,14)
+ex('cadeira-abdutora',lambda t:abd(t),abdg(False),50,15); ex('cadeira-adutora',lambda t:abd(1-t),abdg(True),22,14)
 def calf(t,lean=0,u0=.16,**k):
     p=-14+54*t; b=(.10,u0); an=(b[0]-.145*C(p)+.0,b[1]+.145*S(p)+.045+.0); return dict(hip=(an[0]*.5,an[1]+.981),lean=lean,chest=lean,look=0,foot=dict(at=(.12,*an),pitch=p,toe=-max(0,p),out=6),**k)
 STEP=lambda g,m,t:g.box(P(0,.16,.06),(.62,.26,.115),None,'frame',.015)
@@ -387,7 +387,7 @@ def calfm(g,m,t):
     g.cyl(m.grip['l'],m.grip['r'],.018,'rubber')
 ex('panturrilha-em-pe',lambda t:calf(t,hand=dict(at=(.17,.36,1.60+.10*t),axis=(0,0,1),pole=(.7,.0,-1),flip=1)),lambda g,m,t:(STEP(g,m,t),STACK(.72,0,1.95)(g,m,t),[(g.box(P(x*.17,-m.sh['l'][1]+.02,m.sh['l'][2]+.085),(.12,.26,.07),None,'pad',.028),g.tube([P(x*.17,-m.sh['l'][1]+.12,m.sh['l'][2]+.085),P(x*.17,.42,m.sh['l'][2]+.09),P(x*.13,.70,1.50)],.022,'frame'),g.cyl(Vector(m.grip['l' if x>0 else 'r'])-Vector((0,0,.07)),Vector(m.grip['l' if x>0 else 'r'])+Vector((0,0,.09)),.018,'rubber')) for x in(-1,1)]),142,8)
 ex('panturrilha-em-pe-com-halteres',lambda t:calf(t,hand=sob(.31)),both(STEP,DB((0,1,0))),142,8)
-ex('panturrilha-em-pe-no-smith',lambda t:calf(t,3,hand=BK),both(STEP,SMITH(-.10,True)),142,8)
+ex('panturrilha-em-pe-no-smith',lambda t:calf(t,3,hand=BK),both(STEP,SMITH(-.10,True,2.36)),142,6)
 def scalf(t): p=-14+48*t; b=(.55,.16); an=(b[0]-.145*C(p),b[1]+.145*S(p)+.045); return dict(hip=(0,.60),lean=2,chest=2,look=6,foot=dict(at=(.12,*an),pitch=p,toe=-max(0,p),out=4),hand=dict(at=(.12,.40,an[1]+.63),axis=(1,0,0),pole=(1,-1,.0),flip=-1))
 def scalfg(g,m,t):
     g.box(P(0,0,.465),(.34,.36,.08),None,'pad',.03); g.cyl(P(0,0,.03),P(0,0,.43),.03,'frame'); g.cyl(P(0,0,.05),P(0,.95,.05),.028,'frame'); g.box(P(0,.60,.09),(.52,.18,.10),None,'frame',.015); k=(m.knee['l']+m.knee['r'])/2; f,u=-k[1]-.09,k[2]+.105; g.cyl(P(-.24,f,u),P(.24,f,u),.05,'pad',bev=.02); h=m.gripfu; g.cyl(P(-.20,*h),P(.20,*h),.016); g.cyl(P(0,f,u),P(0,*h),.02,'frame'); g.tube([P(0,.95,.50),P(0,.72,.60),P(0,f,u)],.024,'frame'); g.cyl(P(0,.95,.05),P(0,.95,.50),.028,'frame'); g.cyl(P(-.30,.80,.62),P(.30,.80,.62),.016); [g.anilha(P(x*.17,.80,.62),(x,0,0),.15,.05) for x in(-1,1)]; g.cyl(P(-.26,.95,.03),P(.26,.95,.03),.026,'frame')
@@ -423,7 +423,7 @@ ex('wall-ball',keys((0,WB),(.55,WS),(1,WU)),lambda g,m,t:g.ball((Vector(m.grip['
 ex('kettlebell-swing',keys((0,dict(hip=(-.30,.95),lean=62,chest=58,look=34,foot=dict(at=(.22,0,F),out=16),hand=sag(-44,150,0,s=.035))),(.5,dict(hip=(-.07,1.035),lean=16,chest=14,look=8,foot=dict(at=(.22,0,F),out=16),hand=sag(34,148,0,s=.035))),(1,dict(hip=(.02,1.052),lean=-3,chest=-5,look=0,foot=dict(at=(.22,0,F),out=16),hand=sag(84,148,0,s=.035)))),lambda g,m,t:g.kettle((Vector(m.grip['l'])+Vector(m.grip['r']))/2,down=tuple((Vector(m.grip['l'])+Vector(m.grip['r'])-Vector(m.sh['l'])-Vector(m.sh['r'])).normalized())),70,8)
 BX=lambda f,u,p=0:dict(at=(.14,f,u),pitch=p,out=8,toe=0)
 ARMS=lambda flx,cot,abd=12:sag(flx,cot,abd,neutro=1,flip=1,**SOLTA)
-ex('box-jump',keys((0,dict(hip=(-.56,.68),lean=46,chest=38,look=6,foot=BX(-.28,F),hand=ARMS(-80,158))),(.5,dict(hip=(-.05,1.42),lean=20,chest=14,look=6,foot=BX(.12,.74,18),hand=ARMS(74,108))),(1,dict(hip=(.29,1.06),lean=38,chest=30,look=4,foot=BX(.56,.58),hand=ARMS(58,104)))),lambda g,m,t:(g.box(P(0,.62,.25),(.62,.62,.50),None,'pad',.012),),62,8)
+ex('box-jump',keys((0,dict(hip=(-.56,.68),lean=46,chest=38,look=6,foot=BX(-.28,F),hand=ARMS(-80,158))),(.5,dict(hip=(-.05,1.34),lean=20,chest=14,look=6,foot=BX(.12,.66,18),hand=ARMS(74,108))),(1,dict(hip=(.29,1.06),lean=38,chest=30,look=4,foot=BX(.56,.58),hand=ARMS(58,104)))),lambda g,m,t:(g.box(P(0,.62,.25),(.62,.62,.50),None,'pad',.012),),62,8)
 def rope(g,m,t):
     a=360*t*2-90; l,q=Vector(m.grip['l']),Vector(m.grip['r']); c=(l+q)/2; pts=[l]
     for k in range(1,12):

@@ -269,7 +269,8 @@ export function Stage({ clock, place, full, modality, licks, out: cold }: Props)
   const seam = useDerivedValue(() =>
     seated.get() ? colors.background : interpolateColors(clock.get(), [SHOW.crack + 260, SHOW.blaze - 80], [colors.background, HOT]),
   );
-  const cracked = useDerivedValue(() => (seated.get() ? 0 : 1));
+  // Só entre a primeira rachadura e o estouro: ao repetir, elas não podem piscar inteiras no primeiro quadro.
+  const cracked = useDerivedValue(() => (clock.get() >= SHOW.crack && clock.get() < SHOW.blaze ? 1 : 0));
 
   // ---- a faísca e a língua
   const bait = useDerivedValue(() => {
