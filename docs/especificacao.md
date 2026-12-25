@@ -31,7 +31,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
-- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Conexões de saúde (o que o app pode ler).
+- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o Health Connect (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
@@ -55,7 +55,8 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
 - **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
 - **Idade:** menores de 18 anos não passam da tela de nascimento.
-- **Saúde e lembretes:** a escolha feita aqui é guardada. O pedido do celular para ler a saúde só abre depois de a conta existir e o consentimento estar registrado. Os lembretes ainda não são enviados (etapa 5).
+- **Saúde:** a tela leva o nome do app de cada celular, "Conectar o Apple Saúde?" ou "Conectar o Health Connect?", e diz o que o app vai ler. O botão abre direto a tela de permissão dele. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
+- **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
 - As respostas ainda não mudam nada dentro do app: usar para treino e dieta fica para depois.
 
 ## 3. Telas
@@ -143,7 +144,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
-- **Cartão de saúde:** convida a ligar os passos ou, já ligados, mostra a fonte e os passos de hoje. Só aparece no próprio perfil.
+- **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
@@ -176,7 +177,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Cards.**
 
-- **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Mostra os do dia que a tela está mostrando, e os de hoje andam enquanto ela está aberta. De onde vêm está em Conexões de saúde. Sem nada ligado, o cartão mostra "Conectar"; ligado e sem registro no dia, um traço. O toque abre a folha que liga, troca e desliga. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
+- **Passos:** na cor do tipo aberto, com uma trilha de pegadas. Mostra os do dia que a tela está mostrando, e os de hoje andam enquanto ela está aberta. Sem nada ligado, o cartão mostra "Conectar", e o toque abre direto a tela de permissão do celular. Ligado, o toque leva às Configurações; sem registro no dia, um traço. As dez pegadas acendem com 10.000 passos, número redondo do desenho, não uma recomendação.
 - **Sequência:** a chama e, ao lado, o número de semanas seguidas, na altura do número de passos, com um mini gráfico dos treinos de cada uma das últimas oito semanas. Conta todos os tipos. O toque abre a tela da Sequência.
 
 **Corpo.** Um manequim em 3D, de frente e de costas, no treino ao vivo e no resumo do fim dele. Cada músculo ganha a cor do tipo de treino. Na Evolução, o corpo segue outra conta: séries de musculação no período escolhido.
@@ -321,9 +322,16 @@ Aberta em "Registrar peso", na Evolução.
 - **Seus registros:** cada um com a diferença para o anterior. Tocar corrige, mesmo os antigos; a lixeira pede confirmação e apaga. O peso informado ao criar a conta é o primeiro da lista e também pode ser apagado.
 
 ### Conexões de saúde
-**Passos e calorias: pronto.** Liga pelo cartão Passos, pelo mostrador de Calorias, pelo cartão do Perfil ou em Configurações. A pessoa escolhe uma fonte por vez:
+**Passos e calorias: pronto.** Conectar abre a tela de verdade do celular, sem nenhuma tela do Fitmeleon antes: a do Apple Saúde no iPhone e a do Health Connect no Android. Dá para conectar pelo cadastro, pelo cartão Passos, pelo mostrador de Calorias, pelo cartão do Perfil e pelas Configurações. O resultado vem em um aviso curto no alto.
 
-| Celular | Fonte principal | Se ela não servir |
+**Nas Configurações,** a seção leva o nome do app daquele celular e tem uma chave para cada coisa:
+- **Apple Saúde** (iPhone) ou **Health Connect** (Android): Passos, Calorias dos treinos e um atalho que abre o próprio app. Em um Samsung, também o atalho que abre o Samsung Health, onde a pessoa libera os passos. Se o Health Connect não estiver instalado, a seção oferece instalar.
+- **Neste iPhone** ou **Neste celular:** o contador de passos do próprio aparelho.
+- Os passos vêm de uma fonte por vez: ligar uma desliga a outra. Ligar uma chave abre a tela do celular; se a pessoa não liberar, a chave volta.
+
+O app tenta a primeira fonte; se ela não servir naquele aparelho, abre a segunda no lugar:
+
+| Celular | Primeira fonte | Segunda |
 |---|---|---|
 | iPhone | Apple Saúde, que já junta o iPhone e o relógio sem contar duas vezes | O contador do próprio iPhone, que guarda sete dias. Funciona até no app instalado sem conta paga da Apple |
 | Samsung | Health Connect, que recebe os passos do Samsung Health | O contador do próprio celular |
@@ -331,11 +339,13 @@ Aberta em "Registrar peso", na Evolução.
 | Outras marcas, Android 8 a 13 | O contador do próprio celular | O Health Connect, instalado pela Play Store, para quem usa relógio |
 
 - **Contador do próprio celular no Android:** módulo do projeto, em `modules/step-recorder`, sobre o contador dos Serviços do Google. Conta com o app fechado, não pede conta do Google e guarda dez dias. Só conta a partir do momento em que a pessoa liga. Aparelho sem os Serviços do Google ou sem sensor de passos fica sem o número.
-- **Consentimento:** a folha diz o que o app vai ler, para quê, quem vê e como desligar, antes do pedido do celular. Ele fica registrado em `consents` (`purpose: 'saude'`, com os dados e a fonte). Desligar registra a retirada e para de ler na hora. Quem autorizou passos ao criar a conta já chega com eles ligados.
+- **Consentimento:** o texto do que o app lê aparece no cadastro, em cada chave das Configurações e, no iPhone, dentro da própria tela do Apple Saúde. Fica registrado em `consents` (`purpose: 'saude'`, com as categorias `steps` e `calories` e as fontes), e a leitura só começa depois desse registro. Desligar registra a retirada e para de ler na hora. Quem liberou no cadastro já chega com tudo ligado.
 - **Onde ficam os números:** só no celular. O app lê na hora de mostrar e não grava passos nem calorias da saúde no banco. Eles não entram em post nenhum.
-- **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, a folha diz "Nenhum passo recebido hoje", ensina o que conferir e oferece a outra fonte.
+- **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, a chave Passos diz "Nada chegou hoje" e ensina o que conferir.
+- **A tela do Samsung Health** não abre de dentro do app: a Samsung só libera a leitura direta para parceiros aprovados. Por isso, os passos dele chegam pelo Health Connect.
+- **Fica para depois:** salvar no Apple Saúde os treinos feitos no Fitmeleon e importar atividades de outros apps. Publicar sozinho não entra: a pessoa sempre toca em Postar.
 
-**Falta:** os outros grupos do protótipo, com uma chave para cada um: Treinos, Distância e rotas, Frequência cardíaca, Peso e medidas, Sono. Os dois últimos começam desligados. No iPhone, a chave liga e desliga o uso do dado no Fitmeleon, e não a permissão. O seletor iPhone / Android do protótipo some: o app mostra só o sistema do próprio celular.
+**Falta:** os outros grupos do protótipo, cada um com a sua chave quando o app passar a usar o dado: Distância e rotas, Frequência cardíaca, Peso e medidas, Sono. O cadastro só pede o que já é usado.
 
 ### Telas que faltam desenhar
 - Dieta: registrar refeição e macros

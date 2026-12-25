@@ -6,8 +6,8 @@ import type { PhoneCounter } from './types';
 export const phone: PhoneCounter = {
   days: 7,
   available: () => Pedometer.isAvailableAsync(),
-  start: async () => (await Pedometer.requestPermissionsAsync()).granted,
-  renew: async () => {},
+  allow: async () => (await Pedometer.requestPermissionsAsync()).granted,
+  count: async () => {},
   read: async (from, to) => (await Pedometer.getStepCountAsync(from, to)).steps,
   stop: async () => {},
 };

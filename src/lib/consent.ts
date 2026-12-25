@@ -1,6 +1,7 @@
 import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 
 import { LEGAL_VERSION } from '@/legal/documents';
+import type { HealthPart } from '@/lib/steps/types';
 import { withTimeout } from '@/workouts/save';
 import { firebase } from './firebase';
 
@@ -45,11 +46,14 @@ export async function acceptTerms(uid: string) {
   await batch.commit();
 }
 
-/** Como o consentimento de saúde fica registrado: o que a pessoa liberou e de onde vem. Um registro novo a cada vez que ela liga. */
-export async function grantHealth(uid: string, categories: string[], source: string): Promise<string> {
+/** Como o consentimento de saúde fica registrado: o que a pessoa liberou e de onde vem. Um registro novo a cada mudança. */
+export type HealthGrant = { categories: HealthPart[]; sources: string[] };
+export const healthConsent = (grant: HealthGrant) => ({ purpose: 'saude', textVersion: LEGAL_VERSION, ...grant, grantedAt: serverTimestamp(), withdrawnAt: null });
+
+/** `saved` termina quando o banco confirma. Sem internet, ele falha depois de um tempo. */
+export function grantHealth(uid: string, grant: HealthGrant): { id: string; saved: Promise<void> } {
   const record = doc(collection(firebase().db, 'users', uid, 'consents'));
-  await withTimeout(setDoc(record, { purpose: 'saude', textVersion: LEGAL_VERSION, categories, source, grantedAt: serverTimestamp(), withdrawnAt: null }));
-  return record.id;
+  return { id: record.id, saved: withTimeout(setDoc(record, healthConsent(grant))) };
 }
 
 /** Sem internet, a retirada sobe depois. No aparelho, ela já vale. */

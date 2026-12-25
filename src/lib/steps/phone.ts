@@ -4,8 +4,8 @@ import type { PhoneCounter } from './types';
 export const phone: PhoneCounter = {
   days: 0,
   available: async () => false,
-  start: async () => false,
-  renew: async () => {},
+  allow: async () => false,
+  count: async () => {},
   read: async () => null,
   stop: async () => {},
 };

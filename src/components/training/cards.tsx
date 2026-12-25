@@ -9,12 +9,12 @@ import { Flame } from '@/components/onboarding/art';
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
+import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { streak } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, themed, useTheme } from '@/theme';
 import { weekCounts } from '@/workouts/day';
 import { count } from '@/workouts/describe';
-import { SOURCE } from './health-sheet';
 
 const HEIGHT = 118;
 const FEET = 10;
@@ -64,12 +64,12 @@ function Trail({ lit, color }: { lit: number; color: string }) {
 /** O número de passos: ainda lendo (`undefined`), sem registro neste dia (`null`) ou a contagem. `off`: nada ligado. */
 export type Steps = number | null | undefined | 'off';
 
-/** Passos do dia, na cor do tipo de treino. Sem nenhuma fonte ligada, o cartão convida a conectar; com uma, o toque mostra de onde eles vêm. */
+/** Passos do dia, na cor do tipo de treino. Sem nenhuma fonte ligada, o toque abre a tela de permissão do celular; com uma, as Configurações. */
 export function StepsCard({ steps, color, onPress }: { steps: Steps; color: string; onPress: () => void }) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const n = typeof steps === 'number' ? steps : null;
-  const said = steps === 'off' ? `conectar com o ${SOURCE}` : steps === undefined ? 'lendo' : n === null ? 'sem registro neste dia' : n.toLocaleString('pt-BR');
+  const said = steps === 'off' ? `conectar o ${FIRST[0] === 'health' ? SOURCE : PHONE}` : steps === undefined ? 'lendo' : n === null ? 'sem registro neste dia' : n.toLocaleString('pt-BR');
   return (
     <View style={styles.half}>
       <Tap style={[styles.box, { borderColor: mix(color, colors.card, 0.45) }]} onPress={onPress} accessibilityLabel={`Passos: ${said}`}>

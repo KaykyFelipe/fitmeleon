@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop 
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { useReduceMotion } from '@/lib/motion';
+import { SOURCE } from '@/lib/steps/device';
 import { fonts, mix, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { BEST_OF, type Disc } from '@/workouts/day';
 
@@ -173,7 +174,7 @@ export function DayDiscs({ discs, modality, width, onOpen, onConnect }: Props) {
             disabled={!press}
             accessible
             accessibilityRole={press ? 'button' : undefined}
-            accessibilityLabel={connect ? 'Calorias: conectar com a saúde do celular' : `${label}: ${said}${press ? '. Abrir o treino' : ''}`}>
+            accessibilityLabel={connect ? `Calorias: conectar o ${SOURCE}` : `${label}: ${said}${press ? '. Abrir o treino' : ''}`}>
             <View style={styles.center}>{inside}</View>
             <Text style={styles.label} numberOfLines={1} maxFontSizeMultiplier={1.2}>
               {label}

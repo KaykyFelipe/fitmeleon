@@ -1,12 +1,13 @@
 /** Regras do onboarding, sem interface: ordem das telas, validações e contas. Testes em flow.test.ts. */
 
+import type { Asked } from '@/lib/steps/types';
+
 export type Sex = 'masculino' | 'feminino' | 'nao_dizer';
 export type Goal = 'perder' | 'ganhar' | 'recomposicao' | 'manter' | 'nao_sei';
 export type Modality = 'gym' | 'run' | 'crossfit' | 'home';
 export type Level = 'iniciante' | 'intermediario' | 'avancado';
 export type Muscle = 'peito' | 'ombros' | 'bracos' | 'abdomen' | 'costas' | 'gluteos' | 'pernas' | 'panturrilhas';
 export type BirthDate = { day: number; month: number; year: number };
-export type HealthGroup = 'workouts' | 'distanceRoutes' | 'heartRate' | 'stepsEnergy' | 'weightMeasures' | 'sleep';
 
 export type Answers = {
   name: string;
@@ -37,8 +38,8 @@ export type Answers = {
   restrictions: string[];
   allergies: string[];
   notifications: boolean;
-  healthOptIn: boolean;
-  healthGroups: Record<HealthGroup, boolean>;
+  /** O que a pessoa liberou na tela do Apple Saúde ou do Health Connect. Nada é lido antes de a conta existir. */
+  health: Asked | null;
 };
 
 export const EMPTY_ANSWERS: Answers = {
@@ -67,16 +68,7 @@ export const EMPTY_ANSWERS: Answers = {
   restrictions: [],
   allergies: [],
   notifications: false,
-  healthOptIn: false,
-  // Peso e sono começam desligados (docs/especificacao.md, Conexões de saúde).
-  healthGroups: {
-    workouts: true,
-    distanceRoutes: true,
-    heartRate: true,
-    stepsEnergy: true,
-    weightMeasures: false,
-    sleep: false,
-  },
+  health: null,
 };
 
 const ALL_STEPS = [

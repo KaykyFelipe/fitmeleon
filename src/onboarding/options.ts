@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/onboarding/controls';
-import type { Goal, HealthGroup, Level, Modality, Muscle, Sex } from './flow';
+import type { Goal, Level, Modality, Muscle, Sex } from './flow';
 
 type Option<T extends string = string> = { value: T; label: string; icon: IconName; hint?: string };
 
@@ -96,13 +96,4 @@ export const ALLERGIES = [
   { value: 'lactose', label: 'Lactose' }, { value: 'gluten', label: 'Glúten' }, { value: 'amendoim', label: 'Amendoim' },
   { value: 'castanhas', label: 'Castanhas' }, { value: 'ovo', label: 'Ovo' }, { value: 'soja', label: 'Soja' },
   { value: 'frutos_do_mar', label: 'Frutos do mar' },
-];
-
-export const HEALTH_GROUPS: { value: HealthGroup; label: string; icon: IconName }[] = [
-  { value: 'workouts', label: 'Treinos', icon: 'dumbbell' },
-  { value: 'distanceRoutes', label: 'Distância e rotas', icon: 'map-marker-path' },
-  { value: 'heartRate', label: 'Frequência cardíaca', icon: 'heart-pulse' },
-  { value: 'stepsEnergy', label: 'Passos e energia ativa', icon: 'fire' },
-  { value: 'weightMeasures', label: 'Peso e medidas', icon: 'scale-bathroom' },
-  { value: 'sleep', label: 'Sono', icon: 'sleep' },
 ];

@@ -1,4 +1,5 @@
 import type { Point } from '@/lib/geo';
+import type { HealthPart } from '@/lib/steps/types';
 
 export type HealthSource = 'apple_health' | 'health_connect';
 
@@ -27,8 +28,8 @@ export type ImportedRun = {
 /** Treino gravado por um relógio ou outro app, só com o que a conta das calorias do dia usa. */
 export type HealthWorkout = { startAt: Date; durationS: number; calories: number };
 
-/** O que pedir ao celular: `daily` são os passos e as calorias dos treinos; `workouts`, as corridas com percurso. */
-export type HealthNeed = 'daily' | 'workouts';
+/** O que pedir ao celular: os passos, as calorias dos treinos ou as corridas com percurso. */
+export type HealthNeed = HealthPart | 'workouts';
 
 export type HealthAvailability = 'available' | 'unavailable' | 'needs_update';
 
@@ -36,7 +37,8 @@ export interface HealthService {
   readonly source: HealthSource | null;
   availability(): Promise<HealthAvailability>;
   /**
-   * Pede a leitura, em uma tela só, e devolve o que a pessoa liberou. No iPhone não dá para saber: volta tudo o que foi pedido.
+   * Abre a tela de permissão do próprio Apple Saúde ou Health Connect e devolve o que a pessoa liberou.
+   * No iPhone não dá para saber: volta tudo o que foi pedido.
    * Falha quando o app foi instalado sem acesso ao Apple Saúde.
    */
   requestAccess(needs: HealthNeed[]): Promise<HealthNeed[]>;

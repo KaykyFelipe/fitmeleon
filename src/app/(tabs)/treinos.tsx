@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Dialog, DialogOption } from '@/components/dialog';
+import { useConnect } from '@/components/health/connect';
 import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { useCard } from '@/components/profile/card';
@@ -18,7 +19,6 @@ import { StepsCard, StreakMini } from '@/components/training/cards';
 import { DayBar } from '@/components/training/day-bar';
 import { DayDiscs } from '@/components/training/day-discs';
 import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
-import { HealthSheet } from '@/components/training/health-sheet';
 import { Light } from '@/components/training/light';
 import { Bloom, SportPage, type Rect } from '@/components/training/sport-page';
 import { RunButton } from '@/components/workouts/run/run-button';
@@ -26,7 +26,7 @@ import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
 import { withCalories } from '@/lib/steps/daily';
-import { useDaySteps, useHealthWorkouts, useStepLink } from '@/lib/steps/store';
+import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
@@ -167,7 +167,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const [ago, setAgo] = useState(0);
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
-  const [sheet, setSheet] = useState<'health' | 'new' | null>(null);
+  const [sheet, setSheet] = useState<'new' | null>(null);
   const [sorting, setSorting] = useState(false);
   const [swiped, setSwiped] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -200,8 +200,11 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const all = activities.status === 'ready' ? activities.value : [];
   const list = all.filter((a) => a.modality === sport);
   const day = addDays(now, -ago);
-  const link = useStepLink(uid);
+  const link = useHealthLink(uid);
+  const connect = useConnect(uid, color);
   const steps = useDaySteps(link, day);
+  // Enquanto lê o que está ligado, o cartão espera em vez de convidar.
+  const linked = link === undefined || Boolean(link?.steps);
   const workouts = useHealthWorkouts(link);
   const [last] = onDay(list, day);
   const mine = plans.status === 'ready' ? rotation(ofSport(plans.value, sport), list) : [];
@@ -261,7 +264,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
                 modality={sport}
                 width={width}
                 onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
-                onConnect={link === null ? () => setSheet('health') : undefined}
+                onConnect={link === null ? () => void connect() : undefined}
               />
             </View>
 
@@ -325,13 +328,15 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
                 Cards
               </Text>
               <View style={styles.cards}>
-                <StepsCard key={ago} steps={demo ? demoSteps(day) : link === null ? 'off' : steps} color={color} onPress={() => setSheet('health')} />
+                <StepsCard
+                  key={ago} steps={demo ? demoSteps(day) : linked ? steps : 'off'} color={color}
+                  onPress={() => (linked ? router.push('/configuracoes') : void connect())}
+                />
                 <StreakMini activities={all} now={now} />
               </View>
             </View>
           </Animated.View>
 
-          <HealthSheet visible={sheet === 'health'} onClose={() => setSheet(null)} color={color} uid={uid} />
           {free && (
             <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
               {freeLetter(mine) ? (

@@ -2,4 +2,8 @@
   <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
   <!-- Até o Android 9, a permissão é esta, dada na instalação. -->
   <uses-permission android:name="com.google.android.gms.permission.ACTIVITY_RECOGNITION" android:maxSdkVersion="28" />
+  <!-- Sem esta linha, o Android não deixa o app saber se o Samsung Health está instalado. -->
+  <queries>
+    <package android:name="com.sec.android.app.shealth" />
+  </queries>
 </manifest>

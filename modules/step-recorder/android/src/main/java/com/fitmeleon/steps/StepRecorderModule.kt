@@ -2,6 +2,7 @@ package com.fitmeleon.steps
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.GoogleApiAvailability
@@ -38,6 +39,14 @@ class StepRecorderModule : Module() {
       services == ConnectionResult.SUCCESS && context.packageManager.hasSystemFeature(PackageManager.FEATURE_SENSOR_STEP_COUNTER)
     }
 
+    // O Samsung Health só manda os passos para o Health Connect depois que a pessoa libera dentro dele.
+    Function("hasSamsungHealth") { samsungHealth() != null }
+
+    Function("openSamsungHealth") {
+      samsungHealth()?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+      Unit
+    }
+
     // Repetir não faz mal: o Google pede para renovar a inscrição quando o app abre.
     AsyncFunction("start") { promise: Promise ->
       client.subscribe(LocalDataType.TYPE_STEP_COUNT_DELTA).settle(promise) { null }
@@ -60,6 +69,8 @@ class StepRecorderModule : Module() {
       }
     }
   }
+
+  private fun samsungHealth(): Intent? = context.packageManager.getLaunchIntentForPackage("com.sec.android.app.shealth")
 
   private fun <T> Task<T>.settle(promise: Promise, answer: (T) -> Any?) {
     addOnSuccessListener { result ->

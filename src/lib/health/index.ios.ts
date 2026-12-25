@@ -6,14 +6,14 @@ import {
   WorkoutActivityType,
   type Quantity,
 } from '@kingstinct/react-native-healthkit';
-
 import { Linking } from 'react-native';
 
 import type { HealthNeed, HealthService, ImportedRun } from './types';
 
 const STEPS = 'HKQuantityTypeIdentifierStepCount';
 const READ_TYPES = {
-  daily: [STEPS, 'HKWorkoutTypeIdentifier', 'HKQuantityTypeIdentifierActiveEnergyBurned'],
+  steps: [STEPS],
+  calories: ['HKWorkoutTypeIdentifier', 'HKQuantityTypeIdentifierActiveEnergyBurned'],
   workouts: ['HKWorkoutTypeIdentifier', 'HKWorkoutRouteTypeIdentifier', 'HKQuantityTypeIdentifierDistanceWalkingRunning', 'HKQuantityTypeIdentifierActiveEnergyBurned'],
 } as const satisfies Record<HealthNeed, readonly string[]>;
 
@@ -54,7 +54,7 @@ export const health: HealthService = {
 
   availability: async () => ((await isHealthDataAvailableAsync()) ? 'available' : 'unavailable'),
 
-  // A Apple não diz ao app se a leitura foi negada: `true` só significa que a pergunta foi feita.
+  // A Apple não diz ao app se a leitura foi negada: o sim dela só significa que a pergunta foi feita.
   requestAccess: async (needs) => ((await requestAuthorization({ toRead: [...new Set(needs.flatMap((n) => [...READ_TYPES[n]]))] })) ? needs : []),
 
   // Por dias, como no app Saúde: o que atravessa a meia-noite é dividido entre os dois dias.

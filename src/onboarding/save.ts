@@ -3,9 +3,9 @@ import { useEffect, useRef } from 'react';
 
 import { LEGAL_VERSION } from '@/legal/documents';
 import { useAuth } from '@/lib/auth';
+import { healthConsent } from '@/lib/consent';
 import { firebase } from '@/lib/firebase';
-import { health, type HealthNeed } from '@/lib/health';
-import { adoptHealth } from '@/lib/steps/store';
+import { adopt, grantFor } from '@/lib/steps/store';
 import { useDraft } from './draft';
 import { answersToSave, type Answers } from './flow';
 
@@ -14,39 +14,19 @@ async function saveOnboarding(uid: string, answers: Answers): Promise<string | n
   const { db } = firebase();
   const batch = writeBatch(db);
   const { general, body } = answersToSave(answers);
-  const consent = (purpose: string, extra: object = {}) => {
-    const record = doc(collection(db, 'users', uid, 'consents'));
-    batch.set(record, {
-      purpose,
-      textVersion: LEGAL_VERSION,
-      grantedAt: serverTimestamp(),
-      withdrawnAt: null,
-      ...extra,
-    });
-    return record.id;
-  };
-
   batch.set(doc(db, 'users', uid, 'private', 'onboarding'), { ...general, updatedAt: serverTimestamp() });
   if (body) {
     batch.set(doc(db, 'users', uid, 'private', 'body'), { ...body, updatedAt: serverTimestamp() });
-    consent('dados_corpo');
+    batch.set(doc(collection(db, 'users', uid, 'consents')), { purpose: 'dados_corpo', textVersion: LEGAL_VERSION, grantedAt: serverTimestamp(), withdrawnAt: null });
   }
   let health: string | null = null;
-  if (answers.healthOptIn) {
-    const categories = Object.entries(answers.healthGroups).filter(([, on]) => on).map(([name]) => name);
-    health = consent('saude', { categories });
+  if (answers.health) {
+    const record = doc(collection(db, 'users', uid, 'consents'));
+    batch.set(record, healthConsent(grantFor(answers.health)));
+    health = record.id;
   }
   await batch.commit();
   return health;
-}
-
-/** O consentimento já está gravado: agora o celular pode abrir o pedido dele, em uma tela só. */
-async function openHealth(uid: string, groups: Answers['healthGroups'], consentId: string) {
-  const needs: HealthNeed[] = [];
-  if (groups.stepsEnergy) needs.push('daily');
-  if (groups.workouts || groups.distanceRoutes) needs.push('workouts');
-  if (needs.length === 0 || (await health.availability()) !== 'available') return;
-  if ((await health.requestAccess(needs)).includes('daily')) adoptHealth(uid, consentId);
 }
 
 /** Leva as respostas para a conta assim que a pessoa aceita os termos. Se falhar, tenta de novo ao reabrir o app. */
@@ -62,9 +42,10 @@ export function useSaveOnboarding() {
     saving.current = true;
     claim(uid);
     saveOnboarding(uid, answers)
-      .then(async (consentId) => {
+      .then((consentId) => {
         clear();
-        if (consentId) await openHealth(uid, answers.healthGroups, consentId);
+        // A pessoa já liberou a leitura na tela do celular. Com o consentimento gravado, ela começa.
+        if (consentId && answers.health) adopt(uid, answers.health, consentId);
       })
       .catch((e: unknown) => console.warn('Onboarding ainda não foi salvo; as respostas continuam neste aparelho.', e))
       .finally(() => {

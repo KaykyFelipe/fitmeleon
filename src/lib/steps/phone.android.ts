@@ -12,20 +12,14 @@ type StepRecorder = {
 };
 const recorder = requireOptionalNativeModule<StepRecorder>('StepRecorder');
 
-/** Até o Android 9, a permissão vem com a instalação. */
-const allowed = async () =>
-  Number(Platform.Version) < 29 || (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACTIVITY_RECOGNITION)) === PermissionsAndroid.RESULTS.GRANTED;
-
 /** Só conta daqui para a frente: antes de ligar, não há registro. */
 export const phone: PhoneCounter = {
   days: 10,
   available: async () => recorder?.isAvailable() ?? false,
-  start: async () => {
-    if (!recorder || !(await allowed())) return false;
-    await recorder.start();
-    return true;
-  },
-  renew: async () => recorder?.start(),
+  // Até o Android 9, a permissão vem com a instalação.
+  allow: async () =>
+    Number(Platform.Version) < 29 || (await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACTIVITY_RECOGNITION)) === PermissionsAndroid.RESULTS.GRANTED,
+  count: async () => recorder?.start(),
   read: async (from, to) => recorder?.read(from.getTime(), to.getTime()) ?? null,
   stop: async () => recorder?.stop(),
 };

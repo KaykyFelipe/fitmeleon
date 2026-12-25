@@ -15,9 +15,9 @@ import type { HealthNeed, HealthService, ImportedRun, RouteStatus } from './type
 
 const RUN_TYPES: number[] = [ExerciseType.RUNNING, ExerciseType.RUNNING_TREADMILL];
 
-/** O primeiro de cada lista é o principal: sem ele, a conexão não serve. */
 const READ_TYPES = {
-  daily: ['Steps', 'ExerciseSession', 'TotalCaloriesBurned'],
+  steps: ['Steps'],
+  calories: ['ExerciseSession', 'TotalCaloriesBurned'],
   workouts: ['ExerciseSession', 'Distance', 'TotalCaloriesBurned'],
 } as const satisfies Record<HealthNeed, readonly Permission['recordType'][]>;
 
@@ -42,7 +42,8 @@ export const health: HealthService = {
     const types = [...new Set(needs.flatMap((n) => [...READ_TYPES[n]]))];
     const granted = await requestPermission(types.map((recordType) => ({ accessType: 'read' as const, recordType })));
     const has = (type: string) => granted.some((p) => 'recordType' in p && p.recordType === type);
-    return needs.filter((n) => has(READ_TYPES[n][0]));
+    // Na corrida, distância e calorias são um extra: basta o treino.
+    return needs.filter((n) => (n === 'workouts' ? has('ExerciseSession') : READ_TYPES[n].every(has)));
   },
 
   // A soma do Health Connect junta o Samsung Health, o relógio e o contador do Android 14 sem repetir nenhum passo.

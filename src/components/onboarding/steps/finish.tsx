@@ -1,16 +1,19 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useEffect, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { AccountForm } from '@/components/account-form';
 import { askNotifications, canNotify } from '@/lib/notifications';
+import { FIRST, SOURCE } from '@/lib/steps/device';
+import { ask, stepSources } from '@/lib/steps/store';
+import type { StepSource } from '@/lib/steps/types';
 import { useDraft } from '@/onboarding/draft';
-import { firstName, type HealthGroup } from '@/onboarding/flow';
-import { HEALTH_GROUPS, MODALITY_OPTIONS } from '@/onboarding/options';
-import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { firstName } from '@/onboarding/flow';
+import { MODALITY_OPTIONS } from '@/onboarding/options';
+import { fonts, themed, useTheme } from '@/theme';
 import { Chameleon } from '../chameleon';
+import type { IconName } from '../controls';
 import { WriteOn } from '../handwriting';
 import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
@@ -58,78 +61,90 @@ export function NotificationsStep() {
   );
 }
 
-const HUB = 164;
-const ORBIT = 62;
-const NODE = 38;
+const HUB = 230;
+const ORBIT = 84;
+const NODE = 44;
+const NODE_W = 80;
+const LABEL = 20;
 
-/** Camaleão no centro, ligado a cada tipo de dado. A linha só acende quando a chave está ligada. */
-function HealthHub({ groups, color }: { groups: Record<HealthGroup, boolean>; color: string }) {
+const READS: { icon: IconName; label: string }[] = [
+  { icon: 'shoe-print', label: 'Passos' },
+  { icon: 'dumbbell', label: 'Treinos' },
+  { icon: 'fire', label: 'Calorias' },
+];
+
+/** Camaleão no centro, ligado a cada dado que o app vai ler. */
+function HealthHub({ reads, color }: { reads: typeof READS; color: string }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const nodes = HEALTH_GROUPS.map((g, i) => {
-    const angle = (i / HEALTH_GROUPS.length) * Math.PI * 2 - Math.PI / 2;
-    return { ...g, x: HUB / 2 + Math.cos(angle) * ORBIT, y: HUB / 2 + Math.sin(angle) * ORBIT, on: groups[g.value] };
+  const nodes = reads.map((r, i) => {
+    const angle = (i / reads.length) * Math.PI * 2 - Math.PI / 2;
+    return { ...r, x: HUB / 2 + Math.cos(angle) * ORBIT, y: HUB / 2 + Math.sin(angle) * ORBIT };
   });
   return (
     <View style={styles.hub} aria-hidden>
       <Svg width={HUB} height={HUB} style={StyleSheet.absoluteFill}>
         {nodes.map((n) => (
-          <Line key={n.value} x1={HUB / 2} y1={HUB / 2} x2={n.x} y2={n.y} stroke={n.on ? color : colors.cardBorder} strokeWidth={2} strokeDasharray={n.on ? undefined : '3 6'} />
+          <Line key={n.label} x1={HUB / 2} y1={HUB / 2} x2={n.x} y2={n.y} stroke={color} strokeWidth={2} />
         ))}
       </Svg>
       <View style={styles.hubCenter}>
-        <Chameleon size={40} color={color} />
+        <Chameleon size={52} color={color} />
       </View>
       {nodes.map((n, i) => (
-        <Reveal key={n.value} index={i + 4} pop style={[styles.node, { left: n.x - NODE / 2, top: n.y - NODE / 2 }]}>
-          <View style={[styles.nodeCircle, { borderColor: n.on ? color : colors.cardBorder }]}>
-            <MaterialCommunityIcons name={n.icon} size={18} color={n.on ? color : colors.textSecondary} />
+        <Reveal key={n.label} index={i + 4} pop style={[styles.node, i === 0 ? styles.above : null, { left: n.x - NODE_W / 2, top: n.y - NODE / 2 - (i === 0 ? LABEL : 0) }]}>
+          <View style={[styles.nodeCircle, { borderColor: color }]}>
+            <MaterialCommunityIcons name={n.icon} size={20} color={color} />
           </View>
+          <Text style={[styles.nodeLabel, { color: colors.text }]} maxFontSizeMultiplier={1.2}>
+            {n.label}
+          </Text>
         </Reveal>
       ))}
     </View>
   );
 }
 
-function Toggle({ label, on, color, onPress }: { label: string; on: boolean; color: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  const styles = useStyles();
-  return (
-    <Pressable style={styles.toggleRow} onPress={onPress} accessibilityRole="switch" aria-checked={on} accessibilityLabel={label}>
-      <Text style={styles.toggleLabel}>{label}</Text>
-      <Animated.View style={[styles.toggle, { backgroundColor: on ? color : colors.cardBorder, transitionProperty: 'backgroundColor', transitionDuration: 200 }]}>
-        <Animated.View style={[styles.knob, { transform: [{ translateX: on ? 20 : 0 }], transitionProperty: 'transform', transitionDuration: 200 }]} />
-      </Animated.View>
-    </Pressable>
-  );
-}
-
+/** O botão abre direto a tela do Apple Saúde, no iPhone, ou a do Health Connect, no Android. Sem nenhum dos dois, a permissão do contador do celular. */
 export function HealthStep() {
   const styles = useStyles();
-  const { answers, set, next, color } = useStep();
-  const groups = answers.healthGroups;
-  const any = Object.values(groups).some(Boolean);
+  const { next, color } = useStep();
+  const [source, setSource] = useState<StepSource | null>(null);
+  const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    void stepSources().then((can) => {
+      if (alive) setSource(FIRST.find((s) => (s === 'health' ? can.health === 'available' : can.phone)) ?? FIRST[0]);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const phone = source === 'phone';
+  const connect = async () => {
+    if (asking) return;
+    setAsking(true);
+    // Negar no celular não trava o caminho.
+    const asked = await ask(['steps', 'calories']).catch(() => null);
+    setAsking(false);
+    next({ health: asked && asked.parts.length > 0 ? asked : null });
+  };
   return (
     <Step
-      eyebrow="Só leitura. Nada é publicado sozinho."
-      title="Conectar o Apple Saúde ou o Health Connect?"
-      cta={any ? 'Autorizo o que está ligado' : 'Continuar sem conectar'}
-      onCta={() => next({ healthOptIn: any })}
-      skip={{ label: 'Agora não', onPress: () => next({ healthOptIn: false }) }}>
+      eyebrow="Só leitura. Só você vê."
+      title={phone ? 'Posso contar seus passos?' : `Conectar o ${SOURCE}?`}
+      cta={phone ? 'Pode contar' : `Conectar o ${SOURCE}`}
+      onCta={connect}
+      skip={{ label: 'Agora não', onPress: () => next({ health: null }) }}>
       <Reveal index={2}>
-        <HealthHub groups={groups} color={color} />
+        <Text style={styles.small}>
+          {phone
+            ? 'O próprio celular conta, mesmo com o app fechado. Os números ficam nele, e dá para desligar quando quiser.'
+            : 'Ao conectar, você autoriza o Fitmeleon a ler seus passos, seus treinos e as calorias deles para mostrar o seu dia. Os números ficam no celular, nada é publicado sozinho, e dá para desligar quando quiser.'}
+        </Text>
       </Reveal>
       <Reveal index={3}>
-        <View style={styles.toggles}>
-          {HEALTH_GROUPS.map((g) => (
-            <Toggle key={g.value} label={g.label} on={groups[g.value]} color={color} onPress={() => set({ healthGroups: { ...groups, [g.value]: !groups[g.value] } })} />
-          ))}
-        </View>
-      </Reveal>
-      <Reveal index={4}>
-        <Text style={styles.small}>
-          O celular ainda confirma com você depois de criar a conta. Dá para desligar quando quiser.
-        </Text>
+        <HealthHub reads={phone ? READS.slice(0, 1) : READS} color={color} />
       </Reveal>
     </Step>
   );
@@ -173,16 +188,14 @@ const useStyles = themed(({ colors }) => ({
   pushText: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.text },
   hub: { width: HUB, height: HUB, alignSelf: 'center' },
   hubCenter: {
-    position: 'absolute', left: HUB / 2 - 28, top: HUB / 2 - 28, width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center',
+    position: 'absolute', left: HUB / 2 - 36, top: HUB / 2 - 36, width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center',
     backgroundColor: colors.background,
   },
-  node: { position: 'absolute' },
+  node: { position: 'absolute', width: NODE_W, alignItems: 'center', gap: 4 },
+  /** O nome do dado de cima vai por cima dele, para a linha não passar no meio. */
+  above: { flexDirection: 'column-reverse' },
+  nodeLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: LABEL - 4 },
   nodeCircle: { width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
-  toggles: { borderRadius: 18, borderWidth: 1, borderColor: colors.cardBorder, backgroundColor: colors.card, paddingHorizontal: 16 },
-  toggleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH },
-  toggleLabel: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
-  toggle: { width: 48, height: 28, borderRadius: 14, padding: 4 },
-  knob: { width: 20, height: 20, borderRadius: 10, backgroundColor: '#ffffff' },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 10, height: 10, borderRadius: 5 },
 }));
