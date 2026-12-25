@@ -27,6 +27,8 @@ def keys(*k):
     """Várias poses em sequência, sem parar em cada uma."""
     T=[a for a,_ in k]
     def junta(v,t):
+        if any(isinstance(x,dict) and 'at' in x for x in v): # pé sem inclinação escrita está plano no chão, também aqui
+            tem=[k for k in('pitch','toe') if any(x and k in x for x in v)]; v=[x and ({**{k:0 for k in tem},**x} if 'free' not in x else x) for x in v]
         cheio=[x for x in v if x is not None]
         if not isinstance(cheio[0],(dict,tuple)) : return curva(t,[(a,x) for a,x in zip(T,v) if x is not None])
         # quem falta em uma pose repete a mais próxima
@@ -377,7 +379,7 @@ def abdg(inn):
             pe=P(x*abs(m.ank[q][0]),-m.ank[q][1]+.05,.055); g.box(pe,(.13,.28,.03),None,'aco',.01); g.viga(Vector((p1.x,p1.y,.39)),Vector((pe.x,pe.y+.10,.07)),.03,.045,'frame')
         STACK(-.62)(g,m,t); [(g.cyl(P(x*.27,-.16,.50),P(x*.27,-.04,.50),.019,'rubber'),g.tube([P(x*.12,-.02,.42),P(x*.27,-.02,.42),P(x*.27,-.04,.50)],.013,'frame')) for x in(-1,1)]
     return r
-ex('cadeira-abdutora',lambda t:abd(t),abdg(False),50,15); ex('cadeira-adutora',lambda t:abd(1-t),abdg(True),22,14)
+ex('cadeira-abdutora',lambda t:abd(t),abdg(False),62,15); ex('cadeira-adutora',lambda t:abd(1-t),abdg(True),22,14)
 def calf(t,lean=0,u0=.16,**k):
     p=-14+54*t; b=(.10,u0); an=(b[0]-.145*C(p)+.0,b[1]+.145*S(p)+.045+.0); return dict(hip=(an[0]*.5,an[1]+.981),lean=lean,chest=lean,look=0,foot=dict(at=(.12,*an),pitch=p,toe=-max(0,p),out=6),**k)
 STEP=lambda g,m,t:g.box(P(0,.16,.06),(.62,.26,.115),None,'frame',.015)
