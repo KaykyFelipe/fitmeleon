@@ -53,6 +53,9 @@ example
 # .ipa que serve de base para `npm run ipa`
 .ipa/
 
+# o que a compilação do Android deixa nos módulos do projeto
+modules/*/android/build/
+
 # motor de desenho do navegador, copiado por `npm run web`
 public/canvaskit.wasm
 

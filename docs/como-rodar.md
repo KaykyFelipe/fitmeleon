@@ -46,6 +46,7 @@ O mapa é uma biblioteca nativa: precisa de um app novo no celular. Sem o token,
   ```
   Instale o app gerado no celular e depois rode `npx expo start` para carregar o código. Quando um pull request traz uma biblioteca nativa nova, como o Skia, o `expo-haptics`, o mapa, o contador de passos e os sons, gere e instale de novo.
 - **No iPhone sem conta paga da Apple:** siga `docs/instalar-no-iphone.md`.
+- **No Android, com o app completo:** siga `docs/instalar-no-android.md`.
 - **Testar a leitura da saúde e os passos:** siga `docs/prova-saude.md`.
 
 ## 7. Verificações
