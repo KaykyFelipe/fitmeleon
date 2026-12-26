@@ -1,4 +1,4 @@
-// Traz as novidades do GitHub antes de gerar o .ipa, sem perder o que a pessoa mudou na pasta e ainda não enviou.
+// Traz as novidades do GitHub antes de gerar o .ipa ou o .apk, sem perder o que a pessoa mudou na pasta e ainda não enviou.
 import { spawnSync } from 'node:child_process';
 
 /** Atualiza a pasta `raiz`. Devolve `mudou` e, quando algo impede, o `aviso` ou o `erro` para mostrar. */
@@ -9,7 +9,7 @@ export function atualizar(raiz) {
   };
   const contar = (intervalo) => Number(git('rev-list', '--count', intervalo).texto);
 
-  if (!git('fetch', 'origin').ok) return { aviso: 'Não deu para falar com o GitHub. O .ipa sai com o código que já está nesta pasta.' };
+  if (!git('fetch', 'origin').ok) return { aviso: 'Não deu para falar com o GitHub. O app sai com o código que já está nesta pasta.' };
   const novos = contar('HEAD..origin/main');
   if (!novos) return {};
 
@@ -25,7 +25,7 @@ export function atualizar(raiz) {
     const rascunho = git('merge-tree', '--write-tree', '--name-only', '--no-messages', 'origin/main', locais);
     if (!rascunho.ok) {
       const arquivos = rascunho.texto.split('\n').slice(1).map((nome) => `  - ${nome}`).join('\n');
-      return { erro: `Você e o GitHub mudaram as mesmas linhas:\n${arquivos}\nNada foi alterado. Resolva esses arquivos, ou gere sem atualizar: npm run ipa -- --sem-atualizar` };
+      return { erro: `Você e o GitHub mudaram as mesmas linhas:\n${arquivos}\nNada foi alterado. Resolva esses arquivos, ou gere sem atualizar: npm run ${process.env.npm_lifecycle_event ?? 'ipa'} -- --sem-atualizar` };
     }
   }
   const juntou = git('merge', '--ff-only', '--autostash', 'origin/main');
