@@ -156,6 +156,12 @@
 | 26/12/2026 | No treino ao vivo, deslizar a série para a esquerda exclui, com desfazer, no iPhone e no Android. | Cliente |
 | 26/12/2026 | O descanso é escolhido em uma roda que gira com o dedo. | Cliente |
 | 26/12/2026 | Os três pontos do exercício abrem o menu de vidro, com as opções em grupos. | Cliente |
+| 26/12/2026 | A tela de cada tipo de treino perde o botão de quatro pontos. Volta-se arrastando para a direita ou tocando em Treinos. | Cliente |
+| 26/12/2026 | A seta do treino ao vivo minimiza em uma barra em cima das abas, com o treino contando. Substitui o pop-up de pausar ou terminar que ela abria. | Cliente |
+| 26/12/2026 | O menu do exercício ganha Substituir. O que já foi feito fica com o exercício antigo. | Cliente pediu a opção; o destino das séries feitas é proposta do desenvolvimento |
+| 26/12/2026 | Substituir, tirar, adicionar ou mudar o número de séries no treino pergunta, ao salvar, se a ficha muda também. Substitui a regra de que tirar no treino não conta. | Cliente |
+| 26/12/2026 | O ícone do app passa a ser o rosto em neon, no lugar do verde. Substitui a decisão de não mudar o ícone. A tela de entrada e as Configurações também usam a logo em neon. | Cliente |
+| 26/12/2026 | O app ganha uma abertura animada de 2,2 segundos, em que o camaleão acende, levanta a barra e a pessoa entra pelo olho dele. | Cliente pediu algo criativo, de 2 a 3 segundos; o desenho é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
@@ -166,7 +172,6 @@
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |
 | O nome do responsável entra nos termos e na política? | Confirmar com o advogado: a LGPD (art. 9º) pede que o controlador seja identificado. |
 | Quais são os links do app na App Store e no Google Play? | Preencher em `site/config.mjs` quando o app for publicado. |
-| O ícone e a abertura do app também trocam para a logo nova? | Trocar, para o app e o site mostrarem a mesma marca. Precisa do arquivo original do rosto, em SVG ou PNG grande. |
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
 | O dia de descanso quebra a sequência? | Hoje quebra. Quem treina três vezes por semana nunca passa de um ou dois dias. Vale deixar os dias de descanso da rotina fora da conta. |
 | A Política de Privacidade cita os passos? | Incluir. Hoje ela lista treinos, percursos, distância e calorias; os passos aparecem só no cadastro, nas Configurações e na tela do Apple Saúde. Mudar o texto pede um novo aceite a todas as pessoas, no app e no site. |
