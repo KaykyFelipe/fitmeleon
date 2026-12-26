@@ -1455,6 +1455,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/triceps-na-maquina-first.webp'), require('@/assets/moves/triceps-na-maquina-first-lit.webp')],
     still: [require('@/assets/moves/triceps-na-maquina-still.webp'), require('@/assets/moves/triceps-na-maquina-still-lit.webp')],
   },
+  'triceps-na-fita': {
+    sheets: [
+      [require('@/assets/moves/triceps-na-fita.webp'), require('@/assets/moves/triceps-na-fita-lit.webp')],
+      [require('@/assets/moves/triceps-na-fita-2.webp'), require('@/assets/moves/triceps-na-fita-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-na-fita-first.webp'), require('@/assets/moves/triceps-na-fita-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-na-fita-still.webp'), require('@/assets/moves/triceps-na-fita-still-lit.webp')],
+  },
   'mergulho-no-banco': {
     sheets: [
       [require('@/assets/moves/mergulho-no-banco.webp'), require('@/assets/moves/mergulho-no-banco-lit.webp')],
@@ -1462,6 +1470,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/mergulho-no-banco-first.webp'), require('@/assets/moves/mergulho-no-banco-first-lit.webp')],
     still: [require('@/assets/moves/mergulho-no-banco-still.webp'), require('@/assets/moves/mergulho-no-banco-still-lit.webp')],
+  },
+  'mergulho-na-maquina': {
+    sheets: [
+      [require('@/assets/moves/mergulho-na-maquina.webp'), require('@/assets/moves/mergulho-na-maquina-lit.webp')],
+      [require('@/assets/moves/mergulho-na-maquina-2.webp'), require('@/assets/moves/mergulho-na-maquina-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/mergulho-na-maquina-first.webp'), require('@/assets/moves/mergulho-na-maquina-first-lit.webp')],
+    still: [require('@/assets/moves/mergulho-na-maquina-still.webp'), require('@/assets/moves/mergulho-na-maquina-still-lit.webp')],
   },
   'agachamento-livre': {
     sheets: [

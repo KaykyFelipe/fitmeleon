@@ -203,7 +203,7 @@ def HEXA(g,m,t):
     for x in(-1,1): g.cyl(q(.31*x,.36),q(.31*x,-.36),.0145,'metal'); g.cyl(q(.31*x,.07),q(.31*x,-.07),.017,'rubber'); g.cyl(q(.58*x,0),q(.98*x,0),.0245); g.anilha(q(.64*x,0),(x,0,0),.205,.05); g.anilha(q(.70*x,0),(x,0,0),.205,.05)
 HX=lambda f:pend(.31,f,axis=(0,1,0),flip=1,pole=(.3,-1,0))
 ex('levantamento-terra-com-barra-hexagonal',keys((0,pega(dict(hip=(-.30,.6),lean=48,chest=43,look=16,foot=DF,hand=HX(.0)),CHAO,.40,.90)),(.45,dict(hip=(-.24,.86),lean=42,chest=37,look=18,foot=DF,hand=HX(.01))),(1,dict(DU,hand=HX(.015)))),HEXA,125,10)
-ex('levantamento-terra-no-smith',keys((0,pega(dict(DL,hand=pend(.285,.125,pole=(.3,-1,0))),.235)),(.45,dict(DM,hand=pend(.285,.125,pole=(.3,-1,0)))),(1,dict(DU,hip=(-.03,HIP),hand=pend(.285,.125,pole=(.3,-1,0))))),SMITH(.125),125,10)
+ex('levantamento-terra-no-smith',keys((0,pega(dict(DL,hand=pend(.285,.125,pole=(.3,-1,0))),.235)),(.45,dict(DM,hand=pend(.285,.125,pole=(.3,-1,0)))),(1,dict(DU,hip=(-.03,HIP),hand=pend(.285,.125,pole=(.3,-1,0))))),SMITH(.125),125,10,claro=1)
 ex('levantamento-terra-com-elastico',romeno(lambda f:pend(.17,f),.225,.16),BAND((.13,.03,.03)),122,10)
 def STU(t):
     le=2+80*t; h=(-.17*t,HIP-.05*t); a=4+84*t; return dict(hip=h,lean=le,chest=le-3*t,look=le*.6,foot=dict(at=(.09,0,F),out=6,pole=(.05,1,0)),foot2=dict(at=(.11,h[0]-.968*S(a)-.02,h[1]-.968*C(a)),free=22*t,out=2,pole=(0,C(a),-S(a))),hand=pend(.255,.20-.07*t))

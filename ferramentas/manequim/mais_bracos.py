@@ -65,7 +65,7 @@ ex('rolinho-de-punho',liso(ROLO,.4),rolog,52,6)
 # ---- tríceps
 ex('triceps-na-corda',vivo(lambda t:dict(PSH,hand=pd(t,s=.055+.13*max(0,(t-.45)/.55)**1.3,neutro=1,flip=1)),**EMPURRA),CABLE(.68,1.98,'rope',-.16),118,8)
 ex('triceps-na-polia-inversa',vivo(lambda t:dict(PSH,hand=pd(t,s=.17,flip=1)),bend=(10,0,-8),**EMPURRA),CABLE(.68,1.98,'bar',-.16,.26),118,8)
-ex('triceps-unilateral-na-polia',vivo(lambda t:umolado(PSH,hand=pd(t)),bend=(-12,0,10),**EMPURRA),UMPOLIA(.68,1.98,-.16,.22,2.1),60,8)
+ex('triceps-unilateral-na-polia',vivo(lambda t:umolado(PSH,hand=pd(t)),bend=(-12,0,10),**EMPURRA),UMPOLIA(.68,1.98,-.16,.22,2.1),60,8,claro=1)
 COI=dict(KBK,foot=dict(at=(.12,.10,F),out=6),foot2=dict(at=(.12,-.16,F),out=8),hand=sag(0,170,2)); COI=dict(COI,hand2=joelho(COI))
 ex('triceps-coice-na-polia',vivo(lambda t:dict(COI,hand=kk(t)),chest=(3,0,-3),look=(-4,4),reach=(6,-12)),UMPOLIA(1.05,.86,-.10,.24),62,10)
 ex('triceps-frances-unilateral',OVS(lambda t:umolado(OVP,hand=dict(ov(t,.13,46,axis=(1,0,0)),abd=4))),lambda g,m,t:g.dumbbell(m.grip['l'],m.eixo['l']),50,6)
