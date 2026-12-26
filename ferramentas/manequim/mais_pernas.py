@@ -127,13 +127,13 @@ ex('pull-through',vivo(PTH,chest=(0,3,-1)),pthg,58,8)
 def ABP(b0,b1,f): 
     def r(t): b=curva(t,[(0,b0),(1,b1)]); h=(0,1.055); return dict(hip=h,lean=2,chest=2,look=0,tomba=-.10*b,foot=dict(arc(h,0,.925,.105,0,b),at=(.105+.925*S(b),f,h[1]-.925*C(b)),out=4,pole=(0,1,0)),foot2=dict(at=(.09,-.02,F),out=6),hand=WAIST)
     return r
-ex('abducao-na-polia',ABP(-4,33,.09),PEPOLIA((-.98,.10,.16),(-1.16,.10)),14,8)
+ex('abducao-na-polia',ABP(-4,33,.09),PEPOLIA((-.98,.10,.16),(-1.16,.10)),166,8)
 ex('aducao-na-polia',ABP(27,-13,.13),PEPOLIA((1.06,.12,.16),(1.24,.12)),-12,8)
 LADO=dict(hip=(0,HIP),lean=0,chest=0,look=0,tomba=-7,roll=(90,.225,0),hand=dict(ua=(.10,.12,1),fa=(-.55,.05,.80),axis=(0,1,0),flip=1,**SOLTA),hand2=dict(WAIST,at=(.205,.06,1.10)))
 def ABD(t): b=curva(t,[(0,1),(1,40)]); return dict(LADO,tomba=-7-.06*b,foot=dict(at=(.10,.0,F+.005),out=2),foot2=dict(at=(.10+.965*S(b),.0,HIP-.965*C(b)),free=4,out=2,pole=(0,1,0)))
-ex('abducao-deitado',ABD,None,12,14)
+ex('abducao-deitado',ABD,None,168,14)
 def OST(t): b=curva(t,[(0,0),(1,1)]); fo=dict(at=(.095,.02,HIP-.70),free=20,out=2,pole=(0,1,0)); return dict(LADO,foot=fo,foot2=dict(fo,at=(.075,.02,HIP-.70),pole=(1.5*b,1,0)))
-ex('ostra',OST,None,12,20)
+ex('ostra',OST,None,168,20)
 def CLA(t):
     """Um passo para o lado: o pé sai, o corpo vai junto e o elástico estica."""
     k=curva(t,[(0,0),(1,1)]); return dict(hip=(-.17,.86-.012*S(180*t)),side=mix(-.10,.03,k),lean=26,chest=22,look=6,foot=dict(at=(mix(.055,.35,k),0,F+.045*S(180*t)),out=8,pole=(.16,1,0)),foot2=dict(at=(.255,0,F),out=8,pole=(.16,1,0)),hand=dict(at=(.075,.28,1.13),rel=0,axis=(0,.3,1),pole=(1,-.4,-.6),flip=1,curl=(40,50,40)))
@@ -141,7 +141,7 @@ def CLAG(g,m,t):
     p=[]
     for x,q in((1,'l'),(-1,'r')): a,k=Vector(m.ank[q]),Vector(m.knee[q]); d=(k-a).normalized(); c=a+d*.07; p+=[c+Vector((x*.052,0,0)),c]
     l,_,q,_=p; z=Vector((0,.052,0)); g.tube([l-z*.6,l+z*.6,(l+q)/2+z,q+z*.6,q-z*.6,(l+q)/2-z],.012,'band',True)
-ex('caminhada-lateral-com-elastico',CLA,CLAG,18,8)
+ex('caminhada-lateral-com-elastico',CLA,CLAG,162,8)
 # ---- panturrilha
 ex('panturrilha-com-barra',vivo(lambda t:calf(t,3,hand=BK),look=(5,-4)),both(STEP,BACKBAR),142,6)
 ex('panturrilha-livre',vivo(lambda t:calf(t,hand=dict(WAIST,at=(.205,.06+.0,1.17+.10*t))),chest=(2,-2),look=(5,-4)),STEP,142,8)

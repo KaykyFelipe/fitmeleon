@@ -669,6 +669,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/elevacao-frontal-com-elastico-first.webp'), require('@/assets/moves/elevacao-frontal-com-elastico-first-lit.webp')],
     still: [require('@/assets/moves/elevacao-frontal-com-elastico-still.webp'), require('@/assets/moves/elevacao-frontal-com-elastico-still-lit.webp')],
   },
+  'elevacao-com-anilha-acima-da-cabeca': {
+    sheets: [
+      [require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca.webp'), require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-lit.webp')],
+      [require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-2.webp'), require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-first.webp'), require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-still.webp'), require('@/assets/moves/elevacao-com-anilha-acima-da-cabeca-still-lit.webp')],
+  },
   'elevacao-em-y': {
     sheets: [
       [require('@/assets/moves/elevacao-em-y.webp'), require('@/assets/moves/elevacao-em-y-lit.webp')],
@@ -1055,6 +1063,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/remada-na-fita-first.webp'), require('@/assets/moves/remada-na-fita-first-lit.webp')],
     still: [require('@/assets/moves/remada-na-fita-still.webp'), require('@/assets/moves/remada-na-fita-still-lit.webp')],
+  },
+  'agachamento-com-remada-na-polia': {
+    sheets: [
+      [require('@/assets/moves/agachamento-com-remada-na-polia.webp'), require('@/assets/moves/agachamento-com-remada-na-polia-lit.webp')],
+      [require('@/assets/moves/agachamento-com-remada-na-polia-2.webp'), require('@/assets/moves/agachamento-com-remada-na-polia-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-com-remada-na-polia-first.webp'), require('@/assets/moves/agachamento-com-remada-na-polia-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-com-remada-na-polia-still.webp'), require('@/assets/moves/agachamento-com-remada-na-polia-still-lit.webp')],
   },
   'rosca-direta': {
     sheets: [
@@ -1487,6 +1503,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/triceps-tate-first.webp'), require('@/assets/moves/triceps-tate-first-lit.webp')],
     still: [require('@/assets/moves/triceps-tate-still.webp'), require('@/assets/moves/triceps-tate-still-lit.webp')],
   },
+  'jm-press': {
+    sheets: [
+      [require('@/assets/moves/jm-press.webp'), require('@/assets/moves/jm-press-lit.webp')],
+      [require('@/assets/moves/jm-press-2.webp'), require('@/assets/moves/jm-press-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/jm-press-first.webp'), require('@/assets/moves/jm-press-first-lit.webp')],
+    still: [require('@/assets/moves/jm-press-still.webp'), require('@/assets/moves/jm-press-still-lit.webp')],
+  },
   'mergulho-no-banco': {
     sheets: [
       [require('@/assets/moves/mergulho-no-banco.webp'), require('@/assets/moves/mergulho-no-banco-lit.webp')],
@@ -1494,6 +1518,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/mergulho-no-banco-first.webp'), require('@/assets/moves/mergulho-no-banco-first-lit.webp')],
     still: [require('@/assets/moves/mergulho-no-banco-still.webp'), require('@/assets/moves/mergulho-no-banco-still-lit.webp')],
+  },
+  'mergulho-no-chao': {
+    sheets: [
+      [require('@/assets/moves/mergulho-no-chao.webp'), require('@/assets/moves/mergulho-no-chao-lit.webp')],
+      [require('@/assets/moves/mergulho-no-chao-2.webp'), require('@/assets/moves/mergulho-no-chao-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/mergulho-no-chao-first.webp'), require('@/assets/moves/mergulho-no-chao-first-lit.webp')],
+    still: [require('@/assets/moves/mergulho-no-chao-still.webp'), require('@/assets/moves/mergulho-no-chao-still-lit.webp')],
   },
   'mergulho-na-maquina': {
     sheets: [
@@ -1611,6 +1643,42 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     still: [require('@/assets/moves/agachamento-zercher-still.webp'), require('@/assets/moves/agachamento-zercher-still-lit.webp')],
     down: true,
   },
+  'agachamento-hack-com-barra': {
+    sheets: [
+      [require('@/assets/moves/agachamento-hack-com-barra.webp'), require('@/assets/moves/agachamento-hack-com-barra-lit.webp')],
+      [require('@/assets/moves/agachamento-hack-com-barra-2.webp'), require('@/assets/moves/agachamento-hack-com-barra-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-hack-com-barra-first.webp'), require('@/assets/moves/agachamento-hack-com-barra-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-hack-com-barra-still.webp'), require('@/assets/moves/agachamento-hack-com-barra-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-na-maquina': {
+    sheets: [
+      [require('@/assets/moves/agachamento-na-maquina.webp'), require('@/assets/moves/agachamento-na-maquina-lit.webp')],
+      [require('@/assets/moves/agachamento-na-maquina-2.webp'), require('@/assets/moves/agachamento-na-maquina-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-na-maquina-first.webp'), require('@/assets/moves/agachamento-na-maquina-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-na-maquina-still.webp'), require('@/assets/moves/agachamento-na-maquina-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-pendulo': {
+    sheets: [
+      [require('@/assets/moves/agachamento-pendulo.webp'), require('@/assets/moves/agachamento-pendulo-lit.webp')],
+      [require('@/assets/moves/agachamento-pendulo-2.webp'), require('@/assets/moves/agachamento-pendulo-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-pendulo-first.webp'), require('@/assets/moves/agachamento-pendulo-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-pendulo-still.webp'), require('@/assets/moves/agachamento-pendulo-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-com-cinto': {
+    sheets: [
+      [require('@/assets/moves/agachamento-com-cinto.webp'), require('@/assets/moves/agachamento-com-cinto-lit.webp')],
+      [require('@/assets/moves/agachamento-com-cinto-2.webp'), require('@/assets/moves/agachamento-com-cinto-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-com-cinto-first.webp'), require('@/assets/moves/agachamento-com-cinto-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-com-cinto-still.webp'), require('@/assets/moves/agachamento-com-cinto-still-lit.webp')],
+    down: true,
+  },
   'agachamento-com-elastico': {
     sheets: [
       [require('@/assets/moves/agachamento-com-elastico.webp'), require('@/assets/moves/agachamento-com-elastico-lit.webp')],
@@ -1636,6 +1704,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/agachamento-sissy-first.webp'), require('@/assets/moves/agachamento-sissy-first-lit.webp')],
     still: [require('@/assets/moves/agachamento-sissy-still.webp'), require('@/assets/moves/agachamento-sissy-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-pistola-na-fita': {
+    sheets: [
+      [require('@/assets/moves/agachamento-pistola-na-fita.webp'), require('@/assets/moves/agachamento-pistola-na-fita-lit.webp')],
+      [require('@/assets/moves/agachamento-pistola-na-fita-2.webp'), require('@/assets/moves/agachamento-pistola-na-fita-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-pistola-na-fita-first.webp'), require('@/assets/moves/agachamento-pistola-na-fita-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-pistola-na-fita-still.webp'), require('@/assets/moves/agachamento-pistola-na-fita-still-lit.webp')],
     down: true,
   },
   'cadeirinha-na-parede': {
@@ -2141,6 +2218,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/abducao-deitado-first.webp'), require('@/assets/moves/abducao-deitado-first-lit.webp')],
     still: [require('@/assets/moves/abducao-deitado-still.webp'), require('@/assets/moves/abducao-deitado-still-lit.webp')],
   },
+  'abducao-quatro-apoios': {
+    sheets: [
+      [require('@/assets/moves/abducao-quatro-apoios.webp'), require('@/assets/moves/abducao-quatro-apoios-lit.webp')],
+      [require('@/assets/moves/abducao-quatro-apoios-2.webp'), require('@/assets/moves/abducao-quatro-apoios-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abducao-quatro-apoios-first.webp'), require('@/assets/moves/abducao-quatro-apoios-first-lit.webp')],
+    still: [require('@/assets/moves/abducao-quatro-apoios-still.webp'), require('@/assets/moves/abducao-quatro-apoios-still-lit.webp')],
+  },
   'ostra': {
     sheets: [
       [require('@/assets/moves/ostra.webp'), require('@/assets/moves/ostra-lit.webp')],
@@ -2222,6 +2307,13 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/panturrilha-unilateral-first.webp'), require('@/assets/moves/panturrilha-unilateral-first-lit.webp')],
     still: [require('@/assets/moves/panturrilha-unilateral-still.webp'), require('@/assets/moves/panturrilha-unilateral-still-lit.webp')],
   },
+  'panturrilha-no-leg-press': {
+    sheets: [
+      [require('@/assets/moves/panturrilha-no-leg-press.webp'), require('@/assets/moves/panturrilha-no-leg-press-lit.webp')],
+    ],
+    first: [require('@/assets/moves/panturrilha-no-leg-press-first.webp'), require('@/assets/moves/panturrilha-no-leg-press-first-lit.webp')],
+    still: [require('@/assets/moves/panturrilha-no-leg-press-still.webp'), require('@/assets/moves/panturrilha-no-leg-press-still-lit.webp')],
+  },
   'abdominal': {
     sheets: [
       [require('@/assets/moves/abdominal.webp'), require('@/assets/moves/abdominal-lit.webp')],
@@ -2274,6 +2366,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/prancha-reversa-first.webp'), require('@/assets/moves/prancha-reversa-first-lit.webp')],
     still: [require('@/assets/moves/prancha-reversa-still.webp'), require('@/assets/moves/prancha-reversa-still-lit.webp')],
+  },
+  'prancha-com-subida': {
+    sheets: [
+      [require('@/assets/moves/prancha-com-subida.webp'), require('@/assets/moves/prancha-com-subida-lit.webp')],
+      [require('@/assets/moves/prancha-com-subida-2.webp'), require('@/assets/moves/prancha-com-subida-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/prancha-com-subida-first.webp'), require('@/assets/moves/prancha-com-subida-first-lit.webp')],
+    still: [require('@/assets/moves/prancha-com-subida-still.webp'), require('@/assets/moves/prancha-com-subida-still-lit.webp')],
   },
   'abdominal-com-carga': {
     sheets: [
@@ -2356,6 +2456,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/elevacao-de-pernas-deitado-first.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-first-lit.webp')],
     still: [require('@/assets/moves/elevacao-de-pernas-deitado-still.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-still-lit.webp')],
+  },
+  'elevacao-de-joelhos-deitado': {
+    sheets: [
+      [require('@/assets/moves/elevacao-de-joelhos-deitado.webp'), require('@/assets/moves/elevacao-de-joelhos-deitado-lit.webp')],
+      [require('@/assets/moves/elevacao-de-joelhos-deitado-2.webp'), require('@/assets/moves/elevacao-de-joelhos-deitado-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-de-joelhos-deitado-first.webp'), require('@/assets/moves/elevacao-de-joelhos-deitado-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-de-joelhos-deitado-still.webp'), require('@/assets/moves/elevacao-de-joelhos-deitado-still-lit.webp')],
   },
   'elevacao-de-joelhos-na-barra': {
     sheets: [
@@ -2445,6 +2553,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/hollow-hold-first.webp'), require('@/assets/moves/hollow-hold-first-lit.webp')],
     still: [require('@/assets/moves/hollow-hold-still.webp'), require('@/assets/moves/hollow-hold-still-lit.webp')],
   },
+  'hollow-rock': {
+    sheets: [
+      [require('@/assets/moves/hollow-rock.webp'), require('@/assets/moves/hollow-rock-lit.webp')],
+      [require('@/assets/moves/hollow-rock-2.webp'), require('@/assets/moves/hollow-rock-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/hollow-rock-first.webp'), require('@/assets/moves/hollow-rock-first-lit.webp')],
+    still: [require('@/assets/moves/hollow-rock-still.webp'), require('@/assets/moves/hollow-rock-still-lit.webp')],
+  },
   'dragon-flag': {
     sheets: [
       [require('@/assets/moves/dragon-flag.webp'), require('@/assets/moves/dragon-flag-lit.webp')],
@@ -2452,6 +2568,13 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/dragon-flag-first.webp'), require('@/assets/moves/dragon-flag-first-lit.webp')],
     still: [require('@/assets/moves/dragon-flag-still.webp'), require('@/assets/moves/dragon-flag-still-lit.webp')],
+  },
+  'l-sit': {
+    sheets: [
+      [require('@/assets/moves/l-sit.webp'), require('@/assets/moves/l-sit-lit.webp')],
+    ],
+    first: [require('@/assets/moves/l-sit-first.webp'), require('@/assets/moves/l-sit-first-lit.webp')],
+    still: [require('@/assets/moves/l-sit-still.webp'), require('@/assets/moves/l-sit-still-lit.webp')],
   },
   'lenhador-na-polia-alta': {
     sheets: [
@@ -2526,6 +2649,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/burpee-first.webp'), require('@/assets/moves/burpee-first-lit.webp')],
     still: [require('@/assets/moves/burpee-still.webp'), require('@/assets/moves/burpee-still-lit.webp')],
   },
+  'burpee-sobre-a-barra': {
+    sheets: [
+      [require('@/assets/moves/burpee-sobre-a-barra.webp'), require('@/assets/moves/burpee-sobre-a-barra-lit.webp')],
+      [require('@/assets/moves/burpee-sobre-a-barra-2.webp'), require('@/assets/moves/burpee-sobre-a-barra-2-lit.webp')],
+      [require('@/assets/moves/burpee-sobre-a-barra-3.webp'), require('@/assets/moves/burpee-sobre-a-barra-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/burpee-sobre-a-barra-first.webp'), require('@/assets/moves/burpee-sobre-a-barra-first-lit.webp')],
+    still: [require('@/assets/moves/burpee-sobre-a-barra-still.webp'), require('@/assets/moves/burpee-sobre-a-barra-still-lit.webp')],
+  },
   'thruster': {
     sheets: [
       [require('@/assets/moves/thruster.webp'), require('@/assets/moves/thruster-lit.webp')],
@@ -2533,6 +2665,30 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/thruster-first.webp'), require('@/assets/moves/thruster-first-lit.webp')],
     still: [require('@/assets/moves/thruster-still.webp'), require('@/assets/moves/thruster-still-lit.webp')],
+  },
+  'thruster-com-halteres': {
+    sheets: [
+      [require('@/assets/moves/thruster-com-halteres.webp'), require('@/assets/moves/thruster-com-halteres-lit.webp')],
+      [require('@/assets/moves/thruster-com-halteres-2.webp'), require('@/assets/moves/thruster-com-halteres-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/thruster-com-halteres-first.webp'), require('@/assets/moves/thruster-com-halteres-first-lit.webp')],
+    still: [require('@/assets/moves/thruster-com-halteres-still.webp'), require('@/assets/moves/thruster-com-halteres-still-lit.webp')],
+  },
+  'thruster-com-kettlebell': {
+    sheets: [
+      [require('@/assets/moves/thruster-com-kettlebell.webp'), require('@/assets/moves/thruster-com-kettlebell-lit.webp')],
+      [require('@/assets/moves/thruster-com-kettlebell-2.webp'), require('@/assets/moves/thruster-com-kettlebell-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/thruster-com-kettlebell-first.webp'), require('@/assets/moves/thruster-com-kettlebell-first-lit.webp')],
+    still: [require('@/assets/moves/thruster-com-kettlebell-still.webp'), require('@/assets/moves/thruster-com-kettlebell-still-lit.webp')],
+  },
+  'agachamento-com-desenvolvimento-na-landmine': {
+    sheets: [
+      [require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine.webp'), require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-lit.webp')],
+      [require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-2.webp'), require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-first.webp'), require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-still.webp'), require('@/assets/moves/agachamento-com-desenvolvimento-na-landmine-still-lit.webp')],
   },
   'agachamento': {
     sheets: [
@@ -2550,6 +2706,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/agachamento-com-salto-first.webp'), require('@/assets/moves/agachamento-com-salto-first-lit.webp')],
     still: [require('@/assets/moves/agachamento-com-salto-still.webp'), require('@/assets/moves/agachamento-com-salto-still-lit.webp')],
+  },
+  'salto-sapo': {
+    sheets: [
+      [require('@/assets/moves/salto-sapo.webp'), require('@/assets/moves/salto-sapo-lit.webp')],
+      [require('@/assets/moves/salto-sapo-2.webp'), require('@/assets/moves/salto-sapo-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/salto-sapo-first.webp'), require('@/assets/moves/salto-sapo-first-lit.webp')],
+    still: [require('@/assets/moves/salto-sapo-still.webp'), require('@/assets/moves/salto-sapo-still-lit.webp')],
   },
   'agachamento-overhead': {
     sheets: [
@@ -2586,6 +2750,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/afundo-com-salto-first.webp'), require('@/assets/moves/afundo-com-salto-first-lit.webp')],
     still: [require('@/assets/moves/afundo-com-salto-still.webp'), require('@/assets/moves/afundo-com-salto-still-lit.webp')],
   },
+  'afundo-com-halteres-acima-da-cabeca': {
+    sheets: [
+      [require('@/assets/moves/afundo-com-halteres-acima-da-cabeca.webp'), require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-lit.webp')],
+      [require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-2.webp'), require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-first.webp'), require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-first-lit.webp')],
+    still: [require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-still.webp'), require('@/assets/moves/afundo-com-halteres-acima-da-cabeca-still-lit.webp')],
+    down: true,
+  },
   'wall-ball': {
     sheets: [
       [require('@/assets/moves/wall-ball.webp'), require('@/assets/moves/wall-ball-lit.webp')],
@@ -2593,6 +2766,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/wall-ball-first.webp'), require('@/assets/moves/wall-ball-first-lit.webp')],
     still: [require('@/assets/moves/wall-ball-still.webp'), require('@/assets/moves/wall-ball-still-lit.webp')],
+  },
+  'ball-slam': {
+    sheets: [
+      [require('@/assets/moves/ball-slam.webp'), require('@/assets/moves/ball-slam-lit.webp')],
+      [require('@/assets/moves/ball-slam-2.webp'), require('@/assets/moves/ball-slam-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/ball-slam-first.webp'), require('@/assets/moves/ball-slam-first-lit.webp')],
+    still: [require('@/assets/moves/ball-slam-still.webp'), require('@/assets/moves/ball-slam-still-lit.webp')],
   },
   'kettlebell-swing': {
     sheets: [
@@ -2611,6 +2792,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/box-jump-first.webp'), require('@/assets/moves/box-jump-first-lit.webp')],
     still: [require('@/assets/moves/box-jump-still.webp'), require('@/assets/moves/box-jump-still-lit.webp')],
   },
+  'box-jump-lateral': {
+    sheets: [
+      [require('@/assets/moves/box-jump-lateral.webp'), require('@/assets/moves/box-jump-lateral-lit.webp')],
+      [require('@/assets/moves/box-jump-lateral-2.webp'), require('@/assets/moves/box-jump-lateral-2-lit.webp')],
+      [require('@/assets/moves/box-jump-lateral-3.webp'), require('@/assets/moves/box-jump-lateral-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/box-jump-lateral-first.webp'), require('@/assets/moves/box-jump-lateral-first-lit.webp')],
+    still: [require('@/assets/moves/box-jump-lateral-still.webp'), require('@/assets/moves/box-jump-lateral-still-lit.webp')],
+  },
   'double-under': {
     sheets: [
       [require('@/assets/moves/double-under.webp'), require('@/assets/moves/double-under-lit.webp')],
@@ -2619,6 +2809,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     still: [require('@/assets/moves/double-under-still.webp'), require('@/assets/moves/double-under-still-lit.webp')],
     loop: 24,
     turns: 16,
+  },
+  'pular-corda': {
+    sheets: [
+      [require('@/assets/moves/pular-corda.webp'), require('@/assets/moves/pular-corda-lit.webp')],
+    ],
+    first: [require('@/assets/moves/pular-corda-first.webp'), require('@/assets/moves/pular-corda-first-lit.webp')],
+    still: [require('@/assets/moves/pular-corda-still.webp'), require('@/assets/moves/pular-corda-still-lit.webp')],
+    loop: 24,
+    turns: 22,
   },
   'toes-to-bar': {
     sheets: [
@@ -2654,6 +2853,42 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/snatch-first.webp'), require('@/assets/moves/snatch-first-lit.webp')],
     still: [require('@/assets/moves/snatch-still.webp'), require('@/assets/moves/snatch-still-lit.webp')],
   },
+  'power-snatch': {
+    sheets: [
+      [require('@/assets/moves/power-snatch.webp'), require('@/assets/moves/power-snatch-lit.webp')],
+      [require('@/assets/moves/power-snatch-2.webp'), require('@/assets/moves/power-snatch-2-lit.webp')],
+      [require('@/assets/moves/power-snatch-3.webp'), require('@/assets/moves/power-snatch-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/power-snatch-first.webp'), require('@/assets/moves/power-snatch-first-lit.webp')],
+    still: [require('@/assets/moves/power-snatch-still.webp'), require('@/assets/moves/power-snatch-still-lit.webp')],
+  },
+  'hang-snatch': {
+    sheets: [
+      [require('@/assets/moves/hang-snatch.webp'), require('@/assets/moves/hang-snatch-lit.webp')],
+      [require('@/assets/moves/hang-snatch-2.webp'), require('@/assets/moves/hang-snatch-2-lit.webp')],
+      [require('@/assets/moves/hang-snatch-3.webp'), require('@/assets/moves/hang-snatch-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/hang-snatch-first.webp'), require('@/assets/moves/hang-snatch-first-lit.webp')],
+    still: [require('@/assets/moves/hang-snatch-still.webp'), require('@/assets/moves/hang-snatch-still-lit.webp')],
+  },
+  'snatch-com-halter': {
+    sheets: [
+      [require('@/assets/moves/snatch-com-halter.webp'), require('@/assets/moves/snatch-com-halter-lit.webp')],
+      [require('@/assets/moves/snatch-com-halter-2.webp'), require('@/assets/moves/snatch-com-halter-2-lit.webp')],
+      [require('@/assets/moves/snatch-com-halter-3.webp'), require('@/assets/moves/snatch-com-halter-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/snatch-com-halter-first.webp'), require('@/assets/moves/snatch-com-halter-first-lit.webp')],
+    still: [require('@/assets/moves/snatch-com-halter-still.webp'), require('@/assets/moves/snatch-com-halter-still-lit.webp')],
+  },
+  'snatch-com-kettlebell': {
+    sheets: [
+      [require('@/assets/moves/snatch-com-kettlebell.webp'), require('@/assets/moves/snatch-com-kettlebell-lit.webp')],
+      [require('@/assets/moves/snatch-com-kettlebell-2.webp'), require('@/assets/moves/snatch-com-kettlebell-2-lit.webp')],
+      [require('@/assets/moves/snatch-com-kettlebell-3.webp'), require('@/assets/moves/snatch-com-kettlebell-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/snatch-com-kettlebell-first.webp'), require('@/assets/moves/snatch-com-kettlebell-first-lit.webp')],
+    still: [require('@/assets/moves/snatch-com-kettlebell-still.webp'), require('@/assets/moves/snatch-com-kettlebell-still-lit.webp')],
+  },
   'clean': {
     sheets: [
       [require('@/assets/moves/clean.webp'), require('@/assets/moves/clean-lit.webp')],
@@ -2663,6 +2898,57 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/clean-first.webp'), require('@/assets/moves/clean-first-lit.webp')],
     still: [require('@/assets/moves/clean-still.webp'), require('@/assets/moves/clean-still-lit.webp')],
   },
+  'power-clean': {
+    sheets: [
+      [require('@/assets/moves/power-clean.webp'), require('@/assets/moves/power-clean-lit.webp')],
+      [require('@/assets/moves/power-clean-2.webp'), require('@/assets/moves/power-clean-2-lit.webp')],
+      [require('@/assets/moves/power-clean-3.webp'), require('@/assets/moves/power-clean-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/power-clean-first.webp'), require('@/assets/moves/power-clean-first-lit.webp')],
+    still: [require('@/assets/moves/power-clean-still.webp'), require('@/assets/moves/power-clean-still-lit.webp')],
+  },
+  'hang-clean': {
+    sheets: [
+      [require('@/assets/moves/hang-clean.webp'), require('@/assets/moves/hang-clean-lit.webp')],
+      [require('@/assets/moves/hang-clean-2.webp'), require('@/assets/moves/hang-clean-2-lit.webp')],
+      [require('@/assets/moves/hang-clean-3.webp'), require('@/assets/moves/hang-clean-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/hang-clean-first.webp'), require('@/assets/moves/hang-clean-first-lit.webp')],
+    still: [require('@/assets/moves/hang-clean-still.webp'), require('@/assets/moves/hang-clean-still-lit.webp')],
+  },
+  'clean-com-kettlebell': {
+    sheets: [
+      [require('@/assets/moves/clean-com-kettlebell.webp'), require('@/assets/moves/clean-com-kettlebell-lit.webp')],
+      [require('@/assets/moves/clean-com-kettlebell-2.webp'), require('@/assets/moves/clean-com-kettlebell-2-lit.webp')],
+      [require('@/assets/moves/clean-com-kettlebell-3.webp'), require('@/assets/moves/clean-com-kettlebell-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/clean-com-kettlebell-first.webp'), require('@/assets/moves/clean-com-kettlebell-first-lit.webp')],
+    still: [require('@/assets/moves/clean-com-kettlebell-still.webp'), require('@/assets/moves/clean-com-kettlebell-still-lit.webp')],
+  },
+  'clean-pull': {
+    sheets: [
+      [require('@/assets/moves/clean-pull.webp'), require('@/assets/moves/clean-pull-lit.webp')],
+      [require('@/assets/moves/clean-pull-2.webp'), require('@/assets/moves/clean-pull-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/clean-pull-first.webp'), require('@/assets/moves/clean-pull-first-lit.webp')],
+    still: [require('@/assets/moves/clean-pull-still.webp'), require('@/assets/moves/clean-pull-still-lit.webp')],
+  },
+  'high-pull': {
+    sheets: [
+      [require('@/assets/moves/high-pull.webp'), require('@/assets/moves/high-pull-lit.webp')],
+      [require('@/assets/moves/high-pull-2.webp'), require('@/assets/moves/high-pull-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/high-pull-first.webp'), require('@/assets/moves/high-pull-first-lit.webp')],
+    still: [require('@/assets/moves/high-pull-still.webp'), require('@/assets/moves/high-pull-still-lit.webp')],
+  },
+  'jump-shrug': {
+    sheets: [
+      [require('@/assets/moves/jump-shrug.webp'), require('@/assets/moves/jump-shrug-lit.webp')],
+      [require('@/assets/moves/jump-shrug-2.webp'), require('@/assets/moves/jump-shrug-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/jump-shrug-first.webp'), require('@/assets/moves/jump-shrug-first-lit.webp')],
+    still: [require('@/assets/moves/jump-shrug-still.webp'), require('@/assets/moves/jump-shrug-still-lit.webp')],
+  },
   'clean-and-jerk': {
     sheets: [
       [require('@/assets/moves/clean-and-jerk.webp'), require('@/assets/moves/clean-and-jerk-lit.webp')],
@@ -2671,6 +2957,31 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/clean-and-jerk-first.webp'), require('@/assets/moves/clean-and-jerk-first-lit.webp')],
     still: [require('@/assets/moves/clean-and-jerk-still.webp'), require('@/assets/moves/clean-and-jerk-still-lit.webp')],
+  },
+  'clean-and-press': {
+    sheets: [
+      [require('@/assets/moves/clean-and-press.webp'), require('@/assets/moves/clean-and-press-lit.webp')],
+      [require('@/assets/moves/clean-and-press-2.webp'), require('@/assets/moves/clean-and-press-2-lit.webp')],
+      [require('@/assets/moves/clean-and-press-3.webp'), require('@/assets/moves/clean-and-press-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/clean-and-press-first.webp'), require('@/assets/moves/clean-and-press-first-lit.webp')],
+    still: [require('@/assets/moves/clean-and-press-still.webp'), require('@/assets/moves/clean-and-press-still-lit.webp')],
+  },
+  'push-jerk': {
+    sheets: [
+      [require('@/assets/moves/push-jerk.webp'), require('@/assets/moves/push-jerk-lit.webp')],
+      [require('@/assets/moves/push-jerk-2.webp'), require('@/assets/moves/push-jerk-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/push-jerk-first.webp'), require('@/assets/moves/push-jerk-first-lit.webp')],
+    still: [require('@/assets/moves/push-jerk-still.webp'), require('@/assets/moves/push-jerk-still-lit.webp')],
+  },
+  'split-jerk': {
+    sheets: [
+      [require('@/assets/moves/split-jerk.webp'), require('@/assets/moves/split-jerk-lit.webp')],
+      [require('@/assets/moves/split-jerk-2.webp'), require('@/assets/moves/split-jerk-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/split-jerk-first.webp'), require('@/assets/moves/split-jerk-first-lit.webp')],
+    still: [require('@/assets/moves/split-jerk-still.webp'), require('@/assets/moves/split-jerk-still-lit.webp')],
   },
   'deadlift': {
     sheets: [
@@ -2697,6 +3008,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/polichinelo-first.webp'), require('@/assets/moves/polichinelo-first-lit.webp')],
     still: [require('@/assets/moves/polichinelo-still.webp'), require('@/assets/moves/polichinelo-still-lit.webp')],
   },
+  'joelho-alto': {
+    sheets: [
+      [require('@/assets/moves/joelho-alto.webp'), require('@/assets/moves/joelho-alto-lit.webp')],
+    ],
+    first: [require('@/assets/moves/joelho-alto-first.webp'), require('@/assets/moves/joelho-alto-first-lit.webp')],
+    still: [require('@/assets/moves/joelho-alto-still.webp'), require('@/assets/moves/joelho-alto-still-lit.webp')],
+    loop: 24,
+    turns: 18,
+  },
   'sit-up': {
     sheets: [
       [require('@/assets/moves/sit-up.webp'), require('@/assets/moves/sit-up-lit.webp')],
@@ -2714,6 +3034,60 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     loop: 24,
     turns: 16,
   },
+  'caminhada': {
+    sheets: [
+      [require('@/assets/moves/caminhada.webp'), require('@/assets/moves/caminhada-lit.webp')],
+    ],
+    first: [require('@/assets/moves/caminhada-first.webp'), require('@/assets/moves/caminhada-first-lit.webp')],
+    still: [require('@/assets/moves/caminhada-still.webp'), require('@/assets/moves/caminhada-still-lit.webp')],
+    loop: 24,
+    turns: 12,
+  },
+  'esteira': {
+    sheets: [
+      [require('@/assets/moves/esteira.webp'), require('@/assets/moves/esteira-lit.webp')],
+    ],
+    first: [require('@/assets/moves/esteira-first.webp'), require('@/assets/moves/esteira-first-lit.webp')],
+    still: [require('@/assets/moves/esteira-still.webp'), require('@/assets/moves/esteira-still-lit.webp')],
+    loop: 24,
+    turns: 16,
+  },
+  'bicicleta-ergometrica': {
+    sheets: [
+      [require('@/assets/moves/bicicleta-ergometrica.webp'), require('@/assets/moves/bicicleta-ergometrica-lit.webp')],
+    ],
+    first: [require('@/assets/moves/bicicleta-ergometrica-first.webp'), require('@/assets/moves/bicicleta-ergometrica-first-lit.webp')],
+    still: [require('@/assets/moves/bicicleta-ergometrica-still.webp'), require('@/assets/moves/bicicleta-ergometrica-still-lit.webp')],
+    loop: 24,
+    turns: 15,
+  },
+  'air-bike': {
+    sheets: [
+      [require('@/assets/moves/air-bike.webp'), require('@/assets/moves/air-bike-lit.webp')],
+    ],
+    first: [require('@/assets/moves/air-bike-first.webp'), require('@/assets/moves/air-bike-first-lit.webp')],
+    still: [require('@/assets/moves/air-bike-still.webp'), require('@/assets/moves/air-bike-still-lit.webp')],
+    loop: 24,
+    turns: 15,
+  },
+  'eliptico': {
+    sheets: [
+      [require('@/assets/moves/eliptico.webp'), require('@/assets/moves/eliptico-lit.webp')],
+    ],
+    first: [require('@/assets/moves/eliptico-first.webp'), require('@/assets/moves/eliptico-first-lit.webp')],
+    still: [require('@/assets/moves/eliptico-still.webp'), require('@/assets/moves/eliptico-still-lit.webp')],
+    loop: 24,
+    turns: 12,
+  },
+  'escada': {
+    sheets: [
+      [require('@/assets/moves/escada.webp'), require('@/assets/moves/escada-lit.webp')],
+    ],
+    first: [require('@/assets/moves/escada-first.webp'), require('@/assets/moves/escada-first-lit.webp')],
+    still: [require('@/assets/moves/escada-still.webp'), require('@/assets/moves/escada-still-lit.webp')],
+    loop: 24,
+    turns: 9,
+  },
   'remo': {
     sheets: [
       [require('@/assets/moves/remo.webp'), require('@/assets/moves/remo-lit.webp')],
@@ -2729,5 +3103,40 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/corda-first.webp'), require('@/assets/moves/corda-first-lit.webp')],
     still: [require('@/assets/moves/corda-still.webp'), require('@/assets/moves/corda-still-lit.webp')],
+  },
+  'corda-naval': {
+    sheets: [
+      [require('@/assets/moves/corda-naval.webp'), require('@/assets/moves/corda-naval-lit.webp')],
+    ],
+    first: [require('@/assets/moves/corda-naval-first.webp'), require('@/assets/moves/corda-naval-first-lit.webp')],
+    still: [require('@/assets/moves/corda-naval-still.webp'), require('@/assets/moves/corda-naval-still-lit.webp')],
+    loop: 24,
+    turns: 18,
+  },
+  'caminhada-do-fazendeiro': {
+    sheets: [
+      [require('@/assets/moves/caminhada-do-fazendeiro.webp'), require('@/assets/moves/caminhada-do-fazendeiro-lit.webp')],
+    ],
+    first: [require('@/assets/moves/caminhada-do-fazendeiro-first.webp'), require('@/assets/moves/caminhada-do-fazendeiro-first-lit.webp')],
+    still: [require('@/assets/moves/caminhada-do-fazendeiro-still.webp'), require('@/assets/moves/caminhada-do-fazendeiro-still-lit.webp')],
+    loop: 24,
+    turns: 12,
+  },
+  'treno': {
+    sheets: [
+      [require('@/assets/moves/treno.webp'), require('@/assets/moves/treno-lit.webp')],
+    ],
+    first: [require('@/assets/moves/treno-first.webp'), require('@/assets/moves/treno-first-lit.webp')],
+    still: [require('@/assets/moves/treno-still.webp'), require('@/assets/moves/treno-still-lit.webp')],
+    loop: 24,
+    turns: 11,
+  },
+  'virada-de-pneu': {
+    sheets: [
+      [require('@/assets/moves/virada-de-pneu.webp'), require('@/assets/moves/virada-de-pneu-lit.webp')],
+      [require('@/assets/moves/virada-de-pneu-2.webp'), require('@/assets/moves/virada-de-pneu-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/virada-de-pneu-first.webp'), require('@/assets/moves/virada-de-pneu-first-lit.webp')],
+    still: [require('@/assets/moves/virada-de-pneu-still.webp'), require('@/assets/moves/virada-de-pneu-still-lit.webp')],
   },
 };

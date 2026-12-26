@@ -140,7 +140,7 @@ def GRAV(g,m,t):
 def ajoelha(h): return dict(at=(.11,h[0]-.44,h[1]-.47),free=70,out=2,pole=(0,1,-.35))
 def ASSD(su,le): p=DIP(su,le); return dict(p,foot=ajoelha(p['hip']))
 def assdg(g,m,t): GRAV(g,m,t); [(g.cyl(P(x*.30,-.16,1.20),P(x*.30,.40,1.20),.0195,'rubber'),g.tube([P(x*.30,.38,1.20),P(x*.34,.58,1.20),P(x*.42,.62,1.20)],.02,'frame')) for x in(-1,1)]
-ex('paralelas-assistidas',vivo(lambda t:mix(ASSD(DB_,20),ASSD(DA,8),t),chest=(3,0,-3),look=(-8,-2,4),shrug=(9,0,-6),reach=(-8,-10)),assdg,128,8)
+ex('paralelas-assistidas',vivo(lambda t:mix(ASSD(DB_,20),ASSD(DA,8),t),chest=(3,0,-3),look=(-8,-2,4),shrug=(9,0,-6),reach=(-8,-10)),assdg,52,8)
 SVE=lambda f,u,p:dict(at=(.052,f,u),axis=(0,0,1),pole=p,flip=1,curl=FLAT,thumb=(-10,0,0),dir=(0,1,.25),off=.03)
 ex('supino-com-anilha',vivo(ab(dict(STAND,hand=SVE(.275,1.30,(1,-.2,-.25))),dict(hand=SVE(.60,1.36,(1,-.1,-.5)))),lean=(1,-1),chest=(-2,2),reach=(0,22),look=(6,2)),lambda g,m,t:g.anilha((-.021,(m.grip['l'][1]+m.grip['r'][1])/2-.02,m.grip['l'][2]),(1,0,0),.15,.042),46,8)
 def pull_(t): x=258-74*t; return sag(x,curva(t,[(0,150),(.5,154),(1,160)]),6,para=(0,-.2,1),s=.055,axis=(-.95,0,.3),flip=1,dir=(-.35,S(x),-C(x)),curl=(18,22,18),thumb=(0,0,0),off=.0,reach=-6)

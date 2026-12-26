@@ -74,7 +74,7 @@ ex('rotacao-externa-na-polia',vivo(lambda t:ROT(-42+100*t),twist=(-2,2),chest=(1
 ex('rotacao-interna-na-polia',vivo(lambda t:ROT(58-100*t),twist=(2,-2),chest=(-1,1)),TORRE1(1.05,.20,1.06,eixo=(0,0,1)),-16,8)
 ex('encolhimento-no-smith',shr(pend(.29,.185)),SMITH(.185),150,10)
 ex('encolhimento-na-polia',shr(pend(.24,.20)),CABLE(.80,.16,'bar',-.12,.32,1.9),140,8)
-ex('encolhimento-na-maquina',shr(pend(.33,.02,axis=(0,1,0),flip=1)),ARTIC((.40,-.80,.80),(.42,-.40,.80),.30,.17),36,8)
+ex('encolhimento-na-maquina',shr(pend(.33,.02,axis=(0,1,0),flip=1)),ARTIC((.40,-.80,.80),(.42,-.40,.80),.30,.17),142,8)
 def ALTO(su,s=.21,fs=.13,**k): p=RETO(su,hand=FD(s,.36,(.5,-1,.05),.06)); p['foot']=dict(p['foot'],at=(fs,)+p['foot']['at'][1:]); return dict(p,**k)
 PLU=acha(lambda x:ALTO(x,fs=.24),163,.50,.76); TOCA=dict(at=(-.13,.13,-.03),rel=1,axis=(.2,0,1),pole=(.9,.2,-1),flip=1,dir=(-1,.05,.35),curl=OPEN,thumb=(0,0,0),off=.02)
 PLA=ALTO(PLU,fs=.24); PLA=dict(PLA,hand2=dict(PLA['hand'])); PLT=fixa(dict(PLA,hand=TOCA,twist=3)); 
@@ -173,13 +173,13 @@ def pulmg(g,m,t):
 ex('pullover-na-maquina',vivo(PULM,chest=(-4,0,5),look=(-3,5),shrug=(6,-4)),pulmg,58,8)
 # ---- lombar
 def SUPH(t): return dict(hip=(0,.155),lean=90-2*t,chest=89-20*t,look=66-20*t,foot=dict(at=(.10,-.978,.105+.24*t),free=62,out=2,pole=(0,.2,-1)),hand=dict(sag(174+4*t,168,14,rel=1),neutro=1,flip=1,**SOLTA))
-ex('superman',vivo(SUPH,reach=(6,0)),None,58,12)
+ex('superman',vivo(SUPH,reach=(6,0)),None,122,14)
 def LOMB(t): le=curva(t,[(0,50),(1,-14)]); return dict(SEAT,lean=le,chest=curva(t,[(0,58),(1,-16)]),look=curva(t,[(0,40),(1,-10)]),foot=dict(at=(.16,.52,.14),out=8),hand=XC,hand2=dict(XC,at=(-.13,.185,-.09)))
 def lombg(g,m,t):
     le=LOMB(t)['lean']; h=SEAT['hip']; c=no(h,le,.40,-.175); g.box(P(0,h[0]+.06,h[1]-.135),(.34,.44,.08),None,'pad',.03); g.viga(P(0,.04,.44),P(0,.04,.06),.07,.10); g.rolo(-.21,.21,*c,.062); g.box(P(0,-.155,.60),(.30,.07,.20),None,'pad',.025); g.viga(P(0,-.20,.60),P(0,-.62,.60),.05,.06,'frame'); STACK(-.72)(g,m,t)
     for x in(-1,1): g.came(P(x*.29,h[0],h[1]),.085); q=no(h,le,.40,-.175); g.viga(P(x*.33,*h),P(x*.33,*q),.035,.06); g.cyl(P(x*.20,*q),P(x*.33,*q),.016,'metal'); g.viga(P(x*.29,-.02,h[1]-.06),P(x*.29,-.02,.05),.05,.07,'frame'); g.viga(P(x*.29,-.75,.035),P(x*.29,.80,.035),.055,.07,'frame')
     g.box(P(0,.56,.055),(.52,.34,.035),None,'aco',.01); g.viga(P(-.29,.10,.05),P(.29,.10,.05),.05,.06,'frame'); g.viga(P(-.29,.78,.05),P(.29,.78,.05),.05,.06,'frame')
-ex('extensao-lombar-na-maquina',LOMB,lombg,58,8)
+ex('extensao-lombar-na-maquina',LOMB,lombg,138,12)
 XD=dict(XC,at=(-.12,.270,-.02))
 def ANPEITO(g,m,t): c,a=frente(m,.08,.100); z=Vector(m.R['spine_03']@np.array([0,0,1.])); a=(a+z*.28).normalized(); g.anilha(c-a*.02,a,.19,.04) # paralela ao peito
 ex('extensao-lombar-com-carga',lambda t:dict(bex(t),hand=XD,hand2=dict(XD,at=(-.12,.290,.01))),both(bexg,ANPEITO),40,4)
