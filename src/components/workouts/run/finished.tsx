@@ -46,7 +46,7 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
   const status = demo
     ? { icon: 'test-tube', text: `Dados de exemplo ligados: a ${word} fica só neste aparelho` } as const
     : session.saved
-      ? { icon: 'lock-outline', text: 'Já está salva, só você vê' } as const
+      ? { icon: 'check', text: 'Já está salva' } as const
       : { icon: 'cloud-off-outline', text: 'Guardada neste aparelho. Ela sobe para a sua conta quando a internet voltar' } as const;
 
   return (

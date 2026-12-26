@@ -53,25 +53,21 @@ const SLACK = 14;
 const READY_MS = 900;
 
 /** Treinar sem partir de uma ficha. A Corrida tem o próprio botão, Iniciar treino, embaixo das fichas. */
-const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string; hint: string }> = {
-  gym: { icon: 'play', title: 'Treinar sem ficha', hint: 'Escolha os exercícios na hora' },
-  crossfit: { icon: 'check-bold', title: 'Registrar um WOD', hint: 'Movimentos, formato e resultado' },
-  home: { icon: 'check-bold', title: 'Registrar um treino', hint: 'Exercícios, rounds e tempo' },
+const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string }> = {
+  gym: { icon: 'play', title: 'Treinar sem ficha' },
+  crossfit: { icon: 'check-bold', title: 'Registrar um WOD' },
+  home: { icon: 'check-bold', title: 'Registrar um treino' },
 };
 
-function Choice({ icon, title, hint, color, onPress }: { icon: IconName; title: string; hint: string; color: string; onPress: () => void }) {
+function Choice({ icon, title, color, onPress }: { icon: IconName; title: string; color: string; onPress: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const card = useCard();
   return (
     <Tap style={styles.choice} onPress={onPress}>
       <View style={[styles.round, { backgroundColor: color }]}>
         <MaterialCommunityIcons name={icon} size={24} color={colors.onColor} />
       </View>
-      <View style={styles.flex}>
-        <Text style={styles.choiceTitle}>{title}</Text>
-        <Text style={card.text}>{hint}</Text>
-      </View>
+      <Text style={styles.choiceTitle}>{title}</Text>
     </Tap>
   );
 }
@@ -340,7 +336,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
           {free && (
             <Sheet visible={sheet === 'new'} onClose={() => setSheet(null)} title={modalityLabel(sport)}>
               {freeLetter(mine) ? (
-                <Choice icon="folder-plus" title="Nova ficha" hint="Dê o nome que quiser e monte o treino" color={color} onPress={create} />
+                <Choice icon="folder-plus" title="Nova ficha" color={color} onPress={create} />
               ) : (
                 <Text style={card.text}>Você já tem {LETTERS.length} fichas deste tipo. Apague uma para criar outra.</Text>
               )}
@@ -430,5 +426,5 @@ const useStyles = themed(({ colors, shadow }) => ({
   cards: { flexDirection: 'row', gap: 12 },
   choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
-  choiceTitle: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
+  choiceTitle: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
 }));

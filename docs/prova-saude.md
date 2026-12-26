@@ -8,13 +8,14 @@ Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece co
 - Gere e instale o app de desenvolvimento (veja `docs/como-rodar.md`, passo 5). O Expo Go não serve: as bibliotecas de saúde precisam do app próprio.
 
 ## iPhone (Apple Saúde)
-1. Abra o app → **Perfil → Configurações (engrenagem) → Ler uma corrida com percurso**.
+1. Abra o app → **Perfil → Configurações (engrenagem) → Corridas com percurso**.
 2. Toque em **Conectar ao Apple Saúde** e permita a leitura de Treinos, Percursos de treino, Distância e Energia ativa.
 3. **Esperado:** a lista de corridas, cada uma com distância, ritmo, tempo e o mapa do percurso.
-4. Se aparecer "Nenhum dado recebido": no app Saúde, vá em **Compartilhamento → Apps → Fitmeleon** e ligue tudo. A Apple não avisa o app quando a leitura é negada.
+4. App instalado com conta grátis da Apple: a linha Corridas com percurso não aparece. No lugar das chaves do Apple Saúde fica **Sem acesso nesta instalação**, que explica o motivo. O resto deste roteiro do iPhone precisa da conta paga.
+5. Se aparecer "Nenhum dado recebido": no app Saúde, vá em **Compartilhamento → Apps → Fitmeleon** e ligue tudo. A Apple não avisa o app quando a leitura é negada.
 
 ## Android (Health Connect)
-1. Abra o app → **Perfil → Configurações (engrenagem) → Ler uma corrida com percurso**.
+1. Abra o app → **Perfil → Configurações (engrenagem) → Corridas com percurso**.
 2. Toque em **Conectar ao Health Connect** e permita Exercício, Distância e Calorias.
 3. **Esperado:** a lista de corridas. Corridas gravadas por outro app mostram o botão **Mostrar percurso**.
 4. Toque em **Mostrar percurso** e autorize. **Esperado:** o mapa aparece.
@@ -38,7 +39,7 @@ Precisa de um app novo no celular: o contador é uma biblioteca nativa. Faça co
 1. Com Android 14 ou mais novo, o cartão Passos abre o Health Connect. Logo depois de ligar aparece um traço: ande um pouco e volte. O Android passa a contar a partir dessa autorização.
 2. Com Android 13 ou mais antigo, o cartão abre o pedido de **Atividade física**. Permita. Ele também começa a contar quando você liga, mesmo com o app fechado.
 
-**Desligar:** Configurações → desligue a chave **Passos**. **Esperado:** o cartão volta a "Conectar", e o registro da retirada aparece em `consents`.
+**Desligar:** Configurações → desligue a chave **Passos do Apple Saúde**, **Passos do Health Connect** ou **Contador do celular**. **Esperado:** o cartão volta a "Conectar", e o registro da retirada aparece em `consents`.
 
 ## O que anotar e me mandar
 - Aparelho e sistema (ex.: iPhone 15, iOS 26; Galaxy S24, Android 15).

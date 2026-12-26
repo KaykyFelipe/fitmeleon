@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { TIME } from '@/theme';
-import { Drop, MENU_WIDTH, menuHeight, placeMenu, Shade, type Box, type Option, type Spot } from './drop';
+import { Drop, menuSize, placeMenu, Shade, type Box, type Option, type Spot, type Top } from './drop';
 import { Lift, type Lifted } from './lift';
 
 const EDGE = 12;
@@ -63,6 +63,8 @@ export function useMenu({ onLeave, onClosed, dropped = false }: Done & Pick<Open
 type Props = Opened & {
   menu: ReturnType<typeof useMenu>;
   options: Option[];
+  /** Só no menu dos três pontinhos: quem segura escolhe escorregando o dedo, e para isso as linhas são todas iguais. */
+  top?: Top;
   /** A pergunta em que o menu se transforma. */
   question?: ReactNode;
   /** Altura do meio da pergunta, em parte da tela. */
@@ -76,14 +78,14 @@ type Props = Opened & {
 };
 
 /** O menu de vidro e, para quem segurou, o que se soltou da lista. Uma janela só para tudo: o iPhone não abre uma enquanto a outra fecha. */
-export function HoldMenu({ spot, lifted, menu, options, question = null, middle, sheet, inside = false, open }: Props) {
+export function HoldMenu({ spot, lifted, menu, options, top, question = null, middle, sheet, inside = false, open }: Props) {
   const insets = useSafeAreaInsets();
   const window = useWindowDimensions();
   const [place, setPlace] = useState<{ box: Box; born: Spot } | null>(null);
   const { leave, stage, hover, close, done } = menu;
-  const height = menuHeight(options.length);
+  const { width, height } = menuSize(options, top);
   const room = { left: EDGE, right: window.width - EDGE, top: insets.top + 8, bottom: window.height - Math.max(insets.bottom, EDGE) - 4 };
-  const at = lifted ? place : { box: placeMenu(spot, height, room), born: spot };
+  const at = lifted ? place : { box: placeMenu(spot, { width, height }, room), born: spot };
   const pick = (i: number) => {
     if (!question && !sheet) options[i]?.onPress();
   };
@@ -91,7 +93,7 @@ export function HoldMenu({ spot, lifted, menu, options, question = null, middle,
   // Sem cartão, o fundo só escurece na hora da pergunta.
   const dim = useAnimatedStyle(() => ({ opacity: Math.min(1, stage.get()) * (1 - leave.get()) }));
 
-  const drop = at && <Drop options={options} born={at.born} box={at.box} leave={leave} stage={stage} hover={hover} onPick={pick} question={question} middle={middle} />;
+  const drop = at && <Drop options={options} top={top} born={at.born} box={at.box} leave={leave} stage={stage} hover={hover} onPick={pick} question={question} middle={middle} />;
   const all = (
     <>
       <View style={[StyleSheet.absoluteFill, { pointerEvents: sheet ? 'none' : 'auto' }]}>
@@ -99,7 +101,7 @@ export function HoldMenu({ spot, lifted, menu, options, question = null, middle,
           <Lift
             lifted={lifted}
             room={room}
-            menu={{ width: MENU_WIDTH, height, left: spot.x > window.width / 2 ? room.right - MENU_WIDTH : room.left }}
+            menu={{ width, height, left: spot.x > window.width / 2 ? room.right - width : room.left }}
             onPlace={(box, born) => setPlace({ box, born })}
             leave={leave}
             hover={hover}

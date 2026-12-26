@@ -31,7 +31,8 @@ export type HealthWorkout = { startAt: Date; durationS: number; calories: number
 /** O que pedir ao celular: os passos, as calorias dos treinos ou as corridas com percurso. */
 export type HealthNeed = HealthPart | 'workouts';
 
-export type HealthAvailability = 'available' | 'unavailable' | 'needs_update';
+/** `no_access`: o iPhone tem o Apple Saúde, mas este app foi instalado com uma assinatura que não pode ler nada dele. */
+export type HealthAvailability = 'available' | 'unavailable' | 'needs_update' | 'no_access';
 
 export interface HealthService {
   readonly source: HealthSource | null;

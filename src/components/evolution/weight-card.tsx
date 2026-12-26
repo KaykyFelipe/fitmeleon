@@ -62,9 +62,8 @@ export function WeightCard({ weights, period, now }: { weights: Remote<WeightLog
       <CardHead
         title="Peso"
         side={
-          <View style={styles.private}>
-            <MaterialCommunityIcons name="lock-outline" size={14} color={colors.textSecondary} />
-            <Text style={styles.small}>Só você vê</Text>
+          <View style={styles.private} accessible accessibilityLabel="Privado">
+            <MaterialCommunityIcons name="lock-outline" size={16} color={colors.textSecondary} />
           </View>
         }
       />

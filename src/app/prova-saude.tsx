@@ -1,10 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { noAccessText } from '@/components/health/no-access';
 import { RouteOverview } from '@/components/map/run-map';
+import { ScreenHeader } from '@/components/profile/screen-header';
+import { notify } from '@/components/toast';
 import { formatDate, formatDistance, formatDuration, formatPace } from '@/lib/format';
 import { health, type ImportedRun } from '@/lib/health';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -13,7 +15,9 @@ type State =
   | { kind: 'idle' }
   | { kind: 'loading' }
   | { kind: 'unavailable'; message: string }
-  | { kind: 'error'; message: string }
+  /** O app foi instalado sem a permissão do Apple Saúde: tentar de novo não muda nada. */
+  | { kind: 'no_access' }
+  | { kind: 'error' }
   | { kind: 'loaded'; runs: ImportedRun[] };
 
 const DAYS = 30;
@@ -48,10 +52,11 @@ export default function ProvaSaudeScreen() {
         setState({ kind: 'unavailable', message: 'Atualize o Health Connect pela Play Store e tente de novo.' });
         return;
       }
+      if (availability === 'no_access') return setState({ kind: 'no_access' });
       await health.requestAccess(['workouts']);
       setState({ kind: 'loaded', runs: await health.readRecentRuns(DAYS) });
     } catch (e) {
-      setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+      setState({ kind: /entitlement/i.test(String(e)) ? 'no_access' : 'error' });
     }
   };
 
@@ -70,24 +75,18 @@ export default function ProvaSaudeScreen() {
               ),
             },
       );
-    } catch (e) {
-      setState({ kind: 'error', message: e instanceof Error ? e.message : String(e) });
+    } catch {
+      notify('Não deu para ler o percurso. Tente de novo', { bad: true });
     }
   };
 
   return (
     <View style={styles.screen}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable style={styles.back} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Voltar">
-          <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
-        </Pressable>
-        <Text style={styles.headerTitle}>Prova da saúde</Text>
-        <View style={styles.back} />
-      </View>
+      <ScreenHeader title="Corridas com percurso" fallback="/configuracoes" />
 
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 32 }]}>
         <Text style={styles.intro}>
-          Lê as corridas dos últimos {DAYS} dias do {SOURCE_NAME}, com o percurso. Nada é salvo nem publicado.
+          Últimos {DAYS} dias
         </Text>
 
         {(state.kind === 'idle' || state.kind === 'error' || state.kind === 'unavailable') && (
@@ -101,7 +100,17 @@ export default function ProvaSaudeScreen() {
         {state.kind === 'loading' && <ActivityIndicator color={colors.action} style={styles.loading} />}
 
         {state.kind === 'unavailable' && <Notice icon="cellphone-off" text={state.message} />}
-        {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Erro: ${state.message}`} />}
+        {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Não deu para ler o ${SOURCE_NAME} agora. Tente de novo em instantes.`} />}
+        {state.kind === 'no_access' && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Esta instalação não lê o {SOURCE_NAME}</Text>
+            {noAccessText(false).map((text) => (
+              <Text key={text} style={styles.secondary}>
+                {text}
+              </Text>
+            ))}
+          </View>
+        )}
 
         {state.kind === 'loaded' && state.runs.length === 0 && (
           <View style={styles.card}>
@@ -193,18 +202,7 @@ function Notice({ icon, text }: { icon: 'cellphone-off' | 'alert-circle-outline'
 
 const useStyles = themed(({ colors, modalities }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingBottom: 8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.divider,
-  },
-  back: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  headerTitle: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
-  content: { padding: 16, gap: 16 },
+  content: { padding: 16, gap: 16, width: '100%', maxWidth: 560, alignSelf: 'center' },
   intro: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.textSecondary },
   primary: {
     minHeight: 48,

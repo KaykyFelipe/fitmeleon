@@ -35,7 +35,8 @@ function make(name: 'dark' | 'light'): Theme {
     shadow: (alpha) => (dark ? `rgba(0, 0, 0, ${alpha})` : `rgba(24, 32, 44, ${Math.round(alpha * 32) / 100})`),
   };
 }
-const THEMES = { dark: make('dark'), light: make('light') };
+/** Os dois modos ao mesmo tempo só interessam a quem os compara, como a escolha da aparência. As telas usam `useTheme`. */
+export const THEMES = { dark: make('dark'), light: make('light') };
 
 const KEY = 'fitmeleon.aparencia';
 let choice: Appearances = 'system';

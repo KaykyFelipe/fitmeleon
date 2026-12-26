@@ -22,7 +22,7 @@ export function useConnect(uid: string | undefined, color?: string) {
       busy.current = false;
       if (outcome === 'on') {
         haptic.success();
-        return notify(source === 'phone' ? `${PHONE.charAt(0).toUpperCase()}${PHONE.slice(1)} ligado. Só você vê` : `${SOURCE} conectado. Só você vê`, { color });
+        return notify(source === 'phone' ? `${PHONE.charAt(0).toUpperCase()}${PHONE.slice(1)} ligado` : `${SOURCE} conectado`, { color });
       }
       if (outcome === 'offline') return notify('Sem internet para registrar a sua autorização. Tente de novo', { bad: true });
       if (outcome === 'denied')

@@ -131,7 +131,7 @@ export function HealthStep() {
   };
   return (
     <Step
-      eyebrow="Só leitura. Só você vê."
+      eyebrow="Só leitura"
       title={phone ? 'Posso contar seus passos?' : `Conectar o ${SOURCE}?`}
       cta={phone ? 'Pode contar' : `Conectar o ${SOURCE}`}
       onCta={connect}
