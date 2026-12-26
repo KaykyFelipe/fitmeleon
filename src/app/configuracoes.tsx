@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Constants from 'expo-constants';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -7,7 +8,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { ModalityRing } from '@/components/modality-ring';
-import { Chameleon } from '@/components/onboarding/chameleon';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { AppearancePicker } from '@/components/settings/appearance';
@@ -22,6 +22,7 @@ import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
+const FACE = require('@/assets/brand/fitmeleon-rosto.png');
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
 const AVATAR = 58;
 
@@ -118,7 +119,7 @@ export default function ConfiguracoesScreen() {
           </Tap>
         )}
         <View style={styles.end} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
-          <Chameleon size={38} color={colors.logoGreen} look={{ x: 0, y: -0.8 }} />
+          <Image source={FACE} style={styles.logo} contentFit="contain" />
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
         </View>
       </ScrollView>
@@ -157,5 +158,6 @@ const useStyles = themed(({ colors }) => ({
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },
   leaveText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.danger },
   end: { alignItems: 'center', gap: 6 },
+  logo: { width: 60, height: 60 },
   version: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
 }));

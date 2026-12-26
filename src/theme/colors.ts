@@ -14,7 +14,6 @@ const dark = {
   onColor: '#0b0c0d',
   /** Tinta do que é claro nos dois modos: as folhas da ficha e a chama. */
   ink: '#0b0c0d',
-  logoGreen: '#1fa85a',
   /** Verde das ações gerais (botão +, aba ativa). É o mesmo verde de Casa. */
   action: '#3ecb74',
   /** Excluir e bloquear; erro escrito na tela; e os avisos de atenção, do mais quente ao mais claro. */
@@ -80,7 +79,6 @@ const light: Colors = {
   icon: '#666e77',
   onColor: '#ffffff',
   ink: '#0b0c0d',
-  logoGreen: '#1fa85a',
   action: '#12803d',
   danger: '#c8301f',
   alert: '#c8301f',

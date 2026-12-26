@@ -16,8 +16,8 @@ import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
 import { themed, useTheme } from '@/theme';
-import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
-import { useLiveSession } from '@/workouts/live-store';
+import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, replaceItem, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
+import { useLiveSession, useOnScreen } from '@/workouts/live-store';
 import { savePlan, useMyPlans } from '@/workouts/plan-store';
 import { hasChanges, planChanges, type PlanExercise } from '@/workouts/plans';
 import { openDrafts, saveWorkout } from '@/workouts/save';
@@ -37,7 +37,8 @@ function KeepAwake() {
   return null;
 }
 
-const leave = () => (router.canGoBack() ? router.back() : router.replace('/treinos'));
+/** Volta para as abas, na que estava aberta: lá, a barra mostra o treino que continua. */
+const leave = () => (router.canDismiss() ? router.dismissAll() : router.replace('/treinos'));
 
 export default function TreinoAoVivoScreen() {
   const { color } = useTheme().modalities.gym;
@@ -52,10 +53,12 @@ export default function TreinoAoVivoScreen() {
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [popup, setPopup] = useState<Popup | null>(null);
-  /** Escolhendo um exercício novo, e respondendo se a ficha muda. */
-  const [adding, setAdding] = useState(false);
+  /** Escolhendo exercícios novos ou, com o número, o que entra no lugar de um. */
+  const [picking, setPicking] = useState<{ instead?: number } | null>(null);
+  /** Respondendo se a ficha muda. */
   const [asking, setAsking] = useState(false);
   const focused = useIsFocused();
+  useOnScreen();
 
   useEffect(() => {
     let alive = true;
@@ -65,22 +68,17 @@ export default function TreinoAoVivoScreen() {
     };
   }, [uid]);
 
-  // Com o relógio andando, sair sem querer deixaria o tempo contando: o voltar primeiro pergunta.
   const running = session !== null && session.startedAt !== null && session.phase !== 'end' && session.pausedAt === null;
-  const back = () => {
-    if (!session) return;
-    if (adding) setAdding(false);
-    else setPopup(stopPopup(session));
-  };
-  const onHardwareBack = useEffectEvent(back);
+  // O voltar do celular minimiza, como a seta. Quem está escolhendo exercício só fecha a escolha.
+  const live = session?.phase === 'live';
   useEffect(() => {
-    if (!running || !focused) return;
+    if (!live || !focused) return;
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
-      onHardwareBack();
+      leave();
       return true;
     });
     return () => handler.remove();
-  }, [focused, running]);
+  }, [focused, live]);
 
   const checkIdle = useEffectEvent(() => {
     if (!session || popup) return;
@@ -123,6 +121,7 @@ export default function TreinoAoVivoScreen() {
     leave();
   };
 
+  const swapping = picking?.instead === undefined ? undefined : session.items[picking.instead];
   const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === session.planId) : undefined;
   const changes = plan && planChanges(plan, session);
 
@@ -165,26 +164,28 @@ export default function TreinoAoVivoScreen() {
               history={history}
               color={color}
               apply={apply}
-              onStop={() => setPopup(stopPopup(session))}
+              onMinimize={leave}
+              onCancel={() => setPopup({ kind: 'cancel' })}
               onFinish={conclude}
               onMenu={(item, spot) => setPopup({ kind: 'item', item, spot })}
               onDrop={(item) => setPopup({ kind: 'drop', item })}
               onRest={() => setPopup({ kind: 'rest' })}
-              onAdd={() => setAdding(true)}
+              onAdd={() => setPicking({})}
             />
-            {adding && (
+            {picking && (
               <ExercisePicker
-                title="Adicionar exercícios"
+                title={swapping ? 'Substituir exercício' : 'Adicionar exercícios'}
                 modality="gym"
                 kind="gym"
                 taken={session.items.map((i) => i.name)}
                 takenLabel="No treino"
                 history={history}
+                instead={swapping?.name}
                 onAdd={(names) => {
-                  apply((s) => addItems(s, names, history));
-                  setAdding(false);
+                  apply((s) => (picking.instead === undefined ? addItems(s, names, history) : replaceItem(s, picking.instead, names[0], history, Date.now())));
+                  setPicking(null);
                 }}
-                onClose={() => setAdding(false)}
+                onClose={() => setPicking(null)}
               />
             )}
             {session.pausedAt !== null && (
@@ -216,7 +217,7 @@ export default function TreinoAoVivoScreen() {
         {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}
         {popup && (
           <Popups
-            popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard}
+            popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard} onReplace={(item) => setPicking({ instead: item })}
           />
         )}
       </View>

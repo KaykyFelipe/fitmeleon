@@ -15,6 +15,7 @@ import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import { fonts, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { useRunning } from '@/workouts/live-store';
 import { openWorkout, useMyPlans } from '@/workouts/plan-store';
 import { NO_ACCOUNT, useRun } from '@/workouts/run-store';
 import { useSport } from '@/workouts/sport';
@@ -103,6 +104,7 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
   const clock = useMoveClock(focused && !waiting);
   const [now, setNow] = useState(() => new Date());
   const [open, setOpen] = useState<WorkoutModality[]>([]);
+  const live = useRunning();
 
   // A aba fica aberta de um dia para o outro: ao voltar, a data precisa ser a de hoje.
   useFocusEffect(
@@ -123,7 +125,7 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
   // Sem as fichas ou os treinos na mão, convidar a montar a primeira ficha seria mentira.
   const known = activities.status === 'ready' && plans.status === 'ready';
   const lineOf = (s: WorkoutModality) => {
-    const going = s === 'run' ? run?.session.endedAt === null : open.includes(s);
+    const going = s === 'run' ? run?.session.endedAt === null : s === 'gym' ? live !== null : open.includes(s);
     return known || going ? sportLine(s, mine, done, now, going) : '';
   };
 

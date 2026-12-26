@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Activity } from '../profile/types.ts';
 import { comboText } from './describe.ts';
 import { formProblem, toActivity } from './form.ts';
-import { addDrop, addItems, addRow, joinBlocks, markAll, moveBlock, removeItem, sessionActivity, splitItem, start, toggleRow, type LiveSession } from './live.ts';
+import { addDrop, addItems, addRow, joinBlocks, markAll, moveBlock, removeItem, removeRow, replaceItem, sessionActivity, skipItem, splitItem, start, toggleRow, type LiveSession } from './live.ts';
 import {
   changeExercise, daysAgo, dropText, dropWhere, exercisesFrom, exerciseText, freeLetter, hasChanges, joinBlocksIn, moveBlockTo, newPlanExercise, ofSport, planChanges, planForm, planMeta, planSession,
   removeExercise, reordered, rotation, setDrops, setTotal, stepMeters, suggestedName, swapExercise, together, updatedExercises, type Plan,
@@ -112,11 +112,13 @@ test('a ficha de WOD ou de casa vira um registro preenchido, com as repetições
   assert.deepEqual(planForm({ ...wod, format: 'AMRAP' }, 'm3', NOW).moves.map((m) => m.reps), ['', '']);
 });
 
+/** Todas as mudanças vão para a ficha. */
+const ALL = { order: true, swapped: true, removed: true, sets: true, drops: true, added: true };
+
 test('fim do treino: o que mudou em relação à ficha', () => {
   const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
   const names = (list: { name: string }[]) => list.map((e) => e.name.split(' ')[0]).join(' ');
-  const all = { order: true, drops: true, added: true };
-  const none = { order: false, joined: null, drops: [], added: [], left: [] };
+  const none = { order: false, joined: null, swapped: [], removed: [], sets: [], drops: [], added: [], left: [] };
   let s: LiveSession = start(planSession(abc, 'm1', []), 0);
   assert.deepEqual(planChanges(abc, s), none);
 
@@ -125,26 +127,27 @@ test('fim do treino: o que mudou em relação à ficha', () => {
   assert.deepEqual(planChanges(abc, s).added, []);
   s = moveBlock(toggleRow(toggleRow(s, 3, 0, 1), 3, 1, 2), 3, 1, 3);
   assert.deepEqual(planChanges(abc, s), { ...none, added: [{ name: 'Rosca alternada', sets: 2, reps: 10 }] });
-  assert.equal(names(updatedExercises(abc, s, all)), 'Supino Rosca Stiff Remada');
+  assert.equal(names(updatedExercises(abc, s, ALL)), 'Supino Rosca Stiff Remada');
 
   // Ordem e exercício novo podem ser aceitos separados. As séries e as repetições da ficha não mudam.
   s = moveBlock(s, 3, 0, 4);
   assert.equal(planChanges(abc, s).order, true);
-  assert.equal(names(updatedExercises(abc, s, all)), 'Remada Supino Rosca Stiff');
-  assert.equal(names(updatedExercises(abc, s, { ...all, added: false })), 'Remada Supino Stiff');
-  assert.equal(names(updatedExercises(abc, s, { ...all, order: false })), 'Supino Rosca Stiff Remada');
-  assert.deepEqual(updatedExercises(abc, s, all)[0], { name: 'Remada baixa', sets: 3, reps: 10 });
+  assert.equal(names(updatedExercises(abc, s, ALL)), 'Remada Supino Rosca Stiff');
+  assert.equal(names(updatedExercises(abc, s, { ...ALL, added: false })), 'Remada Supino Stiff');
+  assert.equal(names(updatedExercises(abc, s, { ...ALL, order: false })), 'Supino Rosca Stiff Remada');
+  assert.deepEqual(updatedExercises(abc, s, ALL)[0], { name: 'Remada baixa', sets: 3, reps: 10 });
 });
 
-test('fim do treino: tirar hoje não tira da ficha, e ela não passa do limite', () => {
+test('fim do treino: tirar só sai da ficha se a pessoa aceitar, e ela não passa do limite', () => {
   const abc = plan('A', 'Supino reto', 'Stiff', 'Remada baixa');
   const s = removeItem(start(planSession(abc, 'm1', []), 0), 1);
-  assert.equal(planChanges(abc, s).order, false);
+  assert.deepEqual([planChanges(abc, s).order, planChanges(abc, s).removed], [false, ['Stiff']]);
+  assert.deepEqual(updatedExercises(abc, s, ALL).map((e) => e.name), ['Supino reto', 'Remada baixa']);
   const swapped = moveBlock(s, 1, 0, 1);
-  assert.deepEqual(updatedExercises(abc, swapped, { order: true, drops: true, added: true }).map((e) => e.name), ['Remada baixa', 'Supino reto', 'Stiff']);
+  assert.deepEqual(updatedExercises(abc, swapped, { ...ALL, removed: false }).map((e) => e.name), ['Remada baixa', 'Supino reto', 'Stiff']);
   // Novo no fim do treino vai para o fim da ficha, mesmo com o último dela tirado hoje.
   const last = markAll(addItems(removeItem(start(planSession(abc, 'm1', []), 0), 2), ['Hack'], []), 2, 1);
-  assert.deepEqual(updatedExercises(abc, last, { order: true, drops: true, added: true }).map((e) => e.name), ['Supino reto', 'Stiff', 'Remada baixa', 'Hack']);
+  assert.deepEqual(updatedExercises(abc, last, { ...ALL, removed: false }).map((e) => e.name), ['Supino reto', 'Stiff', 'Remada baixa', 'Hack']);
   // O mesmo exercício duas vezes na ficha é um lugar para cada.
   const twice = plan('A', 'Supino reto', 'Stiff', 'Supino reto');
   assert.equal(planChanges(twice, start(planSession(twice, 'm1', []), 0)).order, false);
@@ -152,7 +155,7 @@ test('fim do treino: tirar hoje não tira da ficha, e ela não passa do limite',
   let big = addItems(start(planSession(full, 'm1', []), 0), ['Hack', 'Stiff'], []);
   big = markAll(markAll(big, 19, 1), 20, 2);
   assert.deepEqual([planChanges(full, big).added.map((e) => e.name), planChanges(full, big).left], [['Hack'], ['Stiff']]);
-  assert.equal(updatedExercises(full, big, { order: true, drops: true, added: true }).length, 20);
+  assert.equal(updatedExercises(full, big, { ...ALL, removed: false }).length, 20);
 });
 
 /** "A+B C": os que se fazem juntos. */
@@ -161,7 +164,6 @@ const withPairs = (id: string, ...joined: number[]): Plan => {
   const p = plan('A', ...id.split(''));
   return { ...p, exercises: p.exercises.map((e, i) => (joined.includes(i) ? { ...e, joined: true } : e)) };
 };
-const ALL = { order: true, drops: true, added: true };
 
 test('a ficha com bi-set e drop-set já começa montada', () => {
   const p = withPairs('ABC', 1);
@@ -180,7 +182,7 @@ test('fim do treino: o bi-set vai para a ficha junto com a ordem', () => {
   const abcd = withPairs('ABCD');
   let s: LiveSession = start(planSession(abcd, 'm1', []), 0);
   s = joinBlocks(s, 3, 1, 1);
-  assert.deepEqual(planChanges(abcd, s), { order: true, joined: { how: 'new', size: 2 }, drops: [], added: [], left: [] });
+  assert.deepEqual(planChanges(abcd, s), { order: true, joined: { how: 'new', size: 2 }, swapped: [], removed: [], sets: [], drops: [], added: [], left: [] });
   assert.equal(shape(updatedExercises(abcd, s, ALL)), 'A B+D C');
   assert.equal(shape(updatedExercises(abcd, s, { ...ALL, order: false })), 'A B C D');
   // Vizinhos: só a ligação muda. Separar também é mudança.
@@ -189,13 +191,15 @@ test('fim do treino: o bi-set vai para a ficha junto com a ordem', () => {
   const tied = withPairs('ABCD', 1);
   const apart = splitItem(start(planSession(tied, 'm1', []), 0), 1, 1);
   assert.deepEqual([planChanges(tied, apart).joined, shape(updatedExercises(tied, apart, ALL))], [{ how: 'split', size: 2 }, 'A B C D']);
-  // Tirar ou pular um dos dois hoje não desfaz o bi-set da ficha.
+  // Tirar um dos dois só desfaz o bi-set se ele sair da ficha também. Pular não muda nada.
   const without = removeItem(start(planSession(tied, 'm1', []), 0), 0);
-  assert.equal(hasChanges(planChanges(tied, without)), false);
-  assert.equal(shape(updatedExercises(tied, moveBlock(without, 2, 0, 1), ALL)), 'D A+B C');
+  assert.deepEqual([planChanges(tied, without).joined, planChanges(tied, without).removed], [null, ['A']]);
+  assert.equal(shape(updatedExercises(tied, moveBlock(without, 2, 0, 1), { ...ALL, removed: false })), 'D A+B C');
+  assert.equal(shape(updatedExercises(tied, without, ALL)), 'B C D');
+  assert.equal(hasChanges(planChanges(tied, skipItem(start(planSession(tied, 'm1', []), 0), 0, 1))), false);
   // O que foi tirado hoje volta sem separar o bi-set novo.
   const hole = joinBlocks(removeItem(start(planSession(abcd, 'm1', []), 0), 1), 1, 0, 1);
-  assert.equal(shape(updatedExercises(abcd, hole, ALL)), 'A+C B D');
+  assert.equal(shape(updatedExercises(abcd, hole, { ...ALL, removed: false })), 'A+C B D');
 });
 
 test('fim do treino: exercício novo entra junto com quem ele foi feito', () => {
@@ -221,7 +225,48 @@ test('fim do treino: drop-set feito vai para a ficha; o que não foi feito não 
   // Série a mais, só para o drop-set: na ficha ele fica na última.
   let extra = addRow(start(planSession(ab, 'm1', []), 0), 0);
   extra = toggleRow(addDrop(toggleRow(extra, 0, 3, 1), 0, 3, 1), 0, 4, 2);
-  assert.deepEqual(updatedExercises(ab, extra, ALL)[0].drops, [0, 0, 1]);
+  assert.deepEqual(updatedExercises(ab, extra, { ...ALL, sets: false })[0].drops, [0, 0, 1]);
+  assert.deepEqual([planChanges(ab, extra).sets, updatedExercises(ab, extra, ALL)[0].sets, updatedExercises(ab, extra, ALL)[0].drops], [[{ name: 'A', from: 3, to: 4 }], 4, [0, 0, 0, 1]]);
+});
+
+test('fim do treino: substituir troca o exercício no mesmo lugar da ficha', () => {
+  const tied = withPairs('ABCD', 2);
+  tied.exercises[1] = { ...tied.exercises[1], sets: 4, reps: 8, drops: [0, 0, 0, 1] };
+  const s0 = start(planSession(tied, 'm1', []), 0);
+  const s = replaceItem(s0, 1, 'Novo', [], 1);
+  assert.equal(shape(s.items), 'A N+C D');
+  assert.deepEqual(planChanges(tied, s), { order: false, joined: null, swapped: [{ from: 'B', to: 'Novo' }], removed: [], sets: [], drops: [], added: [], left: [] });
+  assert.equal(shape(updatedExercises(tied, s, ALL)), 'A N+C D');
+  assert.deepEqual(updatedExercises(tied, s, ALL)[1], { ...tied.exercises[1], name: 'Novo' });
+  assert.deepEqual(updatedExercises(tied, s, { ...ALL, swapped: false }), tied.exercises);
+  // Trocar de novo continua no lugar do primeiro; voltar para ele é não mudar nada.
+  assert.deepEqual(planChanges(tied, replaceItem(s, 1, 'Zero', [], 2)).swapped, [{ from: 'B', to: 'Zero' }]);
+  assert.equal(hasChanges(planChanges(tied, replaceItem(s, 1, 'B', [], 2))), false);
+  // Mudou de lugar também: as duas mudanças são separadas.
+  const far = moveBlock(s, 1, 0, 2);
+  assert.equal(shape(updatedExercises(tied, far, ALL)), 'N+C A D');
+  assert.equal(shape(updatedExercises(tied, far, { ...ALL, order: false })), 'A N+C D');
+  assert.equal(shape(updatedExercises(tied, far, { ...ALL, swapped: false })), 'B+C A D');
+  // Trocado no meio: o antigo guarda as séries feitas, e a ficha continua com o mesmo número.
+  const half = replaceItem(toggleRow(s0, 1, 0, 1), 1, 'Novo', [], 2);
+  assert.deepEqual(half.items.map((e) => [e.name, e.sets.filter((r) => !r.drop).length]), [['A', 3], ['B', 1], ['Novo', 3], ['C', 3], ['D', 3]]);
+  assert.deepEqual([planChanges(tied, half).swapped, planChanges(tied, half).sets, planChanges(tied, half).added], [[{ from: 'B', to: 'Novo' }], [], []]);
+  assert.deepEqual(updatedExercises(tied, half, ALL).map((e) => [e.name, e.sets]), [['A', 3], ['Novo', 4], ['C', 3], ['D', 3]]);
+  // Por um que a ficha já tinha e saiu hoje: um sai, o outro fica.
+  const known = replaceItem(removeItem(s0, 3), 0, 'D', [], 1);
+  assert.deepEqual([planChanges(tied, known).swapped, planChanges(tied, known).removed], [[], ['A']]);
+});
+
+test('fim do treino: séries a mais ou a menos, e só o que a pessoa escolheu', () => {
+  const ab = withPairs('AB');
+  const s = removeRow(addRow(start(planSession(ab, 'm1', []), 0), 0), 1);
+  assert.deepEqual(planChanges(ab, s).sets, [{ name: 'A', from: 3, to: 4 }, { name: 'B', from: 3, to: 2 }]);
+  assert.deepEqual(updatedExercises(ab, s, { ...ALL, sets: ['B'] }).map((e) => e.sets), [3, 2]);
+  // Série que ficou por fazer continua na ficha.
+  assert.equal(hasChanges(planChanges(ab, toggleRow(start(planSession(ab, 'm1', []), 0), 0, 0, 1))), false);
+  // Tirar todos os da ficha e aceitar deixaria ela vazia: a tela não deixa.
+  const none = markAll(addItems(removeItem(removeItem(start(planSession(ab, 'm1', []), 0), 1), 0), ['Hack'], []), 0, 1);
+  assert.deepEqual(updatedExercises(ab, none, { ...ALL, added: false }), []);
 });
 
 test('editar a ficha: tirar, e o drop-set que acompanha as séries', () => {

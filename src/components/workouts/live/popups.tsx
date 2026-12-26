@@ -4,6 +4,7 @@ import { Cta, TextButton } from '@/components/onboarding/controls';
 import { formatHours } from '@/profile/stats';
 import { count } from '@/workouts/describe';
 import { addDrop, allSets, doneSets, dropSpots, elapsedMs, finish, pause, setRest, settleIdle, type LiveSession } from '@/workouts/live';
+import { CancelDialog } from './cancel-dialog';
 import { ItemMenu } from './item-menu';
 import { RestSheet } from './rest-sheet';
 
@@ -31,12 +32,13 @@ type Props = {
   apply: (change: (s: LiveSession) => LiveSession) => void;
   onLeave: () => void;
   onDiscard: () => void;
+  /** Escolher outro exercício para o lugar deste. */
+  onReplace: (item: number) => void;
 };
 
 /** Perguntas do treino ao vivo: parar, cancelar, concluir antes do fim, mexer em um exercício, mudar o descanso e o tempo que passou sem ninguém marcar nada. */
-export function Popups({ popup, session, color, show, apply, onLeave, onDiscard }: Props) {
+export function Popups({ popup, session, color, show, apply, onLeave, onDiscard, onReplace }: Props) {
   const done = doneSets(session);
-  const running = session.startedAt !== null;
   const close = () => show(null);
   /** Responde e fecha. */
   const answer = (change: (s: LiveSession, now: number) => LiveSession) => {
@@ -63,18 +65,8 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
           <DialogOption label="Cancelar treino" danger onPress={() => show({ kind: 'cancel' })} />
         </Dialog>
       );
-    case 'cancel': {
-      const lost = done === 0 ? '' : done === 1 ? 'A série feita não será salva. ' : `As ${done} séries feitas não serão salvas. `;
-      return (
-        <Dialog
-          title={running ? 'Deseja mesmo cancelar o treino?' : 'Descartar esta lista?'}
-          text={`${lost}${session.planId ? 'A ficha continua lá para você começar de novo.' : 'Para treinar depois, é só montar outro.'}`}
-          onClose={close}>
-          <Cta label={running ? 'Não, continuar' : 'Não, voltar'} onPress={close} color={color} />
-          <DialogOption label={running ? 'Sim, cancelar treino' : 'Sim, descartar'} danger onPress={onDiscard} />
-        </Dialog>
-      );
-    }
+    case 'cancel':
+      return <CancelDialog session={session} color={color} onDiscard={onDiscard} onClose={close} />;
     case 'finish': {
       const left = allSets(session) - done;
       return (
@@ -90,7 +82,7 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard 
     case 'item':
       return (
         <ItemMenu
-          session={session} item={popup.item} spot={popup.spot} onMoved={(item) => show({ ...popup, item })} apply={apply} onClosed={close}
+          session={session} item={popup.item} spot={popup.spot} onMoved={(item) => show({ ...popup, item })} apply={apply} onReplace={onReplace} onClosed={close}
         />
       );
     case 'drop': {

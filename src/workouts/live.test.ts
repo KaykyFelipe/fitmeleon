@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Activity } from '../profile/types.ts';
 import {
   addDrop, addItems, addRound, addRow, allSets, canDefer, changeRest, clockText, cutAt, defaultTitle, deferItem, doneSets, dropSpots, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord, joinBlocks,
-  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, newSession, nextIndex, pause, pauseRest, platesFor, removeCut, removeItem, removeRow, repeatWorkout, restChoices, restoreCut, resume, resumeRest,
+  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, replaceItem, canReplace, newSession, nextIndex, pause, pauseRest, platesFor, removeCut, removeItem, removeRow, repeatWorkout, restChoices, restoreCut, resume, resumeRest,
   rowsInOrder,  sessionActivity, setMinutes, setRest, setRow, settleIdle, skipGo, skipItem, splitItem, start, toggleRow, turn, upgradeItem, type LiveSession,
 } from './live.ts';
 
@@ -365,6 +365,28 @@ test('excluir a única série tira o exercício, e desfazer o traz de volta', ()
   const empty = removeCut(alone, only, 0);
   assert.deepEqual([empty.items.length, empty.planId], [0, null]);
   assert.deepEqual([restoreCut(empty, only).planId, restoreCut(empty, only).title, place(restoreCut(empty, only))], ['f1', 'Pernas', 'S1']);
+});
+
+test('substituir: o que falta passa para o outro, e o que foi feito fica no antigo', () => {
+  let s = start(addItems(newSession('s'), ['Supino reto', 'Rosca alternada', 'Stiff'], []), 0);
+  s = joinBlocks(s, 1, 0, 1);
+  // Nada feito: troca no lugar, sem desfazer o bi-set, com a carga da última vez.
+  const whole = replaceItem(s, 1, 'Supino reto', history, 5);
+  assert.deepEqual(whole.items.map((i) => [i.name, i.joined ?? false, i.from ?? null]), [['Supino reto', false, null], ['Supino reto', true, 'Rosca alternada'], ['Stiff', false, null]]);
+  assert.deepEqual(whole.items[1].sets.map((r) => [r.kg, r.reps, r.done]), [[40, 10, false], [42.5, 8, false], [42.5, 8, false]]);
+  // Uma feita: ela fica no antigo, sozinho em cima, e a vez continua no lugar certo.
+  s = toggleRow(s, 0, 0, 10);
+  assert.deepEqual(s.go, { item: 1, row: 0 });
+  const half = replaceItem(s, 0, 'Crucifixo', [], 20);
+  assert.deepEqual(half.items.map((i) => [i.name, i.sets.length, i.joined ?? false]), [['Supino reto', 1, false], ['Crucifixo', 2, false], ['Rosca alternada', 3, true], ['Stiff', 3, false]]);
+  assert.deepEqual([half.at, half.go, turn(half), doneSets(half), allSets(half)], [1, { item: 2, row: 0 }, { item: 2, row: 0 }, 1, 9]);
+  // Tudo feito, pausado ou o mesmo nome: nada muda.
+  const done = markAll(s, 2, 30);
+  assert.equal(canReplace(done.items[2]), false);
+  assert.equal(replaceItem(done, 2, 'Hack', [], 31), done);
+  assert.equal(replaceItem(s, 2, 'stiff', [], 31), s);
+  const stopped = pause(s, 40);
+  assert.equal(replaceItem(stopped, 2, 'Hack', [], 41), stopped);
 });
 
 test('a roda do descanso: de 5 em 5 até dois minutos, de 15 em 15 depois, e sempre com o atual', () => {

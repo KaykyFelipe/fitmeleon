@@ -4,14 +4,15 @@ import { Stack } from 'expo-router/stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
+import { Opening } from '@/components/opening/opening';
 import { Notices } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
-import { FORCE_MOTION } from '@/lib/motion';
+import { FORCE_MOTION, useReduceMotion } from '@/lib/motion';
 import { DraftProvider } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
 import { fontAssets, loadAppearance, type Theme, useTheme } from '@/theme';
@@ -19,6 +20,8 @@ import { fontAssets, loadAppearance, type Theme, useTheme } from '@/theme';
 import '@/workouts/run-store';
 
 SplashScreen.preventAutoHideAsync();
+// A abertura animada começa na mesma imagem: uma se dissolve na outra.
+SplashScreen.setOptions({ fade: true, duration: 120 });
 
 /** As telas do navegador do app: o fundo que aparece entre uma e outra. */
 const navigation = ({ dark, colors }: Theme) => {
@@ -26,7 +29,7 @@ const navigation = ({ dark, colors }: Theme) => {
   return { ...base, colors: { ...base.colors, background: colors.background, card: colors.card, primary: colors.action } };
 };
 
-function RootNavigator() {
+function RootNavigator({ onReady }: { onReady: () => void }) {
   const { colors } = useTheme();
   const { user, loading, terms } = useAuth();
   const [fontsLoaded] = useFonts(fontAssets);
@@ -38,8 +41,8 @@ function RootNavigator() {
   const ready = painted && fontsLoaded && !loading && !(user && terms === 'loading');
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
-  }, [ready]);
+    if (ready) onReady();
+  }, [ready, onReady]);
 
   if (!ready) return null;
 
@@ -57,8 +60,8 @@ function RootNavigator() {
         <Stack.Screen name="editar-perfil" />
         <Stack.Screen name="configuracoes" />
         <Stack.Screen name="registrar-treino" />
-        {/* O gesto de voltar do iPhone sairia do treino sem perguntar. */}
-        <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
+        {/* Sobe de baixo e desce para a barra em cima das abas. Quem fecha é a seta: o gesto de voltar do iPhone é para o lado. */}
+        <Stack.Screen name="treino-ao-vivo" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* Depois do treino, a Sequência entra no lugar dele. O gesto de voltar cairia num treino que já fechou. */}
         <Stack.Screen name="sequencia" options={{ animation: 'fade', gestureEnabled: false }} />
@@ -95,6 +98,15 @@ function RootNavigator() {
 export default function RootLayout() {
   const theme = useTheme();
   const { colors, dark } = theme;
+  const still = useReduceMotion();
+  const [ready, setReady] = useState(false);
+  const [opened, setOpened] = useState(still);
+  const onReady = useCallback(() => setReady(true), []);
+  const onOpened = useCallback(() => setOpened(true), []);
+  // Com "Reduzir movimento" ligado, a imagem do sistema fica até o app poder aparecer, e pronto.
+  useEffect(() => {
+    if (ready && still) SplashScreen.hideAsync().catch(() => {});
+  }, [ready, still]);
   // O fundo por trás do app, que aparece ao girar e quando o teclado abre.
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.background).catch(() => {});
@@ -106,8 +118,9 @@ export default function RootLayout() {
           <DraftProvider>
             <StatusBar style={dark ? 'light' : 'dark'} />
             {FORCE_MOTION && <ReducedMotionConfig mode={ReduceMotion.Never} />}
-            <RootNavigator />
+            <RootNavigator onReady={onReady} />
             <Notices />
+            {!opened && <Opening ready={ready} onDone={onOpened} />}
           </DraftProvider>
         </AuthProvider>
       </ThemeProvider>

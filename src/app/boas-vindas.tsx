@@ -19,8 +19,8 @@ type TileId = 'run' | 'gym' | 'crossfit' | 'meal';
 const ORDER: TileId[] = ['run', 'gym', 'crossfit', 'meal'];
 const TURN = 1900;
 /** A mesma logo para fundo escuro e para fundo claro. */
-const WHITE = require('@/assets/brand/fitmeleon-logotipo-branco.png');
-const INK = require('@/assets/brand/fitmeleon-logotipo.png');
+const NEON = require('@/assets/brand/fitmeleon-logotipo-neon.png');
+const INK = require('@/assets/brand/fitmeleon-logotipo-neon-claro.png');
 
 /** Cartão que acende na cor da modalidade quando chega a sua vez. */
 function Tile({ id, active, index, short, children }: { id: TileId; active: boolean; index: number; short: boolean; children: ReactNode }) {
@@ -92,7 +92,7 @@ export default function BoasVindasScreen() {
         contentContainerStyle={[styles.content, { paddingTop: 20 }]}
         showsVerticalScrollIndicator={false}>
         <Reveal style={styles.center}>
-          <Image source={dark ? WHITE : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
+          <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
         </Reveal>
 
         <View style={[styles.middle, short && styles.middleShort]}>
@@ -153,7 +153,7 @@ const useStyles = themed(({ colors, modalities }) => ({
   flex: { flex: 1 },
   content: { flexGrow: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24, paddingBottom: 12, gap: 20 },
   center: { alignItems: 'center' },
-  logo: { width: 190, height: 26 },
+  logo: { width: 204, height: 33 },
   middle: { flex: 1, justifyContent: 'center', gap: 22 },
   middleShort: { gap: 14 },
   bento: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, justifyContent: 'center' },

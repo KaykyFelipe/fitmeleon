@@ -33,6 +33,8 @@ export type LiveItem = {
   skipped?: boolean;
   /** Bi-set: uma série deste logo depois de uma do exercício de cima. */
   joined?: boolean;
+  /** O exercício da ficha que este substituiu. */
+  from?: string;
   /** Quantas vezes uma série saiu ou voltou: quem desenha a tabela sabe que as linhas já são outras. */
   cuts?: number;
 };
@@ -349,6 +351,35 @@ export function removeItem(s: LiveSession, i: number): LiveSession {
   // Lista esvaziada é outro treino: não conta mais para a ficha.
   const plan = blocks.length === 0 ? { planId: null, title: '' } : {};
   return { ...arrange(s, blocks, i !== s.at ? s.at : i < s.items.length - 1 ? i + 1 : i - 1), ...plan };
+}
+
+/** Só o que ainda falta passa para outro exercício. */
+const untouched = (item: LiveItem) => seriesOf(item.sets).filter((serie) => serie.every((row) => !row.done));
+export const canReplace = (item: LiveItem): boolean => untouched(item).length > 0;
+
+/**
+ * Outro exercício no lugar deste, com as séries que faltavam e a carga da última vez dele. As já feitas continuam no antigo, que fica
+ * sozinho em cima: elas foram feitas nele.
+ */
+export function replaceItem(s: LiveSession, i: number, name: string, history: Activity[], now: number): LiveSession {
+  const old = s.items[i];
+  if (!old || !name.trim() || sameName(old.name) === sameName(name) || s.pausedAt !== null || !canReplace(old)) return s;
+  const left = untouched(old);
+  const from = old.from ?? old.name;
+  const fresh: LiveItem = {
+    ...newItem(name, history, { sets: left.length, reps: left[0][0].reps, drops: left.map((serie) => serie.length - 1) }),
+    ...(old.joined && { joined: true }),
+    ...(sameName(from) !== sameName(name) && { from }),
+  };
+  const made = madeSets(old);
+  const items = s.items.map((item, k) => (k === i ? fresh : item));
+  if (made.length === 0) return { ...s, items, go: s.go?.item === i ? null : s.go, activeAt: now };
+  const above = togetherWith(s, i)[0];
+  const moved = (k: number) => (k >= above ? k + 1 : k);
+  return {
+    ...s, items: spliced(items, above, 0, { ...old, joined: undefined, sets: made, cuts: (old.cuts ?? 0) + 1 }), at: moved(s.at),
+    go: s.go && s.go.item !== i ? { ...s.go, item: moved(s.go.item) } : null, activeAt: now,
+  };
 }
 
 const isOpen = (item: LiveItem) => !item.skipped && item.sets.some((row) => !row.done);

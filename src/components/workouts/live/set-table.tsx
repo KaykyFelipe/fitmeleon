@@ -1,11 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, LinearTransition, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Spot } from '@/components/hold/drop';
-import { Cta } from '@/components/onboarding/controls';
+import { Cta, TextButton } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { Light } from '@/components/training/light';
@@ -88,8 +90,9 @@ type Props = {
   history: Activity[];
   color: string;
   apply: (change: (s: LiveSession) => LiveSession) => void;
-  /** Seta do alto: pergunta se é para pausar, terminar ou cancelar. */
-  onStop: () => void;
+  /** Seta do alto, ou puxar o alto da tela para baixo: o treino continua na barra em cima das abas. */
+  onMinimize: () => void;
+  onCancel: () => void;
   onFinish: () => void;
   onMenu: (item: number, spot: Spot) => void;
   /** Dá para fazer drop-set em mais de uma série: pergunta qual. */
@@ -99,9 +102,12 @@ type Props = {
 };
 
 const GAP = 12;
+/** Quanto puxar o alto da tela, ou com que pressa, para minimizar. */
+const PULL = 70;
+const FLICK = 800;
 
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
-export function SetTable({ session, history, color, apply, onStop, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
+export function SetTable({ session, history, color, apply, onMinimize, onCancel, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -178,11 +184,17 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
   // Depois que os cartões se arrumam, fica à vista o que acabou de entrar ou de mudar de lugar. Se a vez mudou junto, é ela que aparece.
   const [moved, setMoved] = useState<{ block: number } | null>(null);
   const size = useRef(items.length);
+  const tail = keys[keys.length - 1];
+  const end = useRef(tail);
   const bring = useEffectEvent(() => {
     const more = items.length - size.current;
+    const last = end.current;
     size.current = items.length;
-    if (more > 0) show(blocks.length - 1);
-    else if (more === 0 && moved) show(current !== null && turn !== before.current ? current : moved.block);
+    end.current = tail;
+    // Substituído ou devolvido no meio da lista, ele já está à vista.
+    if (more > 0) {
+      if (tail !== last) show(blocks.length - 1);
+    } else if (more === 0 && moved) show(current !== null && turn !== before.current ? current : moved.block);
   });
   useEffect(() => {
     const timer = setTimeout(bring, 220);
@@ -280,30 +292,38 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
   };
 
   const finished = current === null && doneSets(session) > 0;
+  const pull = Gesture.Pan()
+    .activeOffsetY([-1000, 14])
+    .failOffsetX([-24, 24])
+    .onEnd((e) => {
+      if (e.translationY > PULL || e.velocityY > FLICK) scheduleOnRN(onMinimize);
+    });
   return (
     <View style={styles.screen}>
       <Light color={color} />
-      <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
-        <View style={styles.bar}>
-          <Tap style={styles.round} onPress={onStop} accessibilityLabel="Parar o treino">
-            <MaterialCommunityIcons name="chevron-down" size={27} color={colors.text} />
-          </Tap>
-          <Text style={styles.title} numberOfLines={1} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
-            {session.title || 'Treino'}
-          </Text>
-          <Tap style={[styles.finish, { backgroundColor: color }]} onPress={onFinish}>
-            <Text style={styles.finishText} maxFontSizeMultiplier={1.1}>
-              Concluir
+      <GestureDetector gesture={pull}>
+        <View style={[styles.top, { paddingTop: insets.top + 8 }]} collapsable={false}>
+          <View style={styles.bar}>
+            <Tap style={styles.round} onPress={onMinimize} accessibilityLabel="Minimizar o treino">
+              <MaterialCommunityIcons name="chevron-down" size={27} color={colors.text} />
+            </Tap>
+            <Text style={styles.title} numberOfLines={1} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
+              {session.title || 'Treino'}
             </Text>
-          </Tap>
+            <Tap style={[styles.finish, { backgroundColor: color }]} onPress={onFinish}>
+              <Text style={styles.finishText} maxFontSizeMultiplier={1.1}>
+                Concluir
+              </Text>
+            </Tap>
+          </View>
+          <View style={styles.stats}>
+            <Clock session={session} onPause={() => apply((s) => pause(s, Date.now()))} />
+            <Stat label="Carga" value={kgText(Math.round(liveVolume(session)))} />
+            <Stat label="Séries" value={`${doneSets(session)} de ${allSets(session)}`} />
+            {width >= 360 && <Body session={session} history={history} color={color} />}
+          </View>
         </View>
-        <View style={styles.stats}>
-          <Clock session={session} onPause={() => apply((s) => pause(s, Date.now()))} />
-          <Stat label="Carga" value={kgText(Math.round(liveVolume(session)))} />
-          <Stat label="Séries" value={`${doneSets(session)} de ${allSets(session)}`} />
-          {width >= 360 && <Body session={session} history={history} color={color} />}
-        </View>
-      </View>
+      </GestureDetector>
 
       <View style={styles.screen}>
         <ScrollView
@@ -373,6 +393,7 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
             <MaterialCommunityIcons name="plus" size={20} color={colors.text} />
             <Text style={styles.moreText}>Adicionar exercício</Text>
           </Tap>
+          <TextButton label="Cancelar treino" onPress={onCancel} />
         </ScrollView>
         {held && (
           <Reorder
