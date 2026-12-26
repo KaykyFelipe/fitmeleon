@@ -71,7 +71,7 @@ export function AppearancePicker() {
           const on = value === chosen;
           return (
             <View key={value} style={styles.option}>
-              <Tap style={styles.option} onPress={() => setAppearance(value)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label}>
+              <Tap style={styles.touch} onPress={() => setAppearance(value)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={label}>
                 <View style={[look.frame, on && { borderColor: tint }, size < 1 && { transform: [{ scale: size }], marginBottom: -(1 - size) * (HEIGHT + 5) }]}>
                   <Mini theme={value === 'dark' ? THEMES.dark : THEMES.light} />
                   {value === 'system' && (
@@ -102,7 +102,9 @@ export function AppearancePicker() {
 const PAD = 12;
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', paddingTop: TALL - 4 },
-  option: { flex: 1, alignItems: 'center', gap: 8 },
+  /** Só a largura é dividida. Um `flex` no que está dentro faria o iPhone esticar a caixa até o fim da tela. */
+  option: { flex: 1, alignItems: 'center' },
+  touch: { alignItems: 'center', gap: 8 },
   half: { position: 'absolute', right: 0, top: 0, bottom: 0, width: WIDTH / 2, overflow: 'hidden' },
   shifted: { position: 'absolute', right: 0, top: 0 },
   pet: { position: 'absolute', left: 0, top: 0, pointerEvents: 'none' },

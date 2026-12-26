@@ -267,6 +267,12 @@ export type PlanChanges = {
   order: boolean;
   /** Fez junto o que a ficha tem separado, ou o contrário. `size` é o do maior bloco. */
   joined: { how: 'new' | 'split'; size: number } | null;
+  /** Um exercício no lugar de outro. */
+  swapped: { from: string; to: string }[];
+  /** Exercícios que a pessoa tirou do treino. */
+  removed: string[];
+  /** Exercícios com mais ou menos séries. */
+  sets: { name: string; from: number; to: number }[];
   /** Exercícios com drop-set que a ficha não tem. */
   drops: string[];
   added: PlanExercise[];
@@ -274,14 +280,48 @@ export type PlanChanges = {
   left: string[];
 };
 
+/** Uma mudança que vai para a ficha: toda ela, nada, ou só a destes exercícios. */
+export type Chosen = boolean | string[];
 /** Quais mudanças vão para a ficha. A ordem e o bi-set andam juntos: um não faz sentido sem o outro. */
-export type Accept = { order: boolean; drops: boolean; added: boolean };
+export type Accept = { order: boolean; swapped: Chosen; removed: Chosen; sets: Chosen; drops: Chosen; added: Chosen };
+const takes = (pick: Chosen, name: string) => (typeof pick === 'boolean' ? pick : pick.some((n) => sameName(n) === sameName(name)));
+
+type Today = {
+  /** Os exercícios do treino, na ordem. O que entrou no lugar de um da ficha tem a chave dele, para contar como o mesmo lugar. */
+  items: Map<string, LiveItem>;
+  places: Map<string, number>;
+  /** Pela chave do que saiu: quem entrou e quantas séries o lugar teve hoje, com as feitas no antigo. */
+  swaps: Map<string, { item: LiveItem; sets: number }>;
+};
+
+function todayOf(mine: Map<string, PlanExercise>, s: LiveSession): Today {
+  const found = keyed(s.items);
+  const places = placesOf(s.items);
+  const instead = new Map<string, string>();
+  for (const [key, item] of found) {
+    if (!item.from || mine.has(key)) continue;
+    const same = [...mine.keys()].filter((k) => sameName(mine.get(k)!.name) === sameName(item.from!) && !instead.has(k));
+    const place = same.find((k) => !found.has(k)) ?? same[0];
+    if (place) instead.set(place, key);
+  }
+  const alias = new Map([...instead].map(([place, key]) => [key, place]));
+  const today: Today = { items: new Map(), places: new Map(), swaps: new Map() };
+  const series = (key: string) => seriesOf(found.get(key)?.sets ?? []).length;
+  for (const [key, item] of found) {
+    // Trocado no meio: as séries que ele já tinha contam no lugar de quem entrou.
+    if (instead.has(key)) continue;
+    const place = alias.get(key) ?? key;
+    today.items.set(place, item);
+    today.places.set(place, places.get(key)!);
+    if (alias.has(key)) today.swaps.set(place, { item, sets: clamp(series(key) + series(place), MAX_SETS) });
+  }
+  return today;
+}
 
 /** Exercícios feitos hoje que a ficha não tem, com as séries, as repetições e o drop-set de hoje. */
-function newOnes(plan: Plan, s: LiveSession): Map<string, PlanExercise> {
-  const mine = keyed(plan.exercises);
+function newOnes(mine: Map<string, PlanExercise>, { items }: Today): Map<string, PlanExercise> {
   const found = new Map<string, PlanExercise>();
-  for (const [key, item] of keyed(s.items)) {
+  for (const [key, item] of items) {
     const made = madeSets(item);
     if (mine.has(key) || made.length === 0) continue;
     const drops = seriesOf(item.sets).filter((serie) => serie.some((r) => r.done)).map((serie) => serie.filter((r) => r.done).length - 1);
@@ -301,29 +341,36 @@ function withDrops(e: PlanExercise, item: LiveItem): PlanExercise {
   return next;
 }
 
-/** Tirar ou pular no treino, exercício ou drop-set, não conta como mudança: vale só para o dia. */
+/** Pular por hoje, não fazer uma série e não baixar a carga não são mudanças: valem só para o dia. */
 export function planChanges(plan: Plan, s: LiveSession): PlanChanges {
   const mine = keyed(plan.exercises);
-  const today = keyed(s.items);
-  const fresh = [...newOnes(plan, s).values()];
+  const today = todayOf(mine, s);
+  const fresh = [...newOnes(mine, today).values()];
   const room = Math.max(0, MAX_PLAN_EXERCISES - plan.exercises.length);
-  const both = [...mine.keys()].filter((k) => today.has(k));
-  const [then, now] = [placesOf(plan.exercises), placesOf(s.items)];
+  const both = [...mine.keys()].filter((k) => today.items.has(k));
+  const stayed = both.filter((k) => !today.swaps.has(k));
+  const then = placesOf(plan.exercises);
   const pairs = (places: Map<string, number>) => both.map((k) => both.filter((o) => places.get(o) === places.get(k)));
-  const [old, current] = [pairs(then), pairs(now)];
+  const [old, current] = [pairs(then), pairs(today.places)];
   const more = current.some((block, i) => block.some((k) => !old[i].includes(k)));
   const less = old.some((block, i) => block.some((k) => !current[i].includes(k)));
   return {
-    order: [...today.keys()].filter((k) => mine.has(k)).join() !== both.join(),
+    order: [...today.items.keys()].filter((k) => mine.has(k)).join() !== both.join(),
     joined: more ? { how: 'new', size: Math.max(...current.map((b) => b.length)) } : less ? { how: 'split', size: Math.max(...old.map((b) => b.length)) } : null,
-    drops: both.filter((k) => withDrops(mine.get(k)!, today.get(k)!) !== mine.get(k)).map((k) => mine.get(k)!.name),
+    swapped: [...today.swaps].map(([k, { item }]) => ({ from: mine.get(k)!.name, to: item.name })),
+    removed: [...mine.keys()].filter((k) => !today.items.has(k)).map((k) => mine.get(k)!.name),
+    sets: stayed
+      .filter((k) => !today.items.get(k)!.skipped)
+      .map((k) => ({ name: mine.get(k)!.name, from: mine.get(k)!.sets, to: seriesOf(today.items.get(k)!.sets).length }))
+      .filter(({ from, to }) => from !== to),
+    drops: stayed.filter((k) => withDrops(mine.get(k)!, today.items.get(k)!) !== mine.get(k)).map((k) => mine.get(k)!.name),
     added: fresh.slice(0, room),
     left: fresh.slice(room).map((e) => e.name),
   };
 }
 
 /** Tem algo para perguntar no fim do treino. */
-export const hasChanges = (c: PlanChanges): boolean => c.order || c.joined !== null || c.drops.length > 0 || c.added.length > 0;
+export const hasChanges = (c: PlanChanges): boolean => c.order || c.joined !== null || [c.swapped, c.removed, c.sets, c.drops, c.added].some((list) => list.length > 0);
 
 /**
  * Os exercícios da ficha com as mudanças que a pessoa aceitou. O que não está nos dois lugares entra depois de quem vinha antes dele;
@@ -331,16 +378,17 @@ export const hasChanges = (c: PlanChanges): boolean => c.order || c.joined !== n
  */
 export function updatedExercises(plan: Plan, s: LiveSession, accept: Accept): PlanExercise[] {
   const mine = keyed(plan.exercises);
-  const items = keyed(s.items);
+  const { items, places: now, swaps } = todayOf(mine, s);
   const today = [...items.keys()];
-  const [then, now] = [placesOf(plan.exercises), placesOf(s.items)];
-  const fresh = accept.added ? [...newOnes(plan, s)].slice(0, Math.max(0, MAX_PLAN_EXERCISES - mine.size)) : [];
+  const then = placesOf(plan.exercises);
+  const kept = [...mine.keys()].filter((k) => items.has(k) || !takes(accept.removed, mine.get(k)!.name));
+  const fresh = [...newOnes(mine, { items, places: now, swaps })].slice(0, Math.max(0, MAX_PLAN_EXERCISES - mine.size)).filter(([, e]) => takes(accept.added, e.name));
   /** Onde os dois aparecem na ficha e no treino, vale o que a pessoa escolheu. */
   const together = (a: string, b: string) => {
     const same = (places: Map<string, number>) => (places.has(a) && places.has(b) ? places.get(a) === places.get(b) : undefined);
     return (accept.order ? (same(now) ?? same(then)) : (same(then) ?? same(now))) ?? false;
   };
-  const result = accept.order ? today.filter((k) => mine.has(k)) : [...mine.keys()];
+  const result = accept.order ? today.filter((k) => mine.has(k)) : [...kept];
   const place = (key: string, order: string[]) => {
     if (result.includes(key)) return;
     const here = order.indexOf(key);
@@ -356,13 +404,22 @@ export function updatedExercises(plan: Plan, s: LiveSession, accept: Accept): Pl
     while (at > 0 && at < result.length && together(result[at - 1], result[at])) at++;
     result.splice(at, 0, key);
   };
-  for (const key of mine.keys()) place(key, [...mine.keys()]);
+  for (const key of kept) place(key, kept);
   for (const [key] of fresh) {
     if (today.slice(today.indexOf(key)).some((k) => result.includes(k)) || result.some((k) => together(k, key))) place(key, today);
     else result.push(key);
   }
   const all = new Map([...mine, ...fresh]);
-  const list = result.map((k) => (accept.drops && mine.has(k) && items.has(k) ? withDrops(all.get(k)!, items.get(k)!) : all.get(k)!));
+  const list = result.map((key) => {
+    const e = all.get(key)!;
+    const item = items.get(key);
+    if (!mine.has(key) || !item) return e;
+    const swap = swaps.get(key);
+    // O que entrou fica com as repetições e o drop-set que o lugar já tinha.
+    if (swap) return takes(accept.swapped, e.name) ? { ...changeExercise([e], 0, { sets: swap.sets })[0], name: item.name } : e;
+    const sized = !item.skipped && takes(accept.sets, e.name) ? changeExercise([e], 0, { sets: seriesOf(item.sets).length })[0] : e;
+    return takes(accept.drops, e.name) ? withDrops(sized, item) : sized;
+  });
   const blocks: number[][] = [];
   result.forEach((key, i) => {
     const block = blocks[blocks.length - 1];

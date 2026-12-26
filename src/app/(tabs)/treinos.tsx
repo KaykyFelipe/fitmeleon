@@ -32,18 +32,16 @@ import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
 import { fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
+import { useRunning } from '@/workouts/live-store';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
 import { freeLetter, LETTERS, ofSport, rotation, type Plan } from '@/workouts/plans';
 import { kmText } from '@/workouts/run';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import { closeRun, discardRun, finishRun, NO_ACCOUNT, sendRuns, useRun } from '@/workouts/run-store';
 import { chooseSport, leaveSport, useOpenSport } from '@/workouts/sport';
-import { SPORTS } from '@/workouts/sports';
 
 const SIDE = 16;
 const MAX_WIDTH = 560;
-/** Abaixo disso, o botão do canto encostaria na seta do dia. */
-const NARROW = 348;
 /** Puxar a tela para a direita volta para a página dos tipos: quanto andar, em parte da largura, ou com que pressa. */
 const LET_GO = 0.32;
 const FLICK = 650;
@@ -115,21 +113,6 @@ function FreeRun({ uid, color, width }: { uid: string; color: string; width: num
   );
 }
 
-/** Volta para a página dos tipos. Os quatro pontos têm as cores e a ordem dos cartões. */
-function AllSports({ narrow, onPress }: { narrow: boolean; onPress: () => void }) {
-  const { modalities } = useTheme();
-  const styles = useStyles();
-  return (
-    <View style={[styles.all, narrow && styles.allNarrow]}>
-      <Tap style={styles.allButton} onPress={onPress} accessibilityLabel="Ver todos os tipos de treino">
-        {SPORTS.map((s) => (
-          <View key={s} style={[styles.dot, { backgroundColor: modalities[s].color }]} />
-        ))}
-      </Tap>
-    </View>
-  );
-}
-
 /** A tela saiu pela direita: agora sim ela fecha. Fora do componente, porque o otimizador do React a tiraria de dentro do gesto. */
 function gone(done?: boolean) {
   'worklet';
@@ -162,7 +145,10 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   /** Quantos dias atrás a tela mostra; 0 é hoje. */
   const [ago, setAgo] = useState(0);
   const [now, setNow] = useState(() => new Date());
-  const [open, setOpen] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
+  /** O registro pela metade. O treino de musculação fica na barra em cima das abas. */
+  const [draft, setDraft] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
+  const live = useRunning();
+  const open = sport === 'gym' ? live : draft;
   const [sheet, setSheet] = useState<'new' | null>(null);
   const [sorting, setSorting] = useState(false);
   const [swiped, setSwiped] = useState<string | null>(null);
@@ -181,7 +167,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
       let alive = true;
       setNow(new Date());
       setFailed(false);
-      if (uid) openWorkout(uid, sport).then((w) => alive && setOpen(w));
+      if (uid) openWorkout(uid, sport).then((w) => alive && setDraft(w));
       const back = BackHandler.addEventListener('hardwareBackPress', () => {
         goBack();
         return true;
@@ -252,7 +238,6 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
         <Light color={color} />
         <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={{ paddingTop: 11, paddingBottom: bottom }} onScrollBeginDrag={() => setSwiped(null)}>
           <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
-            <AllSports narrow={width < NARROW} onPress={goBack} />
             <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
             <View style={styles.discs}>
               <DayDiscs
@@ -266,7 +251,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
 
             <View style={styles.body}>
               {activities.status === 'error' && <Text style={card.text}>Não deu para carregar seus treinos. Confira a internet.</Text>}
-              {open && (
+              {draft && sport !== 'gym' && (
                 <Tap style={[styles.resume, { borderColor: `${color}80` }]} onPress={improvise}>
                   <MaterialCommunityIcons name="play-circle" size={22} color={color} />
                   <Text style={styles.resumeText}>Continuar o treino aberto</Text>
@@ -403,11 +388,6 @@ const useStyles = themed(({ colors, shadow }) => ({
   area: { backgroundColor: colors.background, boxShadow: `-8px 0 28px ${shadow(0.35)}` },
   flex: { flex: 1, gap: 2 },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  /** Na linha do dia, no canto. */
-  all: { position: 'absolute', left: SIDE, top: 0, zIndex: 1 },
-  allNarrow: { left: 4 },
-  allButton: { width: MIN_TOUCH, height: MIN_TOUCH, paddingHorizontal: 9, borderRadius: 14, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.raised, flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignContent: 'center', justifyContent: 'center' },
-  dot: { width: 9, height: 9, borderRadius: 3 },
   discs: { marginTop: 6 },
   body: { paddingHorizontal: SIDE, marginTop: 6 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: MIN_TOUCH, marginRight: -6 },

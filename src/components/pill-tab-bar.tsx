@@ -8,11 +8,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass';
 import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
+import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
+import { useMinimized } from '@/workouts/live-store';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -35,14 +37,19 @@ const FAB_SIZE = 56;
 const FAB_GAP = 14;
 /** Quanto o botão desce para ficar na linha do Início, centro com centro. */
 const FAB_DROP = FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
+/** Folga entre a barra e o treino minimizado. */
+const LIVE_GAP = 10;
 
 const useBarMargin = () => Math.max(useSafeAreaInsets().bottom, 12);
 
 /** Sem o botão de Novo post: em Treinos ele disputaria com começar o treino; na Evolução, cobriria os números. */
 const NO_POST = ['treinos', 'evolucao'];
 
-/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra e o botão não cobrirem nada. */
-export const useTabBarSpace = (withPost = true): number => useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (withPost ? FAB_SIZE + 6 : 0);
+/** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra, o treino minimizado e o botão não cobrirem nada. */
+export function useTabBarSpace(withPost = true): number {
+  const live = useMinimized();
+  return useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (live ? LIVE_BAR : 0) + (withPost ? FAB_SIZE + 6 : 0);
+}
 
 function Face({ icon, label, color }: { icon: IconName; label: string; color: string }) {
   const styles = useStyles();
@@ -112,7 +119,7 @@ function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress 
 }
 
 /** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some no lugar enquanto a página desce. */
-function NewPostButton({ color, bottom, collapse, away }: { color: string; bottom: number; collapse: SharedValue<number>; away: boolean }) {
+function NewPostButton({ color, bottom, lift, collapse, away }: { color: string; bottom: number; /** Quanto ele sobe para dar lugar ao treino minimizado. */ lift: number; collapse: SharedValue<number>; away: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -120,7 +127,11 @@ function NewPostButton({ color, bottom, collapse, away }: { color: string; botto
   useEffect(() => {
     gone.set(reduce ? Number(away) : withTiming(Number(away), { duration: TIME.fade }));
   }, [away, gone, reduce]);
-  const place = useAnimatedStyle(() => ({ opacity: 1 - gone.get(), transform: [{ translateY: collapse.get() * FAB_DROP }] }));
+  const raised = useSharedValue(lift);
+  useEffect(() => {
+    raised.set(reduce ? lift : withTiming(lift, { duration: TIME.swap }));
+  }, [lift, raised, reduce]);
+  const place = useAnimatedStyle(() => ({ opacity: 1 - gone.get(), transform: [{ translateY: collapse.get() * FAB_DROP - (1 - collapse.get()) * raised.get() }] }));
   return (
     <Animated.View style={[styles.fabPlace, { bottom, pointerEvents: away ? 'none' : 'auto' }, place]}>
       <Pressable
@@ -165,6 +176,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
   const sport = useOpenSport();
   const compact = useHomeCompact();
   const away = useHiddenByScroll();
+  const live = useMinimized();
   const [width, setWidth] = useState(0);
 
   const current = state.routes[state.index].name;
@@ -178,6 +190,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
 
   return (
     <View style={styles.layer}>
+      <LiveBar bottom={margin + TAB_BAR_HEIGHT + LIVE_GAP} target={blurTargets?.[current]} />
       <View style={[styles.rail, { bottom: margin }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && (
           <Animated.View style={[styles.capsule, capsule]} accessibilityRole="tablist">
@@ -212,7 +225,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
           </Animated.View>
         )}
       </View>
-      <NewPostButton color={colors.action} bottom={margin + TAB_BAR_HEIGHT + FAB_GAP} collapse={collapse} away={away || NO_POST.includes(current)} />
+      <NewPostButton color={colors.action} bottom={margin + TAB_BAR_HEIGHT + FAB_GAP} lift={live ? LIVE_BAR : 0} collapse={collapse} away={away || NO_POST.includes(current)} />
     </View>
   );
 }

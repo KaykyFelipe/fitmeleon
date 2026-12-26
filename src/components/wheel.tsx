@@ -11,12 +11,12 @@ import { fonts, mix, themed, TIME, useTheme } from '@/theme';
 /** Altura de uma linha. */
 const ITEM = 48;
 const HEIGHT = 236;
-/** O raio da roda: as linhas de longe viram de lado, como em um cilindro. */
+/** O raio da roda: as linhas de longe achatam, como em um cilindro. */
 const RADIUS = 128;
 /** Quantas linhas ainda se veem de cada lado. */
 const SEEN = 3.6;
 /** Soltando com velocidade, por quantos segundos a roda ainda anda. */
-const GLIDE_S = 0.2;
+const GLIDE_S = 0.28;
 
 function near(position: number, last: number) {
   'worklet';
@@ -104,10 +104,12 @@ function Item({ label, index, position }: { label: string; index: number; positi
     const away = index - position.get();
     const far = Math.abs(away);
     if (far > SEEN) return { opacity: 0, transform: [{ translateY: away > 0 ? HEIGHT : -HEIGHT }] };
+    // Achatar dá o mesmo desenho que girar em 3D, sem profundidade: girando, o iPhone passava metade do número por trás da faixa.
     const angle = (away * ITEM) / RADIUS;
+    const size = 1.12 - Math.min(1, far) * 0.22;
     return {
       opacity: far < 0.5 ? 1 : Math.max(0, 1 - (far - 0.5) * 0.36) * 0.62,
-      transform: [{ perspective: 700 }, { translateY: Math.sin(angle) * RADIUS }, { rotateX: `${-angle}rad` }, { scale: 1.12 - Math.min(1, far) * 0.22 }],
+      transform: [{ translateY: Math.sin(angle) * RADIUS }, { scaleX: size }, { scaleY: size * Math.max(0, Math.cos(angle)) }],
     };
   });
   return (

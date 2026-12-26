@@ -1,0 +1,21 @@
+import { Dialog, DialogOption } from '@/components/dialog';
+import { Cta } from '@/components/onboarding/controls';
+import { doneSets, type LiveSession } from '@/workouts/live';
+
+type Props = { session: LiveSession; color: string; onDiscard: () => void; onClose: () => void };
+
+/** Antes de jogar o treino fora, o app diz o que se perde. */
+export function CancelDialog({ session, color, onDiscard, onClose }: Props) {
+  const done = doneSets(session);
+  const running = session.startedAt !== null;
+  const lost = done === 0 ? '' : done === 1 ? 'A série feita não será salva. ' : `As ${done} séries feitas não serão salvas. `;
+  return (
+    <Dialog
+      title={running ? 'Deseja mesmo cancelar o treino?' : 'Descartar esta lista?'}
+      text={`${lost}${session.planId ? 'A ficha continua lá para você começar de novo.' : 'Para treinar depois, é só montar outro.'}`}
+      onClose={onClose}>
+      <Cta label={running ? 'Não, continuar' : 'Não, voltar'} onPress={onClose} color={color} />
+      <DialogOption label={running ? 'Sim, cancelar treino' : 'Sim, descartar'} danger onPress={onDiscard} />
+    </Dialog>
+  );
+}

@@ -57,8 +57,8 @@ function RootNavigator() {
         <Stack.Screen name="editar-perfil" />
         <Stack.Screen name="configuracoes" />
         <Stack.Screen name="registrar-treino" />
-        {/* O gesto de voltar do iPhone sairia do treino sem perguntar. */}
-        <Stack.Screen name="treino-ao-vivo" options={{ gestureEnabled: false }} />
+        {/* Sobe de baixo e desce para a barra em cima das abas. Quem fecha é a seta: o gesto de voltar do iPhone é para o lado. */}
+        <Stack.Screen name="treino-ao-vivo" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* Depois do treino, a Sequência entra no lugar dele. O gesto de voltar cairia num treino que já fechou. */}
         <Stack.Screen name="sequencia" options={{ animation: 'fade', gestureEnabled: false }} />

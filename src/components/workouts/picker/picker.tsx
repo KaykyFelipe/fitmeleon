@@ -7,7 +7,7 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { themed, TIME, useTheme, type WorkoutModality } from '@/theme';
-import { sameName } from '@/workouts/catalog';
+import { findExercise, sameName } from '@/workouts/catalog';
 import type { Kind } from '@/workouts/choose';
 import { CatalogList } from './catalog-list';
 import { Chosen } from './chosen';
@@ -22,13 +22,15 @@ type Props = {
   takenLabel: string;
   /** Quantos ainda cabem. */
   room?: number;
+  /** Escolher um só, para o lugar deste: a lista abre nos do mesmo músculo, e o primeiro toque já responde. */
+  instead?: string;
   history: Activity[];
   onAdd: (names: string[]) => void;
   onClose: () => void;
 };
 
 /** Escolher exercícios, por cima da tela que pediu: tocar em quantos quiser e guardar todos de uma vez. */
-export function ExercisePicker({ title, modality, kind, taken, takenLabel, room = Infinity, history, onAdd, onClose }: Props) {
+export function ExercisePicker({ title, modality, kind, taken, takenLabel, room = Infinity, instead, history, onAdd, onClose }: Props) {
   const { modalities } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -45,6 +47,7 @@ export function ExercisePicker({ title, modality, kind, taken, takenLabel, room 
   }, []);
   const among = (list: string[]) => (name: string) => list.some((n) => sameName(n) === sameName(name));
   const toggle = (name: string) => {
+    if (instead !== undefined) return onAdd([name]);
     if (among(chosen)(name)) setChosen((c) => c.filter((n) => sameName(n) !== sameName(name)));
     else if (chosen.length >= room) haptic.select();
     else setChosen((c) => [...c, name]);
@@ -55,6 +58,7 @@ export function ExercisePicker({ title, modality, kind, taken, takenLabel, room 
         <ScreenHeader title={title} onBack={onClose} />
         <View style={styles.flex}>
           <CatalogList
+            muscle={instead === undefined ? undefined : findExercise(instead)?.primary}
             kind={kind} history={history} color={color} chosen={chosen} taken={taken} takenLabel={takenLabel} onPress={toggle} onInfo={setInfo} onCreate={toggle}
             tray={chosen.length > 0 && <Chosen names={chosen} color={color} full={chosen.length >= room} onDrop={toggle} onAdd={() => onAdd(chosen)} />}
           />
