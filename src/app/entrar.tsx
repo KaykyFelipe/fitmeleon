@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AccountForm } from '@/components/account-form';
@@ -9,6 +9,7 @@ import { TextButton } from '@/components/onboarding/controls';
 import { Glow } from '@/components/onboarding/glow';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { Reveal } from '@/components/onboarding/reveal';
+import { Pressable } from '@/components/pressable';
 import { useDraft } from '@/onboarding/draft';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 

@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Children, Fragment, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import type { IconName } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { fonts, themed, useTheme } from '@/theme';
 
 const TILE = 32;

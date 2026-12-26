@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { Pressable, Text, View, type GestureResponderEvent } from 'react-native';
+import { Text, View, type GestureResponderEvent } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { timeAgo, type Comment, type Post } from '@/feed/post';

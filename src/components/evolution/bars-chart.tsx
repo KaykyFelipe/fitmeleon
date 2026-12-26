@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Bar, Bars } from '@/profile/panel';

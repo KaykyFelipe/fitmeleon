@@ -1,9 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState, type ReactNode } from 'react';
-import { Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Sheet, SheetScroll } from '@/components/sheet';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';

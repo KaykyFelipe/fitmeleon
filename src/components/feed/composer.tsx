@@ -1,16 +1,17 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState, type ComponentRef, type RefObject } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass, type Target } from '@/components/glass';
 import { Wire } from '@/components/neon';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { MAX_COMMENT } from '@/feed/post';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
-import { fonts, GLIDE, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
+import { floating, fonts, GLIDE, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { Avatar } from './avatar';
 
 const FACE = 30;
@@ -69,7 +70,7 @@ export function Composer({ field, to, me, behind, color, text, onChange, onFocus
       <View style={[styles.place, { paddingBottom: typing ? 8 : Math.max(insets.bottom, 12) }]}>
         <View style={styles.card}>
           <Glass radius={RADIUS} target={behind} />
-          <Animated.View style={[StyleSheet.absoluteFill, styles.rim, { borderColor: `${color}aa`, boxShadow: `0 0 22px ${color}33` }, rim]} />
+          <Animated.View style={[StyleSheet.absoluteFill, styles.rim, { borderColor: `${color}aa`, ...floating(`0 0 22px ${color}33`) }, rim]} />
           <Animated.View style={[styles.quote, quote]} aria-hidden={!wide}>
             <View style={styles.side}>
               <Avatar name={to.name} color={to.isPost ? color : undefined} size={FACE} />
@@ -138,7 +139,7 @@ const useStyles = themed(({ colors, shadow }) => ({
   place: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, pointerEvents: 'box-none' },
   card: {
     width: '100%', maxWidth: 540, alignSelf: 'center', borderRadius: RADIUS, paddingHorizontal: 14, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline,
-    boxShadow: `0 10px 34px ${shadow(0.55)}`,
+    ...floating(`0 10px 34px ${shadow(0.55)}`),
   },
   rim: { margin: -StyleSheet.hairlineWidth, borderRadius: RADIUS, borderWidth: 1, pointerEvents: 'none' },
   quote: { flexDirection: 'row', gap: 12, overflow: 'hidden' },

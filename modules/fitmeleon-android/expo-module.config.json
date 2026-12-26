@@ -1,0 +1,6 @@
+{
+  "platforms": ["android"],
+  "android": {
+    "modules": ["com.fitmeleon.tela.CameraHoleModule", "com.fitmeleon.tela.MoveSpriteModule"]
+  }
+}

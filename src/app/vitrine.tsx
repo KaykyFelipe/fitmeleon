@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import { useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountUp } from '@/components/count-up';
@@ -13,11 +12,10 @@ import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
-import { Papers, PAPERS_ABOVE } from '@/components/workouts/folder-papers';
-import { StillContext, useReduceMotion } from '@/lib/motion';
+import { StillContext } from '@/lib/motion';
 import { DEMO_PLANS } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
-import { fonts, MIN_TOUCH, SPRING, themed, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme, type WorkoutModality } from '@/theme';
 import { planSize } from '@/workouts/plans';
 
 /** Desenhos de exemplo. Nas telas, o traço vem sempre de um dado da pessoa. */
@@ -50,22 +48,7 @@ function Option({ label, value, onChange }: { label: string; value: boolean; onC
 
 function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: boolean; width: number }) {
   const plan = DEMO_PLANS.filter((p) => p.modality === modality)[2];
-  const reduce = useReduceMotion();
-  const [opened, setOpened] = useState(false);
-  const open = useSharedValue(0);
-  const toggle = () => {
-    open.set(reduce ? (opened ? 0 : 1) : withSpring(opened ? 0 : 1, SPRING));
-    setOpened(!opened);
-  };
-  return (
-    <View style={{ paddingTop: PAPERS_ABOVE }}>
-      <Tap onPress={toggle} accessibilityLabel={opened ? 'Fechar a pasta' : 'Abrir a pasta'}>
-        <Folder name={plan.name} meta={planSize(plan)} modality={modality} width={width} height={250} side={0} nameSize={30} ghost={!lit} open={open}>
-          <Papers plan={plan} history={[]} open={open} width={width} />
-        </Folder>
-      </Tap>
-    </View>
-  );
+  return <Folder name={plan.name} meta={planSize(plan)} modality={modality} width={width} height={250} side={0} nameSize={30} ghost={!lit} />;
 }
 
 /** Só no desenvolvimento: todas as peças em neon, para conferir cor, brilho e movimento em um lugar só. */

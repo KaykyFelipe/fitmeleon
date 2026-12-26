@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
-import { BackHandler, Pressable, View } from 'react-native';
+import { BackHandler, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -15,6 +15,7 @@ import { BodyConsentStep, GoalStep, HeightStep, PaceStep, ProjectionStep, ShapeS
 import { AccountStep, HealthStep, NotificationsStep } from '@/components/onboarding/steps/finish';
 import { DietStep, MealsStep } from '@/components/onboarding/steps/food';
 import { ActivityStep, LevelStep, ModalitiesStep, MusclesStep, PlaceStep, RoutineStep } from '@/components/onboarding/steps/training';
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { useDraft } from '@/onboarding/draft';
 import { canContinue, FIRST_STEP, isChapter, nextStep, previousStep, progress, visibleSteps, type Answers, type StepId } from '@/onboarding/flow';

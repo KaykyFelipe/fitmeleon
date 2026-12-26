@@ -1,4 +1,4 @@
-import { router, useScrollToTop } from 'expo-router';
+import { router, useIsFocused, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { DarkMural } from '@/components/feed/dark-mural';
 import { PostCard } from '@/components/feed/post-card';
 import { Sweep } from '@/components/feed/sweep';
+import { useLogoOnScreen } from '@/components/hidden-logo';
 import { trackHomeScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { HomeHeader, useHomeHeaderHeight, type HomeTab } from '@/components/home-header';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
@@ -32,6 +33,7 @@ export default function HomeScreen() {
   const bottom = useTabBarSpace();
   const reduce = useReduceMotion();
   const compact = useHomeCompact();
+  useLogoOnScreen(useIsFocused() && !compact);
   const { user } = useAuth();
   const feed = useFeed(user?.uid);
   const now = useNow(60_000);

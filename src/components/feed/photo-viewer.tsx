@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { ClosedGlass } from '@/components/glass';
+import { HiddenLogo } from '@/components/hidden-logo';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { labelOf, timeAgo, type Post } from '@/feed/post';
@@ -309,6 +310,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
             </Animated.View>
           </View>
           {spot && menu?.(spot, () => setSpot(null), leave)}
+          <HiddenLogo over />
         </GestureHandlerRootView>
       </ClosedGlass>
     </Modal>

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import type { Activity } from '../profile/types.ts';
 import {
   addDrop, addItems, addRound, addRow, allSets, canDefer, changeRest, clockText, cutAt, defaultTitle, deferItem, doneSets, dropSpots, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord, joinBlocks,
-  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, replaceItem, canReplace, newSession, nextIndex, pause, pauseRest, platesFor, removeCut, removeItem, removeRow, repeatWorkout, restChoices, restoreCut, resume, resumeRest,
+  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, replaceItem, canReplace, newSession, nextIndex, pastRows, pause, pauseRest, platesFor, removeCut, removeItem, removeRow, repeatWorkout, restChoices, restoreCut, resume, resumeRest,
   rowsInOrder,  sessionActivity, setMinutes, setRest, setRow, settleIdle, skipGo, skipItem, splitItem, start, toggleRow, turn, upgradeItem, type LiveSession,
 } from './live.ts';
 
@@ -32,6 +32,15 @@ test('cada linha começa pela mesma série da última vez', () => {
   assert.deepEqual([stiff.sets.length, stiff.sets[2], stiff.fresh], [3, { reps: 10, kg: 20, done: false }, true]);
   assert.equal(other.sets.length, 3);
   assert.deepEqual(heaviest(lastSets(history, 'Supino reto')), { reps: 8, kg: 42.5 });
+});
+
+test('a tabela da ficha mostra a última vez de cada série, e só as repetições do que ainda não foi feito', () => {
+  assert.deepEqual(pastRows({ sets: 3, reps: 10 }, lastSets(history, 'supino reto')), [
+    { series: 1, drop: false, kg: 40, reps: 10 }, { series: 2, drop: false, kg: 42.5, reps: 8 }, { series: 3, drop: false, kg: null, reps: 10 },
+  ]);
+  assert.deepEqual(pastRows({ sets: 1, reps: 12 }, []), [{ series: 1, drop: false, kg: null, reps: 12 }]);
+  // Fez uma série a mais do que a ficha pede, com a carga baixando na última.
+  assert.deepEqual(pastRows({ sets: 1, reps: 10 }, [{ kg: 20, reps: 10 }, { kg: 20, reps: 8 }, { kg: 15, reps: 6, drop: true }]).map((r) => [r.series, r.drop, r.kg]), [[1, false, 20], [2, false, 20], [2, true, 15]]);
 });
 
 test('o passo do teclado diminui para caber na carga da pessoa', () => {

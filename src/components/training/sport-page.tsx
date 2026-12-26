@@ -1,7 +1,7 @@
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -9,7 +9,7 @@ import { Mark } from '@/components/neon/folder';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
-import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { MoveFigure, useMoveClock, type MoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
@@ -46,7 +46,7 @@ const DRAWINGS: Record<WorkoutModality, Drawing> = {
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: SharedValue<number>; onPick: (from: Rect) => void };
+type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: MoveClock; onPick: (from: Rect) => void };
 
 function SportCard({ sport, big, height, line, index, still, clock, onPick }: CardProps) {
   const { modalities } = useTheme();

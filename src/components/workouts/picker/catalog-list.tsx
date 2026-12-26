@@ -1,12 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { FlatList, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { FlatList, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BehindGlass, Glass, newTarget } from '@/components/glass';
 import type { Rect } from '@/components/glass-panel';
 import { TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';

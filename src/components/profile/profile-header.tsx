@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, Pressable, Share, Text, View } from 'react-native';
+import { Platform, Share, Text, View } from 'react-native';
 
 import { useConnect } from '@/components/health/connect';
 import { ModalityRing } from '@/components/modality-ring';
+import { Pressable } from '@/components/pressable';
 import { useAuth } from '@/lib/auth';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';

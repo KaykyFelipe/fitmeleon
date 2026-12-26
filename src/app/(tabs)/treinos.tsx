@@ -30,7 +30,7 @@ import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
-import { fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { useRunning } from '@/workouts/live-store';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
@@ -385,7 +385,7 @@ const useStyles = themed(({ colors, shadow }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flexOnly: { flex: 1 },
   /** Tapa a página dos tipos, que fica por baixo. */
-  area: { backgroundColor: colors.background, boxShadow: `-8px 0 28px ${shadow(0.35)}` },
+  area: { backgroundColor: colors.background, ...floating(`-8px 0 28px ${shadow(0.35)}`) },
   flex: { flex: 1, gap: 2 },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   discs: { marginTop: 6 },

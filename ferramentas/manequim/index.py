@@ -19,10 +19,11 @@ export type MoveArt = { sheets: Pair[]; first: Pair; still: Pair; loop?: number;
 /** Passos de cada folha, da primeira pose à última. */
 export const STEPS = 15;
 
-export const MOVE_ART: Partial<Record<string, MoveArt>> = {
+/** Cada um só entra na memória quando aparece pela primeira vez: são mais de três mil imagens. */
+export const MOVE_ART: Partial<Record<string, () => MoveArt>> = {
 """
 par=lambda n:f"[require('@/assets/moves/{n}.webp'), require('@/assets/moves/{n}-lit.webp')]"
 for i in have:
     a=arte(i); fs=[par(a if p==0 else f'{a}-{p+1}') for p in range(PARTES.get(a,2))]
-    o+=f"  '{i}': {{\n    sheets: [\n"+''.join(f'      {x},\n' for x in fs)+f"    ],\n    first: {par(a+'-first')},\n    still: {par(a+'-still')},\n"+(f'    loop: {CICLO[a]},\n    turns: {VOLTAS.get(a,16)},\n' if a in CICLO else '')+('    down: true,\n' if a in DESCE else '')+'  },\n'
+    o+=f"  '{i}': () => ({{\n    sheets: [\n"+''.join(f'      {x},\n' for x in fs)+f"    ],\n    first: {par(a+'-first')},\n    still: {par(a+'-still')},\n"+(f'    loop: {CICLO[a]},\n    turns: {VOLTAS.get(a,16)},\n' if a in CICLO else '')+('    down: true,\n' if a in DESCE else '')+'  }),\n'
 open('../../src/workouts/move-art.ts','w').write(o+'};\n'); print(len(have),'de',len(c))

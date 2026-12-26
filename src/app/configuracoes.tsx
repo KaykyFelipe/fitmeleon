@@ -1,12 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Constants from 'expo-constants';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useIsFocused } from 'expo-router';
+import { useRef, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
+import { useLogoOnScreen } from '@/components/hidden-logo';
 import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
@@ -65,12 +66,22 @@ export default function ConfiguracoesScreen() {
   const demo = useDemo();
   const { mine: blocked } = useBlocks(user?.uid);
   const [leaving, setLeaving] = useState(false);
+  /** A logo do pé da página, enquanto a rolagem mostra ela. */
+  const [foot, setFoot] = useState(false);
+  useLogoOnScreen(useIsFocused() && foot);
+  const place = useRef({ logo: Infinity, y: 0, height: 0 });
+  const look = (part: Partial<typeof place.current>) => {
+    const { logo, y, height } = Object.assign(place.current, part);
+    setFoot(logo + 20 < y + height);
+  };
 
   return (
     <View style={styles.screen}>
       <Light color={colors.action} />
       <ScreenHeader title="Configurações" />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+      <ScrollView
+        showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
+        onLayout={(e) => look({ height: e.nativeEvent.layout.height })} onScroll={(e) => look({ y: e.nativeEvent.contentOffset.y })}>
         <Me />
         <View style={styles.part}>
           <Text style={styles.title} accessibilityRole="header">
@@ -119,7 +130,7 @@ export default function ConfiguracoesScreen() {
             <Text style={styles.leaveText}>Sair da conta</Text>
           </Tap>
         )}
-        <View style={styles.end} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
+        <View style={styles.end} onLayout={(e) => look({ logo: e.nativeEvent.layout.y })} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
           <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" />
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
         </View>

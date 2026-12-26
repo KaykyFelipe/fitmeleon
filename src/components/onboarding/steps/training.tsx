@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { toggle, type Muscle } from '@/onboarding/flow';
 import { ACTIVITIES, DURATIONS, LEVELS, MODALITY_OPTIONS, MUSCLES, PLACES, WEEK } from '@/onboarding/options';

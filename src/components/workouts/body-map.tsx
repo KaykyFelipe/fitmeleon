@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { BODY_ART } from '@/workouts/body-art';

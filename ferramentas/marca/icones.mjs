@@ -32,6 +32,8 @@ const files = {
   'images/splash-icon.png': [1024, svg(260, `<path d="${both}" fill="#121518" stroke="#2c3238" stroke-width="7" stroke-linejoin="round"/>`)],
   'images/favicon.png': [96, svg(470, `<rect x="42" y="30" width="940" height="940" rx="210" fill="#0b0c0d"/>${logo}`, defs, 500)],
   'brand/fitmeleon-halter.png': [336, svg(470, logo, defs, 500)],
+  // Só o rosto, sem folga: ele cabe atrás do furo da câmera do Android e só aparece no print.
+  'brand/fitmeleon-rosto.png': [96, svg(200, face, defs)],
   // No fundo branco, a anilha branca sumiria.
   'brand/fitmeleon-halter-claro.png': [336, svg(470, halter('#34383c'), defs, 500)],
 };

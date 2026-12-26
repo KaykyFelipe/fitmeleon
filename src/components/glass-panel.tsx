@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,10 +7,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { Orb } from '@/components/capsule';
 import { Glass } from '@/components/glass';
+import { HiddenLogo } from '@/components/hidden-logo';
 import { Perch } from '@/components/perch';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
+import { floating, fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 
 /** Um pedaço da tela, como o botão que abriu o painel. */
 export type Rect = { x: number; y: number; width: number; height: number };
@@ -105,6 +107,7 @@ export function GlassPanel({ from, title, detail, color, lit, look, onClear, onC
             </ScrollView>
           </Animated.View>
         </Animated.View>
+        <HiddenLogo />
       </GestureHandlerRootView>
     </Modal>
   );
@@ -114,7 +117,7 @@ const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
   shade: { backgroundColor: colors.shade, pointerEvents: 'none' },
   panel: { position: 'absolute' },
-  glass: { borderRadius: RADIUS, borderWidth: 1, borderColor: colors.hairline, boxShadow: `0 18px 50px ${shadow(0.6)}`, pointerEvents: 'none' },
+  glass: { borderRadius: RADIUS, borderWidth: 1, borderColor: colors.hairline, ...floating(`0 18px 50px ${shadow(0.6)}`), pointerEvents: 'none' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 22, paddingRight: 14, paddingTop: 14, paddingBottom: 6 },
   words: { flex: 1, minWidth: 0 },
   title: { fontFamily: fonts.title, fontSize: 22, lineHeight: 28, letterSpacing: -0.4, color: colors.text },

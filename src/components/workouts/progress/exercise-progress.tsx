@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useFlow } from '@/components/neon';
 import { Chip, ChipRow, TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { useCard } from '@/components/profile/card';
 import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
 import { countSeries } from '@/workouts/combos';

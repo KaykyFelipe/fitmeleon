@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { fonts, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { MUSCLES } from '@/workouts/muscles';

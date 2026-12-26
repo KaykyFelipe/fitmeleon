@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLogoOnScreen } from '@/components/hidden-logo';
 import { Flame } from '@/components/onboarding/art';
 import { Chameleon } from '@/components/onboarding/chameleon';
 import { Cta, TextButton } from '@/components/onboarding/controls';
@@ -72,6 +73,7 @@ export default function BoasVindasScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const reduce = useReduceMotion();
+  useLogoOnScreen(useIsFocused());
   /** Celular baixo: tudo um pouco menor, para caber sem rolar. */
   const short = useWindowDimensions().height < 740;
   const [turn, setTurn] = useState(0);

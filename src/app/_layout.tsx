@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 
+import { HiddenLogo } from '@/components/hidden-logo';
 import { Opening } from '@/components/opening/opening';
 import { Notices } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/lib/auth';
@@ -65,7 +66,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* Depois do treino, a Sequência entra no lugar dele. O gesto de voltar cairia num treino que já fechou. */}
         <Stack.Screen name="sequencia" options={{ animation: 'fade', gestureEnabled: false }} />
-        {/* A pasta tocada sobe em Treinos e abre aqui: a tela se dissolve em vez de deslizar. */}
+        {/* As outras pastas caem em Treinos, e a ficha se dissolve por cima da escolhida. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="editar-ficha" />
@@ -119,6 +120,7 @@ export default function RootLayout() {
             <StatusBar style={dark ? 'light' : 'dark'} />
             {FORCE_MOTION && <ReducedMotionConfig mode={ReduceMotion.Never} />}
             <RootNavigator onReady={onReady} />
+            {opened && <HiddenLogo />}
             <Notices />
             {!opened && <Opening ready={ready} onDone={onOpened} />}
           </DraftProvider>

@@ -43,3 +43,20 @@ export function moveAt(clock: number, { turns, long, down }: MoveKind): number {
   if (rep < back) return 1;
   return 1 - ease((rep - back) / (1 - back), down ? 1.25 : 1);
 }
+
+/** Passos da linha do tempo pronta, por segundo. */
+const RATE = 60;
+
+/**
+ * A mesma conta de `moveAt`, pronta para o manequim do Android, que troca de quadro sem o JavaScript: um caractere para cada passo
+ * de uma repetição (ou de uma volta), de '0' em diante. `frames`: quantos quadros há, contando todas as folhas.
+ */
+export function moveFrames(frames: number, kind: MoveKind): string {
+  const { turns, long } = kind;
+  const reps = turns ?? (long ? LONG_REPS : REPS);
+  const steps = Math.round((CYCLE / reps / 1000) * RATE);
+  return Array.from({ length: steps }, (_, i) => {
+    const p = moveAt(i / steps / reps, kind);
+    return String.fromCharCode(48 + (turns ? Math.floor(p * frames) % frames : Math.round(p * (frames - 1))));
+  }).join('');
+}

@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Pressable, Text, Vibration, View } from 'react-native';
+import { Text, Vibration, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, mix, themed, TIME, useTheme } from '@/theme';
 import { clockText, type LiveSession } from '@/workouts/live';

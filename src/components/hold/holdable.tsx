@@ -128,13 +128,13 @@ export function Holdable({ enabled = true, preview, radius = 0, loose = false, m
     });
 
   const raised = useAnimatedStyle(() => ({ transform: [{ scale: reduce ? 1 : 1 + press.get() * 0.022 }], zIndex: press.get() > 0 ? 1 : 0 }));
-  const lit = useAnimatedStyle(() => ({ opacity: press.get(), borderRadius: Math.max(radius, press.get() * 18) }));
+  const lit = useAnimatedStyle(() => ({ opacity: press.get() }));
 
   return (
     <>
       <GestureDetector gesture={hold} touchAction="pan-y">
         <Animated.View ref={box} onLayout={(e) => setReal(e.nativeEvent.layout.width)} style={[style, raised, away && styles.away]} collapsable={false}>
-          {!loose && <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { boxShadow: `0 10px 34px ${shadow(0.7)}` }, lit]} />}
+          {!loose && <Animated.View style={[StyleSheet.absoluteFill, styles.glow, { borderRadius: Math.max(radius, 18), boxShadow: `0 10px 34px ${shadow(0.7)}` }, lit]} />}
           {children({
             menu: (e) => setOpen({ spot: { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY } }),
             tapped: (run) => run && (() => !held.get() && run()),

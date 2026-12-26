@@ -1,14 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Fragment, useEffect, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { Glass } from '@/components/glass';
 import type { IconName } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, GLIDE, SNAP, themed, TIME, useTheme } from '@/theme';
+import { floating, fonts, GLIDE, SNAP, themed, TIME, useTheme } from '@/theme';
 
 /** Um ponto da tela. */
 export type Spot = { x: number; y: number };
@@ -103,21 +104,19 @@ export function Drop({ options, top, born, box, leave, stage, hover, onPick, que
     const size = reduce ? 1 : show.get() * (away + (1 - away) * s);
     const middle = { left: (window.width - CONFIRM_WIDTH) / 2, top: window.height * at - asked.get() / 2 };
     return {
-      left: between(box.left, middle.left, s),
-      top: between(box.top, middle.top, s),
       width: between(box.width, CONFIRM_WIDTH, s),
       height: between(box.height, asked.get(), s),
       borderRadius: between(RADIUS, CONFIRM_RADIUS, s),
       // O vidro do iPhone não clareia aos poucos: ele entra inteiro, pequeno, e quem clareia é o que está escrito nele.
       opacity: (reduce ? show.get() : show.get() > 0 ? 1 : 0) * away,
-      transform: [{ scale: between(START, 1, size) }],
+      transform: [{ translateX: between(0, middle.left - box.left, s) }, { translateY: between(0, middle.top - box.top, s) }, { scale: between(START, 1, size) }],
     };
   });
   const list = useAnimatedStyle(() => ({ opacity: Math.min(1, show.get() * 1.3) * (1 - Math.min(1, stage.get() * 2.5)) }));
   const ask = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, stage.get() * 2 - 0.8)) }));
 
   return (
-    <Animated.View style={[styles.box, { transformOrigin: [born.x - box.left, born.y - box.top, 0] }, shape]} accessibilityViewIsModal>
+    <Animated.View style={[styles.box, { left: box.left, top: box.top, transformOrigin: [born.x - box.left, born.y - box.top, 0] }, shape]} accessibilityViewIsModal>
       <Glass radius={question ? CONFIRM_RADIUS : RADIUS} />
       <Animated.View style={[styles.list, { width: box.width }, list, { pointerEvents: question ? 'none' : 'auto' }]} aria-hidden={question !== null}>
         {top && <Head {...top} />}
@@ -255,7 +254,7 @@ export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['
 };
 
 const useStyles = themed(({ colors, shadow }) => ({
-  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, boxShadow: `0 16px 46px ${shadow(0.65)}` },
+  box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, ...floating(`0 16px 46px ${shadow(0.65)}`) },
   list: { position: 'absolute', left: -1, top: -1, paddingVertical: PAD },
   head: { height: HEAD, justifyContent: 'center', paddingHorizontal: 20 },
   headTitle: { fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },

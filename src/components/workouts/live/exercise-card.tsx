@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { ZoomIn, type SharedValue } from 'react-native-reanimated';
 
 import type { Spot } from '@/components/hold/drop';
 import type { IconName } from '@/components/onboarding/controls';
 import { TailUnderline } from '@/components/onboarding/handwriting';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';

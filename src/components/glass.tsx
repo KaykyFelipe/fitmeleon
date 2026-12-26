@@ -3,6 +3,7 @@ import { GlassView, isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'ex
 import { createContext, createRef, useContext, useEffect, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { MODEST } from '@/lib/device';
 import { themed, useTheme } from '@/theme';
 
 export type Target = RefObject<ComponentRef<typeof View> | null>;
@@ -10,8 +11,8 @@ export const newTarget = (): Target => createRef<ComponentRef<typeof View>>();
 
 /** O iPhone com iOS 26 ou superior desenha o vidro sozinho. */
 const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
-/** No Android 11 ou anterior o desfoque pesa: fica só o fundo, quase fechado. */
-const CAN_BLUR = Platform.OS !== 'android' || Platform.Version >= 31;
+/** No Android 11 ou anterior, e nos celulares de entrada, o desfoque pesa: fica só o fundo, quase fechado. */
+const CAN_BLUR = Platform.OS !== 'android' || (Platform.Version >= 31 && !MODEST);
 
 /** Fundo do vidro com o desfoque por trás; mais grosso, para texto comprido; e sem desfoque, quase fechado. */
 const FILL = {
@@ -86,10 +87,13 @@ export function Glass({ radius, target, thick = false }: { radius: number; targe
 const useStyles = themed(({ colors, dark }) => ({
   behind: { flex: 1, backgroundColor: colors.background },
   glass: { overflow: 'hidden', pointerEvents: 'none' },
-  /** Um fio de luz em volta faz o desfoque parecer vidro. */
-  rim: {
-    boxShadow: dark
-      ? 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)'
-      : 'inset 0 0 0 1px rgba(16, 18, 20, 0.08), inset 0 -10px 22px rgba(16, 18, 20, 0.03)',
-  },
+  /** Um fio de luz em volta faz o desfoque parecer vidro. No Android é uma borda: sombra por dentro é refeita a cada quadro quando o vidro cresce. */
+  rim:
+    Platform.OS === 'android'
+      ? { borderWidth: 1, borderColor: dark ? 'rgba(255, 255, 255, 0.09)' : 'rgba(16, 18, 20, 0.08)' }
+      : {
+          boxShadow: dark
+            ? 'inset 0 1px 1px rgba(255, 255, 255, 0.18), inset 0 -10px 22px rgba(255, 255, 255, 0.05)'
+            : 'inset 0 0 0 1px rgba(16, 18, 20, 0.08), inset 0 -10px 22px rgba(16, 18, 20, 0.03)',
+        },
 }));

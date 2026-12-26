@@ -1,8 +1,10 @@
+import { useIsFocused } from 'expo-router';
 import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import { View } from 'react-native';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import type { Muscle } from '@/onboarding/flow';
 import { themed, useTheme } from '@/theme';
@@ -14,10 +16,14 @@ export function Flame({ size = 84 }: { size?: number }) {
   const outer = useSvgId('fora');
   const inner = useSvgId('dentro');
   const t = useSharedValue(0);
+  // Em outra aba, ela não gasta bateria tremulando para ninguém.
+  const focused = useIsFocused();
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !focused) return;
+    t.set(0);
     t.set(withRepeat(withSequence(withTiming(1, { duration: 620, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 620, easing: Easing.inOut(Easing.sin) })), -1));
-  }, [reduce, t]);
+    return () => cancelAnimation(t);
+  }, [focused, reduce, t]);
   const flicker = useAnimatedStyle(() => ({ transform: [{ scaleY: 1 + t.get() * 0.06 }, { rotate: `${(t.get() - 0.5) * 3}deg` }] }));
   return (
     <Animated.View style={flicker} aria-hidden>
