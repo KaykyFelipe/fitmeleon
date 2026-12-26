@@ -1,7 +1,7 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
-import { EQUIPMENT, EXERCISES, findExercise, sameName, type Equipment, type Exercise } from './catalog.ts';
-import { MUSCLE_IDS, MUSCLES, type Muscle } from './muscles.ts';
+import { EQUIPMENT, EXERCISES, findExercise, matches, sameName, type Equipment, type Exercise } from './catalog.ts';
+import { MUSCLE_IDS, type Muscle } from './muscles.ts';
 
 export type Kind = 'gym' | 'moves';
 /** Dentro de um filtro vale qualquer um dos escolhidos: peito ou tríceps. Entre os filtros, os dois juntos. */
@@ -13,8 +13,11 @@ export const NO_FILTER: Filter = { text: '', muscles: [], equipment: [] };
 /** Quantos dos já usados vêm no alto. */
 const RECENT = 6;
 
+/** Em ordem alfabética uma vez só: comparar centenas de nomes com acento a cada letra digitada pesa no celular. */
+const SORTED = [...EXERCISES].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+
 /** Na musculação, só o que se registra com carga. No WOD e em casa vale tudo. */
-const pool = (kind: Kind) => EXERCISES.filter((e) => kind === 'moves' || e.kind === 'gym');
+const pool = (kind: Kind) => SORTED.filter((e) => kind === 'moves' || e.kind === 'gym');
 
 const wordsOf = (text: string) => sameName(text).split(' ').filter(Boolean);
 const says = (words: string[], text: string) => words.every((w) => sameName(text).includes(w));
@@ -22,13 +25,13 @@ const says = (words: string[], text: string) => words.every((w) => sameName(text
 const passes = (e: Exercise, { text, muscles, equipment }: Filter) =>
   (muscles.length === 0 || muscles.includes(e.primary)) &&
   (equipment.length === 0 || equipment.includes(e.equipment)) &&
-  says(wordsOf(text), `${e.name} ${MUSCLES[e.primary]} ${e.equipment}`);
-
-const byName = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
+  matches(e, text);
 
 /** A lista de escolha: no alto, o que a pessoa fez por último, até o que ela inventou; depois o catálogo, em ordem alfabética. */
 export function sectionsFor(kind: Kind, filter: Filter, history: Activity[]): Section[] {
   const found = pool(kind).filter((e) => passes(e, filter));
+  // Com busca, o nome mais curto vem antes: "supino" mostra o reto e o declinado antes do "com halteres juntos".
+  if (filter.text.trim()) found.sort((a, b) => a.name.split(' ').length - b.name.split(' ').length);
   const open = filter.muscles.length === 0 && filter.equipment.length === 0;
   const used = new Map<string, string>();
   for (const a of history)
@@ -40,7 +43,7 @@ export function sectionsFor(kind: Kind, filter: Filter, history: Activity[]): Se
     }
   const recent = [...used.values()].slice(0, RECENT);
   const rest = found.filter((e) => !recent.includes(e.name));
-  const names = (list: Exercise[]) => list.map((e) => e.name).sort(byName);
+  const names = (list: Exercise[]) => list.map((e) => e.name);
   const all: Section[] =
     kind === 'gym'
       ? [{ title: recent.length > 0 ? 'Todos os outros' : 'Todos', names: names(rest) }]

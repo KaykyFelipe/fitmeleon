@@ -16,19 +16,26 @@ const mix = (a, k) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, 
 const grad = (id, k) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="325" x2="699" y1="0" y2="0">${C.map((c, i) => `<stop offset="${AT[i]}" stop-color="${mix(c, k)}"/>`).join('')}</linearGradient>`;
 const blur = (id, n) => `<filter id="${id}" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="${n}"/></filter>`;
 const mask = `<mask id="m" maskUnits="userSpaceOnUse" x="200" y="200" width="620" height="520"><rect x="200" y="200" width="620" height="520" fill="#fff"/><g fill="none" stroke="#000" stroke-width="15.5" stroke-linecap="round" stroke-linejoin="round"><path d="${TAIL}"/><path d="${SMILE}"/></g><circle cx="620" cy="415" r="51" fill="#000"/></mask>`;
-const svg = (half, inner, defs = '') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${512 - half} ${450 - half} ${half * 2} ${half * 2}"><defs>${defs}</defs>${inner}</svg>`;
+const svg = (half, inner, defs = '', y = 450) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${512 - half} ${y - half} ${half * 2} ${half * 2}"><defs>${defs}</defs>${inner}</svg>`;
 const defs = `${grad('g', 0)}${grad('gl', 0.22)}${blur('b40', 30)}${blur('b10', 9)}${blur('b1', 1)}${mask}<clipPath id="cl"><path d="${both}"/></clipPath><radialGradient id="wall" gradientUnits="userSpaceOnUse" cx="512" cy="450" r="320"><stop offset="0" stop-color="#14161a"/><stop offset="1" stop-color="#08090a"/></radialGradient>`;
 const face = `<path d="${both}" fill="url(#g)" filter="url(#b40)" opacity=".38"/><path d="${both}" fill="url(#g)" stroke="url(#g)" stroke-width="6" filter="url(#b10)" opacity=".7"/><path d="${both}" fill="#08090b"/><g mask="url(#m)"><path d="${both}" fill="url(#g)"/><g clip-path="url(#cl)"><path d="${both}" fill="none" stroke="url(#gl)" stroke-width="22" filter="url(#b10)" opacity=".6"/></g></g><path d="${both}" fill="none" stroke="url(#gl)" stroke-width="13" stroke-linejoin="round"/><path d="${both}" fill="none" stroke="#fff" stroke-width="6" stroke-linejoin="round" filter="url(#b1)" opacity=".95"/><circle cx="631" cy="405" r="24" fill="#fff"/>`;
+/** As anilhas dos dois lados: o rosto é o meio do halter. Distâncias e proporções da logo verde, com um pouco mais de respiro para o brilho. As medidas são as de `src/components/opening/opening.tsx`. */
+const PLATES = [[745, 298, 76, 428], [867, 417, 41, 190]];
+const plates = (attrs) => PLATES.flatMap(([x, y, w, h]) => [x, 1024 - x - w].map((left) => `<rect x="${left}" y="${y}" width="${w}" height="${h}" rx="11" ${attrs}/>`)).join('');
+const halter = (fill) => `<g filter="url(#b40)" opacity="0.35">${plates('fill="#fff"')}</g><g filter="url(#b10)" opacity="0.75">${plates('fill="none" stroke="#fff" stroke-width="16"')}</g>${plates(`fill="${fill}" stroke="#fff" stroke-width="12"`)}${face}`;
+const logo = halter('#dde2e8');
 const files = {
-  'images/icon.png': [1024, svg(262, `<rect width="1024" height="1024" fill="url(#wall)"/>${face}`, defs)],
-  'images/android-icon-foreground.png': [1024, svg(420, face, defs)],
-  'images/android-icon-monochrome.png': [1024, svg(420, `<g mask="url(#m)"><path d="${both}" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></g><circle cx="631" cy="405" r="24" fill="#fff"/>`, mask)],
+  'images/icon.png': [1024, svg(490, `<rect width="1024" height="1024" fill="url(#wall)"/>${logo}`, defs, 500)],
+  'images/android-icon-foreground.png': [1024, svg(700, logo, defs, 500)],
+  'images/android-icon-monochrome.png': [1024, svg(700, `${plates('fill="#fff"')}<g mask="url(#m)"><path d="${both}" fill="#fff" stroke="#fff" stroke-width="8" stroke-linejoin="round"/></g><circle cx="631" cy="405" r="24" fill="#fff"/>`, mask, 500)],
   // Os tubos apagados: a abertura do app começa neste mesmo desenho e acende.
   'images/splash-icon.png': [1024, svg(260, `<path d="${both}" fill="#121518" stroke="#2c3238" stroke-width="7" stroke-linejoin="round"/>`)],
-  'images/favicon.png': [96, svg(232, `<rect x="280" y="218" width="464" height="464" rx="104" fill="#0b0c0d"/>${face}`, defs)],
-  'brand/fitmeleon-rosto.png': [192, svg(232, face, defs)],
+  'images/favicon.png': [96, svg(470, `<rect x="42" y="30" width="940" height="940" rx="210" fill="#0b0c0d"/>${logo}`, defs, 500)],
+  'brand/fitmeleon-halter.png': [336, svg(470, logo, defs, 500)],
+  // No fundo branco, a anilha branca sumiria.
+  'brand/fitmeleon-halter-claro.png': [336, svg(470, halter('#34383c'), defs, 500)],
 };
-writeFileSync(`${ASSETS}brand/fitmeleon-rosto-preenchido.svg`, svg(262, face, defs));
+writeFileSync(`${ASSETS}brand/fitmeleon-halter-preenchido.svg`, svg(490, logo, defs, 500));
 const browser = await chromium.launch();
 const page = await browser.newPage();
 for (const [name, [size, drawing]] of Object.entries(files)) {

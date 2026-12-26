@@ -55,7 +55,8 @@ if [ -n "${1:-}" ]; then
   ids=$1
   for i in ${1//,/ }; do rm -rf "out/${i:?}"; done
 else
-  ids=$(node -p "JSON.parse(require('fs').readFileSync('cat.json','utf8')).map((e) => e.id).filter((i) => !require('fs').existsSync('$RAIZ/assets/moves/' + i + '.webp')).join()")
+  # Quem usa as imagens de outro exercício (IGUAL, em quadros.py) não precisa das suas.
+  ids=$(v/bin/python -c "import json,os; from quadros import IGUAL; print(','.join(e['id'] for e in json.load(open('cat.json')) if e['id'] not in IGUAL and not os.path.exists('$RAIZ/assets/moves/'+e['id']+'.webp')))")
 fi
 if [ -n "$ids" ]; then
   # Cada processo pega o próximo exercício livre. Um usa cerca de 1,7 GB de memória: PROCESSOS=4 bash gerar.sh, em uma máquina de 16 GB.

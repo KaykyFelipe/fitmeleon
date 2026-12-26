@@ -1,8 +1,17 @@
 """Quantos quadros cada movimento tem e em quantas folhas eles vão. Sem Blender: serve também para juntar as folhas e escrever o índice."""
 # estes andam em círculo: o último quadro emenda no primeiro
-CICLO={'corrida':24,'double-under':24}
+CICLO={**dict.fromkeys(('corrida','double-under','caminhada','caminhada-do-fazendeiro','treno','joelho-alto','pular-corda','bicicleta-ergometrica','air-bike','eliptico','escada','esteira','corda-naval'),24),'abdominal-bicicleta':32,'rosca-zottman':48}
+# quantas voltas cabem nos 14 segundos do relógio; sem número, 16, que é o ritmo da corrida
+VOLTAS={'caminhada':12,'caminhada-do-fazendeiro':12,'treno':11,'bicicleta-ergometrica':15,'air-bike':15,'eliptico':12,'escada':9,'joelho-alto':18,'corda-naval':18,'pular-corda':22,'abdominal-bicicleta':8,'rosca-zottman':4}
 # folhas de quadros de cada movimento: com uma são 16 quadros; com duas, 31; com três, 46. Quem salta mais de um quadro para o outro leva mais
-PARTES={**dict.fromkeys(('prancha','encolhimento','encolhimento-com-barra','panturrilha-em-pe','panturrilha-em-pe-com-halteres','panturrilha-em-pe-no-smith','panturrilha-sentada','corrida','double-under'),1),
- **dict.fromkeys(('polichinelo','snatch','clean','clean-and-jerk','toes-to-bar','burpee','box-jump'),3)}
+PARTES={**dict.fromkeys(('prancha','encolhimento','encolhimento-com-barra','panturrilha-em-pe','panturrilha-em-pe-com-halteres','panturrilha-em-pe-no-smith','panturrilha-sentada','corrida','double-under',
+  'encolhimento-no-smith','encolhimento-na-polia','encolhimento-na-maquina','barra-fixa-escapular','suspensao-na-barra','parada-de-mao',
+  'rosca-de-punho','rosca-de-punho-inversa','rosca-de-punho-atras-do-corpo','prancha-lateral','prancha-com-carga','hollow-hold','l-sit','cadeirinha-na-parede','panturrilha-com-barra','panturrilha-livre','panturrilha-unilateral','panturrilha-no-leg-press',
+  'caminhada','caminhada-do-fazendeiro','treno','joelho-alto','pular-corda','bicicleta-ergometrica','air-bike','eliptico','escada','esteira','corda-naval'),1),
+ **dict.fromkeys(('polichinelo','snatch','clean','clean-and-jerk','toes-to-bar','burpee','box-jump','rosca-zottman','power-clean','hang-clean','power-snatch','hang-snatch','clean-and-press','snatch-com-halter','snatch-com-kettlebell','clean-com-kettlebell','burpee-sobre-a-barra','box-jump-lateral'),3)}
 # nestes, a ida é a descida: devagar para descer, mais rápido para subir
-DESCE=('agachamento-livre','agachamento-com-halteres','agachamento-no-smith','agachamento-goblet','agachamento-goblet-com-halter','agachamento-bulgaro','agachamento-bulgaro-com-barra','afundo-com-halteres','afundo-com-barra','afundo','hack','leg-press','stiff','stiff-com-halteres','stiff-com-kettlebell','agachamento')
+DESCE=('agachamento-livre','agachamento-com-halteres','agachamento-no-smith','agachamento-goblet','agachamento-goblet-com-halter','agachamento-bulgaro','agachamento-bulgaro-com-barra','afundo-com-halteres','afundo-com-barra','afundo','hack','leg-press','stiff','stiff-com-halteres','stiff-com-kettlebell','agachamento',
+ 'agachamento-frontal','agachamento-sumo','agachamento-sumo-com-halter','agachamento-sumo-com-kettlebell','agachamento-no-banco','agachamento-overhead','agachamento-zercher','agachamento-com-elastico','agachamento-na-fita','agachamento-sissy','agachamento-pistola','agachamento-pistola-na-fita','agachamento-hack-com-barra','agachamento-na-maquina','agachamento-pendulo','agachamento-com-cinto',
+ 'afundo-reverso','afundo-reverso-com-halteres','afundo-reverso-com-barra','afundo-cruzado','afundo-lateral','afundo-com-halteres-acima-da-cabeca','passada','passada-com-halteres','leg-press-horizontal','leg-press-unilateral','flexao-nordica','bom-dia','levantamento-terra-romeno','levantamento-terra-romeno-com-halteres','levantamento-terra-com-elastico','stiff-unilateral','roda-abdominal','flexao-homem-aranha')
+# o mesmo movimento com outro nome ou outro ritmo: usa as imagens do primeiro, sem repetir arquivo
+IGUAL={'deadlift':'levantamento-terra','barra-fixa-negativa':'barra-fixa','rosca-21':'rosca-direta-com-barra-w','agachamento-pausado':'agachamento-livre'}

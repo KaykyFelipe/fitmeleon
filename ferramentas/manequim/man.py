@@ -102,8 +102,10 @@ class Man:
         put('Root',np.eye(3),H['Root']); put('pelvis',Rp,hip+Rp@(H['pelvis']-hip0))
         def child(b,Rot): 
             par=self.parent[b]; put(b,Rot,X[par]+R[par]@(H[b]-H[par]))
-        for k,b in enumerate(['spine_01','spine_02','spine_03']): child(b,yaw@rx(lean+(chest-lean)*(k+1)/3) if k==2 else rx(lean+(chest-lean)*(k+1)/3))
-        yf=np.array(Matrix.Rotation(math.radians(p.get('face',p.get('twist',0))),3,'Z')); child('neck_01',yf@rx(chest+(look-chest)*.45)); child('head',yf@rx(look))
+        # torce: gira o tronco em volta da própria coluna, também deitado; tomba: dobra a coluna para o lado esquerdo. Cada vértebra leva um terço
+        def giro(k): return np.array(Matrix.Rotation(math.radians(p.get('tomba',0))*k,3,'Y')@Matrix.Rotation(math.radians(p.get('torce',0))*k,3,'Z'))
+        for k,b in enumerate(['spine_01','spine_02','spine_03']): child(b,(yaw@rx(lean+(chest-lean)*(k+1)/3) if k==2 else rx(lean+(chest-lean)*(k+1)/3))@giro((k+1)/3))
+        yf=np.array(Matrix.Rotation(math.radians(p.get('face',p.get('twist',0))),3,'Z')); child('neck_01',yf@rx(chest+(look-chest)*.45)@giro(.9)); child('head',yf@rx(look)@giro(.7))
         self.grip={}
         for side,q in((1,'l'),(-1,'r')):
             g=p['hand'] if q=='l' or 'hand2' not in p else p['hand2']
@@ -181,9 +183,15 @@ class Man:
                 sd=(K-An)/np.linalg.norm(K-An); fr=np.cross(sd,hin/np.linalg.norm(hin)); fr=fr if fr@pn>0 else -fr; a_=math.radians(f['free']); fdv=fr*math.cos(a_)-sd*math.sin(a_); updir=sd*math.cos(a_)+fr*math.sin(a_)
             f0=np.array([math.sin(math.radians(6))*side,-math.cos(math.radians(6)),0]); 
             Rf=self.frame(fdv,updir)@self.frame(f0,[0,0,1]).T
-            put('foot_'+q,Rf,An); child('ball_'+q,np.array(Matrix.Rotation(math.radians(f.get('toe',0)),3,Vector(np.cross(fdv,updir))))@Rf)
+            put('foot_'+q,Rf,An); child('ball_'+q,np.array(Matrix.Rotation(-math.radians(f.get('toe',0)),3,Vector(np.cross(fdv,updir))))@Rf)
             self.knee=getattr(self,'knee',{}); self.knee[q]=K; self.elbow=getattr(self,'elbow',{}); self.elbow[q]=E; self.sh=getattr(self,'sh',{}); self.sh[q]=S0; self.ank=getattr(self,'ank',{}); self.ank[q]=An
             err=np.linalg.norm(An-ank); err2=np.linalg.norm(Wr-wrist); self.err=getattr(self,'err',{}); self.err[q]=(round(float(err2),3),round(float(err),3))
+        if 'roll' in p: # o corpo inteiro tomba para o lado esquerdo em volta de um ponto (s,u): de lado no chão
+            a,s0,u0=p['roll']; G=np.array(Matrix.Rotation(math.radians(a),3,'Y')); c=np.array([s0,0.,u0])
+            for b in X: X[b]=c+G@(X[b]-c); R[b]=G@R[b]
+            for d in(self.grip,self.elbow,self.sh,self.knee,self.ank):
+                for q in 'lr': d[q]=c+G@(np.array(d[q],float)-c)
+            for q in 'lr': self.eixo[q]=tuple(G@np.array(self.eixo[q],float)); self.pole[q]=G@self.pole[q]
         self.X,self.R=X,R
         pose={}
         for b in self.order:
@@ -238,6 +246,7 @@ def scene(res=400,samples=16):
     sc=bpy.context.scene; sc.render.engine='CYCLES'; sc.cycles.device='CPU'; sc.cycles.samples=samples; sc.cycles.use_denoising=True
     try: sc.cycles.denoiser='OPENIMAGEDENOISE'
     except Exception as e: print(e)
+    sc.cycles.denoising_quality='BALANCED'; sc.cycles.denoising_prefilter='FAST'; sc.cycles.use_light_tree=False # metade do tempo de cada desenho, sem diferença a olho nu
     sc.cycles.max_bounces=3
     sc.render.use_persistent_data=True; sc.render.film_transparent=True; sc.render.resolution_x=sc.render.resolution_y=res; sc.render.resolution_percentage=100
     sc.view_settings.view_transform='Standard'; sc.render.image_settings.file_format='PNG'; sc.render.image_settings.color_mode='RGBA'

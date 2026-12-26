@@ -28,7 +28,9 @@ test('escolher: dois músculos somam, músculo com equipamento aperta', () => {
 });
 
 test('escolher: a busca acha pelo nome, pelo músculo e pelo equipamento', () => {
-  assert.deepEqual(names({ text: 'coice' }), ['Tríceps coice']);
+  assert.deepEqual(names({ text: 'coice' }), ['Tríceps coice', 'Tríceps coice na polia']);
+  assert.ok(names({ text: 'supino' }).indexOf('Supino reto') < names({ text: 'supino' }).indexOf('Supino com halteres'));
+  assert.ok(names({ text: 'lunge' }).includes('Afundo com barra'));
   assert.ok(names({ text: 'triceps polia' }).includes('Tríceps testa na polia'));
   assert.ok(names({ text: 'smith' }).length >= 5);
   assert.deepEqual(names({ text: 'zzz' }), []);
@@ -45,5 +47,5 @@ test('escolher: os números dos filtros batem com a lista', () => {
   for (const { muscle, many } of musclesFor('gym', { ...NO_FILTER, equipment: ['Halteres'] })) assert.equal(many, names({ muscles: [muscle], equipment: ['Halteres'] }).length, muscle);
   for (const { equipment, many } of equipmentFor('gym', { ...NO_FILTER, muscles: ['back'] })) assert.equal(many, names({ muscles: ['back'], equipment: [equipment] }).length, equipment);
   assert.ok(musclesFor('gym', NO_FILTER).every((m) => m.many > 0));
-  assert.ok(!equipmentFor('gym', NO_FILTER).some((q) => q.equipment === 'Outros'));
+  assert.ok(equipmentFor('gym', NO_FILTER).every((q) => q.many > 0));
 });
