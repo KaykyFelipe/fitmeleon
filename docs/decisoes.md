@@ -163,9 +163,6 @@
 | 26/12/2026 | O ícone do app passa a ser o rosto em neon, no lugar do verde. Substitui a decisão de não mudar o ícone. A tela de entrada e as Configurações também usam a logo em neon. | Cliente |
 | 26/12/2026 | O ícone em neon leva as anilhas dos dois lados, formando um halter com o rosto. Substitui o ícone só com o rosto. | Cliente |
 | 26/12/2026 | O app ganha uma abertura animada de 2,2 segundos, em que o camaleão acende, levanta a barra e a pessoa entra pelo olho dele. | Cliente pediu algo criativo, de 2 a 3 segundos; o desenho é proposta do desenvolvimento |
-| 26/12/2026 | O catálogo passa de 109 para 383 exercícios, com o manequim em cada um: supino declinado, máquinas, polia, elástico, fita, argolas, kettlebell, levantamentos olímpicos e aparelhos de aeróbico. | Cliente pediu os exercícios que o Hevy tem. A lista foi montada pelos nomes comuns de academia; nomes, desenhos e textos são nossos |
-| 26/12/2026 | Exercícios para o pescoço ficam de fora, porque o mapa do corpo não tem esse músculo. Também não entraram o levantamento turco e o halo com kettlebell, que ainda não ficaram bons no manequim. | Proposta do desenvolvimento |
-| 26/12/2026 | A busca de exercícios também entende nomes em inglês e apelidos de academia, como "bench press", "serrote" e "avanço". | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

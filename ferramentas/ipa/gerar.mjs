@@ -2,68 +2,23 @@
 // A parte nativa do iPhone só compila num Mac, então ela vem de um .ipa que já existe (a base).
 // Antes de tudo, a pasta é atualizada com a main do GitHub. Para usar o código como está: `npm run ipa -- --sem-atualizar`.
 // Daqui saem as telas, a lógica, as imagens e os sons. O arquivo sai sem assinatura, para o Sideloadly assinar.
-import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parseArgs, parseEnv } from 'node:util';
+import { parseArgs } from 'node:util';
 
-import { atualizar } from './atualizar.mjs';
+import { Aviso, executar, instalarBibliotecas, lerChaves, RAIZ, rodar, trazerNovidades } from './comum.mjs';
 import { abrir, escreverZip, itemNovo, lerZip } from './zip.mjs';
 
-const RAIZ = fileURLToPath(new URL('../..', import.meta.url));
 const BASE = join(RAIZ, '.ipa', 'base.ipa');
 const RETRATO = join(RAIZ, '.ipa', 'nativo.json');
-const BIBLIOTECAS = join(RAIZ, '.ipa', 'bibliotecas.txt');
 const SAIDA = join(RAIZ, 'dist', 'Fitmeleon.ipa');
 const APP = 'Payload/Fitmeleon.app/';
 const CODIGO = `${APP}main.jsbundle`;
-const CHAVES = ['API_KEY', 'AUTH_DOMAIN', 'PROJECT_ID', 'STORAGE_BUCKET', 'MESSAGING_SENDER_ID', 'APP_ID'];
-
-class Aviso extends Error {}
 
 /** A versão do Hermes fica no começo do código compilado. Se for outra, o app fecha ao abrir. */
 const versaoHermes = (codigo) => codigo.readUInt32LE(8);
-
-function rodar(programa, argumentos, oque) {
-  const { status, error } = spawnSync(programa, argumentos, { cwd: RAIZ, stdio: 'inherit' });
-  if (error || status !== 0) throw new Aviso(`Não deu para ${oque}. O motivo está acima.${error ? ` ${error.message}` : ''}`);
-}
-
-/** Traz a main do GitHub. Se algo mudou, este comando recomeça, porque ele mesmo pode ter mudado. */
-function trazerNovidades() {
-  const { aviso, erro, mudou, novos, guardou } = atualizar(RAIZ);
-  if (erro) throw new Aviso(erro);
-  if (aviso) console.warn(`Aviso: ${aviso}`);
-  if (!mudou) return false;
-  console.log(`Pasta atualizada: ${novos} mudança(s) do GitHub.${guardou ? ' O que você mudou aqui foi mantido.' : ''}`);
-  const { status } = spawnSync(process.execPath, [...process.argv.slice(1), '--sem-atualizar'], { cwd: process.cwd(), stdio: 'inherit' });
-  process.exitCode = status ?? 1;
-  return true;
-}
-
-/** Instala as bibliotecas quando a lista delas mudou desde o último .ipa. */
-function instalarBibliotecas() {
-  const lista = createHash('sha256').update(readFileSync(join(RAIZ, 'package-lock.json'))).digest('hex');
-  if (existsSync(BIBLIOTECAS) && readFileSync(BIBLIOTECAS, 'utf8') === lista) return;
-  if (!process.env.npm_execpath) throw new Aviso('Rode pelo npm: npm run ipa');
-  console.log('Conferindo as bibliotecas...');
-  rodar(process.execPath, [process.env.npm_execpath, 'install', '--no-save', '--no-audit', '--no-fund'], 'instalar as bibliotecas');
-  mkdirSync(join(RAIZ, '.ipa'), { recursive: true });
-  writeFileSync(BIBLIOTECAS, lista);
-}
-
-function lerChaves() {
-  const arquivo = join(RAIZ, '.env');
-  const env = existsSync(arquivo) ? parseEnv(readFileSync(arquivo, 'utf8')) : {};
-  const faltam = CHAVES.map((chave) => `EXPO_PUBLIC_FIREBASE_${chave}`).filter((chave) => !env[chave]);
-  if (faltam.length) throw new Aviso(`Preencha no .env: ${faltam.join(', ')}. Sem isso, o app abre sem conexão.`);
-  if (!env.EXPO_PUBLIC_MAPBOX_TOKEN) console.warn('Aviso: sem EXPO_PUBLIC_MAPBOX_TOKEN, a corrida e o feed saem sem o mapa de ruas.');
-  return env;
-}
 
 /** O que entra na parte nativa: bibliotecas, permissões, ícone e configuração do iPhone. */
 async function retratoNativo() {
@@ -188,7 +143,4 @@ async function principal() {
   }
 }
 
-principal().catch((erro) => {
-  console.error(`\n${erro instanceof Aviso ? erro.message : erro.stack}`);
-  process.exitCode = 1;
-});
+executar(principal);
