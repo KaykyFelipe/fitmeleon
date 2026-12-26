@@ -148,6 +148,7 @@
 | 25/12/2026 | A festa da Sequência ganha sons de conquista. São compostos para o Fitmeleon, no espírito dos do Duolingo, sem copiar nenhum. | Cliente pediu os sons; a composição é proposta do desenvolvimento |
 | 25/12/2026 | A Sequência passa a contar dias seguidos, e não semanas. Vale no cartão de Treinos, no Perfil e na tela. Substitui a decisão de 25/12/2026 de contar semanas. | Cliente |
 | 25/12/2026 | A festa inteira aparece no primeiro treino da semana, quando a chama nasce do zero e nos dias marcantes. Nos outros dias, a versão curta. | Proposta do desenvolvimento |
+| 25/12/2026 | O `.ipa` de teste também sai do próprio computador, com `npm run ipa`, sem Expo nem GitHub. A parte nativa vem de um `.ipa` já compilado. | Cliente pediu a geração local; reaproveitar a parte nativa é proposta do desenvolvimento |
 | 25/12/2026 | O dia ganha uma animação própria na barra: a ficha nasce da brasa, salta girando, esfria na cor do treino e bate no lugar. | Cliente pediu algo mais trabalhado, no ritmo do Duolingo; o desenho é proposta do desenvolvimento |
 | 25/12/2026 | O `.ipa` para iPhone também sai por uma receita do GitHub, sem gastar as gerações do Expo. | Cliente |
 | 26/12/2026 | As telas não levam descrição desnecessária, como "Só você vê". Fica o nome da opção e o que for preciso para usar. Os textos de consentimento do cadastro e do peso continuam, porque a lei pede. | Cliente |

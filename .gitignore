@@ -50,6 +50,9 @@ example
 # logs dos emuladores do Firebase
 *-debug.log
 
+# .ipa que serve de base para `npm run ipa`
+.ipa/
+
 # motor de desenho do navegador, copiado por `npm run web`
 public/canvaskit.wasm
 
