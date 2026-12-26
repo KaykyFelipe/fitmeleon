@@ -14,6 +14,7 @@ import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 import { allSets, clockText, doneSets, elapsedMs, endRest, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession, useMinimized } from '@/workouts/live-store';
 import { CancelDialog } from './cancel-dialog';
+import { Draining } from './draining';
 
 const HEIGHT = 64;
 /** Quanto a barra ocupa em cima das abas, com a folga. */
@@ -98,14 +99,7 @@ function Bar({ session, bottom, target, apply, onDiscard }: Props) {
         <Glass radius={HEIGHT / 2} target={target} />
         <View style={styles.wash}>
           <Light color={color} />
-          {rest && left !== null && (
-            <Animated.View
-              style={[
-                styles.rest, { backgroundColor: `${color}40`, width: `${Math.min(1, left / 1000 / rest.total) * 100}%` },
-                !reduce && { transitionProperty: 'width', transitionDuration: 250, transitionTimingFunction: 'linear' },
-              ]}
-            />
-          )}
+          {rest && <Draining rest={rest} color={`${color}40`} />}
         </View>
         <View style={styles.main}>
           <Tap onPress={open} accessibilityLabel={`Treino em andamento, ${clock}. ${line}. Abrir`}>
@@ -163,7 +157,6 @@ const useStyles = themed(({ colors, shadow }) => ({
     borderWidth: StyleSheet.hairlineWidth, borderColor: colors.hairline, boxShadow: `0 10px 28px ${shadow(0.35)}`,
   },
   wash: { ...StyleSheet.absoluteFill, borderRadius: HEIGHT / 2, overflow: 'hidden', pointerEvents: 'none' },
-  rest: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   main: { flex: 1, minWidth: 0 },
   touch: { flexDirection: 'row', alignItems: 'center', gap: 12, height: HEIGHT },
   round: { width: BUTTON, height: BUTTON, borderRadius: BUTTON / 2, alignItems: 'center', justifyContent: 'center' },

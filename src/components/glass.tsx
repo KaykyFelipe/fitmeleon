@@ -20,6 +20,9 @@ const FILL = {
   light: { blurred: 'rgba(255, 255, 255, 0.68)', thick: 'rgba(255, 255, 255, 0.82)', closed: 'rgba(250, 251, 252, 0.97)' },
 };
 
+/** Sem desfoque, não há por que guardar uma cópia do que está atrás. */
+const Kept = CAN_BLUR ? BlurTargetView : View;
+
 const Behind = createContext<Target | undefined>(undefined);
 
 /**
@@ -31,9 +34,9 @@ export function BehindGlass({ target, children }: { target?: Target; children: R
   const styles = useStyles();
   const [own] = useState(newTarget);
   const view = (
-    <BlurTargetView ref={target ?? own} style={styles.behind}>
+    <Kept ref={target ?? own} style={styles.behind}>
       {children}
-    </BlurTargetView>
+    </Kept>
   );
   return target ? view : <Behind.Provider value={own}>{view}</Behind.Provider>;
 }
