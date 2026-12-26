@@ -120,8 +120,8 @@ function Features({ clock, idle }: { clock: Clock; idle: Clock }) {
 }
 
 const PLATES = [
-  { x: 714, y: 268, w: 58, h: 364 },
-  { x: 788, y: 356, w: 34, h: 188 },
+  { x: 745, y: 298, w: 76, h: 428 },
+  { x: 867, y: 417, w: 41, h: 190 },
 ];
 
 /** Um lado da barra: duas anilhas de luz branca. Atrasam um pouco no sobe e desce, como barra que enverga. */
@@ -141,7 +141,7 @@ function Plates({ side, clock }: { side: 1 | -1; clock: Clock }) {
             <RoundedRect {...box} color="#ffffff" opacity={0.42}>
               <BlurMask blur={16} style="normal" />
             </RoundedRect>
-            <RoundedRect {...box} color="#34383c" />
+            <RoundedRect {...box} color="#dde2e8" />
             <RoundedRect {...box} color="#ffffff" style="stroke" strokeWidth={12} />
           </Group>
         );
@@ -158,7 +158,7 @@ function Spark({ i, clock }: { i: number; clock: Clock }) {
   const k = useDerivedValue(() => part(clock.get(), BEAT.slam, BEAT.slam + 380));
   const c = useDerivedValue(() => {
     const d = far * out(k.get());
-    return vec(MIDDLE.x + side * (206 + Math.cos(angle) * d * 0.55), 446 + Math.sin(angle) * d * 1.9 + 60 * k.get() ** 2);
+    return vec(MIDDLE.x + side * (212 + Math.cos(angle) * d * 0.55), 490 + Math.sin(angle) * d * 1.9 + 60 * k.get() ** 2);
   });
   const r = useDerivedValue(() => (k.get() > 0 && k.get() < 1 ? (8 + (i % 3) * 3) * (1 - k.get()) : 0));
   return <Circle c={c} r={r} color={i % 4 < 2 ? '#ffffff' : side < 0 ? RAINBOW[0]! : RAINBOW[4]!} />;

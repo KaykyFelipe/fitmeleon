@@ -22,7 +22,8 @@ import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
-const LOGO = require('@/assets/brand/fitmeleon-halter.png');
+const NEON = require('@/assets/brand/fitmeleon-halter.png');
+const INK = require('@/assets/brand/fitmeleon-halter-claro.png');
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
 const AVATAR = 58;
 
@@ -57,7 +58,7 @@ function Me() {
 }
 
 export default function ConfiguracoesScreen() {
-  const { colors, modalities } = useTheme();
+  const { colors, dark, modalities } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
@@ -119,7 +120,7 @@ export default function ConfiguracoesScreen() {
           </Tap>
         )}
         <View style={styles.end} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
-          <Image source={LOGO} style={styles.logo} contentFit="contain" />
+          <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" />
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
         </View>
       </ScrollView>
@@ -158,6 +159,6 @@ const useStyles = themed(({ colors }) => ({
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },
   leaveText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.danger },
   end: { alignItems: 'center', gap: 6 },
-  logo: { width: 60, height: 60 },
+  logo: { width: 96, height: 96, marginVertical: -14 },
   version: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
 }));
