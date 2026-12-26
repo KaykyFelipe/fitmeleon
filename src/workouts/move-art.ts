@@ -158,6 +158,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/supino-com-pegada-aberta-first.webp'), require('@/assets/moves/supino-com-pegada-aberta-first-lit.webp')],
     still: [require('@/assets/moves/supino-com-pegada-aberta-still.webp'), require('@/assets/moves/supino-com-pegada-aberta-still-lit.webp')],
   },
+  'supino-fechado': {
+    sheets: [
+      [require('@/assets/moves/supino-fechado.webp'), require('@/assets/moves/supino-fechado-lit.webp')],
+      [require('@/assets/moves/supino-fechado-2.webp'), require('@/assets/moves/supino-fechado-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/supino-fechado-first.webp'), require('@/assets/moves/supino-fechado-first-lit.webp')],
+    still: [require('@/assets/moves/supino-fechado-still.webp'), require('@/assets/moves/supino-fechado-still-lit.webp')],
+  },
   'supino-com-pes-elevados': {
     sheets: [
       [require('@/assets/moves/supino-com-pes-elevados.webp'), require('@/assets/moves/supino-com-pes-elevados-lit.webp')],
@@ -1431,6 +1439,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/triceps-coice-na-polia-first.webp'), require('@/assets/moves/triceps-coice-na-polia-first-lit.webp')],
     still: [require('@/assets/moves/triceps-coice-na-polia-still.webp'), require('@/assets/moves/triceps-coice-na-polia-still-lit.webp')],
   },
+  'triceps-cruzado-na-polia': {
+    sheets: [
+      [require('@/assets/moves/triceps-cruzado-na-polia.webp'), require('@/assets/moves/triceps-cruzado-na-polia-lit.webp')],
+      [require('@/assets/moves/triceps-cruzado-na-polia-2.webp'), require('@/assets/moves/triceps-cruzado-na-polia-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-cruzado-na-polia-first.webp'), require('@/assets/moves/triceps-cruzado-na-polia-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-cruzado-na-polia-still.webp'), require('@/assets/moves/triceps-cruzado-na-polia-still-lit.webp')],
+  },
   'triceps-frances-unilateral': {
     sheets: [
       [require('@/assets/moves/triceps-frances-unilateral.webp'), require('@/assets/moves/triceps-frances-unilateral-lit.webp')],
@@ -1462,6 +1478,14 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/triceps-na-fita-first.webp'), require('@/assets/moves/triceps-na-fita-first-lit.webp')],
     still: [require('@/assets/moves/triceps-na-fita-still.webp'), require('@/assets/moves/triceps-na-fita-still-lit.webp')],
+  },
+  'triceps-tate': {
+    sheets: [
+      [require('@/assets/moves/triceps-tate.webp'), require('@/assets/moves/triceps-tate-lit.webp')],
+      [require('@/assets/moves/triceps-tate-2.webp'), require('@/assets/moves/triceps-tate-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-tate-first.webp'), require('@/assets/moves/triceps-tate-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-tate-still.webp'), require('@/assets/moves/triceps-tate-still-lit.webp')],
   },
   'mergulho-no-banco': {
     sheets: [
@@ -1522,6 +1546,33 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/agachamento-goblet-com-halter-first.webp'), require('@/assets/moves/agachamento-goblet-com-halter-first-lit.webp')],
     still: [require('@/assets/moves/agachamento-goblet-com-halter-still.webp'), require('@/assets/moves/agachamento-goblet-com-halter-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-frontal': {
+    sheets: [
+      [require('@/assets/moves/agachamento-frontal.webp'), require('@/assets/moves/agachamento-frontal-lit.webp')],
+      [require('@/assets/moves/agachamento-frontal-2.webp'), require('@/assets/moves/agachamento-frontal-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-frontal-first.webp'), require('@/assets/moves/agachamento-frontal-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-frontal-still.webp'), require('@/assets/moves/agachamento-frontal-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-sumo-com-halter': {
+    sheets: [
+      [require('@/assets/moves/agachamento-sumo-com-halter.webp'), require('@/assets/moves/agachamento-sumo-com-halter-lit.webp')],
+      [require('@/assets/moves/agachamento-sumo-com-halter-2.webp'), require('@/assets/moves/agachamento-sumo-com-halter-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-sumo-com-halter-first.webp'), require('@/assets/moves/agachamento-sumo-com-halter-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-sumo-com-halter-still.webp'), require('@/assets/moves/agachamento-sumo-com-halter-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-sumo-com-kettlebell': {
+    sheets: [
+      [require('@/assets/moves/agachamento-sumo-com-kettlebell.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-lit.webp')],
+      [require('@/assets/moves/agachamento-sumo-com-kettlebell-2.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-sumo-com-kettlebell-first.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-sumo-com-kettlebell-still.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-still-lit.webp')],
     down: true,
   },
   'agachamento-pausado': {
@@ -1861,6 +1912,254 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/prancha-first.webp'), require('@/assets/moves/prancha-first-lit.webp')],
     still: [require('@/assets/moves/prancha-still.webp'), require('@/assets/moves/prancha-still-lit.webp')],
+  },
+  'prancha-lateral': {
+    sheets: [
+      [require('@/assets/moves/prancha-lateral.webp'), require('@/assets/moves/prancha-lateral-lit.webp')],
+    ],
+    first: [require('@/assets/moves/prancha-lateral-first.webp'), require('@/assets/moves/prancha-lateral-first-lit.webp')],
+    still: [require('@/assets/moves/prancha-lateral-still.webp'), require('@/assets/moves/prancha-lateral-still-lit.webp')],
+  },
+  'prancha-com-carga': {
+    sheets: [
+      [require('@/assets/moves/prancha-com-carga.webp'), require('@/assets/moves/prancha-com-carga-lit.webp')],
+    ],
+    first: [require('@/assets/moves/prancha-com-carga-first.webp'), require('@/assets/moves/prancha-com-carga-first-lit.webp')],
+    still: [require('@/assets/moves/prancha-com-carga-still.webp'), require('@/assets/moves/prancha-com-carga-still-lit.webp')],
+  },
+  'prancha-reversa': {
+    sheets: [
+      [require('@/assets/moves/prancha-reversa.webp'), require('@/assets/moves/prancha-reversa-lit.webp')],
+      [require('@/assets/moves/prancha-reversa-2.webp'), require('@/assets/moves/prancha-reversa-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/prancha-reversa-first.webp'), require('@/assets/moves/prancha-reversa-first-lit.webp')],
+    still: [require('@/assets/moves/prancha-reversa-still.webp'), require('@/assets/moves/prancha-reversa-still-lit.webp')],
+  },
+  'abdominal-na-maquina': {
+    sheets: [
+      [require('@/assets/moves/abdominal-na-maquina.webp'), require('@/assets/moves/abdominal-na-maquina-lit.webp')],
+      [require('@/assets/moves/abdominal-na-maquina-2.webp'), require('@/assets/moves/abdominal-na-maquina-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-na-maquina-first.webp'), require('@/assets/moves/abdominal-na-maquina-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-na-maquina-still.webp'), require('@/assets/moves/abdominal-na-maquina-still-lit.webp')],
+  },
+  'abdominal-declinado': {
+    sheets: [
+      [require('@/assets/moves/abdominal-declinado.webp'), require('@/assets/moves/abdominal-declinado-lit.webp')],
+      [require('@/assets/moves/abdominal-declinado-2.webp'), require('@/assets/moves/abdominal-declinado-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-declinado-first.webp'), require('@/assets/moves/abdominal-declinado-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-declinado-still.webp'), require('@/assets/moves/abdominal-declinado-still-lit.webp')],
+  },
+  'abdominal-bicicleta': {
+    sheets: [
+      [require('@/assets/moves/abdominal-bicicleta.webp'), require('@/assets/moves/abdominal-bicicleta-lit.webp')],
+      [require('@/assets/moves/abdominal-bicicleta-2.webp'), require('@/assets/moves/abdominal-bicicleta-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-bicicleta-first.webp'), require('@/assets/moves/abdominal-bicicleta-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-bicicleta-still.webp'), require('@/assets/moves/abdominal-bicicleta-still-lit.webp')],
+    loop: 32,
+    turns: 8,
+  },
+  'abdominal-infra': {
+    sheets: [
+      [require('@/assets/moves/abdominal-infra.webp'), require('@/assets/moves/abdominal-infra-lit.webp')],
+      [require('@/assets/moves/abdominal-infra-2.webp'), require('@/assets/moves/abdominal-infra-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-infra-first.webp'), require('@/assets/moves/abdominal-infra-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-infra-still.webp'), require('@/assets/moves/abdominal-infra-still-lit.webp')],
+  },
+  'abdominal-obliquo': {
+    sheets: [
+      [require('@/assets/moves/abdominal-obliquo.webp'), require('@/assets/moves/abdominal-obliquo-lit.webp')],
+      [require('@/assets/moves/abdominal-obliquo-2.webp'), require('@/assets/moves/abdominal-obliquo-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-obliquo-first.webp'), require('@/assets/moves/abdominal-obliquo-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-obliquo-still.webp'), require('@/assets/moves/abdominal-obliquo-still-lit.webp')],
+  },
+  'abdominal-canivete': {
+    sheets: [
+      [require('@/assets/moves/abdominal-canivete.webp'), require('@/assets/moves/abdominal-canivete-lit.webp')],
+      [require('@/assets/moves/abdominal-canivete-2.webp'), require('@/assets/moves/abdominal-canivete-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-canivete-first.webp'), require('@/assets/moves/abdominal-canivete-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-canivete-still.webp'), require('@/assets/moves/abdominal-canivete-still-lit.webp')],
+  },
+  'abdominal-tesoura': {
+    sheets: [
+      [require('@/assets/moves/abdominal-tesoura.webp'), require('@/assets/moves/abdominal-tesoura-lit.webp')],
+      [require('@/assets/moves/abdominal-tesoura-2.webp'), require('@/assets/moves/abdominal-tesoura-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-tesoura-first.webp'), require('@/assets/moves/abdominal-tesoura-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-tesoura-still.webp'), require('@/assets/moves/abdominal-tesoura-still-lit.webp')],
+  },
+  'abdominal-remador': {
+    sheets: [
+      [require('@/assets/moves/abdominal-remador.webp'), require('@/assets/moves/abdominal-remador-lit.webp')],
+      [require('@/assets/moves/abdominal-remador-2.webp'), require('@/assets/moves/abdominal-remador-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/abdominal-remador-first.webp'), require('@/assets/moves/abdominal-remador-first-lit.webp')],
+    still: [require('@/assets/moves/abdominal-remador-still.webp'), require('@/assets/moves/abdominal-remador-still-lit.webp')],
+  },
+  'elevacao-de-pernas-deitado': {
+    sheets: [
+      [require('@/assets/moves/elevacao-de-pernas-deitado.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-lit.webp')],
+      [require('@/assets/moves/elevacao-de-pernas-deitado-2.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-de-pernas-deitado-first.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-de-pernas-deitado-still.webp'), require('@/assets/moves/elevacao-de-pernas-deitado-still-lit.webp')],
+  },
+  'elevacao-de-joelhos-na-barra': {
+    sheets: [
+      [require('@/assets/moves/elevacao-de-joelhos-na-barra.webp'), require('@/assets/moves/elevacao-de-joelhos-na-barra-lit.webp')],
+      [require('@/assets/moves/elevacao-de-joelhos-na-barra-2.webp'), require('@/assets/moves/elevacao-de-joelhos-na-barra-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-de-joelhos-na-barra-first.webp'), require('@/assets/moves/elevacao-de-joelhos-na-barra-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-de-joelhos-na-barra-still.webp'), require('@/assets/moves/elevacao-de-joelhos-na-barra-still-lit.webp')],
+  },
+  'elevacao-de-joelhos-na-paralela': {
+    sheets: [
+      [require('@/assets/moves/elevacao-de-joelhos-na-paralela.webp'), require('@/assets/moves/elevacao-de-joelhos-na-paralela-lit.webp')],
+      [require('@/assets/moves/elevacao-de-joelhos-na-paralela-2.webp'), require('@/assets/moves/elevacao-de-joelhos-na-paralela-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-de-joelhos-na-paralela-first.webp'), require('@/assets/moves/elevacao-de-joelhos-na-paralela-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-de-joelhos-na-paralela-still.webp'), require('@/assets/moves/elevacao-de-joelhos-na-paralela-still-lit.webp')],
+  },
+  'elevacao-de-pernas-na-paralela': {
+    sheets: [
+      [require('@/assets/moves/elevacao-de-pernas-na-paralela.webp'), require('@/assets/moves/elevacao-de-pernas-na-paralela-lit.webp')],
+      [require('@/assets/moves/elevacao-de-pernas-na-paralela-2.webp'), require('@/assets/moves/elevacao-de-pernas-na-paralela-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/elevacao-de-pernas-na-paralela-first.webp'), require('@/assets/moves/elevacao-de-pernas-na-paralela-first-lit.webp')],
+    still: [require('@/assets/moves/elevacao-de-pernas-na-paralela-still.webp'), require('@/assets/moves/elevacao-de-pernas-na-paralela-still-lit.webp')],
+  },
+  'roda-abdominal': {
+    sheets: [
+      [require('@/assets/moves/roda-abdominal.webp'), require('@/assets/moves/roda-abdominal-lit.webp')],
+      [require('@/assets/moves/roda-abdominal-2.webp'), require('@/assets/moves/roda-abdominal-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/roda-abdominal-first.webp'), require('@/assets/moves/roda-abdominal-first-lit.webp')],
+    still: [require('@/assets/moves/roda-abdominal-still.webp'), require('@/assets/moves/roda-abdominal-still-lit.webp')],
+    down: true,
+  },
+  'giro-russo': {
+    sheets: [
+      [require('@/assets/moves/giro-russo.webp'), require('@/assets/moves/giro-russo-lit.webp')],
+      [require('@/assets/moves/giro-russo-2.webp'), require('@/assets/moves/giro-russo-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/giro-russo-first.webp'), require('@/assets/moves/giro-russo-first-lit.webp')],
+    still: [require('@/assets/moves/giro-russo-still.webp'), require('@/assets/moves/giro-russo-still-lit.webp')],
+  },
+  'giro-russo-com-carga': {
+    sheets: [
+      [require('@/assets/moves/giro-russo-com-carga.webp'), require('@/assets/moves/giro-russo-com-carga-lit.webp')],
+      [require('@/assets/moves/giro-russo-com-carga-2.webp'), require('@/assets/moves/giro-russo-com-carga-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/giro-russo-com-carga-first.webp'), require('@/assets/moves/giro-russo-com-carga-first-lit.webp')],
+    still: [require('@/assets/moves/giro-russo-com-carga-still.webp'), require('@/assets/moves/giro-russo-com-carga-still-lit.webp')],
+  },
+  'toque-nos-calcanhares': {
+    sheets: [
+      [require('@/assets/moves/toque-nos-calcanhares.webp'), require('@/assets/moves/toque-nos-calcanhares-lit.webp')],
+      [require('@/assets/moves/toque-nos-calcanhares-2.webp'), require('@/assets/moves/toque-nos-calcanhares-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/toque-nos-calcanhares-first.webp'), require('@/assets/moves/toque-nos-calcanhares-first-lit.webp')],
+    still: [require('@/assets/moves/toque-nos-calcanhares-still.webp'), require('@/assets/moves/toque-nos-calcanhares-still-lit.webp')],
+  },
+  'toque-nos-pes': {
+    sheets: [
+      [require('@/assets/moves/toque-nos-pes.webp'), require('@/assets/moves/toque-nos-pes-lit.webp')],
+      [require('@/assets/moves/toque-nos-pes-2.webp'), require('@/assets/moves/toque-nos-pes-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/toque-nos-pes-first.webp'), require('@/assets/moves/toque-nos-pes-first-lit.webp')],
+    still: [require('@/assets/moves/toque-nos-pes-still.webp'), require('@/assets/moves/toque-nos-pes-still-lit.webp')],
+  },
+  'dead-bug': {
+    sheets: [
+      [require('@/assets/moves/dead-bug.webp'), require('@/assets/moves/dead-bug-lit.webp')],
+      [require('@/assets/moves/dead-bug-2.webp'), require('@/assets/moves/dead-bug-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/dead-bug-first.webp'), require('@/assets/moves/dead-bug-first-lit.webp')],
+    still: [require('@/assets/moves/dead-bug-still.webp'), require('@/assets/moves/dead-bug-still-lit.webp')],
+  },
+  'bird-dog': {
+    sheets: [
+      [require('@/assets/moves/bird-dog.webp'), require('@/assets/moves/bird-dog-lit.webp')],
+      [require('@/assets/moves/bird-dog-2.webp'), require('@/assets/moves/bird-dog-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/bird-dog-first.webp'), require('@/assets/moves/bird-dog-first-lit.webp')],
+    still: [require('@/assets/moves/bird-dog-still.webp'), require('@/assets/moves/bird-dog-still-lit.webp')],
+  },
+  'hollow-hold': {
+    sheets: [
+      [require('@/assets/moves/hollow-hold.webp'), require('@/assets/moves/hollow-hold-lit.webp')],
+    ],
+    first: [require('@/assets/moves/hollow-hold-first.webp'), require('@/assets/moves/hollow-hold-first-lit.webp')],
+    still: [require('@/assets/moves/hollow-hold-still.webp'), require('@/assets/moves/hollow-hold-still-lit.webp')],
+  },
+  'dragon-flag': {
+    sheets: [
+      [require('@/assets/moves/dragon-flag.webp'), require('@/assets/moves/dragon-flag-lit.webp')],
+      [require('@/assets/moves/dragon-flag-2.webp'), require('@/assets/moves/dragon-flag-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/dragon-flag-first.webp'), require('@/assets/moves/dragon-flag-first-lit.webp')],
+    still: [require('@/assets/moves/dragon-flag-still.webp'), require('@/assets/moves/dragon-flag-still-lit.webp')],
+  },
+  'lenhador-na-polia-alta': {
+    sheets: [
+      [require('@/assets/moves/lenhador-na-polia-alta.webp'), require('@/assets/moves/lenhador-na-polia-alta-lit.webp')],
+      [require('@/assets/moves/lenhador-na-polia-alta-2.webp'), require('@/assets/moves/lenhador-na-polia-alta-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/lenhador-na-polia-alta-first.webp'), require('@/assets/moves/lenhador-na-polia-alta-first-lit.webp')],
+    still: [require('@/assets/moves/lenhador-na-polia-alta-still.webp'), require('@/assets/moves/lenhador-na-polia-alta-still-lit.webp')],
+  },
+  'lenhador-na-polia-baixa': {
+    sheets: [
+      [require('@/assets/moves/lenhador-na-polia-baixa.webp'), require('@/assets/moves/lenhador-na-polia-baixa-lit.webp')],
+      [require('@/assets/moves/lenhador-na-polia-baixa-2.webp'), require('@/assets/moves/lenhador-na-polia-baixa-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/lenhador-na-polia-baixa-first.webp'), require('@/assets/moves/lenhador-na-polia-baixa-first-lit.webp')],
+    still: [require('@/assets/moves/lenhador-na-polia-baixa-still.webp'), require('@/assets/moves/lenhador-na-polia-baixa-still-lit.webp')],
+  },
+  'pallof': {
+    sheets: [
+      [require('@/assets/moves/pallof.webp'), require('@/assets/moves/pallof-lit.webp')],
+      [require('@/assets/moves/pallof-2.webp'), require('@/assets/moves/pallof-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/pallof-first.webp'), require('@/assets/moves/pallof-first-lit.webp')],
+    still: [require('@/assets/moves/pallof-still.webp'), require('@/assets/moves/pallof-still-lit.webp')],
+  },
+  'rotacao-de-tronco-na-maquina': {
+    sheets: [
+      [require('@/assets/moves/rotacao-de-tronco-na-maquina.webp'), require('@/assets/moves/rotacao-de-tronco-na-maquina-lit.webp')],
+      [require('@/assets/moves/rotacao-de-tronco-na-maquina-2.webp'), require('@/assets/moves/rotacao-de-tronco-na-maquina-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rotacao-de-tronco-na-maquina-first.webp'), require('@/assets/moves/rotacao-de-tronco-na-maquina-first-lit.webp')],
+    still: [require('@/assets/moves/rotacao-de-tronco-na-maquina-still.webp'), require('@/assets/moves/rotacao-de-tronco-na-maquina-still-lit.webp')],
+  },
+  'rotacao-na-landmine': {
+    sheets: [
+      [require('@/assets/moves/rotacao-na-landmine.webp'), require('@/assets/moves/rotacao-na-landmine-lit.webp')],
+      [require('@/assets/moves/rotacao-na-landmine-2.webp'), require('@/assets/moves/rotacao-na-landmine-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rotacao-na-landmine-first.webp'), require('@/assets/moves/rotacao-na-landmine-first-lit.webp')],
+    still: [require('@/assets/moves/rotacao-na-landmine-still.webp'), require('@/assets/moves/rotacao-na-landmine-still-lit.webp')],
+  },
+  'inclinacao-lateral': {
+    sheets: [
+      [require('@/assets/moves/inclinacao-lateral.webp'), require('@/assets/moves/inclinacao-lateral-lit.webp')],
+      [require('@/assets/moves/inclinacao-lateral-2.webp'), require('@/assets/moves/inclinacao-lateral-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/inclinacao-lateral-first.webp'), require('@/assets/moves/inclinacao-lateral-first-lit.webp')],
+    still: [require('@/assets/moves/inclinacao-lateral-still.webp'), require('@/assets/moves/inclinacao-lateral-still-lit.webp')],
+  },
+  'canivete-na-fita': {
+    sheets: [
+      [require('@/assets/moves/canivete-na-fita.webp'), require('@/assets/moves/canivete-na-fita-lit.webp')],
+      [require('@/assets/moves/canivete-na-fita-2.webp'), require('@/assets/moves/canivete-na-fita-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/canivete-na-fita-first.webp'), require('@/assets/moves/canivete-na-fita-first-lit.webp')],
+    still: [require('@/assets/moves/canivete-na-fita-still.webp'), require('@/assets/moves/canivete-na-fita-still-lit.webp')],
   },
   'barra-fixa-com-kipping': {
     sheets: [

@@ -145,8 +145,8 @@ ex('prancha-lateral',lambda t:dict(PLAT,tomba=curva(t,[(0,-1.5),(1,1.5)]),shrug=
 PRA=M['prancha']['pose']
 ex('prancha-com-carga',PRA,DORSO,58,20)
 REVH=dict(at=(.24,-.50,.0),axis=(1,0,0),pole=(.4,-1,.2),flip=-1,dir=(.2,1,0),curl=FLAT,thumb=(-10,0,0),off=.036)
-RVS=lambda x:dict(SUPINO(.80-x,.95),hand=dict(REVH,at=(.23,-.50,0)),look=-20); RV1=RVS(acha(RVS,168,.0,.45))
-ex('prancha-reversa',vivo(ab(dict(RV1,hip=(RV1['hip'][0]-.02,.17),lean=-34,chest=-24,look=-6),dict(RV1)),chest=(0,-4),look=(0,-6)),None,58,10)
+RVS=lambda x:dict(SUPINO(.80-x,.95),hand=dict(REVH,at=(.23,-.50,0)),look=-20); RV1=RVS(acha(RVS,168,.45,.0))
+ex('prancha-reversa',vivo(ab(dict(RV1,hip=(RV1['hip'][0]-.02,.17),lean=-54,chest=-46,look=-6),dict(RV1)),chest=(0,-4),look=(0,-6)),None,58,10)
 RUS=dict(hip=(0,.115),lean=-44,chest=-30,look=-6,foot=dict(at=(.07,.62,.27),free=18,out=3,pole=(.1,.0,1)))
 def GIRO(mao): return vivo(lambda t:dict(RUS,torce=-48+96*t,hand=mao,hand2=mao),chest=(0,-3,0))
 ex('giro-russo',GIRO(dict(at=(.028,.36,-.17),rel=1,axis=(0,.4,1),pole=(1,-.3,-.8),flip=1,dir=(-.35,1,0),curl=(30,40,30))),None,30,14)

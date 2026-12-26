@@ -104,7 +104,7 @@ ex('crucifixo-na-fita',vivo(suspenso(lambda t:arco(88,4+84*t,curva(t,[(0,152),(1
 XOB=lambda t:lado(14+62*t,curva(t,[(0,-6),(.4,34),(1,86)]),curva(t,[(0,158),(.5,154),(1,156)]),para=(-1,.3,.35),axis=(.25,-.9,.35),flip=-1)
 ex('crossover-na-polia-baixa',vivo(lambda t:dict(XO,lean=6,chest=6,look=2,hip=(-.03,1.04),hand=XOB(t)),lean=(2,0,-2),chest=(-4,0,3),reach=(-12,0,14),shrug=(0,4)),TORRES(.20),22,6)
 ex('crossover-unilateral',vivo(lambda t:dict(XO,hand=arco(104-50*t,-9+112*t,curva(t,[(0,146),(.5,150),(1,152)]),axis=(0,.75,.65-.1*t)),hand2=WAIST),lean=(-2,0,2),chest=(-5,0,4),twist=(3,-6),reach=(-20,-4,14)),TORRES(2.02,so='l'),22,6)
-FLP=lambda hand,ff=-.92,fu=.171,su0=.275,su1=None,pitch=68:(lambda s1:vivo(lambda t:RETO(su0+(s1-su0)*t,ff,fu,pitch,hand=hand),chest=(-3,0,3),look=(-6,2),reach=(-22,-6,8)))(su1 or acha(lambda x:RETO(x,ff,fu,pitch,hand=hand),167,su0+.08,su0+.45))
+FLP=lambda hand,ff=-.92,fu=.171,su0=.275,su1=None,pitch=68:(lambda s1:vivo(lambda t:RETO(su0+(s1-su0)*t,ff,fu,pitch,hand=hand),chest=(-3,0,3),look=(-6,2),reach=(-22,-6,8)))(su1 or acha(lambda x:RETO(x,ff,fu,pitch,hand=hand),167,su0+.08,su0+.62))
 FD=lambda s,f,pole,u=0,dir=(0,1,0),**k:dict(at=(s,f,u),axis=(1,0,0),pole=pole,flip=-1,dir=dir,curl=FLAT,thumb=(-10,0,0),off=.036,**k)
 ex('flexao-diamante',FLP(FD(.075,.40,(.75,-1,.05),dir=(-.55,1,0))),None,52,14)
 ex('flexao-fechada',FLP(FD(.19,.36,(.12,-1,.10))),None,52,14)
