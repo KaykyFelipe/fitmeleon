@@ -1,7 +1,9 @@
 // Gera o .ipa no próprio computador, inclusive no Windows: `npm run ipa`. Passo a passo em docs/instalar-no-iphone.md.
 // A parte nativa do iPhone só compila num Mac, então ela vem de um .ipa que já existe (a base).
+// Antes de tudo, a pasta é atualizada com a main do GitHub. Para usar o código como está: `npm run ipa -- --sem-atualizar`.
 // Daqui saem as telas, a lógica, as imagens e os sons. O arquivo sai sem assinatura, para o Sideloadly assinar.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -9,11 +11,13 @@ import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, parseEnv } from 'node:util';
 
+import { atualizar } from './atualizar.mjs';
 import { abrir, escreverZip, itemNovo, lerZip } from './zip.mjs';
 
 const RAIZ = fileURLToPath(new URL('../..', import.meta.url));
 const BASE = join(RAIZ, '.ipa', 'base.ipa');
 const RETRATO = join(RAIZ, '.ipa', 'nativo.json');
+const BIBLIOTECAS = join(RAIZ, '.ipa', 'bibliotecas.txt');
 const SAIDA = join(RAIZ, 'dist', 'Fitmeleon.ipa');
 const APP = 'Payload/Fitmeleon.app/';
 const CODIGO = `${APP}main.jsbundle`;
@@ -27,6 +31,29 @@ const versaoHermes = (codigo) => codigo.readUInt32LE(8);
 function rodar(programa, argumentos, oque) {
   const { status, error } = spawnSync(programa, argumentos, { cwd: RAIZ, stdio: 'inherit' });
   if (error || status !== 0) throw new Aviso(`Não deu para ${oque}. O motivo está acima.${error ? ` ${error.message}` : ''}`);
+}
+
+/** Traz a main do GitHub. Se algo mudou, este comando recomeça, porque ele mesmo pode ter mudado. */
+function trazerNovidades() {
+  const { aviso, erro, mudou, novos, guardou } = atualizar(RAIZ);
+  if (erro) throw new Aviso(erro);
+  if (aviso) console.warn(`Aviso: ${aviso}`);
+  if (!mudou) return false;
+  console.log(`Pasta atualizada: ${novos} mudança(s) do GitHub.${guardou ? ' O que você mudou aqui foi mantido.' : ''}`);
+  const { status } = spawnSync(process.execPath, [...process.argv.slice(1), '--sem-atualizar'], { cwd: process.cwd(), stdio: 'inherit' });
+  process.exitCode = status ?? 1;
+  return true;
+}
+
+/** Instala as bibliotecas quando a lista delas mudou desde o último .ipa. */
+function instalarBibliotecas() {
+  const lista = createHash('sha256').update(readFileSync(join(RAIZ, 'package-lock.json'))).digest('hex');
+  if (existsSync(BIBLIOTECAS) && readFileSync(BIBLIOTECAS, 'utf8') === lista) return;
+  if (!process.env.npm_execpath) throw new Aviso('Rode pelo npm: npm run ipa');
+  console.log('Conferindo as bibliotecas...');
+  rodar(process.execPath, [process.env.npm_execpath, 'install', '--no-save', '--no-audit', '--no-fund'], 'instalar as bibliotecas');
+  mkdirSync(join(RAIZ, '.ipa'), { recursive: true });
+  writeFileSync(BIBLIOTECAS, lista);
 }
 
 function lerChaves() {
@@ -49,10 +76,29 @@ async function retratoNativo() {
   });
 }
 
+/** A configuração sem o ícone, a abertura e o que é só do Android ou do navegador: nada disso faz o app do iPhone fechar. */
+function configuracaoQueImporta(fonte) {
+  if (!fonte?.contents) return undefined;
+  const { icon, splash, android, web, extra, plugins = [], ...resto } = JSON.parse(fonte.contents);
+  const { icon: _icone, ...ios } = resto.ios ?? {};
+  const nome = (plugin) => (Array.isArray(plugin) ? plugin[0] : plugin);
+  return JSON.stringify({ ...resto, ios, plugins: plugins.filter((plugin) => nome(plugin) !== 'expo-splash-screen') });
+}
+
+/** O que mudou na parte nativa desde a base: `graves` pode fechar o app; `visuais` só deixa a imagem antiga. */
 function mudancas(antes, agora) {
-  const mapa = (retrato) => new Map(retrato.sources.map((fonte) => [fonte.filePath ?? fonte.id, fonte.hash]));
+  const mapa = (retrato) => new Map(retrato.sources.map((fonte) => [fonte.filePath ?? fonte.id, fonte]));
   const [a, b] = [mapa(antes), mapa(agora)];
-  return [...new Set([...a.keys(), ...b.keys()])].filter((nome) => a.get(nome) !== b.get(nome));
+  const graves = [];
+  const visuais = [];
+  for (const nome of new Set([...a.keys(), ...b.keys()])) {
+    const [velha, nova] = [a.get(nome), b.get(nome)];
+    if (velha?.hash === nova?.hash) continue;
+    const imagem = nome.startsWith('assets/images/');
+    const soVisual = nome === 'expoConfig' && configuracaoQueImporta(velha) === configuracaoQueImporta(nova);
+    (imagem || soVisual ? visuais : graves).push(nome);
+  }
+  return { graves, visuais };
 }
 
 async function prepararBase(caminho, mesmoAssim) {
@@ -72,8 +118,11 @@ async function prepararBase(caminho, mesmoAssim) {
     throw new Aviso('Falta a base. Na primeira vez, aponte um .ipa do Fitmeleon que já funcione:\n  npm run ipa -- "C:\\caminho\\Fitmeleon.ipa"');
   }
   const mudou = mudancas(JSON.parse(readFileSync(RETRATO, 'utf8')), agora);
-  if (mudou.length) {
-    const lista = mudou.map((nome) => `  - ${nome}`).join('\n');
+  if (mudou.visuais.length) {
+    console.warn('Aviso: o ícone ou a imagem de abertura mudou. Neste .ipa eles continuam os antigos, até haver uma base nova.');
+  }
+  if (mudou.graves.length) {
+    const lista = mudou.graves.map((nome) => `  - ${nome}`).join('\n');
     if (!mesmoAssim) {
       throw new Aviso(
         `A parte nativa mudou desde a base:\n${lista}\n` +
@@ -125,7 +174,9 @@ function montar(base, app, env) {
 }
 
 async function principal() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'mesmo-assim': { type: 'boolean' } } });
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { 'mesmo-assim': { type: 'boolean' }, 'sem-atualizar': { type: 'boolean' } } });
+  if (!values['sem-atualizar'] && trazerNovidades()) return;
+  instalarBibliotecas();
   const env = lerChaves();
   const base = await prepararBase(positionals[0], values['mesmo-assim']);
   const pasta = mkdtempSync(join(tmpdir(), 'fitmeleon-ipa-'));

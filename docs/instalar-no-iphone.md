@@ -87,9 +87,13 @@ Ela fica guardada em `.ipa/`, fora do git. Das próximas vezes, basta:
 ```bash
 npm run ipa
 ```
+O comando traz antes as novidades da `main` do GitHub, então não precisa de `git pull`. O que você mudou na pasta e ainda não enviou continua lá. Se você e o GitHub mudaram as mesmas linhas, ele para sem mexer em nada e diz em quais arquivos. Para usar o código como está: `npm run ipa -- --sem-atualizar`.
+
 O resultado fica em `dist/Fitmeleon.ipa`. Siga o passo 3 e instale por cima, sem apagar o app.
 
-Biblioteca nativa nova, permissão, ícone ou versão nova do Expo pedem uma base nova, compilada num Mac (passo 2). O comando percebe a mudança, para e mostra o que mudou. Se ela não afeta o iPhone, como uma permissão só do Android, use `npm run ipa -- --mesmo-assim`.
+Ícone e imagem de abertura novos não impedem a geração, mas só aparecem com uma base nova; o comando avisa.
+
+Biblioteca nativa nova, permissão ou versão nova do Expo pedem uma base nova, compilada num Mac (passo 2). O comando percebe a mudança, para e mostra o que mudou. Se ela não afeta o iPhone, use `npm run ipa -- --mesmo-assim`.
 
 ## Limites do Apple ID grátis
 - O app para de abrir depois de 7 dias. Instale o mesmo `.ipa` de novo, sem apagar o app, para manter os dados.

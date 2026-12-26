@@ -1,4 +1,5 @@
 // Lê e escreve .zip só com o Node. O que vem da base é copiado como está: permissões, atalhos e compressão.
+import { Buffer } from 'node:buffer';
 import { crc32, deflateRawSync, inflateRawSync } from 'node:zlib';
 
 const FIM = 0x06054b50;
