@@ -1557,6 +1557,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     still: [require('@/assets/moves/agachamento-frontal-still.webp'), require('@/assets/moves/agachamento-frontal-still-lit.webp')],
     down: true,
   },
+  'agachamento-sumo': {
+    sheets: [
+      [require('@/assets/moves/agachamento-sumo.webp'), require('@/assets/moves/agachamento-sumo-lit.webp')],
+      [require('@/assets/moves/agachamento-sumo-2.webp'), require('@/assets/moves/agachamento-sumo-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-sumo-first.webp'), require('@/assets/moves/agachamento-sumo-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-sumo-still.webp'), require('@/assets/moves/agachamento-sumo-still-lit.webp')],
+    down: true,
+  },
   'agachamento-sumo-com-halter': {
     sheets: [
       [require('@/assets/moves/agachamento-sumo-com-halter.webp'), require('@/assets/moves/agachamento-sumo-com-halter-lit.webp')],
@@ -1573,6 +1582,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/agachamento-sumo-com-kettlebell-first.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-first-lit.webp')],
     still: [require('@/assets/moves/agachamento-sumo-com-kettlebell-still.webp'), require('@/assets/moves/agachamento-sumo-com-kettlebell-still-lit.webp')],
+    down: true,
+  },
+  'agachamento-no-banco': {
+    sheets: [
+      [require('@/assets/moves/agachamento-no-banco.webp'), require('@/assets/moves/agachamento-no-banco-lit.webp')],
+      [require('@/assets/moves/agachamento-no-banco-2.webp'), require('@/assets/moves/agachamento-no-banco-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-no-banco-first.webp'), require('@/assets/moves/agachamento-no-banco-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-no-banco-still.webp'), require('@/assets/moves/agachamento-no-banco-still-lit.webp')],
     down: true,
   },
   'agachamento-pausado': {
@@ -2202,6 +2220,15 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/agachamento-com-salto-first.webp'), require('@/assets/moves/agachamento-com-salto-first-lit.webp')],
     still: [require('@/assets/moves/agachamento-com-salto-still.webp'), require('@/assets/moves/agachamento-com-salto-still-lit.webp')],
+  },
+  'agachamento-overhead': {
+    sheets: [
+      [require('@/assets/moves/agachamento-overhead.webp'), require('@/assets/moves/agachamento-overhead-lit.webp')],
+      [require('@/assets/moves/agachamento-overhead-2.webp'), require('@/assets/moves/agachamento-overhead-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/agachamento-overhead-first.webp'), require('@/assets/moves/agachamento-overhead-first-lit.webp')],
+    still: [require('@/assets/moves/agachamento-overhead-still.webp'), require('@/assets/moves/agachamento-overhead-still-lit.webp')],
+    down: true,
   },
   'afundo': {
     sheets: [
