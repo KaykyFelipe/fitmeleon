@@ -52,6 +52,21 @@ No fim aparece um link. Abra e baixe o `.ipa`. O plano grátis dá 15 compilaç�
 4. No iPhone, em **Ajustes → Privacidade e Segurança**, ligue o **Modo de Desenvolvedor** e reinicie.
 5. Em **Ajustes → Geral → VPN e Gerenciamento de Dispositivo**, confie no seu Apple ID.
 
+## 4. Atualizar sem compilar de novo
+Quando só mudaram telas, textos, cores, regras, imagens ou sons, o `.ipa` novo sai do seu próprio computador, em cerca de um minuto, sem Expo nem GitHub. A parte nativa vem de um `.ipa` que você já tem, a base.
+
+Na primeira vez, aponte a base: um `.ipa` do Fitmeleon que já funcione no iPhone, gerado a partir do código nativo atual:
+```bash
+npm run ipa -- "C:\Users\voce\Downloads\Fitmeleon.ipa"
+```
+Ela fica guardada em `.ipa/`, fora do git. Das próximas vezes, basta:
+```bash
+npm run ipa
+```
+O resultado fica em `dist/Fitmeleon.ipa`. Siga o passo 3 e instale por cima, sem apagar o app.
+
+Biblioteca nativa nova, permissão, ícone ou versão nova do Expo pedem uma base nova, compilada num Mac (passo 2). O comando percebe a mudança, para e mostra o que mudou. Se ela não afeta o iPhone, como uma permissão só do Android, use `npm run ipa -- --mesmo-assim`.
+
 ## Limites do Apple ID grátis
 - O app para de abrir depois de 7 dias. Instale o mesmo `.ipa` de novo, sem apagar o app, para manter os dados.
 - Até 3 apps instalados assim por iPhone.
