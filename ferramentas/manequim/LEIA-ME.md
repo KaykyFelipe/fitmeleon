@@ -5,7 +5,7 @@ Gera as imagens de `assets/moves`, `assets/body` e `assets/gear`, e os índices 
 ## Exercício novo
 
 1. Ponha o exercício em `src/workouts/catalog.ts`.
-2. Crie a pose dele em `moves.py`, copiando a de um parecido. Ela diz onde ficam mãos, pés e tronco no começo e no fim, qual é o aparelho e de que lado a câmera olha.
+2. Crie a pose dele no arquivo do grupo (`moves.py`, `mais.py`, `mais_costas.py`, `mais_bracos.py` ou `mais_pernas.py`), copiando a de um parecido. Ela diz onde ficam mãos, pés e tronco no começo e no fim, qual é o aparelho e de que lado a câmera olha.
 
    Escreva o braço em ângulos, como num guia de execução: `alt` é a altura dele em relação ao tronco (0 ao lado, 90 na linha do ombro), `frt` é quanto ele vai para a frente (negativo é atrás do tronco) e `cot`, a abertura do cotovelo (180 é esticado). As mãos andam em arco, como de verdade. Ligar dois pontos em linha reta entorta o movimento no meio do caminho.
 
@@ -18,9 +18,11 @@ Gera as imagens de `assets/moves`, `assets/body` e `assets/gear`, e os índices 
 bash ferramentas/manequim/gerar.sh
 ```
 
-Cada exercício leva de dois a três minutos. Com `PROCESSOS=4`, são quatro de cada vez, em uma máquina com 16 GB de memória. Se o comando parar no meio, ele aproveita os quadros prontos. Na primeira vez, o comando também baixa o Blender para Python, o corpo e a base de anatomia (cerca de 2 GB ao todo) e monta o corpo, o que leva uns cinco minutos. É preciso ter um compilador C (`cc`), `curl` e `unzip`.
+Cada exercício leva de três a quatro minutos. Com `PROCESSOS=4`, são quatro de cada vez, em uma máquina com 16 GB de memória. Se o comando parar no meio, ele aproveita os quadros prontos. Na primeira vez, o comando também baixa o Blender para Python, o corpo e a base de anatomia (cerca de 2 GB ao todo) e monta o corpo, o que leva uns cinco minutos. É preciso ter um compilador C (`cc`), `curl` e `unzip`.
 
-Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do começo. Ponha o `id` e o número de quadros em `CICLO`, em `quadros.py`.
+Para movimento que anda em círculo, como a corrida, a pose do fim emenda na do começo. Ponha o `id` e o número de quadros em `CICLO`, em `quadros.py`. Em `VOLTAS`, diga quantas voltas ele dá em 14 segundos, que é o ritmo dele.
+
+Se o movimento é o mesmo de outro exercício, só com outro nome ou outro ritmo, não desenhe de novo: ponha os dois em `IGUAL`, no mesmo arquivo.
 
 O mesmo arquivo diz quantos quadros cada movimento tem: são 31 em duas folhas. Quem quase não sai do lugar fica com 16, e o mais rápido leva 46. Diz também quem começa descendo (`DESCE`), porque a descida é mais lenta que a subida.
 
@@ -31,6 +33,8 @@ Para olhar uma pose antes de gerar tudo: `v/bin/python previa.py saida.png 600 s
 Para ver se ele flui: `v/bin/python filme.py saida.png supino-reto 7`. Sai o movimento em sete quadros pequenos, lado a lado.
 
 Antes de gerar, rode `v/bin/python conferir.py`. Ele acusa o exercício em que a mão não chega na barra ou o pé escorrega. O burpee aparece sempre: nele a mão sai mesmo do chão.
+
+Depois rode `v/bin/python colide.py supino-reto`. Ele procura o que não pode: barra ou máquina entrando no corpo, antebraço dentro do tronco, pé abaixo do chão e corpo solto no ar. Encosto de estofado, de poucos milímetros, é normal. Sem `id`, ele e o `saltos.py` olham todos os exercícios.
 
 Para medir a execução, `v/bin/python angulos.py supino-reto` mostra os ângulos de cotovelo, ombro, joelho e quadril ao longo do movimento. Compare com um guia antes de desenhar.
 
@@ -46,11 +50,13 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 | `pintura.py`, `cor.py` | Rosto, cabelo, short e a pintura final do corpo |
 | `man.py` | Os ossos e a conta que leva mãos e pés ao lugar certo |
 | `gear.py` | Barras, halteres, bancos, polia, máquinas |
-| `moves.py` | As 109 poses e como o corpo acompanha cada uma |
-| `quadros.py` | Quantos quadros e folhas cada movimento tem, e quem começa descendo |
+| `moves.py` | As primeiras 109 poses, as funções que elas usam e como o corpo acompanha cada uma |
+| `mais.py`, `mais_costas.py`, `mais_bracos.py`, `mais_pernas.py` | As outras poses: peito; ombros, costas e lombar; braços e abdômen; pernas, glúteos e funcionais |
+| `quadros.py` | Quantos quadros e folhas cada movimento tem, quem começa descendo, quem anda em círculo e quem usa as imagens de outro |
 | `look.py`, `frame.py`, `bake.py` | Luz, materiais, músculos acesos e câmera |
 | `previa.py`, `filme.py` | Mostram uma pose ou o movimento inteiro antes de gerar |
 | `conferir.py`, `angulos.py` | Medem a pose: se a mão chega, se o pé escorrega e os ângulos de cada junta |
+| `colide.py` | Procura o que atravessa o corpo, o chão ou o aparelho |
 | `saltos.py` | Mede o movimento: cotovelo ou joelho que pula de um quadro para o outro e antebraços que se cruzam |
 | `final.py`, `body.py`, `equip.py` | Desenham os quadros em `out/` |
 | `pack.py`, `packbody.py`, `gearpack.py`, `index.py` | Juntam os quadros e escrevem os índices |

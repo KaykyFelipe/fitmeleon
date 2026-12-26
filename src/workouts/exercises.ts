@@ -1,7 +1,6 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { EXERCISES, sameName, searchExercises } from './catalog.ts';
-import { MUSCLES } from './muscles.ts';
 
 /**
  * Sugestões enquanto a pessoa digita: primeiro o que ela já usou, depois o catálogo pelo nome e, por último, pelo
@@ -18,7 +17,7 @@ export function suggestions(kind: 'gym' | 'moves', typed: string, activities: Ac
   const byName = [...used, ...mine(EXERCISES)].filter((name) => sameName(name).includes(query));
   const seen = new Set<string>(exact ? [] : [query]);
   const found: string[] = [];
-  for (const name of [...byName, ...mine(searchExercises({ text: typed }, MUSCLES))]) {
+  for (const name of [...byName, ...mine(searchExercises({ text: typed }))]) {
     const key = sameName(name);
     if (seen.has(key)) continue;
     seen.add(key);

@@ -23,10 +23,15 @@ def tidy(i):
 def meia(l,b):
     """A mancha vai na metade do tamanho: ela só leva cor, e cresce um pouco por baixo do corpo, que esconde a sobra."""
     a=l.getchannel('A').point(lambda v:255 if v>5 else 0).filter(ImageFilter.MaxFilter(5)); a=ImageChops.multiply(a,b.getchannel('A')); s=(l.width*2//3,l.height*2//3); q=Image.new('RGBA',s,(255,255,255,0)); q.putalpha(a.resize(s,Image.LANCZOS)); return q
+def liso(i,lim=110,n=7):
+    """Onde quase não há tinta, a cor não aparece: vale a dos vizinhos. A imagem fica igual e o arquivo, 8% menor."""
+    a=np.asarray(i,np.float32); al=a[...,3]; w=uniform_filter(al,n)+1e-3; C=np.stack([uniform_filter(a[...,c]*al,n)/w for c in range(3)],-1); k=np.clip((lim-al)/lim,0,1)[...,None]*(al>0)[...,None]
+    return Image.fromarray(np.concatenate([a[...,:3]*(1-k)+C*k,al[...,None]],-1).round().clip(0,255).astype(np.uint8),'RGBA')
 def folha(qs,s,C=4):
     A=Image.new('RGBA',(C*s,-(-len(qs)//C)*s)); [A.paste(q,(k%C*s,k//C*s)) for k,q in enumerate(qs)]; return A
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True); tot=0; Q=62; ST=276
+    os.makedirs(OUT,exist_ok=True); tot=0; ST=276
+    CORPO=(48,60); MANCHA=(1,40) # qualidade da cor e da transparência. A mancha é branca lisa: só a beirada dela importa
     def grava(nome,im,q,alfa):
         global tot; f=f'{OUT}/{nome}.webp'; im.save(f,'WEBP',quality=q,alpha_quality=alfa,method=6); tot+=os.path.getsize(f)
     for n in ids:
@@ -35,7 +40,7 @@ if __name__=='__main__':
             b0,m=Image.open(f'out/{n}/{f}').convert('RGBA'),Image.open(f'out/{n}/m{f[1:]}').convert('RGBA'); b0=tidy(b0); b,l=layers(b0,m); fr.append((b,l,meia(l,b0)))
         s=fr[0][0].width
         # a folha 1 leva os quadros 0, P, 2P...; as outras, os do meio. O movimento já pode começar com a primeira
-        for p in range(P): e=f'{n}-{p+1}' if p else n; grava(e,folha([x[0] for x in fr[p::P]],s),Q,70); grava(e+'-lit',folha([x[2] for x in fr[p::P]],s*2//3),40,80)
-        grava(n+'-first',fr[0][0],Q,70); grava(n+'-first-lit',fr[0][2],40,80)
-        q=fr[round(SQ.get(n,.8)*(len(fr)-1))]; grava(n+'-still',q[0].resize((ST,ST),Image.LANCZOS),82,70); grava(n+'-still-lit',q[1].resize((ST,ST),Image.LANCZOS),40,80)
+        for p in range(P): e=f'{n}-{p+1}' if p else n; grava(e,folha([liso(x[0]) for x in fr[p::P]],s),*CORPO); grava(e+'-lit',folha([x[2] for x in fr[p::P]],s*2//3),*MANCHA)
+        grava(n+'-first',liso(fr[0][0]),62,70); grava(n+'-first-lit',fr[0][2],*MANCHA)
+        q=fr[round(SQ.get(n,.8)*(len(fr)-1))]; grava(n+'-still',q[0].resize((ST,ST),Image.LANCZOS),82,70); grava(n+'-still-lit',q[1].resize((ST,ST),Image.LANCZOS),1,60)
     print(len(ids),'exercícios',round(tot/1024),'KB')

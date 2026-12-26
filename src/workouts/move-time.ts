@@ -3,8 +3,6 @@ export const CYCLE = 14_000;
 const REPS = 5;
 /** Movimentos longos, como o burpee e o clean, com três folhas de quadros. */
 const LONG_REPS = 3;
-/** Voltas do que anda em círculo, como a corrida. */
-const TURNS = 16;
 
 /** Pausa no começo e no fim da repetição, e a parte de cada fase, na fração da repetição inteira. */
 const START = 0.05;
@@ -15,8 +13,8 @@ const RETURN = 1 - START - TOP - EFFORT;
 export const AT_REST = START / REPS;
 
 export type MoveKind = {
-  /** Anda em círculo: segue sempre em frente. */
-  loop?: boolean;
+  /** Anda em círculo, como a corrida: segue sempre em frente e dá esse tanto de voltas, sempre inteiras. */
+  turns?: number;
   /** Repetição mais demorada. */
   long?: boolean;
   /** Começa descendo, como o agachamento: a ida é a fase lenta. */
@@ -34,9 +32,9 @@ function ease(x: number, snap: number): number {
  * Onde o movimento está, de 0 (começo) a 1 (fim), em um instante do relógio. A força é mais rápida e a volta é controlada,
  * com uma pausa curta em cada ponta: é o ritmo de quem treina, e não de máquina.
  */
-export function moveAt(clock: number, { loop, long, down }: MoveKind): number {
+export function moveAt(clock: number, { turns, long, down }: MoveKind): number {
   'worklet';
-  if (loop) return (clock * TURNS) % 1;
+  if (turns) return (clock * turns) % 1;
   const rep = (clock * (long ? LONG_REPS : REPS)) % 1;
   const out = down ? RETURN : EFFORT;
   const back = START + out + TOP;

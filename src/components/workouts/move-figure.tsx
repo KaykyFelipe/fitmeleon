@@ -64,19 +64,21 @@ type SheetProps = {
   /** Qual das folhas em uso é esta, e quantas são. Os quadros se alternam entre elas. */
   turn: number;
   count: number;
-  /** Quadros da figura que anda em círculo. */
-  loop: number | undefined;
+  /** Quadros em cada folha. */
+  each: number;
+  /** A figura anda em círculo: o último quadro emenda no primeiro. */
+  loop: boolean;
   /** De 0 a 1; negativo enquanto não começou. */
   progress: SharedValue<number>;
   onReady: () => void;
 };
 
 /** Uma folha de quadros, recortada no quadro do instante. */
-function Sheet({ art, color, size, turn, count, loop, progress, onReady }: SheetProps) {
-  const rows = Math.ceil((loop ?? STEPS + 1) / COLUMNS);
+function Sheet({ art, color, size, turn, count, each, loop, progress, onReady }: SheetProps) {
+  const rows = Math.ceil(each / COLUMNS);
   const frame = useAnimatedStyle(() => {
     const p = progress.get();
-    const now = p < 0 ? 0 : loop ? Math.floor(p * loop) % loop : Math.round(p * STEPS * count);
+    const now = p < 0 ? 0 : loop ? Math.floor(p * each * count) % (each * count) : Math.round(p * STEPS * count);
     const at = Math.floor(now / count);
     return { opacity: p >= 0 && now % count === turn ? 1 : 0, transform: [{ translateX: -(at % COLUMNS) * size }, { translateY: -Math.floor(at / COLUMNS) * size }] };
   });
@@ -94,12 +96,13 @@ function Moving({ art, color, size, clock, full, still }: MovingProps) {
   const sheets = full && !still ? art.sheets : art.sheets.slice(0, 1);
   const [ready, setReady] = useState<number[]>([]);
   const count = ready.length === sheets.length ? sheets.length : 1;
-  const { loop, down } = art;
+  const { loop, turns, down } = art;
   const long = art.sheets.length > 2;
+  const each = loop ? loop / art.sheets.length : STEPS + 1;
   /** O instante do relógio em que a primeira folha ficou pronta: o movimento parte dali, da mesma pose que já estava na tela. */
   const start = useSharedValue(-1);
   const time = useDerivedValue(() => (start.get() < 0 ? -1 : clock.get() < 0 ? 0 : (clock.get() - start.get() + 1) % 1));
-  const progress = useDerivedValue(() => (time.get() < 0 ? -1 : clock.get() < 0 ? 1 : moveAt(time.get(), { loop: loop !== undefined, long, down })));
+  const progress = useDerivedValue(() => (time.get() < 0 ? -1 : clock.get() < 0 ? 1 : moveAt(time.get(), { turns, long, down })));
   // A primeira pose, nítida, espera a folha. Ela ainda fica um instante por baixo, para não piscar na troca.
   const first = useAnimatedStyle(() => ({ opacity: time.get() < 0 || (clock.get() >= 0 && time.get() < AT_REST) ? 1 : 0 }));
   const came = (turn: number) => {
@@ -115,7 +118,7 @@ function Moving({ art, color, size, clock, full, still }: MovingProps) {
         </Animated.View>
       )}
       {sheets.map((sheet, i) => (
-        <Sheet key={i} art={sheet} color={color} size={size} turn={i} count={count} loop={loop} progress={progress} onReady={() => came(i)} />
+        <Sheet key={i} art={sheet} color={color} size={size} turn={i} count={count} each={each} loop={loop !== undefined} progress={progress} onReady={() => came(i)} />
       ))}
     </>
   );

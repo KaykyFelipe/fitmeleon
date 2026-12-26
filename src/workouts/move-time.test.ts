@@ -35,7 +35,9 @@ test('a força é mais rápida que a volta, dos dois lados', () => {
 });
 
 test('o que anda em círculo segue sempre em frente e fecha a volta junto com o relógio', () => {
-  assert.equal(moveAt(0, { loop: true }), 0);
-  assert.ok(moveAt(0.01, { loop: true }) > 0);
-  assert.ok(moveAt(0.9999, { loop: true }) > 0.99);
+  for (const turns of [4, 9, 16, 22]) {
+    assert.equal(moveAt(0, { turns }), 0);
+    assert.ok(moveAt(0.01, { turns }) > 0);
+    assert.ok(moveAt(0.9999, { turns }) > 0.99);
+  }
 });

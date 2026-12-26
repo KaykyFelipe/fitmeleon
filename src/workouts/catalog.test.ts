@@ -9,7 +9,7 @@ import { bodyPaint, lastDays } from './body-paint.ts';
 import { anchorOf, muscleAt } from './body-touch.ts';
 import { EXERCISES, findExercise, searchExercises, variantsOf } from './catalog.ts';
 import { suggestions } from './exercises.ts';
-import { MUSCLE_IDS, MUSCLES, sideOf } from './muscles.ts';
+import { MUSCLE_IDS, sideOf } from './muscles.ts';
 
 const now = new Date(2026, 11, 22, 19, 30);
 const act = (patch: Partial<Activity>): Activity => ({
@@ -33,17 +33,21 @@ test('variações: mesmo músculo principal, um exercício por equipamento', () 
     assert.ok(all.every((v) => v.primary === e.primary), e.name);
     assert.equal(new Set(all.map((v) => v.equipment)).size, all.length, e.name);
   }
-  assert.deepEqual(variantsOf('triceps na polia').map((e) => e.equipment), ['Polia', 'Halteres', 'Elástico']);
+  assert.deepEqual(variantsOf('triceps na polia').map((e) => e.equipment), ['Polia', 'Halteres', 'Elástico', 'Máquina']);
   assert.deepEqual(variantsOf('Exercício que inventei'), []);
 });
 
 test('busca por nome, músculo e equipamento', () => {
-  assert.equal(searchExercises({ text: 'triceps polia' }, MUSCLES)[0].name, 'Tríceps na polia');
-  const chest = searchExercises({ muscle: 'chest' }, MUSCLES);
+  assert.equal(searchExercises({ text: 'triceps polia' })[0].name, 'Tríceps na polia');
+  const chest = searchExercises({ muscle: 'chest' });
   const firstHelper = chest.findIndex((e) => e.primary !== 'chest');
   assert.ok(chest.slice(firstHelper).every((e) => e.primary !== 'chest'));
-  assert.ok(searchExercises({ equipment: 'Polia' }, MUSCLES).every((e) => e.equipment === 'Polia'));
-  assert.equal(searchExercises({ text: 'zzz' }, MUSCLES).length, 0);
+  assert.ok(searchExercises({ equipment: 'Polia' }).every((e) => e.equipment === 'Polia'));
+  assert.equal(searchExercises({ text: 'zzz' }).length, 0);
+  assert.ok(searchExercises({ text: 'bench press' }).every((e) => e.name.startsWith('Supino')));
+  assert.ok(!searchExercises({ text: 'push up' }).some((e) => e.name === 'Flexão nórdica'));
+  assert.equal(searchExercises({ text: 'TRX remada' })[0].name, 'Remada na fita');
+  assert.equal(searchExercises({ text: ' supino  declinado ' })[0].name, 'Supino declinado');
 });
 
 test('sugestões: o que a pessoa já usou vem antes, e o músculo também encontra', () => {
@@ -60,16 +64,28 @@ test('manequim: todo exercício tem as imagens dele, e não sobra imagem sem exe
   const dir = new URL('../../assets/moves/', import.meta.url);
   const files = new Set(readdirSync(dir));
   const index = readFileSync(new URL('./move-art.ts', import.meta.url), 'utf8');
+  const used = new Set<string>();
   for (const e of EXERCISES) {
-    // As folhas de quadros são de uma a três; a primeira pose e a parada são sempre uma de cada.
-    const sheets = ['', '-2', '-3'].filter((n) => files.has(`${e.id}${n}.webp`));
-    assert.ok(sheets.includes(''), e.id);
-    for (const end of [...sheets.flatMap((n) => [n, `${n}-lit`]), '-first', '-first-lit', '-still', '-still-lit']) {
-      assert.ok(files.delete(`${e.id}${end}.webp`), `${e.id}${end}`);
-      assert.ok(index.includes(`'@/assets/moves/${e.id}${end}.webp'`), `${e.id}${end} no índice`);
+    const entry = index.split(`\n  '${e.id}': {\n`)[1]?.split('\n  },')[0];
+    assert.ok(entry, `${e.id} no índice`);
+    const images = [...entry.matchAll(/@\/assets\/moves\/([^']+)'/g)].map((m) => m[1]);
+    // Cada imagem vem com a mancha do músculo. As folhas de quadros são de uma a três; a primeira pose e a parada, uma de cada.
+    const bodies = images.filter((n) => !n.endsWith('-lit.webp')).map((n) => n.replace('.webp', ''));
+    const base = bodies[0];
+    assert.deepEqual(bodies, [base, `${base}-2`, `${base}-3`].slice(0, bodies.length - 2).concat(`${base}-first`, `${base}-still`), e.id);
+    assert.deepEqual(images.filter((n) => n.endsWith('-lit.webp')), bodies.map((n) => `${n}-lit.webp`), e.id);
+    // Quem faz o mesmo movimento, como a barra fixa negativa, usa as imagens do outro: os músculos têm que ser os mesmos.
+    const owner = EXERCISES.find((o) => o.id === base);
+    assert.deepEqual([e.primary, ...e.secondary], owner && [owner.primary, ...owner.secondary], e.id);
+    for (const n of images) {
+      assert.ok(files.has(n), n);
+      used.add(n);
     }
-    assert.ok(index.includes(`  '${e.id}': {`), e.id);
+    const loop = Number(entry.match(/loop: (\d+)/)?.[1] ?? 0);
+    assert.equal(loop % (bodies.length - 2), 0, e.id);
+    assert.equal(loop > 0, /turns: \d+/.test(entry), e.id);
   }
+  for (const n of used) files.delete(n);
   assert.deepEqual([...files], []);
 });
 
