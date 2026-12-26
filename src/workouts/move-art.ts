@@ -1136,6 +1136,182 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     first: [require('@/assets/moves/rosca-inversa-na-polia-first.webp'), require('@/assets/moves/rosca-inversa-na-polia-first-lit.webp')],
     still: [require('@/assets/moves/rosca-inversa-na-polia-still.webp'), require('@/assets/moves/rosca-inversa-na-polia-still-lit.webp')],
   },
+  'rosca-direta-com-barra-w': {
+    sheets: [
+      [require('@/assets/moves/rosca-direta-com-barra-w.webp'), require('@/assets/moves/rosca-direta-com-barra-w-lit.webp')],
+      [require('@/assets/moves/rosca-direta-com-barra-w-2.webp'), require('@/assets/moves/rosca-direta-com-barra-w-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-direta-com-barra-w-first.webp'), require('@/assets/moves/rosca-direta-com-barra-w-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-direta-com-barra-w-still.webp'), require('@/assets/moves/rosca-direta-com-barra-w-still-lit.webp')],
+  },
+  'rosca-21': {
+    sheets: [
+      [require('@/assets/moves/rosca-direta-com-barra-w.webp'), require('@/assets/moves/rosca-direta-com-barra-w-lit.webp')],
+      [require('@/assets/moves/rosca-direta-com-barra-w-2.webp'), require('@/assets/moves/rosca-direta-com-barra-w-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-direta-com-barra-w-first.webp'), require('@/assets/moves/rosca-direta-com-barra-w-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-direta-com-barra-w-still.webp'), require('@/assets/moves/rosca-direta-com-barra-w-still-lit.webp')],
+  },
+  'rosca-simultanea-com-halteres': {
+    sheets: [
+      [require('@/assets/moves/rosca-simultanea-com-halteres.webp'), require('@/assets/moves/rosca-simultanea-com-halteres-lit.webp')],
+      [require('@/assets/moves/rosca-simultanea-com-halteres-2.webp'), require('@/assets/moves/rosca-simultanea-com-halteres-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-simultanea-com-halteres-first.webp'), require('@/assets/moves/rosca-simultanea-com-halteres-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-simultanea-com-halteres-still.webp'), require('@/assets/moves/rosca-simultanea-com-halteres-still-lit.webp')],
+  },
+  'rosca-concentrada': {
+    sheets: [
+      [require('@/assets/moves/rosca-concentrada.webp'), require('@/assets/moves/rosca-concentrada-lit.webp')],
+      [require('@/assets/moves/rosca-concentrada-2.webp'), require('@/assets/moves/rosca-concentrada-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-concentrada-first.webp'), require('@/assets/moves/rosca-concentrada-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-concentrada-still.webp'), require('@/assets/moves/rosca-concentrada-still-lit.webp')],
+  },
+  'rosca-inclinada-com-halteres': {
+    sheets: [
+      [require('@/assets/moves/rosca-inclinada-com-halteres.webp'), require('@/assets/moves/rosca-inclinada-com-halteres-lit.webp')],
+      [require('@/assets/moves/rosca-inclinada-com-halteres-2.webp'), require('@/assets/moves/rosca-inclinada-com-halteres-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-inclinada-com-halteres-first.webp'), require('@/assets/moves/rosca-inclinada-com-halteres-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-inclinada-com-halteres-still.webp'), require('@/assets/moves/rosca-inclinada-com-halteres-still-lit.webp')],
+  },
+  'rosca-spider': {
+    sheets: [
+      [require('@/assets/moves/rosca-spider.webp'), require('@/assets/moves/rosca-spider-lit.webp')],
+      [require('@/assets/moves/rosca-spider-2.webp'), require('@/assets/moves/rosca-spider-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-spider-first.webp'), require('@/assets/moves/rosca-spider-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-spider-still.webp'), require('@/assets/moves/rosca-spider-still-lit.webp')],
+  },
+  'rosca-spider-com-halteres': {
+    sheets: [
+      [require('@/assets/moves/rosca-spider-com-halteres.webp'), require('@/assets/moves/rosca-spider-com-halteres-lit.webp')],
+      [require('@/assets/moves/rosca-spider-com-halteres-2.webp'), require('@/assets/moves/rosca-spider-com-halteres-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-spider-com-halteres-first.webp'), require('@/assets/moves/rosca-spider-com-halteres-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-spider-com-halteres-still.webp'), require('@/assets/moves/rosca-spider-com-halteres-still-lit.webp')],
+  },
+  'rosca-arrastada': {
+    sheets: [
+      [require('@/assets/moves/rosca-arrastada.webp'), require('@/assets/moves/rosca-arrastada-lit.webp')],
+      [require('@/assets/moves/rosca-arrastada-2.webp'), require('@/assets/moves/rosca-arrastada-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-arrastada-first.webp'), require('@/assets/moves/rosca-arrastada-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-arrastada-still.webp'), require('@/assets/moves/rosca-arrastada-still-lit.webp')],
+  },
+  'rosca-zottman': {
+    sheets: [
+      [require('@/assets/moves/rosca-zottman.webp'), require('@/assets/moves/rosca-zottman-lit.webp')],
+      [require('@/assets/moves/rosca-zottman-2.webp'), require('@/assets/moves/rosca-zottman-2-lit.webp')],
+      [require('@/assets/moves/rosca-zottman-3.webp'), require('@/assets/moves/rosca-zottman-3-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-zottman-first.webp'), require('@/assets/moves/rosca-zottman-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-zottman-still.webp'), require('@/assets/moves/rosca-zottman-still-lit.webp')],
+    loop: 48,
+    turns: 4,
+  },
+  'rosca-martelo-cruzada': {
+    sheets: [
+      [require('@/assets/moves/rosca-martelo-cruzada.webp'), require('@/assets/moves/rosca-martelo-cruzada-lit.webp')],
+      [require('@/assets/moves/rosca-martelo-cruzada-2.webp'), require('@/assets/moves/rosca-martelo-cruzada-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-martelo-cruzada-first.webp'), require('@/assets/moves/rosca-martelo-cruzada-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-martelo-cruzada-still.webp'), require('@/assets/moves/rosca-martelo-cruzada-still-lit.webp')],
+  },
+  'rosca-martelo-com-elastico': {
+    sheets: [
+      [require('@/assets/moves/rosca-martelo-com-elastico.webp'), require('@/assets/moves/rosca-martelo-com-elastico-lit.webp')],
+      [require('@/assets/moves/rosca-martelo-com-elastico-2.webp'), require('@/assets/moves/rosca-martelo-com-elastico-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-martelo-com-elastico-first.webp'), require('@/assets/moves/rosca-martelo-com-elastico-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-martelo-com-elastico-still.webp'), require('@/assets/moves/rosca-martelo-com-elastico-still-lit.webp')],
+  },
+  'rosca-unilateral-na-polia': {
+    sheets: [
+      [require('@/assets/moves/rosca-unilateral-na-polia.webp'), require('@/assets/moves/rosca-unilateral-na-polia-lit.webp')],
+      [require('@/assets/moves/rosca-unilateral-na-polia-2.webp'), require('@/assets/moves/rosca-unilateral-na-polia-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-unilateral-na-polia-first.webp'), require('@/assets/moves/rosca-unilateral-na-polia-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-unilateral-na-polia-still.webp'), require('@/assets/moves/rosca-unilateral-na-polia-still-lit.webp')],
+  },
+  'rosca-na-polia-alta': {
+    sheets: [
+      [require('@/assets/moves/rosca-na-polia-alta.webp'), require('@/assets/moves/rosca-na-polia-alta-lit.webp')],
+      [require('@/assets/moves/rosca-na-polia-alta-2.webp'), require('@/assets/moves/rosca-na-polia-alta-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-na-polia-alta-first.webp'), require('@/assets/moves/rosca-na-polia-alta-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-na-polia-alta-still.webp'), require('@/assets/moves/rosca-na-polia-alta-still-lit.webp')],
+  },
+  'rosca-bayesiana': {
+    sheets: [
+      [require('@/assets/moves/rosca-bayesiana.webp'), require('@/assets/moves/rosca-bayesiana-lit.webp')],
+      [require('@/assets/moves/rosca-bayesiana-2.webp'), require('@/assets/moves/rosca-bayesiana-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-bayesiana-first.webp'), require('@/assets/moves/rosca-bayesiana-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-bayesiana-still.webp'), require('@/assets/moves/rosca-bayesiana-still-lit.webp')],
+  },
+  'rosca-com-anilha': {
+    sheets: [
+      [require('@/assets/moves/rosca-com-anilha.webp'), require('@/assets/moves/rosca-com-anilha-lit.webp')],
+      [require('@/assets/moves/rosca-com-anilha-2.webp'), require('@/assets/moves/rosca-com-anilha-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-com-anilha-first.webp'), require('@/assets/moves/rosca-com-anilha-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-com-anilha-still.webp'), require('@/assets/moves/rosca-com-anilha-still-lit.webp')],
+  },
+  'rosca-com-kettlebell': {
+    sheets: [
+      [require('@/assets/moves/rosca-com-kettlebell.webp'), require('@/assets/moves/rosca-com-kettlebell-lit.webp')],
+      [require('@/assets/moves/rosca-com-kettlebell-2.webp'), require('@/assets/moves/rosca-com-kettlebell-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-com-kettlebell-first.webp'), require('@/assets/moves/rosca-com-kettlebell-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-com-kettlebell-still.webp'), require('@/assets/moves/rosca-com-kettlebell-still-lit.webp')],
+  },
+  'rosca-na-fita': {
+    sheets: [
+      [require('@/assets/moves/rosca-na-fita.webp'), require('@/assets/moves/rosca-na-fita-lit.webp')],
+      [require('@/assets/moves/rosca-na-fita-2.webp'), require('@/assets/moves/rosca-na-fita-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-na-fita-first.webp'), require('@/assets/moves/rosca-na-fita-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-na-fita-still.webp'), require('@/assets/moves/rosca-na-fita-still-lit.webp')],
+  },
+  'rosca-inversa-com-halteres': {
+    sheets: [
+      [require('@/assets/moves/rosca-inversa-com-halteres.webp'), require('@/assets/moves/rosca-inversa-com-halteres-lit.webp')],
+      [require('@/assets/moves/rosca-inversa-com-halteres-2.webp'), require('@/assets/moves/rosca-inversa-com-halteres-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-inversa-com-halteres-first.webp'), require('@/assets/moves/rosca-inversa-com-halteres-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-inversa-com-halteres-still.webp'), require('@/assets/moves/rosca-inversa-com-halteres-still-lit.webp')],
+  },
+  'rosca-de-punho': {
+    sheets: [
+      [require('@/assets/moves/rosca-de-punho.webp'), require('@/assets/moves/rosca-de-punho-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-de-punho-first.webp'), require('@/assets/moves/rosca-de-punho-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-de-punho-still.webp'), require('@/assets/moves/rosca-de-punho-still-lit.webp')],
+  },
+  'rosca-de-punho-inversa': {
+    sheets: [
+      [require('@/assets/moves/rosca-de-punho-inversa.webp'), require('@/assets/moves/rosca-de-punho-inversa-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-de-punho-inversa-first.webp'), require('@/assets/moves/rosca-de-punho-inversa-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-de-punho-inversa-still.webp'), require('@/assets/moves/rosca-de-punho-inversa-still-lit.webp')],
+  },
+  'rosca-de-punho-atras-do-corpo': {
+    sheets: [
+      [require('@/assets/moves/rosca-de-punho-atras-do-corpo.webp'), require('@/assets/moves/rosca-de-punho-atras-do-corpo-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rosca-de-punho-atras-do-corpo-first.webp'), require('@/assets/moves/rosca-de-punho-atras-do-corpo-first-lit.webp')],
+    still: [require('@/assets/moves/rosca-de-punho-atras-do-corpo-still.webp'), require('@/assets/moves/rosca-de-punho-atras-do-corpo-still-lit.webp')],
+  },
+  'rolinho-de-punho': {
+    sheets: [
+      [require('@/assets/moves/rolinho-de-punho.webp'), require('@/assets/moves/rolinho-de-punho-lit.webp')],
+      [require('@/assets/moves/rolinho-de-punho-2.webp'), require('@/assets/moves/rolinho-de-punho-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/rolinho-de-punho-first.webp'), require('@/assets/moves/rolinho-de-punho-first-lit.webp')],
+    still: [require('@/assets/moves/rolinho-de-punho-still.webp'), require('@/assets/moves/rolinho-de-punho-still-lit.webp')],
+  },
   'suspensao-na-barra': {
     sheets: [
       [require('@/assets/moves/suspensao-na-barra.webp'), require('@/assets/moves/suspensao-na-barra-lit.webp')],
@@ -1222,6 +1398,70 @@ export const MOVE_ART: Partial<Record<string, MoveArt>> = {
     ],
     first: [require('@/assets/moves/mergulho-first.webp'), require('@/assets/moves/mergulho-first-lit.webp')],
     still: [require('@/assets/moves/mergulho-still.webp'), require('@/assets/moves/mergulho-still-lit.webp')],
+  },
+  'triceps-na-corda': {
+    sheets: [
+      [require('@/assets/moves/triceps-na-corda.webp'), require('@/assets/moves/triceps-na-corda-lit.webp')],
+      [require('@/assets/moves/triceps-na-corda-2.webp'), require('@/assets/moves/triceps-na-corda-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-na-corda-first.webp'), require('@/assets/moves/triceps-na-corda-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-na-corda-still.webp'), require('@/assets/moves/triceps-na-corda-still-lit.webp')],
+  },
+  'triceps-na-polia-inversa': {
+    sheets: [
+      [require('@/assets/moves/triceps-na-polia-inversa.webp'), require('@/assets/moves/triceps-na-polia-inversa-lit.webp')],
+      [require('@/assets/moves/triceps-na-polia-inversa-2.webp'), require('@/assets/moves/triceps-na-polia-inversa-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-na-polia-inversa-first.webp'), require('@/assets/moves/triceps-na-polia-inversa-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-na-polia-inversa-still.webp'), require('@/assets/moves/triceps-na-polia-inversa-still-lit.webp')],
+  },
+  'triceps-unilateral-na-polia': {
+    sheets: [
+      [require('@/assets/moves/triceps-unilateral-na-polia.webp'), require('@/assets/moves/triceps-unilateral-na-polia-lit.webp')],
+      [require('@/assets/moves/triceps-unilateral-na-polia-2.webp'), require('@/assets/moves/triceps-unilateral-na-polia-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-unilateral-na-polia-first.webp'), require('@/assets/moves/triceps-unilateral-na-polia-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-unilateral-na-polia-still.webp'), require('@/assets/moves/triceps-unilateral-na-polia-still-lit.webp')],
+  },
+  'triceps-coice-na-polia': {
+    sheets: [
+      [require('@/assets/moves/triceps-coice-na-polia.webp'), require('@/assets/moves/triceps-coice-na-polia-lit.webp')],
+      [require('@/assets/moves/triceps-coice-na-polia-2.webp'), require('@/assets/moves/triceps-coice-na-polia-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-coice-na-polia-first.webp'), require('@/assets/moves/triceps-coice-na-polia-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-coice-na-polia-still.webp'), require('@/assets/moves/triceps-coice-na-polia-still-lit.webp')],
+  },
+  'triceps-frances-unilateral': {
+    sheets: [
+      [require('@/assets/moves/triceps-frances-unilateral.webp'), require('@/assets/moves/triceps-frances-unilateral-lit.webp')],
+      [require('@/assets/moves/triceps-frances-unilateral-2.webp'), require('@/assets/moves/triceps-frances-unilateral-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-frances-unilateral-first.webp'), require('@/assets/moves/triceps-frances-unilateral-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-frances-unilateral-still.webp'), require('@/assets/moves/triceps-frances-unilateral-still-lit.webp')],
+  },
+  'triceps-frances-sentado': {
+    sheets: [
+      [require('@/assets/moves/triceps-frances-sentado.webp'), require('@/assets/moves/triceps-frances-sentado-lit.webp')],
+      [require('@/assets/moves/triceps-frances-sentado-2.webp'), require('@/assets/moves/triceps-frances-sentado-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-frances-sentado-first.webp'), require('@/assets/moves/triceps-frances-sentado-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-frances-sentado-still.webp'), require('@/assets/moves/triceps-frances-sentado-still-lit.webp')],
+  },
+  'triceps-na-maquina': {
+    sheets: [
+      [require('@/assets/moves/triceps-na-maquina.webp'), require('@/assets/moves/triceps-na-maquina-lit.webp')],
+      [require('@/assets/moves/triceps-na-maquina-2.webp'), require('@/assets/moves/triceps-na-maquina-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/triceps-na-maquina-first.webp'), require('@/assets/moves/triceps-na-maquina-first-lit.webp')],
+    still: [require('@/assets/moves/triceps-na-maquina-still.webp'), require('@/assets/moves/triceps-na-maquina-still-lit.webp')],
+  },
+  'mergulho-no-banco': {
+    sheets: [
+      [require('@/assets/moves/mergulho-no-banco.webp'), require('@/assets/moves/mergulho-no-banco-lit.webp')],
+      [require('@/assets/moves/mergulho-no-banco-2.webp'), require('@/assets/moves/mergulho-no-banco-2-lit.webp')],
+    ],
+    first: [require('@/assets/moves/mergulho-no-banco-first.webp'), require('@/assets/moves/mergulho-no-banco-first-lit.webp')],
+    still: [require('@/assets/moves/mergulho-no-banco-still.webp'), require('@/assets/moves/mergulho-no-banco-still-lit.webp')],
   },
   'agachamento-livre': {
     sheets: [
