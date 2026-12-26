@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, type ComponentProps, type ReactNode } from 'react';
+import { Fragment, useEffect, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
@@ -14,9 +14,22 @@ import { fonts, GLIDE, SNAP, themed, TIME, useTheme } from '@/theme';
 export type Spot = { x: number; y: number };
 export type Box = { left: number; top: number; width: number; height: number };
 export type Room = { left: number; top: number; right: number; bottom: number };
-export type Option = { label: string; icon: IconName; danger?: boolean; onPress: () => void };
+export type Option = {
+  label: string;
+  icon: IconName;
+  danger?: boolean;
+  /** Uma linha pequena embaixo do nome. */
+  detail?: string;
+  /** Começa outro assunto: um fio a separa da de cima. */
+  apart?: boolean;
+  onPress: () => void;
+};
+/** O alto do menu de um exercício: de quem é, e os botões lado a lado, que não o fecham. */
+export type Top = { title: string; detail: string; buttons: { label: string; icon: IconName; disabled?: boolean; onPress: () => void }[] };
 
 export const MENU_WIDTH = 236;
+/** O menu com botões no alto. */
+const WIDE = 272;
 export const LINE = 48;
 export const PAD = 8;
 /** De que tamanho o menu parte. */
@@ -25,18 +38,30 @@ const RADIUS = 26;
 const CONFIRM_WIDTH = 304;
 const CONFIRM_RADIUS = 34;
 
-export const menuHeight = (options: number) => options * LINE + PAD * 2;
+const DETAIL = 60;
+/** O fio, com o respiro dos dois lados. */
+const SPLIT = 9;
+const HEAD = 48;
+const BUTTONS = 74;
+
+/** O tamanho do menu, para ele já nascer no lugar certo. */
+export const menuSize = (options: Option[], top?: Top) => ({
+  width: top ? WIDE : MENU_WIDTH,
+  height:
+    PAD * 2 + options.reduce((sum, o) => sum + (o.detail ? DETAIL : LINE) + (o.apart ? SPLIT : 0), 0) + (top ? HEAD + (top.buttons.length > 0 ? BUTTONS : 0) + SPLIT : 0),
+});
 
 /** Onde o menu dos três pontinhos cabe: por cima deles e para baixo ou, sem espaço, para cima. Sempre inteiro na tela. */
-export function placeMenu(spot: Spot, height: number, room: Room): Box {
-  const left = Math.min(Math.max(spot.x - MENU_WIDTH + 26, room.left), room.right - MENU_WIDTH);
+export function placeMenu(spot: Spot, { width, height }: { width: number; height: number }, room: Room): Box {
+  const left = Math.min(Math.max(spot.x - width + 26, room.left), room.right - width);
   const down = spot.y - 16;
   const wanted = down + height <= room.bottom ? down : spot.y + 16 - height;
-  return { left, top: Math.max(room.top, Math.min(wanted, room.bottom - height)), width: MENU_WIDTH, height };
+  return { left, top: Math.max(room.top, Math.min(wanted, room.bottom - height)), width, height };
 }
 
 type Props = {
   options: Option[];
+  top?: Top;
   /** De onde o menu cresce e onde ele assenta. */
   born: Spot;
   box: Box;
@@ -60,7 +85,7 @@ function between(a: number, b: number, t: number) {
 }
 
 /** O menu de vidro: cresce do ponto tocado e assenta na hora. Ao excluir, o mesmo vidro corre para o meio da tela e vira a pergunta. */
-export function Drop({ options, born, box, leave, stage, hover, onPick, question, middle: at = 0.5 }: Props) {
+export function Drop({ options, top, born, box, leave, stage, hover, onPick, question, middle: at = 0.5 }: Props) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
@@ -94,9 +119,13 @@ export function Drop({ options, born, box, leave, stage, hover, onPick, question
   return (
     <Animated.View style={[styles.box, { transformOrigin: [born.x - box.left, born.y - box.top, 0] }, shape]} accessibilityViewIsModal>
       <Glass radius={question ? CONFIRM_RADIUS : RADIUS} />
-      <Animated.View style={[styles.list, list, { pointerEvents: question ? 'none' : 'auto' }]} aria-hidden={question !== null}>
+      <Animated.View style={[styles.list, { width: box.width }, list, { pointerEvents: question ? 'none' : 'auto' }]} aria-hidden={question !== null}>
+        {top && <Head {...top} />}
         {options.map((o, i) => (
-          <Line key={o.label} option={o} index={i} hover={hover} onPress={() => onPick(i)} />
+          <Fragment key={o.label}>
+            {o.apart && <View style={styles.split} />}
+            <Line option={o} index={i} hover={hover} onPress={() => onPick(i)} />
+          </Fragment>
         ))}
       </Animated.View>
       {question && (
@@ -115,6 +144,45 @@ export function Drop({ options, born, box, leave, stage, hover, onPick, question
   );
 }
 
+/** De quem são as opções e, lado a lado, os botões que dá para tocar várias vezes. */
+function Head({ title, detail, buttons }: Top) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <>
+      <View style={styles.head} accessible accessibilityRole="header" accessibilityLiveRegion="polite">
+        <Text style={styles.headTitle} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          {title}
+        </Text>
+        <Text style={styles.detail} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+          {detail}
+        </Text>
+      </View>
+      {buttons.length > 0 && (
+        <View style={styles.buttons}>
+          {buttons.map((b) => (
+            <Pressable
+              key={b.label}
+              style={({ pressed }) => [styles.button, pressed && styles.held, b.disabled && styles.off]}
+              disabled={b.disabled}
+              onPress={() => {
+                haptic.tap();
+                b.onPress();
+              }}
+              accessibilityRole="button">
+              <MaterialCommunityIcons name={b.icon} size={22} color={colors.text} />
+              <Text style={styles.buttonText} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+                {b.label}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <View style={styles.split} />
+    </>
+  );
+}
+
 function Line({ option, index, hover, onPress }: { option: Option; index: number; hover: SharedValue<number>; onPress: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -122,7 +190,7 @@ function Line({ option, index, hover, onPress }: { option: Option; index: number
   const lit = useAnimatedStyle(() => ({ opacity: withTiming(hover.get() === index ? 1 : 0, { duration: TIME.touch }) }));
   return (
     <Pressable
-      style={({ pressed }) => [styles.option, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.option, option.detail ? styles.tall : null, pressed && styles.pressed]}
       onPress={() => {
         haptic.tap();
         onPress();
@@ -130,9 +198,16 @@ function Line({ option, index, hover, onPress }: { option: Option; index: number
       accessibilityRole="menuitem">
       <Animated.View style={[StyleSheet.absoluteFill, styles.pressed, lit]} />
       <MaterialCommunityIcons name={option.icon} size={21} color={tint} />
-      <Text style={[styles.label, { color: tint }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-        {option.label}
-      </Text>
+      <View style={styles.fill}>
+        <Text style={[styles.label, { color: tint }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+          {option.label}
+        </Text>
+        {option.detail && (
+          <Text style={styles.detail} numberOfLines={1} maxFontSizeMultiplier={1.1}>
+            {option.detail}
+          </Text>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -181,10 +256,19 @@ export const Shade = ({ style }: { style: ComponentProps<typeof Animated.View>['
 
 const useStyles = themed(({ colors, shadow }) => ({
   box: { position: 'absolute', overflow: 'hidden', borderWidth: 1, borderColor: colors.hairline, boxShadow: `0 16px 46px ${shadow(0.65)}` },
-  list: { position: 'absolute', left: -1, top: -1, width: MENU_WIDTH, paddingVertical: PAD },
+  list: { position: 'absolute', left: -1, top: -1, paddingVertical: PAD },
+  head: { height: HEAD, justifyContent: 'center', paddingHorizontal: 20 },
+  headTitle: { fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },
+  detail: { fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.soft },
+  buttons: { height: BUTTONS, flexDirection: 'row', gap: 8, paddingHorizontal: 12, paddingVertical: 6 },
+  button: { flex: 1, borderRadius: 16, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: colors.veil },
+  held: { opacity: 0.6 },
+  buttonText: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 17, color: colors.text },
+  split: { height: 1, marginVertical: (SPLIT - 1) / 2, marginHorizontal: 20, backgroundColor: colors.hairline },
   option: { height: LINE, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20 },
+  tall: { height: DETAIL },
   pressed: { backgroundColor: colors.veil },
-  label: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 16 },
+  label: { fontFamily: fonts.bodyMedium, fontSize: 16 },
   question: { position: 'absolute', left: -1, top: -1, width: CONFIRM_WIDTH },
   fill: { flex: 1 },
   ask: { padding: 14, paddingTop: 22 },

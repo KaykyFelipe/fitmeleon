@@ -167,7 +167,7 @@ export default function TreinoAoVivoScreen() {
               apply={apply}
               onStop={() => setPopup(stopPopup(session))}
               onFinish={conclude}
-              onMenu={(item) => setPopup({ kind: 'item', item })}
+              onMenu={(item, spot) => setPopup({ kind: 'item', item, spot })}
               onDrop={(item) => setPopup({ kind: 'drop', item })}
               onRest={() => setPopup({ kind: 'rest' })}
               onAdd={() => setAdding(true)}

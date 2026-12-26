@@ -5,8 +5,8 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import {
-  addDrop, addItems, addRound, addRow, allSets, canDefer, canRemoveDrop, changeRest, clockText, defaultTitle, deferItem, doneSets, dropSpots, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord, joinBlocks,
-  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, newSession, nextIndex, pause, pauseRest, platesFor, removeDrop, removeItem, removeRow, repeatWorkout, resume, resumeRest,
+  addDrop, addItems, addRound, addRow, allSets, canDefer, changeRest, clockText, cutAt, defaultTitle, deferItem, doneSets, dropSpots, elapsedMs, endRest, finish, goTo, heaviest, idleMs, isRecord, joinBlocks,
+  lastSets, lastWorkout, liveVolume, madeSets, markAll, moveBlock, newSession, nextIndex, pause, pauseRest, platesFor, removeCut, removeItem, removeRow, repeatWorkout, restChoices, restoreCut, resume, resumeRest,
   rowsInOrder,  sessionActivity, setMinutes, setRest, setRow, settleIdle, skipGo, skipItem, splitItem, start, toggleRow, turn, upgradeItem, type LiveSession,
 } from './live.ts';
 
@@ -20,6 +20,8 @@ const history = [past(20, ['Supino reto', 10, 40], ['Supino reto', 8, 42.5], ['R
 const session = (names: string[], h: Activity[] = []) => start(addItems(newSession('m1'), names, h), T0);
 /** Marca a próxima série do exercício `i` e pula o descanso. */
 const set = (s: LiveSession, now: number, i = nextIndex(s) ?? 0) => endRest(toggleRow(s, i, s.items[i].sets.findIndex((r) => !r.done), now));
+/** Exclui a linha `row` do exercício `i`. */
+const cut = (s: LiveSession, i: number, row: number) => removeCut(s, cutAt(s, { item: i, row })!, T0);
 /** Deixa cada exercício com uma série só. */
 const single = (s: LiveSession): LiveSession => ({ ...s, items: s.items.map((i) => ({ ...i, sets: i.sets.slice(0, 1) })) });
 
@@ -293,12 +295,12 @@ test('drop-set planejado antes: a carga acompanha a série, e as outras séries 
   assert.equal(rows(setRow(s, 0, 0, { kg: 50 })), '50 50 ↓40 ↓32.5 50', 'primeira vez: as de baixo acompanham');
   assert.equal(rows(setRow(s, 0, 2, { kg: 10 })), '20 20 ↓10 ↓7.5 20', 'mudar a carga baixada não muda as séries');
   assert.equal(rows(addRow(s, 0)), '20 20 ↓15 ↓12.5 20 20');
-  assert.equal(rows(removeDrop(s, 0)), '20 20 20');
+  assert.equal(rows(cut(s, 0, 2)), '20 20 ↓12.5 20', 'o drop-set sai sozinho');
   s = toggleRow(s, 0, 1, min(1));
   assert.deepEqual([place(s), s.rest], ['S3', null]);
   s = toggleRow(s, 0, 2, min(1));
   assert.equal(place(s), 'S4');
-  assert.deepEqual([rows(removeDrop(s, 0)), canRemoveDrop(removeDrop(s, 0).items[0])], ['20 20 ↓15 20', false], 'o que foi feito fica');
+  assert.equal(rows(cut(s, 0, 1)), '20 20', 'a série leva o drop-set dela junto');
   const last = addDrop(session(['Stiff']), 0, 2, 0);
   assert.equal(rows(removeRow(last, 0)), '20 20', 'a última série sai com o drop-set dela');
   let many = session(['Stiff']);
@@ -329,6 +331,47 @@ test('bi-set e drop-set vão para o histórico e voltam no treino seguinte', () 
   // Só um dos dois foi feito: não houve bi-set.
   const half = finish(toggleRow(joinBlocks(session(['Stiff', 'Hack']), 1, 0, 0), 1, 0, min(1)));
   assert.equal(sessionActivity(half, []).sets[0].joined, undefined);
+});
+
+test('excluir uma série: sai qualquer uma, e desfazer devolve no mesmo lugar', () => {
+  let s = set(session(['Supino reto', 'Stiff'], history), min(1));
+  const reps = (x: LiveSession, i = 0) => x.items[i].sets.map((r) => `${r.reps}${r.done ? '✓' : ''}`).join(' ');
+  const first = cutAt(s, { item: 0, row: 0 })!;
+  const less = removeCut(s, first, min(2));
+  assert.deepEqual([reps(less), doneSets(less), less.activeAt], ['8', 0, min(2)]);
+  assert.equal(reps(restoreCut(less, first)), '10✓ 8');
+  // Entre excluir e desfazer, a pessoa fez outra série e trocou a ordem.
+  const later = moveBlock(toggleRow(less, 0, 0, min(3)), 0, 1, min(3));
+  assert.equal(reps(restoreCut(later, first), 1), '10✓ 8✓');
+  assert.equal(restoreCut(session(['Stiff']), { ...first, session: 'outro' }).items.length, 1, 'treino já salvo não recebe nada de volta');
+  assert.equal(cutAt(s, { item: 0, row: 9 }), null);
+  // A última que faltava leva o descanso junto.
+  s = toggleRow(single(session(['Stiff', 'Hack'])), 0, 0, min(1));
+  assert.ok(s.rest);
+  assert.equal(cut(s, 1, 0).rest, null);
+});
+
+test('excluir a única série tira o exercício, e desfazer o traz de volta', () => {
+  const s = { ...joinBlocks(single(session(['Stiff', 'Hack', 'Leg press'])), 1, 0, 0), planId: 'f1', title: 'Pernas' };
+  const names = (x: LiveSession) => x.items.map((i) => `${i.joined ? '+' : ''}${i.name}`).join(' ');
+  assert.equal(names(s), 'Stiff +Hack Leg press');
+  const hack = cutAt(s, { item: 1, row: 0 })!;
+  assert.deepEqual([hack.gone, names(removeCut(s, hack, 0)), names(restoreCut(removeCut(s, hack, 0), hack))], [true, 'Stiff Leg press', 'Stiff Hack Leg press']);
+  const press = cutAt(s, { item: 2, row: 0 })!;
+  assert.equal(names(restoreCut(removeCut(s, press, 0), press)), 'Stiff +Hack Leg press');
+  // Esvaziado, o treino deixa de ser da ficha; desfeito, volta a ser.
+  const alone = { ...single(session(['Stiff'])), planId: 'f1', title: 'Pernas' };
+  const only = cutAt(alone, { item: 0, row: 0 })!;
+  const empty = removeCut(alone, only, 0);
+  assert.deepEqual([empty.items.length, empty.planId], [0, null]);
+  assert.deepEqual([restoreCut(empty, only).planId, restoreCut(empty, only).title, place(restoreCut(empty, only))], ['f1', 'Pernas', 'S1']);
+});
+
+test('a roda do descanso: de 5 em 5 até dois minutos, de 15 em 15 depois, e sempre com o atual', () => {
+  const all = restChoices(60);
+  assert.deepEqual([all[0], all[1], all[all.length - 1], all.includes(125), all.includes(135)], [15, 20, 600, false, true]);
+  assert.ok(restChoices(127).includes(127));
+  assert.deepEqual(all, [...new Set(all)].sort((a, b) => a - b));
 });
 
 test('já fiz: marca de uma vez as séries que faltam, com os números das linhas', () => {

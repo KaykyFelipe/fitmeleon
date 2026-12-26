@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeInUp, ZoomIn, type SharedValue } from 'react-native-reanimated';
+import Animated, { ZoomIn, type SharedValue } from 'react-native-reanimated';
 
+import type { Spot } from '@/components/hold/drop';
 import type { IconName } from '@/components/onboarding/controls';
 import { TailUnderline } from '@/components/onboarding/handwriting';
 import { Tap } from '@/components/tap';
@@ -13,6 +14,7 @@ import { count, joinNames, relativeDay } from '@/workouts/describe';
 import { MAX_SETS, rowName, sameRow, type DoneSet, type LiveItem, type Place } from '@/workouts/live';
 import { Thumb } from '../thumb';
 import { HOLD_MS, HoldToMove } from './reorder';
+import { SwipeRow } from './swipe-row';
 
 export type Field = 'kg' | 'reps';
 /** A linha aberta no teclado. `typed` é o que está sendo digitado; `null` enquanto vale o número guardado. */
@@ -76,14 +78,21 @@ type Props = {
   /** `null`: não há carga para baixar. */
   onDrop: (() => void) | null;
   onRest: () => void;
-  onMenu: (item: number) => void;
+  /** `spot` é onde a pessoa tocou: o menu cresce dali. */
+  onMenu: (item: number, spot: Spot) => void;
   onOpen: (name: string) => void;
   onReturn: (item: number) => void;
+  /** A linha afastada, com o botão de excluir à mostra. */
+  swiped: Place | null;
+  onSwiped: (place: Place | null) => void;
+  /** Uma linha começou a sair. */
+  onLeaving: () => void;
+  onErase: (place: Place) => void;
 };
 
 /** Um exercício do treino, com uma linha por série e a última vez ao lado do que será feito hoje. No bi-set, os dois dividem o cartão e as voltas. */
 export function ExerciseCard({
-  members, lines, now, restS, turn, editing, color, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn,
+  members, lines, now, restS, turn, editing, color, drag, onGrab, onRelease, onTable, onField, onCheck, onAdd, onDrop, onRest, onMenu, onOpen, onReturn, swiped, onSwiped, onLeaving, onErase,
 }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
@@ -139,7 +148,7 @@ export function ExerciseCard({
                 </View>
               </Pressable>
             </HoldToMove>
-            <Pressable style={styles.menu} onPress={() => onMenu(at)} accessibilityRole="button" accessibilityLabel={`Opções de ${item.name}`}>
+            <Pressable style={styles.menu} onPress={(e) => onMenu(at, { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })} accessibilityRole="button" accessibilityLabel={`Opções de ${item.name}`}>
               <MaterialCommunityIcons name="dots-vertical" size={24} color={colors.textSecondary} />
             </Pressable>
           </View>
@@ -197,7 +206,7 @@ export function ExerciseCard({
               const less = drop > 0 ? lessLoad(item.sets[line.row - 1].kg, row.kg) : 0;
               const name = rowName(item, line.row);
               const spokenName = together ? `${name} de ${item.name}` : name;
-              const cell = (field: Field) => {
+              const cell = (field: Field, calm: (run: () => void) => () => void) => {
                 const active = open?.field === field;
                 const value = field === 'kg' ? number(row.kg) : String(row.reps);
                 const spoken = field === 'kg' ? `carga ${value} quilos` : count(row.reps, 'repetição', 'repetições');
@@ -207,7 +216,7 @@ export function ExerciseCard({
                       styles.cell, styles[field], !row.done && { borderColor: mix(color, colors.background, 0.6) },
                       active && { borderColor: color, borderWidth: 2.5, backgroundColor: soft },
                     ]}
-                    onPress={() => onField(line, field)}
+                    onPress={calm(() => onField(line, field))}
                     accessibilityRole="button"
                     accessibilityLabel={`${spokenName}, ${spoken}. Mudar`}>
                     <Text
@@ -221,44 +230,57 @@ export function ExerciseCard({
                 );
               };
               return (
-                <Animated.View
-                  key={`${line.item}-${line.row}`}
-                  entering={drop > 0 && !reduce ? FadeInUp.duration(200) : undefined}
-                  style={[
-                    styles.row,
-                    drop > 0 && styles.dropped,
-                    together && k > 0 && lines[k - 1].round !== line.round && styles.round,
-                    { backgroundColor: row.done ? mix(color, colors.background, 0.72) : mine ? colors.veil : 'transparent' },
-                    !reduce && { transitionProperty: 'backgroundColor', transitionDuration: 220 },
-                  ]}>
-                  {drop > 0 ? (
-                    <View style={[styles.index, styles.arrow]} aria-hidden>
-                      <MaterialCommunityIcons name="arrow-down-bold" size={19} color={light} />
-                    </View>
-                  ) : (
-                    <Text style={[styles.index, styles.order, (row.done || m % 2 === 1) && { color: light }]} maxFontSizeMultiplier={1.1}>
-                      {series + 1}
-                      {together && 'ABC'[m]}
-                    </Text>
+                <SwipeRow
+                  // Depois de excluir, as linhas de baixo mudam de número: elas são outras, e não a que acabou de sair.
+                  key={`${line.item}-${line.row}-${item.cuts ?? 0}`}
+                  height={ROW}
+                  below={ROW_GAP}
+                  above={together && k > 0 && lines[k - 1].round !== line.round ? ROUND_GAP : 0}
+                  enters={drop > 0 && !item.cuts}
+                  on={swiped?.item === line.item && swiped.row === line.row}
+                  onSwiped={(on) => onSwiped(on ? line : null)}
+                  onLeaving={onLeaving}
+                  onErase={() => onErase(line)}>
+                    {(calm) => (
+                  <Animated.View
+                      style={[
+                        styles.row,
+                        drop > 0 && styles.dropped,
+                        { backgroundColor: row.done ? mix(color, colors.background, 0.72) : mine ? colors.veil : 'transparent' },
+                        !reduce && { transitionProperty: 'backgroundColor', transitionDuration: 220 },
+                      ]}>
+                      {drop > 0 ? (
+                        <View style={[styles.index, styles.arrow]} aria-hidden>
+                          <MaterialCommunityIcons name="arrow-down-bold" size={19} color={light} />
+                        </View>
+                      ) : (
+                        <Text style={[styles.index, styles.order, (row.done || m % 2 === 1) && { color: light }]} maxFontSizeMultiplier={1.1}>
+                          {series + 1}
+                          {together && 'ABC'[m]}
+                        </Text>
+                      )}
+                      <Text
+                        style={[styles.before, styles.old]} numberOfLines={2} maxFontSizeMultiplier={1.1}
+                        accessibilityLabel={old ? `Última vez: ${setText(old)}` : less > 0 ? `${less}% a menos de carga` : 'Sem última vez'}>
+                        {old ? setText(old) : less > 0 ? `−${less}%` : '–'}
+                      </Text>
+                      {cell('kg', calm)}
+                      {cell('reps', calm)}
+                      <Pressable
+                        style={styles.check}
+                        onPress={calm(() => onCheck(line))}
+                        accessibilityRole="checkbox"
+                        aria-checked={row.done}
+                        accessibilityLabel={`${name} de ${item.name} feita`}
+                        accessibilityActions={[{ name: 'delete', label: `Excluir ${name.toLowerCase()}` }]}
+                        onAccessibilityAction={() => onErase(line)}>
+                        <View style={[styles.box, { backgroundColor: row.done ? color : soft }]}>
+                          <Tick key={String(row.done)} done={row.done} />
+                        </View>
+                      </Pressable>
+                    </Animated.View>
                   )}
-                  <Text
-                    style={[styles.before, styles.old]} numberOfLines={2} maxFontSizeMultiplier={1.1}
-                    accessibilityLabel={old ? `Última vez: ${setText(old)}` : less > 0 ? `${less}% a menos de carga` : 'Sem última vez'}>
-                    {old ? setText(old) : less > 0 ? `−${less}%` : '–'}
-                  </Text>
-                  {cell('kg')}
-                  {cell('reps')}
-                  <Pressable
-                    style={styles.check}
-                    onPress={() => onCheck(line)}
-                    accessibilityRole="checkbox"
-                    aria-checked={row.done}
-                    accessibilityLabel={`${name} de ${item.name} feita`}>
-                    <View style={[styles.box, { backgroundColor: row.done ? color : soft }]}>
-                      <Tick key={String(row.done)} done={row.done} />
-                    </View>
-                  </Pressable>
-                </Animated.View>
+                </SwipeRow>
               );
             })}
           </View>
@@ -319,8 +341,7 @@ const useStyles = themed(({ colors }) => ({
   recordText: { fontFamily: fonts.handwriting, fontSize: 25, lineHeight: 27, color: colors.text, textAlign: 'center' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 22, paddingHorizontal: 4 },
   headText: { fontFamily: fonts.bodyMedium, fontSize: 12.5, color: colors.textSecondary, textAlign: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 6, height: ROW, marginBottom: ROW_GAP, paddingHorizontal: 4, borderRadius: 16 },
-  round: { marginTop: ROUND_GAP },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6, height: ROW, paddingHorizontal: 4, borderRadius: 16 },
   dropped: { marginLeft: 24 },
   index: { width: 32, textAlign: 'center' },
   arrow: { width: 24, alignItems: 'center' },

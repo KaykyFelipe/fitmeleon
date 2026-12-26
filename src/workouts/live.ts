@@ -33,6 +33,8 @@ export type LiveItem = {
   skipped?: boolean;
   /** Bi-set: uma série deste logo depois de uma do exercício de cima. */
   joined?: boolean;
+  /** Quantas vezes uma série saiu ou voltou: quem desenha a tabela sabe que as linhas já são outras. */
+  cuts?: number;
 };
 
 /** Uma linha do treino, pelo lugar do exercício e o dela nele. */
@@ -71,7 +73,7 @@ export type LiveSession = {
 export const MAX_KG = 500;
 export const MAX_REPS = 100;
 export const MAX_SETS = 12;
-const REST = { min: 15, max: 600 };
+export const REST = { min: 15, max: 600 };
 export const MAX_MINUTES = 600;
 /** Sem marcar nada por este tempo, o app pergunta se ele conta. */
 export const IDLE_MS = 20 * 60_000;
@@ -241,6 +243,62 @@ export const canRemoveRow = (item: LiveItem): boolean => {
 export const removeRow = (s: LiveSession, i: number): LiveSession =>
   s.items[i] && canRemoveRow(s.items[i]) ? { ...patchItem(s, i, { sets: seriesOf(s.items[i].sets).slice(0, -1).flat() }), go: null } : s;
 
+/** O que saiu do treino, com o que é preciso para voltar. */
+export type Cut = {
+  session: string;
+  item: LiveItem;
+  /** O lugar do exercício e qual deles é, se o mesmo entrou duas vezes. */
+  at: number;
+  nth: number;
+  /** As linhas que saem juntas e onde a primeira estava. */
+  row: number;
+  rows: SetRow[];
+  /** Era a única série: o exercício sai com ela. */
+  gone: boolean;
+  planId: string | null;
+  title: string;
+};
+
+const nthOf = (items: LiveItem[], i: number) => items.slice(0, i).filter((x) => x.name === items[i].name).length;
+
+/** O que sai ao excluir uma linha: a série leva o drop-set dela junto; o drop-set sai sozinho. */
+export function cutAt(s: LiveSession, { item: i, row }: Place): Cut | null {
+  const item = s.items[i];
+  if (!item?.sets[row]) return null;
+  const end = item.sets[row].drop ? row + 1 : item.sets.findIndex((r, k) => k > row && !r.drop);
+  const rows = item.sets.slice(row, end < 0 ? undefined : end);
+  return { session: s.id, item, at: i, nth: nthOf(s.items, i), row, rows, gone: rows.length === item.sets.length, planId: s.planId, title: s.title };
+}
+
+/** Tira a série, feita ou não. */
+export function removeCut(s: LiveSession, { at: i, row, rows, gone }: Cut, now: number): LiveSession {
+  const item = s.items[i];
+  if (!item || s.pausedAt !== null) return s;
+  const bare = { ...patchItem(s, i, { sets: spliced(item.sets, row, rows.length), cuts: (item.cuts ?? 0) + 1 }), go: s.go?.item === i ? null : s.go };
+  const next = { ...(gone ? removeItem(bare, i) : bare), activeAt: now, ...(rows.some((r) => r.done) && { minutes: null }) };
+  return turn(next) === null ? { ...next, rest: null } : next;
+}
+
+/** Desfaz a exclusão, mesmo que a pessoa já tenha marcado outra coisa ou mudado a ordem. */
+export function restoreCut(s: LiveSession, cut: Cut): LiveSession {
+  if (s.id !== cut.session) return s;
+  const { item, rows } = cut;
+  const i = s.items.findIndex((x, k) => x.name === item.name && nthOf(s.items, k) === cut.nth);
+  if (!cut.gone && i >= 0) {
+    const { sets, cuts = 0 } = s.items[i];
+    let row = Math.min(cut.row, sets.length);
+    // Uma série não entra no meio do drop-set de outra.
+    while (!rows[0].drop && sets[row]?.drop) row++;
+    return patchItem(s, i, { sets: spliced(sets, row, 0, ...rows), cuts: cuts + 1 });
+  }
+  // Nem um exercício entre dois que se fazem juntos.
+  let at = Math.min(cut.at, s.items.length);
+  while (s.items[at]?.joined) at++;
+  const empty = s.items.length === 0;
+  const back = { ...item, joined: undefined, cuts: (item.cuts ?? 0) + 1 };
+  return { ...s, items: spliced(s.items, at, 0, back), at: !empty && s.at >= at ? s.at + 1 : s.at, go: null, ...(empty && { planId: cut.planId, title: cut.title }) };
+}
+
 /** Onde dá para fazer drop-set. `now`: a série acabou de ser feita, então é só baixar a carga e seguir. */
 export type DropSpot = { item: number; series: number; now: boolean };
 
@@ -278,17 +336,6 @@ const withoutDrops = (sets: SetRow[], from: number): SetRow[] => {
   const end = sets.findIndex((row, k) => k >= from && !row.drop);
   return sets.filter((row, k) => k < from || (end >= 0 && k >= end) || row.done);
 };
-
-/** O último drop-set que ainda não foi feito. */
-const openDrop = (item: LiveItem): number => {
-  const row = item.sets.findLastIndex((r) => r.drop && !r.done);
-  return row < 0 ? row : item.sets.findIndex((r, k) => !r.done && r.drop && seriesAt(item.sets, k).series === seriesAt(item.sets, row).series);
-};
-
-export const canRemoveDrop = (item: LiveItem): boolean => openDrop(item) >= 0;
-
-export const removeDrop = (s: LiveSession, i: number): LiveSession =>
-  s.items[i] && canRemoveDrop(s.items[i]) ? { ...patchItem(s, i, { sets: withoutDrops(s.items[i].sets, openDrop(s.items[i])) }), go: null } : s;
 
 /** Muda a ordem ou as ligações dos exercícios. `current` é o da vez, pelo lugar que ele tinha. */
 const arrange = (s: LiveSession, blocks: number[][], current: number): LiveSession => ({
@@ -395,6 +442,13 @@ export function skipGo(s: LiveSession, now: number): LiveSession {
 export function markAll(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || s.pausedAt !== null || !s.items[i].sets.some((row) => !row.done)) return s;
   return { ...patchItem(s, i, { sets: s.items[i].sets.map((row) => ({ ...row, done: true })), skipped: false }), ...marked(s, now), at: i, rest: null, go: null };
+}
+
+/** Os descansos da roda, em segundos: de 5 em 5 até dois minutos e de 15 em 15 daí em diante. O atual entra mesmo que não esteja entre eles. */
+export function restChoices(current: number): number[] {
+  const all = new Set([current]);
+  for (let s = REST.min; s <= REST.max; s += s < 120 ? 5 : 15) all.add(s);
+  return [...all].sort((a, b) => a - b);
 }
 
 export const endRest = (s: LiveSession): LiveSession => ({ ...s, rest: null });

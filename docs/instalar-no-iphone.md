@@ -2,7 +2,31 @@
 
 Gera um `.ipa` do Fitmeleon e instala no iPhone com um Apple ID comum, sem conta paga da Apple. Funciona a partir do Windows.
 
-A Apple só permite compilar app de iPhone em um Mac. Por isso a compilação roda num Mac do Expo: o projeto sai do seu computador direto para lá, e o `.ipa` volta para o seu computador. O GitHub não participa.
+A Apple só permite compilar app de iPhone em um Mac. Por isso a compilação roda num Mac emprestado. Há dois caminhos, e o `.ipa` sai igual:
+
+- **Pelo GitHub:** sem limite mensal, porque o repositório é público. Compila o que já está na `main`.
+- **Pelo Expo:** compila o que está no seu computador, mesmo sem enviar. O plano grátis tem um número limitado de gerações por mês.
+
+## Pelo GitHub
+**Uma vez:**
+1. No GitHub, abra o repositório → **Settings → Secrets and variables → Actions → New repository secret**.
+2. Em **Name**, escreva `ENV_DO_APP`. Em **Secret**, cole o conteúdo inteiro do seu `.env`. Toque em **Add secret**.
+
+Não tem o `.env` neste computador? Se ele já foi enviado ao Expo, baixe de volta (não gasta geração):
+```bash
+npx eas-cli@latest env:pull preview --path .env
+```
+
+**A cada app novo:**
+1. Aba **Actions → Gerar o app para iPhone → Run workflow**, com a `main` escolhida.
+2. Quando terminar, abra a execução e baixe **Fitmeleon-iPhone**, no fim da página. Descompacte: o `.ipa` está dentro.
+3. Siga para o passo 3, Instalar.
+
+O arquivo fica no ar por três dias. Como o repositório é público, qualquer pessoa com conta no GitHub pode baixá-lo nesse tempo. Dentro dele só vão as chaves públicas do Firebase e do mapa, que já fazem parte de todo app instalado; quem protege os dados são as regras de acesso.
+
+As regras do Firebase continuam sendo publicadas do seu computador, como no passo 1.
+
+# Pelo Expo
 
 ## 1. Preparar (uma vez)
 Precisa de Node.js 22, de uma conta grátis no [Expo](https://expo.dev) e do arquivo `.env` preenchido (veja `docs/como-rodar.md`). Rode dentro da pasta do projeto:

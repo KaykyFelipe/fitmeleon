@@ -45,7 +45,7 @@ function HealthCard() {
       <View style={styles.flex}>
         <Text style={styles.healthTitle}>{link ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : `Conectar o ${name}`}</Text>
         <Text style={styles.healthText}>
-          {!link ? 'Para trazer seus passos e calorias' : typeof steps === 'number' ? `${steps.toLocaleString('pt-BR')} passos hoje. Só você vê` : 'Ligado. Só você vê'}
+          {!link ? 'Passos e calorias' : typeof steps === 'number' ? `${steps.toLocaleString('pt-BR')} passos hoje` : 'Ligado'}
         </Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />

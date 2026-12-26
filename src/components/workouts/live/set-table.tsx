@@ -4,8 +4,10 @@ import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } f
 import Animated, { FadeInDown, LinearTransition, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Spot } from '@/components/hold/drop';
 import { Cta } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { Light } from '@/components/training/light';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -17,8 +19,8 @@ import { blockAt, blocksOf } from '@/workouts/combos';
 import { kg as kgText } from '@/workouts/describe';
 import { bestLoads, parseNumber } from '@/workouts/form';
 import {
-  addDrop, addRound, allSets, canPair, changeRest, clockText, doneSets, dropSpots, elapsedMs, endRest, goTo, joinBlocks, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS,
-  moveBlock, pause, pauseRest, resumeRest, rowName, rowsInOrder, sessionActivity, setRow, skipGo, toggleRow, turn as turnOf, type LiveSession, type Place,
+  addDrop, addRound, allSets, canPair, changeRest, clockText, cutAt, doneSets, dropSpots, elapsedMs, endRest, goTo, joinBlocks, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS,
+  moveBlock, pause, pauseRest, removeCut, restoreCut, resumeRest, rowName, rowsInOrder, sessionActivity, setRow, skipGo, toggleRow, turn as turnOf, type LiveSession, type Place,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { BodyMap, type BodyColors } from '../body-map';
@@ -89,7 +91,7 @@ type Props = {
   /** Seta do alto: pergunta se é para pausar, terminar ou cancelar. */
   onStop: () => void;
   onFinish: () => void;
-  onMenu: (item: number) => void;
+  onMenu: (item: number, spot: Spot) => void;
   /** Dá para fazer drop-set em mais de uma série: pergunta qual. */
   onDrop: (item: number) => void;
   onRest: () => void;
@@ -116,6 +118,10 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
   const [seen, setSeen] = useState(0);
   const [held, setHeld] = useState<Held | null>(null);
   const drag = useSharedValue(0);
+  /** A série afastada, com o botão de excluir à mostra. Uma de cada vez. */
+  const [swiped, setSwiped] = useState<Place | null>(null);
+  /** Uma série está saindo: os cartões acompanham a altura dela, sem a mola de quando mudam de lugar. */
+  const [leaving, setLeaving] = useState(false);
 
   const { items, go } = session;
   /** Cada cartão é um bloco: um exercício ou um bi-set. */
@@ -184,7 +190,10 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
   }, [moved, items.length]);
 
   const typing = editing !== null;
-  const close = useCallback(() => setEditing(null), []);
+  const close = useCallback(() => {
+    setEditing(null);
+    setSwiped(null);
+  }, []);
   // Com o teclado aberto, o voltar do celular só fecha ele.
   useEffect(() => {
     if (!typing) return;
@@ -195,8 +204,10 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
     return () => handler.remove();
   }, [close, typing]);
 
-  const field = ({ item, row: at }: Place, name: Field) =>
+  const field = ({ item, row: at }: Place, name: Field) => {
+    setSwiped(null);
     setEditing(editing?.item === item && editing.row === at && editing.field === name ? null : { item, row: at, field: name, typed: null });
+  };
 
   const type = (typed: string) => {
     if (!editing) return;
@@ -241,6 +252,18 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
     else haptic.success();
     close();
     apply((s) => toggleRow(s, item, at, Date.now()));
+  };
+  const erase = (place: Place) => {
+    close();
+    setLeaving(false);
+    const cut = cutAt(session, place);
+    if (!cut) return;
+    const { name } = items[place.item];
+    apply((s) => removeCut(s, cut, Date.now()));
+    const said = cut.rows[0].drop ? 'excluído' : 'excluída';
+    notify(cut.gone ? `${name} saiu do treino` : `${rowName(items[place.item], place.row)} ${said}`, {
+      color, action: { label: 'Desfazer', onPress: () => apply((s) => restoreCut(s, cut)) },
+    });
   };
   const drop = (item: number) => {
     close();
@@ -289,6 +312,7 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
           contentContainerStyle={styles.content}
           scrollEnabled={held === null}
           scrollEventThrottle={32}
+          onScrollBeginDrag={() => setSwiped(null)}
           onScroll={(e) => {
             scrolled.current = e.nativeEvent.contentOffset.y;
           }}
@@ -297,7 +321,7 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
             <Animated.View
               key={keys[b]}
               entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(b, 5) * STAGGER)}
-              layout={reduce ? undefined : LinearTransition.duration(200)}
+              layout={reduce || leaving ? undefined : LinearTransition.duration(200)}
               onLayout={(e) => {
                 heights.current.set(keys[b], e.nativeEvent.layout.height);
               }}>
@@ -324,12 +348,19 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
                 onAdd={() => apply((s) => addRound(s, block[0]))}
                 onDrop={dropSpots(session, block[0]).length > 0 ? () => drop(block[0]) : null}
                 onRest={onRest}
-                onMenu={(i) => {
+                onMenu={(i, spot) => {
                   close();
-                  onMenu(i);
+                  onMenu(i, spot);
                 }}
                 onOpen={openExercise}
                 onReturn={(i) => apply((s) => goTo(s, i))}
+                swiped={swiped}
+                onSwiped={(place) => {
+                  setEditing(null);
+                  setSwiped(place);
+                }}
+                onLeaving={() => setLeaving(true)}
+                onErase={erase}
               />
             </Animated.View>
           ))}
@@ -342,9 +373,6 @@ export function SetTable({ session, history, color, apply, onStop, onFinish, onM
             <MaterialCommunityIcons name="plus" size={20} color={colors.text} />
             <Text style={styles.moreText}>Adicionar exercício</Text>
           </Tap>
-          {blocks.length > 1 && (
-            <Text style={styles.hint}>Para mudar a ordem, segure o nome do exercício e arraste. Para fazer bi-set, solte em cima de outro.</Text>
-          )}
         </ScrollView>
         {held && (
           <Reorder
@@ -418,6 +446,5 @@ const useStyles = themed(({ colors }) => ({
   content: { ...column, paddingHorizontal: 12, paddingBottom: 16, gap: GAP },
   more: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 50, borderRadius: 25, borderWidth: 1, borderStyle: 'dashed' },
   moreText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.text },
-  hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
   footer: { ...column, paddingHorizontal: 12, paddingTop: 8 },
 }));

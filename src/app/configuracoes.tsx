@@ -1,123 +1,161 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { HealthSettings } from '@/components/health/settings';
-import type { IconName } from '@/components/onboarding/controls';
-import { useCard } from '@/components/profile/card';
+import { Dialog, DialogOption } from '@/components/dialog';
+import { ModalityRing } from '@/components/modality-ring';
+import { Chameleon } from '@/components/onboarding/chameleon';
+import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
-import { SettingsRow } from '@/components/settings-row';
+import { AppearancePicker } from '@/components/settings/appearance';
+import { Group, Row, Tile } from '@/components/settings/group';
+import { HealthSettings } from '@/components/settings/health';
+import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
+import { Light } from '@/components/training/light';
 import { unblock, useBlocks } from '@/feed/data';
 import { useAuth } from '@/lib/auth';
+import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
-import { fonts, MIN_TOUCH, setAppearance, themed, useAppearance, useTheme, type Appearances } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
-const LOOKS: { value: Appearances; label: string; icon: IconName }[] = [
-  { value: 'system', label: 'Do celular', icon: 'cellphone' },
-  { value: 'light', label: 'Claro', icon: 'white-balance-sunny' },
-  { value: 'dark', label: 'Escuro', icon: 'weather-night' },
-];
+const RING = ['run', 'gym', 'crossfit', 'home'] as const;
+const AVATAR = 58;
 
-/** Claro, escuro ou o que estiver no celular. Vale na hora e fica guardado neste aparelho. */
-function Look() {
-  const { colors, dark } = useTheme();
+/** Quem está usando o app. Tocar abre o Editar perfil. */
+function Me() {
+  const { colors, modalities } = useTheme();
   const styles = useStyles();
-  const chosen = useAppearance();
+  const { user } = useAuth();
+  const profile = useMyProfile(user?.uid);
+  const first = useOnboardingName(user?.uid);
+  const name = (profile.status === 'ready' && profile.value?.name) || first;
   return (
-    <View style={styles.look}>
-      <SettingsRow
-        icon="theme-light-dark"
-        label="Aparência"
-        hint={chosen === 'system' ? `Segue o celular, que está no modo ${dark ? 'escuro' : 'claro'}` : `Sempre no modo ${dark ? 'escuro' : 'claro'}`}
-      />
-      <View style={styles.options} accessibilityRole="radiogroup" accessibilityLabel="Aparência">
-        {LOOKS.map(({ value, label, icon }) => {
-          const on = value === chosen;
-          return (
-            <Pressable key={value} style={[styles.option, on && styles.optionOn]} onPress={() => setAppearance(value)} accessibilityRole="radio" aria-checked={on}>
-              <MaterialCommunityIcons name={icon} size={20} color={on ? colors.action : colors.textSecondary} />
-              <Text style={[styles.optionText, on && styles.optionTextOn]} numberOfLines={1}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
+    <Tap style={styles.me} onPress={() => router.push('/editar-perfil')} accessibilityLabel={`${name || 'Seu perfil'}. Editar perfil`}>
+      <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
+        <View style={styles.face}>
+          {name ? <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text> : <MaterialCommunityIcons name="account" size={28} color={colors.textSecondary} />}
+        </View>
+      </ModalityRing>
+      <View style={styles.words}>
+        <Text style={styles.name} numberOfLines={1}>
+          {name || 'Seu perfil'}
+        </Text>
+        <Text style={styles.mail} numberOfLines={1}>
+          {user?.email ?? 'Sem conta'}
+        </Text>
       </View>
-    </View>
+      <View style={styles.edit}>
+        <MaterialCommunityIcons name="pencil" size={18} color={colors.text} />
+      </View>
+    </Tap>
   );
 }
 
 export default function ConfiguracoesScreen() {
+  const { colors, modalities } = useTheme();
   const styles = useStyles();
-  const card = useCard();
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const demo = useDemo();
   const { mine: blocked } = useBlocks(user?.uid);
+  const [leaving, setLeaving] = useState(false);
 
   return (
     <View style={styles.screen}>
+      <Light color={colors.action} />
       <ScreenHeader title="Configurações" />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={[card.box, styles.group]}>
-          <SettingsRow icon="account-outline" label="Conta" hint={user?.email ?? 'Sem conta'} />
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
+        <Me />
+        <View style={styles.part}>
+          <Text style={styles.title} accessibilityRole="header">
+            Aparência
+          </Text>
+          <AppearancePicker />
         </View>
         <HealthSettings uid={user?.uid} />
-        <View style={[card.box, styles.group]}>
-          <Look />
-        </View>
-        <View style={[card.box, styles.group]}>
-          <SettingsRow icon="file-document-outline" label="Termos de Uso" onPress={() => router.push('/termos')} />
-          <SettingsRow icon="shield-lock-outline" label="Política de Privacidade" onPress={() => router.push('/privacidade')} />
-          <SettingsRow icon="account-group-outline" label="Créditos" onPress={() => router.push('/creditos')} />
-        </View>
         {user && blocked.length > 0 && (
-          <View style={[card.box, styles.group]}>
+          <Group title="Pessoas bloqueadas">
             {blocked.map((b) => (
-              <SettingsRow key={b.id} icon="account-cancel-outline" label={b.name || 'Alguém'} hint="Bloqueio seu. Toque para desbloquear" onPress={() => unblock(user.uid, b.id).catch(() => {})} />
+              <Row
+                key={b.id}
+                lead={
+                  <View style={styles.other}>
+                    <Text style={styles.otherText}>{(b.name || 'A').charAt(0).toUpperCase()}</Text>
+                  </View>
+                }
+                label={b.name || 'Alguém'}
+                right={
+                  <Tap style={styles.pill} onPress={() => unblock(user.uid, b.id).catch(() => {})} accessibilityLabel={`Desbloquear ${b.name || 'alguém'}`}>
+                    <Text style={styles.pillText}>Desbloquear</Text>
+                  </Tap>
+                }
+              />
             ))}
-          </View>
+          </Group>
         )}
+        <Group title="Sobre o app">
+          <Row lead={<Tile icon="shield-lock" color={modalities.run.color} />} label="Política de Privacidade" onPress={() => router.push('/privacidade')} />
+          <Row lead={<Tile icon="file-document" color={colors.icon} />} label="Termos de Uso" onPress={() => router.push('/termos')} />
+          <Row lead={<Tile icon="account-group" color={modalities.gym.color} />} label="Créditos" onPress={() => router.push('/creditos')} />
+        </Group>
         {__DEV__ && (
-          <View style={[card.box, styles.group]}>
-            <SettingsRow
-              icon="flask-outline"
-              label="Dados de exemplo"
-              hint="Só no desenvolvimento. Mostra o Perfil e o mural cheios e não grava nada."
-              right={
-                <Toggle
-                  value={demo}
-                  onValueChange={setDemo}
-                  accessibilityLabel="Dados de exemplo"
-                />
-              }
+          <Group title="Desenvolvimento">
+            <Row
+              lead={<Tile icon="flask" color={modalities.home.color} />} label="Dados de exemplo"
+              right={<Toggle value={demo} onValueChange={setDemo} accessibilityLabel="Dados de exemplo" />}
             />
-            <SettingsRow icon="lightbulb-on-outline" label="Vitrine" hint="Só no desenvolvimento. As peças em neon, em todos os estados." onPress={() => router.push('/vitrine')} />
-          </View>
+            <Row lead={<Tile icon="lightbulb-on" color={modalities.meal.color} />} label="Vitrine" onPress={() => router.push('/vitrine')} />
+          </Group>
         )}
         {user && (
-          <Pressable style={card.outline} onPress={signOut} accessibilityRole="button">
-            <Text style={card.outlineText}>Sair da conta</Text>
-          </Pressable>
+          <Tap style={styles.leave} onPress={() => setLeaving(true)}>
+            <MaterialCommunityIcons name="logout" size={20} color={colors.danger} />
+            <Text style={styles.leaveText}>Sair da conta</Text>
+          </Tap>
         )}
+        <View style={styles.end} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
+          <Chameleon size={38} color={colors.logoGreen} look={{ x: 0, y: -0.8 }} />
+          <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
+        </View>
       </ScrollView>
+      {leaving && (
+        <Dialog title="Sair da conta?" onClose={() => setLeaving(false)}>
+          <Cta label="Ficar" onPress={() => setLeaving(false)} />
+          <DialogOption
+            label="Sair da conta" danger
+            onPress={() => {
+              setLeaving(false);
+              void signOut();
+            }}
+          />
+        </Dialog>
+      )}
     </View>
   );
 }
 
 const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 16, paddingTop: 8, gap: 14, width: '100%', maxWidth: 560, alignSelf: 'center' },
-  group: { paddingVertical: 4, gap: 0 },
-  look: { paddingBottom: 12 },
-  options: { flexDirection: 'row', gap: 8 },
-  option: {
-    flex: 1, minHeight: MIN_TOUCH + 16, borderRadius: 14, borderWidth: 1.5, borderColor: colors.cardBorder,
-    alignItems: 'center', justifyContent: 'center', gap: 4, paddingHorizontal: 4,
-  },
-  optionOn: { borderColor: colors.action, backgroundColor: `${colors.action}1f` },
-  optionText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary },
-  optionTextOn: { fontFamily: fonts.bodySemiBold, color: colors.text },
+  content: { paddingHorizontal: 16, paddingTop: 8, gap: 26, width: '100%', maxWidth: 560, alignSelf: 'center' },
+  part: { gap: 8 },
+  title: { fontFamily: fonts.titleMedium, fontSize: 17, letterSpacing: -0.2, color: colors.text, marginLeft: 6 },
+  me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 6 },
+  face: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontFamily: fonts.title, fontSize: 25, color: colors.text },
+  words: { flex: 1, minWidth: 0 },
+  name: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  mail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
+  edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
+  other: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.face },
+  otherText: { fontFamily: fonts.titleMedium, fontSize: 15, color: colors.text },
+  pill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
+  pillText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
+  leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },
+  leaveText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.danger },
+  end: { alignItems: 'center', gap: 6 },
+  version: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
 }));

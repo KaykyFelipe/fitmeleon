@@ -1,4 +1,5 @@
 import {
+  getRequestStatusForAuthorization,
   isHealthDataAvailableAsync,
   queryStatisticsCollectionForQuantity,
   queryWorkoutSamples,
@@ -52,7 +53,16 @@ function toSeconds(q: Quantity): number {
 export const health: HealthService = {
   source: 'apple_health',
 
-  availability: async () => ((await isHealthDataAvailableAsync()) ? 'available' : 'unavailable'),
+  // Perguntar se ainda falta pedir alguma coisa não abre tela nenhuma, e já falha quando a assinatura do app não traz o Apple Saúde.
+  availability: async () => {
+    if (!(await isHealthDataAvailableAsync())) return 'unavailable';
+    try {
+      await getRequestStatusForAuthorization({ toRead: [STEPS] });
+      return 'available';
+    } catch (e) {
+      return /entitlement/i.test(String(e)) ? 'no_access' : 'available';
+    }
+  },
 
   // A Apple não diz ao app se a leitura foi negada: o sim dela só significa que a pergunta foi feita.
   requestAccess: async (needs) => ((await requestAuthorization({ toRead: [...new Set(needs.flatMap((n) => [...READ_TYPES[n]]))] })) ? needs : []),

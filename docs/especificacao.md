@@ -139,7 +139,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-**Estado atual (22/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+
+**Estado atual (26/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
@@ -217,13 +219,14 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Adicionar exercício:** o botão fica embaixo do último cartão e abre a mesma escolha da ficha. Dá para pôr vários de uma vez. Eles entram no fim da lista, com as séries e a carga da última vez.
 - **Mudar os números:** tocar na carga ou nas repetições abre um teclado do próprio app, com teclas grandes, vírgula e botões de mais e menos no passo do exercício. Em exercício novo, mudar uma série muda também as de baixo que ainda não foram feitas. Na barra, o teclado mostra as anilhas de cada lado, contando uma barra de 20 kg.
 - **No alto:** duração, carga total, séries feitas e o corpo, que ganha cor a cada série marcada. Em tela com menos de 360 pontos de largura o corpo não aparece.
-- **Descanso:** começa sozinho ao marcar uma série, com 60 segundos, em uma barra embaixo que esvazia com o tempo e não tapa a tabela. Dá para tirar ou pôr 15 segundos, o que vale para os próximos descansos, pausar tocando no tempo, ou pular. O cartão do exercício também deixa escolher de 30 segundos a 3 minutos, para o treino todo. O celular vibra no fim, com o app aberto.
+- **Descanso:** começa sozinho ao marcar uma série, com 60 segundos, em uma barra embaixo que esvazia com o tempo e não tapa a tabela. Dá para tirar ou pôr 15 segundos, o que vale para os próximos descansos, pausar tocando no tempo, ou pular. Tocar em Descanso, no cartão do exercício, abre uma roda que gira com o dedo, igual no iPhone e no Android: de 15 segundos a 10 minutos, de 5 em 5 segundos até dois minutos e de 15 em 15 depois. Vale para o treino todo ao tocar em Pronto. O celular vibra no fim, com o app aberto.
 - **Recorde:** a palavra "recorde!" aparece escrita à mão no cartão quando uma série marcada passa de todas as cargas anteriores naquele exercício. A primeira vez no exercício não conta.
 - **Fim:** o treino só acaba quando a pessoa toca em Concluir. Se faltam séries, um pop-up confirma. O corpo ganha a cor do que foi feito, com volume, tempo, séries e recordes. Nada é salvo antes de a pessoa tocar em Salvar treino. A duração vai do começo até a última série, sem as pausas, com limite de 10 horas. Dá para corrigir os minutos antes de salvar; aumentar faz o treino começar mais cedo.
 - **Parar:** a seta do alto e o voltar do celular abrem um pop-up com continuar, pausar, terminar e salvar o que foi feito, ou cancelar.
 - **Pausar:** o relógio para, mesmo com o app fechado, e só volta quando a pessoa toca em Continuar treino. Tocar na duração também pausa.
 - **Cancelar:** pede confirmação e diz quantas séries se perdem. A ficha continua, para começar de novo.
-- **Opções do exercício:** os três pontos do cartão abrem um pop-up. "Já fiz: marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Deixar para o final" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. Também levam à evolução do exercício, mudam a ordem, fazem e desfazem o bi-set, tiram a última série e o drop-set não feito e, se nenhuma foi feita, tiram o exercício do treino.
+- **Excluir uma série:** deslizar a linha para a esquerda mostra o botão Excluir; deslizar até o fim exclui direto. O mesmo gesto nos dois celulares. A série leva o drop-set dela junto, e o drop-set sai sozinho. Serve também para a série já feita. Se era a única, o exercício sai do treino. Por alguns segundos dá para desfazer, e tudo volta ao mesmo lugar.
+- **Opções do exercício:** os três pontos do cartão abrem o mesmo menu de vidro dos posts. No alto, o nome, o lugar na lista e três botões para a ordem: Subir, Descer e Por último. Subir e Descer não fecham o menu. Embaixo, em grupos: a evolução e marcar as séries; fazer junto ou separar; pular ou tirar. "Marcar todas as séries" marca as que faltam com os números que estão na tela, que depois podem ser corrigidos. "Por último" põe o exercício no fim da fila. "Pular por hoje" segue para o próximo, guarda as séries já feitas e deixa voltar. "Tirar do treino" só aparece se nenhuma série foi feita.
 - **Atualizar a ficha:** se a ordem ou o bi-set mudou, se teve drop-set ou se entrou exercício novo, tocar em Salvar treino pergunta antes se isso vai para a ficha e mostra como ela fica. Quando mudou mais de uma coisa, a pessoa escolhe quais vão; a ordem e o bi-set vão juntos. "Não, foi só hoje" salva o treino e deixa a ficha igual. O exercício novo entra com as séries feitas, e só se teve ao menos uma marcada. Pular ou tirar um exercício ou um drop-set hoje não tira da ficha. Treino sem ficha não pergunta nada.
 - **Esqueceu ligado:** depois de 20 minutos sem marcar nada, o app pergunta se desconta esse tempo.
 - **Interrupção:** o treino fica guardado no aparelho a cada passo. Fechar o app e voltar continua de onde parou. A tela não apaga durante o treino.
@@ -324,9 +327,10 @@ Aberta em "Registrar peso", na Evolução.
 ### Conexões de saúde
 **Passos e calorias: pronto.** Conectar abre a tela de verdade do celular, sem nenhuma tela do Fitmeleon antes: a do Apple Saúde no iPhone e a do Health Connect no Android. Dá para conectar pelo cadastro, pelo cartão Passos, pelo mostrador de Calorias, pelo cartão do Perfil e pelas Configurações. O resultado vem em um aviso curto no alto.
 
-**Nas Configurações,** a seção leva o nome do app daquele celular e tem uma chave para cada coisa:
+**Nas Configurações,** a seção **Passos e calorias** mostra os passos de hoje em destaque, com a fonte, e tem uma chave para cada coisa:
 - **Apple Saúde** (iPhone) ou **Health Connect** (Android): Passos, Calorias dos treinos e um atalho que abre o próprio app. Em um Samsung, também o atalho que abre o Samsung Health, onde a pessoa libera os passos. Se o Health Connect não estiver instalado, a seção oferece instalar.
-- **Neste iPhone** ou **Neste celular:** o contador de passos do próprio aparelho.
+- **Contador do iPhone** ou **Contador do celular:** o contador de passos do próprio aparelho.
+- **Instalação sem acesso:** o `.ipa` assinado com conta grátis da Apple não traz a permissão do Apple Saúde. O app percebe isso sem abrir nenhuma tela, troca as chaves dele por uma linha que explica o motivo e deixa o contador do iPhone. Só a assinatura com a conta paga de desenvolvedor resolve.
 - Os passos vêm de uma fonte por vez: ligar uma desliga a outra. Ligar uma chave abre a tela do celular; se a pessoa não liberar, a chave volta.
 
 O app tenta a primeira fonte; se ela não servir naquele aparelho, abre a segunda no lugar:
@@ -339,9 +343,9 @@ O app tenta a primeira fonte; se ela não servir naquele aparelho, abre a segund
 | Outras marcas, Android 8 a 13 | O contador do próprio celular | O Health Connect, instalado pela Play Store, para quem usa relógio |
 
 - **Contador do próprio celular no Android:** módulo do projeto, em `modules/step-recorder`, sobre o contador dos Serviços do Google. Conta com o app fechado, não pede conta do Google e guarda dez dias. Só conta a partir do momento em que a pessoa liga. Aparelho sem os Serviços do Google ou sem sensor de passos fica sem o número.
-- **Consentimento:** o texto do que o app lê aparece no cadastro, em cada chave das Configurações e, no iPhone, dentro da própria tela do Apple Saúde. Fica registrado em `consents` (`purpose: 'saude'`, com as categorias `steps` e `calories` e as fontes), e a leitura só começa depois desse registro. Desligar registra a retirada e para de ler na hora. Quem liberou no cadastro já chega com tudo ligado.
+- **Consentimento:** o texto do que o app lê aparece no cadastro e, no iPhone, dentro da própria tela do Apple Saúde. Nas Configurações, o nome de cada chave diz o que é lido. Fica registrado em `consents` (`purpose: 'saude'`, com as categorias `steps` e `calories` e as fontes), e a leitura só começa depois desse registro. Desligar registra a retirada e para de ler na hora. Quem liberou no cadastro já chega com tudo ligado.
 - **Onde ficam os números:** só no celular. O app lê na hora de mostrar e não grava passos nem calorias da saúde no banco. Eles não entram em post nenhum.
-- **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, a chave Passos diz "Nada chegou hoje" e ensina o que conferir.
+- **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, o destaque dos passos diz "Nada chegou hoje" e ensina o que conferir.
 - **A tela do Samsung Health** não abre de dentro do app: a Samsung só libera a leitura direta para parceiros aprovados. Por isso, os passos dele chegam pelo Health Connect.
 - **Fica para depois:** salvar no Apple Saúde os treinos feitos no Fitmeleon e importar atividades de outros apps. Publicar sozinho não entra: a pessoa sempre toca em Postar.
 
@@ -426,7 +430,7 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 
 O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde também é a cor das ações gerais, como o botão de Novo post e a aba ativa.
 
-**Qual modo aparece:** o do celular, e o app troca junto com ele. Em Configurações, **Aparência** tem três escolhas: Do celular (padrão), Claro e Escuro. A escolha vale na hora, sem sair da tela nem perder o que está em andamento, e fica guardada no aparelho.
+**Qual modo aparece:** o do celular, e o app troca junto com ele. Em Configurações, **Aparência** mostra três miniaturas do app: Claro, Do celular (padrão) e Escuro. O camaleão fica em cima da escolhida, pula de uma para a outra e troca de cor. A escolha vale na hora, sem sair da tela nem perder o que está em andamento, e fica guardada no aparelho.
 
 | Uso | Escuro | Claro |
 |---|---|---|
