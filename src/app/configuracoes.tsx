@@ -22,7 +22,7 @@ import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
-const FACE = require('@/assets/brand/fitmeleon-rosto.png');
+const LOGO = require('@/assets/brand/fitmeleon-halter.png');
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
 const AVATAR = 58;
 
@@ -119,7 +119,7 @@ export default function ConfiguracoesScreen() {
           </Tap>
         )}
         <View style={styles.end} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
-          <Image source={FACE} style={styles.logo} contentFit="contain" />
+          <Image source={LOGO} style={styles.logo} contentFit="contain" />
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
         </View>
       </ScrollView>

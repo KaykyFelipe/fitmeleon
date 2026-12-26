@@ -120,8 +120,8 @@ function Features({ clock, idle }: { clock: Clock; idle: Clock }) {
 }
 
 const PLATES = [
-  { x: 728, y: 268, w: 56, h: 356 },
-  { x: 804, y: 356, w: 32, h: 180 },
+  { x: 714, y: 268, w: 58, h: 364 },
+  { x: 788, y: 356, w: 34, h: 188 },
 ];
 
 /** Um lado da barra: duas anilhas de luz branca. Atrasam um pouco no sobe e desce, como barra que enverga. */
@@ -135,14 +135,14 @@ function Plates({ side, clock }: { side: 1 | -1; clock: Clock }) {
   return (
     <Group transform={transform} opacity={opacity}>
       {PLATES.map((p) => {
-        const box = { x: p.x, y: p.y, width: p.w, height: p.h, r: 9 };
+        const box = { x: p.x, y: p.y, width: p.w, height: p.h, r: 11 };
         return (
           <Group key={p.x}>
             <RoundedRect {...box} color="#ffffff" opacity={0.42}>
               <BlurMask blur={16} style="normal" />
             </RoundedRect>
-            <RoundedRect {...box} color="#2b2e31" />
-            <RoundedRect {...box} color="#ffffff" style="stroke" strokeWidth={9} />
+            <RoundedRect {...box} color="#34383c" />
+            <RoundedRect {...box} color="#ffffff" style="stroke" strokeWidth={12} />
           </Group>
         );
       })}

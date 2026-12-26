@@ -161,6 +161,7 @@
 | 26/12/2026 | O menu do exercício ganha Substituir. O que já foi feito fica com o exercício antigo. | Cliente pediu a opção; o destino das séries feitas é proposta do desenvolvimento |
 | 26/12/2026 | Substituir, tirar, adicionar ou mudar o número de séries no treino pergunta, ao salvar, se a ficha muda também. Substitui a regra de que tirar no treino não conta. | Cliente |
 | 26/12/2026 | O ícone do app passa a ser o rosto em neon, no lugar do verde. Substitui a decisão de não mudar o ícone. A tela de entrada e as Configurações também usam a logo em neon. | Cliente |
+| 26/12/2026 | O ícone em neon leva as anilhas dos dois lados, formando um halter com o rosto. Substitui o ícone só com o rosto. | Cliente |
 | 26/12/2026 | O app ganha uma abertura animada de 2,2 segundos, em que o camaleão acende, levanta a barra e a pessoa entra pelo olho dele. | Cliente pediu algo criativo, de 2 a 3 segundos; o desenho é proposta do desenvolvimento |
 
 ## Ainda em aberto
