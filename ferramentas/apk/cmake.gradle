@@ -1,0 +1,7 @@
+// Só no Windows: o CMake que o Android usa por padrão não aceita caminhos com mais de 260 letras, e a compilação para no fim.
+// Entra por fora, com --init-script, porque a pasta android/ é recriada pelo Expo.
+allprojects { projeto ->
+    projeto.plugins.withId('com.android.application') {
+        projeto.android.externalNativeBuild.cmake.version = System.getenv('FITMELEON_CMAKE')
+    }
+}
