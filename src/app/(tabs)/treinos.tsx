@@ -340,7 +340,9 @@ export default function TreinosScreen() {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const sport = useOpenSport();
-  const [bloom, setBloom] = useState<{ color: string; from: Rect } | null>(null);
+  const [bloom, setBloom] = useState<{ sport: WorkoutModality; from: Rect } | null>(null);
+  const picked = bloom?.sport;
+  const start = useCallback(() => picked && chooseSport(picked), [picked]);
   const end = useCallback(() => setBloom(null), []);
   const { width } = useWindowDimensions();
   const pull = useSharedValue(0);
@@ -365,8 +367,8 @@ export default function TreinosScreen() {
     return { display: pull.get() > 0 ? 'flex' : 'none', opacity: 0.35 + 0.65 * k, transform: [{ translateX: (k - 1) * width * 0.24 }] };
   }, [sport, width]);
   const pick = (next: WorkoutModality, from: Rect) => {
-    if (!reduce) setBloom({ color: modalities[next].color, from });
-    chooseSport(next);
+    if (reduce) chooseSport(next);
+    else if (!bloom) setBloom({ sport: next, from });
   };
   return (
     <View style={styles.screen}>
@@ -376,7 +378,7 @@ export default function TreinosScreen() {
         </Animated.View>
       )}
       {sport && <SportArea key={sport} sport={sport} pull={pull} onPull={onPull} />}
-      {bloom && <Bloom {...bloom} onEnd={end} />}
+      {bloom && <Bloom color={modalities[bloom.sport].color} from={bloom.from} ready={sport !== null} onStart={start} onEnd={end} />}
     </View>
   );
 }

@@ -338,20 +338,25 @@ function Picture({ url, label, i, active, place, radius, onDrawn, open, page, dr
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
+  // O lugar vai à parte e só muda ao abrir e fechar: junto do resto, arrastar e ampliar fariam o Android calcular a tela de novo a cada quadro.
+  const spot = useAnimatedStyle(() => {
+    // Sem movimento, a foto já aparece no lugar final e só clareia.
+    const k = reduce ? 1 : open.get();
+    return {
+      left: between(from.x, to.x, k),
+      top: between(from.y, to.y, k),
+      width: between(from.width, to.width, k),
+      height: between(from.height, to.height, k),
+    };
+  });
   const style = useAnimatedStyle(() => {
     const t = open.get();
-    // Sem movimento, a foto já aparece no lugar final e só clareia.
-    const k = reduce ? 1 : t;
     const { x, y } = active ? drag.get() : { x: 0, y: 0 };
     const z = active ? zoom.get() : 1;
     return {
       // A vizinha espera fora da tela, e só existe com a foto já aberta.
       opacity: active ? (reduce ? t : 1) : t > 0.95 ? 1 : 0,
-      left: between(from.x, to.x, k),
-      top: between(from.y, to.y, k),
-      width: between(from.width, to.width, k),
-      height: between(from.height, to.height, k),
-      borderRadius: Math.max(0, between(radius, 0, k)),
+      borderRadius: Math.max(0, between(radius, 0, reduce ? 1 : t)),
       transform: [
         { translateX: (i - page.get()) * (window.width + GAP) + x + (active ? shift.get().x : 0) },
         { translateY: y + (active ? shift.get().y : 0) },
@@ -360,7 +365,7 @@ function Picture({ url, label, i, active, place, radius, onDrawn, open, page, dr
     };
   });
   return (
-    <Animated.View style={[styles.picture, style]} accessible accessibilityRole="image" accessibilityLabel={label} aria-hidden={!active}>
+    <Animated.View style={[styles.picture, spot, style]} accessible accessibilityRole="image" accessibilityLabel={label} aria-hidden={!active}>
       {/* O toque fica com a tela: no navegador, a imagem se deixaria arrastar como arquivo. */}
       <Image source={url} style={styles.still} contentFit="cover" cachePolicy="memory-disk" onDisplay={onDrawn} />
     </Animated.View>

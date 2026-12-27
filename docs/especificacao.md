@@ -479,7 +479,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 
 As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um caminho próprio, para não engasgar:
 
-- **Animações:** opacidade, posição, tamanho, giro e cor mudam direto na tela, sem recalcular o layout a cada quadro (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`, no `package.json`). Animação nova deve usar essas propriedades, e não largura, altura ou margem.
+- **Animações:** opacidade, posição, tamanho, giro e cor mudam direto na tela, sem recalcular o layout a cada quadro (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`, no `package.json`). Animação nova deve usar essas propriedades, e não largura, altura ou margem. Se uma peça precisa das duas coisas, o tamanho vai em um `useAnimatedStyle` separado: uma largura no meio, mesmo parada, leva a animação inteira para o caminho lento.
 - **Entradas animadas:** `react-native-reanimated` na 4.7.2 ou mais nova. Na 4.7.1, se a tela demorasse mais para montar do que a entrada dura, a peça ficava invisível para sempre.
 - **Botões:** usar sempre o de `src/components/pressable`. O do React Native perde toques logo depois de uma animação dessas.
 - **Manequins:** um componente nativo, em `modules/fitmeleon-android`, lê as folhas fora da linha da tela, no tamanho em que elas aparecem, junta a cor e o corpo em uma imagem só e troca os quadros sozinho. Para quando a tela sai da frente.
@@ -494,7 +494,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
 | Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
-| Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. A tela do tipo já está pronta embaixo |
+| Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. Ele começa a crescer na hora do toque; se a tela do tipo demorar a montar, a cor cobre a espera |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
 | Pastas | Sobem inclinadas, com 70 ms de diferença, e assentam em menos de 1 segundo. Ao abrir uma, as outras caem em 240 ms, e a ficha aparece por cima dela |

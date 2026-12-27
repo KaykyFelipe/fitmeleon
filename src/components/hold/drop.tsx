@@ -97,6 +97,8 @@ export function Drop({ options, top, born, box, leave, stage, hover, onPick, que
     show.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SNAP));
   }, [reduce, show]);
 
+  // O tamanho vai à parte e só muda quando vira a pergunta: junto do resto, faria o Android calcular a tela de novo a cada quadro.
+  const span = useAnimatedStyle(() => ({ width: between(box.width, CONFIRM_WIDTH, stage.get()), height: between(box.height, asked.get(), stage.get()) }));
   const shape = useAnimatedStyle(() => {
     const away = 1 - leave.get();
     const s = stage.get();
@@ -104,8 +106,6 @@ export function Drop({ options, top, born, box, leave, stage, hover, onPick, que
     const size = reduce ? 1 : show.get() * (away + (1 - away) * s);
     const middle = { left: (window.width - CONFIRM_WIDTH) / 2, top: window.height * at - asked.get() / 2 };
     return {
-      width: between(box.width, CONFIRM_WIDTH, s),
-      height: between(box.height, asked.get(), s),
       borderRadius: between(RADIUS, CONFIRM_RADIUS, s),
       // O vidro do iPhone não clareia aos poucos: ele entra inteiro, pequeno, e quem clareia é o que está escrito nele.
       opacity: (reduce ? show.get() : show.get() > 0 ? 1 : 0) * away,
@@ -116,7 +116,7 @@ export function Drop({ options, top, born, box, leave, stage, hover, onPick, que
   const ask = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, stage.get() * 2 - 0.8)) }));
 
   return (
-    <Animated.View style={[styles.box, { left: box.left, top: box.top, transformOrigin: [born.x - box.left, born.y - box.top, 0] }, shape]} accessibilityViewIsModal>
+    <Animated.View style={[styles.box, { left: box.left, top: box.top, transformOrigin: [born.x - box.left, born.y - box.top, 0] }, span, shape]} accessibilityViewIsModal>
       <Glass radius={question ? CONFIRM_RADIUS : RADIUS} />
       <Animated.View style={[styles.list, { width: box.width }, list, { pointerEvents: question ? 'none' : 'auto' }]} aria-hidden={question !== null}>
         {top && <Head {...top} />}
