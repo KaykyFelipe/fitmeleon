@@ -140,8 +140,8 @@ export function usePull({ list, refresh, onDone, onScroll }: Options) {
   const pan = Gesture.Pan()
     .activeOffsetY(START)
     .failOffsetX([-18, 18])
-    // Num puxão rápido, o primeiro aviso já chega longe: com a lista no topo, a conta começa de onde o dedo pousou.
-    .onBegin(() => from.set(offset.get() > 0.5 ? null : START))
+    // Com a lista no topo, a conta parte do zero: num puxão rápido, o primeiro aviso já chega longe.
+    .onBegin(() => from.set(offset.get() > 0.5 ? null : 0))
     .onUpdate((e) => {
       if (!finger.get()) {
         if (offset.get() > 0.5) return from.set(null);
