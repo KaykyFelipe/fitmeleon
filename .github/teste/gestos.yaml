@@ -1,0 +1,26 @@
+appId: com.fitmeleon.app
+---
+- extendedWaitUntil:
+    visible: "Para você"
+    timeout: 60000
+- takeScreenshot: ${NOME}-0-parado
+- swipe:
+    start: 40%, 70%
+    end: 40%, 45%
+    duration: 500
+- takeScreenshot: ${NOME}-1-desceu
+- swipe:
+    start: 40%, 70%
+    end: 40%, 58%
+    duration: 700
+- takeScreenshot: ${NOME}-2-desceu
+- swipe:
+    start: 40%, 55%
+    end: 40%, 62%
+    duration: 700
+- takeScreenshot: ${NOME}-3-subiu-pouco
+- swipe:
+    start: 40%, 70%
+    end: 40%, 58%
+    duration: 700
+- takeScreenshot: ${NOME}-4-desceu

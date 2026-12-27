@@ -1,0 +1,84 @@
+# Temporário: abre o app num simulador com iOS 26 para ver a barra de vidro. Sai desta branch antes do pull request.
+name: Teste da barra no simulador
+
+on:
+  push:
+    branches: ['claude/confident-ptolemy-9xculi']
+    paths: ['.github/workflows/teste-barra.yml', '.github/teste/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: teste-barra
+  cancel-in-progress: true
+
+jobs:
+  barra:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      LANG: en_US.UTF-8
+      EXPO_NO_TELEMETRY: 1
+      MAESTRO_CLI_NO_ANALYTICS: 1
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: 180000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - name: Procurar o app já compilado
+        id: pronto
+        uses: actions/cache/restore@v5
+        with:
+          path: base
+          key: barra-${{ hashFiles('package-lock.json', 'app.json', 'modules/**', '.github/teste/Dump.swift') }}
+      - run: npm ci --no-audit --no-fund
+      - run: python3 .github/teste/preparar.py
+      - name: Ligar o simulador
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+          sim=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-26-[0-9]+' | tail -1)
+          id=$(xcrun simctl create barra "iPhone 17 Pro Max" "$sim")
+          xcrun simctl boot "$id"
+          curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Compilar para o simulador
+        if: steps.pronto.outputs.cache-hit != 'true'
+        run: |
+          npx expo prebuild --platform ios --no-install
+          cd ios
+          pod install | tail -3
+          xcodebuild build -workspace Fitmeleon.xcworkspace -scheme Fitmeleon -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=arm64 ONLY_ACTIVE_ARCH=NO COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGN_IDENTITY=- > "$RUNNER_TEMP/x.log" 2>&1 || {
+              grep -nE "error:|BUILD FAILED" "$RUNNER_TEMP/x.log" | head -40
+              tail -40 "$RUNNER_TEMP/x.log"
+              exit 1
+            }
+          mkdir -p ../base && ditto build/Build/Products/Release-iphonesimulator/Fitmeleon.app ../base/Fitmeleon.app
+      - name: Guardar o app compilado
+        if: steps.pronto.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: base
+          key: ${{ steps.pronto.outputs.cache-primary-key }}
+      - name: Trocar só o código das telas
+        if: steps.pronto.outputs.cache-hit == 'true'
+        run: |
+          npx expo export:embed --entry-file index.js --platform ios --dev false --minify false --reset-cache --bundle-output "$RUNNER_TEMP/m.js" --assets-dest base/Fitmeleon.app
+          node_modules/hermes-compiler/hermesc/osx-bin/hermesc -emit-binary -w -O -out base/Fitmeleon.app/main.jsbundle "$RUNNER_TEMP/m.js"
+          codesign --force --sign - --preserve-metadata=entitlements base/Fitmeleon.app
+      - name: Rodar as variantes
+        run: |
+          xcrun simctl bootstatus booted -b | tail -1
+          xcrun simctl install booted base/Fitmeleon.app
+          bash .github/teste/rodar.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: barra
+          path: saida
+          retention-days: 2
