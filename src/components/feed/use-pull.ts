@@ -16,6 +16,8 @@ import { TIME } from '@/theme';
 const ELASTIC = Platform.OS === 'ios';
 /** A mesma curva com que a lista do iPhone volta: o vão se abre enquanto ela sobe, sem tranco. */
 const SETTLE = { mass: 1, stiffness: 119, damping: 21.8 } as const;
+/** Quanto o dedo desce até o gesto ser dele, e não um toque. */
+const START = 8;
 /** Com internet boa a resposta vem antes de dar para ver. */
 const LEAST_MS = 1100;
 /** Uma volta da luz pelo rosto. */
@@ -133,8 +135,10 @@ export function usePull({ refresh, onDone, onScroll }: Options) {
   });
 
   const pan = Gesture.Pan()
-    .activeOffsetY(8)
+    .activeOffsetY(START)
     .failOffsetX([-18, 18])
+    // Num puxão rápido, o primeiro aviso já chega longe: com a lista no topo, a conta começa de onde o dedo pousou.
+    .onBegin(() => from.set(offset.get() > 0.5 ? null : START))
     .onUpdate((e) => {
       if (offset.get() > 0.5) {
         from.set(null);

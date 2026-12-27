@@ -106,8 +106,8 @@ export function PullFace({ gap, drawn, pull, busy, lap, done, top }: PullState &
           <Line {...line} path={RIGHT} end={leaves} />
           <Line {...line} path={TAIL} end={tail} />
           <Line {...line} path={SMILE} end={smile} />
-          <Comet path={LEFT} lap={lap} busy={busy} color={colors.text} halo={dark ? 0.6 : 0.2} />
-          <Comet path={RIGHT} lap={lap} busy={busy} color={colors.text} halo={dark ? 0.6 : 0.2} />
+          <Comet path={LEFT} lap={lap} busy={busy} color={colors.text} halo={dark ? 0.6 : 0} />
+          <Comet path={RIGHT} lap={lap} busy={busy} color={colors.text} halo={dark ? 0.6 : 0} />
           <Group transform={eye} opacity={awake}>
             <Circle cx={EYE.x} cy={EYE.y} r={EYE.r} color={colors.text} />
             <Circle c={look} r={PUPIL.r} color={colors.background} />
