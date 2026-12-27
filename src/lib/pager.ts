@@ -22,6 +22,6 @@ export function landOn(from: number, at: number, velocity: number, count: number
   const home = Math.round(from);
   const moved = at - home;
   // Para a esquerda, o dedo anda ao contrário das páginas.
-  const step = velocity <= -FLICK ? (moved > 0 ? 1 : 0) : velocity >= FLICK ? (moved < 0 ? -1 : 0) : Math.abs(moved) > LET_GO ? Math.sign(moved) : 0;
+  const step = velocity <= -FLICK ? (moved >= 0 ? 1 : 0) : velocity >= FLICK ? (moved <= 0 ? -1 : 0) : Math.abs(moved) > LET_GO ? Math.sign(moved) : 0;
   return Math.min(count - 1, Math.max(0, home + step));
 }

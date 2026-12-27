@@ -28,6 +28,8 @@ test('devagar, a troca vale a partir de um terço da página', () => {
 test('um peteleco troca andando pouco, e voltar o dedo desiste', () => {
   assert.equal(landOn(0, 0.08, -900, 3), 1);
   assert.equal(landOn(1, 0.92, 900, 3), 0);
+  // Rápido demais para a página ter saído do lugar.
+  assert.equal(landOn(0, 0, -900, 3), 1);
   assert.equal(landOn(0, 0.6, 900, 3), 0);
   assert.equal(landOn(1, 0.4, -900, 3), 1);
 });
