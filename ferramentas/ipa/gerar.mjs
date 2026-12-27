@@ -9,6 +9,7 @@ import { join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { Aviso, executar, instalarBibliotecas, lerChaves, RAIZ, rodar, trazerNovidades } from './comum.mjs';
+import { diferencas, MARCA, versoesNativas } from './nativo.mjs';
 import { abrir, escreverZip, itemNovo, lerZip } from './zip.mjs';
 
 const BASE = join(RAIZ, '.ipa', 'base.ipa');
@@ -56,6 +57,22 @@ function mudancas(antes, agora) {
   return { graves, visuais };
 }
 
+/** A base precisa ter as mesmas bibliotecas nativas do projeto. Uma versão diferente já fez o app fechar logo depois da abertura. */
+function conferirBase(itens, mesmoAssim) {
+  const marca = itens.find((item) => item.nome === APP + MARCA);
+  const problemas = marca ? diferencas(JSON.parse(abrir(marca).toString('utf8')), versoesNativas()) : ['a base é antiga e não diz com quais bibliotecas foi feita'];
+  if (!problemas.length) return;
+  const lista = problemas.map((texto) => `  - ${texto}`).join('\n');
+  if (!mesmoAssim) {
+    throw new Aviso(
+      `Esta base não serve para o código atual:\n${lista}\n` +
+        'O app fecharia sozinho no iPhone. Gere uma base nova no GitHub (Actions → Gerar o app para iPhone → Run workflow) e rode:\n' +
+        '  npm run ipa -- "caminho do .ipa novo"',
+    );
+  }
+  console.warn(`Aviso: seguindo com uma base que pode fechar o app:\n${lista}`);
+}
+
 async function prepararBase(caminho, mesmoAssim) {
   const agora = await retratoNativo();
   if (caminho) {
@@ -63,6 +80,7 @@ async function prepararBase(caminho, mesmoAssim) {
     if (!existsSync(origem)) throw new Aviso(`Não achei o arquivo ${origem}.`);
     const itens = lerZip(readFileSync(origem));
     if (!itens.some((item) => item.nome === CODIGO)) throw new Aviso('Esse .ipa não é do Fitmeleon, ou é uma versão de desenvolvimento.');
+    conferirBase(itens, mesmoAssim);
     mkdirSync(join(RAIZ, '.ipa'), { recursive: true });
     if (origem !== BASE) copyFileSync(origem, BASE);
     writeFileSync(RETRATO, JSON.stringify(agora));
@@ -87,7 +105,9 @@ async function prepararBase(caminho, mesmoAssim) {
     }
     console.warn(`Aviso: seguindo com a base antiga, apesar das mudanças:\n${lista}`);
   }
-  return lerZip(readFileSync(BASE));
+  const itens = lerZip(readFileSync(BASE));
+  conferirBase(itens, mesmoAssim);
+  return itens;
 }
 
 /** Mesmos passos da compilação no Mac: junta o código e as imagens e compila com o Hermes. */
