@@ -128,7 +128,7 @@ const useStyles = themed(({ colors }) => {
     tools: { position: 'absolute', right: 14, gap: 10 },
     panel: { ...smoke, position: 'absolute', left: 12, right: 12, maxWidth: 560, marginHorizontal: 'auto', borderRadius: 24, paddingHorizontal: 18, paddingVertical: 14, gap: 8 },
     title: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text },
-    numbers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 16, rowGap: 6 },
+    numbers: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, rowGap: 6 },
     value: { fontFamily: fonts.title, fontSize: 19, lineHeight: 24, color: colors.text, fontVariant: ['tabular-nums'] },
     label: { fontFamily: fonts.body, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
     hint: { ...smoke, position: 'absolute', top: 10, right: 10, width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' },
