@@ -480,6 +480,7 @@ O app é um letreiro apagado, e quem acende é a pessoa. Todo elemento important
 As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um caminho próprio, para não engasgar:
 
 - **Animações:** opacidade, posição, tamanho, giro e cor mudam direto na tela, sem recalcular o layout a cada quadro (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`, no `package.json`). Animação nova deve usar essas propriedades, e não largura, altura ou margem.
+- **Entradas animadas:** `react-native-reanimated` na 4.7.2 ou mais nova. Na 4.7.1, se a tela demorasse mais para montar do que a entrada dura, a peça ficava invisível para sempre.
 - **Botões:** usar sempre o de `src/components/pressable`. O do React Native perde toques logo depois de uma animação dessas.
 - **Manequins:** um componente nativo, em `modules/fitmeleon-android`, lê as folhas fora da linha da tela, no tamanho em que elas aparecem, junta a cor e o corpo em uma imagem só e troca os quadros sozinho. Para quando a tela sai da frente.
 - **Números, datas e ordem alfabética:** só com `src/lib/format`. No Android, `toLocaleString` e `localeCompare` montam um formatador do sistema a cada chamada: pôr os 383 exercícios em ordem assim travava a primeira ficha aberta por segundos. O lint recusa os dois.
