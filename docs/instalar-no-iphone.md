@@ -85,6 +85,8 @@ npm run ipa -- "C:\Users\voce\Downloads\Fitmeleon.ipa"
 ```
 O comando confere se a base tem as mesmas bibliotecas nativas do projeto. Se não tiver, ele para e pede uma base nova: misturar versões faz o app fechar sozinho. Bases geradas antes de 27/12/2026 não servem mais.
 
+O `dist/Fitmeleon.ipa` que este comando gera tem a mesma parte nativa da base: usá-lo como base não traz nada novo. Quando falta na base uma peça nativa do próprio Fitmeleon (pasta `modules/`), o app abre e o resto funciona, e o comando avisa no fim quais faltam.
+
 Ela fica guardada em `.ipa/`, fora do git. Das próximas vezes, basta:
 ```bash
 npm run ipa

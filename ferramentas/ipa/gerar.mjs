@@ -57,10 +57,21 @@ function mudancas(antes, agora) {
   return { graves, visuais };
 }
 
+/** Só no fim, para não sumirem no meio do que o Expo escreve. */
+const recados = [];
+
 /** A base precisa ter as mesmas bibliotecas nativas do projeto. Uma versão diferente já fez o app fechar logo depois da abertura. */
 function conferirBase(itens, mesmoAssim) {
   const marca = itens.find((item) => item.nome === APP + MARCA);
-  const problemas = marca ? diferencas(JSON.parse(abrir(marca).toString('utf8')), versoesNativas()) : ['a base é antiga e não diz com quais bibliotecas foi feita'];
+  const { graves: problemas, faltando } = marca
+    ? diferencas(JSON.parse(abrir(marca).toString('utf8')), versoesNativas())
+    : { graves: ['a base é antiga e não diz com quais bibliotecas foi feita'], faltando: [] };
+  if (faltando.length) {
+    recados.push(
+      `Aviso: a base é de antes destas peças do app, e o que elas fazem não aparece no iPhone:\n${faltando.map((nome) => `  - ${nome}`).join('\n')}\n` +
+        'O resto funciona. Para levar as peças, gere uma base nova no GitHub (Actions → Gerar o app para iPhone → Run workflow).',
+    );
+  }
   if (!problemas.length) return;
   const lista = problemas.map((texto) => `  - ${texto}`).join('\n');
   if (!mesmoAssim) {
@@ -158,6 +169,7 @@ async function principal() {
   try {
     const tamanho = montar(base, gerarCodigo(pasta), env);
     console.log(`\nPronto: dist/Fitmeleon.ipa (${(tamanho / 1e6).toFixed(1)} MB). Arraste para o Sideloadly.`);
+    for (const recado of recados) console.warn(`\n${recado}`);
   } finally {
     rmSync(pasta, { recursive: true, force: true });
   }
