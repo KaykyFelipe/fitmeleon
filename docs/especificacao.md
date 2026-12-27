@@ -482,6 +482,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 - **Animações:** opacidade, posição, tamanho, giro e cor mudam direto na tela, sem recalcular o layout a cada quadro (`ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS`, no `package.json`). Animação nova deve usar essas propriedades, e não largura, altura ou margem.
 - **Botões:** usar sempre o de `src/components/pressable`. O do React Native perde toques logo depois de uma animação dessas.
 - **Manequins:** um componente nativo, em `modules/fitmeleon-android`, lê as folhas fora da linha da tela, no tamanho em que elas aparecem, junta a cor e o corpo em uma imagem só e troca os quadros sozinho. Para quando a tela sai da frente.
+- **Números, datas e ordem alfabética:** só com `src/lib/format`. No Android, `toLocaleString` e `localeCompare` montam um formatador do sistema a cada chamada: pôr os 383 exercícios em ordem assim travava a primeira ficha aberta por segundos. O lint recusa os dois.
 - **Sombras:** a que é larga e muda de tamanho junto com a peça não entra no Android (`floating`, em `src/theme/shadow.ts`).
 - **Desfoque:** só do Android 12 em diante e com mais de 4 GB de memória.
 

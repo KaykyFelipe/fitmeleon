@@ -13,9 +13,18 @@ export type Exercise = {
   secondary: Muscle[];
 };
 
+/** Os nomes já comparados. São sempre os mesmos, e tirar acento custa caro quando a busca passa por todo o histórico a cada letra. */
+const KEYS = new Map<string, string>();
+
 /** Compara nomes sem ligar para maiúscula, acento ou espaço a mais. */
-export const sameName = (name: string) =>
-  name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+export function sameName(name: string): string {
+  const known = KEYS.get(name);
+  if (known !== undefined) return known;
+  const key = name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+  if (KEYS.size > 4000) KEYS.clear();
+  KEYS.set(name, key);
+  return key;
+}
 
 type Row = [name: string, equipment: Equipment, primary: Muscle, ...secondary: Muscle[]];
 
