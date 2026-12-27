@@ -2,7 +2,7 @@ import {
   collection, deleteDoc, doc, getDoc, getDocs, increment, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, where, writeBatch,
   type DocumentData, type DocumentSnapshot,
 } from 'firebase/firestore';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
 import { list, num, OUR_FILES, remote, text, type Loaded, type Remote } from '@/profile/data';
@@ -119,47 +119,86 @@ export function useBlocks(uid: string | undefined): { hidden: Set<string>; mine:
   }, [mine, others, uid]);
 }
 
-/** Para você: os posts públicos da última semana e os da própria pessoa, do mais novo ao mais antigo. */
-export function useFeed(uid: string | undefined): Remote<Post[]> {
+/** Sem resposta do servidor até aqui, a busca conta como falha. */
+const REFRESH_MS = 10_000;
+
+/**
+ * Para você: os posts públicos da última semana e os da própria pessoa, do mais novo ao mais antigo.
+ * O segundo item busca tudo de novo no servidor, com a lista de antes na tela. Responde falso se ele não respondeu.
+ */
+export function useFeed(uid: string | undefined): [Remote<Post[]>, () => Promise<boolean>] {
   const sample = useDemo();
   const example = useDemoFeed();
   const blocked = useBlocks(uid);
   const [everyone, setEveryone] = useState<Loaded<Post[]> | null>(null);
   const [mine, setMine] = useState<Loaded<Post[]> | null>(null);
+  const [turn, setTurn] = useState(0);
+  const waiting = useRef<((ok: boolean) => void) | null>(null);
+  const local = sample || !uid;
+  const refresh = useCallback(
+    () =>
+      local
+        ? Promise.resolve(true)
+        : new Promise<boolean>((resolve) => {
+            const end = (ok: boolean) => {
+              clearTimeout(timer);
+              if (waiting.current === end) waiting.current = null;
+              resolve(ok);
+            };
+            const timer = setTimeout(() => end(false), REFRESH_MS);
+            waiting.current?.(false);
+            waiting.current = end;
+            setTurn((n) => n + 1);
+          }),
+    [local],
+  );
 
   useEffect(() => {
     if (!uid) return;
+    const missing = new Set(['everyone', 'mine']);
+    const heard = (who: string, ok: boolean) => {
+      missing.delete(who);
+      if (!ok || missing.size === 0) waiting.current?.(ok);
+    };
     const since = Timestamp.fromMillis(Date.now() - FEED_DAYS * DAY_MS);
     const recent = [where('createdAt', '>=', since), orderBy('createdAt', 'desc')] as const;
-    const stops = ([[setEveryone, query(posts(), where('visibility', '==', 'public'), ...recent, limit(MAX_POSTS))], [setMine, query(posts(), where('authorId', '==', uid), ...recent, limit(MAX_MINE))]] as const).map(
-      ([show, wanted]) => {
+    const stops = ([['everyone', setEveryone, query(posts(), where('visibility', '==', 'public'), ...recent, limit(MAX_POSTS))], ['mine', setMine, query(posts(), where('authorId', '==', uid), ...recent, limit(MAX_MINE))]] as const).map(
+      ([who, show, wanted]) => {
         const ready = withLikes(uid);
+        // Numa busca que falhou, o que já estava na tela continua.
+        const failed = () => show((before) => (before?.uid === uid && 'value' in before ? before : { uid, error: true }));
         return onSnapshot(
           wanted,
           { includeMetadataChanges: true },
           (snap) => {
             // Sem internet, "nenhum post" pode ser só falta de cópia no aparelho.
-            if (snap.empty && snap.metadata.fromCache) show({ uid, error: true });
+            if (snap.empty && snap.metadata.fromCache) failed();
             else {
               const value = snap.docs.map(toPost).filter((p) => p !== null);
-              ready(value.map(likedPost), () => show({ uid, value }));
+              ready(value.map(likedPost), () => {
+                show({ uid, value });
+                if (!snap.metadata.fromCache) heard(who, true);
+              });
             }
           },
-          () => show({ uid, error: true }),
+          () => {
+            failed();
+            heard(who, false);
+          },
         );
       },
     );
     return () => stops.forEach((stop) => stop());
-  }, [uid]);
+  }, [turn, uid]);
 
-  if (sample) return { status: 'ready', value: example.posts };
+  if (sample) return [{ status: 'ready', value: example.posts }, refresh];
   // Sem Firebase não há de quem buscar: o mural está mesmo apagado.
-  if (!uid) return { status: 'ready', value: [] };
+  if (!uid) return [{ status: 'ready', value: [] }, refresh];
   const [all, own] = [remote(everyone, uid), remote(mine, uid)];
-  if (all.status !== 'ready') return own.status === 'ready' && own.value.length > 0 ? own : all;
-  if (own.status === 'loading' || !blocked.ready) return { status: 'loading' };
+  if (all.status !== 'ready') return [own.status === 'ready' && own.value.length > 0 ? own : all, refresh];
+  if (own.status === 'loading' || !blocked.ready) return [{ status: 'loading' }, refresh];
   const found = new Map([...all.value, ...(own.status === 'ready' ? own.value : [])].map((p) => [p.id, p]));
-  return { status: 'ready', value: [...found.values()].filter((p) => !blocked.hidden.has(p.authorId)).sort((a, b) => b.at.getTime() - a.at.getTime()) };
+  return [{ status: 'ready', value: [...found.values()].filter((p) => !blocked.hidden.has(p.authorId)).sort((a, b) => b.at.getTime() - a.at.getTime()) }, refresh];
 }
 
 /** Um post só, para a tela dele. `null` quando foi apagado ou a pessoa não pode ver. */

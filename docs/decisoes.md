@@ -176,6 +176,9 @@
 | 27/12/2026 | Tocar no mapa de um treino abre o percurso na tela inteira, com ruas ou satélite. No Ver treino com mapa, ele vem antes dos números. | Cliente pediu o mapa aberto e mais organização; o satélite e a ordem são proposta do desenvolvimento |
 | 27/12/2026 | A lista de atividades do Perfil é separada por data, com os meses fechados. | Cliente pediu a separação; o desenho é proposta do desenvolvimento |
 | 27/12/2026 | O perfil ganha foto, da galeria ou da câmera. | Cliente |
+| 27/12/2026 | Puxar o Início para baixo busca posts novos, com uma animação que se forma com o dedo. | Cliente; referências: X e Fitfolio |
+| 27/12/2026 | A animação é o camaleão da logo, pequeno, que muda de cor enquanto busca. | Cliente pediu a identidade do app e um tamanho menor; o desenho é proposta do desenvolvimento |
+| 27/12/2026 | Tocar em Início já no topo também busca posts novos. | Cliente pediu um botão de recarregar; usar a própria aba é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
