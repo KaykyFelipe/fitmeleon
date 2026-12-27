@@ -7,6 +7,7 @@ import { TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { Tap } from '@/components/tap';
 import { Thumb } from '@/components/workouts/thumb';
+import { formatNumber } from '@/lib/format';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, useTheme } from '@/theme';
 import { openExercise } from '@/workouts/open-exercise';
@@ -33,7 +34,7 @@ export function ProgressSection({ activities }: { activities: Activity[] }) {
         if (!metric) return null;
         const values = pointsOf(metric, t.sessions).slice(-MAX_POINTS).map((p) => p.value);
         const diff = Math.round((values[values.length - 1] - values[0]) * 100) / 100;
-        const number = (n: number) => `${n.toLocaleString('pt-BR')} ${METRICS[metric].unit}`;
+        const number = (n: number) => `${formatNumber(n)} ${METRICS[metric].unit}`;
         return (
           <Tap key={t.id} style={styles.row} onPress={() => openExercise(t.name)}>
             <Thumb name={t.name} color={color} />

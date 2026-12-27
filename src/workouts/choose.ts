@@ -1,5 +1,6 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
+import { inOrder } from '../lib/format.ts';
 import { EQUIPMENT, EXERCISES, findExercise, matches, sameName, type Equipment, type Exercise } from './catalog.ts';
 import { MUSCLE_IDS, type Muscle } from './muscles.ts';
 
@@ -13,8 +14,8 @@ export const NO_FILTER: Filter = { text: '', muscles: [], equipment: [] };
 /** Quantos dos já usados vêm no alto. */
 const RECENT = 6;
 
-/** Em ordem alfabética uma vez só: comparar centenas de nomes com acento a cada letra digitada pesa no celular. */
-const SORTED = [...EXERCISES].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+/** Em ordem alfabética uma vez só, pelos nomes já sem acento: `localeCompare` em centenas de nomes trava o Android por segundos. */
+const SORTED = EXERCISES.map((e) => [sameName(e.name), e] as const).sort(([a], [b]) => inOrder(a, b)).map(([, e]) => e);
 
 /** Na musculação, só o que se registra com carga. No WOD e em casa vale tudo. */
 const pool = (kind: Kind) => SORTED.filter((e) => kind === 'moves' || e.kind === 'gym');

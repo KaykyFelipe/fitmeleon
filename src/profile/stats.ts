@@ -2,6 +2,7 @@ import type { WorkoutModality } from '@/theme';
 // Caminho com extensão: os testes rodam no Node.
 import { countSeries } from '../workouts/combos.ts';
 import { footMeters } from '../workouts/run-kinds.ts';
+import { formatNumber } from '../lib/format.ts';
 import type { Activity } from './types';
 
 /**
@@ -22,8 +23,8 @@ export const startOfWeek = (d: Date) => addDays(d, -((d.getDay() + 6) % 7));
 const volumeKg = (a: Activity) => a.sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
 const total = (list: Activity[], pick: (a: Activity) => number) => list.reduce((sum, a) => sum + pick(a), 0);
 
-const decimal = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-const integer = (n: number) => Math.round(n).toLocaleString('pt-BR');
+const decimal = (n: number) => formatNumber(n, 1);
+const integer = (n: number) => formatNumber(Math.round(n));
 
 export function formatHours(seconds: number): string {
   const minutes = Math.round(seconds / 60);

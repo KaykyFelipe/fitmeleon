@@ -13,6 +13,7 @@ import { HiddenLogo } from '@/components/hidden-logo';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { labelOf, timeAgo, type Post } from '@/feed/post';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, GLIDE, MIN_TOUCH, MODALITIES, MODALITY_COLORS, SNAP, TIME } from '@/theme';
@@ -279,7 +280,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                 <View style={styles.wide}>
                   <Tap style={styles.pill} onPress={() => leave(onReply)} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
                     <Bubble size={20} color={INK} />
-                    {post.comments > 0 && <Text style={styles.number}>{post.comments.toLocaleString('pt-BR')}</Text>}
+                    {post.comments > 0 && <Text style={styles.number}>{formatNumber(post.comments)}</Text>}
                   </Tap>
                 </View>
                 <View style={styles.wide}>
@@ -293,7 +294,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                     accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
                     accessibilityState={{ selected: on }}>
                     <LikeChameleon on={on} taps={taps} size={25} ink={INK} paper={BUTTON} />
-                    {post.likes > 0 && <Text style={styles.number}>{post.likes.toLocaleString('pt-BR')}</Text>}
+                    {post.likes > 0 && <Text style={styles.number}>{formatNumber(post.likes)}</Text>}
                   </Tap>
                 </View>
                 {onShare && (

@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
 import { Pressable } from '@/components/pressable';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Bar, Bars } from '@/profile/panel';
@@ -48,7 +49,7 @@ type Props = {
 /** Doze colunas empilhadas por modalidade; as de antes do período ficam apagadas. Tocar em uma mostra os números dela; tocar de novo volta ao total. */
 export function BarsChart({ data, label, selected, onSelect, describe }: Props) {
   const styles = useStyles();
-  const levels = [data.top, data.top / 2, 0].map((value) => ({ value, text: `${value.toLocaleString('pt-BR')}${value === data.top ? ` ${data.unit}` : ''}` }));
+  const levels = [data.top, data.top / 2, 0].map((value) => ({ value, text: `${formatNumber(value)}${value === data.top ? ` ${data.unit}` : ''}` }));
   const gutter = Math.max(...levels.map((l) => l.text.length)) * 6.5 + 6;
   return (
     <View>

@@ -7,6 +7,7 @@ import { useConnect } from '@/components/health/connect';
 import { ModalityRing } from '@/components/modality-ring';
 import { Pressable } from '@/components/pressable';
 import { useAuth } from '@/lib/auth';
+import { formatNumber } from '@/lib/format';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
@@ -46,7 +47,7 @@ function HealthCard() {
       <View style={styles.flex}>
         <Text style={styles.healthTitle}>{link ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : `Conectar o ${name}`}</Text>
         <Text style={styles.healthText}>
-          {!link ? 'Passos e calorias' : typeof steps === 'number' ? `${steps.toLocaleString('pt-BR')} passos hoje` : 'Ligado'}
+          {!link ? 'Passos e calorias' : typeof steps === 'number' ? `${formatNumber(steps)} passos hoje` : 'Ligado'}
         </Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
@@ -89,7 +90,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         <View style={styles.counts}>
           {counts.map((c) => (
             <View key={c.label} style={styles.count} accessible>
-              <Text style={styles.countValue}>{c.value === null ? '–' : c.value.toLocaleString('pt-BR')}</Text>
+              <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>
               <Text style={styles.countLabel}>{c.label}</Text>
             </View>
           ))}

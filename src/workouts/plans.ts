@@ -1,6 +1,7 @@
 import type { Activity, WodFormat } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
+import { formatNumber, inOrder } from '../lib/format.ts';
 import { sameName } from './catalog.ts';
 import { blockAt, blocksOf, canJoin, fromBlocks, MAX_DROPS, MAX_TOGETHER, seriesOf, spliced } from './combos.ts';
 import { count } from './describe.ts';
@@ -58,7 +59,7 @@ export const RUN_STEPS: PlanExercise[] = [
   { name: 'Desaquecimento', sets: 1, reps: 1, meters: 1000 },
 ];
 
-export const byLetter = (plans: Plan[]) => [...plans].sort((a, b) => a.letter.localeCompare(b.letter) || a.id.localeCompare(b.id));
+export const byLetter = (plans: Plan[]) => [...plans].sort((a, b) => inOrder(a.letter, b.letter) || inOrder(a.id.toLowerCase(), b.id.toLowerCase()));
 
 export const ofSport = (plans: Plan[], modality: WorkoutModality) => plans.filter((p) => p.modality === modality);
 
@@ -93,7 +94,7 @@ export function daysAgo(date: Date, now: Date): string {
 
 /** "400 m", "12 km", "1,5 km" */
 export const distance = (meters: number) =>
-  meters < 1000 ? `${meters} m` : `${(meters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
+  meters < 1000 ? `${meters} m` : `${formatNumber(meters / 1000, 1)} km`;
 
 export const totalMeters = (exercises: PlanExercise[]) => exercises.reduce((n, e) => n + e.sets * (e.meters ?? 0), 0);
 

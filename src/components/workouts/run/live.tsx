@@ -8,7 +8,7 @@ import type { IconName } from '@/components/onboarding/controls';
 import { LiveMap } from '@/components/map/run-map';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
-import { formatDuration } from '@/lib/format';
+import { formatDuration, formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
@@ -148,7 +148,7 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
           <Text style={styles.hint}>
             {session.interrupted
               ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
-              : `Faltam ${left.toLocaleString('pt-BR')} m para o km ${next}`}
+              : `Faltam ${formatNumber(left)} m para o km ${next}`}
           </Text>
           {message && (
             <Text style={styles.message} accessibilityRole="alert">

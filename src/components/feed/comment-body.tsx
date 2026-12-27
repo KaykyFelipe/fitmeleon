@@ -6,6 +6,7 @@ import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { timeAgo, type Comment, type Post } from '@/feed/post';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
@@ -75,7 +76,7 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
             accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'} o comentário de ${comment.name}. ${count(comment.likes, 'curtida', 'curtidas')}`}
             accessibilityState={{ selected: on }}>
             <LikeChameleon on={on} taps={taps} size={21} />
-            {comment.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{comment.likes.toLocaleString('pt-BR')}</Text>}
+            {comment.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{formatNumber(comment.likes)}</Text>}
           </Tap>
           <Tap
             style={styles.action}
@@ -83,7 +84,7 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
             onPress={onReply}
             accessibilityLabel={`Responder a ${comment.name}. ${count(comment.replies, 'resposta', 'respostas')}`}>
             <Bubble size={16.5} />
-            {comment.replies > 0 && <Text style={styles.actionText}>{comment.replies.toLocaleString('pt-BR')}</Text>}
+            {comment.replies > 0 && <Text style={styles.actionText}>{formatNumber(comment.replies)}</Text>}
           </Tap>
         </View>
       </View>

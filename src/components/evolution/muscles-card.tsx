@@ -7,6 +7,7 @@ import { useCard } from '@/components/profile/card';
 import { WhenSeen } from '@/components/profile/seen';
 import { Tap } from '@/components/tap';
 import { BodyMap, type BodyColors } from '@/components/workouts/body-map';
+import { formatNumber } from '@/lib/format';
 import { muscleSets, PERIODS, type Period } from '@/profile/panel';
 import type { Activity } from '@/profile/types';
 import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
@@ -57,7 +58,7 @@ export function MusclesCard({ activities, period }: { activities: Activity[]; pe
                 <Tap key={m} style={styles.item} onPress={() => pick(m)} accessibilityLabel={`${MUSCLES[m]}: ${count(n, 'série', 'séries')}`} aria-selected={m === tapped}>
                   <View style={styles.words}>
                     <Text style={[styles.name, m === tapped && styles.on]}>{MUSCLES[m]}</Text>
-                    <Text style={styles.value}>{n.toLocaleString('pt-BR')}</Text>
+                    <Text style={styles.value}>{formatNumber(n)}</Text>
                   </View>
                   <ShareBar share={seen ? n / most : 0} color={color} delay={Math.min(i, 8) * STAGGER} />
                 </Tap>

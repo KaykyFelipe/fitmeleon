@@ -12,6 +12,7 @@ import { Light } from '@/components/training/light';
 import { LoadBars } from '@/components/training/load-bars';
 import { Thumb } from '@/components/workouts/thumb';
 import { useAuth } from '@/lib/auth';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
 import type { Activity } from '@/profile/types';
@@ -70,7 +71,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
                   bars={workouts.map((w) => ({
                     id: w.id,
                     value: w.value,
-                    text: tons ? (w.value / 1000).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) : w.value.toLocaleString('pt-BR'),
+                    text: tons ? formatNumber(w.value / 1000, 1, 1) : formatNumber(w.value),
                     day: `${w.at.getDate()}/${w.at.getMonth() + 1}`,
                     spoken: `${shortDate(w.at, now)}, ${amount(w.value, unit)}`,
                   }))}
@@ -97,7 +98,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
                         {e.name}
                       </Text>
                       <Text style={card.text}>
-                        {e.from === null ? 'Feito em um destes treinos' : diff === 0 ? amount(e.to, e.unit) : `${e.from.toLocaleString('pt-BR')} para ${amount(e.to, e.unit)}`}
+                        {e.from === null ? 'Feito em um destes treinos' : diff === 0 ? amount(e.to, e.unit) : `${formatNumber(e.from)} para ${amount(e.to, e.unit)}`}
                       </Text>
                     </View>
                     <Text style={[styles.gain, diff > 0 && { color: lift(color, 0.45) }]} maxFontSizeMultiplier={1.2}>

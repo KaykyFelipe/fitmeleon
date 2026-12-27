@@ -49,3 +49,8 @@ test('escolher: os números dos filtros batem com a lista', () => {
   assert.ok(musclesFor('gym', NO_FILTER).every((m) => m.many > 0));
   assert.ok(equipmentFor('gym', NO_FILTER).every((q) => q.many > 0));
 });
+
+test('escolher: a ordem alfabética é a do português, com e sem acento', () => {
+  for (const { names } of [...sectionsFor('gym', NO_FILTER, []), ...sectionsFor('moves', NO_FILTER, [])])
+    assert.deepEqual(names, [...names].sort((a, b) => a.localeCompare(b, 'pt-BR')));
+});

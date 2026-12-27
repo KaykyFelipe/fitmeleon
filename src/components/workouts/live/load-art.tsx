@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import Animated, { FadeInLeft, FadeInRight } from 'react-native-reanimated';
 
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, type PostType, themed, useTheme } from '@/theme';
 import { BAR_KG, platesFor } from '@/workouts/live';
@@ -44,7 +45,7 @@ function barText(kg: number): string {
   const { plates, left } = platesFor(kg);
   if (kg < BAR_KG) return `Menos que uma barra de ${BAR_KG} kg`;
   if (plates.length === 0 && left === 0) return `Só a barra de ${BAR_KG} kg`;
-  const parts = [...plates, ...(left > 0 ? [left] : [])].map((p) => p.toLocaleString('pt-BR'));
+  const parts = [...plates, ...(left > 0 ? [left] : [])].map((p) => formatNumber(p));
   return `Barra de ${BAR_KG} kg e, de cada lado, ${parts.join(' + ')} kg`;
 }
 

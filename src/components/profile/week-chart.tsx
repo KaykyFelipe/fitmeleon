@@ -4,6 +4,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from '
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/components/onboarding/use-svg-id';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { smoothPath } from '@/lib/smooth-path';
 import type { ChartData } from '@/profile/stats';
@@ -57,7 +58,7 @@ export function WeekChart({ data, color, label, duration }: Props) {
             </Svg>
             {levels.map((v) => (
               <Text key={v} style={[styles.axis, { top: y(v) - 8 }]}>
-                {v.toLocaleString('pt-BR')} {data.unit}
+                {formatNumber(v)} {data.unit}
               </Text>
             ))}
             <Animated.View style={[styles.reveal, reveal]}>

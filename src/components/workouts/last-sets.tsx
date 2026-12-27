@@ -7,6 +7,7 @@ import { Holdable } from '@/components/hold/holdable';
 import type { Done, Opened } from '@/components/hold/menu';
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, STAGGER, themed, useTheme } from '@/theme';
@@ -35,7 +36,7 @@ export function LastSets({ index, onOpen, menu, ...props }: Props) {
   );
 }
 
-const load = (kg: number | null) => (kg ? kg.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '–');
+const load = (kg: number | null) => (kg ? formatNumber(kg, 2) : '–');
 const spoken = ({ series, drop, kg, reps }: PastRow) =>
   `Série ${series}${drop ? ', drop-set' : ''}: ${kg === null ? 'ainda não feita, ' : kg > 0 ? `${load(kg)} quilos, ` : ''}${count(reps, 'repetição', 'repetições')}`;
 

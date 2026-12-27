@@ -5,6 +5,7 @@ import { AppState, Platform, Text, View } from 'react-native';
 import { installHealthConnect, useConnect } from '@/components/health/connect';
 import { NoAccess } from '@/components/health/no-access';
 import { Toggle } from '@/components/toggle';
+import { formatNumber } from '@/lib/format';
 import { health } from '@/lib/health';
 import { IOS, PHONE, SOURCE } from '@/lib/steps/device';
 import { samsung } from '@/lib/steps/samsung';
@@ -48,7 +49,7 @@ function Today({ steps, from }: { steps: number | null | undefined; from: string
   return (
     <View style={styles.today} accessible>
       <Text style={[styles.number, { color: known ? modalities.meal.color : undefined }, !known && styles.none]} maxFontSizeMultiplier={1.2}>
-        {known ? steps.toLocaleString('pt-BR') : '–'}
+        {known ? formatNumber(steps) : '–'}
       </Text>
       <View style={styles.words}>
         <Text style={styles.label}>passos hoje</Text>

@@ -2,6 +2,7 @@ import type { Activity } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays, formatHours } from '../profile/stats.ts';
+import { formatNumber } from '../lib/format.ts';
 import { volumeKg } from './describe.ts';
 import { footMeters, isRide, kmh, rideMeters } from './run-kinds.ts';
 
@@ -69,8 +70,8 @@ function measure(kind: Kind, list: Activity[]): number | null {
   }
 }
 
-const integer = (n: number) => Math.round(n).toLocaleString('pt-BR');
-const decimal = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const integer = (n: number) => formatNumber(Math.round(n));
+const decimal = (n: number) => formatNumber(n, 1);
 
 function write(kind: Kind, n: number): [value: string, unit: string] {
   switch (kind) {
