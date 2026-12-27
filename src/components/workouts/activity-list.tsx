@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { useCard } from '@/components/profile/card';
 import type { Activity } from '@/profile/types';
 import { fonts, themed } from '@/theme';

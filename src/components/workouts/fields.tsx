@@ -1,9 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 
 import type { IconName } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { MUSCLES } from '@/workouts/muscles';

@@ -1,10 +1,12 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { HiddenLogo } from '@/components/hidden-logo';
+import { Pressable } from '@/components/pressable';
 import { TIME } from '@/theme';
 import { Drop, menuSize, placeMenu, Shade, type Box, type Option, type Spot, type Top } from './drop';
 import { Lift, type Lifted } from './lift';
@@ -127,7 +129,10 @@ export function HoldMenu({ spot, lifted, menu, options, top, question = null, mi
   if (inside) return <View style={StyleSheet.absoluteFill}>{all}</View>;
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (sheet ? done() : close())}>
-      <GestureHandlerRootView style={styles.fill}>{all}</GestureHandlerRootView>
+      <GestureHandlerRootView style={styles.fill}>
+        {all}
+        <HiddenLogo />
+      </GestureHandlerRootView>
     </Modal>
   );
 }

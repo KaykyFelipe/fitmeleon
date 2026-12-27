@@ -1,6 +1,7 @@
 // Caminho direto: os testes rodam no Node, que não conhece o atalho `@/`.
 import { formatHours } from '../profile/stats.ts';
 import type { Activity } from '@/profile/types';
+import { formatNumber } from '../lib/format.ts';
 import { blockAt, blocksOf, comboName, countSeries } from './combos.ts';
 import { isRide, kmh, kmhText } from './run-kinds.ts';
 
@@ -27,8 +28,8 @@ export function shortDate(date: Date, now: Date): string {
 }
 
 export const volumeKg = (a: Activity) => a.sets.reduce((sum, s) => sum + s.reps * s.weightKg, 0);
-export const kg = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} kg`;
-export const count = (n: number, one: string, many: string) => `${n.toLocaleString('pt-BR')} ${n === 1 ? one : many}`;
+export const kg = (n: number) => `${formatNumber(n, 2)} kg`;
+export const count = (n: number, one: string, many: string) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
 /** "Ombros, tríceps e lombar" */
 export function joinNames(names: string[]): string {
@@ -62,7 +63,7 @@ export function activityLine(a: Activity): string {
       case 'run': {
         const meters = a.run?.distanceM ?? 0;
         return [
-          meters > 0 && `${(meters / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`,
+          meters > 0 && `${formatNumber(meters / 1000, 1)} km`,
           time,
           meters > 0 && a.durationS > 0 && rate(a),
         ];

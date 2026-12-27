@@ -7,7 +7,8 @@ import Animated, {
 
 import { useReduceMotion } from '@/lib/motion';
 import { MOVE_ART, STEPS, type MoveArt, type Pair } from '@/workouts/move-art';
-import { AT_REST, CYCLE, moveAt } from '@/workouts/move-time';
+import { AT_REST, CYCLE, moveAt, moveFrames } from '@/workouts/move-time';
+import { MoveSprite } from './move-sprite';
 
 /** Os quadros ficam em folhas, quatro por linha. */
 const COLUMNS = 4;
@@ -16,8 +17,11 @@ const FULL = 200;
 /** O relógio com "menos movimento" ligado: a figura fica no fim do exercício, a posição que mais explica. */
 const STILL = -1;
 
-/** Relógio do movimento, de 0 a 1 sem parar. Uma tela usa um só para todos os manequins. Com `active` falso, fora da tela, ele para, e depois segue de onde estava. */
-export function useMoveClock(active = true): SharedValue<number> {
+/** `value` vai de 0 a 1 sem parar. No Android ele fica parado: lá o manequim conta o próprio tempo, e só precisa saber se está ativo. */
+export type MoveClock = { value: SharedValue<number>; active: boolean };
+
+/** Relógio do movimento. Uma tela usa um só para todos os manequins. Com `active` falso, fora da tela, ele para, e depois segue de onde estava. */
+export function useMoveClock(active = true): MoveClock {
   const reduce = useReduceMotion();
   const clock = useSharedValue(reduce ? STILL : 0);
   useEffect(() => {
@@ -25,7 +29,7 @@ export function useMoveClock(active = true): SharedValue<number> {
       clock.set(STILL);
       return;
     }
-    if (!active) return;
+    if (!active || MoveSprite) return;
     const from = Math.max(0, clock.get());
     clock.set(
       withSequence(
@@ -36,7 +40,7 @@ export function useMoveClock(active = true): SharedValue<number> {
     );
     return () => cancelAnimation(clock);
   }, [active, clock, reduce]);
-  return clock;
+  return { value: clock, active };
 }
 
 type LayersProps = { art: Pair; color: string; width: number; height: number; onReady?: () => void; later?: boolean };
@@ -124,6 +128,23 @@ function Moving({ art, color, size, clock, full, still }: MovingProps) {
   );
 }
 
+const arts = new Map<string, MoveArt | undefined>();
+function artOf(id: string): MoveArt | undefined {
+  if (!arts.has(id)) arts.set(id, MOVE_ART[id]?.());
+  return arts.get(id);
+}
+
+const timelines = new Map<string, string>();
+/** A linha do tempo é a mesma para todos os exercícios do mesmo tipo. */
+function timeline({ sheets, loop, turns, down }: MoveArt): string {
+  const kind = { turns, down, long: sheets.length > 2 };
+  const frames = loop ?? STEPS * sheets.length + 1;
+  const key = `${frames} ${JSON.stringify(kind)}`;
+  const ready = timelines.get(key) ?? moveFrames(frames, kind);
+  timelines.set(key, ready);
+  return ready;
+}
+
 type Props = {
   /** O exercício, pelo `id` do catálogo. */
   id: string;
@@ -132,23 +153,35 @@ type Props = {
   /** Lado do quadro, que é quadrado. */
   size: number;
   /** Sem ele, o manequim fica parado: é o das listas. */
-  clock?: SharedValue<number>;
+  clock?: MoveClock;
   /** Usa todos os quadros. Já vale para as grandes; em uma pequena, peça só quando ela estiver sozinha na tela. */
   full?: boolean;
 };
 
-/** O manequim fazendo o exercício no aparelho certo, com os músculos que trabalham acesos na cor da modalidade. */
+/**
+ * O manequim fazendo o exercício no aparelho certo, com os músculos que trabalham acesos na cor da modalidade.
+ * No Android, um componente nativo desenha tudo (modules/fitmeleon-android): as folhas inteiras e o relógio do JavaScript pesavam demais nele.
+ */
 export function MoveFigure({ id, color, size: wanted, clock, full }: Props) {
   const reduce = useReduceMotion();
-  const art = MOVE_ART[id];
+  const art = artOf(id);
   const size = Math.round(wanted);
   if (!art) return null;
   const large = size >= FULL;
+  if (MoveSprite) {
+    const moves = Boolean(clock) && (large || !reduce);
+    return (
+      <MoveSprite
+        poster={moves ? (reduce ? null : art.first) : art.still} sheets={!moves ? [] : reduce ? art.sheets.slice(0, 1) : art.sheets}
+        color={color} frames={moves && !reduce ? timeline(art) : ''} rest={moves ? STEPS : 0} playing={clock?.active ?? false} style={{ ...styles.box, width: size, height: size }}
+      />
+    );
+  }
   return (
     <View style={[styles.box, { width: size, height: size }]}>
       {/* Parada e pequena, a imagem das listas já é nítida. */}
       {clock && (large || !reduce) ? (
-        <Moving key={id} art={art} color={color} size={size} clock={clock} full={full ?? large} still={reduce} />
+        <Moving key={id} art={art} color={color} size={size} clock={clock.value} full={full ?? large} still={reduce} />
       ) : (
         <Layers art={art.still} color={color} width={size} height={size} />
       )}

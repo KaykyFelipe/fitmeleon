@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ComponentRef } from 'react';
-import { BackHandler, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { BackHandler, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, LinearTransition, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import type { Spot } from '@/components/hold/drop';
 import { Cta, TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { Light } from '@/components/training/light';

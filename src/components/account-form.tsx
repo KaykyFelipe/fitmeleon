@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { FirebaseError } from 'firebase/app';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View } from 'react-native';
 
 import { Cta } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
+import { Pressable } from '@/components/pressable';
 import { useAuth } from '@/lib/auth';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 

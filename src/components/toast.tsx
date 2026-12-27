@@ -1,13 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useSyncExternalStore } from 'react';
-import { AccessibilityInfo, Pressable, Text, View } from 'react-native';
+import { AccessibilityInfo, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Glass } from '@/components/glass';
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
+import { floating, fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
 
 type Action = { label: string; onPress: () => void };
 type Notice = { id: number; text: string; color?: string; bad: boolean; action?: Action };
@@ -69,7 +70,7 @@ function Pill({ id, text, color: given, bad, action }: Notice) {
   const words = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, wide.get() * 2 - 0.8)) }));
   return (
     <View style={[styles.place, { top: insets.top + 8 }]}>
-      <Animated.View style={[styles.pill, { borderColor: `${color}88`, boxShadow: `0 0 18px ${color}44, 0 10px 30px ${shadow(0.5)}` }, style]}>
+      <Animated.View style={[styles.pill, { borderColor: `${color}88`, ...floating(`0 0 18px ${color}44, 0 10px 30px ${shadow(0.5)}`) }, style]}>
         <Glass radius={RADIUS} />
         <Pressable style={styles.row} onPress={() => change(null)} accessibilityRole="alert">
           <Animated.View style={[styles.row, words]}>

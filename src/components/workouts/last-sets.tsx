@@ -7,26 +7,24 @@ import { Holdable } from '@/components/hold/holdable';
 import type { Done, Opened } from '@/components/hold/menu';
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, STAGGER, themed, useTheme } from '@/theme';
-import { seriesAt } from '@/workouts/combos';
+import { findExercise } from '@/workouts/catalog';
 import { count, relativeDay } from '@/workouts/describe';
-import { lastTime } from '@/workouts/live';
+import { lastTime, pastRows, type PastRow } from '@/workouts/live';
 import { dropText, type PlanExercise } from '@/workouts/plans';
 import { Thumb } from './thumb';
-
-/** Os papéis saem primeiro; depois os cartões descem de dentro da pasta. */
-const AFTER_PAPERS = 300;
 
 /** `combo` diz com quem ele se faz junto: "Bi-set com rosca direta". */
 type Props = { exercise: PlanExercise; combo: string | null; index: number; history: Activity[]; now: Date; color: string; onOpen: () => void; menu: (opened: Opened, done: Done) => ReactNode };
 
-/** Um exercício da ficha com cada série da última vez. Segurar solta ele da lista e abre as opções. */
+/** Um exercício da ficha, com a carga e as repetições de cada série da última vez. Segurar solta ele da lista e abre as opções. */
 export function LastSets({ index, onOpen, menu, ...props }: Props) {
   const reduce = useReduceMotion();
   return (
-    <Animated.View entering={reduce ? undefined : FadeInUp.duration(260).delay(AFTER_PAPERS + Math.min(index, 5) * STAGGER)}>
+    <Animated.View entering={reduce ? undefined : FadeInUp.duration(220).delay(Math.min(index, 5) * STAGGER)}>
       <Holdable radius={26} preview={() => <Sets {...props} />} menu={menu}>
         {(row) => (
           <Tap onPress={row.tapped(onOpen)} accessibilityHint="Segure para ver as opções">
@@ -38,53 +36,67 @@ export function LastSets({ index, onOpen, menu, ...props }: Props) {
   );
 }
 
-/** A carga em cima, as repetições embaixo. */
+const load = (kg: number | null) => (kg ? formatNumber(kg, 2) : '–');
+const spoken = ({ series, drop, kg, reps }: PastRow) =>
+  `Série ${series}${drop ? ', drop-set' : ''}: ${kg === null ? 'ainda não feita, ' : kg > 0 ? `${load(kg)} quilos, ` : ''}${count(reps, 'repetição', 'repetições')}`;
+
 function Sets({ exercise, combo, history, now, color }: Omit<Props, 'index' | 'onOpen' | 'menu'>) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const last = lastTime(history, exercise.name);
-  const plan = `${count(exercise.sets, 'série', 'séries')} de ${exercise.reps}`;
-  const soft = mix(color, colors.background, 0.82);
-  const loaded = last?.sets.some((s) => s.kg > 0);
+  const rows = pastRows(exercise, last?.sets ?? []);
+  // Só com o peso do corpo, a coluna da carga seria uma fila de traços.
+  const loaded = rows.some((r) => r.kg) || (!last && findExercise(exercise.name)?.equipment !== 'Peso do corpo');
   const light = lift(color, 0.45);
   const drop = dropText(exercise);
-  const load = (kg: number) => (kg > 0 ? kg.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : '–');
   return (
-    <View style={[styles.card, { borderColor: mix(color, colors.background, 0.72) }]}>
+    <View style={styles.box}>
       <View style={styles.top}>
         <Thumb name={exercise.name} color={color} />
         <View style={styles.flex}>
           <Text style={styles.name} numberOfLines={2}>
             {exercise.name}
           </Text>
-          <Text style={styles.text}>{last ? `${plan} · Última vez: ${relativeDay(last.at, now).toLowerCase()}` : `${plan} · Primeira vez`}</Text>
+          <Text style={styles.text}>{last ? `Última vez: ${relativeDay(last.at, now).toLowerCase()}` : 'Primeira vez'}</Text>
           {combo && <Note icon="link-variant" text={combo} color={light} />}
           {drop && <Note icon="arrow-down-bold" text={drop} color={light} />}
         </View>
         <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
       </View>
-      {last && (
-        <View style={styles.sets}>
-          {last.sets.map((s, i) => (
-            <View
-              key={i} style={[styles.set, { backgroundColor: soft }]} accessible
-              accessibilityLabel={`Série ${seriesAt(last.sets, i).series + 1}${s.drop ? ', drop-set' : ''}: ${s.kg > 0 ? `${load(s.kg)} quilos, ` : ''}${count(s.reps, 'repetição', 'repetições')}`}>
-              {loaded && (
-                <Text style={styles.load} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                  {load(s.kg)}
-                  {s.kg > 0 && <Text style={styles.unit}> kg</Text>}
-                </Text>
-              )}
-              <View style={styles.line}>
-                {s.drop && <MaterialCommunityIcons name="arrow-down-bold" size={14} color={light} />}
-                <Text style={loaded ? styles.reps : styles.load} numberOfLines={1} maxFontSizeMultiplier={1.1}>
-                  {loaded ? `× ${s.reps}` : `${s.reps} reps`}
-                </Text>
-              </View>
-            </View>
-          ))}
+      <View style={styles.line} aria-hidden>
+        <Text style={[styles.head, styles.series]} maxFontSizeMultiplier={1.2}>
+          Série
+        </Text>
+        {loaded && (
+          <Text style={[styles.head, styles.cell]} maxFontSizeMultiplier={1.2}>
+            Kg
+          </Text>
+        )}
+        <Text style={[styles.head, styles.cell]} maxFontSizeMultiplier={1.2}>
+          Reps
+        </Text>
+      </View>
+      {rows.map((r, i) => (
+        <View key={i} style={[styles.line, styles.row, i % 2 === 1 && { backgroundColor: mix(color, colors.background, 0.9) }]} accessible accessibilityLabel={spoken(r)}>
+          <View style={styles.series}>
+            {r.drop ? (
+              <MaterialCommunityIcons name="arrow-down-bold" size={16} color={light} />
+            ) : (
+              <Text style={styles.number} maxFontSizeMultiplier={1.2}>
+                {r.series}
+              </Text>
+            )}
+          </View>
+          {loaded && (
+            <Text style={[styles.value, styles.cell, !r.kg && styles.empty]} maxFontSizeMultiplier={1.2}>
+              {load(r.kg)}
+            </Text>
+          )}
+          <Text style={[styles.value, styles.cell, r.kg === null && styles.empty]} maxFontSizeMultiplier={1.2}>
+            {r.reps}
+          </Text>
         </View>
-      )}
+      ))}
     </View>
   );
 }
@@ -100,18 +112,20 @@ const Note = ({ icon, text, color }: { icon: IconName; text: string; color: stri
 };
 
 const useStyles = themed(({ colors }) => ({
-  card: { borderRadius: 26, borderWidth: 1.5, backgroundColor: colors.panel, padding: 10, gap: 8 },
-  top: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  box: { paddingTop: 10, paddingBottom: 14 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, marginBottom: 6 },
   flex: { flex: 1, gap: 1 },
   name: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23, letterSpacing: -0.3, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   note: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   noteText: { flex: 1, fontFamily: fonts.bodyMedium },
-  line: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  sets: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  /** Quatro por linha; com mais séries, a linha de baixo continua no mesmo tamanho. */
-  set: { flexBasis: '21%', flexGrow: 1, maxWidth: '23.5%', minHeight: 50, borderRadius: 14, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 },
-  load: { fontFamily: fonts.title, fontSize: 16, lineHeight: 20, color: colors.text },
-  unit: { fontFamily: fonts.bodyMedium, fontSize: 12, color: colors.lilac },
-  reps: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.lilac },
+  /** De ponta a ponta. Os números da série ficam embaixo do manequim. */
+  line: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16 },
+  row: { minHeight: 42 },
+  head: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 26, textAlign: 'center', color: colors.textSecondary },
+  series: { width: 70, alignItems: 'center', justifyContent: 'center' },
+  cell: { flex: 1, textAlign: 'center' },
+  number: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text },
+  value: { fontFamily: fonts.bodySemiBold, fontSize: 17, lineHeight: 22, color: colors.text, fontVariant: ['tabular-nums'] },
+  empty: { color: colors.textSecondary },
 }));

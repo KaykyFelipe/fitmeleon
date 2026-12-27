@@ -167,6 +167,9 @@
 | 26/12/2026 | O catálogo passa de 109 para 383 exercícios, com o manequim em cada um: supino declinado, máquinas, polia, elástico, fita, argolas, kettlebell, levantamentos olímpicos e aparelhos de aeróbico. | Cliente pediu os exercícios que o Hevy tem. A lista foi montada pelos nomes comuns de academia; nomes, desenhos e textos são nossos |
 | 26/12/2026 | Exercícios para o pescoço ficam de fora, porque o mapa do corpo não tem esse músculo. Também não entraram o levantamento turco e o halo com kettlebell, que ainda não ficaram bons no manequim. | Proposta do desenvolvimento |
 | 26/12/2026 | A busca de exercícios também entende nomes em inglês e apelidos de academia, como "bench press", "serrote" e "avanço". | Proposta do desenvolvimento |
+| 26/12/2026 | A ficha aberta perde a pasta com os papéis: a lista de exercícios ocupa a tela. Cada exercício da Musculação ganha uma tabela com a carga e as repetições da última vez, por série. Substitui a pasta que se abria e os papéis de tocar. | Cliente. As opções de segurar a pasta foram para os três pontos do alto: proposta do desenvolvimento |
+| 26/12/2026 | Todo print sai com a logo no alto, no meio: ela fica atrás da ilha dinâmica do iPhone e do furo da câmera no Android. Onde a logo já aparece, a escondida não repete. | Cliente. No Android ela é só o rosto, do tamanho do furo, porque o sistema não avisa antes do print: proposta do desenvolvimento |
+| 26/12/2026 | O Android ganha um caminho próprio de desenho para os manequins, as animações e as sombras, sem tirar função nem animação. Em celular com até 4 GB de memória, o vidro fica sem desfoque. | Cliente pediu o app liso em qualquer Android; o jeito de fazer é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

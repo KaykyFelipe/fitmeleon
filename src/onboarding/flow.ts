@@ -1,6 +1,7 @@
 /** Regras do onboarding, sem interface: ordem das telas, validações e contas. Testes em flow.test.ts. */
 
 import type { Asked } from '@/lib/steps/types';
+import { formatNumber } from '../lib/format.ts';
 
 export type Sex = 'masculino' | 'feminino' | 'nao_dizer';
 export type Goal = 'perder' | 'ganhar' | 'recomposicao' | 'manter' | 'nao_sei';
@@ -178,7 +179,7 @@ export function projection(a: Pick<Answers, 'weightKg' | 'targetKg' | 'paceKg'>,
 export const LB_PER_KG = 2.20462;
 export function formatWeight(kg: number, unit: Answers['weightUnit']): string {
   if (unit === 'lb') return String(Math.round(kg * LB_PER_KG));
-  return (Math.round(kg * 10) / 10).toLocaleString('pt-BR');
+  return formatNumber(Math.round(kg * 10) / 10);
 }
 
 export function formatHeight(cm: number, unit: Answers['heightUnit']): string {

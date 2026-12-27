@@ -1,12 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeOut, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { frameOf, Holdable } from '@/components/hold/holdable';
+import { Holdable } from '@/components/hold/holdable';
 import type { Done, Opened } from '@/components/hold/menu';
 import type { IconName } from '@/components/onboarding/controls';
 import { Folder } from '@/components/neon';
@@ -19,7 +19,6 @@ import type { Activity } from '@/profile/types';
 import { fonts, GLIDE, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { savePlanOrder } from '@/workouts/plan-store';
 import { planMeta, planSize, reordered, type Plan } from '@/workouts/plans';
-import { launch } from './launch';
 import { erasePlan, PlanMenu, savePlanChange } from './plan-menu';
 
 /** Quanto de cada pasta de trás aparece: o nome inteiro, com a contagem ao lado, antes da orelha da pasta da frente. */
@@ -29,7 +28,7 @@ const BACK = 110;
 const PLAY = 48;
 /** Lugar da orelha. Só a última da pilha, que não tem ninguém atrás, usa a esquerda, embaixo de onde fica o nome. */
 const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
-/** As outras começam a cair, e a tela da ficha já abre com a escolhida no mesmo lugar. */
+/** As outras começam a cair, e a ficha já abre por cima da escolhida. */
 const LEAVE_MS = 130;
 
 /** Largura do botão de excluir e o vão até a pasta que se afastou. */
@@ -122,7 +121,7 @@ function Item({ plan, slot, pile, meta, width, picked, from, drag, sorting, canS
   }, [enter, first, reduce]);
   useEffect(() => {
     if (picked === null || reduce) leave.set(picked === null && !reduce ? withSpring(0, GLIDE) : 0);
-    // A escolhida continua na tela da ficha: aqui ela só espera a outra aparecer por cima.
+    // A escolhida fica no lugar até a ficha aparecer por cima.
     else if (mine) leave.set(withDelay(LEAVE_MS + 40, withTiming(1, { duration: 160 })));
     else leave.set(withDelay(slot * 18, withTiming(1, { duration: 240, easing: Easing.in(Easing.quad) })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -292,7 +291,6 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
   const [wanted, setWanted] = useState<string[] | null>(null);
   const [hand, setHand] = useState<Hand | null>(null);
   const drag = useSharedValue(0);
-  const area = useRef<ComponentRef<typeof View>>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Ao voltar da ficha, as pastas sobem de novo.
   useFocusEffect(
@@ -317,11 +315,9 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
     return rest >= hand.to ? rest + 1 : rest;
   };
 
-  const open = async (plan: Plan) => {
+  const open = (plan: Plan) => {
     if (picked) return;
     if (reduce) return onOpen(plan);
-    const frame = await frameOf(area.current);
-    if (frame) launch(plan.id, { ...frame, y: frame.y + slotOf(plan.id) * STEP, height: FRONT });
     setPicked(plan.id);
     timer.current = setTimeout(() => onOpen(plan), LEAVE_MS);
   };
@@ -353,7 +349,7 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
   };
 
   return (
-    <View ref={area} style={{ height: (pile.length - 1) * STEP + FRONT }} collapsable={false}>
+    <View style={{ height: (pile.length - 1) * STEP + FRONT }}>
       {plans.map((plan) => {
         const slot = slotOf(plan.id);
         const own = pile.findIndex((p) => p.id === plan.id);

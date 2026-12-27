@@ -66,7 +66,7 @@ test('manequim: todo exercício tem as imagens dele, e não sobra imagem sem exe
   const index = readFileSync(new URL('./move-art.ts', import.meta.url), 'utf8');
   const used = new Set<string>();
   for (const e of EXERCISES) {
-    const entry = index.split(`\n  '${e.id}': {\n`)[1]?.split('\n  },')[0];
+    const entry = index.split(`\n  '${e.id}': () => ({\n`)[1]?.split('\n  }),')[0];
     assert.ok(entry, `${e.id} no índice`);
     const images = [...entry.matchAll(/@\/assets\/moves\/([^']+)'/g)].map((m) => m[1]);
     // Cada imagem vem com a mancha do músculo. As folhas de quadros são de uma a três; a primeira pose e a parada, uma de cada.

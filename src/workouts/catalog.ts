@@ -13,9 +13,18 @@ export type Exercise = {
   secondary: Muscle[];
 };
 
+/** Os nomes já comparados. São sempre os mesmos, e tirar acento custa caro quando a busca passa por todo o histórico a cada letra. */
+const KEYS = new Map<string, string>();
+
 /** Compara nomes sem ligar para maiúscula, acento ou espaço a mais. */
-export const sameName = (name: string) =>
-  name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+export function sameName(name: string): string {
+  const known = KEYS.get(name);
+  if (known !== undefined) return known;
+  const key = name.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+  if (KEYS.size > 4000) KEYS.clear();
+  KEYS.set(name, key);
+  return key;
+}
 
 type Row = [name: string, equipment: Equipment, primary: Muscle, ...secondary: Muscle[]];
 
@@ -497,16 +506,22 @@ const ALSO: [part: string, words: string][] = [
   ['corda naval', 'battle rope'], ['caminhada do fazendeiro', 'farmers walk'], ['treno', 'sled push'], ['virada de pneu', 'tire flip'], ['esteira', 'treadmill'], ['bicicleta ergometrica', 'bike spinning'], ['escada', 'stair climber'],
   ['caminhada', 'walking'], ['corrida', 'running'], ['remo', 'rowing'], ['na fita', 'trx'],
 ];
+/** As expressões prontas uma vez só: montar cada uma de novo para cada exercício daria mais de vinte mil. */
+const ALIASES = ALSO.map(([part, words]) => [new RegExp(part), words] as const);
 
 const TEXT = new Map(EXERCISES.map((e) => {
   const name = sameName(e.name);
-  return [e.id, sameName([name, MUSCLES[e.primary], e.equipment, ...ALSO.filter(([part]) => new RegExp(part).test(name)).map(([, words]) => words)].join(' '))] as const;
+  return [e.id, sameName([name, MUSCLES[e.primary], e.equipment, ...ALIASES.filter(([part]) => part.test(name)).map(([, words]) => words)].join(' '))] as const;
 }));
+
+/** O último texto procurado, já em palavras: a busca pergunta o mesmo para o catálogo inteiro. */
+let asked = { typed: '', words: [''] };
 
 /** As palavras digitadas estão no nome, nos outros nomes, no músculo principal ou no equipamento? */
 export function matches(e: Exercise, typed: string): boolean {
+  if (asked.typed !== typed) asked = { typed, words: sameName(typed).split(' ') };
   const text = TEXT.get(e.id) ?? '';
-  return sameName(typed).split(' ').every((w) => text.includes(w));
+  return asked.words.every((w) => text.includes(w));
 }
 
 /** Busca por nome, músculo ou equipamento. Com músculo escolhido, os que têm ele como principal vêm antes. */

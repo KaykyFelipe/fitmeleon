@@ -108,6 +108,17 @@ export function lastTime(history: Activity[], name: string): { at: Date; sets: D
 
 export const lastSets = (history: Activity[], name: string): DoneSet[] => lastTime(history, name)?.sets ?? [];
 
+/** Uma linha da tabela da ficha. `kg` vazio: a série ainda não foi feita. */
+export type PastRow = { series: number; drop: boolean; kg: number | null; reps: number };
+
+/** As séries da ficha com a carga e as repetições da última vez. A série que ainda não foi feita traz só as repetições que a ficha pede. */
+export function pastRows(plan: { sets: number; reps: number }, last: DoneSet[]): PastRow[] {
+  const done = seriesOf(last);
+  return Array.from({ length: Math.max(plan.sets, done.length) }, (_, i): PastRow[] =>
+    done[i] ? done[i].map(({ kg, reps }, k) => ({ series: i + 1, drop: k > 0, kg, reps })) : [{ series: i + 1, drop: false, kg: null, reps: plan.reps }],
+  ).flat();
+}
+
 export const heaviest = (sets: DoneSet[]): DoneSet | undefined =>
   sets.reduce<DoneSet | undefined>((best, s) => (!best || s.kg > best.kg || (s.kg === best.kg && s.reps > best.reps) ? s : best), undefined);
 

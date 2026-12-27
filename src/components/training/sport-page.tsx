@@ -1,7 +1,7 @@
 import { useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -9,7 +9,7 @@ import { Mark } from '@/components/neon/folder';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
-import { MoveFigure, useMoveClock } from '@/components/workouts/move-figure';
+import { MoveFigure, useMoveClock, type MoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
 import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
@@ -46,7 +46,7 @@ const DRAWINGS: Record<WorkoutModality, Drawing> = {
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: SharedValue<number>; onPick: (from: Rect) => void };
+type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: MoveClock; onPick: (from: Rect) => void };
 
 function SportCard({ sport, big, height, line, index, still, clock, onPick }: CardProps) {
   const { modalities } = useTheme();
@@ -150,31 +150,59 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
   );
 }
 
-/** O cartão tocado cresce até tomar a tela, e a cor dele se desfaz sobre a tela do tipo, que já está pronta embaixo. */
-export function Bloom({ color, from, onEnd }: { color: string; from: Rect; onEnd: () => void }) {
+type BloomProps = {
+  color: string;
+  from: Rect;
+  /** A tela do tipo já está montada embaixo. */
+  ready: boolean;
+  /** Já dá para montar a tela do tipo. */
+  onStart: () => void;
+  onEnd: () => void;
+};
+
+/**
+ * O cartão tocado cresce até tomar a tela, e a cor dele se desfaz sobre a tela do tipo. Ele começa antes de ela ser montada:
+ * em celular lento, o toque responde na hora e a cor cobre a espera. Cresce por escala, porque mudar `width` e `height` a cada
+ * quadro faria o Android calcular a tela inteira de novo.
+ */
+export function Bloom({ color, from, ready, onStart, onEnd }: BloomProps) {
   const styles = useStyles();
   const { width, height } = useWindowDimensions();
-  const p = useSharedValue(0);
+  const grown = useSharedValue(0);
+  const faded = useSharedValue(0);
+  const born = useRef(0);
   useEffect(() => {
-    p.set(
-      withTiming(1, { duration: TIME.swap, easing: Easing.linear }, (finished) => {
-        if (finished) scheduleOnRN(onEnd);
-      }),
-    );
-  }, [onEnd, p]);
-  const grow = useAnimatedStyle(() => {
-    // Cresce, freando, até pouco depois da metade do tempo. No resto, a cor se desfaz.
-    const k = 1 - (1 - Math.min(1, p.get() / 0.6)) ** 3;
+    born.current = Date.now();
+    grown.set(withTiming(1, { duration: TIME.swap * 0.6, easing: Easing.out(Easing.cubic) }));
+    const frame = requestAnimationFrame(onStart);
+    return () => cancelAnimationFrame(frame);
+  }, [grown, onStart]);
+  useEffect(() => {
+    if (!ready) return;
+    // Um quadro depois, a tela do tipo já está desenhada. No celular rápido, a cor ainda espera o meio do crescimento.
+    requestAnimationFrame(() => {
+      const wait = Math.max(0, TIME.swap / 2 - (Date.now() - born.current));
+      faded.set(
+        withDelay(
+          wait,
+          withTiming(1, { duration: TIME.swap / 2, easing: Easing.linear }, (finished) => {
+            if (finished) scheduleOnRN(onEnd);
+          }),
+        ),
+      );
+    });
+  }, [faded, onEnd, ready]);
+  const style = useAnimatedStyle(() => {
+    const k = grown.get();
+    const scaleX = 1 + (width / from.width - 1) * k;
+    const scaleY = 1 + (height / from.height - 1) * k;
     return {
-      left: from.x * (1 - k),
-      top: from.y * (1 - k),
-      width: from.width + (width - from.width) * k,
-      height: from.height + (height - from.height) * k,
-      borderRadius: RADIUS * (1 - k),
-      opacity: Math.min(1, (1 - p.get()) * 2),
+      borderRadius: (RADIUS * (1 - k)) / Math.sqrt(scaleX * scaleY),
+      opacity: 1 - faded.get(),
+      transform: [{ translateX: (width / 2 - from.x - from.width / 2) * k }, { translateY: (height / 2 - from.y - from.height / 2) * k }, { scaleX }, { scaleY }],
     };
   });
-  return <Animated.View style={[styles.bloom, { backgroundColor: color }, grow]} />;
+  return <Animated.View style={[styles.bloom, { left: from.x, top: from.y, width: from.width, height: from.height, backgroundColor: color }, style]} />;
 }
 
 const useStyles = themed(({ colors }) => ({

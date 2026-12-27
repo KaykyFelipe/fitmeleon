@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { HiddenLogo } from '@/components/hidden-logo';
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, themed, TIME } from '@/theme';
 
@@ -36,6 +38,7 @@ export function Dialog({ title, text, onClose, children }: Props) {
             </ScrollView>
           </Animated.View>
         </KeyboardAvoidingView>
+        <HiddenLogo />
       </Animated.View>
     </Modal>
   );

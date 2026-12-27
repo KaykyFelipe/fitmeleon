@@ -1,9 +1,6 @@
-import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
-import Svg, { Circle, Defs, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
-import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { fonts, mix, useTheme, type WorkoutModality } from '@/theme';
 
 /** A orelha tem a forma do esporte: halter, relevo do percurso, alça de kettlebell ou telhado. */
@@ -17,8 +14,6 @@ const EAR_WIDTH = 94;
 /** Onde o corpo da pasta começa, embaixo da orelha. */
 const BODY = 20;
 const RADIUS = 18;
-/** Até onde a frente tomba. */
-const OPEN_ANGLE = -62;
 
 /** Quanto do fundo escuro entra na cor. Quanto mais atrás na pilha, mais escura. */
 const FACE = [0, 0.3, 0.52, 0.62, 0.68, 0.73, 0.77];
@@ -77,19 +72,12 @@ type Props = {
   /** Espaço livre à direita do texto, para um botão por cima. */
   gap?: number;
   nameSize?: number;
-  /** 0 fechada, 1 aberta. */
-  open?: SharedValue<number>;
-  /** Papéis: ficam entre o fundo e a frente. */
-  children?: ReactNode;
 };
 
-/** A pasta de uma ficha. A frente tomba presa pela borda de baixo e solta a luz de dentro. */
-export function Folder({ name, meta, note, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize, open, children }: Props) {
+/** A pasta de uma ficha. */
+export function Folder({ name, meta, note, modality, width, height, depth = 0, side = 2, ghost = false, gap = 0, nameSize }: Props) {
   const { colors, shadow, modalities } = useTheme();
   const { color } = modalities[modality];
-  const glow = useSvgId('luz');
-  const closed = useSharedValue(0);
-  const p = open ?? closed;
   const first = depth === 0;
   const last = FACE.length - 1;
   const face = mix(color, colors.background, ghost ? 0.8 : FACE[Math.min(depth, last)]);
@@ -97,14 +85,6 @@ export function Folder({ name, meta, note, modality, width, height, depth = 0, s
   const ink = first && !ghost ? colors.onColor : colors.text;
   const ear = earLeft(side, width);
   const papers = first && !ghost;
-
-  // A frente nunca passa de fechada: inclinada para trás, por pouco que seja, o iPhone a desenha atrás do fundo e dos papéis, e ela some.
-  const front = useAnimatedStyle(() => ({
-    transform: [{ perspective: width * 4.4 }, { rotateX: `${interpolate(p.get(), [0, 1, 1.3], [0, OPEN_ANGLE, OPEN_ANGLE - 7], 'clamp')}deg` }],
-  }));
-  /** A pilha de papéis fechada some enquanto eles saem em leque. */
-  const stack = useAnimatedStyle(() => ({ opacity: interpolate(p.get(), [0.1, 0.5], [1, 0], 'clamp') }));
-  const inside = useAnimatedStyle(() => ({ opacity: interpolate(p.get(), [0, 0.35, 1], [0, 0.5, 1], 'clamp') }));
 
   return (
     <View style={{ width, height }}>
@@ -114,32 +94,14 @@ export function Folder({ name, meta, note, modality, width, height, depth = 0, s
       </Svg>
 
       {papers && (
-        <Animated.View style={[StyleSheet.absoluteFill, stack]}>
-          <Svg width={width} height={70}>
-            <Rect x={16} y={25} width={width - 34} height={40} rx={7} fill="#dcd8e6" transform={`rotate(-0.7 ${width / 2} 30)`} />
-            <Rect x={13} y={28} width={width - 28} height={40} rx={7} fill="#ffffff" />
-          </Svg>
-        </Animated.View>
+        <Svg width={width} height={70} style={StyleSheet.absoluteFill}>
+          <Rect x={16} y={25} width={width - 34} height={40} rx={7} fill="#dcd8e6" transform={`rotate(-0.7 ${width / 2} 30)`} />
+          <Rect x={13} y={28} width={width - 28} height={40} rx={7} fill="#ffffff" />
+        </Svg>
       )}
 
-      {open && (
-        <Animated.View style={[styles.light, { height: height * 1.7, top: -height * 0.7 }, inside]}>
-          <Svg width="100%" height="100%">
-            <Defs>
-              <RadialGradient id={glow} cx="50%" cy="68%" rx="58%" ry="66%">
-                <Stop offset="0" stopColor={color} stopOpacity={0.62} />
-                <Stop offset="1" stopColor={color} stopOpacity={0} />
-              </RadialGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill={`url(#${glow})`} />
-          </Svg>
-        </Animated.View>
-      )}
-
-      {children}
-
-      <Animated.View
-        style={[styles.front, { top: papers ? 35 : 31, backgroundColor: face, boxShadow: `0 -2px 5px ${shadow(0.28)}, inset 0 1px 0 rgba(255, 255, 255, ${papers ? 0.45 : 0.16})` }, front]}>
+      <View
+        style={[styles.front, { top: papers ? 35 : 31, backgroundColor: face, boxShadow: `0 -2px 5px ${shadow(0.28)}, inset 0 1px 0 rgba(255, 255, 255, ${papers ? 0.45 : 0.16})` }]}>
         {papers && (
           <View style={styles.mark}>
             <Mark modality={modality} size={height < 180 ? 136 : 170} />
@@ -163,14 +125,13 @@ export function Folder({ name, meta, note, modality, width, height, depth = 0, s
             {meta}
           </Text>
         )}
-      </Animated.View>
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  light: { position: 'absolute', left: '-12%', right: '-12%', pointerEvents: 'none' },
-  front: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: RADIUS, paddingHorizontal: 18, overflow: 'hidden', transformOrigin: '50% 100%' },
+  front: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: RADIUS, paddingHorizontal: 18, overflow: 'hidden' },
   mark: { position: 'absolute', right: -14, top: -4 },
   name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, flexShrink: 1 },
   /** O nome cede espaço; a contagem fica sempre inteira. */

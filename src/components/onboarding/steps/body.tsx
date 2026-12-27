@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { Pressable } from '@/components/pressable';
+import { formatDay, formatNumber } from '@/lib/format';
 import { clamp, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, type Answers } from '@/onboarding/flow';
 import { GOALS } from '@/onboarding/options';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -240,7 +242,7 @@ export function PaceStep() {
   const level = PACE_LEVELS.find((l) => share <= l.until + 1e-6)!;
   const color = colors[level.tint];
   const unit = answers.weightUnit;
-  const perWeek = (kg: number) => (unit === 'kg' ? kg : kg * LB_PER_KG).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const perWeek = (kg: number) => formatNumber(unit === 'kg' ? kg : kg * LB_PER_KG, 1);
   return (
     <Step eyebrow="No seu tempo" title="Em que ritmo?" cta="Vou nesse ritmo" onCta={() => next({ paceKg: pace })}>
       <Reveal index={2} pop style={styles.center}>
@@ -282,7 +284,7 @@ export function ProjectionStep() {
   const target = answers.targetKg ?? answers.weightKg;
   const losing = target < answers.weightKg;
   const sameYear = result.date.getFullYear() === today.getFullYear();
-  const date = result.date.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', ...(sameYear ? {} : { year: 'numeric' }) });
+  const date = formatDay(result.date, !sameYear);
   const curve = losing ? 'M10 20 C70 70 150 118 290 122' : 'M10 122 C80 112 170 70 290 20';
   const weight = (kg: number) => `${formatWeight(kg, answers.weightUnit)} ${answers.weightUnit}`;
 

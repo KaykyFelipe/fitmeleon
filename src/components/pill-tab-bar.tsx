@@ -2,12 +2,13 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState, type ComponentProps, type ComponentRef, type RefObject } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/glass';
 import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
+import { Pressable } from '@/components/pressable';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';

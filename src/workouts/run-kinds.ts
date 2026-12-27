@@ -1,4 +1,5 @@
 import type { Activity } from '@/profile/types';
+import { formatNumber } from '../lib/format.ts';
 
 /** Tipos de atividade que o GPS grava na área de Corrida (docs/especificacao.md, "Iniciar treino"). Lógica pura. */
 
@@ -33,4 +34,4 @@ export const footMeters = (a: Activity) => (isRide(a) ? 0 : metersOf(a));
 export const rideMeters = (a: Activity) => (isRide(a) ? metersOf(a) : 0);
 
 export const kmh = (meters: number, seconds: number) => (meters / seconds) * 3.6;
-export const kmhText = (n: number) => n.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+export const kmhText = (n: number) => formatNumber(n, 1, 1);

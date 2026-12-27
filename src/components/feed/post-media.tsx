@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
+import { Pressable } from '@/components/pressable';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { mix, TIME, useTheme } from '@/theme';

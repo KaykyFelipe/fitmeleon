@@ -1,6 +1,7 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { distanceM, encodePolyline, type Point } from '../lib/geo.ts';
+import { formatNumber } from '../lib/format.ts';
 import { kindOf, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
 
 /** Contas da corrida, caminhada ou pedalada gravada pelo GPS do celular (docs/especificacao.md, "Iniciar treino"). Lógica pura: hora e tempo em milissegundos, distância em metros. */
@@ -158,7 +159,7 @@ export const rateUnit = (kind: RunKind) => (kind === 'ride' ? 'km/h' : '/km');
 
 /** 4,28. Corta em vez de arredondar: 4,999 ainda não são 5 km. */
 export const kmText = (meters: number) =>
-  (Math.floor(meters / 10) / 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  formatNumber(Math.floor(meters / 10) / 100, 2, 2);
 
 export type Signal = 'searching' | 'weak' | 'good' | 'strong';
 /** Força do sinal pelo raio de erro. */

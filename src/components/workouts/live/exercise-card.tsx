@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRef } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { ZoomIn, type SharedValue } from 'react-native-reanimated';
 
 import type { Spot } from '@/components/hold/drop';
 import type { IconName } from '@/components/onboarding/controls';
 import { TailUnderline } from '@/components/onboarding/handwriting';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { comboName, countSeries, seriesAt } from '@/workouts/combos';
@@ -32,7 +34,7 @@ export type Line = Place & { round: number };
 /** Do alto da tabela até a linha `k`: serve para rolar a tela até ela. */
 export const lineTop = (lines: Line[], k: number, together: boolean) => k * (ROW + ROW_GAP) + (together ? lines[k].round * ROUND_GAP : 0);
 
-export const number = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+export const number = (n: number) => formatNumber(n, 2);
 /** "2 min", "1 min 30 s", "45 s" */
 export const restText = (s: number) => [s >= 60 && `${Math.floor(s / 60)} min`, s % 60 > 0 && `${s % 60} s`].filter(Boolean).join(' ');
 /** Os espaços fixos deixam a quebra só antes do ×, quando não cabe em uma linha. */

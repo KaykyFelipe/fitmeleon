@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { useFlow } from '@/components/neon';
 import { Chip, ChipRow, TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { useCard } from '@/components/profile/card';
+import { formatNumber } from '@/lib/format';
 import { fonts, MIN_TOUCH, STAGGER, themed, useTheme } from '@/theme';
 import { countSeries } from '@/workouts/combos';
 import { count, kg, relativeDay, shortDate } from '@/workouts/describe';
@@ -17,7 +19,7 @@ import { Record } from './record';
 const FIRST = 3;
 const MORE = 5;
 
-const amount = (metric: Metric, value: number) => `${value.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} ${METRICS[metric].unit}`;
+const amount = (metric: Metric, value: number) => `${formatNumber(value, 2)} ${METRICS[metric].unit}`;
 
 /** De onde veio o número: a série, ou quantas séries o treino teve. */
 function origin(metric: Metric, { session }: Point): string | null {

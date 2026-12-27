@@ -2,6 +2,7 @@ import { Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useCard } from '@/components/profile/card';
+import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, themed } from '@/theme';
@@ -41,7 +42,7 @@ export function ExercisesEditor({ value, onChange, history, color }: Props) {
               {value.length > 1 && <IconButton icon="trash-can-outline" label={`Tirar exercício ${n}`} onPress={() => onChange(without(value, e))} />}
             </NameInput>
             {record !== undefined && record > 0 && (
-              <Text style={styles.hint}>Sua maior carga até hoje: {record.toLocaleString('pt-BR')} kg</Text>
+              <Text style={styles.hint}>Sua maior carga até hoje: {formatNumber(record)} kg</Text>
             )}
             <View style={styles.row} aria-hidden>
               <Text style={[styles.head, styles.index]}>Série</Text>

@@ -8,6 +8,7 @@ import { kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe
 import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
 import { pathOf, routeShape } from '../workouts/run-shape.ts';
+import { formatNumber } from '../lib/format.ts';
 
 /** O que é um post e o que um treino leva para dentro dele (docs/especificacao.md, seções 3 e 6). Lógica pura. */
 
@@ -135,7 +136,7 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
         const paced = a.distanceM > 0 && a.durationS > 0;
         const speed = a.kind === 'ride' ? { value: kmhText(kmh(a.distanceM, a.durationS)), label: 'km/h' } : { value: pace(a.distanceM, a.durationS).replace('/km', ''), label: 'ritmo /km' };
         return [
-          a.distanceM > 0 && { value: `${(a.distanceM / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`, label: 'distância' },
+          a.distanceM > 0 && { value: `${formatNumber(a.distanceM / 1000, 1)} km`, label: 'distância' },
           paced && speed,
           time,
         ];
@@ -143,7 +144,7 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
       case 'gym':
         return [
           a.volumeKg >= 1000
-            ? { value: `${(a.volumeKg / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} t`, label: 'carga' }
+            ? { value: `${formatNumber(a.volumeKg / 1000, 1)} t`, label: 'carga' }
             : a.volumeKg > 0 && { value: kg(a.volumeKg), label: 'carga' },
           time,
           a.sets > 0 && { value: String(a.sets), label: a.sets === 1 ? 'série' : 'séries' },

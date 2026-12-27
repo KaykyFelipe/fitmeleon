@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { Platform, Pressable, Share, Text, View, type GestureResponderEvent } from 'react-native';
+import { Platform, Share, Text, View, type GestureResponderEvent } from 'react-native';
 
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { deletePost } from '@/feed/data';
 import { useLike } from '@/feed/likes';
 import { labelOf, shareText, type Post } from '@/feed/post';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { isDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -236,7 +238,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
             accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
             accessibilityState={{ selected: on }}>
             <LikeChameleon on={on} taps={taps} size={23} />
-            {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{post.likes.toLocaleString('pt-BR')}</Text>}
+            {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{formatNumber(post.likes)}</Text>}
           </Tap>
           <Tap
             style={styles.action}
@@ -244,7 +246,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
             onPress={onReply}
             accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
             <Bubble size={17.5} />
-            {post.comments > 0 && <Text style={styles.actionText}>{post.comments.toLocaleString('pt-BR')}</Text>}
+            {post.comments > 0 && <Text style={styles.actionText}>{formatNumber(post.comments)}</Text>}
           </Tap>
           {canShare && (mine || post.visibility === 'public') && (
             <Tap style={styles.action} hitSlop={3} onPress={onShare} accessibilityLabel="Compartilhar">

@@ -1,5 +1,6 @@
 // Caminho com extensão: os testes rodam no Node, que não conhece o atalho `@/`.
 import { scaleOf } from '../workouts/progress.ts';
+import { formatNumber, inOrder } from '../lib/format.ts';
 import type { Period, Span } from './panel.ts';
 
 /** Contas do registro de peso (docs/especificacao.md, seção 3). O app guarda sempre em quilos. */
@@ -20,7 +21,7 @@ const round = (n: number, places: number) => Math.round(n * 10 ** places) / 10 *
 export const toUnit = (kg: number, unit: WeightUnit) => round(unit === 'lb' ? kg * LB_PER_KG : kg, 1);
 export const toKg = (value: number, unit: WeightUnit) => round(unit === 'lb' ? value / LB_PER_KG : value, 2);
 
-export const numberText = (value: number) => value.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+export const numberText = (value: number) => formatNumber(value, 1);
 export const weightText = (kg: number, unit: WeightUnit) => `${numberText(toUnit(kg, unit))} ${unit}`;
 
 /** "+0,4 kg", "−1,2 kg" ou "igual". A conta usa os números que aparecem na tela, para eles sempre baterem. */
@@ -37,7 +38,7 @@ export function dateOf(day: string): Date {
 /** Junta o peso do começo aos registros. No mesmo dia, vale o registro. */
 export function mergeStart(entries: Weight[], start: Weight | null): Weight[] {
   const all = start && !entries.some((e) => e.day === start.day) ? [...entries, start] : entries;
-  return [...all].sort((a, b) => a.day.localeCompare(b.day));
+  return [...all].sort((a, b) => inOrder(a.day, b.day));
 }
 
 export type WeightPoint = {

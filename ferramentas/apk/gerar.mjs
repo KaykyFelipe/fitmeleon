@@ -59,7 +59,7 @@ function acharCmake(sdk) {
 /** Cria ou atualiza a pasta android/. Recria do zero quando a configuração ou as bibliotecas mudaram, ou se a última vez falhou. */
 function prepararAndroid(limpo) {
   const resumo = createHash('sha256');
-  for (const nome of ['app.json', 'package-lock.json']) resumo.update(readFileSync(join(RAIZ, nome)));
+  for (const nome of ['app.json', 'package.json', 'package-lock.json']) resumo.update(readFileSync(join(RAIZ, nome)));
   const origem = resumo.digest('hex');
   const igual = existsSync(ORIGEM) && readFileSync(ORIGEM, 'utf8') === origem;
   const expo = join(RAIZ, 'node_modules', 'expo', 'bin', 'cli');

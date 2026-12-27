@@ -1,12 +1,14 @@
 import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, SlideInDown, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Glass } from '@/components/glass';
+import { HiddenLogo } from '@/components/hidden-logo';
 import { Perch } from '@/components/perch';
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, SNAP, themed, TIME, useTheme } from '@/theme';
 
@@ -43,6 +45,7 @@ export function Sheet({ visible, onClose, ...props }: Props) {
       {/* Uma janela é outra árvore de toques: sem isto, o Android não entende o gesto de puxar. */}
       <GestureHandlerRootView style={styles.fill}>
         <SheetBody onClose={onClose} {...props} />
+        <HiddenLogo />
       </GestureHandlerRootView>
     </Modal>
   );

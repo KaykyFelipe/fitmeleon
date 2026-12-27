@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { noAccessText } from '@/components/health/no-access';
 import { RouteOverview } from '@/components/map/run-map';
+import { Pressable } from '@/components/pressable';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { notify } from '@/components/toast';
 import { formatDate, formatDistance, formatDuration, formatPace } from '@/lib/format';

@@ -6,6 +6,7 @@ import type { Muscle } from '../workouts/muscles.ts';
 import { METRICS, metricsOf, pointsOf, trained } from '../workouts/progress.ts';
 import { footMeters, kindOf, rideMeters, RUN_KIND_ORDER, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
 import { SPORTS } from '../workouts/sports.ts';
+import { formatNumber } from '../lib/format.ts';
 import { addDays, CHART, formatHours, niceTop, startOfWeek } from './stats.ts';
 import type { Activity } from './types';
 
@@ -95,7 +96,7 @@ export type Bars = {
   format: (value: number) => string;
 };
 
-const decimal = (n: number) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const decimal = (n: number) => formatNumber(n, 1);
 /** 90 minutos viram "1h30"; as outras medidas são o número com a unidade. */
 const formatOf = (modality: WorkoutModality | null) => (value: number) => {
   if (modality === null) return formatHours(value * 3600);

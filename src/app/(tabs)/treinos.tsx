@@ -30,7 +30,7 @@ import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
-import { fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { useRunning } from '@/workouts/live-store';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
@@ -340,7 +340,9 @@ export default function TreinosScreen() {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const sport = useOpenSport();
-  const [bloom, setBloom] = useState<{ color: string; from: Rect } | null>(null);
+  const [bloom, setBloom] = useState<{ sport: WorkoutModality; from: Rect } | null>(null);
+  const picked = bloom?.sport;
+  const start = useCallback(() => picked && chooseSport(picked), [picked]);
   const end = useCallback(() => setBloom(null), []);
   const { width } = useWindowDimensions();
   const pull = useSharedValue(0);
@@ -365,8 +367,8 @@ export default function TreinosScreen() {
     return { display: pull.get() > 0 ? 'flex' : 'none', opacity: 0.35 + 0.65 * k, transform: [{ translateX: (k - 1) * width * 0.24 }] };
   }, [sport, width]);
   const pick = (next: WorkoutModality, from: Rect) => {
-    if (!reduce) setBloom({ color: modalities[next].color, from });
-    chooseSport(next);
+    if (reduce) chooseSport(next);
+    else if (!bloom) setBloom({ sport: next, from });
   };
   return (
     <View style={styles.screen}>
@@ -376,7 +378,7 @@ export default function TreinosScreen() {
         </Animated.View>
       )}
       {sport && <SportArea key={sport} sport={sport} pull={pull} onPull={onPull} />}
-      {bloom && <Bloom {...bloom} onEnd={end} />}
+      {bloom && <Bloom color={modalities[bloom.sport].color} from={bloom.from} ready={sport !== null} onStart={start} onEnd={end} />}
     </View>
   );
 }
@@ -385,7 +387,7 @@ const useStyles = themed(({ colors, shadow }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   flexOnly: { flex: 1 },
   /** Tapa a página dos tipos, que fica por baixo. */
-  area: { backgroundColor: colors.background, boxShadow: `-8px 0 28px ${shadow(0.35)}` },
+  area: { backgroundColor: colors.background, ...floating(`-8px 0 28px ${shadow(0.35)}`) },
   flex: { flex: 1, gap: 2 },
   column: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   discs: { marginTop: 6 },

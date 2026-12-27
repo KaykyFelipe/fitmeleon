@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
@@ -12,6 +13,7 @@ import { Record } from '@/components/workouts/progress/record';
 import { RouteOverview } from '@/components/map/run-map';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { useAuth } from '@/lib/auth';
+import { formatNumber } from '@/lib/format';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
@@ -28,7 +30,7 @@ import { deleteWorkout } from '@/workouts/save';
 function numbers(a: Activity): { label: string; value: string }[] {
   const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
   if (a.run) {
-    list.unshift({ label: 'Distância', value: `${(a.run.distanceM / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km` });
+    list.unshift({ label: 'Distância', value: `${formatNumber(a.run.distanceM / 1000, 1)} km` });
     if (a.run.distanceM > 0 && a.durationS > 0) list.push({ label: isRide(a) ? 'Velocidade' : 'Ritmo', value: rate(a) });
     if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
   }
@@ -170,7 +172,7 @@ export default function AtividadeScreen() {
             {activity.moves.map((m, i) => (
               <View key={i} style={styles.line}>
                 <Text style={[styles.set, styles.flex]}>{m.name}</Text>
-                {m.reps !== null && <Text style={styles.reps}>{m.reps.toLocaleString('pt-BR')} reps</Text>}
+                {m.reps !== null && <Text style={styles.reps}>{formatNumber(m.reps)} reps</Text>}
               </View>
             ))}
           </View>

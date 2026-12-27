@@ -1,13 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Blur } from '@/components/glass';
+import { Pressable } from '@/components/pressable';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { GLIDE, SNAP, themed, TIME } from '@/theme';
+import { floating, GLIDE, SNAP, themed, TIME } from '@/theme';
 import { LINE, PAD, Shade, type Box, type Room, type Spot } from './drop';
 
 export type Frame = { x: number; y: number; width: number; height: number };
@@ -185,13 +186,12 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label
     const between = (a: number, b: number) => a + (b - a) * t;
     const scale = between(first, size);
     return {
-      left: between(frame.x, room.left),
-      top: between(frame.y, top.get()),
       height: Math.max(0, between(frame.height / first, tall.get() / size)),
       borderRadius: loose ? 0 : between(radius, CARD_RADIUS / size),
       // Voltando, ele se desfaz em cima do post, que já está lá embaixo.
       opacity: place.get() === null ? 0 : reduce ? open.get() * away : Math.min(1, away * 2.4),
-      transform: [{ scale }],
+      // O lugar também vai por aqui: mudar `left` e `top` a cada quadro faria o Android calcular a tela inteira de novo.
+      transform: [{ translateX: between(frame.x, room.left) }, { translateY: between(frame.y, top.get()) }, { scale }],
     };
   });
 
@@ -220,7 +220,7 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label
 
 const useStyles = themed(({ colors, shadow }) => ({
   fill: { flex: 1 },
-  card: { position: 'absolute', overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, boxShadow: `0 22px 60px ${shadow(0.6)}` },
+  card: { position: 'absolute', left: 0, top: 0, overflow: 'hidden', transformOrigin: 'top left', backgroundColor: colors.lifted, ...floating(`0 22px 60px ${shadow(0.6)}`) },
   bare: { backgroundColor: 'transparent' },
   loose: { backgroundColor: 'transparent', boxShadow: 'none', overflow: 'visible' },
   /** Fica solto do cartão, que corta o que não cabe: assim dá para medir a altura inteira. */

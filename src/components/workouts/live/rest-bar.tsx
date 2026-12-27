@@ -1,11 +1,13 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Pressable, Text, Vibration, View } from 'react-native';
+import { Text, Vibration, View } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
+import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, mix, themed, TIME, useTheme } from '@/theme';
 import { clockText, type LiveSession } from '@/workouts/live';
+import { Draining } from './draining';
 
 type Props = {
   rest: NonNullable<LiveSession['rest']>;
@@ -23,7 +25,7 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
   const { colors } = useTheme();
   const barStyles = useBarStyles();
   const reduce = useReduceMotion();
-  const { endsAt, total } = rest;
+  const { endsAt } = rest;
   const [now, setNow] = useState(Date.now);
   const paused = typeof rest.left === 'number';
   const left = rest.left ?? Math.max(0, endsAt - now);
@@ -43,15 +45,12 @@ export function RestBar({ rest, color, slim, onChange, onPause, onResume, onEnd 
 
   // Arredonda para cima: o zero só aparece quando acabou.
   const clock = clockText(Math.ceil(left / 1000) * 1000);
-  const share = Math.min(1, left / 1000 / total);
   return (
     <Animated.View
       entering={reduce ? undefined : SlideInDown.duration(TIME.swap)}
       exiting={reduce ? undefined : SlideOutDown.duration(TIME.fade)}
       style={[barStyles.bar, slim && barStyles.slim, { backgroundColor: mix(color, colors.ink, 0.3) }]}>
-      <Animated.View
-        style={[barStyles.fill, { backgroundColor: color, width: `${share * 100}%` }, !reduce && { transitionProperty: 'width', transitionDuration: 200, transitionTimingFunction: 'linear' }]}
-      />
+      <Draining rest={rest} color={color} />
       <Pressable
         style={[barStyles.time, slim && barStyles.line]} onPress={paused ? onResume : onPause} accessibilityRole="button"
         accessibilityLabel={`${paused ? 'Descanso pausado' : 'Descanso'}: ${clock}. ${paused ? 'Continuar' : 'Pausar'}`}>
@@ -87,7 +86,6 @@ export function Small({ label, spoken, onPress, strong = false }: { label: strin
 export const useBarStyles = themed(({ colors }) => ({
   bar: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 72, borderRadius: 36, paddingLeft: 20, paddingRight: 12, overflow: 'hidden' },
   slim: { height: 48, borderRadius: 24, paddingRight: 2 },
-  fill: { position: 'absolute', left: 0, top: 0, bottom: 0 },
   time: { flex: 1, minHeight: MIN_TOUCH, justifyContent: 'center' },
   line: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 8 },
   label: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: -3 },

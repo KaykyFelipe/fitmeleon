@@ -2,10 +2,11 @@ import { BlurMask, Canvas, Circle, Fill, Group, LinearGradient, Path, RoundedRec
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { StyleSheet, useWindowDimensions } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Pressable } from '@/components/pressable';
 import { back, both, lerp, out, part, shake, there } from '@/components/streak/pace';
 import { haptic } from '@/lib/haptics';
 import { BEAT, CUT, EDGES, EYE, GLASS, LEAVES, LEFT, MIDDLE, NIGHT, PUPIL, RAINBOW, RIGHT, SMILE, SPREAD, TAIL, UNIT } from './drawing';

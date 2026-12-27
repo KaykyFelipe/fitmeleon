@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Svg, { Line } from 'react-native-svg';
 
 import { Gas, NeonCanvas, useFlow, useLight } from '@/components/neon';
+import { Pressable } from '@/components/pressable';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { smoothPath } from '@/lib/smooth-path';
@@ -85,7 +87,7 @@ export function ProgressChart({ points, color, lines, now, edgeName = (at) => sh
             </Svg>
             {lines.map((v) => (
               <Text key={v} style={[styles.axis, { top: y(v) - 8 }]} aria-hidden>
-                {v.toLocaleString('pt-BR')}
+                {formatNumber(v)}
               </Text>
             ))}
             {at.length > 1 && <NeonLine path={smoothPath(at)} width={width} color={color} />}
