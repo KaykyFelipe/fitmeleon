@@ -29,15 +29,11 @@ type Tracker = ReturnType<typeof createTracker>;
 const home = createTracker();
 const others = createTracker();
 
-const follow = (tracker: Tracker) => (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-  const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
-  tracker.set(nextTrack(tracker.get(), contentOffset.y, contentSize.height - layoutMeasurement.height));
-};
-
-/** Use no `onScroll` do feed do Início. */
-export const trackHomeScroll = follow(home);
+/** Conta a rolagem do feed do Início: `y` é onde ela está e `max`, até onde ela vai. */
+export const trackHomeScroll = (y: number, max: number) => home.set(nextTrack(home.get(), y, max));
 /** Use no `onScroll` das outras abas. */
-export const trackScroll = follow(others);
+export const trackScroll = ({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }: NativeSyntheticEvent<NativeScrollEvent>) =>
+  others.set(nextTrack(others.get(), contentOffset.y, contentSize.height - layoutMeasurement.height));
 
 /** Trocar de aba mostra tudo de novo. A página nova pode já estar rolada: o primeiro aviso dela só diz onde ela está. */
 export function resetScroll() {
