@@ -23,10 +23,12 @@ type Props = {
   /** Quem acende este mural é a pessoa. Sem isto, só o desenho e o texto. */
   onLight?: () => void;
   color?: string;
+  /** Falso enquanto ninguém o vê: a tentativa de acender espera a pessoa chegar. */
+  awake?: boolean;
 };
 
 /** Mural sem posts: um post desenhado em tubos apagados, que falha tentando ligar e espera alguém acender. */
-export function DarkMural({ title, text, onLight, color: given }: Props) {
+export function DarkMural({ title, text, onLight, color: given, awake = true }: Props) {
   const { colors } = useTheme();
   const color = given ?? colors.action;
   const styles = useStyles();
@@ -36,7 +38,7 @@ export function DarkMural({ title, text, onLight, color: given }: Props) {
 
   // Uma vez só por visita: tenta duas vezes, não firma e apaga.
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !awake) return;
     light.set(
       withDelay(
         500,
@@ -46,7 +48,8 @@ export function DarkMural({ title, text, onLight, color: given }: Props) {
         ),
       ),
     );
-  }, [light, reduce]);
+    return () => light.set(0);
+  }, [awake, light, reduce]);
 
   const enter = (i: number) => (reduce ? undefined : FadeInDown.duration(260).delay(120 + i * STAGGER));
   return (

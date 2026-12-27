@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 
-import { BehindGlass, newTarget } from '@/components/glass';
+import { BehindGlass, LIQUID, newTarget } from '@/components/glass';
+import { LiquidTabs } from '@/components/liquid-tabs';
 import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
@@ -10,16 +11,21 @@ import { useTheme } from '@/theme';
 import { NO_ACCOUNT, screenOpening, takeComeback, useRun } from '@/workouts/run-store';
 import { useSportSync } from '@/workouts/sport';
 
-/** Início, Treinos, Dieta, Evolução e Perfil, na ordem da barra. Uma tela se dissolve na outra. */
+/** Início, Treinos, Dieta, Evolução e Perfil. No iPhone com iOS 26 ou superior, a barra é a da Apple, de vidro líquido. */
 export default function TabsLayout() {
-  const { colors } = useTheme();
-  const reduce = useReduceMotion();
   const { user } = useAuth();
   useSportSync(user?.uid);
   const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
   useEffect(() => {
     if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));
   }, [ready]);
+  return LIQUID ? <LiquidTabs /> : <PillTabs />;
+}
+
+/** Android, navegador e iPhone mais antigo: a barra do app. Uma tela se dissolve na outra. */
+function PillTabs() {
+  const { colors } = useTheme();
+  const reduce = useReduceMotion();
   const [targets] = useState(() => ({ index: newTarget(), treinos: newTarget(), dieta: newTarget(), evolucao: newTarget(), perfil: newTarget() }));
   return (
     <BehindGlass>

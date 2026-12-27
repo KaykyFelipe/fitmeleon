@@ -62,8 +62,9 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 ## 3. Telas
 
 ### Início
-- **Topo:** logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. A barrinha verde desliza até a aba ativa. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
-- **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando.
+- **Topo:** logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
+- **Trocar de página:** tocar no nome ou deslizar para os lados. As três páginas ficam lado a lado e andam com o dedo, e a barrinha verde acompanha. Passando de um terço da tela, ou com um gesto rápido, a troca vale; antes disso, volta. Na primeira e na última, a página resiste. Cada uma guarda onde a pessoa parou.
+- **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando. No iPhone com iOS 26 ou superior, quem encolhe a barra é o sistema, e o Novo post fica no lugar.
 - **Ao rolar para cima:** tudo volta, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
 - **Tocar em Início com o Início aberto** volta ao topo do feed. Já no topo, busca posts novos.
 - **Puxar para atualizar:** no topo de Para você, Seguindo ou Explorar, arrastar a página para baixo desenha o camaleão da logo, pequeno, traço a traço: as folhas sobem do queixo, o rabo se enrola, a boca sorri e o olho abre. Com ele inteiro, o celular vibra uma vez, e soltar busca de novo; soltar antes desfaz o desenho e não busca. Enquanto busca, as cores andam pela pele, uma luz dá a volta no rosto e ele olha de um lado para o outro. No fim, pisca e o vão se fecha. Quem desceu a página no meio da busca não vê os posts pularem. Sem resposta em 10 segundos, um aviso pede para conferir a internet, e os posts que já estavam na tela continuam.
@@ -465,7 +466,7 @@ No claro, as cores das modalidades são mais fechadas, para o texto colorido con
 - **Abertura do app:** 2,2 segundos, sempre no escuro, nos dois modos. O celular mostra o rosto com os tubos apagados, e a animação começa nesse mesmo desenho: a luz corre pelos tubos, a pele muda de cor, o olho abre, as anilhas batem dos dois lados, ele faz uma repetição e a pessoa entra no app pela pupila dele. O app carrega por trás; se demorar mais, ele espera olhando em volta. Um toque pula para o fim. Com "Reduzir movimento" ligado, não há animação.
 - **Papel continua papel:** as folhas da ficha são brancas nos dois modos, com tinta escura.
 - **Área de toque:** no mínimo 44 × 44.
-- **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. Usa Liquid Glass no iPhone (iOS 26 ou superior); no Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo translúcido, escuro ou claro conforme o modo, e um fio de luz na borda; no Android 11 ou anterior, e nos de até 4 GB de memória, só o fundo translúcido. A aba ativa acende, ícone e nome.
+- **Barra inferior:** cápsula flutuante com cinco abas, ícone e nome, 64 de altura e 16 de margem lateral. **No iPhone com iOS 26 ou superior, ela é a barra da própria Apple, em Liquid Glass:** uma bolha de vidro marca a aba, segue o dedo que desliza de uma aba para outra, entorta os ícones por baixo e abre a aba onde o dedo solta. Os ícones, os nomes e as cores são os do app. Nas versões anteriores do iOS, a barra não tem Liquid Glass. No Android 12 ou superior, no iPhone mais antigo e no navegador, desfoque com fundo translúcido, escuro ou claro conforme o modo, e um fio de luz na borda; no Android 11 ou anterior, e nos de até 4 GB de memória, só o fundo translúcido. A aba ativa acende, ícone e nome.
 - **Vidro:** forra o que flutua por cima do conteúdo: a barra, o menu "…" e a pergunta de excluir, o campo de comentar, a escolha de modalidade, os avisos, as folhas que sobem de baixo, os painéis dos filtros e a doca da escolha de exercícios. No iPhone com iOS 26 ou superior é o Liquid Glass do sistema, sem tinta do app: vale o que a pessoa escolheu nos Ajustes do aparelho (mais transparente ou mais opaco, Reduzir Transparência). No Android 12 ou superior, no iPhone mais antigo e no navegador, é um desfoque com a cor do modo e um fio na borda. No Android 11 ou anterior, nos de até 4 GB de memória e nos avisos do Android, o fundo é quase fechado, sem desfoque.
 - **Cor do dia:** a aba ativa tem a cor do último treino de hoje. Sem treino, verde. A aba do treino é a exceção: aberta, tem sempre a cor do tipo.
 
@@ -497,6 +498,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 
 | Momento | Comportamento |
 |---|---|
+| Trocar de página no Início | Acompanha o dedo e assenta com mola, sem passar do lugar. No toque, 320 ms |
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
 | Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
@@ -612,7 +614,7 @@ Garmin Connect: depois da versão 1
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Sons | `expo-audio` | Só para tocar os sons do app, sem pedir o microfone. Os arquivos saem de `ferramentas/sons/gerar.py` |
 | Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |
-| Barra inferior | Barra própria sobre o Expo Router | A barra nativa segue o visual do sistema, e não a pílula do v4 |
+| Barra inferior | No iOS 26 ou superior, a nativa (`expo-router/native-tabs`), em `src/components/liquid-tabs.tsx`. Nos outros, a do app, em `src/components/pill-tab-bar.tsx` | A bolha de vidro que segue o dedo só existe na barra da Apple. Precisa do Xcode 26 ou mais novo para compilar |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |

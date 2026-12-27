@@ -179,6 +179,9 @@
 | 27/12/2026 | Puxar o Início para baixo busca posts novos, com uma animação que se forma com o dedo. | Cliente; referências: X e Fitfolio |
 | 27/12/2026 | A animação é o camaleão da logo, pequeno, que muda de cor enquanto busca. | Cliente pediu a identidade do app e um tamanho menor; o desenho é proposta do desenvolvimento |
 | 27/12/2026 | Tocar em Início já no topo também busca posts novos. | Cliente pediu um botão de recarregar; usar a própria aba é proposta do desenvolvimento |
+| 27/12/2026 | No Início, deslizar para os lados troca entre Para você, Seguindo e Explorar. | Cliente |
+| 27/12/2026 | No iPhone com iOS 26 ou superior, a barra de baixo é a da Apple, com a bolha de vidro que segue o dedo. Nas versões anteriores, fica a barra do app, sem Liquid Glass. | Cliente; referência: Apple Music |
+| 27/12/2026 | Nessa barra, o Novo post não desce ao rolar, para nunca cobrir uma aba. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

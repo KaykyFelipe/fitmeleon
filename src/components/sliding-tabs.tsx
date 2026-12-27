@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
@@ -14,24 +14,27 @@ type Props<T extends string> = {
   hidden?: boolean;
   /** Letra de título, no topo do Início. */
   titled?: boolean;
+  /** Páginas que deslizam com o dedo: a barrinha acompanha onde elas estão. Sem isto, ela anda sozinha até a ativa. */
+  position?: SharedValue<number>;
 };
 
 const BAR = 48;
 
 /** Abas de texto do Início e do Perfil. A barrinha verde desliza até a ativa em 320 ms. */
-export function SlidingTabs<T extends string>({ tabs, active, onChange, hidden = false, titled = false }: Props<T>) {
+export function SlidingTabs<T extends string>({ tabs, active, onChange, hidden = false, titled = false, position }: Props<T>) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const [width, setWidth] = useState(0);
   const index = tabs.indexOf(active);
-  const position = useSharedValue(index);
+  const own = useSharedValue(index);
+  const at = position ?? own;
 
   useEffect(() => {
-    position.set(withTiming(index, { duration: reduce ? 0 : TIME.swap, easing: Easing.out(Easing.cubic) }));
-  }, [index, position, reduce]);
+    own.set(withTiming(index, { duration: reduce ? 0 : TIME.swap, easing: Easing.out(Easing.cubic) }));
+  }, [index, own, reduce]);
 
   const tabWidth = width / tabs.length;
-  const bar = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * tabWidth + (tabWidth - BAR) / 2 }] }));
+  const bar = useAnimatedStyle(() => ({ transform: [{ translateX: at.get() * tabWidth + (tabWidth - BAR) / 2 }] }));
 
   return (
     <View style={styles.tabs} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
