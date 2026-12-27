@@ -8,6 +8,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, typ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { Face } from '@/components/face';
 import { ClosedGlass } from '@/components/glass';
 import { HiddenLogo } from '@/components/hidden-logo';
 import { Tap } from '@/components/tap';
@@ -16,6 +17,7 @@ import { labelOf, timeAgo, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
+import { useFace } from '@/profile/faces';
 import { fonts, GLIDE, MIN_TOUCH, MODALITIES, MODALITY_COLORS, SNAP, TIME } from '@/theme';
 import { count } from '@/workouts/describe';
 import type { Spot } from '@/components/hold/drop';
@@ -79,6 +81,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const [shown, setShown] = useState(true);
   const [spot, setSpot] = useState<Spot | null>(null);
   const [taps, setTaps] = useState(0);
+  const face = useFace(post.authorId);
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
 
   const open = useSharedValue(0);
@@ -255,9 +258,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
             <Animated.View style={[styles.stack, { paddingBottom: Math.max(insets.bottom, 14) }, current.covered && styles.over, controls]}>
               <View style={styles.who}>
                 <View style={[styles.face, { borderColor: color }]} aria-hidden>
-                  <Text style={styles.letter} maxFontSizeMultiplier={1}>
-                    {post.name.charAt(0).toUpperCase()}
-                  </Text>
+                  <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
                 </View>
                 <View style={styles.names}>
                   <Text style={styles.name} numberOfLines={1}>
@@ -387,7 +388,6 @@ const styles = StyleSheet.create({
   over: { backgroundColor: 'rgba(0, 0, 0, 0.6)', boxShadow: '0 -14px 30px 14px rgba(0, 0, 0, 0.6)' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   face: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: BUTTON },
-  letter: { fontFamily: fonts.title, fontSize: 16, lineHeight: 21, color: INK },
   names: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: INK },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 5 },

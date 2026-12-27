@@ -25,6 +25,7 @@ import { PostHead } from './post-head';
 import { PostMedia, RADIUS } from './post-media';
 import { PostMenu } from './post-menu';
 import { Replies } from './replies';
+import { MyWorkoutSheet } from './my-workout-sheet';
 import { workoutIcon } from './workout-chip';
 import { WorkoutSheet } from './workout-sheet';
 
@@ -75,9 +76,12 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
           error: 'Não deu para copiar. Confira a internet e tente de novo.',
         }[copy]
       : null;
-  const seePlans = () => {
-    setCopy(null);
+  const leaveWorkout = () => {
     setSeeing(false);
+    setCopy(null);
+  };
+  const seePlans = () => {
+    leaveWorkout();
     chooseSport('gym');
     router.navigate('/treinos');
   };
@@ -152,7 +156,13 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
         )}
       </Held>
       {/* Fora da área de toque: o que se toca nela não abre o post. */}
-      {seeing && attachment && <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={() => (setSeeing(false), setCopy(null))} />}
+      {seeing &&
+        attachment &&
+        (mine ? (
+          <MyWorkoutSheet uid={uid} postId={post.id} attachment={attachment} color={color} copy={plans} onClose={leaveWorkout} />
+        ) : (
+          <WorkoutSheet attachment={attachment} color={color} copy={plans} onClose={leaveWorkout} />
+        ))}
     </>
   );
 }
@@ -204,7 +214,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
   return (
     <Pressable style={({ pressed }) => [styles.row, !linked && !last && styles.end, pressed && onOpen && styles.pressed]} onPress={tapped(onOpen)} accessible={false}>
       <View style={styles.side}>
-        <Avatar name={post.name} color={color} />
+        <Avatar id={post.authorId} name={post.name} color={color} />
         {linked && <View style={styles.link} />}
       </View>
       <View style={styles.content}>

@@ -1,15 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import Mapbox, { Camera, CircleLayer, LineLayer, MapView, ShapeSource, SymbolLayer } from '@rnmapbox/maps';
 import type { FeatureCollection, Position } from 'geojson';
-import { memo, useEffect, useRef, useState, type ComponentProps } from 'react';
+import { memo, useEffect, useEffectEvent, useRef, useState, type ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Tap } from '@/components/tap';
 import { RouteTail } from '@/components/workouts/run/route-tail';
-import { fitRoute, kmPoints, MAP_STYLE, ROUTE_LINE, splitRoute, type Point } from '@/lib/geo';
+import { fitRoute, kmPoints, MAP_STYLE, ROUTE_LINE, SATELLITE_STYLE, splitRoute, type Point } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { MIN_TOUCH, themed, useTheme } from '@/theme';
-import type { LiveMapProps, RouteOverviewProps } from './run-map.types';
+import type { ExploreMapProps, LiveMapProps, RouteOverviewProps } from './run-map.types';
 
 export const HAS_MAP = MAPBOX_TOKEN !== '';
 if (HAS_MAP) {
@@ -88,6 +88,21 @@ const KmMarks = memo(
   },
   (a, b) => a.points.length === b.points.length && a.points.at(-1)?.km === b.points.at(-1)?.km && a.color === b.color,
 );
+
+/** Onde começou e onde terminou. */
+function Ends({ from, to, color }: { from: Point; to: Point; color: string }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      <ShapeSource id="largada" shape={dots([from])}>
+        <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
+      </ShapeSource>
+      <ShapeSource id="chegada" shape={dots([to])}>
+        <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
+      </ShapeSource>
+    </>
+  );
+}
 
 /** Mapa de ruas da corrida, na tela inteira. A faixa cresce a cada passo. */
 export function LiveMap({ segments, color, here, top, bottom, locked = false, label }: LiveMapProps) {
@@ -169,7 +184,7 @@ export function LiveMap({ segments, color, here, top, bottom, locked = false, la
 
 /** O percurso inteiro sobre o mapa, parado: resumo e detalhe da atividade. Ocupa todo o espaço que recebe. */
 export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
-  const { colors, dark } = useTheme();
+  const { dark } = useTheme();
   const styles = useStyles();
   const [box, setBox] = useState<{ width: number; height: number } | null>(null);
   const { missing, drawn, events } = useStreets();
@@ -202,17 +217,66 @@ export function RouteOverview({ segments, color, label }: RouteOverviewProps) {
           {view && <Camera centerCoordinate={at(view.center)} zoomLevel={view.zoom} animationMode="none" animationDuration={0} />}
           <Band id="percurso" segments={segments} color={color} version={all.length} />
           <KmMarks points={kmPoints(segments)} color={color} />
-          <ShapeSource id="largada" shape={dots([all[0]])}>
-            <CircleLayer id="largada-ponto" style={{ circleRadius: 5, circleColor: colors.background, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
-          </ShapeSource>
-          <ShapeSource id="chegada" shape={dots([all[all.length - 1]])}>
-            <CircleLayer id="chegada-ponto" style={{ circleRadius: 6, circleColor: color, circleStrokeWidth: 3, circleStrokeColor: colors.text }} />
-          </ShapeSource>
+          <Ends from={all[0]} to={all[all.length - 1]} color={color} />
         </MapView>
       )}
       {drawn && (
         <View style={[StyleSheet.absoluteFill, !missing && styles.cover]}>
           <RouteTail segments={segments} color={color} label={label} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** O percurso na tela inteira, para arrastar e aproximar. Abre enquadrado e volta ao lugar quando `fit` muda. */
+export function ExploreMap({ segments, color, top, bottom, satellite, trimmed, fit, onMove, label }: ExploreMapProps) {
+  const { dark } = useTheme();
+  const styles = useStyles();
+  const camera = useRef<Camera>(null);
+  const [box, setBox] = useState<{ width: number; height: number } | null>(null);
+  const { missing, drawn, events } = useStreets();
+  const all = segments.flat();
+  const view = box && all.length > 0 ? fitRoute(all, { width: box.width, height: Math.max(1, box.height - top - bottom), pad: 38 }) : null;
+  const place = view && {
+    centerCoordinate: at(view.center),
+    zoomLevel: view.zoom,
+    padding: { paddingTop: top, paddingBottom: bottom, paddingLeft: 0, paddingRight: 0 },
+  };
+  const back = useEffectEvent(() => {
+    if (place) camera.current?.setCamera({ ...place, animationMode: 'easeTo', animationDuration: 500 });
+  });
+  useEffect(() => {
+    if (fit > 0) back();
+  }, [fit]);
+  return (
+    <View style={StyleSheet.absoluteFill} onLayout={({ nativeEvent: { layout } }) => setBox({ width: layout.width, height: layout.height })}>
+      {!missing && place && (
+        <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
+          <MapView
+            style={styles.fill}
+            styleURL={`mapbox://styles/${satellite ? SATELLITE_STYLE : MAP_STYLE[dark ? 'dark' : 'light']}`}
+            {...events}
+            projection="mercator"
+            // Dentro de uma janela do Android, a outra superfície aparece por baixo de tudo.
+            surfaceView={false}
+            scaleBarEnabled={false}
+            compassEnabled={false}
+            pitchEnabled={false}
+            rotateEnabled={false}
+            logoPosition={{ bottom: bottom + 10, left: 14 }}
+            attributionPosition={{ bottom: bottom + 8, left: 104 }}
+            onCameraChanged={(state) => state.gestures.isGestureActive && onMove()}>
+            <Camera ref={camera} defaultSettings={place} maxZoomLevel={20} />
+            <Band id="percurso" segments={segments} color={color} version={all.length} />
+            {!trimmed && <KmMarks points={kmPoints(segments)} color={color} />}
+            {!trimmed && <Ends from={all[0]} to={all[all.length - 1]} color={color} />}
+          </MapView>
+        </View>
+      )}
+      {drawn && (
+        <View style={[StyleSheet.absoluteFill, styles.cover, { paddingTop: top, paddingBottom: bottom }]}>
+          <RouteTail segments={segments} color={color} marks={!trimmed} label={label} />
         </View>
       )}
     </View>

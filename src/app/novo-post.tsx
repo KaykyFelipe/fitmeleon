@@ -223,7 +223,7 @@ export default function NovoPostScreen() {
 
       <ScrollView style={styles.flex} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
         <View style={styles.side}>
-          <Avatar name={author.name} color={color} size={FACE} />
+          <Avatar id={uid} name={author.name} color={color} size={FACE} />
           <Wire key={type} color={color} style={styles.wire} />
         </View>
         <View style={styles.main}>

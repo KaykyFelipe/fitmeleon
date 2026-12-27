@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,7 +10,7 @@ import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
-import { RouteOverview } from '@/components/map/run-map';
+import { RouteCard } from '@/components/map/route-explorer';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
@@ -23,9 +23,11 @@ import { countSeries, seriesAt } from '@/workouts/combos';
 import { comboText, kg, rate, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
 import { useRoute } from '@/workouts/route';
+import { exerciseId } from '@/workouts/progress';
+import { recordsOf } from '@/workouts/records';
 import { isRide, kindOf } from '@/workouts/run-kinds';
 import { deleteWorkout } from '@/workouts/save';
-
+import { kcalText, useBurned } from '@/workouts/use-burned';
 
 function numbers(a: Activity): { label: string; value: string }[] {
   const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
@@ -40,7 +42,6 @@ function numbers(a: Activity): { label: string; value: string }[] {
     list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
   }
   if (a.rounds) list.push({ label: 'Rounds', value: String(a.rounds) });
-  if (a.calories !== null) list.push({ label: 'Calorias', value: `${a.calories} kcal` });
   return list;
 }
 
@@ -56,7 +57,7 @@ function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[]; joi
 }
 
 export default function AtividadeScreen() {
-  const { colors, modalities } = useTheme();
+  const { colors, lift, modalities } = useTheme();
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
@@ -68,6 +69,8 @@ export default function AtividadeScreen() {
 
   const activity = activities.status === 'ready' ? activities.value.find((a) => a.id === id) : undefined;
   const route = useRoute(user?.uid, activity);
+  const calories = useBurned(user?.uid, activity);
+  const records = useMemo(() => (activity && activities.status === 'ready' ? recordsOf(activity, activities.value) : []), [activities, activity]);
 
   if (!activity) {
     return (
@@ -87,6 +90,12 @@ export default function AtividadeScreen() {
   const { color } = modalities[activity.modality];
   const exercises = byExercise(activity.sets);
   const d = activity.startAt;
+  const all = [...numbers(activity), ...(calories && calories !== 'weight' ? [{ label: 'Calorias', value: `${kcalText(calories)} kcal` }] : [])];
+  /** A série que passou de todas em repetições ganha o troféu uma vez só. */
+  const longest = (g: { name: string; sets: WorkoutSet[] }) => {
+    const best = records.find((r) => r.kind === 'reps' && exerciseId(r.exercise) === exerciseId(g.name));
+    return best ? g.sets.findIndex((s) => s.weightKg === best.weightKg && s.reps === best.reps) : -1;
+  };
 
   const remove = async () => {
     if (!user) return;
@@ -118,17 +127,23 @@ export default function AtividadeScreen() {
 
         {route.length > 0 && (
           <View style={styles.route}>
-            <RouteOverview segments={route} color={color} label="Mapa do percurso" />
+            <RouteCard segments={route} color={color} title={activity.title || activityLabel(activity)} numbers={all} />
           </View>
         )}
 
         <View style={[card.box, styles.numbers]}>
-          {numbers(activity).map((n) => (
+          {all.map((n) => (
             <View key={n.label} style={styles.number}>
               <Text style={styles.label}>{n.label}</Text>
               <Text style={styles.value}>{n.value}</Text>
             </View>
           ))}
+          {calories === 'weight' && (
+            <Pressable style={({ pressed }) => [styles.number, pressed && styles.pressed]} hitSlop={8} onPress={() => router.push('/peso')} accessibilityRole="button" accessibilityLabel="Informar o peso para calcular as calorias">
+              <Text style={styles.label}>Calorias</Text>
+              <Text style={[styles.ask, { color: lift(color, 0.25) }]}>Informar peso</Text>
+            </Pressable>
+          )}
           {activity.wod?.record && <Record color={color} />}
         </View>
 
@@ -160,7 +175,8 @@ export default function AtividadeScreen() {
                 <Text style={styles.set}>
                   {s.reps} {s.weightKg > 0 ? `× ${kg(s.weightKg)}` : s.reps === 1 ? 'repetição' : 'repetições'}
                 </Text>
-                {s.record && <Record color={color} />}
+                {s.record && <Record color={color} text="Carga" />}
+                {longest(g) === j && <Record color={color} text="Série" />}
               </View>
             ))}
           </View>
@@ -217,6 +233,7 @@ const useStyles = themed(({ colors }) => ({
   number: { gap: 2 },
   label: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   value: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.text },
+  ask: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 25 },
   exercise: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   link: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: MIN_TOUCH, marginVertical: -10 },
   pressed: { opacity: 0.7 },

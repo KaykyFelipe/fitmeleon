@@ -35,6 +35,7 @@ export function useDemo(): boolean {
 export const DEMO_PROFILE: Profile = {
   name: 'Diego',
   bio: 'Corrida, musculação e crossfit. Treinando para a primeira meia maratona.',
+  photoUrl: null,
   privateAccount: false,
   followers: 1284,
   following: 312,

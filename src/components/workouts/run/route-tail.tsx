@@ -51,11 +51,13 @@ type Props = {
   /** Com quem corre na ponta. `paused` deixa o ponto quieto. */
   runner?: 'moving' | 'paused';
   thick?: number;
+  /** Sem os quilômetros: no percurso de um post faltam as pontas, e os números sairiam do lugar. */
+  marks?: boolean;
   label: string;
 };
 
 /** O percurso é a cauda do camaleão: enrolada na largada, cresce com a corrida. Ocupa todo o espaço que recebe. */
-export function RouteTail({ segments, color, runner, thick = 8, label }: Props) {
+export function RouteTail({ segments, color, runner, thick = 8, marks = true, label }: Props) {
   const { lift } = useTheme();
   const styles = useStyles();
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -81,7 +83,7 @@ export function RouteTail({ segments, color, runner, thick = 8, label }: Props) 
               <Path key={i} d={p.d} stroke={light} strokeWidth={p.width * 0.34} />
             ))}
           </Svg>
-          {shape.marks.map((m) => (
+          {(marks ? shape.marks : []).map((m) => (
             <KmMark key={m.km} {...m} color={color} />
           ))}
           {runner && <Runner {...shape.end} color={color} moving={runner === 'moving'} />}

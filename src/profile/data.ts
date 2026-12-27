@@ -11,6 +11,7 @@ import { WOD_FORMATS, type Activity, type Profile } from './types';
 
 /** Bastam para o gráfico e para a sequência; acima disso, o servidor vai guardar os totais prontos (etapa 4). */
 const MAX_ACTIVITIES = 1000;
+export const OUR_FILES = 'https://firebasestorage.googleapis.com/';
 
 export const text = (v: unknown): string => (typeof v === 'string' ? v : '');
 export const list = (v: unknown): DocumentData[] => (Array.isArray(v) ? v.filter((x) => x && typeof x === 'object') : []);
@@ -60,9 +61,13 @@ function toActivity(id: string, d: DocumentData): Activity | null {
   };
 }
 
+/** Só entra imagem guardada no nosso Storage: um endereço de fora contaria a alguém quem abriu o app. */
+export const toPhotoUrl = (v: unknown): string | null => (text(v).startsWith(OUR_FILES) ? text(v) : null);
+
 const toProfile = (d: DocumentData): Profile => ({
   name: text(d.name),
   bio: text(d.bio),
+  photoUrl: toPhotoUrl(d.photoUrl),
   privateAccount: d.privateAccount === true,
   followers: num(d.counts?.followers) ?? 0,
   following: num(d.counts?.following) ?? 0,
@@ -135,7 +140,7 @@ export function useOnboardingName(uid: string | undefined): string {
   return found && found.uid === uid ? found.name : '';
 }
 
-export type ProfileEdit = Pick<Profile, 'name' | 'bio' | 'privateAccount'>;
+export type ProfileEdit = Pick<Profile, 'name' | 'bio' | 'photoUrl' | 'privateAccount'>;
 
 export async function saveProfile(uid: string, edit: ProfileEdit, exists: boolean) {
   const ref = doc(firebase().db, 'users', uid);
@@ -147,7 +152,6 @@ export async function saveProfile(uid: string, edit: ProfileEdit, exists: boolea
   await setDoc(ref, {
     ...edit,
     username: null,
-    photoUrl: null,
     timeZone,
     defaultPostVisibility: null,
     counts: { activities: 0, followers: 0, following: 0 },

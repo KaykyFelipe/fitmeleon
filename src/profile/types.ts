@@ -47,6 +47,8 @@ export type Activity = {
 export type Profile = {
   name: string;
   bio: string;
+  /** Endereço da foto no Firebase Storage. */
+  photoUrl: string | null;
   privateAccount: boolean;
   followers: number;
   following: number;

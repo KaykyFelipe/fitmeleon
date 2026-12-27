@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { RouteOverview } from '@/components/map/run-map';
+import { RouteCard } from '@/components/map/route-explorer';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { TextButton } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
@@ -63,7 +63,12 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
         </View>
         <View style={[styles.route, longest && styles.below]}>
           {track.length > 1 ? (
-            <RouteOverview segments={segments(track)} color={color} label={`Mapa do percurso, ${km} quilômetros`} />
+            <RouteCard
+              segments={segments(track)}
+              color={color}
+              title={runActivity(session).title}
+              numbers={[{ label: 'km', value: km }, { label: 'tempo', value: time }, { label: rateUnit(kind), value: pace }]}
+            />
           ) : (
             <Text style={styles.empty}>O GPS não achou pontos suficientes para mostrar o percurso.</Text>
           )}

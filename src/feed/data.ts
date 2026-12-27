@@ -5,7 +5,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
-import { list, num, remote, text, type Loaded, type Remote } from '@/profile/data';
+import { list, num, OUR_FILES, remote, text, type Loaded, type Remote } from '@/profile/data';
 import { isDemo, useDemo } from '@/profile/demo';
 import { MODALITY_ORDER } from '@/profile/stats';
 import { WOD_FORMATS } from '@/profile/types';
@@ -68,7 +68,7 @@ function toPost(snap: DocumentSnapshot): Post | null {
     attachment: toAttachment(d.attachment),
     photos: list(d.media)
       .map((m) => ({ url: text(m.url), path: text(m.path), width: num(m.width) ?? 1, height: num(m.height) ?? 1 }))
-      .filter((m) => m.url.startsWith('https://firebasestorage.googleapis.com/')),
+      .filter((m) => m.url.startsWith(OUR_FILES)),
     likes: Math.max(0, num(d.likeCount) ?? 0),
     comments: Math.max(0, num(d.commentCount) ?? 0),
     at,

@@ -58,7 +58,7 @@ Publique também as regras de acesso, uma vez e sempre que elas mudarem. Sem iss
 ```bash
 npx firebase deploy --only firestore:rules,firestore:indexes
 ```
-As fotos dos posts precisam também do Storage ativo, que pede o plano Blaze (veja `docs/como-rodar.md`). Sem ele, dá para postar sem foto:
+As fotos dos posts e a foto de perfil precisam também do Storage ativo, que pede o plano Blaze (veja `docs/como-rodar.md`). Sem ele, dá para postar sem foto e usar o perfil só com a inicial do nome:
 ```bash
 npx firebase deploy --only storage
 ```
