@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
+import { BarTouch } from '@/components/apple-bar';
 import { DarkMural } from '@/components/feed/dark-mural';
 import { FeedPage } from '@/components/feed/feed-page';
 import { Sweep } from '@/components/feed/sweep';
@@ -99,6 +100,8 @@ export default function HomeScreen() {
           ))}
         </Animated.View>
       </GestureDetector>
+      {/* Tocar na barra recolhida abre tudo de novo, mesmo que o iPhone não troque de aba. */}
+      <BarTouch onBarTouch={resetScroll} />
       {lit && !reduce && <Sweep color={modalities[lit.type].color} onEnd={calm} />}
     </View>
   );

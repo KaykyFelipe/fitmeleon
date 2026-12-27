@@ -5,6 +5,7 @@ import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDel
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { Mark } from '@/components/neon/folder';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { modalityLabel } from '@/components/profile/modality-picker';
@@ -146,6 +147,7 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
       {sportOrder(done, now, last).map((s, i) => (
         <SportCard key={s} sport={s} big={i === 0} height={i === 0 ? Math.round(small * BIG) : small} line={lineOf(s)} index={i} still={still} clock={clock} onPick={(from) => onPick(s, from)} />
       ))}
+      <ClearEdge />
     </ScrollView>
   );
 }

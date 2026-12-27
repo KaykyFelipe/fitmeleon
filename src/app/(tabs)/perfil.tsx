@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { useCard } from '@/components/profile/card';
@@ -107,6 +108,7 @@ export default function PerfilScreen() {
             )}
           </>
         )}
+        <ClearEdge />
       </ScrollView>
     </ScrollSignal.Provider>
   );

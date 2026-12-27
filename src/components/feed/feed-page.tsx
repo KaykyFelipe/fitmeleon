@@ -4,6 +4,7 @@ import { AccessibilityInfo, View, type FlatList } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown, useAnimatedRef } from 'react-native-reanimated';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { PostCard } from '@/components/feed/post-card';
 import { PullFace } from '@/components/feed/pull-face';
 import { usePull } from '@/components/feed/use-pull';
@@ -72,6 +73,7 @@ export function FeedPage({ active, posts, uid, now, fresh, refresh, empty }: Pro
           <PostCard post={item} uid={uid} now={new Date(Math.max(now, item.at.getTime()))} />
         </Animated.View>
       )}
+      ListHeaderComponent={ClearEdge}
       ListEmptyComponent={empty(visit)}
       style={styles.list}
       contentContainerStyle={{ paddingTop: top + SLOT, paddingBottom: bottom }}

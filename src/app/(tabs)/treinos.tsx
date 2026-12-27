@@ -7,6 +7,7 @@ import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSpring,
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { Dialog, DialogOption } from '@/components/dialog';
 import { useConnect } from '@/components/health/connect';
 import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
@@ -328,6 +329,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
               <Choice {...free} color={color} onPress={improvise} />
             </Sheet>
           )}
+          <ClearEdge />
         </ScrollView>
       </Animated.View>
     </GestureDetector>

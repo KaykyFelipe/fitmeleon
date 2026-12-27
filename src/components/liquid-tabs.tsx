@@ -4,10 +4,11 @@ import { NativeTabs, type NativeTabsProps } from 'expo-router/native-tabs';
 import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { resetScroll, useHiddenByScroll } from '@/components/hide-on-scroll';
+import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { FAB_GAP, LIVE_GAP, NewPostButton, NO_POST, TABS, useBarTop } from '@/components/pill-tab-bar';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
+import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
 import { useTheme } from '@/theme';
 import { useMinimized } from '@/workouts/live-store';
@@ -39,6 +40,7 @@ export function LiquidTabs() {
   const away = useHiddenByScroll();
   const live = useMinimized();
   const top = useBarTop();
+  const collapse = useCollapse(useHomeCompact());
 
   useEffect(resetScroll, [current]);
 
@@ -47,6 +49,10 @@ export function LiquidTabs() {
       <NativeTabs
         {...LAZY}
         tintColor={dayColor}
+        // Sem fundo nem fio: atrás do vidro só passa a página.
+        backgroundColor="transparent"
+        shadowColor="transparent"
+        blurEffect="none"
         // Só no Início a barra encolhe ao rolar para baixo, como nos outros aparelhos.
         minimizeBehavior={current === 'index' ? 'onScrollDown' : 'never'}
         screenListeners={({ route }) => ({
@@ -79,7 +85,7 @@ export function LiquidTabs() {
       </NativeTabs>
       <View style={styles.above}>
         <LiveBar bottom={top + LIVE_GAP} />
-        <NewPostButton color={colors.action} bottom={top + FAB_GAP} lift={live ? LIVE_BAR : 0} away={away || NO_POST.includes(current)} />
+        <NewPostButton color={colors.action} bottom={top + FAB_GAP} lift={live ? LIVE_BAR : 0} collapse={collapse} away={away || NO_POST.includes(current)} />
       </View>
     </View>
   );
