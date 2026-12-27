@@ -10,7 +10,7 @@ export type Target = RefObject<ComponentRef<typeof View> | null>;
 export const newTarget = (): Target => createRef<ComponentRef<typeof View>>();
 
 /** O iPhone com iOS 26 ou superior desenha o vidro sozinho. */
-const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
+export const LIQUID = Platform.OS === 'ios' && isLiquidGlassAvailable() && isGlassEffectAPIAvailable();
 /** No Android 11 ou anterior, e nos celulares de entrada, o desfoque pesa: fica só o fundo, quase fechado. */
 const CAN_BLUR = Platform.OS !== 'android' || (Platform.Version >= 31 && !MODEST);
 

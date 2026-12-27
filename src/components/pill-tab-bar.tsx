@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Glass } from '@/components/glass';
+import { Glass, LIQUID } from '@/components/glass';
 import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { Pressable } from '@/components/pressable';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
@@ -20,8 +20,8 @@ import { leaveSport, useOpenSport } from '@/workouts/sport';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
-/** Ícone e nome de cada aba. A ordem vem das telas em `(tabs)/_layout.tsx`. */
-const TABS: Record<string, { icon: IconName; label: string }> = {
+/** Ícone e nome de cada aba, na ordem da barra. */
+export const TABS: Record<'index' | 'treinos' | 'dieta' | 'evolucao' | 'perfil', { icon: IconName; label: string }> = {
   index: { icon: 'home-variant-outline', label: 'Início' },
   treinos: { icon: 'dumbbell', label: 'Treinos' },
   dieta: { icon: 'food-apple-outline', label: 'Dieta' },
@@ -35,21 +35,31 @@ const BAR_PADDING = 8;
 const BORDER = StyleSheet.hairlineWidth;
 const FAB_SIZE = 56;
 /** Folga entre a barra e o botão de Novo post. */
-const FAB_GAP = 14;
+export const FAB_GAP = 14;
 /** Quanto o botão desce para ficar na linha do Início, centro com centro. */
 const FAB_DROP = FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
 /** Folga entre a barra e o treino minimizado. */
-const LIVE_GAP = 10;
+export const LIVE_GAP = 10;
 
 const useBarMargin = () => Math.max(useSafeAreaInsets().bottom, 12);
 
+/** O alto da barra da Apple no iOS 26, contado do pé da tela. Dentro das abas, a margem segura já vem com ela. */
+const LIQUID_TOP = 83;
+
+/** Do pé da tela até o alto da barra. */
+export function useBarTop(): number {
+  const { bottom } = useSafeAreaInsets();
+  const margin = useBarMargin();
+  return LIQUID ? Math.max(bottom, LIQUID_TOP) : margin + TAB_BAR_HEIGHT;
+}
+
 /** Sem o botão de Novo post: em Treinos ele disputaria com começar o treino; na Evolução, cobriria os números. */
-const NO_POST = ['treinos', 'evolucao'];
+export const NO_POST = ['treinos', 'evolucao'];
 
 /** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra, o treino minimizado e o botão não cobrirem nada. */
 export function useTabBarSpace(withPost = true): number {
   const live = useMinimized();
-  return useBarMargin() + TAB_BAR_HEIGHT + FAB_GAP + (live ? LIVE_BAR : 0) + (withPost ? FAB_SIZE + 6 : 0);
+  return useBarTop() + FAB_GAP + (live ? LIVE_BAR : 0) + (withPost ? FAB_SIZE + 6 : 0);
 }
 
 function Face({ icon, label, color }: { icon: IconName; label: string; color: string }) {
@@ -95,7 +105,7 @@ function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress 
     return { opacity: Math.max(0, 1 - p * 1.25), transform: [{ translateX: -p * index * Math.min(slot, 90) * 0.55 }] };
   });
 
-  const face = TABS[name];
+  const face = TABS[name as keyof typeof TABS];
 
   return (
     <Animated.View style={[{ width: slot }, move]}>
@@ -119,8 +129,18 @@ function TabItem({ name, index, slot, focused, color, collapse, hidden, onPress 
   );
 }
 
+type NewPostProps = {
+  color: string;
+  bottom: number;
+  /** Quanto ele sobe para dar lugar ao treino minimizado. */
+  lift: number;
+  /** 1 com a barra recolhida: ele desce para a linha dela. */
+  collapse?: SharedValue<number>;
+  away: boolean;
+};
+
 /** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some no lugar enquanto a página desce. */
-function NewPostButton({ color, bottom, lift, collapse, away }: { color: string; bottom: number; /** Quanto ele sobe para dar lugar ao treino minimizado. */ lift: number; collapse: SharedValue<number>; away: boolean }) {
+export function NewPostButton({ color, bottom, lift, collapse, away }: NewPostProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -132,7 +152,10 @@ function NewPostButton({ color, bottom, lift, collapse, away }: { color: string;
   useEffect(() => {
     raised.set(reduce ? lift : withTiming(lift, { duration: TIME.swap }));
   }, [lift, raised, reduce]);
-  const place = useAnimatedStyle(() => ({ opacity: 1 - gone.get(), transform: [{ translateY: collapse.get() * FAB_DROP - (1 - collapse.get()) * raised.get() }] }));
+  const place = useAnimatedStyle(() => {
+    const low = collapse ? collapse.get() : 0;
+    return { opacity: 1 - gone.get(), transform: [{ translateY: low * FAB_DROP - (1 - low) * raised.get() }] };
+  });
   return (
     <Animated.View style={[styles.fabPlace, { bottom, pointerEvents: away ? 'none' : 'auto' }, place]}>
       <Pressable
@@ -165,7 +188,7 @@ type Props = BottomTabBarProps & {
 };
 
 /**
- * Navegação de baixo: a cápsula com as cinco abas e o botão de Novo post flutuando à direita, menos em Treinos e na Evolução.
+ * Navegação de baixo, menos no iPhone com iOS 26, que usa a da Apple (`liquid-tabs.tsx`): a cápsula com as cinco abas e o botão de Novo post flutuando à direita, menos em Treinos e na Evolução.
  * No Início, rolar para baixo recolhe a cápsula em volta do Início e põe o botão na mesma linha; rolar para cima desfaz.
  * A aba ativa acende na cor do dia, e Treinos, na cor do tipo aberto. Tocar em Treinos abre sempre a página com todos os tipos.
  */
