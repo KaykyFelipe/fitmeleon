@@ -73,7 +73,11 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
 - **Tocar na foto** abre a foto na tela inteira, com fundo preto nos dois modos. Em cima, voltar e o menu "…". Embaixo, quem postou, o texto, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**, que abre a tela de resposta. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam. Com duas fotos, arrastar para o lado troca.
 - **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
-- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o manequim de cada um. Na corrida, o mapa grande e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
+- **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o manequim de cada um. Na corrida, o mapa vem primeiro, depois os números e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. A foto do post fica limpa, sem nada por cima.
+- **No treino da própria pessoa,** o Ver treino mostra mais duas coisas, que não estão no post e ninguém mais vê:
+  - **Calorias:** o que a pessoa informou; sem isso, o que o relógio mediu no mesmo horário; sem os dois, uma conta aproximada, com "≈". A conta usa o tipo de treino, a velocidade, o tempo e o peso registrado mais perto daquele dia, pela tabela do 2024 Adult Compendium of Physical Activities. É feita no aparelho e não é salva. Sem peso registrado, no lugar do número fica o caminho para informar.
+  - **Recordes da musculação:** a maior carga do exercício e a maior série (mais repetições do que já tinha feito com aquele peso ou mais), com quanto passou da marca anterior. A primeira vez no exercício não conta.
+- **Tocar no mapa** do Ver treino, da atividade ou do fim da corrida abre o percurso na tela inteira. Dá para arrastar, aproximar, ver por satélite e enquadrar de novo. No post, o percurso continua sem as pontas e sem os números dos quilômetros, que ficariam fora do lugar.
 - **Tocar em qualquer outro espaço do post** abre a tela dele, com todos os comentários e o campo para comentar.
 - **Na tela do post, o campo de comentar flutua** no fim. Ao toque, abre em um cartão com quem está sendo respondido, ligado por um fio de neon; o botão de expandir leva o texto para a tela de resposta. Enviado, o cartão fecha e o aviso **Resposta enviada** aparece no alto.
 - **Respostas:** cada comentário tem curtir e responder, com número, e uma linha liga a resposta a quem ela responde. O post mostra a primeira resposta de cada comentário e **Ver mais respostas**. Tocar em um comentário abre a conversa dele: o que veio antes em cima, as respostas embaixo. O número do post conta a conversa inteira.
@@ -113,7 +117,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Estado atual (24/12/2026):** o feed Para você, o Novo post, o curtir, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
 - **Seguir pessoas:** Seguindo e Explorar esperam por isso. Até lá, um post "Só seguidores" só aparece para quem o escreveu.
-- **Vídeo, antes e depois do Progresso e foto do perfil.**
+- **Vídeo e antes e depois do Progresso.**
 - **Ver macros:** chega quando a Dieta registrar refeições.
 - **Avisos** de curtida e comentário.
 - **Ordem do Para você:** por enquanto, do mais novo ao mais antigo.
@@ -134,18 +138,19 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
 - **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
-- **Atividades:** lista com miniatura, título, tipo, data e números principais.
+- **Atividades:** lista separada por data: Hoje, Ontem, Esta semana, Semana passada e, depois, mês a mês. Cada parte mostra quantos treinos teve, o tempo somado e uma barra dividida nas cores dos tipos de treino. Tocar no nome da parte abre ou fecha. Os meses começam fechados. Cada treino tem miniatura, título, tipo, data e números principais.
+- **Foto de perfil:** em Editar perfil, da galeria ou da câmera, enquadrada na tela do próprio celular. Sobe um quadrado de até 512 pontos, sem os dados da câmera e do lugar. Aparece no Perfil, nas Configurações, nos posts e nos comentários; sem foto, fica a inicial do nome. O post não guarda a foto: quem troca a sua troca em todos os lugares.
 - **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
 - **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
-**Estado atual (26/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
+**Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
-- **Nome de usuário e foto:** entram junto com seguir pessoas e com as fotos do feed.
+- **Nome de usuário:** entra junto com seguir pessoas.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 

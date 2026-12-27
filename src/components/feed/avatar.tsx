@@ -1,29 +1,18 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { fonts, themed, useTheme } from '@/theme';
+import { Face } from '@/components/face';
+import { useFace } from '@/profile/faces';
+import { useTheme } from '@/theme';
 
 export const AVATAR = 40;
 
-/** Quem escreveu, com o aro aceso na cor do post. A foto da pessoa entra quando o perfil tiver uma. */
-export function Avatar({ name, color, size = AVATAR }: { name: string; color?: string; size?: number }) {
+/** Quem escreveu, com o aro aceso na cor do post. `id` é a conta da pessoa: a foto vem do perfil dela. */
+export function Avatar({ id, name, color, size = AVATAR }: { id: string | undefined; name: string; color?: string; size?: number }) {
   const { colors } = useTheme();
-  const styles = useStyles();
+  const url = useFace(id);
   return (
-    <View
-      style={[
-        styles.face,
-        { width: size, height: size, borderRadius: size / 2 },
-        color ? { boxShadow: `0 0 0 1.5px ${colors.background}, 0 0 0 3px ${color}` } : null,
-      ]}
-      aria-hidden>
-      <Text style={[styles.letter, { fontSize: size * 0.4, lineHeight: size * 0.52 }]} maxFontSizeMultiplier={1}>
-        {name.charAt(0).toUpperCase()}
-      </Text>
+    <View style={[{ width: size, height: size, borderRadius: size / 2 }, color ? { boxShadow: `0 0 0 1.5px ${colors.background}, 0 0 0 3px ${color}` } : null]}>
+      <Face name={name} url={url} size={size} />
     </View>
   );
 }
-
-const useStyles = themed(({ colors }) => ({
-  face: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.face },
-  letter: { fontFamily: fonts.title, color: colors.text },
-}));

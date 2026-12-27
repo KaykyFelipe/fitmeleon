@@ -1,19 +1,26 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState, type ReactNode } from 'react';
+import { router } from 'expo-router';
+import { useMemo, useState, type ReactNode } from 'react';
 import { ActivityIndicator, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { ExpandHint, RouteExplorer } from '@/components/map/route-explorer';
 import { RoutePhoto } from '@/components/map/route-photo';
+import { Pressable } from '@/components/pressable';
 import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { BodyMap } from '@/components/workouts/body-map';
 import { MoveFigure } from '@/components/workouts/move-figure';
+import { RecordsCard } from '@/components/workouts/records-card';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { musclesOf, numbersOf, type Attachment } from '@/feed/post';
+import { decodePolyline } from '@/lib/geo';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { comboText, count } from '@/workouts/describe';
+import type { SetRecord } from '@/workouts/records';
+import { kcalText, type Calories } from '@/workouts/use-burned';
 import { workoutIcon } from './workout-chip';
 
 const FIGURE = 60;
@@ -50,17 +57,56 @@ type Props = {
   color: string;
   /** Na musculação dos outros: leva para as minhas fichas. */
   copy?: Copy;
+  /** Só no treino da própria pessoa: o que não vai no post. */
+  own?: { calories: Calories; records: SetRecord[] };
   /** Na hora de postar: a chave do mapa. */
   children?: ReactNode;
   onClose: () => void;
 };
 
-/** O treino inteiro de um post: números, corpo pintado e exercícios. Na corrida, o mapa e cada quilômetro. */
-export function WorkoutSheet({ attachment, color, copy, children, onClose }: Props) {
+function Stat({ value, label, color, said = `${label}: ${value}` }: { value: string; label: string; color: string; said?: string }) {
+  const styles = useStyles();
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={said}>
+      <Text style={[styles.value, { color }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.2}>
+        {value}
+      </Text>
+      <Text style={styles.label} maxFontSizeMultiplier={1.2}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+/** Sem o peso não há conta: no lugar do número, o caminho para informar. */
+function CaloriesStat({ calories, color, onWeight }: { calories: Calories; color: string; onWeight: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  if (calories !== 'weight') {
+    const said = calories ? `Calorias: ${calories.estimated ? 'cerca de ' : ''}${calories.kcal}. Só você vê` : 'Calorias: sem registro';
+    return <Stat value={kcalText(calories)} label="kcal" color={colors.text} said={said} />;
+  }
+  return (
+    <Pressable style={({ pressed }) => [styles.stat, pressed && styles.pressed]} hitSlop={8} onPress={onWeight} accessibilityRole="button" accessibilityLabel="Informar o peso para calcular as calorias">
+      <Text style={styles.value} maxFontSizeMultiplier={1.2}>
+        – kcal
+      </Text>
+      <Text style={[styles.label, styles.ask, { color }]} maxFontSizeMultiplier={1.2}>
+        informar peso
+      </Text>
+    </Pressable>
+  );
+}
+
+/** O treino inteiro de um post. Na corrida, o mapa vem primeiro e abre na tela inteira; nos outros, os números, o corpo pintado e os exercícios. */
+export function WorkoutSheet({ attachment, color, copy, own, children, onClose }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const window = useWindowDimensions();
   const [width, setWidth] = useState(0);
+  const [exploring, setExploring] = useState(false);
+  const segments = useMemo(() => attachment.route.map(decodePolyline), [attachment.route]);
+  const numbers = numbersOf(attachment);
   const light = lift(color, 0.25);
   const muscles = Object.fromEntries([...musclesOf(attachment)].map(([m, level]) => [m, { color, level }]));
   const body = Object.keys(muscles).length > 0;
@@ -102,25 +148,56 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
     </View>
   );
   return (
-    <Sheet visible title={title} color={color} onClose={onClose} header={header}>
+    <Sheet
+      visible
+      title={title}
+      color={color}
+      onClose={onClose}
+      header={header}
+      over={
+        exploring
+          ? {
+              view: (
+                <RouteExplorer
+                  segments={segments}
+                  color={color}
+                  title={title}
+                  numbers={own?.calories && own.calories !== 'weight' ? [...numbers, { value: kcalText(own.calories), label: 'kcal' }] : numbers}
+                  trimmed
+                  onClose={() => setExploring(false)}
+                />
+              ),
+              onClose: () => setExploring(false),
+            }
+          : null
+      }>
       <SheetScroll style={{ maxHeight: window.height * 0.68 }} contentContainerStyle={styles.content} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {copy?.message && (
           <Text style={styles.message} accessibilityRole="alert">
             {copy.message}
           </Text>
         )}
+        {attachment.route.length > 0 && width > 0 && (
+          <Tap style={styles.map} onPress={() => setExploring(true)} accessibilityLabel="Abrir o mapa na tela inteira">
+            <RoutePhoto route={attachment.route} color={color} width={width} height={Math.round(width * 0.6)} />
+            <ExpandHint />
+          </Tap>
+        )}
         <View style={styles.top}>
           <View style={styles.numbers}>
-            {numbersOf(attachment).map((n, i) => (
-              <View key={n.label} accessible accessibilityLabel={`${n.label}: ${n.value}`}>
-                <Text style={[styles.value, i === 0 && { color: light }]} maxFontSizeMultiplier={1.2}>
-                  {n.value}
-                </Text>
-                <Text style={styles.label} maxFontSizeMultiplier={1.2}>
-                  {n.label}
-                </Text>
-              </View>
+            {numbers.map((n, i) => (
+              <Stat key={n.label} {...n} color={i === 0 ? light : colors.text} />
             ))}
+            {own && (
+              <CaloriesStat
+                calories={own.calories}
+                color={light}
+                onWeight={() => {
+                  onClose();
+                  router.push('/peso');
+                }}
+              />
+            )}
           </View>
           {body && (
             <View style={styles.bodies} accessible accessibilityRole="image" accessibilityLabel="Músculos trabalhados no treino">
@@ -129,13 +206,9 @@ export function WorkoutSheet({ attachment, color, copy, children, onClose }: Pro
             </View>
           )}
         </View>
-        {attachment.route.length > 0 && width > 0 && (
-          <View style={styles.map}>
-            <RoutePhoto route={attachment.route} color={color} width={width} height={Math.round(width * 0.62)} />
-          </View>
-        )}
         {children}
         {attachment.splits.length > 0 && <SplitsCard kind={attachment.kind ?? 'run'} splits={attachment.splits} color={color} />}
+        {own && <RecordsCard records={own.records} color={color} />}
         {rows.length > 0 && (
           <View>
             <View style={styles.heading}>
@@ -164,7 +237,11 @@ const useStyles = themed(({ colors }) => ({
   content: { gap: 16, paddingBottom: 8 },
   message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.soft },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  numbers: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', columnGap: 18, rowGap: 10 },
+  /** Dois a dois, sempre alinhados. */
+  numbers: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
+  stat: { width: '50%', paddingRight: 8 },
+  pressed: { opacity: 0.6 },
+  ask: { fontFamily: fonts.bodySemiBold },
   value: { fontFamily: fonts.title, fontSize: 22, lineHeight: 27, color: colors.text, fontVariant: ['tabular-nums'] },
   label: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 16, color: colors.textSecondary },
   bodies: { flexDirection: 'row', gap: 6 },

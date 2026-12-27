@@ -4,8 +4,10 @@ import { useState } from 'react';
 import { Platform, Share, Text, View } from 'react-native';
 
 import { useConnect } from '@/components/health/connect';
+import { Face } from '@/components/face';
 import { ModalityRing } from '@/components/modality-ring';
 import { Pressable } from '@/components/pressable';
+import { Tap } from '@/components/tap';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
@@ -78,15 +80,11 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
       </View>
 
       <View style={styles.row}>
-        <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
-          <View style={styles.avatar}>
-            {name ? (
-              <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text>
-            ) : (
-              <MaterialCommunityIcons name="account" size={34} color={colors.textSecondary} />
-            )}
-          </View>
-        </ModalityRing>
+        <Tap onPress={edit} accessibilityLabel={profile?.photoUrl ? 'Sua foto. Editar perfil' : 'Colocar uma foto de perfil'}>
+          <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
+            <Face name={name} url={profile?.photoUrl} size={AVATAR} ground={colors.card} />
+          </ModalityRing>
+        </Tap>
         <View style={styles.counts}>
           {counts.map((c) => (
             <View key={c.label} style={styles.count} accessible>
@@ -136,8 +134,6 @@ const useStyles = themed(({ colors }) => ({
   title: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.text },
   gear: { width: MIN_TOUCH, height: MIN_TOUCH, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.title, fontSize: 30, color: colors.text },
   counts: { flex: 1, flexDirection: 'row' },
   count: { flex: 1, alignItems: 'center' },
   countValue: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },

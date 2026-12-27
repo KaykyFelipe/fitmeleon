@@ -66,7 +66,7 @@ function ActivityMenu({ activity, onOpen, onLeave, onClosed, ...opened }: Opened
 }
 
 /** Uma atividade na lista. As primeiras surgem em cascata. Segurar abre as opções. */
-export function ActivityRow({ activity, now, index }: { activity: Activity; now: Date; index: number }) {
+export function ActivityRow({ activity, now, index, dated = true }: { activity: Activity; now: Date; index: number; /** Embaixo de "Hoje" e "Ontem", o dia já está dito. */ dated?: boolean }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -79,7 +79,7 @@ export function ActivityRow({ activity, now, index }: { activity: Activity; now:
           {activity.title || activityLabel(activity)}
         </Text>
         <Text style={styles.sub}>
-          {activityLabel(activity)} · {relativeDay(activity.startAt, now)}
+          {dated ? `${activityLabel(activity)} · ${relativeDay(activity.startAt, now)}` : activityLabel(activity)}
         </Text>
         <Text style={styles.numbers} numberOfLines={1}>
           {activityLine(activity)}

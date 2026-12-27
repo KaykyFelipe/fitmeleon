@@ -23,8 +23,8 @@ const RADIUS = 26;
 type Props = {
   field: RefObject<ComponentRef<typeof TextInput> | null>;
   /** A quem a pessoa responde, e o que essa pessoa disse. */
-  to: { name: string; text: string; isPost: boolean };
-  me: string;
+  to: { id: string; name: string; text: string; isPost: boolean };
+  me: { id: string | undefined; name: string };
   /** A lista que passa por baixo do campo. */
   behind: Target;
   color: string;
@@ -73,7 +73,7 @@ export function Composer({ field, to, me, behind, color, text, onChange, onFocus
           <Animated.View style={[StyleSheet.absoluteFill, styles.rim, { borderColor: `${color}aa`, ...floating(`0 0 22px ${color}33`) }, rim]} />
           <Animated.View style={[styles.quote, quote]} aria-hidden={!wide}>
             <View style={styles.side}>
-              <Avatar name={to.name} color={to.isPost ? color : undefined} size={FACE} />
+              <Avatar id={to.id} name={to.name} color={to.isPost ? color : undefined} size={FACE} />
               {wide && <Wire color={color} style={styles.wire} />}
             </View>
             <View style={styles.flex}>
@@ -89,7 +89,7 @@ export function Composer({ field, to, me, behind, color, text, onChange, onFocus
           </Animated.View>
           <View style={styles.write}>
             <Animated.View style={[styles.face, face]}>
-              <Avatar name={me} color={color} size={FACE} />
+              <Avatar id={me.id} name={me.name} color={color} size={FACE} />
             </Animated.View>
             <TextInput
               ref={field}

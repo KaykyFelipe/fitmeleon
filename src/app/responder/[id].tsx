@@ -122,7 +122,7 @@ export default function ReplyScreen() {
           onLayout={() => scroll.current?.scrollToEnd({ animated: false })}>
           <View style={styles.row}>
             <View style={styles.side}>
-              <Avatar name={target.name} color={c ? undefined : color} />
+              <Avatar id={target.authorId} name={target.name} color={c ? undefined : color} />
               <Wire color={color} style={styles.wire} />
             </View>
             <View style={styles.post}>
@@ -156,7 +156,7 @@ export default function ReplyScreen() {
           </View>
           <View style={styles.row}>
             <View style={styles.side}>
-              <Avatar name={author.name} color={color} />
+              <Avatar id={uid} name={author.name} color={color} />
             </View>
             <TextInput
               style={[styles.input, Platform.OS === 'web' && { height: Math.max(40, tall) }]}

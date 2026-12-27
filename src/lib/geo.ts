@@ -182,6 +182,8 @@ export function fitRoute(points: Point[], { width, height, pad, maxZoom = 17 }: 
 
 /** Estilo do Mapbox em cada modo, o mesmo na tela da corrida e no feed. */
 export const MAP_STYLE = { dark: 'mapbox/dark-v11', light: 'mapbox/light-v11' } as const;
+/** Foto de satélite com o nome das ruas, para ver o que há em volta do percurso. */
+export const SATELLITE_STYLE = 'mapbox/satellite-streets-v12';
 /** Brilho largo e fraco embaixo, faixa cheia em cima. */
 export const ROUTE_LINE = { glow: 14, glowOpacity: 0.3, line: 5 } as const;
 

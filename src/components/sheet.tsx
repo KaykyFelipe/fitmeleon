@@ -14,6 +14,8 @@ import { fonts, SNAP, themed, TIME, useTheme } from '@/theme';
 
 type Props = {
   visible: boolean;
+  /** Tela inteira por cima da folha, na mesma janela: o iPhone se atrapalha com uma janela dentro da outra. O voltar do celular fecha primeiro ela. */
+  over?: { view: ReactNode; onClose: () => void } | null;
   title: string;
   /** No lugar do título simples. */
   header?: ReactNode;
@@ -39,12 +41,13 @@ const FLICK = 900;
 const Inside = createContext<{ native: ReturnType<typeof Gesture.Native>; scrolled: SharedValue<number> } | null>(null);
 
 /** Folha de vidro que sobe de baixo, para uma escolha curta ou uma explicação. Fecha puxando para baixo, fora dela ou com o voltar do celular. */
-export function Sheet({ visible, onClose, ...props }: Props) {
+export function Sheet({ visible, over, onClose, ...props }: Props) {
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="none" onRequestClose={over ? over.onClose : onClose}>
       {/* Uma janela é outra árvore de toques: sem isto, o Android não entende o gesto de puxar. */}
       <GestureHandlerRootView style={styles.fill}>
         <SheetBody onClose={onClose} {...props} />
+        {over?.view}
         <HiddenLogo />
       </GestureHandlerRootView>
     </Modal>
@@ -52,7 +55,7 @@ export function Sheet({ visible, onClose, ...props }: Props) {
 }
 
 /** A folha sem a janela, para quem já está dentro de um `Modal`: o iPhone não abre uma janela enquanto outra fecha. */
-export function SheetBody({ title, header, right, color, perch = false, onClose, children }: Omit<Props, 'visible'>) {
+export function SheetBody({ title, header, right, color, perch = false, onClose, children }: Omit<Props, 'visible' | 'over'>) {
   const { colors } = useTheme();
   const look = useStyles();
   const insets = useSafeAreaInsets();

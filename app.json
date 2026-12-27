@@ -62,8 +62,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Fitmeleon usa as fotos que você escolher para montar o seu post.",
-          "cameraPermission": "O Fitmeleon usa a câmera para você tirar a foto do seu post.",
+          "photosPermission": "O Fitmeleon usa as fotos que você escolher para o seu post e o seu perfil.",
+          "cameraPermission": "O Fitmeleon usa a câmera para você tirar a foto do seu post ou do seu perfil.",
           "microphonePermission": false
         }
       ],

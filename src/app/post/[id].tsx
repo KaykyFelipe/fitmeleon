@@ -141,8 +141,8 @@ export default function PostScreen() {
           </BehindGlass>
           <Composer
             field={field}
-            to={focus ? { name: focus.name, text: focus.text, isPost: false } : { name: found.name, text: found.text, isPost: true }}
-            me={author.name}
+            to={focus ? { id: focus.authorId, name: focus.name, text: focus.text, isPost: false } : { id: found.authorId, name: found.name, text: found.text, isPost: true }}
+            me={{ id: uid, name: author.name }}
             behind={under}
             color={color}
             text={text}

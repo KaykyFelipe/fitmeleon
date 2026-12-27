@@ -8,6 +8,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { useLogoOnScreen } from '@/components/hidden-logo';
+import { Face } from '@/components/face';
+import { Avatar } from '@/components/feed/avatar';
 import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
@@ -39,9 +41,7 @@ function Me() {
   return (
     <Tap style={styles.me} onPress={() => router.push('/editar-perfil')} accessibilityLabel={`${name || 'Seu perfil'}. Editar perfil`}>
       <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
-        <View style={styles.face}>
-          {name ? <Text style={styles.initial}>{name.charAt(0).toUpperCase()}</Text> : <MaterialCommunityIcons name="account" size={28} color={colors.textSecondary} />}
-        </View>
+        <Face name={name} url={profile.status === 'ready' ? profile.value?.photoUrl : null} size={AVATAR} ground={colors.card} />
       </ModalityRing>
       <View style={styles.words}>
         <Text style={styles.name} numberOfLines={1}>
@@ -96,9 +96,7 @@ export default function ConfiguracoesScreen() {
               <Row
                 key={b.id}
                 lead={
-                  <View style={styles.other}>
-                    <Text style={styles.otherText}>{(b.name || 'A').charAt(0).toUpperCase()}</Text>
-                  </View>
+                  <Avatar id={b.id} name={b.name || 'Alguém'} size={32} />
                 }
                 label={b.name || 'Alguém'}
                 right={
@@ -157,14 +155,10 @@ const useStyles = themed(({ colors }) => ({
   part: { gap: 8 },
   title: { fontFamily: fonts.titleMedium, fontSize: 17, letterSpacing: -0.2, color: colors.text, marginLeft: 6 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 6 },
-  face: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center' },
-  initial: { fontFamily: fonts.title, fontSize: 25, color: colors.text },
   words: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
   mail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
-  other: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.face },
-  otherText: { fontFamily: fonts.titleMedium, fontSize: 15, color: colors.text },
   pill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   pillText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },

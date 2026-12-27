@@ -46,7 +46,7 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
   return (
     <Pressable style={({ pressed }) => [styles.row, !linked && !last && styles.end, pressed && onOpen && styles.pressed]} onPress={tapped(onOpen)} accessible={false}>
       <View style={styles.side}>
-        <Avatar name={comment.name} />
+        <Avatar id={comment.authorId} name={comment.name} />
         {linked && <View style={styles.link} />}
       </View>
       <View style={styles.content}>

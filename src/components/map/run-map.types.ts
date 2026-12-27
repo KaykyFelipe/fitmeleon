@@ -14,3 +14,19 @@ export type LiveMapProps = {
 };
 
 export type RouteOverviewProps = { segments: Point[][]; color: string; label: string };
+
+export type ExploreMapProps = {
+  segments: Point[][];
+  color: string;
+  /** Quanto da tela está coberto em cima e embaixo: o percurso cabe no que sobra. */
+  top: number;
+  bottom: number;
+  satellite: boolean;
+  /** O percurso veio de um post, sem as pontas: a largada, a chegada e os quilômetros não estão onde parecem. */
+  trimmed: boolean;
+  /** Muda quando a pessoa pede para enquadrar o percurso de novo. */
+  fit: number;
+  /** A pessoa mexeu no mapa. */
+  onMove: () => void;
+  label: string;
+};
