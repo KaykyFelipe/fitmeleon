@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { fonts, themed, useTheme } from '@/theme';
@@ -26,6 +27,7 @@ export function PlaceholderScreen({ title, description, accent: given }: Props) 
         <Text style={styles.badge}>Em construção</Text>
         <Text style={styles.description}>{description}</Text>
       </View>
+      <ClearEdge />
     </ScrollView>
   );
 }

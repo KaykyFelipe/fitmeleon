@@ -36,15 +36,16 @@ const BORDER = StyleSheet.hairlineWidth;
 const FAB_SIZE = 56;
 /** Folga entre a barra e o botão de Novo post. */
 export const FAB_GAP = 14;
+/** O alto da barra da Apple no iOS 26, contado do pé da tela. Dentro das abas, a margem segura já vem com ela. */
+const LIQUID_TOP = 83;
+/** O centro do círculo em que ela se recolhe, contado do pé e do lado da tela. */
+const LIQUID_DOT = 52;
 /** Quanto o botão desce para ficar na linha do Início, centro com centro. */
-const FAB_DROP = FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
+const FAB_DROP = LIQUID ? LIQUID_TOP + FAB_GAP + FAB_SIZE / 2 - LIQUID_DOT : FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
 /** Folga entre a barra e o treino minimizado. */
 export const LIVE_GAP = 10;
 
 const useBarMargin = () => Math.max(useSafeAreaInsets().bottom, 12);
-
-/** O alto da barra da Apple no iOS 26, contado do pé da tela. Dentro das abas, a margem segura já vem com ela. */
-const LIQUID_TOP = 83;
 
 /** Do pé da tela até o alto da barra. */
 export function useBarTop(): number {
@@ -267,6 +268,6 @@ const useStyles = themed(({ colors, shadow }) => ({
   faceLit: { position: 'absolute' },
   label: { fontFamily: fonts.bodyMedium, fontSize: 11, lineHeight: 14 },
   /** O centro do botão fica à mesma distância da borda que o centro do Início recolhido. */
-  fabPlace: { position: 'absolute', right: SIDE_MARGIN + (TAB_BAR_HEIGHT - FAB_SIZE) / 2 },
+  fabPlace: { position: 'absolute', right: LIQUID ? LIQUID_DOT - FAB_SIZE / 2 : SIDE_MARGIN + (TAB_BAR_HEIGHT - FAB_SIZE) / 2 },
   fab: { width: FAB_SIZE, height: FAB_SIZE, borderRadius: FAB_SIZE / 2, alignItems: 'center', justifyContent: 'center', boxShadow: `0 6px 14px ${shadow(0.45)}` },
 }));

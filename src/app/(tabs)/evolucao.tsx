@@ -3,6 +3,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClearEdge } from '@/components/apple-bar';
 import { MusclesCard } from '@/components/evolution/muscles-card';
 import { Overview } from '@/components/evolution/overview';
 import { PeriodPicker } from '@/components/evolution/period-picker';
@@ -118,6 +119,7 @@ export default function EvolucaoScreen() {
               <ProgressSection activities={list} />
             </>
           )}
+          <ClearEdge />
         </ScrollView>
       </View>
     </ScrollSignal.Provider>
