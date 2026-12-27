@@ -1,12 +1,13 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { Platform, useWindowDimensions } from 'react-native';
+import { Platform, useWindowDimensions, type FlatList } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
-  cancelAnimation, Easing, useAnimatedProps, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay, withRepeat,
-  withSpring, withTiming, type SharedValue,
+  cancelAnimation, Easing, scrollTo, useAnimatedProps, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useDerivedValue, useSharedValue, withDelay,
+  withRepeat, withSpring, withTiming, type AnimatedRef, type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN, scheduleOnUI } from 'react-native-worklets';
 
+import type { Post } from '@/feed/post';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { drawnBy, rubber, shiftOf, SLOT, TRIGGER } from '@/lib/pull';
@@ -41,6 +42,7 @@ export type PullState = {
 };
 
 type Options = {
+  list: AnimatedRef<FlatList<Post>>;
   /** Responde falso quando não deu para buscar. */
   refresh: () => Promise<boolean>;
   onDone: (ok: boolean) => void;
@@ -49,11 +51,12 @@ type Options = {
 };
 
 /** Puxar a lista no topo desenha o camaleão; soltar com ele inteiro busca de novo. */
-export function usePull({ refresh, onDone, onScroll }: Options) {
+export function usePull({ list, refresh, onDone, onScroll }: Options) {
   const reduce = useReduceMotion();
   const { height } = useWindowDimensions();
   const offset = useSharedValue(0);
   const pull = useSharedValue(0);
+  /** O dedo manda na lista. */
   const finger = useSharedValue(false);
   /** Onde o dedo estava quando a lista chegou ao topo. */
   const from = useSharedValue<number | null>(null);
@@ -140,14 +143,16 @@ export function usePull({ refresh, onDone, onScroll }: Options) {
     // Num puxão rápido, o primeiro aviso já chega longe: com a lista no topo, a conta começa de onde o dedo pousou.
     .onBegin(() => from.set(offset.get() > 0.5 ? null : START))
     .onUpdate((e) => {
-      if (offset.get() > 0.5) {
-        from.set(null);
-        pull.set(0);
-        return;
+      if (!finger.get()) {
+        if (offset.get() > 0.5) return from.set(null);
+        if (from.get() === null) from.set(e.translationY);
+        if (e.translationY <= (from.get() ?? 0)) return;
+        finger.set(true);
       }
-      if (from.get() === null) from.set(e.translationY);
-      finger.set(true);
-      pull.set(rubber(e.translationY - (from.get() ?? 0), height));
+      // Daqui até soltar, a lista está travada e anda com o dedo: primeiro o vão fecha, depois ela rola, sem tranco na passagem.
+      const far = e.translationY - (from.get() ?? 0);
+      pull.set(rubber(far, height));
+      if (far < 0 || offset.get() > 0) scrollTo(list, 0, Math.max(0, -far), false);
     })
     .onFinalize((_, ended) => {
       from.set(null);
@@ -168,8 +173,7 @@ export function usePull({ refresh, onDone, onScroll }: Options) {
   );
 
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: shiftOf(hold.get(), slot.get(), offset.get()) + (ELASTIC ? 0 : pull.get()) }] }));
-  /** Com o vão puxado, voltar o dedo fecha o vão antes de rolar a lista. */
-  const lock = useAnimatedProps(() => ({ scrollEnabled: !(finger.get() && pull.get() > 0) }));
+  const lock = useAnimatedProps(() => ({ scrollEnabled: !finger.get() }));
 
   const gap = useDerivedValue(() => pull.get() + hold.get() - Math.max(0, offset.get()) * 2);
   const drawn = useDerivedValue(() => Math.max(lit.get(), drawnBy(pull.get())));

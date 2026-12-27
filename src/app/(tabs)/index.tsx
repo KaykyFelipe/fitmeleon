@@ -2,7 +2,7 @@ import { router, useIsFocused, useScrollToTop } from 'expo-router';
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AccessibilityInfo, ActivityIndicator, Text, View, type FlatList } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedRef } from 'react-native-reanimated';
 
 import { DarkMural } from '@/components/feed/dark-mural';
 import { PostCard } from '@/components/feed/post-card';
@@ -44,9 +44,10 @@ export default function HomeScreen() {
   const [visit, setVisit] = useState(0);
   const now = useNow(60_000);
   const fresh = useJustPosted();
-  const list = useRef<FlatList<Post>>(null);
+  const list = useAnimatedRef<FlatList<Post>>();
   const toTop = useRef<{ scrollToTop: () => void }>(null);
   const pull = usePull({
+    list,
     refresh,
     onScroll: trackHomeScroll,
     onDone: (ok) => {
@@ -57,7 +58,7 @@ export default function HomeScreen() {
     },
   });
   // Tocar em Início com o Início aberto volta ao topo, onde a navegação aparece inteira. Já no topo, busca posts novos.
-  useImperativeHandle(toTop, () => ({ scrollToTop: () => void (pull.run() || list.current?.scrollToOffset({ offset: 0, animated: !reduce })) }), [pull, reduce]);
+  useImperativeHandle(toTop, () => ({ scrollToTop: () => void (pull.run() || list.current?.scrollToOffset({ offset: 0, animated: !reduce })) }), [list, pull, reduce]);
   useScrollToTop(toTop);
 
   const forYou = tab === 'Para você';
@@ -69,7 +70,7 @@ export default function HomeScreen() {
     if (!fresh) return;
     list.current?.scrollToOffset({ offset: 0, animated: false });
     if (reduce) calm();
-  }, [calm, fresh, reduce]);
+  }, [calm, fresh, list, reduce]);
 
   const posted = (
     <Animated.FlatList
