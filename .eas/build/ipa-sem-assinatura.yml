@@ -50,6 +50,7 @@ build:
         command: |
           set -eo pipefail
           test -f Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app/main.jsbundle
+          node ../../ferramentas/ipa/nativo.mjs Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app
           mkdir -p Payload
           ditto Fitmeleon.xcarchive/Products/Applications/Fitmeleon.app Payload/Fitmeleon.app
           zip -qry Fitmeleon.ipa Payload

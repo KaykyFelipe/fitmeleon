@@ -100,6 +100,7 @@ jobs:
             projeto=$(sed -n 's/^EXPO_PUBLIC_FIREBASE_PROJECT_ID=//p' .env | tr -d "\"'")
             grep -aqF "$projeto" "$app/main.jsbundle" || { echo "::error::As chaves do Firebase não entraram no app."; exit 1; }
           fi
+          node ferramentas/ipa/nativo.mjs "$app"
           mkdir -p saida/Payload
           ditto "$app" saida/Payload/Fitmeleon.app
           (cd saida && zip -qry Fitmeleon.ipa Payload)

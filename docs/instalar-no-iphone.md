@@ -83,6 +83,8 @@ Na primeira vez, aponte a base: um `.ipa` do Fitmeleon que já funcione no iPhon
 ```bash
 npm run ipa -- "C:\Users\voce\Downloads\Fitmeleon.ipa"
 ```
+O comando confere se a base tem as mesmas bibliotecas nativas do projeto. Se não tiver, ele para e pede uma base nova: misturar versões faz o app fechar sozinho. Bases geradas antes de 27/12/2026 não servem mais.
+
 Ela fica guardada em `.ipa/`, fora do git. Das próximas vezes, basta:
 ```bash
 npm run ipa
