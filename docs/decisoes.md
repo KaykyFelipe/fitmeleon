@@ -207,11 +207,14 @@
 | 28/12/2026 | A corrida mostra a elevação e a elevação média. | Cliente |
 | 28/12/2026 | Elevação é a soma das subidas, e elevação média é a altura média acima do nível do mar. A conta usa a altura do GPS e descarta o balanço dela: na dúvida, conta de menos, e não de mais. Substitui a decisão de não medir a elevação. | Proposta do desenvolvimento |
 | 28/12/2026 | A página Meus esportes, com o catálogo e a caminhada separada da corrida (PR 71), foi testada e desfeita, porque o resultado não agradou. Voltam os quatro cartões fixos de Treinos e a tela "Qual vai ser hoje?" na corrida. | Cliente |
+| 28/12/2026 | A Evolução ganha a caixa "O que treinar", entre Músculos e Peso: o corpo pintado pelo cansaço (vermelho fadigado, amarelo em recuperação, azul recuperado, verde enfraquecido) e três recomendações de músculos em falta. | Cliente |
+| 28/12/2026 | Nessa caixa volta o boneco em linhas, desenho próprio. O resto do app continua com o manequim. | Cliente |
+| 28/12/2026 | Descanso de 3 dias para os músculos grandes e de 2 para os outros, menor quando o treino é leve. Sem treino por 7 dias, o músculo conta como em falta, porque a recomendação é treinar cada um duas vezes por semana. | Cliente, a partir da proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
-| Quem revisa o catálogo de exercícios e os movimentos do manequim? | Um profissional de educação física com CREF, antes do lançamento. |
+| Quem revisa o catálogo de exercícios, os movimentos do manequim e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |

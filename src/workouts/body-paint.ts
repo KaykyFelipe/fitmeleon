@@ -30,7 +30,7 @@ type Work = { effort: number; done: number };
 type Worked = Pick<Activity, 'modality' | 'run' | 'sets' | 'moves' | 'cardio'>;
 
 /** Músculos usados numa atividade. Exercício fora do catálogo não pinta nada. */
-function worked(a: Worked): Map<Muscle, Work> {
+export function worked(a: Worked): Map<Muscle, Work> {
   const total = new Map<Muscle, Work>();
   const add = (m: Muscle, done: number, share: number) => {
     const old = total.get(m) ?? { effort: 0, done: 0 };
