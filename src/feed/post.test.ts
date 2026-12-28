@@ -23,6 +23,24 @@ test('anexa o último treino do tipo, das últimas 24 horas e ainda não publica
   assert.equal(readyToPost([list[3]], 'gym', now.getTime()), undefined);
 });
 
+test('treino escolhido no perfil vai para o post, seja de quando for', () => {
+  const list = [activity({ id: 'hoje' }), activity({ id: 'antigo', startAt: ago(24 * 90) }), activity({ id: 'corrida', modality: 'run', startAt: ago(24 * 90) })];
+  assert.equal(readyToPost(list, 'gym', now.getTime(), 'antigo')?.id, 'antigo');
+  assert.equal(readyToPost(list, 'run', now.getTime(), 'corrida')?.id, 'corrida');
+});
+
+test('com um treino escolhido, nenhum outro do mesmo tipo entra no lugar dele', () => {
+  const posted = [activity({ id: 'hoje' }), activity({ id: 'antigo', startAt: ago(24 * 90), postId: 'p1' })];
+  assert.equal(readyToPost(posted, 'gym', now.getTime(), 'antigo'), undefined);
+  assert.equal(readyToPost(posted, 'gym', now.getTime(), 'apagado'), undefined);
+});
+
+test('quem troca a cor do post volta a ver a sugestão do tipo novo', () => {
+  const list = [activity({ id: 'corrida', modality: 'run' }), activity({ id: 'antigo', startAt: ago(24 * 90) })];
+  assert.equal(readyToPost(list, 'run', now.getTime(), 'antigo')?.id, 'corrida');
+  assert.equal(readyToPost(list, 'meal', now.getTime(), 'antigo'), undefined);
+});
+
 test('treino que atravessou o limite conta pelo fim', () => {
   assert.ok(readyToPost([activity({ startAt: ago(24.5), durationS: 3600 })], 'gym', now.getTime()));
 });

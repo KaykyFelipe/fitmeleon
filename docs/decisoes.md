@@ -188,6 +188,8 @@
 | 28/12/2026 | Compartilhar treino: imagem sem fundo do resultado, nos quatro esportes, para pôr em cima da própria foto e postar em qualquer rede. | Cliente, com o Strava como referência |
 | 28/12/2026 | Oito modelos: Lista, Limpo, Faixa, Resumo, Neon, Números, Cartão e Moldura. A Lista tem a logo no topo e os números empilhados e centralizados. | Cliente, em prints |
 | 28/12/2026 | A pessoa também pode montar com a foto dentro do app, trocar a letra entre branca e preta e salvar ou compartilhar. A Lista abre primeiro. | Proposta do desenvolvimento |
+| 28/12/2026 | Os treinos registrados no perfil podem ser postados quando a pessoa quiser, e não só nas primeiras 24 horas. | Cliente |
+| 28/12/2026 | Cada treino vai para o feed uma vez: depois de postado, o botão vira Ver post. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
