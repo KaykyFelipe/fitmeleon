@@ -3,6 +3,7 @@ import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from '
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { RouteCard } from '@/components/map/route-explorer';
+import { ShareUp } from '@/components/feed/icons';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { TextButton } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
@@ -22,10 +23,10 @@ const hour = (ms: number) => {
   return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void; onPost: () => void };
+type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void; onPost: () => void; onShare: () => void };
 
 /** Fim da corrida, da caminhada ou da pedalada. Ela já se salvou: a pessoa só olha e sai. */
-export function Finished({ run, history, color, sending, demo, onRetry, onDone, onPost }: Props) {
+export function Finished({ run, history, color, sending, demo, onRetry, onDone, onPost, onShare }: Props) {
   const { lift } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -109,12 +110,22 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
           <Text style={styles.statusText}>{sending ? `Salvando a ${word}` : status.text}</Text>
         </View>
         {!sending && !session.saved && !demo && <TextButton label="Tentar salvar agora" onPress={onRetry} />}
-        {/* Só depois de salva: o Novo post busca a atividade no histórico. */}
+        {/* Só depois de salva: as duas telas buscam a atividade no histórico. */}
         {session.saved && !demo && (
-          <Tap style={[styles.post, { borderColor: color }]} onPress={onPost}>
-            <MaterialCommunityIcons name="lightning-bolt" size={20} color={light} />
-            <Text style={styles.postText}>Postar</Text>
-          </Tap>
+          <View style={styles.outside}>
+            <View style={styles.half}>
+              <Tap style={[styles.post, { borderColor: color }]} onPress={onPost}>
+                <MaterialCommunityIcons name="lightning-bolt" size={20} color={light} />
+                <Text style={styles.postText}>Postar</Text>
+              </Tap>
+            </View>
+            <View style={styles.half}>
+              <Tap style={[styles.post, { borderColor: color }]} onPress={onShare}>
+                <ShareUp size={20} color={light} />
+                <Text style={styles.postText}>Compartilhar</Text>
+              </Tap>
+            </View>
+          </View>
         )}
         <Tap style={[styles.done, { backgroundColor: color }]} onPress={onDone}>
           <Text style={styles.doneText}>Concluir</Text>
@@ -143,7 +154,10 @@ const useStyles = themed(({ colors }) => ({
   footer: { ...column, paddingHorizontal: 16, paddingTop: 8, gap: 8 },
   status: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 24 },
   statusText: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.sky, textAlign: 'center' },
-  post: { flexDirection: 'row', gap: 6, minHeight: 52, borderRadius: 26, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  /** Um embaixo do outro quando a letra do celular é grande. */
+  outside: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  half: { flexGrow: 1 },
+  post: { flexDirection: 'row', gap: 6, paddingHorizontal: 14, minHeight: 52, borderRadius: 26, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   postText: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22, color: colors.text },
   done: { minHeight: 70, borderRadius: 35, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.onColor },

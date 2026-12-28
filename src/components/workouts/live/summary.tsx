@@ -28,10 +28,12 @@ type Props = {
   onMinutes: (minutes: number) => void;
   onBack: () => void;
   onSave: () => void;
+  /** Salva e já abre Compartilhar treino. */
+  onShare: () => void;
 };
 
 /** Fim do treino: o corpo ganha a cor do que foi feito hoje. */
-export function Summary({ session, history, color, saving, disabled, message, onTitle, onMinutes, onBack, onSave }: Props) {
+export function Summary({ session, history, color, saving, disabled, message, onTitle, onMinutes, onBack, onSave, onShare }: Props) {
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
@@ -112,6 +114,7 @@ export function Summary({ session, history, color, saving, disabled, message, on
           </Text>
         )}
         <Cta label="Salvar treino" onPress={onSave} busy={saving} disabled={disabled} color={color} />
+        <TextButton label="Salvar e compartilhar" onPress={onShare} disabled={saving || disabled} />
       </View>
     </View>
   );

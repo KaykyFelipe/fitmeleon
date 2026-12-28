@@ -26,6 +26,9 @@
         "android.permission.health.READ_EXERCISE_ROUTES",
         "android.permission.health.READ_DISTANCE",
         "android.permission.health.READ_TOTAL_CALORIES_BURNED"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
       ]
     },
     "web": {
@@ -96,6 +99,14 @@
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "O Fitmeleon usa as fotos que você escolher para o seu post e o seu perfil.",
+          "savePhotosPermission": "O Fitmeleon salva na galeria a imagem do treino que você fizer. Ele não vê as suas outras fotos.",
+          "granularPermissions": []
         }
       ]
     ],

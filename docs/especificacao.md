@@ -14,6 +14,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 |---|---|---|
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
+| Compartilhar treino | Imagem do treino em oito modelos, sem fundo ou em cima da própria foto, para postar em qualquer rede | Tamanho 4:5 do feed do Instagram, envio direto para os Stories |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
@@ -309,6 +310,30 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Sugestões:** ao digitar um exercício, aparecem primeiro os que a pessoa já usou e depois os da biblioteca, cada um com o manequim. Vale digitar o músculo, o equipamento ou o nome em inglês ("bench press" acha os supinos). O exercício escolhido mostra o manequim, e o toque nele abre a página do exercício.
 - **Rascunho:** fica guardado no aparelho até salvar ou limpar, um por modalidade.
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
+- **Salvar e compartilhar:** salva e abre Compartilhar treino. O botão some com o teclado aberto.
+
+### Compartilhar treino
+A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro esportes, na cor de cada um.
+
+- **Onde abre:** no treino aberto, em Compartilhar treino; no fim da corrida, ao lado de Postar; e em Salvar e compartilhar, no fim do treino ao vivo e no registro. Depois de salvar, voltar leva para Treinos.
+- **Sem fundo:** imagem PNG transparente, só com o treino. O quadriculado da tela mostra o que é transparente e não sai na imagem.
+- **Com minha foto:** a pessoa escolhe da galeria ou tira na hora, arrasta o treino e muda o tamanho com dois dedos. Sai uma imagem de 1080 × 1920, o tamanho dos Stories.
+- **Oito modelos**, em miniatura embaixo. Deslizar a imagem sem fundo também troca de modelo:
+
+| Modelo | O que mostra |
+|---|---|
+| Lista | Logo no topo e três números empilhados. É o que abre primeiro |
+| Limpo | Percurso ou desenho do esporte, número principal e dois menores |
+| Faixa | Tarja escura com a logo, o nome e os números |
+| Resumo | Cartão branco com cada quilômetro, exercício ou movimento |
+| Neon | Percurso, corpo com os músculos do treino ou kettlebell, aceso na cor do esporte |
+| Números | Nome e números em coluna, com o fio de neon ao lado |
+| Cartão | A ficha do app, inclinada |
+| Moldura | Contorno em neon em volta da foto, com os números embaixo |
+
+- **Letra branca ou preta:** botão "Aa", na Lista, no Limpo e nos Números. Os outros têm fundo ou cor próprios.
+- **Salvar** guarda na galeria. O app pede só para salvar, nunca para ver as fotos. **Compartilhar** abre a lista de apps do celular. Nada é postado sozinho.
+- **Sem percurso:** a corrida usa o desenho do esporte no lugar.
 
 ### Evolução
 É o destino de "Ver todo o seu progresso". Um painel: o número mais importante no alto, as 12 colunas, um cartão por esporte e, rolando, recordes, músculos, peso e exercícios. A luz do alto tem a cor do último treino de hoje; sem treino, é verde. Não repete o Resumo (semana e sequência) e não tem o botão de Novo post.
@@ -611,6 +636,7 @@ Garmin Connect: depois da versão 1
 | App | Expo SDK 58, TypeScript, Expo Router | Versão estável hoje (58.1). O SDK 59 está em beta |
 | Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
+| Imagem do treino | Desenho no Skia; `expo-media-library` para salvar na galeria, `expo-sharing` para abrir a lista de apps e `expo-file-system` para o arquivo temporário | A prévia e a imagem saem do mesmo desenho. Tudo é feito no aparelho |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Sons | `expo-audio` | Só para tocar os sons do app, sem pedir o microfone. Os arquivos saem de `ferramentas/sons/gerar.py` |
 | Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |
@@ -656,6 +682,7 @@ Regras de segurança (**Proposta**):
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
 - A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
+- A imagem de Compartilhar treino é feita no aparelho, e a foto escolhida ali não sobe. O percurso sai sem ruas e sem os primeiros e os últimos 200 m. Peso do corpo e batimentos nunca entram.
 - A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
 - Peso, sono e batimentos são sempre privados.
 
