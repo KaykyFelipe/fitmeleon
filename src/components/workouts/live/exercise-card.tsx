@@ -16,7 +16,7 @@ import { count, joinNames, relativeDay } from '@/workouts/describe';
 import { MAX_SETS, rowName, sameRow, type DoneSet, type LiveItem, type Place } from '@/workouts/live';
 import { Thumb } from '../thumb';
 import { HOLD_MS, HoldToMove } from './reorder';
-import { SwipeRow } from './swipe-row';
+import { SwipeRow } from '../swipe-row';
 
 /** `km` é a distância de um cardio. */
 export type Field = 'kg' | 'reps' | 'km';
@@ -236,6 +236,7 @@ export function ExerciseCard({
                 <SwipeRow
                   // Depois de excluir, as linhas de baixo mudam de número: elas são outras, e não a que acabou de sair.
                   key={`${line.item}-${line.row}-${item.cuts ?? 0}`}
+                  label="Excluir a série"
                   height={ROW}
                   below={ROW_GAP}
                   above={together && k > 0 && lines[k - 1].round !== line.round ? ROUND_GAP : 0}

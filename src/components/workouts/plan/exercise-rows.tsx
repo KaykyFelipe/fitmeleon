@@ -15,6 +15,7 @@ import { findExercise } from '@/workouts/catalog';
 import { blocksOf, comboName } from '@/workouts/combos';
 import { count } from '@/workouts/describe';
 import { distance, dropText, exerciseText, type PlanExercise } from '@/workouts/plans';
+import { SwipeRow } from '../swipe-row';
 import { Thumb } from '../thumb';
 
 /** "4 séries de 10", "45 repetições", "6 × 400 m" */
@@ -108,14 +109,17 @@ type Props = {
   options: (index: number) => Option[];
   onGrab: (block: number, y: number) => void;
   onRelease: (done: boolean) => void;
+  onRemove: (index: number) => void;
 };
 
 /** Os exercícios da ficha. O que se faz junto fica em um cartão só, com o que acontece entre um e outro escrito no meio. */
-export function ExerciseRows({ modality, exercises, color, drag, onOpen, options, onGrab, onRelease }: Props) {
+export function ExerciseRows({ modality, exercises, color, drag, onOpen, options, onGrab, onRelease, onRemove }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
   const [first] = useState(exercises.length);
+  /** O exercício afastado, com o Tirar à mostra: um por vez. */
+  const [swiped, setSwiped] = useState<PlanExercise | null>(null);
   const light = lift(color, 0.45);
   const blocks = blocksOf(exercises);
   return blocks.map((block, b) => {
@@ -143,19 +147,26 @@ export function ExerciseRows({ modality, exercises, color, drag, onOpen, options
           const row = (grip: boolean) => <Row modality={modality} exercise={e} letter={combo ? 'ABC'[k] : null} color={color} grip={grip} />;
           const grips = carry !== undefined && k === 0;
           return (
-            <View key={i}>
+            <SwipeRow
+              key={i} to="right" word="Tirar" label={`Tirar ${e.name} da ficha`} of={e} on={swiped === e} onSwiped={(on) => setSwiped(on ? e : null)} onErase={() => onRemove(i)}>
+              {(calm) => (
+              <>
                 <Holdable
                   radius={16} preview={() => <View style={styles.preview}>{row(false)}</View>} carry={carry}
                   menu={(opened, done) => <RowMenu {...opened} {...done} options={options(i)} label={`Editar ${e.name}`} onOpen={() => onOpen(i)} />}>
                   {(held) => (
-                    <Tap onPress={held.tapped(() => onOpen(i))} accessibilityLabel={`${e.name}. ${amount(modality, e)}`} accessibilityHint="Toque para editar, segure para ver as opções">
+                    <Tap
+                      onPress={held.tapped(calm(() => onOpen(i)))} accessibilityLabel={`${e.name}. ${amount(modality, e)}`} accessibilityHint="Toque para editar, segure para ver as opções"
+                      accessibilityActions={[{ name: 'delete', label: 'Tirar da ficha' }]} onAccessibilityAction={() => onRemove(i)}>
                       {row(grips)}
                     </Tap>
                   )}
                 </Holdable>
                 {/* Ao lado do cartão, e não dentro: soltar o risco não pode contar como toque. */}
                 {grips && <Grip carry={carry} label={e.name} />}
-            </View>
+              </>
+              )}
+            </SwipeRow>
           );
         })}
         {combo && (
