@@ -12,7 +12,7 @@ import { formatDuration, formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
-import { activeMs, averagePace, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
+import { activeMs, averagePace, elevation, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
 import { kcalOf } from '@/workouts/calories';
 import { LIVE_GAP, liveFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
@@ -95,6 +95,7 @@ export function LiveRun({ run, color, weightKg, busy, message, onPause, onResume
   const pace = rateText(kind, averagePace(session, now));
   const unit = rateUnit(kind);
   const kcal = weightKg !== null ? formatNumber(Math.round(kcalOf(session.effort, weightKg))) : '--';
+  const height = elevation(session);
   const { big, small } = liveFonts(window, km, kcal, time);
   const [sheet, setSheet] = useState(340);
   const here = track[track.length - 1];
@@ -145,6 +146,10 @@ export function LiveRun({ run, color, weightKg, busy, message, onPause, onResume
           <View style={styles.row}>
             <Stat size={small} label="Tempo" value={time} />
             <Stat size={small} label={kind === 'ride' ? 'Média' : 'Ritmo médio'} value={pace} unit={unit} say={SAY[unit]} />
+          </View>
+          <View style={styles.row}>
+            <Stat size={small} label="Elevação" value={height ? formatNumber(height.gain) : '--'} unit="m" say="metros de subida" />
+            <Stat size={small} label="Elevação média" value={height ? formatNumber(height.mean) : '--'} unit="m" say="metros acima do nível do mar" />
           </View>
           <View style={styles.bar}>
             <View style={[styles.done, { backgroundColor: color, width: `${(meters % 1000) / 10}%` }]} />

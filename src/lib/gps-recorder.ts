@@ -20,4 +20,7 @@ export async function stopRecorder() {
   stop = null;
 }
 
+/** O navegador não informa a altura do nível do mar. */
+export const seaGap = async (): Promise<number | null> => null;
+
 export const openBatterySettings: (() => void) | null = null;

@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { Vibration } from 'react-native';
 
-import { onRecorded, recorderOn, startRecorder, stopRecorder } from '@/lib/gps-recorder';
+import { onRecorded, recorderOn, seaGap, startRecorder, stopRecorder } from '@/lib/gps-recorder';
 import { isDemo } from '@/profile/demo';
 import { endRun, interrupt, isPaused, newRun, pauseRun, record, reopen, resumeRun, type Fix, type RunSession, type TrackPoint } from './run';
 import { RUN_KINDS, toKind, type RunKind } from './run-kinds';
@@ -192,6 +192,10 @@ export async function beginRun(uid: string, kind: RunKind, delay: number, vibrat
     await discardRun();
     throw error;
   }
+  // Só com o app na tela, e sem fazer a largada esperar.
+  seaGap().then((sea) => {
+    if (sea !== null && running(state.run) && state.run.session.id === id) change({ ...state.run, session: { ...state.run.session, sea } });
+  });
 }
 
 /** Tocou na contagem: vale a partir de agora. */

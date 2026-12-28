@@ -8,11 +8,11 @@ import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { TextButton } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { Light } from '@/components/training/light';
-import { formatDuration } from '@/lib/format';
+import { formatDuration, formatNumber } from '@/lib/format';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
-import { activeMs, averagePace, isFastestKm, isLongest, kmText, rateText, rateUnit, runActivity, segments, splits } from '@/workouts/run';
+import { activeMs, averagePace, elevation, isFastestKm, isLongest, kmText, rateText, rateUnit, runActivity, segments, splits } from '@/workouts/run';
 import { finishedFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
@@ -44,6 +44,11 @@ export function Finished({ uid, run, history, color, sending, demo, onRetry, onD
   const time = formatDuration(activeMs(session, end) / 1000);
   const pace = rateText(kind, averagePace(session, end));
   const calories = useBurned(uid, { id: session.id, ...runActivity(session) });
+  const height = elevation(session);
+  const more = [
+    ...(calories && calories !== 'weight' ? [{ label: 'Calorias', value: kcalText(calories), unit: 'kcal' }] : []),
+    ...(height ? [{ label: 'Elevação', value: formatNumber(height.gain), unit: 'm' }, { label: 'Elevação média', value: formatNumber(height.mean), unit: 'm' }] : []),
+  ];
   const longest = isLongest(kind, session.distanceM, others);
   const { main, other } = finishedFonts(width, [km, time, pace]);
   const status = demo
@@ -103,16 +108,20 @@ export function Finished({ uid, run, history, color, sending, demo, onRetry, onD
               <Text style={styles.unit}> {rateUnit(kind)}</Text>
             </Text>
           </View>
-          {calories && calories !== 'weight' && (
-            <View>
-              <Text style={styles.label}>Calorias</Text>
-              <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
-                {kcalText(calories)}
-                <Text style={styles.unit}> kcal</Text>
-              </Text>
-            </View>
-          )}
         </View>
+        {more.length > 0 && (
+          <View style={[styles.numbers, styles.more]}>
+            {more.map(({ label, value, unit }) => (
+              <View key={label}>
+                <Text style={styles.label}>{label}</Text>
+                <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
+                  {value}
+                  <Text style={styles.unit}> {unit}</Text>
+                </Text>
+              </View>
+            ))}
+          </View>
+        )}
         <SplitsCard kind={kind} splits={kms} color={color} record={isFastestKm(kind, kms, others)} />
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 20 }]}>
@@ -159,6 +168,7 @@ const useStyles = themed(({ colors }) => ({
   empty: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.sky, textAlign: 'center', paddingHorizontal: 40 },
   longest: { position: 'absolute', left: 4, top: 0, transform: [{ rotate: '-4deg' }] },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, paddingHorizontal: 4 },
+  more: { justifyContent: 'flex-start', columnGap: 22 },
   label: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sky },
   value: { fontFamily: fonts.title, lineHeight: 50, color: colors.text, fontVariant: ['tabular-nums'] },
   unit: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.sky },
