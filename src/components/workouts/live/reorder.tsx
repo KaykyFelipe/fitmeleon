@@ -8,6 +8,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, mix, themed, useTheme } from '@/theme';
+import { minutesText } from '@/workouts/cardio';
 import { comboName, seriesOf } from '@/workouts/combos';
 import { count, joinNames } from '@/workouts/describe';
 import { madeSeries, type LiveItem } from '@/workouts/live';
@@ -87,10 +88,12 @@ type Props<T extends Named> = {
 
 const nameOf = (block: Named[]) => block.map((e) => e.name).join(' + ');
 
-/** No treino: quantas séries já foram. */
+/** No treino: quantas séries já foram ou, no cardio, quanto tempo é. */
 export function progress(block: LiveItem[]) {
   const made = block.reduce((sum, e) => sum + madeSeries(e), 0);
   const all = block.reduce((sum, e) => sum + seriesOf(e.sets).length, 0);
+  const timer = block[0].cardio;
+  if (timer) return made === all ? 'Feito' : `${block[0].skipped ? 'Pulado · ' : ''}${minutesText(timer.goalS)}`;
   const text = made === all ? 'Feito' : `${block.every((e) => e.skipped) ? 'Pulado · ' : ''}${made} de ${count(all, 'série', 'séries')}`;
   return block.length > 1 ? `${comboName(block.length)} · ${text}` : text;
 }

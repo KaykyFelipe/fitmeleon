@@ -19,6 +19,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { comboText, count } from '@/workouts/describe';
+import { exerciseText } from '@/workouts/plans';
 import type { SetRecord } from '@/workouts/records';
 import { kcalText, type Calories } from '@/workouts/use-burned';
 import { workoutIcon } from './workout-chip';
@@ -112,7 +113,7 @@ export function WorkoutSheet({ attachment, color, copy, own, children, onClose }
   const body = Object.keys(muscles).length > 0;
   const rows =
     attachment.modality === 'gym'
-      ? attachment.exercises.map((e, i) => ({ name: e.name, side: `${e.sets} × ${e.reps}`, note: [comboText(attachment.exercises, i), e.drops?.some((n) => n > 0) ? 'Com drop-set' : null].filter(Boolean).join(' · ') || null }))
+      ? attachment.exercises.map((e, i) => ({ name: e.name, side: exerciseText('gym', e), note: [comboText(attachment.exercises, i), e.drops?.some((n) => n > 0) ? 'Com drop-set' : null].filter(Boolean).join(' · ') || null }))
       : attachment.moves.map((m) => {
           const [, reps, name] = /^(\d+) (.+)$/.exec(m) ?? [];
           return { name: name ?? m, side: reps ? `${reps}×` : '', note: null };

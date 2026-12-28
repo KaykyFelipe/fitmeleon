@@ -9,8 +9,9 @@ import { WOD_FORMATS, type Activity } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 import { start } from './live';
 import { openLiveSession, putLiveSession } from './live-store';
+import { clampMinutes } from './cardio';
 import { MAX_DROPS } from './combos';
-import { byLetter, freeLetter, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, ofSport, planForm, planSession, type Plan, type PlanExercise } from './plans';
+import { asPlan, byLetter, freeLetter, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, ofSport, planForm, planSession, type Plan, type PlanExercise } from './plans';
 import { newId, openDraft, putDraft, withTimeout } from './save';
 import { SPORTS } from './sports';
 
@@ -19,9 +20,10 @@ export const toExercises = (v: unknown): PlanExercise[] =>
   list(v)
     .map((e): PlanExercise => {
       const meters = num(e.meters);
+      const minutes = num(e.minutes);
       const drops = Array.isArray(e.drops) ? e.drops.map((n) => Math.min(MAX_DROPS, Math.max(0, num(n) ?? 0))) : [];
       return {
-        name: text(e.name), sets: num(e.sets) ?? 1, reps: num(e.reps) ?? 0, ...(meters !== null && { meters }), ...(e.joined === true && { joined: true }),
+        name: text(e.name), sets: num(e.sets) ?? 1, reps: num(e.reps) ?? 0, ...(meters !== null && { meters }), ...(minutes !== null && { minutes: clampMinutes(minutes) }), ...(e.joined === true && { joined: true }),
         ...(drops.some((n) => n > 0) && { drops }),
       };
     })
@@ -95,7 +97,7 @@ export async function copyToPlan(uid: string, name: string, exercises: PlanExerc
   const mine = (await getDocs(plans(uid))).docs.map((d) => toPlan(d.id, d.data())).filter((p) => p !== null);
   const letter = freeLetter(ofSport(mine, 'gym'));
   if (!letter) return false;
-  const copy = { name: name.trim().slice(0, MAX_PLAN_NAME) || 'Treino copiado', exercises: exercises.slice(0, MAX_PLAN_EXERCISES) };
+  const copy = { name: name.trim().slice(0, MAX_PLAN_NAME) || 'Treino copiado', exercises: asPlan(exercises).slice(0, MAX_PLAN_EXERCISES) };
   await savePlan(uid, { id: newId(), modality: 'gym', letter, format: null, rounds: null, ...copy }, true);
   return true;
 }

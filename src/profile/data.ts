@@ -45,6 +45,9 @@ function toActivity(id: string, d: DocumentData): Activity | null {
       ...(s.drop === true && { drop: true }),
       ...(s.joined === true && { joined: true }),
     })),
+    ...(list(d.cardio).length > 0 && {
+      cardio: list(d.cardio).map((c) => ({ exercise: text(c.exercise), durationS: num(c.durationS) ?? 0, distanceM: num(c.distanceM), at: num(c.at) ?? 0 })),
+    }),
     wod: d.wod
       ? {
           name: text(d.wod.name),

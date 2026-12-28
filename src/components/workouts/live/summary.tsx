@@ -10,6 +10,7 @@ import type { Activity } from '@/profile/types';
 import { fonts, themed } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { sameName } from '@/workouts/catalog';
+import { cardioSeconds, minutesText } from '@/workouts/cardio';
 import { countSeries } from '@/workouts/combos';
 import { kg, volumeKg } from '@/workouts/describe';
 import { bestLoads, onlyDigits, parseNumber } from '@/workouts/form';
@@ -48,10 +49,12 @@ export function Summary({ session, history, color, saving, disabled, message, on
   for (const [m, p] of paint) colored[m] = { color, level: 0.4 + (p.level / strongest) * 0.6 };
 
   const best = bestLoads(history);
+  const cardio = cardioSeconds(activity);
+  const lifted = activity.sets.length > 0;
   const numbers = [
-    { label: 'Volume', to: Math.round(volumeKg(activity)), format: (n: number) => kg(n) },
+    ...(lifted ? [{ label: 'Volume', to: Math.round(volumeKg(activity)), format: (n: number) => kg(n) }] : []),
     { label: 'Tempo', to: Math.round(activity.durationS / 60), format: (n: number) => `${n} min` },
-    { label: 'Séries', to: countSeries(activity.sets), format: String },
+    ...(cardio > 0 ? [{ label: 'Cardio', to: Math.max(1, Math.round(cardio / 60)), format: (n: number) => minutesText(n * 60) }] : [{ label: 'Séries', to: countSeries(activity.sets), format: String }]),
   ];
 
   return (

@@ -22,6 +22,7 @@ import { useDemo } from '@/profile/demo';
 import { formatHours, MONTHS } from '@/profile/stats';
 import type { Activity, WorkoutSet } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { cardioLine, cardioSeconds, partsOf } from '@/workouts/cardio';
 import { countSeries, seriesAt } from '@/workouts/combos';
 import { comboText, kg, rate, volumeKg } from '@/workouts/describe';
 import { openExercise } from '@/workouts/open-exercise';
@@ -39,24 +40,15 @@ function numbers(a: Activity): { label: string; value: string }[] {
     if (a.run.distanceM > 0 && a.durationS > 0) list.push({ label: isRide(a) ? 'Velocidade' : 'Ritmo', value: rate(a) });
     if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
   }
-  if (a.modality === 'gym') list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(countSeries(a.sets)) });
+  if (a.modality === 'gym' && (a.sets.length > 0 || !a.cardio)) list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(countSeries(a.sets)) });
+  const cardio = cardioSeconds(a);
+  if (cardio > 0) list.push({ label: 'Cardio', value: formatHours(cardio) });
   if (a.wod) {
     if (a.wod.result) list.unshift({ label: 'Resultado', value: a.wod.result });
     list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
   }
   if (a.rounds) list.push({ label: 'Rounds', value: String(a.rounds) });
   return list;
-}
-
-/** Séries seguidas do mesmo exercício ficam juntas, na ordem em que foram feitas. */
-function byExercise(sets: WorkoutSet[]): { name: string; sets: WorkoutSet[]; joined?: boolean }[] {
-  const groups: { name: string; sets: WorkoutSet[]; joined?: boolean }[] = [];
-  for (const s of sets) {
-    const last = groups[groups.length - 1];
-    if (last?.name === s.exercise) last.sets.push(s);
-    else groups.push({ name: s.exercise, sets: [s], joined: s.joined });
-  }
-  return groups;
 }
 
 export default function AtividadeScreen() {
@@ -93,7 +85,7 @@ export default function AtividadeScreen() {
   const { color } = modalities[activity.modality];
   const light = lift(color, 0.25);
   const posting = postAction(activity);
-  const exercises = byExercise(activity.sets);
+  const exercises = partsOf(activity);
   const d = activity.startAt;
   const all = [...numbers(activity), ...(calories && calories !== 'weight' ? [{ label: 'Calorias', value: `${kcalText(calories)} kcal` }] : [])];
   /** A série que passou de todas em repetições ganha o troféu uma vez só. */
@@ -175,8 +167,9 @@ export default function AtividadeScreen() {
               style={({ pressed }) => [styles.link, pressed && styles.pressed]}
               onPress={() => openExercise(g.name)}
               accessibilityRole="button"
-              accessibilityLabel={`${g.name}: ver evolução`}>
+              accessibilityLabel={g.cardio ? `${g.name}: ${cardioLine(g.cardio)}` : `${g.name}: ver evolução`}>
               <Text style={[styles.exercise, styles.flex]}>{g.name}</Text>
+              {g.cardio && <Text style={[styles.exercise, { color: light }]}>{cardioLine(g.cardio)}</Text>}
               <MaterialCommunityIcons name="chart-line" size={20} color={colors.textSecondary} />
             </Pressable>
             {comboText(exercises, i) && (

@@ -190,6 +190,11 @@
 | 28/12/2026 | A pessoa também pode montar com a foto dentro do app, trocar a letra entre branca e preta e salvar ou compartilhar. A Lista abre primeiro. | Proposta do desenvolvimento |
 | 28/12/2026 | Os treinos registrados no perfil podem ser postados quando a pessoa quiser, e não só nas primeiras 24 horas. | Cliente |
 | 28/12/2026 | Cada treino vai para o feed uma vez: depois de postado, o botão vira Ver post. | Proposta do desenvolvimento |
+| 28/12/2026 | A ficha de Musculação aceita cardio, antes, no meio ou depois dos exercícios. | Cliente |
+| 28/12/2026 | O tempo do cardio é livre, em uma roda de 1 em 1 minuto, e a ordem também: a pessoa arrasta para onde quiser. | Cliente |
+| 28/12/2026 | Categoria Cardio em Adicionar exercícios, com Esteira, Bicicleta ergométrica, Elíptico, Remo indoor e Simulador de escadas. "Remo" e "Escada" mudam de nome no app todo, e os treinos antigos continuam reconhecidos. | Cliente |
+| 28/12/2026 | O relógio do cardio vibra no fim e continua contando até a pessoa tocar em Terminei o cardio. O cardio é parte do treino de musculação e não conta como Corrida. No resumo e no post, os minutos entram no lugar das séries. | Proposta do desenvolvimento, aprovada em imagem |
+| 28/12/2026 | Ficam para depois: inclinação, velocidade, tiros e o gráfico de evolução do cardio. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

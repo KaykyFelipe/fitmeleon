@@ -1,9 +1,11 @@
 import type { HealthWorkout } from '@/lib/health';
-import type { Activity } from '@/profile/types';
+import type { Activity, Cardio } from '@/profile/types';
 import type { Weight } from '@/profile/weight';
 // Caminhos com extensão: os testes rodam no Node.
 import { caloriesDuring } from '../lib/steps/daily.ts';
 import { inOrder } from '../lib/format.ts';
+import { cardioSeconds } from './cardio.ts';
+import { findExercise } from './catalog.ts';
 import { kindOf, kmh } from './run-kinds.ts';
 
 /**
@@ -21,6 +23,11 @@ const GYM = 3.5;
 const WOD = 7.5;
 const HOME = 5;
 const HIKE = 5.3;
+/** Aparelhos em esforço moderado, pelo código do exercício. A escada só tem um valor na tabela. */
+const MACHINES: Record<string, number> = { 'bicicleta-ergometrica': 6.8, eliptico: 5, remo: 5, escada: 9.3 };
+/** Na esteira sem distância, uma caminhada rápida. Daqui para cima, em km/h, é corrida. */
+const BRISK = 6;
+const JOG = 7;
 
 function along(curve: Curve, speed: number): number {
   const next = curve.findIndex(([s]) => s >= speed);
@@ -41,8 +48,19 @@ function metOf(a: Activity): number {
   return along(kind === 'walk' ? WALK : kind === 'ride' ? RIDE : RUN, speed);
 }
 
+function cardioMet({ exercise, durationS, distanceM }: Cardio): number {
+  const machine = MACHINES[findExercise(exercise)?.id ?? ''];
+  if (machine) return machine;
+  const speed = distanceM && durationS > 0 ? kmh(distanceM, durationS) : BRISK;
+  return along(speed < JOG ? WALK : RUN, speed);
+}
+
+/** Gasto vezes segundos. O tempo de cardio usa o gasto do aparelho, e o resto do treino, o da musculação. */
+const effort = (a: Activity): number =>
+  metOf(a) * Math.max(0, a.durationS - cardioSeconds(a)) + (a.cardio ?? []).reduce((sum, c) => sum + cardioMet(c) * c.durationS, 0);
+
 /** Conta aproximada, de dez em dez: mais precisão que isso seria falsa. */
-export const estimate = (a: Activity, weightKg: number) => Math.round((metOf(a) * weightKg * (a.durationS / 3600)) / 10) * 10;
+export const estimate = (a: Activity, weightKg: number) => Math.round((effort(a) * weightKg) / 3600 / 10) * 10;
 
 const two = (n: number) => String(n).padStart(2, '0');
 

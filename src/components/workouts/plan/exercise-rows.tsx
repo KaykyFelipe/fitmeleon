@@ -19,6 +19,7 @@ import { Thumb } from '../thumb';
 
 /** "4 séries de 10", "45 repetições", "6 × 400 m" */
 export function amount(modality: WorkoutModality, e: PlanExercise): string {
+  if (e.minutes !== undefined) return exerciseText(modality, e);
   if (modality === 'gym') return `${count(e.sets, 'série', 'séries')} de ${e.reps}`;
   if (modality === 'run') return `${e.sets > 1 ? `${e.sets} × ` : ''}${distance(e.meters ?? 0)}`;
   return exerciseText(modality, e) || 'Repetições livres';
@@ -56,7 +57,7 @@ function Row({ modality, exercise: e, letter, color, grip = false }: RowProps) {
         </Text>
         <Text style={styles.text}>
           <Text style={styles.amount}>{amount(modality, e)}</Text>
-          {known && ` · ${known.equipment}`}
+          {e.minutes !== undefined ? ' · Cardio' : known && ` · ${known.equipment}`}
         </Text>
         {drop && (
           <View style={styles.note}>
@@ -122,7 +123,8 @@ export function ExerciseRows({ modality, exercises, color, drag, onOpen, options
     const carry: Carry | undefined = blocks.length > 1 ? { drag, onGrab: (y) => onGrab(b, y), onRelease } : undefined;
     return (
       <Animated.View
-        key={modality === 'run' ? `${b}` : exercises[block[0]].name}
+        // O mesmo aparelho de cardio pode entrar duas vezes.
+        key={modality === 'run' ? `${b}` : `${exercises.slice(0, block[0]).filter((e) => e.name === exercises[block[0]].name).length}-${exercises[block[0]].name}`}
         // Só os que entram depois surgem: a lista que já estava lá não pisca.
         entering={reduce || block[0] < first ? undefined : FadeInDown.duration(240)}
         exiting={reduce ? undefined : FadeOut.duration(TIME.touch)}

@@ -1,11 +1,13 @@
+import { useState } from 'react';
+
 import { Dialog, DialogOption } from '@/components/dialog';
 import type { Spot } from '@/components/hold/drop';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { formatHours } from '@/profile/stats';
-import { count } from '@/workouts/describe';
-import { addDrop, allSets, doneSets, dropSpots, elapsedMs, finish, pause, setRest, settleIdle, type LiveSession } from '@/workouts/live';
+import { addDrop, doneText, dropSpots, elapsedMs, finish, leftText, pause, setCardioGoal, setRest, settleIdle, type LiveSession } from '@/workouts/live';
 import { CancelDialog } from './cancel-dialog';
 import { ItemMenu } from './item-menu';
+import { MinutesSheet } from './minutes-sheet';
 import { RestSheet } from './rest-sheet';
 
 export type Popup =
@@ -16,13 +18,14 @@ export type Popup =
   | { kind: 'item'; item: number; spot: Spot }
   /** Em qual série baixar a carga. */
   | { kind: 'drop'; item: number }
+  /** O tempo de um cardio. */
+  | { kind: 'minutes'; item: number }
   /** `idle` é há quanto tempo nada é marcado. */
   | { kind: 'idle'; idle: number };
 
 export const stopPopup = (s: LiveSession): Popup => ({ kind: 'stop', spent: elapsedMs(s, Date.now()) });
 
 const time = (ms: number) => formatHours(ms / 1000);
-const made = (n: number) => count(n, 'série feita', 'séries feitas');
 
 type Props = {
   popup: Popup;
@@ -38,7 +41,8 @@ type Props = {
 
 /** Perguntas do treino ao vivo: parar, cancelar, concluir antes do fim, mexer em um exercício, mudar o descanso e o tempo que passou sem ninguém marcar nada. */
 export function Popups({ popup, session, color, show, apply, onLeave, onDiscard, onReplace }: Props) {
-  const done = doneSets(session);
+  const [opened] = useState(Date.now);
+  const done = doneText(session, opened);
   const close = () => show(null);
   /** Responde e fecha. */
   const answer = (change: (s: LiveSession, now: number) => LiveSession) => {
@@ -51,7 +55,7 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard,
       return (
         <Dialog
           title="Parar o treino?"
-          text={done > 0 ? `${made(done)} em ${time(popup.spent)}.` : `${time(popup.spent)} de treino, nenhuma série marcada.`}
+          text={done ? `${done} em ${time(popup.spent)}.` : `${time(popup.spent)} de treino, nada marcado.`}
           onClose={close}>
           <Cta label="Continuar treinando" onPress={close} color={color} />
           <DialogOption
@@ -61,18 +65,18 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard,
               onLeave();
             }}
           />
-          {done > 0 && <DialogOption label="Terminar e salvar o que fiz" onPress={() => answer(finish)} />}
+          {done !== '' && <DialogOption label="Terminar e salvar o que fiz" onPress={() => answer(finish)} />}
           <DialogOption label="Cancelar treino" danger onPress={() => show({ kind: 'cancel' })} />
         </Dialog>
       );
     case 'cancel':
       return <CancelDialog session={session} color={color} onDiscard={onDiscard} onClose={close} />;
     case 'finish': {
-      const left = allSets(session) - done;
+      const left = leftText(session);
       return (
         <Dialog
-          title={left === 1 ? 'Falta 1 série. Concluir assim mesmo?' : `Faltam ${left} séries. Concluir assim mesmo?`}
-          text={`Só o que você marcou é salvo: ${made(done)}.`}
+          title={`${/^1 [^ ]+$/.test(left) ? 'Falta' : 'Faltam'} ${left}. Concluir assim mesmo?`}
+          text={`Só o que você fez é salvo: ${done}.`}
           onClose={close}>
           <Cta label="Continuar treinando" onPress={close} color={color} />
           <DialogOption label="Concluir com o que fiz" onPress={() => answer(finish)} />
@@ -101,6 +105,14 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard,
         </Dialog>
       );
     }
+    case 'minutes': {
+      const item = session.items[popup.item];
+      return (
+        <MinutesSheet
+          name={item.name} minutes={(item.cardio?.goalS ?? 0) / 60} color={color} onDone={(minutes) => answer((s, now) => setCardioGoal(s, popup.item, minutes, now))} onClose={close}
+        />
+      );
+    }
     case 'rest':
       return <RestSheet restS={session.restS} color={color} onDone={(seconds) => answer((x) => setRest(x, seconds))} onClose={close} />;
     case 'idle':
@@ -108,7 +120,7 @@ export function Popups({ popup, session, color, show, apply, onLeave, onDiscard,
         <Dialog title="Você ainda está treinando?" text={`Faz ${time(popup.idle)} que você não marca nada. Esse tempo conta no treino?`}>
           <Cta label={`Descontar ${time(popup.idle)}`} onPress={() => answer((s, now) => settleIdle(s, true, now))} color={color} />
           <DialogOption label="Contar esse tempo" onPress={() => answer((s, now) => settleIdle(s, false, now))} />
-          {done > 0 && <DialogOption label="Terminar e salvar o que fiz" onPress={() => answer(finish)} />}
+          {done !== '' && <DialogOption label="Terminar e salvar o que fiz" onPress={() => answer(finish)} />}
           <DialogOption label="Cancelar treino" danger onPress={() => show({ kind: 'cancel' })} />
         </Dialog>
       );

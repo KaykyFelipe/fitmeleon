@@ -11,10 +11,11 @@ import { Light } from '@/components/training/light';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, GLIDE, themed, TIME, useTheme } from '@/theme';
-import { allSets, clockText, doneSets, elapsedMs, endRest, turn, type LiveSession } from '@/workouts/live';
+import { allSets, clockText, doneSets, elapsedMs, endRest, runningCardio, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession, useMinimized } from '@/workouts/live-store';
 import { CancelDialog } from './cancel-dialog';
 import { Draining } from './draining';
+import { useTimer } from './use-timer';
 
 const HEIGHT = 64;
 /** Quanto a barra ocupa em cima das abas, com a folga. */
@@ -87,8 +88,11 @@ function Bar({ session, bottom, target, apply, onDiscard }: Props) {
 
   const left = rest && (rest.left ?? Math.max(0, rest.endsAt - now));
   const next = turn(session);
+  const doing = runningCardio(session);
+  const active = doing === null ? null : session.items[doing];
+  const spent = useTimer(active?.cardio);
   const line =
-    phase === 'end' ? 'Falta salvar' : paused ? 'Pausado' : left !== null ? `Descanso ${clockText(Math.ceil(left / 1000) * 1000)}` : next ? session.items[next.item].name : 'Todas as séries feitas';
+    phase === 'end' ? 'Falta salvar' : paused ? 'Pausado' : left !== null ? `Descanso ${clockText(Math.ceil(left / 1000) * 1000)}` : active ? `${active.name} ${clockText(spent)}` : next ? session.items[next.item].name : 'Tudo feito';
   const clock = clockText(elapsedMs(session, phase === 'end' ? (session.lastAt ?? now) : now));
   const share = doneSets(session) / Math.max(1, allSets(session));
   const open = () => router.navigate('/treino-ao-vivo');

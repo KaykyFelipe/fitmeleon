@@ -89,7 +89,7 @@ export default function ReplyScreen() {
     }
   };
 
-  const numbers = !c && found?.attachment ? numbersOf(found.attachment).map((n) => n.value).join(' · ') : '';
+  const numbers = !c && found?.attachment ? numbersOf(found.attachment).map((n) => (n.label === 'cardio' ? `${n.value} de cardio` : n.value)).join(' · ') : '';
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       <View style={[styles.head, { paddingTop: insets.top }]}>

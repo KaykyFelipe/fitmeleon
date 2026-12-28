@@ -48,7 +48,7 @@ export function Chosen({ names, color, full, onDrop, onAdd }: Props) {
 }
 
 const useStyles = themed(({ colors }) => ({
-  box: { borderBottomWidth: 1, borderBottomColor: colors.hairline, marginHorizontal: 14 },
+  box: { marginHorizontal: 14 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 },
   flex: { flex: 1 },
   strip: { gap: 6, paddingRight: 8 },

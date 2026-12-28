@@ -17,9 +17,10 @@ import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
 import { shareAfter } from '@/share/open';
 import { themed, useTheme } from '@/theme';
-import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, replaceItem, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
+import { addItems, closeCardio, doneSets, finish, IDLE_MS, idleMs, nextIndex, replaceItem, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession, useOnScreen } from '@/workouts/live-store';
 import { savePlan, useMyPlans } from '@/workouts/plan-store';
+import { minutesText } from '@/workouts/cardio';
 import { hasChanges, planChanges, type PlanExercise } from '@/workouts/plans';
 import { openDrafts, saveWorkout } from '@/workouts/save';
 
@@ -29,6 +30,8 @@ const IDLE_CHECK_MS = 15_000;
 /** "Depois: série 2 de Supino reto" */
 function nextText(s: LiveSession): string {
   const next = turn(s);
+  const timer = next && s.items[next.item].cardio;
+  if (timer) return `Depois: ${s.items[next.item].name}, ${minutesText(timer.goalS)}`;
   return next ? `Depois: ${rowName(s.items[next.item], next.row).toLowerCase()} de ${s.items[next.item].name}` : '';
 }
 
@@ -113,9 +116,11 @@ export default function TreinoAoVivoScreen() {
 
   // Faltando série, primeiro confirma; sem nenhuma feita, não há o que salvar.
   const conclude = () => {
-    if (doneSets(session) === 0) setPopup(stopPopup(session));
-    else if (nextIndex(session) !== null) setPopup({ kind: 'finish' });
-    else apply(finish);
+    // O cardio que está correndo também conta: concluir guarda o que já foi feito dele.
+    const closed = closeCardio(session, Date.now());
+    if (doneSets(closed) === 0) setPopup(stopPopup(session));
+    else if (nextIndex(closed) !== null) setPopup({ kind: 'finish' });
+    else apply((s) => finish(s, Date.now()));
   };
 
   const discard = async () => {
@@ -180,6 +185,7 @@ export default function TreinoAoVivoScreen() {
               onMenu={(item, spot) => setPopup({ kind: 'item', item, spot })}
               onDrop={(item) => setPopup({ kind: 'drop', item })}
               onRest={() => setPopup({ kind: 'rest' })}
+              onMinutes={(item) => setPopup({ kind: 'minutes', item })}
               onAdd={() => setPicking({})}
             />
             {picking && (
@@ -187,6 +193,7 @@ export default function TreinoAoVivoScreen() {
                 title={swapping ? 'Substituir exercício' : 'Adicionar exercícios'}
                 modality="gym"
                 kind="gym"
+                cardio={swapping ? Boolean(swapping.cardio) : true}
                 taken={session.items.map((i) => i.name)}
                 takenLabel="No treino"
                 history={history}

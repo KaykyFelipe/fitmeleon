@@ -23,7 +23,7 @@ type Props = {
 export function WorkoutChip({ attachment, color, onPress, onRemove }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
-  const line = numbersOf(attachment).map((n) => (/^[\d,.]+$/.test(n.value) ? `${n.value} ${n.label}` : n.value)).join(' · ');
+  const line = numbersOf(attachment).map((n) => (/^[\d,.]+$/.test(n.value) ? `${n.value} ${n.label}` : n.label === 'cardio' ? `${n.value} de cardio` : n.value)).join(' · ');
   return (
     <View style={[styles.chip, { borderColor: `${color}88`, backgroundColor: mix(color, colors.background, 0.88) }]}>
       <View style={styles.words}>
