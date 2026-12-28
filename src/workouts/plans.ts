@@ -2,17 +2,18 @@ import type { Activity, WodFormat } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { formatNumber, inOrder } from '../lib/format.ts';
-import { sameName } from './catalog.ts';
+import { CARDIO_METERS, CARDIO_MINUTES, clampMinutes, kmLabel, partsOf } from './cardio.ts';
+import { isCardio, sameName } from './catalog.ts';
 import { blockAt, blocksOf, canJoin, fromBlocks, MAX_DROPS, MAX_TOGETHER, seriesOf, spliced } from './combos.ts';
 import { count } from './describe.ts';
 import { newForm, type ManualModality, type WorkoutForm } from './form.ts';
-import { madeSeries, madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveItem, type LiveSession } from './live.ts';
+import { gymTitle, madeSeries, madeSets, MAX_REPS, MAX_SETS, muscleTitle, newItem, newSession, type LiveItem, type LiveSession } from './live.ts';
 
 /** Fichas de treino, até sete de cada tipo (docs/especificacao.md, seção 3). Lógica pura, sem tela nem banco. */
 
 /**
  * Um item da ficha. O que os números dizem muda com o tipo de treino:
- * - Musculação: séries e repetições de cada uma.
+ * - Musculação: séries e repetições de cada uma. Com `minutes`, é cardio: vale o tempo, e `meters` é a distância, se a pessoa quis uma.
  * - Crossfit: `reps` é o total do WOD (no AMRAP e no EMOM, o de cada round), e 0 é "sem número".
  * - Casa: `reps` é o de cada round.
  * - Corrida: `sets` vezes `meters`, em metros.
@@ -22,6 +23,8 @@ export type PlanExercise = {
   sets: number;
   reps: number;
   meters?: number;
+  /** Cardio, só na musculação: quanto tempo fazer. */
+  minutes?: number;
   /** Bi-set, só na musculação: feito junto com o exercício de cima. */
   joined?: boolean;
   /** Drop-set, só na musculação: quantas vezes a carga baixa em cada série. Pode ser mais curta que o número de séries. */
@@ -98,11 +101,16 @@ export const distance = (meters: number) =>
 
 export const totalMeters = (exercises: PlanExercise[]) => exercises.reduce((n, e) => n + e.sets * (e.meters ?? 0), 0);
 
+const totalMinutes = (exercises: PlanExercise[]) => exercises.reduce((n, e) => n + (e.minutes ?? 0), 0);
+
 /** O tamanho da ficha, no jeito de contar de cada treino. */
 export function planSize({ modality, exercises, format, rounds }: Plan): string {
   switch (modality) {
-    case 'gym':
-      return count(exercises.length, 'exercício', 'exercícios');
+    case 'gym': {
+      const lifts = exercises.filter((e) => e.minutes === undefined).length;
+      const minutes = totalMinutes(exercises);
+      return [(lifts > 0 || minutes === 0) && count(lifts, 'exercício', 'exercícios'), minutes > 0 && `${minutes} min de cardio`].filter(Boolean).join(' · ');
+    }
     case 'run':
       return `${distance(totalMeters(exercises))} · ${exercises.length === 1 ? exercises[0].name.toLowerCase() : `${exercises.length} partes`}`;
     case 'crossfit':
@@ -119,7 +127,8 @@ export function planMeta(plan: Plan, history: Activity[], now: Date): string {
 }
 
 /** O que está escrito no papel de um exercício: "4 × 10", "45 reps", "6 × 400 m". */
-export function exerciseText(modality: WorkoutModality, { sets, reps, meters }: PlanExercise): string {
+export function exerciseText(modality: WorkoutModality, { sets, reps, meters, minutes }: PlanExercise): string {
+  if (minutes !== undefined) return [`${minutes} min`, meters && kmLabel(meters)].filter(Boolean).join(' · ');
   if (modality === 'gym') return `${sets} × ${reps}`;
   if (modality === 'run') return `${sets > 1 ? `${sets} × ` : ''}${distance(meters ?? 0)}`;
   return reps > 0 ? count(reps, 'repetição', 'repetições') : '';
@@ -129,22 +138,39 @@ const clamp = (n: number, max: number, min = 1) => Math.min(max, Math.max(min, M
 
 export function newPlanExercise(name: string, modality: WorkoutModality = 'gym'): PlanExercise {
   if (modality === 'run') return { ...(RUN_STEPS.find((s) => s.name === name) ?? RUN_STEPS[1]), name };
-  if (modality === 'gym') return { name: name.trim(), sets: 3, reps: 10 };
+  if (modality === 'gym') return isCardio(name) ? { name: name.trim(), sets: 1, reps: 1, minutes: CARDIO_MINUTES.start } : { name: name.trim(), sets: 3, reps: 10 };
   return { name: name.trim(), sets: 1, reps: modality === 'home' ? 10 : 0 };
 }
 
-/** Exercícios de um treino já feito, na ordem, com o número de séries, as repetições da primeira, o bi-set e o drop-set. */
+/** Exercícios de um treino já feito, na ordem, com o número de séries, as repetições da primeira, o bi-set, o drop-set e os cardios. */
 export function exercisesFrom(activity: Activity): PlanExercise[] {
   const found = new Map<string, PlanExercise>();
-  for (const s of activity.sets) {
-    const key = sameName(s.exercise);
-    const e = found.get(key);
-    if (!e) found.set(key, { name: s.exercise, sets: 1, reps: clamp(s.reps, MAX_REPS), ...(s.joined && { joined: true }) });
-    else if (s.drop) e.drops = dropped(e, e.sets - 1, (e.drops?.[e.sets - 1] ?? 0) + 1);
-    else e.sets = clamp(e.sets + 1, MAX_SETS);
+  const list: PlanExercise[] = [];
+  for (const { name, sets, cardio } of partsOf(activity)) {
+    if (cardio) list.push({ name, sets: 1, reps: 1, minutes: clampMinutes(cardio.durationS / 60), ...(cardio.distanceM && { meters: cardio.distanceM }) });
+    for (const s of sets) {
+      const key = sameName(name);
+      const e = found.get(key);
+      if (!e) {
+        const first: PlanExercise = { name, sets: 1, reps: clamp(s.reps, MAX_REPS), ...(s.joined && { joined: true }) };
+        found.set(key, first);
+        list.push(first);
+      } else if (s.drop) e.drops = dropped(e, e.sets - 1, (e.drops?.[e.sets - 1] ?? 0) + 1);
+      else e.sets = clamp(e.sets + 1, MAX_SETS);
+    }
   }
-  return [...found.values()].slice(0, MAX_PLAN_EXERCISES);
+  return list.slice(0, MAX_PLAN_EXERCISES);
 }
+
+/** Para virar ficha: a distância que alguém fez no aparelho não é uma meta. */
+export const asPlan = (list: PlanExercise[]): PlanExercise[] => list.map((e) => (e.minutes === undefined || !e.meters ? e : { ...e, meters: 0 }));
+
+/** Muda o tempo de um cardio. */
+export const setPlanMinutes = (list: PlanExercise[], i: number, minutes: number): PlanExercise[] => list.map((e, j) => (j === i ? { ...e, minutes: clampMinutes(minutes) } : e));
+
+/** Distância de um cardio, de meio em meio quilômetro. Abaixo do primeiro passo ela fica livre. */
+export const stepPlanMeters = (list: PlanExercise[], i: number, up: boolean): PlanExercise[] =>
+  list.map((e, j) => (j === i ? { ...e, meters: Math.min(CARDIO_METERS.max, Math.max(0, (e.meters ?? 0) + (up ? 1 : -1) * CARDIO_METERS.step)) } : e));
 
 /** A lista de drop-sets com a série `i` mudada. */
 const dropped = ({ sets, drops = [] }: PlanExercise, i: number, n: number): number[] =>
@@ -210,10 +236,16 @@ export function moveBlockTo(list: PlanExercise[], from: number, to: number): Pla
   return fromBlocks(list, spliced(spliced(blocks, from, 1), to, 0, blocks[from]));
 }
 
+/** Cabem juntos, e nenhum deles é cardio, que se faz sozinho. */
+export function canJoinIn(list: PlanExercise[], a: number, b: number): boolean {
+  const blocks = blocksOf(list);
+  return canJoin(blocks[a], blocks[b]) && [...blocks[a], ...blocks[b]].every((i) => list[i].minutes === undefined);
+}
+
 /** Dois blocos viram um, com o que chegou logo depois. */
 export function joinBlocksIn(list: PlanExercise[], from: number, onto: number): PlanExercise[] {
   const blocks = blocksOf(list);
-  if (!canJoin(blocks[from], blocks[onto])) return list;
+  if (!canJoinIn(list, from, onto)) return list;
   return fromBlocks(list, blocks.map((b, k) => (k === onto ? [...b, ...blocks[from]] : b)).filter((_, k) => k !== from));
 }
 
@@ -236,7 +268,7 @@ export const stepMeters = (list: PlanExercise[], i: number, up: boolean): PlanEx
 
 /** Nome para quem não escreveu nenhum: a distância na corrida e, no resto, os músculos ("Peito e tríceps"). */
 export const suggestedName = (exercises: PlanExercise[], modality: WorkoutModality = 'gym'): string =>
-  (modality === 'run' ? (exercises.length > 0 ? `Corrida de ${distance(totalMeters(exercises))}` : '') : muscleTitle(exercises.map((e) => e.name))).slice(0, MAX_PLAN_NAME);
+  (modality === 'run' ? (exercises.length > 0 ? `Corrida de ${distance(totalMeters(exercises))}` : '') : modality === 'gym' ? gymTitle(exercises.map((e) => ({ name: e.name, cardio: e.minutes }))) : muscleTitle(exercises.map((e) => e.name))).slice(0, MAX_PLAN_NAME);
 
 /** Treino ao vivo montado pela ficha: o número de séries é dela, e a carga e as repetições são da última vez. Na primeira vez, as repetições são as da ficha. */
 export const planSession = (plan: Plan, id: string, history: Activity[]): LiveSession => ({
@@ -325,6 +357,10 @@ function newOnes(mine: Map<string, PlanExercise>, { items }: Today): Map<string,
   for (const [key, item] of items) {
     const made = madeSets(item);
     if (mine.has(key) || made.length === 0) continue;
+    if (item.cardio) {
+      found.set(key, { name: item.name, sets: 1, reps: 1, minutes: clampMinutes(item.cardio.ms / 60_000) });
+      continue;
+    }
     const drops = seriesOf(item.sets).filter((serie) => serie.some((r) => r.done)).map((serie) => serie.filter((r) => r.done).length - 1);
     found.set(key, { name: item.name, sets: clamp(madeSeries(item), MAX_SETS), reps: clamp(made[0].reps, MAX_REPS), ...(drops.some((n) => n > 0) && { drops }) });
   }

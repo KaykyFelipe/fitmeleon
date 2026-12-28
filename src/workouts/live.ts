@@ -1,8 +1,9 @@
-import type { Activity } from '@/profile/types';
+import type { Activity, Cardio } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
-import { findExercise, sameName, type Equipment } from './catalog.ts';
+import { CARDIO_METERS, CARDIO_MINUTES, clampMinutes, lastCardio, minutesText, partsOf } from './cardio.ts';
+import { findExercise, isCardio, sameName, type Equipment } from './catalog.ts';
 import { blockAt, blocksOf, canJoin, fromBlocks, MAX_DROPS, seriesAt, seriesOf, spliced } from './combos.ts';
-import { joinNames } from './describe.ts';
+import { count, joinNames } from './describe.ts';
 import { bestLoads, newForm, toActivity } from './form.ts';
 import { MUSCLES } from './muscles.ts';
 
@@ -22,9 +23,25 @@ export type SetRow = DoneSet & {
   own?: boolean;
 };
 
+/** O relógio de um cardio. O tempo corre de `since` até agora, e `ms` é o que já tinha corrido antes. */
+export type Timer = {
+  /** Quanto a pessoa quer fazer. Passar disso continua contando. */
+  goalS: number;
+  /** Distância que a ficha pede, se pede. */
+  goalM: number | null;
+  ms: number;
+  since: number | null;
+  /** O treino foi pausado com ele correndo: volta a correr junto. */
+  held?: boolean;
+  /** Distância feita, se a pessoa informou. */
+  meters: number | null;
+};
+
 export type LiveItem = {
   name: string;
+  /** No cardio, uma linha só, que diz se ele foi feito. */
   sets: SetRow[];
+  cardio?: Timer;
   /** De quanto em quanto os botões do teclado mudam a carga. */
   step: number;
   /** Primeira vez no exercício: mudar uma linha muda também as de baixo. */
@@ -135,7 +152,12 @@ function lowered({ kg, reps }: DoneSet, step: number): DoneSet {
  * Cada linha começa pela mesma série da última vez; sem histórico, por uma carga leve e três séries. `plan` é o que a ficha pede;
  * `drops` diz quantas vezes a carga baixa em cada série.
  */
-export function newItem(name: string, history: Activity[], plan?: { sets: number; reps: number; drops?: number[] }): LiveItem {
+export function newItem(name: string, history: Activity[], plan?: { sets: number; reps: number; drops?: number[]; minutes?: number; meters?: number }): LiveItem {
+  if (plan ? plan.minutes !== undefined : isCardio(name)) {
+    const last = lastCardio(history, name);
+    const minutes = clampMinutes(plan?.minutes ?? (last ? last.cardio.durationS / 60 : CARDIO_MINUTES.start));
+    return { name: name.trim(), sets: [{ kg: 0, reps: 1, done: false }], step: 1, fresh: last === null, cardio: { goalS: minutes * 60, goalM: plan?.meters || null, ms: 0, since: null, meters: null } };
+  }
   const start = START[findExercise(name)?.equipment ?? 'Outros'];
   const last = seriesOf(lastSets(history, name));
   const first = last[last.length - 1]?.[0] ?? { kg: start.kg, reps: plan?.reps ?? 10 };
@@ -172,10 +194,12 @@ export const addItems = (s: LiveSession, names: string[], history: Activity[]): 
 
 /** Exercícios do último treino de academia, na ordem em que foram feitos. */
 export function lastWorkout(history: Activity[]): { activity: Activity; names: string[] } | null {
-  const activity = history.find((a) => a.modality === 'gym' && a.sets.length > 0);
+  const activity = history.find((a) => a.modality === 'gym' && (a.sets.length > 0 || (a.cardio ?? []).length > 0));
   if (!activity) return null;
-  const names = new Map(activity.sets.map((s) => [sameName(s.exercise), s.exercise]));
-  return { activity, names: [...names.values()] };
+  const seen = new Set<string>();
+  // O mesmo aparelho no começo e no fim são dois cardios.
+  const parts = partsOf(activity).filter(({ name, cardio }) => cardio || (!seen.has(sameName(name)) && seen.add(sameName(name))));
+  return { activity, names: parts.map((p) => p.name) };
 }
 
 /** Repete um treino, com os exercícios que foram feitos juntos. */
@@ -237,6 +261,7 @@ export function setRow(s: LiveSession, i: number, j: number, { kg, reps }: Parti
 
 /** Mais uma série, igual à de cima e sem drop-set. */
 export function addRow(s: LiveSession, i: number): LiveSession {
+  if (s.items[i]?.cardio) return s;
   const series = seriesOf(s.items[i]?.sets ?? []);
   return series.length === 0 || series.length >= MAX_SETS ? s : patchItem(s, i, { sets: [...s.items[i].sets, { ...series[series.length - 1][0], done: false }] });
 }
@@ -365,7 +390,7 @@ export function removeItem(s: LiveSession, i: number): LiveSession {
 }
 
 /** Só o que ainda falta passa para outro exercício. */
-const untouched = (item: LiveItem) => seriesOf(item.sets).filter((serie) => serie.every((row) => !row.done));
+const untouched = (item: LiveItem) => (item.cardio && (item.cardio.ms > 0 || item.cardio.since !== null) ? [] : seriesOf(item.sets)).filter((serie) => serie.every((row) => !row.done));
 export const canReplace = (item: LiveItem): boolean => untouched(item).length > 0;
 
 /**
@@ -375,10 +400,14 @@ export const canReplace = (item: LiveItem): boolean => untouched(item).length > 
 export function replaceItem(s: LiveSession, i: number, name: string, history: Activity[], now: number): LiveSession {
   const old = s.items[i];
   if (!old || !name.trim() || sameName(old.name) === sameName(name) || s.pausedAt !== null || !canReplace(old)) return s;
+  // Um aparelho só dá lugar a outro aparelho: minutos não viram séries.
+  if (isCardio(name) !== (old.cardio !== undefined)) return s;
   const left = untouched(old);
   const from = old.from ?? old.name;
   const fresh: LiveItem = {
-    ...newItem(name, history, { sets: left.length, reps: left[0][0].reps, drops: left.map((serie) => serie.length - 1) }),
+    ...newItem(name, history, {
+      sets: left.length, reps: left[0][0].reps, drops: left.map((serie) => serie.length - 1), ...(old.cardio && { minutes: old.cardio.goalS / 60, meters: old.cardio.goalM ?? 0 }),
+    }),
     ...(old.joined && { joined: true }),
     ...(sameName(from) !== sameName(name) && { from }),
   };
@@ -437,10 +466,29 @@ const restNow = (s: LiveSession, now: number): LiveSession => ({
   ...s, go: null, rest: turn({ ...s, go: null }) === null ? null : { endsAt: now + s.restS * 1000, total: s.restS },
 });
 
+/** O que já foi feito: séries e cardios, cada um valendo um. */
 export const doneSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + madeSeries(item), 0);
 
-/** Séries do treino. De um exercício pulado, só contam as feitas. */
+/** Tudo o que o treino tem. De um exercício pulado, só conta o que foi feito. */
 export const allSets = (s: LiveSession) => s.items.reduce((sum, item) => sum + (item.skipped ? madeSeries(item) : seriesOf(item.sets).length), 0);
+
+/** Só a musculação, sem os cardios. */
+const lifting = (s: LiveSession): LiveSession => ({ ...s, items: s.items.filter((i) => !i.cardio) });
+/** O que concluir agora guardaria: "3 séries e 12 min de cardio". Vazio sem nada feito. */
+export function doneText(s: LiveSession, now: number): string {
+  const series = doneSets(lifting(s));
+  const ms = closeCardio(s, now).items.reduce((sum, { cardio, sets }) => sum + (cardio && sets[0].done ? cardio.ms : 0), 0);
+  return [series > 0 && count(series, 'série', 'séries'), ms > 0 && `${minutesText(ms / 1000)} de cardio`].filter(Boolean).join(' e ');
+}
+/** "2 séries e 1 cardio" */
+export function leftText(s: LiveSession): string {
+  const bare = lifting(s);
+  const series = allSets(bare) - doneSets(bare);
+  const cardio = allSets(s) - doneSets(s) - series;
+  return [series > 0 && count(series, 'série', 'séries'), cardio > 0 && count(cardio, 'cardio', 'cardios')].filter(Boolean).join(' e ');
+}
+/** Os números do alto da tela. `all` é zero em um treino só de cardio. */
+export const liveSeries = (s: LiveSession) => ({ done: doneSets(lifting(s)), all: allSets(lifting(s)) });
 
 /** Carga somada de tudo o que já foi feito. */
 export const liveVolume = (s: LiveSession) => s.items.reduce((sum, item) => sum + madeSets(item).reduce((n, row) => n + row.kg * row.reps, 0), 0);
@@ -458,10 +506,77 @@ export function start(s: LiveSession, now: number): LiveSession {
 /** O que muda sempre que uma série é marcada. A duração corrigida à mão deixa de valer. */
 const marked = (s: LiveSession, now: number) => ({ lastAt: now, lastPausedMs: s.pausedMs, activeAt: now, minutes: null });
 
+/** Quanto tempo de um cardio já correu. */
+export const timerMs = ({ ms, since }: Timer, now: number): number => ms + (since === null ? 0 : Math.max(0, now - since));
+
+/** O cardio que está correndo. */
+export function runningCardio(s: LiveSession): number | null {
+  const i = s.items.findIndex((item) => item.cardio?.since != null);
+  return i < 0 ? null : i;
+}
+
+/** Tempo de cardio do treino, com o que está correndo. */
+export const liveCardioMs = (s: LiveSession, now: number): number =>
+  s.items.reduce((sum, { cardio }) => sum + (cardio ? timerMs(cardio, now) : 0), 0);
+
+const patchTimer = (s: LiveSession, i: number, patch: Partial<Timer>): LiveSession =>
+  s.items[i]?.cardio ? patchItem(s, i, { cardio: { ...s.items[i].cardio, ...patch } }) : s;
+
+const stopped = (timer: Timer, now: number): Timer => ({ ...timer, ms: timerMs(timer, now), since: null, held: false });
+
+/** Só um cardio corre por vez. */
+const stopAll = (s: LiveSession, now: number): LiveSession =>
+  runningCardio(s) === null ? s : { ...s, items: s.items.map((item) => (item.cardio?.since != null ? { ...item, cardio: stopped(item.cardio, now) } : item)) };
+
+/** Começa ou continua. O descanso acaba: a pessoa já está no aparelho. */
+export function startCardio(s: LiveSession, i: number, now: number): LiveSession {
+  const item = s.items[i];
+  if (!item?.cardio || item.sets[0].done || item.cardio.since !== null || s.pausedAt !== null) return s;
+  return { ...patchItem(patchTimer(stopAll(s, now), i, { since: now, held: false }), i, { skipped: false }), at: i, rest: null, go: null, activeAt: now };
+}
+
+export const pauseCardio = (s: LiveSession, i: number, now: number): LiveSession =>
+  s.items[i]?.cardio?.since == null ? s : { ...patchTimer(s, i, stopped(s.items[i].cardio!, now)), activeAt: now };
+
+/** Um minuto a mais ou a menos. Antes de terminar, muda quanto fazer; depois, corrige quanto foi feito. */
+export function nudgeCardio(s: LiveSession, i: number, minutes: number, now: number): LiveSession {
+  const item = s.items[i];
+  if (!item?.cardio) return s;
+  const patch = item.sets[0].done ? { ms: clampMinutes(item.cardio.ms / 60_000 + minutes) * 60_000 } : { goalS: clampMinutes(item.cardio.goalS / 60 + minutes) * 60 };
+  return { ...patchTimer(s, i, patch), activeAt: now };
+}
+
+/** Escolheu o tempo na roda. */
+export const setCardioGoal = (s: LiveSession, i: number, minutes: number, now: number): LiveSession => ({ ...patchTimer(s, i, { goalS: clampMinutes(minutes) * 60 }), activeAt: now });
+
+/** A distância que o aparelho mostrou. Zero é "não informei". */
+export const setCardioMeters = (s: LiveSession, i: number, meters: number): LiveSession => patchTimer(s, i, { meters: meters > 0 ? Math.min(CARDIO_METERS.max, Math.round(meters)) : null });
+
+/** Terminou o cardio, antes ou depois da hora. Quem não ligou o relógio fez o tempo combinado. Não há descanso: o próximo exercício é em outro lugar. */
+function finishCardio(s: LiveSession, i: number, now: number): LiveSession {
+  const timer = stopped(s.items[i].cardio!, now);
+  const ms = timer.ms > 0 ? timer.ms : timer.goalS * 1000;
+  return { ...patchRow(patchItem(s, i, { cardio: { ...timer, ms }, skipped: false }), i, 0, { done: true }), ...marked(s, now), at: i, rest: null, go: null };
+}
+
+/** Menos que isso, um cardio largado no meio não entra no treino. */
+const MIN_CARDIO_MS = 60_000;
+
+/** Concluir com o cardio correndo, ou parado no meio, guarda o que já foi feito dele. */
+export function closeCardio(s: LiveSession, now: number): LiveSession {
+  return s.items.reduce((next, { cardio, sets }, i) => {
+    if (!cardio || sets[0].done || timerMs(cardio, now) < MIN_CARDIO_MS) return next;
+    // Parado antes das últimas séries, o fim do treino continua sendo a última série.
+    if (cardio.since !== null || next.lastAt === null) return { ...finishCardio(next, i, now), at: next.at };
+    return patchRow(patchItem(next, i, { cardio: stopped(cardio, now) }), i, 0, { done: true });
+  }, s);
+}
+
 /** Marca a linha como feita, em qualquer ordem; tocar de novo desmarca. O descanso começa, a não ser que falte algo da mesma volta. */
 export function toggleRow(s: LiveSession, i: number, j: number, now: number): LiveSession {
   const row = s.items[i]?.sets[j];
   if (!row || s.pausedAt !== null) return s;
+  if (s.items[i].cardio && !row.done) return finishCardio(s, i, now);
   if (row.done) return { ...patchRow(s, i, j, { done: false, own: true }), rest: null, go: null, activeAt: now, minutes: null };
   const next = { ...patchRow(patchItem(s, i, { skipped: false }), i, j, { done: true }), ...marked(s, now), at: i, go: null };
   const go = followUp(next, { item: i, row: j });
@@ -483,6 +598,7 @@ export function skipGo(s: LiveSession, now: number): LiveSession {
 /** Séries feitas sem marcar na hora: marca todas as que faltam no exercício, com os números que estão nas linhas. */
 export function markAll(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || s.pausedAt !== null || !s.items[i].sets.some((row) => !row.done)) return s;
+  if (s.items[i].cardio) return finishCardio(s, i, now);
   return { ...patchItem(s, i, { sets: s.items[i].sets.map((row) => ({ ...row, done: true })), skipped: false }), ...marked(s, now), at: i, rest: null, go: null };
 }
 
@@ -517,30 +633,48 @@ export const pauseRest = (s: LiveSession, now: number): LiveSession =>
 export const resumeRest = (s: LiveSession, now: number): LiveSession =>
   s.rest && typeof s.rest.left === 'number' ? { ...s, rest: { ...s.rest, endsAt: now + s.rest.left, left: null } } : s;
 
-/** Para o relógio do treino, e o do descanso junto. */
+/** O cardio que corria para com o treino e volta com ele. */
+const holdCardio = (s: LiveSession, now: number): LiveSession => {
+  const i = runningCardio(s);
+  return i === null ? s : patchTimer(s, i, { ...stopped(s.items[i].cardio!, now), held: true });
+};
+const releaseCardio = (s: LiveSession, now: number): LiveSession => {
+  const i = s.items.findIndex((item) => item.cardio?.held);
+  return i < 0 ? s : patchTimer(s, i, { since: now, held: false });
+};
+
+/** Para o relógio do treino, e o do descanso e o do cardio junto. */
 export const pause = (s: LiveSession, now: number): LiveSession =>
-  s.startedAt === null || s.pausedAt !== null ? s : { ...pauseRest(s, now), pausedAt: now };
+  s.startedAt === null || s.pausedAt !== null ? s : { ...holdCardio(pauseRest(s, now), now), pausedAt: now };
 
 export const resume = (s: LiveSession, now: number): LiveSession =>
-  s.pausedAt === null ? s : { ...resumeRest(s, now), pausedAt: null, pausedMs: s.pausedMs + Math.max(0, now - s.pausedAt), activeAt: now };
+  s.pausedAt === null ? s : { ...releaseCardio(resumeRest(s, now), now), pausedAt: null, pausedMs: s.pausedMs + Math.max(0, now - s.pausedAt), activeAt: now };
 
 /** Tempo de treino, sem o que ficou parado. */
 export const elapsedMs = (s: LiveSession, now: number): number =>
   s.startedAt === null ? 0 : Math.max(0, (s.pausedAt ?? now) - s.startedAt - s.pausedMs);
 
-/** Há quanto tempo a pessoa não marca nada, em milissegundos. Pausado ou ainda não começado, zero. */
-export const idleMs = (s: LiveSession, now: number): number =>
-  s.startedAt === null || s.pausedAt !== null || s.phase === 'end' ? 0 : Math.max(0, now - (s.activeAt ?? s.lastAt ?? s.startedAt));
+/** Há quanto tempo a pessoa não marca nada, em milissegundos. Pausado ou ainda não começado, zero. Fazendo cardio, só conta depois do tempo combinado. */
+export function idleMs(s: LiveSession, now: number): number {
+  if (s.startedAt === null || s.pausedAt !== null || s.phase === 'end') return 0;
+  const i = runningCardio(s);
+  const timer = i === null ? null : s.items[i].cardio!;
+  const busy = timer ? timer.since! + Math.max(0, timer.goalS * 1000 - timer.ms) : 0;
+  return Math.max(0, now - Math.max(busy, s.activeAt ?? s.lastAt ?? s.startedAt));
+}
 
-/** Resposta a "descontar esse tempo?". */
-export const settleIdle = (s: LiveSession, discount: boolean, now: number): LiveSession => ({
-  ...s, pausedMs: s.pausedMs + (discount ? idleMs(s, now) : 0), activeAt: now,
-});
+/** Resposta a "descontar esse tempo?". O que sai do treino sai também do cardio que ficou correndo. */
+export function settleIdle(s: LiveSession, discount: boolean, now: number): LiveSession {
+  const idle = discount ? idleMs(s, now) : 0;
+  const i = runningCardio(s);
+  const next = i === null ? s : patchTimer(s, i, { since: s.items[i].cardio!.since! + idle });
+  return { ...next, pausedMs: s.pausedMs + idle, activeAt: now };
+}
 
 /** Pular por hoje. O que já foi feito no exercício continua valendo. */
 export function skipItem(s: LiveSession, i: number, now: number): LiveSession {
   if (!s.items[i] || !isOpen(s.items[i])) return s;
-  const next = { ...patchItem(s, i, { skipped: true }), go: null, activeAt: now };
+  const next = { ...patchItem(pauseCardio(s, i, now), i, { skipped: true }), go: null, activeAt: now };
   return nextIndex(next) === null ? { ...next, rest: null } : next;
 }
 
@@ -577,13 +711,15 @@ export function moveBlock(s: LiveSession, from: number, to: number, now: number)
 export function canPair(s: LiveSession, a: number, b: number): boolean {
   const blocks = blocksOf(s.items);
   const open = (k: number) => blocks[k]?.some((i) => isOpen(s.items[i]));
+  // Cardio se faz sozinho.
+  if ([a, b].some((k) => blocks[k]?.some((i) => s.items[i].cardio))) return false;
   return canJoin(blocks[a], blocks[b]) && Boolean(open(a) && open(b));
 }
 
 /** Bi-set: o bloco `from` passa a ser feito junto com o `onto`, logo depois dele. Se um dos dois é o da vez, os dois passam a ser. */
 export function joinBlocks(s: LiveSession, from: number, onto: number, now: number): LiveSession {
   const blocks = blocksOf(s.items);
-  if (!canJoin(blocks[from], blocks[onto])) return s;
+  if (!canJoin(blocks[from], blocks[onto]) || [...blocks[from], ...blocks[onto]].some((i) => s.items[i].cardio)) return s;
   const next = blocks.map((b, k) => (k === onto ? [...b, ...blocks[from]] : b)).filter((_, k) => k !== from);
   return { ...arrange(s, next, nextIndex(s) ?? s.at), activeAt: now };
 }
@@ -598,7 +734,10 @@ export function splitItem(s: LiveSession, i: number, now: number): LiveSession {
   return { ...arrange(s, next, nextIndex(s) ?? s.at), activeAt: now };
 }
 
-export const finish = (s: LiveSession): LiveSession => (doneSets(s) > 0 ? { ...s, phase: 'end', rest: null, go: null } : s);
+export function finish(s: LiveSession, now: number): LiveSession {
+  const closed = closeCardio(s, now);
+  return doneSets(closed) > 0 ? { ...stopAll(closed, now), phase: 'end', rest: null, go: null } : s;
+}
 
 /** Mais pesado do que todos os treinos anteriores e do que já foi feito hoje. A primeira vez no exercício não conta. */
 export function isRecord(s: LiveSession, name: string, kg: number, history: Activity[]): boolean {
@@ -614,7 +753,13 @@ export function muscleTitle(names: string[]): string {
   return joinNames([...new Set(muscles)].slice(0, 3).map((m) => MUSCLES[m]));
 }
 
-export const defaultTitle = (s: LiveSession): string => muscleTitle(s.items.filter((i) => madeSets(i).length > 0).map((i) => i.name)) || 'Treino de musculação';
+/** O mesmo para a musculação: o cardio não entra na conta dos músculos e só dá nome ao treino que é todo dele. */
+export function gymTitle(list: { name: string; cardio?: unknown }[]): string {
+  const lifts = list.filter((e) => !e.cardio);
+  return lifts.length === 0 && list.length > 0 ? 'Cardio' : muscleTitle(lifts.map((e) => e.name));
+}
+
+export const defaultTitle = (s: LiveSession): string => gymTitle(s.items.filter((i) => madeSets(i).length > 0)) || 'Treino de musculação';
 
 /** Duração em segundos: a corrigida à mão ou a do relógio, do começo até a última série. */
 export function durationOf(s: LiveSession): number {
@@ -640,7 +785,7 @@ export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activ
       minutes: String(Math.ceil(durationS / 60)),
       exercises: s.items.map((i, k) => ({
         name: i.name,
-        sets: seriesOf(i.sets).flatMap((serie) => serie.filter((d) => d.done).map((d, n) => ({ reps: String(d.reps), kg: String(d.kg), ...(n > 0 && { drop: true }) }))),
+        sets: i.cardio ? [] : seriesOf(i.sets).flatMap((serie) => serie.filter((d) => d.done).map((d, n) => ({ reps: String(d.reps), kg: String(d.kg), ...(n > 0 && { drop: true }) }))),
         // Só foi junto se alguma série do outro também foi feita.
         joined: togetherWith(s, k).some((other) => other < k && madeSets(s.items[other]).length > 0),
       })),
@@ -649,7 +794,19 @@ export function sessionActivity(s: LiveSession, history: Activity[]): Omit<Activ
     end,
   );
   // A pessoa treinou com o relógio ligado: vale o horário exato, não o arredondado do registro à mão.
-  return { ...activity, startAt, durationS, planId: s.planId };
+  const cardio = cardioOf(s);
+  return { ...activity, startAt, durationS, planId: s.planId, ...(cardio.length > 0 && { cardio }) };
+}
+
+/** Os cardios feitos, cada um com quantas linhas de série vieram antes. */
+function cardioOf(s: LiveSession): Cardio[] {
+  let at = 0;
+  const found: Cardio[] = [];
+  for (const item of s.items) {
+    if (!item.cardio) at += madeSets(item).length;
+    else if (item.sets[0].done) found.push({ exercise: item.name, durationS: Math.max(1, Math.round(item.cardio.ms / 1000)), distanceM: item.cardio.meters, at });
+  }
+  return found;
 }
 
 export const BAR_KG = 20;

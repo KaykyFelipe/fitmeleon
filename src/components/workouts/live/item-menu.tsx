@@ -50,8 +50,8 @@ export function ItemMenu({ session, item: i, spot, onMoved, apply, onReplace, on
         : [],
   };
   const options: Option[] = [
-    { label: 'Evolução e como se faz', icon: 'chart-line', onPress: () => close(() => openExercise(item.name)) },
-    ...(open ? [{ label: 'Marcar todas as séries', icon: 'check-all', onPress: () => answer((s, now) => markAll(s, i, now)) } as const] : []),
+    { label: item.cardio ? 'Como se faz' : 'Evolução e como se faz', icon: 'chart-line', onPress: () => close(() => openExercise(item.name)) },
+    ...(open ? [{ label: item.cardio ? 'Marcar como feito' : 'Marcar todas as séries', icon: 'check-all', onPress: () => answer((s, now) => markAll(s, i, now)) } as const] : []),
     ...(canReplace(item) ? [{ label: 'Substituir exercício', icon: 'swap-horizontal', apart: true, onPress: () => close(() => onReplace(i)) } as const] : []),
     ...(other !== undefined
       ? [

@@ -1,10 +1,12 @@
 import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { inOrder } from '../lib/format.ts';
-import { EQUIPMENT, EXERCISES, findExercise, matches, sameName, type Equipment, type Exercise } from './catalog.ts';
+import { CARDIO, EQUIPMENT, EXERCISES, findExercise, matches, sameName, type Equipment, type Exercise } from './catalog.ts';
 import { MUSCLE_IDS, type Muscle } from './muscles.ts';
 
 export type Kind = 'gym' | 'moves';
+/** Na musculação, o que se escolhe: exercícios ou aparelhos de cardio. */
+export type Shelf = 'lifts' | 'cardio';
 /** Dentro de um filtro vale qualquer um dos escolhidos: peito ou tríceps. Entre os filtros, os dois juntos. */
 export type Filter = { text: string; muscles: Muscle[]; equipment: Equipment[] };
 export type Section = { title: string; names: string[] };
@@ -54,6 +56,9 @@ export function sectionsFor(kind: Kind, filter: Filter, history: Activity[]): Se
         ];
   return [{ title: 'Você já fez', names: recent }, ...all].filter((s) => s.names.length > 0);
 }
+
+/** Os aparelhos de cardio, sem título: são poucos e já vêm na ordem. */
+export const cardioFor = (text: string): Section[] => [{ title: '', names: CARDIO.filter((e) => matches(e, text)).map((e) => e.name) }].filter((s) => s.names.length > 0);
 
 /** Quantos exercícios cada músculo teria com o resto do filtro como está. */
 export function musclesFor(kind: Kind, filter: Filter): { muscle: Muscle; many: number }[] {

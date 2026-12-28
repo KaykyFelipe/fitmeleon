@@ -8,6 +8,7 @@ import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, useTheme } from '@/theme';
+import { cardioLine, lastCardio } from '@/workouts/cardio';
 import { findExercise, variantsOf } from '@/workouts/catalog';
 import type { Kind } from '@/workouts/choose';
 import { joinNames, kg, relativeDay } from '@/workouts/describe';
@@ -42,6 +43,7 @@ export function InfoSheet({ name: first, kind, history, color, chosen, taken, ta
   const variants = variantsOf(name).filter((v) => kind === 'moves' || v.kind === 'gym');
   const last = lastTime(history, name);
   const top = last && heaviest(last.sets);
+  const past = kind === 'gym' ? lastCardio(history, name) : null;
   const size = Math.min(window.width - 72, window.height * 0.4, 380);
   return (
     <Sheet
@@ -74,7 +76,11 @@ export function InfoSheet({ name: first, kind, history, color, chosen, taken, ta
           <View style={styles.past}>
             <MaterialCommunityIcons name="chart-line-variant" size={22} color={colors.text} />
             <Text style={[styles.text, styles.flex]}>
-              {last && top ? (
+              {past ? (
+                <>
+                  <Text style={styles.strong}>{cardioLine(past.cardio)}</Text>, {relativeDay(past.at, now).toLowerCase()}
+                </>
+              ) : last && top ? (
                 <>
                   <Text style={styles.strong}>{top.kg > 0 ? `${kg(top.kg)} × ${top.reps}` : `${top.reps} repetições`}</Text>, {relativeDay(last.at, now).toLowerCase()}
                 </>

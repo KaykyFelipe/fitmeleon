@@ -13,6 +13,16 @@ export type WorkoutSet = {
   joined?: boolean;
 };
 
+/** Cardio dentro de um treino de musculação: tempo no lugar de séries e carga. */
+export type Cardio = {
+  exercise: string;
+  durationS: number;
+  /** Só quando a pessoa informou. */
+  distanceM: number | null;
+  /** Quantas linhas de `sets` vieram antes dele: diz se foi no começo, no meio ou no fim. */
+  at: number;
+};
+
 /** Movimento de WOD ou de treino em casa, com o total de repetições, se a pessoa informou. */
 export type Move = { name: string; reps: number | null };
 
@@ -32,6 +42,8 @@ export type Activity = {
   /** `kind`: corrida, caminhada, pedalada…; sem ele, é corrida. `splits`: segundos de cada quilômetro completo, só nas gravadas pelo app. */
   run: { kind?: RunKind; distanceM: number; elevationM: number | null; splits?: number[] } | null;
   sets: WorkoutSet[];
+  /** Só na musculação, quando teve. */
+  cardio?: Cardio[];
   wod: Wod | null;
   /** Movimentos do WOD ou do treino em casa. */
   moves: Move[];

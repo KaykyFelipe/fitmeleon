@@ -27,7 +27,7 @@ const RIDE: [Muscle, number][] = [['quads', 1 / 3], ['glutes', 1 / 3], ['hamstri
 /** `effort` conta o ajudante pela metade e dá a força da cor; `done` é o que aparece no texto. */
 type Work = { effort: number; done: number };
 
-type Worked = Pick<Activity, 'modality' | 'run' | 'sets' | 'moves'>;
+type Worked = Pick<Activity, 'modality' | 'run' | 'sets' | 'moves' | 'cardio'>;
 
 /** Músculos usados numa atividade. Exercício fora do catálogo não pinta nada. */
 function worked(a: Worked): Map<Muscle, Work> {
@@ -44,6 +44,13 @@ function worked(a: Worked): Map<Muscle, Work> {
       const e = findExercise(s.exercise);
       // Drop-set é a mesma série.
       if (!e || s.drop) continue;
+      add(e.primary, 1, 1);
+      e.secondary.forEach((m) => add(m, 1, HELPER));
+    }
+    // Um cardio pinta como uma série.
+    for (const c of a.cardio ?? []) {
+      const e = findExercise(c.exercise);
+      if (!e) continue;
       add(e.primary, 1, 1);
       e.secondary.forEach((m) => add(m, 1, HELPER));
     }

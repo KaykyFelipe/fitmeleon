@@ -77,7 +77,7 @@ test('a última série do treino não tem descanso, e uma extra reabre o exercí
   assert.deepEqual([s.phase, s.rest, nextIndex(s)], ['live', null, null]);
   s = addRow(s, 0);
   assert.deepEqual([nextIndex(s), s.items[0].sets.length, allSets(s)], [0, 2, 3]);
-  assert.equal(finish(s).phase, 'end');
+  assert.equal(finish(s, T0).phase, 'end');
 });
 
 test('tirar linha e exercício sem perder série feita', () => {
@@ -86,7 +86,7 @@ test('tirar linha e exercício sem perder série feita', () => {
   s = removeRow(removeRow(s, 0), 0);
   assert.equal(removeRow(s, 0).items[0].sets.length, 1, 'a linha feita fica');
   s = toggleRow(s, 0, 0, min(2));
-  assert.equal(finish(s), s, 'sem série não termina');
+  assert.equal(finish(s, T0), s, 'sem série não termina');
   s = removeItem(goTo(s, 2), 0);
   assert.deepEqual([s.items.map((i) => i.name), s.at], [['Stiff', 'Hack'], 1]);
   assert.equal(removeItem(removeItem(s, 0), 0).at, 0);
@@ -125,7 +125,7 @@ test('recorde: precisa bater todos os treinos e o próprio treino', () => {
 test('vira atividade com horário exato, recorde e só o que foi feito', () => {
   let s = session(['Supino reto', 'Tríceps na polia', 'Stiff'], history);
   s = set(setRow(s, 0, 0, { kg: 52.5, reps: 5 }), min(3));
-  s = finish(set(s, min(47), 1));
+  s = finish(set(s, min(47), 1), T0);
   const a = sessionActivity(s, history);
   assert.equal(a.title, 'Peito e tríceps');
   assert.deepEqual([a.startAt.getTime(), a.durationS, a.modality], [T0, 47 * 60, 'gym']);
@@ -136,7 +136,7 @@ test('vira atividade com horário exato, recorde e só o que foi feito', () => {
 
 test('treino que passa da meia-noite começa no dia certo e tem limite', () => {
   const late = new Date(2026, 11, 22, 23, 50).getTime();
-  const s = finish(set(start(addItems(newSession('m'), ['Stiff'], []), late), late + 20 * 60_000));
+  const s = finish(set(start(addItems(newSession('m'), ['Stiff'], []), late), late + 20 * 60_000), T0);
   assert.equal(sessionActivity(s, []).startAt.getTime(), late);
   assert.equal(sessionActivity({ ...s, lastAt: late + 3 * 86_400_000 }, []).durationS, 36_000);
 });
@@ -153,11 +153,11 @@ test('pausar para o relógio e a duração não conta o tempo parado', () => {
   assert.equal(toggleRow(s, 0, 1, min(20)), s, 'pausado não marca série');
   s = resume(s, min(42));
   assert.equal(elapsedMs(s, min(45)), 15 * 60_000);
-  s = finish(set(s, min(50)));
+  s = finish(set(s, min(50)), T0);
   assert.equal(sessionActivity(s, []).durationS, 20 * 60);
   // Pausa depois da última série não encurta o treino.
   s = resume(pause({ ...s, phase: 'live' }, min(51)), min(90));
-  assert.equal(sessionActivity(finish(s), []).durationS, 20 * 60);
+  assert.equal(sessionActivity(finish(s, T0), []).durationS, 20 * 60);
 });
 
 test('pausar o treino no descanso congela os dois', () => {
@@ -331,14 +331,14 @@ test('bi-set e drop-set vão para o histórico e voltam no treino seguinte', () 
   let s = joinBlocks(session(['Supino reto', 'Stiff', 'Hack'], history), 2, 0, 0);
   assert.equal(shape(s), 'S*+H S');
   s = addDrop(toggleRow(s, 0, 0, min(1)), 0, 0, min(1));
-  s = finish(toggleRow(toggleRow(s, 0, 1, min(2)), 1, 0, min(3)));
+  s = finish(toggleRow(toggleRow(s, 0, 1, min(2)), 1, 0, min(3)), T0);
   const saved: Activity = { id: 'novo', ...sessionActivity(s, history) };
   assert.deepEqual(saved.sets.map((x) => [x.exercise, x.weightKg, x.drop, x.joined]), [['Supino reto', 40, undefined, undefined], ['Supino reto', 32.5, true, undefined], ['Hack', 5, undefined, true]]);
   const again = repeatWorkout(newSession('m2'), lastWorkout([saved, ...history])!, [saved, ...history]);
   assert.equal(shape(again), 'S*+H');
   assert.deepEqual(again.items[0].sets, [{ kg: 40, reps: 10, done: false }, { kg: 32.5, reps: 10, done: false, drop: true }]);
   // Só um dos dois foi feito: não houve bi-set.
-  const half = finish(toggleRow(joinBlocks(session(['Stiff', 'Hack']), 1, 0, 0), 1, 0, min(1)));
+  const half = finish(toggleRow(joinBlocks(session(['Stiff', 'Hack']), 1, 0, 0), 1, 0, min(1)), T0);
   assert.equal(sessionActivity(half, []).sets[0].joined, undefined);
 });
 
@@ -413,7 +413,7 @@ test('já fiz: marca de uma vez as séries que faltam, com os números das linha
 });
 
 test('duração corrigida: aumentar começa o treino mais cedo, e série nova desfaz', () => {
-  const s = finish(set(session(['Stiff']), min(30)));
+  const s = finish(set(session(['Stiff']), min(30)), T0);
   const more = sessionActivity(setMinutes(s, 45), []);
   assert.deepEqual([more.durationS, more.startAt.getTime()], [45 * 60, min(-15)]);
   const less = sessionActivity(setMinutes(s, 20), []);

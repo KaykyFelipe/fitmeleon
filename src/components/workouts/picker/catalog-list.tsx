@@ -6,21 +6,23 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BehindGlass, Glass, newTarget } from '@/components/glass';
 import type { Rect } from '@/components/glass-panel';
-import { TextButton } from '@/components/onboarding/controls';
+import { TextButton, type IconName } from '@/components/onboarding/controls';
 import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, themed, TIME, useTheme } from '@/theme';
-import { findExercise, sameName, type Equipment } from '@/workouts/catalog';
-import { equipmentFor, musclesFor, NO_FILTER, sectionsFor, type Filter, type Kind } from '@/workouts/choose';
+import { lastCardio, minutesText } from '@/workouts/cardio';
+import { findExercise, isCardio, sameName, type Equipment } from '@/workouts/catalog';
+import { cardioFor, equipmentFor, musclesFor, NO_FILTER, sectionsFor, type Filter, type Kind, type Shelf } from '@/workouts/choose';
 import { joinNames, kg } from '@/workouts/describe';
 import { heaviest, lastSets } from '@/workouts/live';
 import { MUSCLES, sideOf, type Muscle } from '@/workouts/muscles';
 import { BodyMap, type BodyColors } from '../body-map';
 import { Input } from '../fields';
 import { MoveFigure } from '../move-figure';
+import { Segments } from '../plan/segments';
 import { EquipmentPanel } from './equipment-panel';
 import { Gear } from './gear';
 import { MusclePanel } from './muscle-panel';
@@ -139,6 +141,8 @@ type Props = {
   takenLabel?: string;
   /** Filtro com que a lista abre. */
   muscle?: Muscle;
+  /** `both`: a pessoa escolhe entre musculação e cardio no alto da lista. */
+  shelves?: Shelf | 'both';
   /** O que a doca de vidro mostra em cima dos filtros, como os escolhidos. */
   tray?: ReactNode;
   onPress: (name: string) => void;
@@ -148,7 +152,7 @@ type Props = {
 };
 
 /** O catálogo inteiro em uma lista corrida. A busca fica no alto; os filtros, em uma doca de vidro embaixo, perto do dedo. */
-export function CatalogList({ kind, history, color, chosen = [], taken = [], takenLabel = '', muscle, tray, onPress, onInfo, onCreate }: Props) {
+export function CatalogList({ kind, history, color, chosen = [], taken = [], takenLabel = '', muscle, shelves = 'lifts', tray, onPress, onInfo, onCreate }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -158,13 +162,25 @@ export function CatalogList({ kind, history, color, chosen = [], taken = [], tak
   const reduce = useReduceMotion();
   const [filter, setFilter] = useState<Filter>(muscle ? { ...NO_FILTER, muscles: [muscle] } : NO_FILTER);
   const [open, setOpen] = useState<{ what: 'equipment' | 'muscles'; from: Rect } | null>(null);
-  const sections = sectionsFor(kind, filter, history);
+  const [picked, setPicked] = useState<Shelf>('lifts');
+  const shelf = shelves === 'both' ? picked : shelves;
+  const cardio = shelf === 'cardio';
+  const free = filter.muscles.length + filter.equipment.length === 0;
+  const sections = cardio
+    ? cardioFor(filter.text)
+    : [
+        ...sectionsFor(kind, filter, history),
+        // Quem digita "esteira" na musculação também acha.
+        ...(shelves === 'both' && free && filter.text.trim() !== '' ? cardioFor(filter.text).map((s) => ({ ...s, title: 'Cardio' })) : []),
+      ];
   const many = sections.reduce((sum, s) => sum + s.names.length, 0);
-  const items: Item[] = sections.flatMap((s) => [{ key: s.title, title: s.title }, ...s.names.map((name) => ({ key: name, name }))]);
+  const items: Item[] = sections.flatMap((s) => [...(s.title ? [{ key: s.title, title: s.title }] : []), ...s.names.map((name) => ({ key: name, name }))]);
   const typed = filter.text.trim();
-  const canCreate = onCreate !== undefined && typed.length > 1 && ![...chosen, ...taken, ...sections.flatMap((s) => s.names)].some((n) => sameName(n) === sameName(typed));
+  const canCreate = onCreate !== undefined && !cardio && typed.length > 1 && ![...chosen, ...taken, ...sections.flatMap((s) => s.names)].some((n) => sameName(n) === sameName(typed));
   const isTaken = (name: string) => taken.some((t) => sameName(t) === sameName(name));
   const best = (name: string) => {
+    const past = isCardio(name) && kind === 'gym' ? lastCardio(history, name) : null;
+    if (past) return minutesText(past.cardio.durationS);
     const set = kind === 'gym' ? heaviest(lastSets(history, name)) : undefined;
     return set && set.kg > 0 ? kg(set.kg) : '';
   };
@@ -187,6 +203,17 @@ export function CatalogList({ kind, history, color, chosen = [], taken = [], tak
             onChangeText={(text) => setFilter((f) => ({ ...f, text }))}
           />
           <MaterialCommunityIcons name="magnify" size={21} color={colors.textSecondary} style={styles.lens} />
+          {shelves === 'both' && (
+            <View style={styles.shelves}>
+              <Segments
+                label="O que adicionar" value={shelf} color={color} options={SHELVES}
+                onChange={(next) => {
+                  haptic.select();
+                  setPicked(next);
+                }}
+              />
+            </View>
+          )}
         </View>
         <FlatList
           data={items}
@@ -212,7 +239,8 @@ export function CatalogList({ kind, history, color, chosen = [], taken = [], tak
               />
             )
           }
-          ListEmptyComponent={<Text style={styles.empty}>Nenhum exercício assim. {typed === '' ? 'Tire um dos filtros.' : 'Tente outro nome ou tire os filtros.'}</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>{cardio ? 'Nenhum aparelho assim. ' : 'Nenhum exercício assim. '}
+              {cardio ? 'Tente outro nome.' : typed === '' ? 'Tire um dos filtros.' : 'Tente outro nome ou tire os filtros.'}</Text>}
           ListFooterComponent={
             canCreate ? (
               <Tap
@@ -224,30 +252,34 @@ export function CatalogList({ kind, history, color, chosen = [], taken = [], tak
                 <MaterialCommunityIcons name="pencil-plus-outline" size={24} color={color} />
                 <Text style={styles.createText}>Criar “{typed}”</Text>
               </Tap>
-            ) : many > 0 && onCreate ? (
+            ) : many > 0 && onCreate && !cardio ? (
               <Text style={styles.empty}>Não achou? Escreva o nome na busca para criar o seu.</Text>
-            ) : filter.muscles.length + filter.equipment.length > 0 ? (
+            ) : !free && !cardio ? (
               <TextButton label="Limpar filtros" onPress={() => setFilter({ ...NO_FILTER, text: filter.text })} />
             ) : undefined
           }
         />
       </BehindGlass>
-      <Animated.View
-        layout={reduce ? undefined : LinearTransition.duration(220)} style={[styles.dock, { bottom: Math.max(insets.bottom, 12) }]} onLayout={(e) => setDock(e.nativeEvent.layout.height)}>
-        <Glass radius={DOCK} target={behind} />
-        {tray}
-        <View style={styles.filters}>
-          <FilterButton
-            label="Equipamento" value={brief(filter.equipment, room)} color={color} art={<Gear equipment={filter.equipment[0] ?? 'Halteres'} size={36} />}
-            onPress={(from) => setOpen({ what: 'equipment', from })} onClear={() => setFilter((f) => ({ ...f, equipment: [] }))}
-          />
-          <View style={styles.wire} />
-          <FilterButton
-            label="Músculo" value={brief(filter.muscles.map((m) => MUSCLES[m]), room)} color={color} art={<BodyMap side={filter.muscles.length > 0 ? sideOf(filter.muscles[0]) : 'front'} height={46} colored={painted} />}
-            onPress={(from) => setOpen({ what: 'muscles', from })} onClear={() => setFilter((f) => ({ ...f, muscles: [] }))}
-          />
-        </View>
-      </Animated.View>
+      {(!cardio || tray) && (
+        <Animated.View
+          layout={reduce ? undefined : LinearTransition.duration(220)} style={[styles.dock, { bottom: Math.max(insets.bottom, 12) }]} onLayout={(e) => setDock(e.nativeEvent.layout.height)}>
+          <Glass radius={DOCK} target={behind} />
+          {tray}
+          {!cardio && (
+            <View style={[styles.filters, Boolean(tray) && styles.under]}>
+              <FilterButton
+                label="Equipamento" value={brief(filter.equipment, room)} color={color} art={<Gear equipment={filter.equipment[0] ?? 'Halteres'} size={36} />}
+                onPress={(from) => setOpen({ what: 'equipment', from })} onClear={() => setFilter((f) => ({ ...f, equipment: [] }))}
+              />
+              <View style={styles.wire} />
+              <FilterButton
+                label="Músculo" value={brief(filter.muscles.map((m) => MUSCLES[m]), room)} color={color} art={<BodyMap side={filter.muscles.length > 0 ? sideOf(filter.muscles[0]) : 'front'} height={46} colored={painted} />}
+                onPress={(from) => setOpen({ what: 'muscles', from })} onClear={() => setFilter((f) => ({ ...f, muscles: [] }))}
+              />
+            </View>
+          )}
+        </Animated.View>
+      )}
       {open?.what === 'equipment' && (
         <EquipmentPanel
           from={open.from} options={equipmentFor(kind, filter)} value={filter.equipment} many={many} color={color} onToggle={toggleEquipment} onClear={() => setFilter((f) => ({ ...f, equipment: [] }))}
@@ -264,6 +296,11 @@ export function CatalogList({ kind, history, color, chosen = [], taken = [], tak
   );
 }
 
+const SHELVES: { value: Shelf; text: string; icon: IconName }[] = [
+  { value: 'lifts', text: 'Musculação', icon: 'dumbbell' },
+  { value: 'cardio', text: 'Cardio', icon: 'heart-pulse' },
+];
+
 const column = { width: '100%', maxWidth: 560, alignSelf: 'center' } as const;
 
 const useStyles = themed(({ colors, shadow }) => ({
@@ -271,8 +308,11 @@ const useStyles = themed(({ colors, shadow }) => ({
   top: { ...column, paddingHorizontal: 16, paddingBottom: 8 },
   search: { paddingLeft: 42, borderWidth: 0, borderRadius: 14, backgroundColor: colors.veil },
   lens: { position: 'absolute', left: 29, top: 13, pointerEvents: 'none' },
+  shelves: { marginTop: 8 },
   dock: { position: 'absolute', alignSelf: 'center', width: '94%', maxWidth: 520, borderRadius: DOCK, borderWidth: 1, borderColor: colors.hairline, boxShadow: `0 14px 40px ${shadow(0.55)}` },
   filters: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8 },
+  /** Embaixo dos escolhidos. */
+  under: { borderTopWidth: 1, borderTopColor: colors.hairline, marginHorizontal: 14, paddingHorizontal: 0 },
   wire: { width: 1, height: 28, backgroundColor: colors.hairline },
   filter: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center' },
   filterMain: { minHeight: 60, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 6 },

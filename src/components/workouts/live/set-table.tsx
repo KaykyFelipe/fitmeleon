@@ -18,15 +18,17 @@ import type { Activity } from '@/profile/types';
 import { fonts, MIN_TOUCH, mix, STAGGER, themed, useTheme } from '@/theme';
 import { bodyPaint } from '@/workouts/body-paint';
 import { findExercise, sameName } from '@/workouts/catalog';
+import { CARDIO_METERS, lastCardio, minutesText } from '@/workouts/cardio';
 import { blockAt, blocksOf } from '@/workouts/combos';
 import { kg as kgText } from '@/workouts/describe';
 import { bestLoads, parseNumber } from '@/workouts/form';
 import {
-  addDrop, addRound, allSets, canPair, changeRest, clockText, cutAt, doneSets, dropSpots, elapsedMs, endRest, goTo, joinBlocks, lastTime, liveVolume, madeSets, MAX_KG, MAX_REPS,
-  moveBlock, pause, pauseRest, removeCut, restoreCut, resumeRest, rowName, rowsInOrder, sessionActivity, setRow, skipGo, toggleRow, turn as turnOf, type LiveSession, type Place,
+  addDrop, addRound, canPair, changeRest, clockText, cutAt, doneSets, dropSpots, elapsedMs, endRest, goTo, joinBlocks, lastTime, liveCardioMs, liveSeries, liveVolume, madeSets, MAX_KG, MAX_REPS,
+  moveBlock, nudgeCardio, pause, pauseCardio, pauseRest, removeCut, restoreCut, resumeRest, rowName, rowsInOrder, sessionActivity, setCardioMeters, setRow, skipGo, startCardio, toggleRow, turn as turnOf, type LiveSession, type Place,
 } from '@/workouts/live';
 import { openExercise } from '@/workouts/open-exercise';
 import { BodyMap, type BodyColors } from '../body-map';
+import { CardioCard } from './cardio-card';
 import { ExerciseCard, lineTop, ROW, type Editing, type Field } from './exercise-card';
 import { GoBar } from './go-bar';
 import { Keypad } from './keypad';
@@ -68,6 +70,17 @@ const Stat = ({ label, value }: { label: string; value: string }) => {
   );
 };
 
+/** Em um treino só de cardio, o tempo dele no lugar da carga e das séries. */
+function CardioStat({ session }: { session: LiveSession }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const ms = liveCardioMs(session, now);
+  return <Stat label="Cardio" value={ms > 0 ? minutesText(ms / 1000) : '0 min'} />;
+}
+
 /** Os músculos ganham cor conforme as séries são marcadas. */
 function Body({ session, history, color }: { session: LiveSession; history: Activity[]; color: string }) {
   const styles = useStyles();
@@ -99,6 +112,8 @@ type Props = {
   /** Dá para fazer drop-set em mais de uma série: pergunta qual. */
   onDrop: (item: number) => void;
   onRest: () => void;
+  /** Escolher o tempo de um cardio na roda. */
+  onMinutes: (item: number) => void;
   onAdd: () => void;
 };
 
@@ -108,7 +123,7 @@ const PULL = 70;
 const FLICK = 800;
 
 /** O treino em tabela: todos os exercícios em uma lista, com a última vez ao lado do que será feito hoje. */
-export function SetTable({ session, history, color, apply, onMinimize, onCancel, onFinish, onMenu, onDrop, onRest, onAdd }: Props) {
+export function SetTable({ session, history, color, apply, onMinimize, onCancel, onFinish, onMenu, onDrop, onRest, onMinutes, onAdd }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -225,18 +240,22 @@ export function SetTable({ session, history, color, apply, onMinimize, onCancel,
   const type = (typed: string) => {
     if (!editing) return;
     const kg = editing.field === 'kg';
+    const km = editing.field === 'km';
     const text = typed.replace(/^0+(?=\d)/, '').replace(/^,/, '0,');
     if (!/^\d*(,\d{0,2})?$/.test(text)) return;
-    const value = parseNumber(text.replace(/,$/, ''), kg ? MAX_KG : MAX_REPS, kg ? 2 : 0);
+    const value = parseNumber(text.replace(/,$/, ''), km ? CARDIO_METERS.max / 1000 : kg ? MAX_KG : MAX_REPS, kg || km ? 2 : 0);
     // Passou do limite: a tecla não entra. Campo vazio, ou zero repetições, ainda não vale como número.
     if (text !== '' && value === null) return;
     setEditing({ ...editing, typed: text });
+    if (km) return apply((s) => setCardioMeters(s, editing.item, (value ?? 0) * 1000));
     if (value !== null && (kg || value > 0)) apply((s) => setRow(s, editing.item, editing.row, { [editing.field]: value }));
   };
   const step = (by: number) => {
     if (!editing) return;
     setEditing({ ...editing, typed: null });
-    apply((s) => setRow(s, editing.item, editing.row, { [editing.field]: s.items[editing.item].sets[editing.row][editing.field] + by }));
+    const { field: name } = editing;
+    if (name === 'km') return apply((s) => setCardioMeters(s, editing.item, Math.max(0, (s.items[editing.item].cardio?.meters ?? 0) + by * 1000)));
+    apply((s) => setRow(s, editing.item, editing.row, { [name]: s.items[editing.item].sets[editing.row][name] + by }));
   };
 
   const grab = (block: number, y: number) => {
@@ -287,11 +306,13 @@ export function SetTable({ session, history, color, apply, onMinimize, onCancel,
   };
   const next = () => {
     if (!editing || !row) return;
-    if (editing.field === 'kg') setEditing({ ...editing, field: 'reps', typed: null });
+    if (editing.field === 'km') close();
+    else if (editing.field === 'kg') setEditing({ ...editing, field: 'reps', typed: null });
     else if (row.done) close();
     else check(editing);
   };
 
+  const series = liveSeries(session);
   const finished = current === null && doneSets(session) > 0;
   const pull = Gesture.Pan()
     .activeOffsetY([-1000, 14])
@@ -319,8 +340,14 @@ export function SetTable({ session, history, color, apply, onMinimize, onCancel,
           </View>
           <View style={styles.stats}>
             <Clock session={session} onPause={() => apply((s) => pause(s, Date.now()))} />
-            <Stat label="Carga" value={kgText(Math.round(liveVolume(session)))} />
-            <Stat label="Séries" value={`${doneSets(session)} de ${allSets(session)}`} />
+            {series.all > 0 ? (
+              <>
+                <Stat label="Carga" value={kgText(Math.round(liveVolume(session)))} />
+                <Stat label="Séries" value={`${series.done} de ${series.all}`} />
+              </>
+            ) : (
+              <CardioStat session={session} />
+            )}
             {width >= 360 && <Body session={session} history={history} color={color} />}
           </View>
         </View>
@@ -338,53 +365,93 @@ export function SetTable({ session, history, color, apply, onMinimize, onCancel,
             scrolled.current = e.nativeEvent.contentOffset.y;
           }}
           onLayout={(e) => setSeen(e.nativeEvent.layout.height)}>
-          {blocks.map((block, b) => (
-            <Animated.View
-              key={keys[b]}
-              entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(b, 5) * STAGGER)}
-              layout={reduce || leaving ? undefined : LinearTransition.duration(200)}
-              onLayout={(e) => {
-                heights.current.set(keys[b], e.nativeEvent.layout.height);
-              }}>
-              <ExerciseCard
-                members={block.map((i) => {
-                  const item = items[i];
-                  const old = best.get(sameName(item.name));
-                  return { item, at: i, last: lastTime(history, item.name), record: old !== undefined && madeSets(item).some((r) => r.kg > old) };
-                })}
-                lines={rowsInOrder(session, block[0])}
-                now={now}
-                restS={session.restS}
-                turn={b === current ? spot : null}
-                editing={editing}
-                color={color}
-                drag={drag}
-                onGrab={(y) => grab(b, y)}
-                onRelease={release}
-                onTable={(y) => {
-                  tables.current.set(keys[b], y);
-                }}
-                onField={field}
-                onCheck={check}
-                onAdd={() => apply((s) => addRound(s, block[0]))}
-                onDrop={dropSpots(session, block[0]).length > 0 ? () => drop(block[0]) : null}
-                onRest={onRest}
-                onMenu={(i, spot) => {
-                  close();
-                  onMenu(i, spot);
-                }}
-                onOpen={openExercise}
-                onReturn={(i) => apply((s) => goTo(s, i))}
-                swiped={swiped}
-                onSwiped={(place) => {
-                  setEditing(null);
-                  setSwiped(place);
-                }}
-                onLeaving={() => setLeaving(true)}
-                onErase={erase}
-              />
-            </Animated.View>
-          ))}
+          {blocks.map((block, b) => {
+            const [at] = block;
+            const item = items[at];
+            return (
+              <Animated.View
+                key={keys[b]}
+                entering={reduce ? undefined : FadeInDown.duration(280).delay(Math.min(b, 5) * STAGGER)}
+                layout={reduce || leaving ? undefined : LinearTransition.duration(200)}
+                onLayout={(e) => {
+                  heights.current.set(keys[b], e.nativeEvent.layout.height);
+                }}>
+                {item.cardio ? (
+                  <CardioCard
+                    item={item} timer={item.cardio} at={at} last={lastCardio(history, item.name)} now={now} turn={b === current} editing={editing} color={color} drag={drag}
+                    onGrab={(y) => grab(b, y + 12)}
+                    onRelease={release}
+                    onStart={() => {
+                      haptic.success();
+                      close();
+                      apply((s) => startCardio(s, at, Date.now()));
+                    }}
+                    onPause={() => {
+                      haptic.tap();
+                      apply((s) => pauseCardio(s, at, Date.now()));
+                    }}
+                    onNudge={(minutes) => {
+                      haptic.select();
+                      apply((s) => nudgeCardio(s, at, minutes, Date.now()));
+                    }}
+                    onGoal={() => {
+                      close();
+                      onMinutes(at);
+                    }}
+                    onCheck={() => check({ item: at, row: 0 })}
+                    onDistance={() => field({ item: at, row: 0 }, 'km')}
+                    onDistanceAt={(y) => {
+                      tables.current.set(keys[b], y);
+                    }}
+                    onMenu={(spot) => {
+                      close();
+                      onMenu(at, spot);
+                    }}
+                    onOpen={() => openExercise(item.name)}
+                    onReturn={() => apply((s) => goTo(s, at))}
+                  />
+                ) : (
+                  <ExerciseCard
+                    members={block.map((i) => {
+                      const item = items[i];
+                      const old = best.get(sameName(item.name));
+                      return { item, at: i, last: lastTime(history, item.name), record: old !== undefined && madeSets(item).some((r) => r.kg > old) };
+                    })}
+                    lines={rowsInOrder(session, block[0])}
+                    now={now}
+                    restS={session.restS}
+                    turn={b === current ? spot : null}
+                    editing={editing}
+                    color={color}
+                    drag={drag}
+                    onGrab={(y) => grab(b, y)}
+                    onRelease={release}
+                    onTable={(y) => {
+                      tables.current.set(keys[b], y);
+                    }}
+                    onField={field}
+                    onCheck={check}
+                    onAdd={() => apply((s) => addRound(s, block[0]))}
+                    onDrop={dropSpots(session, block[0]).length > 0 ? () => drop(block[0]) : null}
+                    onRest={onRest}
+                    onMenu={(i, spot) => {
+                      close();
+                      onMenu(i, spot);
+                    }}
+                    onOpen={openExercise}
+                    onReturn={(i) => apply((s) => goTo(s, i))}
+                    swiped={swiped}
+                    onSwiped={(place) => {
+                      setEditing(null);
+                      setSwiped(place);
+                    }}
+                    onLeaving={() => setLeaving(true)}
+                    onErase={erase}
+                  />
+                )}
+              </Animated.View>
+            );
+          })}
           <Tap
             style={[styles.more, { borderColor: mix(color, colors.background, 0.5) }]}
             onPress={() => {
@@ -429,14 +496,14 @@ export function SetTable({ session, history, color, apply, onMinimize, onCancel,
       {editing && row && (
         <Keypad
           field={editing.field}
-          title={`${rowName(items[editing.item], editing.row)} de ${items[editing.item].name}`}
+          title={editing.field === 'km' ? `${items[editing.item].name}: distância em km` : `${rowName(items[editing.item], editing.row)} de ${items[editing.item].name}`}
           kg={row.kg}
-          step={items[editing.item].step}
+          step={editing.field === 'km' ? 0.1 : items[editing.item].step}
           equipment={findExercise(items[editing.item].name)?.equipment}
           roomy={height >= 760}
           color={color}
           bottom={insets.bottom}
-          next={editing.field === 'kg' ? 'Ir para reps' : row.done ? 'Pronto' : 'Marcar série'}
+          next={editing.field === 'kg' ? 'Ir para reps' : editing.field === 'km' || row.done ? 'Pronto' : 'Marcar série'}
           onKey={(k) => type((editing.typed ?? '') + k)}
           onErase={() => type((editing.typed ?? '').slice(0, -1))}
           onStep={step}

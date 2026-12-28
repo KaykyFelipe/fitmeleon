@@ -6,18 +6,21 @@ import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { TextButton } from '@/components/onboarding/controls';
 import { Capsule } from '@/components/capsule';
 import { BehindGlass, newTarget } from '@/components/glass';
+import { Pressable } from '@/components/pressable';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed } from '@/theme';
+import { CARDIO_MINUTES, minutesText } from '@/workouts/cardio';
 import { countSeries } from '@/workouts/combos';
 import { comboText, count } from '@/workouts/describe';
-import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, removeItem, removeRow, repeatWorkout, start, type LiveSession } from '@/workouts/live';
+import { addItems, addRow, canRemoveRow, lastWorkout, MAX_SETS, nextIndex, nudgeCardio, removeItem, removeRow, repeatWorkout, setCardioGoal, start, type LiveSession } from '@/workouts/live';
 import { IconButton } from '../fields';
 import { AddPill, PILL_ROOM } from '../picker/add-pill';
 import { ExercisePicker } from '../picker/picker';
 import { LastWorkoutCard, Thumb } from '../thumb';
+import { MinutesSheet } from './minutes-sheet';
 
 type Props = {
   session: LiveSession;
@@ -40,6 +43,9 @@ export function ExerciseList({ session, history, formDraft, color, apply, onCanc
   const last = items.length === 0 ? lastWorkout(history) : null;
 
   const [adding, setAdding] = useState(false);
+  /** O cardio com a roda do tempo aberta. */
+  const [timing, setTiming] = useState<number | null>(null);
+  const timed = timing === null ? undefined : items[timing];
   const [behind] = useState(newTarget);
 
   return (
@@ -67,11 +73,27 @@ export function ExerciseList({ session, history, formDraft, color, apply, onCanc
                 </View>
               </View>
               <View style={styles.tools}>
-                <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
-                <Text style={styles.target}>{count(countSeries(item.sets), 'série', 'séries')}</Text>
-                <IconButton
-                  icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={countSeries(item.sets) >= MAX_SETS}
-                />
+                {item.cardio ? (
+                  <>
+                    <IconButton
+                      icon="minus" label={`Menos um minuto de ${item.name}`} onPress={() => apply((s) => nudgeCardio(s, i, -1, Date.now()))} disabled={item.cardio.goalS <= CARDIO_MINUTES.min * 60}
+                    />
+                    <Pressable style={styles.minutes} onPress={() => setTiming(i)} accessibilityRole="button" accessibilityLabel={`${minutesText(item.cardio.goalS)} de ${item.name}. Mudar o tempo`}>
+                      <Text style={styles.target}>{minutesText(item.cardio.goalS)}</Text>
+                    </Pressable>
+                    <IconButton
+                      icon="plus" label={`Mais um minuto de ${item.name}`} onPress={() => apply((s) => nudgeCardio(s, i, 1, Date.now()))} disabled={item.cardio.goalS >= CARDIO_MINUTES.max * 60}
+                    />
+                  </>
+                ) : (
+                  <>
+                    <IconButton icon="minus" label={`Menos uma série de ${item.name}`} onPress={() => apply((s) => removeRow(s, i))} disabled={!canRemoveRow(item)} />
+                    <Text style={styles.target}>{count(countSeries(item.sets), 'série', 'séries')}</Text>
+                    <IconButton
+                      icon="plus" label={`Mais uma série de ${item.name}`} onPress={() => apply((s) => addRow(s, i))} disabled={countSeries(item.sets) >= MAX_SETS}
+                    />
+                  </>
+                )}
                 <View style={styles.flex} />
                 <IconButton icon="trash-can-outline" label={`Tirar ${item.name}`} onPress={() => apply((s) => removeItem(s, i))} />
               </View>
@@ -86,9 +108,18 @@ export function ExerciseList({ session, history, formDraft, color, apply, onCanc
         </ScrollView>
       </BehindGlass>
       <AddPill label="Adicionar exercícios" color={color} target={behind} onPress={() => setAdding(true)} />
+      {timing !== null && timed?.cardio && (
+        <MinutesSheet
+          name={timed.name} minutes={timed.cardio.goalS / 60} color={color} onClose={() => setTiming(null)}
+          onDone={(minutes) => {
+            setTiming(null);
+            apply((s) => setCardioGoal(s, timing, minutes, Date.now()));
+          }}
+        />
+      )}
       {adding && (
         <ExercisePicker
-          title="Adicionar exercícios" modality="gym" kind="gym" taken={items.map((i) => i.name)} takenLabel="No treino" history={history}
+          title="Adicionar exercícios" modality="gym" kind="gym" cardio taken={items.map((i) => i.name)} takenLabel="No treino" history={history}
           onAdd={(names) => {
             apply((s) => addItems(s, names, history));
             setAdding(false);
@@ -110,5 +141,6 @@ const useStyles = themed(({ colors }) => ({
   item: { padding: 10, gap: 0 },
   name: { fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },
   tools: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH },
+  minutes: { minHeight: MIN_TOUCH, justifyContent: 'center' },
   target: { minWidth: 62, fontFamily: fonts.titleMedium, fontSize: 14, color: colors.text, textAlign: 'center' },
 }));

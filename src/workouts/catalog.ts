@@ -408,8 +408,8 @@ const FUNCTIONAL: Row[] = [
   ['Bicicleta ergométrica', 'Máquina', 'quads', 'hamstrings', 'calves'],
   ['Air bike', 'Máquina', 'quads', 'shoulders', 'hamstrings', 'calves'],
   ['Elíptico', 'Máquina', 'quads', 'glutes', 'hamstrings', 'shoulders'],
-  ['Escada', 'Máquina', 'glutes', 'quads', 'calves'],
-  ['Remo', 'Máquina', 'back', 'quads', 'hamstrings', 'biceps'],
+  ['Simulador de escadas', 'Máquina', 'glutes', 'quads', 'calves'],
+  ['Remo indoor', 'Máquina', 'back', 'quads', 'hamstrings', 'biceps'],
   ['Corda', 'Outros', 'back', 'biceps', 'forearms'],
   ['Corda naval', 'Outros', 'shoulders', 'back', 'abs', 'forearms'],
   ['Caminhada do fazendeiro', 'Halteres', 'forearms', 'traps', 'abs'],
@@ -417,16 +417,24 @@ const FUNCTIONAL: Row[] = [
   ['Virada de pneu', 'Outros', 'glutes', 'quads', 'hamstrings', 'back', 'shoulders'],
 ];
 
+/** Exercícios que mudaram de nome. O código continua o antigo, que é o das imagens, e o nome antigo ainda acha o exercício nos treinos já feitos. */
+const RENAMED: Record<string, string> = { 'Remo indoor': 'Remo', 'Simulador de escadas': 'Escada' };
+
 const build = (kind: Exercise['kind']) => ([name, equipment, primary, ...secondary]: Row): Exercise => ({
-  id: sameName(name).replace(/ /g, '-'), name, kind, equipment, primary, secondary,
+  id: sameName(RENAMED[name] ?? name).replace(/ /g, '-'), name, kind, equipment, primary, secondary,
 });
 
 export const EXERCISES: Exercise[] = [...GYM.map(build('gym')), ...FUNCTIONAL.map(build('functional'))];
 
-const BY_NAME = new Map(EXERCISES.map((e) => [sameName(e.name), e]));
+const BY_NAME = new Map(EXERCISES.flatMap((e) => [e.name, RENAMED[e.name] ?? e.name].map((name) => [sameName(name), e] as const)));
 
 /** Exercício do catálogo com esse nome, mesmo com a carga junto ("Thruster 40 kg"); `undefined` quando a pessoa escreveu outro. */
 export const findExercise = (name: string) => BY_NAME.get(sameName(name.replace(/\d+([.,]\d+)?\s*(kg|lb)\b/i, '')));
+
+/** Os aparelhos que entram na musculação como cardio, por tempo, na ordem em que aparecem. */
+export const CARDIO = ['Esteira', 'Bicicleta ergométrica', 'Elíptico', 'Remo indoor', 'Simulador de escadas'].map((name) => BY_NAME.get(sameName(name))!);
+
+export const isCardio = (name: string): boolean => CARDIO.some((e) => e === BY_NAME.get(sameName(name)));
 
 /**
  * O mesmo exercício com cada equipamento. São exercícios separados de propósito: 20 kg na polia não são 20 kg no halter,
@@ -503,8 +511,8 @@ const ALSO: [part: string, words: string][] = [
   ['extensao lombar', 'back extension hiperextensao'], ['elevacao pelvica', 'hip thrust'], ['ponte de gluteos', 'glute bridge'], ['gluteo (na|quatro)', 'kickback'], ['flexao nordica', 'nordic curl'], ['abdut', 'hip abduction'], ['abducao', 'hip abduction'], ['adut', 'hip adduction'],
   ['aducao', 'hip adduction'], ['ostra', 'clamshell abducao'], ['panturrilha', 'calf raise gemeos'], ['abdominal', 'crunch'], ['prancha', 'plank'], ['roda abdominal', 'ab wheel'], ['giro russo', 'russian twist'],
   ['lenhador', 'wood chop'], ['elevacao de pernas', 'leg raise'], ['elevacao de joelhos', 'knee raise'], ['parada de mao', 'handstand'], ['polichinelo', 'jumping jack'], ['joelho alto', 'high knees'], ['pular corda', 'jump rope'],
-  ['corda naval', 'battle rope'], ['caminhada do fazendeiro', 'farmers walk'], ['treno', 'sled push'], ['virada de pneu', 'tire flip'], ['esteira', 'treadmill'], ['bicicleta ergometrica', 'bike spinning'], ['escada', 'stair climber'],
-  ['caminhada', 'walking'], ['corrida', 'running'], ['remo', 'rowing'], ['na fita', 'trx'],
+  ['corda naval', 'battle rope'], ['caminhada do fazendeiro', 'farmers walk'], ['treno', 'sled push'], ['virada de pneu', 'tire flip'], ['esteira', 'treadmill'], ['bicicleta ergometrica', 'bike spinning'], ['escada', 'stair climber stairmaster'],
+  ['caminhada', 'walking'], ['corrida', 'running'], ['remo', 'rowing remador'], ['eliptico', 'elliptical transport'], ['na fita', 'trx'],
 ];
 /** As expressões prontas uma vez só: montar cada uma de novo para cada exercício daria mais de vinte mil. */
 const ALIASES = ALSO.map(([part, words]) => [new RegExp(part), words] as const);

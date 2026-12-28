@@ -25,12 +25,12 @@ import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
 import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
-import { blockAt, blocksOf, canJoin, comboName } from '@/workouts/combos';
+import { blockAt, blocksOf, comboName } from '@/workouts/combos';
 import { lastWorkout } from '@/workouts/live';
 import { openExercise, sportOf } from '@/workouts/open-exercise';
 import { deletePlan, savePlan, useMyPlans, usePlanDraft } from '@/workouts/plan-store';
 import {
-  exercisesFrom, freeLetter, joinBlocksIn, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveBlockTo, newPlanExercise, ofSport, removeExercise, RUN_STEPS, suggestedName,
+  asPlan, canJoinIn, exercisesFrom, freeLetter, joinBlocksIn, LETTERS, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, MAX_ROUNDS, moveBlockTo, newPlanExercise, ofSport, removeExercise, RUN_STEPS, suggestedName,
   together, type PlanExercise,
 } from '@/workouts/plans';
 
@@ -144,7 +144,7 @@ export default function EditarFichaScreen() {
     const joined = blocks[at].length > 1;
     return [
       { label: 'Editar', icon: 'pencil-outline', onPress: () => setEditing({ index: i, combining: false }) },
-      ...(modality === 'gym' && exercises.length > 1 ? [{ label: joined ? 'Mudar o bi-set' : 'Fazer bi-set', icon: 'link-variant', onPress: () => setEditing({ index: i, combining: true }) } as const] : []),
+      ...(modality === 'gym' && exercises[i].minutes === undefined && exercises.filter((e) => e.minutes === undefined).length > 1 ? [{ label: joined ? 'Mudar o bi-set' : 'Fazer bi-set', icon: 'link-variant', onPress: () => setEditing({ index: i, combining: true }) } as const] : []),
       ...(joined ? [{ label: 'Deixar sozinho', icon: 'link-variant-off', onPress: () => change((l) => together(l, [i])) } as const] : []),
       ...(at > 0 ? [{ label: 'Subir', icon: 'arrow-up', onPress: () => change((l) => moveBlockTo(l, at, at - 1)) } as const] : []),
       ...(at < blocks.length - 1 ? [{ label: 'Descer', icon: 'arrow-down', onPress: () => change((l) => moveBlockTo(l, at, at + 1)) } as const] : []),
@@ -229,7 +229,7 @@ export default function EditarFichaScreen() {
               )}
 
               {last && (
-                <LastWorkoutCard title="Usar o último treino" last={last} color={color} onPress={() => change(() => exercisesFrom(last.activity))} />
+                <LastWorkoutCard title="Usar o último treino" last={last} color={color} onPress={() => change(() => asPlan(exercisesFrom(last.activity)))} />
               )}
 
               <View style={styles.head}>
@@ -278,14 +278,14 @@ export default function EditarFichaScreen() {
           {held && (
             <Reorder
               blocks={blocks.map((b) => b.map((i) => exercises[i]))} note={(b) => (b.length > 1 ? comboName(b.length) : amount(modality, b[0]))} held={held}
-              joinable={blocks.map((b) => modality === 'gym' && canJoin(blocks[held.item], b))} drag={drag} color={color} onDone={place}
+              joinable={blocks.map((_, k) => modality === 'gym' && canJoinIn(exercises, held.item, k))} drag={drag} color={color} onDone={place}
             />
           )}
         </View>
 
         {adding && (
           <ExercisePicker
-            title={words.add} modality={modality} kind={modality === 'gym' ? 'gym' : 'moves'} taken={exercises.map((e) => e.name)} takenLabel="Na ficha" room={MAX_PLAN_EXERCISES - exercises.length}
+            title={words.add} modality={modality} kind={modality === 'gym' ? 'gym' : 'moves'} cardio={modality === 'gym'} taken={exercises.map((e) => e.name)} takenLabel="Na ficha" room={MAX_PLAN_EXERCISES - exercises.length}
             history={history}
             onAdd={(names) => {
               setAdding(false);

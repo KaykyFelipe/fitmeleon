@@ -11,6 +11,7 @@ import { formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, STAGGER, themed, useTheme } from '@/theme';
+import { cardioLine, kmLabel, lastCardio } from '@/workouts/cardio';
 import { findExercise } from '@/workouts/catalog';
 import { count, relativeDay } from '@/workouts/describe';
 import { lastTime, pastRows, type PastRow } from '@/workouts/live';
@@ -43,6 +44,7 @@ const spoken = ({ series, drop, kg, reps }: PastRow) =>
 function Sets({ exercise, combo, history, now, color }: Omit<Props, 'index' | 'onOpen' | 'menu'>) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
+  if (exercise.minutes !== undefined) return <Minutes exercise={exercise} minutes={exercise.minutes} history={history} now={now} color={color} />;
   const last = lastTime(history, exercise.name);
   const rows = pastRows(exercise, last?.sets ?? []);
   // Só com o peso do corpo, a coluna da carga seria uma fila de traços.
@@ -101,6 +103,34 @@ function Sets({ exercise, combo, history, now, color }: Omit<Props, 'index' | 'o
   );
 }
 
+/** Um cardio da ficha: o tempo no lugar da tabela. */
+function Minutes({ exercise, minutes, history, now, color }: Pick<Props, 'exercise' | 'history' | 'now' | 'color'> & { minutes: number }) {
+  const { colors, lift } = useTheme();
+  const styles = useStyles();
+  const last = lastCardio(history, exercise.name);
+  return (
+    <View style={[styles.box, styles.cardio, { backgroundColor: mix(color, colors.background, 0.9) }]}>
+      <View style={[styles.top, styles.alone]}>
+        <Thumb name={exercise.name} color={color} />
+        <View style={styles.flex}>
+          <Text style={styles.name} numberOfLines={2}>
+            {exercise.name}
+          </Text>
+          <Text style={styles.text}>{last ? `${relativeDay(last.at, now)}: ${cardioLine(last.cardio)}` : 'Primeira vez'}</Text>
+        </View>
+        <View>
+          <Text style={[styles.minutes, { color: lift(color, 0.25) }]} maxFontSizeMultiplier={1.2}>
+            {minutes}
+            <Text style={styles.unit}> min</Text>
+          </Text>
+          {Boolean(exercise.meters) && <Text style={[styles.text, styles.end]}>{kmLabel(exercise.meters ?? 0)}</Text>}
+        </View>
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
+      </View>
+    </View>
+  );
+}
+
 const Note = ({ icon, text, color }: { icon: IconName; text: string; color: string }) => {
   const styles = useStyles();
   return (
@@ -114,6 +144,11 @@ const Note = ({ icon, text, color }: { icon: IconName; text: string; color: stri
 const useStyles = themed(({ colors }) => ({
   box: { paddingTop: 10, paddingBottom: 14 },
   top: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, marginBottom: 6 },
+  cardio: { paddingBottom: 10 },
+  alone: { marginBottom: 0 },
+  minutes: { fontFamily: fonts.title, fontSize: 24, lineHeight: 30, letterSpacing: -0.4, textAlign: 'right' },
+  unit: { fontFamily: fonts.bodySemiBold, fontSize: 13, letterSpacing: 0 },
+  end: { textAlign: 'right' },
   flex: { flex: 1, gap: 1 },
   name: { fontFamily: fonts.title, fontSize: 18, lineHeight: 23, letterSpacing: -0.3, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },

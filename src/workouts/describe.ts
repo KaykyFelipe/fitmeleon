@@ -2,6 +2,7 @@
 import { formatHours } from '../profile/stats.ts';
 import type { Activity } from '@/profile/types';
 import { formatNumber } from '../lib/format.ts';
+import { cardioSeconds, minutesText } from './cardio.ts';
 import { blockAt, blocksOf, comboName, countSeries } from './combos.ts';
 import { isRide, kmh, kmhText } from './run-kinds.ts';
 
@@ -71,7 +72,8 @@ export function activityLine(a: Activity): string {
       case 'gym': {
         const records = a.sets.filter((s) => s.record).length;
         const volume = Math.round(volumeKg(a));
-        return [time, volume > 0 ? kg(volume) : count(countSeries(a.sets), 'série', 'séries'), records > 0 && count(records, 'recorde', 'recordes')];
+        const cardio = cardioSeconds(a);
+        return [time, volume > 0 ? kg(volume) : (a.sets.length > 0 || cardio === 0) && count(countSeries(a.sets), 'série', 'séries'), cardio > 0 && `${minutesText(cardio)} de cardio`, records > 0 && count(records, 'recorde', 'recordes')];
       }
       case 'crossfit':
         return [a.wod?.result || time, a.moves.map((m) => m.name).join(' e ') || false, a.wod ? (a.wod.rx ? 'RX' : 'Adaptado') : false];

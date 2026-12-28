@@ -3,6 +3,7 @@ import type { WorkoutModality } from '@/theme';
 import { drawing, numbersOf, type Attachment } from '../feed/post.ts';
 import { formatPace } from '../lib/format.ts';
 import { kg, pace } from '../workouts/describe.ts';
+import { exerciseText } from '../workouts/plans.ts';
 import { kmh, kmhText, RUN_KINDS } from '../workouts/run-kinds.ts';
 import { kmText } from '../workouts/run.ts';
 
@@ -67,6 +68,7 @@ const only = (list: (Line | false)[]) => list.filter((l): l is Line => l !== fal
 
 function linesOf(a: Attachment): Line[] {
   const time: Line | false = a.durationS > 0 && ['Tempo', longTime(a.durationS)];
+  const cardio = a.exercises.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
   switch (a.modality) {
     case 'run': {
       const paced = a.distanceM > 0 && a.durationS > 0;
@@ -74,7 +76,7 @@ function linesOf(a: Attachment): Line[] {
       return only([a.distanceM > 0 && ['Distância', `${kmText(a.distanceM)} km`], paced && rate, time]);
     }
     case 'gym':
-      return only([a.volumeKg > 0 && ['Carga', kg(a.volumeKg)], a.sets > 0 && ['Séries', String(a.sets)], time]);
+      return only([a.volumeKg > 0 && ['Carga', kg(a.volumeKg)], cardio > 0 ? ['Cardio', `${cardio}min`] : a.sets > 0 && ['Séries', String(a.sets)], time]);
     case 'crossfit':
       return only([a.wod?.result ? ['Resultado', a.wod.result] : time, a.wod !== null && ['WOD', a.wod.format], a.wod !== null && ['Nível', a.wod.rx ? 'RX' : 'Adaptado']]);
     case 'home':
@@ -89,7 +91,7 @@ function rowsOf(a: Attachment): Line[] {
       return a.splits.map((s, i) => [`Quilômetro ${i + 1}`, rate(s)]);
     }
     case 'gym':
-      return a.exercises.map((e) => [e.name, `${e.sets} × ${e.reps}`]);
+      return a.exercises.map((e) => [e.name, exerciseText('gym', e)]);
     default:
       return a.moves.map((m) => {
         const [, reps, name] = /^(\d+) (.+)$/.exec(m) ?? [null, '', m];
@@ -103,6 +105,7 @@ const summaryOf = (numbers: ShareContent['numbers']) =>
     .map(({ value, label }) => {
       if (label === 'ritmo /km') return `${value} /km`;
       if (label === 'km/h' || /^(séries?|exercícios?|rounds?)$/.test(label)) return `${value} ${label}`;
+      if (label === 'cardio') return `${value} de cardio`;
       return value === 'RX' || value === 'Adaptado' ? `${label} ${value}` : value;
     })
     .join(' · ');

@@ -35,8 +35,9 @@ export function Keypad({ field, title, kg, step, equipment, roomy, color, bottom
   const styles = useStyles();
   const reduce = useReduceMotion();
   const light = lift(color, 0.45);
-  const by = field === 'kg' ? step : 1;
-  const unit = field === 'reps' ? 'repetição' : by === 1 ? 'quilo' : 'quilos';
+  const by = field === 'reps' ? 1 : step;
+  const unit = field === 'reps' ? 'repetição' : field === 'km' ? 'quilômetro' : by === 1 ? 'quilo' : 'quilos';
+  const decimal = field !== 'reps';
 
   const key = (label: string, onPress: () => void, spoken = label, tint: string = colors.text, width: DimensionValue = '23.5%') => (
     <View key={spoken} style={{ width }}>
@@ -71,9 +72,9 @@ export function Keypad({ field, title, kg, step, equipment, roomy, color, bottom
         {key(`−${number(by)}`, () => onStep(-by), `Menos ${number(by)} ${unit}`, light)}
         {digits('789')}
         {key(`+${number(by)}`, () => onStep(by), `Mais ${number(by)} ${unit}`, light)}
-        {field === 'kg' && key(',', () => onKey(','), 'Vírgula')}
+        {decimal && key(',', () => onKey(','), 'Vírgula')}
         {digits('0')}
-        <View style={field === 'kg' ? styles.half : styles.most}>
+        <View style={decimal ? styles.half : styles.most}>
           <Tap style={[styles.key, { backgroundColor: color }]} onPress={onNext}>
             <Text style={styles.next} maxFontSizeMultiplier={1.2}>
               {next}

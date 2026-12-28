@@ -18,7 +18,8 @@ import { Thumb } from '../thumb';
 import { HOLD_MS, HoldToMove } from './reorder';
 import { SwipeRow } from './swipe-row';
 
-export type Field = 'kg' | 'reps';
+/** `km` é a distância de um cardio. */
+export type Field = 'kg' | 'reps' | 'km';
 /** A linha aberta no teclado. `typed` é o que está sendo digitado; `null` enquanto vale o número guardado. */
 export type Editing = { item: number; row: number; field: Field; typed: string | null };
 
@@ -215,7 +216,7 @@ export function ExerciseCard({
                 return (
                   <Pressable
                     style={[
-                      styles.cell, styles[field], !row.done && { borderColor: mix(color, colors.background, 0.6) },
+                      styles.cell, field === 'kg' ? styles.kg : styles.reps, !row.done && { borderColor: mix(color, colors.background, 0.6) },
                       active && { borderColor: color, borderWidth: 2.5, backgroundColor: soft },
                     ]}
                     onPress={calm(() => onField(line, field))}

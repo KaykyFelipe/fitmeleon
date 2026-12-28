@@ -9,12 +9,14 @@ import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { kmLabel } from '@/workouts/cardio';
 import { findExercise, variantsOf } from '@/workouts/catalog';
 import { blockAt, blocksOf, comboName, MAX_TOGETHER } from '@/workouts/combos';
 import { onlyDigits } from '@/workouts/form';
 import { MUSCLES } from '@/workouts/muscles';
-import { changeExercise, distance, dropWhere, setDrops, setTotal, stepMeters, swapExercise, together, type DropWhere, type PlanExercise } from '@/workouts/plans';
+import { changeExercise, distance, dropWhere, setDrops, setPlanMinutes, setTotal, stepMeters, stepPlanMeters, swapExercise, together, type DropWhere, type PlanExercise } from '@/workouts/plans';
 import { ComboGuide } from '../combo-guide';
+import { MinutesWheel } from '../live/minutes-sheet';
 import { Thumb } from '../thumb';
 import { Input } from '../fields';
 import { MoveFigure, useMoveClock } from '../move-figure';
@@ -71,6 +73,9 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
   const e = list[index];
   const gym = modality === 'gym';
   const run = modality === 'run';
+  /** Cardio: o tempo na roda, sem séries, bi-set nem drop-set. */
+  const minutes = gym ? e.minutes : undefined;
+  const lifts = gym && minutes === undefined;
   const partners = blocksOf(list)[blockAt(list, index)].filter((i) => i !== index);
   const [step, setStep] = useState<'main' | 'combine'>(combining ? 'combine' : 'main');
   const [chosen, setChosen] = useState<number[]>(partners);
@@ -104,10 +109,10 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
           <Text style={styles.title}>
             Junto com {e.name.toLowerCase()}, fazer também:
           </Text>
-          {list.length < 2 && <Text style={styles.text}>A ficha só tem este exercício. Adicione outro para juntar os dois.</Text>}
+          {list.filter((o) => o.minutes === undefined).length < 2 && <Text style={styles.text}>A ficha só tem este exercício de musculação. Adicione outro para juntar os dois.</Text>}
           <View>
             {list.map((o, i) => {
-              if (i === index) return null;
+              if (i === index || o.minutes !== undefined) return null;
               const on = chosen.includes(i);
               const off = !on && size === MAX_TOGETHER;
               return (
@@ -149,17 +154,17 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
         </Text>
         {known && !run && (
           <Text style={styles.text}>
-            {MUSCLES[known.primary]} · {known.equipment}
+            {minutes === undefined ? MUSCLES[known.primary] : 'Cardio'} · {known.equipment}
           </Text>
         )}
         <View style={[styles.orbs, small && styles.near]}>
-          {gym && list.length > 1 && (
+          {lifts && list.filter((o) => o.minutes === undefined).length > 1 && (
             <Orb
               icon="link-variant" caption={partners.length > 0 ? comboName(partners.length + 1) : 'Juntar'} fill={partners.length > 0 ? color : undefined}
               label={partners.length > 0 ? `${comboName(partners.length + 1)}, junto com ${partners.map((i) => list[i].name.toLowerCase()).join(' e ')}` : 'Fazer bi-set ou tri-set'} onPress={() => setStep('combine')}
             />
           )}
-          {known && !run && <Orb icon="chart-line-variant" caption="Evolução" label="Como se faz e evolução" onPress={onLearn} />}
+          {known && !run && <Orb icon="chart-line-variant" caption={minutes === undefined ? 'Evolução' : 'Como se faz'} label="Como se faz e evolução" onPress={onLearn} />}
           <Orb icon="trash-can-outline" caption="Tirar" label="Tirar da ficha" color={colors.danger} onPress={onRemove} />
         </View>
       </View>
@@ -180,11 +185,17 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
             />
           </View>
         )}
+        {minutes !== undefined && (
+          <View>
+            <MinutesWheel start={minutes} color={color} onChange={(n) => onChange((l) => setPlanMinutes(l, index, n))} />
+            <Stepper title="Distância" value={e.meters ?? 0} text={e.meters ? kmLabel(e.meters) : 'livre'} onStep={(up) => onChange((l) => stepPlanMeters(l, index, up))} />
+          </View>
+        )}
         <View>
-          {gym && <Stepper title="Séries" value={e.sets} onStep={(up) => onChange((l) => changeExercise(l, index, { sets: e.sets + (up ? 1 : -1) }))} />}
+          {lifts && <Stepper title="Séries" value={e.sets} onStep={(up) => onChange((l) => changeExercise(l, index, { sets: e.sets + (up ? 1 : -1) }))} />}
           {run && <Stepper title="Vezes" value={e.sets} onStep={(up) => onChange((l) => changeExercise(l, index, { sets: e.sets + (up ? 1 : -1) }))} />}
           {run && <Stepper title="Distância" value={e.meters ?? 0} text={distance(e.meters ?? 0)} onStep={(up) => onChange((l) => stepMeters(l, index, up))} />}
-          {(gym || modality === 'home') && <Stepper title="Repetições" value={e.reps} onStep={(up) => onChange((l) => changeExercise(l, index, { reps: e.reps + (up ? 1 : -1) }))} />}
+          {(lifts || modality === 'home') && <Stepper title="Repetições" value={e.reps} onStep={(up) => onChange((l) => changeExercise(l, index, { reps: e.reps + (up ? 1 : -1) }))} />}
         </View>
         {modality === 'crossfit' && (
           <Part title="Repetições" text="Sem número, ela fica livre.">
@@ -194,13 +205,13 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
             />
           </Part>
         )}
-        {reps && (
+        {reps && minutes === undefined && (
           <Segments
             label="Repetições mais comuns" options={reps.map((n) => ({ value: n, text: `${n}` }))} value={e.reps} color={color}
             onChange={(n) => onChange((l) => (modality === 'crossfit' ? setTotal(l, index, n) : changeExercise(l, index, { reps: n })))}
           />
         )}
-        {gym && (
+        {lifts && (
           <>
             <Part title="Drop-set" text="Baixar a carga e seguir, sem descansar.">
               <Segments label="Drop-set" options={DROPS} value={where === 'custom' ? null : where} color={color} onChange={(d) => onChange((l) => setDrops(l, index, d))} />
