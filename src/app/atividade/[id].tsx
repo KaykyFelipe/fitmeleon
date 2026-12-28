@@ -38,7 +38,8 @@ function numbers(a: Activity): { label: string; value: string }[] {
   if (a.run) {
     list.unshift({ label: 'Distância', value: `${formatNumber(a.run.distanceM / 1000, 1)} km` });
     if (a.run.distanceM > 0 && a.durationS > 0) list.push({ label: isRide(a) ? 'Velocidade' : 'Ritmo', value: rate(a) });
-    if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${Math.round(a.run.elevationM)} m` });
+    if (a.run.elevationM !== null) list.push({ label: 'Elevação', value: `${formatNumber(Math.round(a.run.elevationM))} m` });
+    if (typeof a.run.altitudeM === 'number') list.push({ label: 'Elevação média', value: `${formatNumber(Math.round(a.run.altitudeM))} m` });
   }
   if (a.modality === 'gym' && (a.sets.length > 0 || !a.cardio)) list.push({ label: 'Volume', value: kg(Math.round(volumeKg(a))) }, { label: 'Séries', value: String(countSeries(a.sets)) });
   const cardio = cardioSeconds(a);

@@ -1,5 +1,6 @@
 import * as Location from 'expo-location';
 
+import { heightOf } from '@/workouts/climb';
 import type { Fix } from '@/workouts/run';
 import { makeClock } from '@/workouts/run';
 
@@ -22,6 +23,7 @@ export function toFixes(locations: Location.LocationObject[], now: number): Fix[
     .filter(({ coords }) => coords.accuracy === null || coords.accuracy >= 0)
     .map(({ coords, timestamp }) => ({
       lat: coords.latitude, lng: coords.longitude, at: clock(timestamp, now), accuracy: coords.accuracy, speed: coords.speed,
+      height: heightOf(coords.altitude, coords.altitudeAccuracy),
     }));
 }
 

@@ -114,7 +114,7 @@ export function demoActivities(now: Date): Activity[] {
       startAt: new Date(now.getFullYear(), now.getMonth(), now.getDate() - ago, 6, 40),
       durationS: Math.round((modality === 'home' ? 1500 : 2700) * wave),
       calories: Math.round(320 * wave),
-      run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave), splits: demoSplits(8200 * wave, 2700 * wave) } : null,
+      run: modality === 'run' ? { distanceM: 8200 * wave, elevationM: Math.round(38 * wave), altitudeM: Math.round(742 + 6 * wave), splits: demoSplits(8200 * wave, 2700 * wave) } : null,
       sets: modality === 'gym' ? Array.from({ length: 16 }, (_, i) => ({ exercise: EXERCISES[i >> 2], reps: [12, 10, 10, 8][i % 4], weightKg: load(ago, i >> 2), record: i % 4 === 0 && ago < DAYS - 14 && load(ago, i >> 2) > heaviestBefore(ago, i >> 2) })) : [],
       wod: modality === 'crossfit' ? { name: '21-15-9', format: 'For Time', result: '8:42', rx: true, record: ago < 7 } : null,
       moves:

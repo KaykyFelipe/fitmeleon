@@ -204,6 +204,8 @@
 | 28/12/2026 | Deslizar até o fim tira direto, como já é com as séries. Nessa tela, voltar arrastando vale só na borda do celular. | Proposta do desenvolvimento |
 | 28/12/2026 | Bicicleta, elíptico, escada e supinos na máquina redesenhados: tudo preso ao aparelho, com a inclinação certa. O declinado segue a máquina de anilhas que o cliente mostrou em vídeo, com desenho próprio. | Cliente |
 | 28/12/2026 | A air bike, que tinha o mesmo selim solto, foi junto. | Proposta do desenvolvimento |
+| 28/12/2026 | A corrida mostra a elevação e a elevação média. | Cliente |
+| 28/12/2026 | Elevação é a soma das subidas, e elevação média é a altura média acima do nível do mar. A conta usa a altura do GPS e descarta o balanço dela: na dúvida, conta de menos, e não de mais. Substitui a decisão de não medir a elevação. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

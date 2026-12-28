@@ -127,6 +127,28 @@ test('atividade: título, tempo e quilômetros', () => {
   assert.ok(Number.isInteger(a.run?.distanceM));
 });
 
+/** Sobe 1 m a cada 20 m, partindo de 736 m. */
+const uphill = (seconds: number, from = 1, meters = 0) =>
+  steady(seconds, 3, from, meters).map((f, i) => ({ ...f, height: { m: 736 + (meters + i * 3) / 20, error: 3 } }));
+
+test('atividade: elevação ganha e elevação média, com a altura do GPS', () => {
+  const s = endRun({ ...play(newRun('a', T0, true), uphill(1001)).session, sea: -4 }, T0 + 1001_000);
+  const { run } = runActivity(s);
+  assert.ok(Math.abs((run?.elevationM ?? 0) - 150) <= 6, `veio ${run?.elevationM}`);
+  assert.ok(Math.abs((run?.altitudeM ?? 0) - 815) <= 3, `veio ${run?.altitudeM}`);
+  assert.ok(Number.isInteger(run?.elevationM) && Number.isInteger(run?.altitudeM));
+});
+
+test('elevação: parada e pausa não somam, e o salto do GPS não vira morro', () => {
+  const flat = steady(300, 3).map((f, i) => ({ ...f, height: { m: i === 150 ? 860 : 740, error: 3 } }));
+  const still = Array.from({ length: 200 }, (_, i) => at(897 + Math.sin(i), 301 + i, { speed: 0, height: { m: 740 + i / 5, error: 3 } }));
+  const { session } = play(newRun('a', T0, true), [...flat, ...still]);
+  assert.equal(runActivity(session).run?.elevationM, 0);
+  const paused = resumeRun(pauseRun(play(newRun('b', T0, true), flat).session, T0 + 301_000), T0 + 400_000);
+  const after = record(paused, steady(300, 3, 401, 900).map((f) => ({ ...f, height: { m: 790, error: 3 } }))).session;
+  assert.equal(runActivity(after).run?.elevationM, 0);
+});
+
 test('percurso vai e volta do banco', () => {
   const { track } = play(newRun('a', T0, true), steady(200, 3));
   const [line] = routeLines(track);

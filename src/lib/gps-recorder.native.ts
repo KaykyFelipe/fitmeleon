@@ -48,6 +48,20 @@ export async function stopRecorder() {
   if (await recorderOn()) await Location.stopLocationUpdatesAsync(TASK);
 }
 
+/**
+ * Quanto a altura do GPS passa da do nível do mar aqui: no Brasil, a diferença vai de poucos metros a mais de 20, e quase não muda em uma corrida.
+ * Vem da parte nova do expo-location, ainda em teste, e o Android só sabe a partir do 14. Sem ela, a corrida grava igual.
+ */
+export async function seaGap(): Promise<number | null> {
+  try {
+    const { Location: Next } = await import('expo-location/next');
+    const here = await Next.getPosition({ maxCachedAge: 60, timeout: 20 });
+    return here && here.altitude !== null && here.mslAltitude !== null ? here.altitude - here.mslAltitude : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Algumas marcas de Android desligam apps em segundo plano para poupar bateria, e só a pessoa pode liberar. */
 export const openBatterySettings: (() => void) | null =
   Platform.OS === 'android'

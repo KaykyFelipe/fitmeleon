@@ -3,12 +3,13 @@ import type { Activity } from '@/profile/types';
 import { distanceM, encodePolyline, type Point } from '../lib/geo.ts';
 import { formatNumber } from '../lib/format.ts';
 import { moveMet } from './calories.ts';
+import { climb, elevationOf, level, newClimb, type Climb, type Height } from './climb.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
 
 /** Contas da corrida, caminhada ou pedalada gravada pelo GPS do celular (docs/especificacao.md, "Iniciar treino"). Lógica pura: hora e tempo em milissegundos, distância em metros. */
 
 /** O que o GPS entrega. `accuracy` é o raio de erro. `speed` vem `null` ou negativa quando o aparelho não sabe. */
-export type Fix = Point & { at: number; accuracy: number | null; speed: number | null };
+export type Fix = Point & { at: number; accuracy: number | null; speed: number | null; height?: Height | null };
 
 /** Ponto do percurso. `cut`: o primeiro depois de uma pausa, que não se liga ao anterior. */
 export type TrackPoint = Point & { at: number; cut?: true };
@@ -40,6 +41,9 @@ export type RunSession = {
   /** Gasto até aqui (MET × segundos), somado em trechos curtos. `spent` é até onde a conta foi. */
   effort: number;
   spent: { ms: number; m: number };
+  climb: Climb;
+  /** Quanto a altura do GPS passa da do nível do mar onde a pessoa está, ou `null` se o celular não sabe. */
+  sea: number | null;
   /** Já está no banco: falta só sair da tela. */
   saved: boolean;
 };
@@ -65,6 +69,11 @@ const SLOW_PACE = { stop: 0.25, go: 0.4 };
 const LEFT_M = 40;
 /** As calorias somam de tantos em tantos segundos: menos que isso, a velocidade é mais ruído que passo. */
 const LEG_MS = 15_000;
+/** Em quantos metros a altura é suavizada. De bicicleta, os mesmos metros passam depressa demais para o balanço sumir. */
+const REACH_M = 100;
+const RIDE_REACH_M = 250;
+/** Com menos alturas que isso, uma errada decidiria sozinha. */
+const MIN_HEIGHTS = 3;
 /** Sem notícia do GPS por mais que isso, ao reabrir o app, a corrida volta pausada. */
 export const GAP_MS = 60_000;
 /** Sem notícia por mais que isso, com o app aberto, a tela avisa. */
@@ -73,7 +82,7 @@ export const SILENT_MS = 15_000;
 const MIN_PACE_M = 50;
 
 export const newRun = (id: string, now: number, vibrate: boolean, kind: RunKind = 'run'): RunSession => ({
-  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, recent: [], resting: false, gauged: false, effort: 0, spent: { ms: 0, m: 0 }, saved: false,
+  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, recent: [], resting: false, gauged: false, effort: 0, spent: { ms: 0, m: 0 }, climb: newClimb(), sea: null, saved: false,
 });
 
 /** Diferença entre o relógio do GPS e o do celular acima disso precisa de acerto. */
@@ -152,6 +161,14 @@ function spend(s: RunSession, ms: number): Pick<RunSession, 'effort' | 'spent'> 
   return { effort: s.effort + moveMet(s.kind, kmh(s.distanceM - s.spent.m, seconds)) * seconds, spent: { ms, m: s.distanceM } };
 }
 
+/** A altura do meio dos últimos segundos: um salto do GPS fica de fora. */
+function heightNow(recent: Fix[]): Height | null {
+  const list = recent.flatMap((f) => (f.height ? [f.height] : []));
+  if (list.length < MIN_HEIGHTS) return null;
+  const errors = list.flatMap((h) => (h.error === null ? [] : [h.error]));
+  return { m: middle(list.map((h) => h.m)), error: errors.length > 0 ? middle(errors) : null };
+}
+
 /** Junta à corrida os pontos novos do GPS. Devolve também os que entraram no percurso. */
 export function record(session: RunSession, fixes: Fix[]): { session: RunSession; added: TrackPoint[] } {
   const s = { ...session, kms: [...session.kms] };
@@ -171,6 +188,7 @@ export function record(session: RunSession, fixes: Fix[]): { session: RunSession
       s.last = fix;
       s.recent = [fix];
       s.resting = false;
+      s.climb = level(s.climb);
       added.push(last ? { ...point, cut: true } : point);
       continue;
     }
@@ -207,6 +225,8 @@ export function record(session: RunSession, fixes: Fix[]): { session: RunSession
       s.kms.push(Math.round(began + ((next - s.distanceM) / step) * (active - began)));
     }
     s.distanceM += step;
+    const height = heightNow(s.recent);
+    if (height) s.climb = climb(s.climb, height.m, height.error, step, s.kind === 'ride' ? RIDE_REACH_M : REACH_M);
     s.last = fix;
     added.push(point);
   }
@@ -218,6 +238,9 @@ const paceOf = (meters: number, ms: number) => (meters >= MIN_PACE_M ? ms / mete
 export const averagePace = (s: RunSession, now: number) => paceOf(s.distanceM, activeMs(s, now));
 /** Ritmo do quilômetro em andamento. */
 export const kmPace = (s: RunSession, now: number) => paceOf(s.distanceM - s.kms.length * 1000, activeMs(s, now) - (s.kms.at(-1) ?? 0));
+
+/** Elevação ganha e média até aqui, ou `null` quando o celular não informa a altura. */
+export const elevation = (s: RunSession) => elevationOf(s.climb, s.distanceM, s.sea);
 
 /** Segundos gastos em cada quilômetro completo. */
 export const splits = (s: RunSession) => s.kms.map((ms, i) => Math.round((ms - (s.kms[i - 1] ?? 0)) / 1000));
@@ -265,14 +288,16 @@ export function runActivity(s: RunSession): Omit<Activity, 'id'> {
   const ms = activeMs(s, s.endedAt ?? s.seenAt);
   // O fim entra na conta de calorias mesmo sem completar um trecho.
   const met = ms > 0 ? Math.round((spend(s, ms).effort / (ms / 1000)) * 100) / 100 : 0;
+  const height = elevation(s);
   return {
     modality: 'run',
     title: `${RUN_KINDS[s.kind].label} de ${WEEKDAYS[startAt.getDay()]}`,
     startAt,
     durationS: Math.round(ms / 1000),
     calories: null,
-    // A altura do GPS erra demais para somar subidas.
-    run: { kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: null, splits: splits(s), ...(met > 0 && { met }) },
+    run: {
+      kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: height?.gain ?? null, splits: splits(s), ...(height && { altitudeM: height.mean }), ...(met > 0 && { met }),
+    },
     sets: [],
     wod: null,
     moves: [],
