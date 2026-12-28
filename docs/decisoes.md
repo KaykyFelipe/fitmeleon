@@ -200,8 +200,8 @@
 | 28/12/2026 | "Neste km" não é o mesmo que o ritmo médio, a não ser no primeiro quilômetro. Continua, menor, embaixo da barra, a partir do segundo. | Proposta do desenvolvimento |
 | 28/12/2026 | As calorias da gravação somam por trechos de 15 segundos. No banco fica só o gasto médio, sem o peso. | Proposta do desenvolvimento |
 | 28/12/2026 | A tela da corrida não pede o peso: ele é perguntado no cadastro. | Cliente |
-| 28/12/2026 | Na ficha em edição, deslizar o exercício da esquerda para a direita mostra o botão de tirar. | Cliente |
-| 28/12/2026 | Deslizar até o fim tira direto, como já é com as séries. Nessa tela, voltar arrastando vale só na borda do celular. | Proposta do desenvolvimento |
+| 28/12/2026 | Na ficha em edição, deslizar o exercício da direita para a esquerda mostra o botão de tirar, o mesmo lado das séries. | Cliente |
+| 28/12/2026 | Deslizar até o fim tira direto, como já é com as séries. | Proposta do desenvolvimento |
 | 28/12/2026 | Bicicleta, elíptico, escada e supinos na máquina redesenhados: tudo preso ao aparelho, com a inclinação certa. O declinado segue a máquina de anilhas que o cliente mostrou em vídeo, com desenho próprio. | Cliente |
 | 28/12/2026 | A air bike, que tinha o mesmo selim solto, foi junto. | Proposta do desenvolvimento |
 
