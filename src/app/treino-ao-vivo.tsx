@@ -15,6 +15,7 @@ import { useAuth } from '@/lib/auth';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
+import { shareAfter } from '@/share/open';
 import { themed, useTheme } from '@/theme';
 import { addItems, doneSets, finish, IDLE_MS, idleMs, nextIndex, replaceItem, resume, rowName, sessionActivity, setMinutes, turn, type LiveSession } from '@/workouts/live';
 import { useLiveSession, useOnScreen } from '@/workouts/live-store';
@@ -57,6 +58,8 @@ export default function TreinoAoVivoScreen() {
   const [picking, setPicking] = useState<{ instead?: number } | null>(null);
   /** Respondendo se a ficha muda. */
   const [asking, setAsking] = useState(false);
+  /** Tocou em Salvar e compartilhar. */
+  const [sharing, setSharing] = useState(false);
   const focused = useIsFocused();
   useOnScreen();
 
@@ -125,7 +128,7 @@ export default function TreinoAoVivoScreen() {
   const plan = plans.status === 'ready' ? plans.value.find((p) => p.id === session.planId) : undefined;
   const changes = plan && planChanges(plan, session);
 
-  const save = async (exercises: PlanExercise[] | null) => {
+  const save = async (exercises: PlanExercise[] | null, sharing: boolean) => {
     if (!uid) return;
     setAsking(false);
     setSaving(true);
@@ -136,11 +139,18 @@ export default function TreinoAoVivoScreen() {
       const saved = sessionActivity(session, history);
       await saveWorkout(uid, session.id, saved);
       await clear();
-      if (!celebrate(history, { id: session.id, ...saved }, '/treinos')) router.dismissTo('/treinos');
+      const next = sharing ? shareAfter(session.id) : '/treinos';
+      if (!celebrate(history, { id: session.id, ...saved }, next)) router.dismissTo(next);
     } catch {
       setMessage('Não deu para salvar. O treino continua guardado neste aparelho: confira a internet e toque em Salvar de novo.');
       setSaving(false);
     }
+  };
+
+  const tryToSave = (share: boolean) => {
+    setSharing(share);
+    if (changes && hasChanges(changes)) setAsking(true);
+    else save(null, share);
   };
 
   return (
@@ -211,10 +221,11 @@ export default function TreinoAoVivoScreen() {
             onTitle={(title) => apply((s) => ({ ...s, title }))}
             onMinutes={(minutes) => apply((s) => setMinutes(s, minutes))}
             onBack={() => apply((s) => ({ ...s, phase: 'live' }))}
-            onSave={() => (changes && hasChanges(changes) ? setAsking(true) : save(null))}
+            onSave={() => tryToSave(false)}
+            onShare={() => tryToSave(true)}
           />
         )}
-        {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={save} onClose={() => setAsking(false)} />}
+        {asking && plan && <UpdatePlan plan={plan} session={session} color={color} onAnswer={(exercises) => save(exercises, sharing)} onClose={() => setAsking(false)} />}
         {popup && (
           <Popups
             popup={popup} session={session} color={color} show={setPopup} apply={apply} onLeave={leave} onDiscard={discard} onReplace={(item) => setPicking({ instead: item })}

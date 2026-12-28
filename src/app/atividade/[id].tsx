@@ -6,6 +6,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TextButton } from '@/components/onboarding/controls';
 import { Pressable } from '@/components/pressable';
+import { ShareUp } from '@/components/feed/icons';
+import { Tap } from '@/components/tap';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
@@ -147,6 +149,11 @@ export default function AtividadeScreen() {
           {activity.wod?.record && <Record color={color} />}
         </View>
 
+        <Tap style={[styles.share, { borderColor: color }]} onPress={() => router.push(`/compartilhar/${activity.id}`)}>
+          <ShareUp size={20} color={lift(color, 0.25)} />
+          <Text style={styles.shareText}>Compartilhar treino</Text>
+        </Tap>
+
         {activity.run?.splits && <SplitsCard kind={kindOf(activity)} splits={activity.run.splits} color={color} />}
 
         {exercises.map((g, i) => (
@@ -243,6 +250,8 @@ const useStyles = themed(({ colors }) => ({
   index: { width: 20, fontFamily: fonts.titleMedium, fontSize: 15 },
   set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
+  share: { flexDirection: 'row', gap: 8, minHeight: 50, borderRadius: 25, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  shareText: { fontFamily: fonts.titleMedium, fontSize: 16, color: colors.text },
   actions: { flexDirection: 'row', gap: 10 },
   danger: { borderColor: colors.danger },
 }));

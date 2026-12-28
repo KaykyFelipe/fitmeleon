@@ -71,6 +71,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="editar-ficha" />
         <Stack.Screen name="atividade/[id]" />
+        <Stack.Screen name="compartilhar/[id]" />
         <Stack.Screen name="exercicios" />
         <Stack.Screen name="exercicio/[id]" />
         <Stack.Screen name="peso" />

@@ -11,10 +11,12 @@ import { ExercisesEditor } from '@/components/workouts/exercises-editor';
 import { Field, Input } from '@/components/workouts/fields';
 import { MovesEditor } from '@/components/workouts/moves-editor';
 import { useAuth } from '@/lib/auth';
+import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
+import { shareAfter } from '@/share/open';
 import { fonts, themed, useTheme } from '@/theme';
 import { relativeDay } from '@/workouts/describe';
 import { dayId, formProblem, hasContent, MANUAL, onlyDigits, toActivity, type ManualModality } from '@/workouts/form';
@@ -63,7 +65,9 @@ export default function RegistrarTreinoScreen() {
     update(patch);
   };
 
-  const save = async () => {
+  const typing = useKeyboardOpen();
+
+  const save = async (sharing: boolean) => {
     if (!form || !user) return;
     const problem = formProblem(form);
     if (problem) {
@@ -75,9 +79,9 @@ export default function RegistrarTreinoScreen() {
       const saved = toActivity(form, history, new Date());
       await saveWorkout(user.uid, form.id, saved);
       await clear();
-      const list = { pathname: '/perfil', params: { aba: 'Atividades', vez: String(Date.now()) } } as const;
+      const next = sharing ? shareAfter(form.id) : { pathname: '/perfil', params: { aba: 'Atividades', vez: String(Date.now()) } } as const;
       // Sem a lista de treinos carregada, não dá para saber o que este acendeu.
-      if (activities.status !== 'ready' || !celebrate(history, { id: form.id, ...saved }, list)) router.dismissTo(list);
+      if (activities.status !== 'ready' || !celebrate(history, { id: form.id, ...saved }, next)) router.dismissTo(next);
     } catch {
       setMessage('Não deu para salvar. O treino continua guardado neste aparelho: confira a internet e toque em Salvar de novo.');
       setSaving(false);
@@ -220,7 +224,9 @@ export default function RegistrarTreinoScreen() {
               </Text>
             )}
             {demo && <Text style={card.text}>Os dados de exemplo estão ligados: salvar está desativado.</Text>}
-            <Cta label="Salvar treino" onPress={save} busy={saving} disabled={demo || !user} color={color} />
+            <Cta label="Salvar treino" onPress={() => save(false)} busy={saving} disabled={demo || !user} color={color} />
+            {/* Com o teclado aberto, o espaço é do formulário. */}
+            {!typing && <TextButton label="Salvar e compartilhar" onPress={() => save(true)} disabled={saving || demo || !user} />}
           </View>
         </>
       )}

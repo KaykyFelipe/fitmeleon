@@ -185,6 +185,7 @@ export default function CorridaScreen() {
             closeRun();
             router.replace({ pathname: '/novo-post', params: { tipo: 'run' } });
           }}
+          onShare={() => router.push(`/compartilhar/${run.session.id}`)}
         />
       ) : (
         <LiveRun

@@ -185,6 +185,9 @@
 | 28/12/2026 | Com Reduzir Transparência ligado no iPhone, a cápsula da barra fica opaca, como a pessoa pediu ao aparelho, mas sem a faixa lisa atrás dela. | Cliente pediu a barra sem fundo; respeitar o ajuste do iPhone é proposta do desenvolvimento |
 | 28/12/2026 | Ao rolar para cima, a barra volta junto com o topo e o Novo post. | Cliente, depois de testar no iPhone |
 | 28/12/2026 | O Ver treino e tudo que abre por cima da página cobrem a barra, em vez de parar no alto dela. | Cliente, depois de testar no iPhone |
+| 28/12/2026 | Compartilhar treino: imagem sem fundo do resultado, nos quatro esportes, para pôr em cima da própria foto e postar em qualquer rede. | Cliente, com o Strava como referência |
+| 28/12/2026 | Oito modelos: Lista, Limpo, Faixa, Resumo, Neon, Números, Cartão e Moldura. A Lista tem a logo no topo e os números empilhados e centralizados. | Cliente, em prints |
+| 28/12/2026 | A pessoa também pode montar com a foto dentro do app, trocar a letra entre branca e preta e salvar ou compartilhar. A Lista abre primeiro. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
