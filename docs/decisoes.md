@@ -182,6 +182,9 @@
 | 27/12/2026 | No Início, deslizar para os lados troca entre Para você, Seguindo e Explorar. | Cliente |
 | 27/12/2026 | No iPhone com iOS 26 ou superior, a barra de baixo é a da Apple, com a bolha de vidro que segue o dedo. Nas versões anteriores, fica a barra do app, sem Liquid Glass. | Cliente; referência: Apple Music |
 | 27/12/2026 | Nessa barra, o Novo post também desce ao rolar, e o conteúdo passa por trás do vidro, sem fundo branco. | Cliente, depois de testar no iPhone |
+| 28/12/2026 | Com Reduzir Transparência ligado no iPhone, a cápsula da barra fica opaca, como a pessoa pediu ao aparelho, mas sem a faixa lisa atrás dela. | Cliente pediu a barra sem fundo; respeitar o ajuste do iPhone é proposta do desenvolvimento |
+| 28/12/2026 | Ao rolar para cima, a barra volta junto com o topo e o Novo post. | Cliente, depois de testar no iPhone |
+| 28/12/2026 | O Ver treino e tudo que abre por cima da página cobrem a barra, em vez de parar no alto dela. | Cliente, depois de testar no iPhone |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
