@@ -237,48 +237,6 @@ ex('joelho-alto',ALTO_J,None,58,6)
 def PULA(t): h=.075*max(0,math.sin(2*math.pi*t))**.9; k=max(0,-math.sin(2*math.pi*t)); return dict(hip=(0,1.075+h-.045*k),lean=3+3*k,chest=3+2*k,look=0,foot=dict(at=(.07,-.01,pisa(30)+h),pitch=30+14*min(1,h/.05),out=6,toe=-30),hand=sag(-2,108,10,para=(.38,1,0),axis=(0,1,0),flip=1))
 CORDAP=lambda g,m,t:corda_(g,m,360*t+180)
 ex('pular-corda',PULA,CORDAP,30,6)
-PEDC=(.10,.37); PEDR=.165; BIH=(-.20,1.03)
-def pedal(x,r=PEDR,c=PEDC): a=360*x; return (c[0]+r*S(a),c[1]+r*C(a))
-def PEDALA(t,hip=BIH,le=34,mao=None,c=PEDC):
-    def pe(x): q=pedal(x,c=c); p=ciclo(x,[(0,10),(.25,4),(.5,20),(.75,30)]); return dict(at=(.115,q[0]-.115*C(p)+.0,q[1]+.075+.10*S(p)),pitch=p,out=3,toe=0,pole=(.04,1,.2))
-    return dict(hip=hip,lean=le,chest=le+2,look=le*.35,foot=pe(t),foot2=pe(t+.5),hand=mao or dict(at=(.20,.44,1.20),axis=(0,.75,.65),pole=(1,-.7,-.5),flip=1))
-def SELIM(g,hip): g.box(P(0,hip[0]-.02,hip[1]-.135),(.19,.26,.06),None,'pad',.028); g.box(P(0,hip[0]+.12,hip[1]-.135),(.07,.14,.05),None,'pad',.022)
-def PEDIV(g,t,c=PEDC):
-    for x,d in((1,0),(-1,.5)): q=pedal(t+d,c=c); g.viga(P(x*.055,*c),P(x*.055,*q),.018,.035,'metal'); g.box(P(x*.115,q[0],q[1]),(.10,.10,.025),None,'rubber',.008)
-    g.cyl(P(-.065,*c),P(.065,*c),.025)
-def BIKEG(g,m,t):
-    SELIM(g,BIH); g.viga(P(0,BIH[0],BIH[1]-.17),P(0,-.02,.42),.045,.06,'metal'); PEDIV(g,t); g.viga(P(0,PEDC[0],PEDC[1]),P(0,-.38,.06),.06,.09); g.viga(P(0,PEDC[0],PEDC[1]),P(0,.62,.42),.06,.09); g.viga(P(0,.62,.42),P(0,.46,1.12),.055,.08); g.viga(P(0,.62,.42),P(0,.74,.06),.06,.09); [g.viga(P(-.26,f,.035),P(.26,f,.035),.06,.07,'frame') for f in(-.40,.76)]
-    g.cyl(P(-.022,.62,.33),P(.022,.62,.33),.235,'metal',bev=.006); g.cyl(P(-.03,.62,.33),P(.03,.62,.33),.06,'frame'); [g.tube([P(0,.46,1.12),P(x*.20,.40,1.13),Vector(m.grip[q])+Vector((0,-.06,.055))],.016,'frame') for x,q in((1,'l'),(-1,'r'))]; [g.cyl(Vector(m.grip[q])-Vector((0,.045,-.04))*1.0,Vector(m.grip[q])+Vector((0,.045,-.04)),.018,'rubber') for q in 'lr']; g.box(P(0,.50,1.21),(.16,.03,.11),Matrix.Rotation(math.radians(-28),3,'X'),'rubber',.01)
-ex('bicicleta-ergometrica',PEDALA,BIKEG,62,6)
-AIH=(-.24,1.02)
-def ARB(t): h=lambda x:(lambda c:dict(at=(.235,.36+.15*c,1.16+.02*c),axis=(1,0,0),pole=(1,-.7,-.7),flip=-1))(S(360*x+20)); return PEDALA(t,AIH,14,h(t+.5))|dict(hand2=h(t))
-def AIRG(g,m,t):
-    SELIM(g,AIH); g.viga(P(0,AIH[0],AIH[1]-.17),P(0,-.10,.42),.045,.06,'metal'); PEDIV(g,t); g.viga(P(0,PEDC[0],PEDC[1]),P(0,-.42,.06),.06,.09); g.viga(P(0,PEDC[0],PEDC[1]),P(0,.70,.40),.06,.09); g.viga(P(0,.62,.40),P(0,.82,.06),.06,.09); [g.viga(P(-.27,f,.035),P(.27,f,.035),.06,.07,'frame') for f in(-.44,.84)]
-    c=(.72,.62); g.cyl(P(-.05,*c),P(.05,*c),.06,'frame'); [g.tube([P(x*.07,c[0]+.34*C(a),c[1]+.34*S(a)) for a in range(0,360,20)],.011,'frame',True) for x in(-1,1)]; [g.box(P(0,c[0]+.17*C(a),c[1]+.17*S(a)),(.09,.03,.26),Matrix.Rotation(math.radians(-(90-a)),3,'X'),'metal',.004) for a in [k*45-360*t*1.0 for k in range(8)]]; g.viga(P(0,.70,.40),P(0,.72,.62),.05,.07)
-    for x,q in((1,'l'),(-1,'r')): h=Vector(m.grip[q]); p=P(x*.17,.30,.50); g.tube([p,p.lerp(Vector((x*.17,h.y,h.z)),.75),Vector((x*.17,h.y,h.z)),h+Vector((x*.05,0,0))],.018,'frame'); g.cyl(h-Vector((.05,0,0)),h+Vector((.05,0,0)),.0195,'rubber'); g.ball(p,.032,'frame'); g.cyl(P(0,.30,.50),p,.018,'metal')
-ex('air-bike',ARB,AIRG,60,6)
-def ELI(t):
-    def pe(x): a=360*x; f,u=-.02+.25*S(a),.34+.075*C(a); p=ciclo(x,[(0,8),(.25,4),(.5,12),(.75,26)]); return dict(at=(.13,f,u+pisa(p)),pitch=p,toe=-p,out=3,pole=(.04,1,.1))
-    h=lambda x:dict(at=(.255,.40+.14*S(360*x),1.42),axis=(0,.12,1),pole=(1,-.7,-.7),flip=1); return dict(hip=(-.02,1.300+.012*C(720*t)),lean=5,chest=5,look=0,foot=pe(t),foot2=pe(t+.5),hand=h(t+.5),hand2=h(t))
-def ELIG(g,m,t):
-    for x,q,d in((1,'l',0),(-1,'r',.5)):
-        a=360*(t+d); f,u=-.02+.25*S(a),.34+.075*C(a); g.box(P(x*.13,f+.05,u-.018),(.15,.36,.035),None,'rubber',.012); b=(-.95+.20*S(a),.36+.20*C(a)); h=Vector(m.grip[q]); p=P(x*.255,.52,1.0); k=P(x*.255,.52+(.52-(-h.y))*.75,.36); g.viga(P(x*.13,f+.20,u-.045),P(x*.13,b[0]+.05,b[1]),.045,.06,'frame'); g.viga(P(x*.13,f+.20,u-.045),k,.035,.05,'frame'); g.tube([k,p,h-Vector((0,0,.10)),h+Vector((0,0,.10))],.018,'frame'); g.cyl(h-Vector((0,.0,.09)),h+Vector((0,.0,.09)),.0205,'rubber'); g.ball(p,.036,'frame'); g.viga(P(x*.10,-.95,.36),P(x*.10,*b),.022,.04,'metal'); g.cyl(P(0,.52,1.0),p,.02,'metal')
-    g.cyl(P(-.06,-.95,.36),P(.06,-.95,.36),.24,'metal',bev=.01); g.viga(P(0,-.95,.36),P(0,-.95,.05),.10,.12); g.viga(P(0,-1.15,.045),P(0,.85,.045),.08,.08,'frame'); [g.viga(P(-.28,f,.035),P(.28,f,.035),.06,.07,'frame') for f in(-1.12,.82)]; g.viga(P(0,.62,.05),P(0,.50,1.35),.07,.09); g.box(P(0,.48,1.42),(.22,.04,.16),Matrix.Rotation(math.radians(-20),3,'X'),'rubber',.012)
-ex('eliptico',ELI,ELIG,60,6)
-DG=(.25,.20) # um degrau: para a frente e para cima
-def ESC_(t):
-    def pe(x):
-        x%=1; k=min(1,x/.62); a=(.26,.40+.40); b=(a[0]-DG[0]*2*.62,a[1]-DG[1]*2*.62)
-        if x<=.62: f,u=mix(a[0],b[0],k),mix(a[1],b[1],k); p=curva(k,[(0,0),(.55,2),(1,38)]); r=0
-        else: r=(x-.62)/.38; e=r*r*(3-2*r); f=mix(b[0],a[0],e)-.03*S(180*r); u=mix(b[1],a[1],1-(1-r)**1.7)+.05*S(180*r); p=curva(r,[(0,38),(.5,30),(1,0)])
-        return dict(at=(.11,f,u+pisa(p)),pitch=p,toe=-p*(1 if r==0 else 1-r),out=4,pole=(.04,1,.1))
-    return dict(hip=(-.05,1.52+.015*C(720*(t-.10))),lean=13,chest=12,look=4,foot=pe(t),foot2=pe(t+.5),hand=dict(at=(.30,.34,1.62),axis=(0,1,.35),pole=(1,-.7,-.6),flip=1))
-def ESCG(g,m,t):
-    s=(2*t)%1
-    for k in range(-1,4): f,u=.26+(k-s)*DG[0]-.02,.80-.40+.40+(k-s)*DG[1]; f+=.0; (g.box(P(0,f+.045,u-.022),(.46,.27,.044),None,'rubber',.008),g.box(P(0,f+.17,u+.08),(.46,.02,.18),None,'aco',.005)) if -.42<f<.78 else None
-    for x in(-1,1): g.viga(P(x*.27,-.40,.16),P(x*.27,.72,1.06),.05,.16,'frame'); g.viga(P(x*.30,-.42,.05),P(x*.30,.95,.05),.06,.09,'frame'); g.viga(P(x*.30,.80,.05),P(x*.30,.62,1.72),.06,.09); g.tube([P(x*.30,.62,1.72),P(x*.30,.34,1.62),P(x*.30,-.16,1.40),P(x*.30,-.24,.45)],.020,'metal'); g.cyl(Vector(m.grip['l' if x>0 else 'r'])-Vector((0,.06,-.022)),Vector(m.grip['l' if x>0 else 'r'])+Vector((0,.06,-.022)),.024,'rubber')
-    g.viga(P(-.30,.64,1.66),P(.30,.64,1.66),.06,.09); g.box(P(0,.62,1.78),(.30,.05,.20),Matrix.Rotation(math.radians(-18),3,'X'),'rubber',.012); [g.viga(P(-.30,f,.05),P(.30,f,.05),.06,.08,'frame') for f in(-.40,.92)]
-ex('escada',ESC_,ESCG,60,6)
 def ESTG(g,m,t):
     g.box(P(0,.05,.10),(.56,1.75,.11),None,'frame',.03); g.box(P(0,.03,.160),(.44,1.66,.016),None,'rubber',.006); g.box(P(0,.98,.15),(.66,.34,.22),None,'aco',.05)
     for x in(-1,1): g.box(P(x*.265,.0,.165),(.06,1.62,.03),None,'metal',.008); g.viga(P(x*.33,.92,.14),P(x*.33,.72,1.28),.06,.09); g.tube([P(x*.33,.74,1.16),P(x*.33,.48,1.14),P(x*.33,.36,1.08)],.020,'rubber')

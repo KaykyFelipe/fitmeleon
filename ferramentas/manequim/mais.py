@@ -68,10 +68,7 @@ def DECB(g,m,t):
 ex('supino-declinado',prx(DEC,.40,.40,*no(DEC['hip'],-104,.35,.235),-.315),both(DECB,lambda g,m,t:g.cavalete(-.66,.50,.92),BB()),48,14)
 ex('supino-declinado-com-halteres',prh(DEC,(58,-28),(79,80),(0,.98,-.17),(-.10,.98,-.17)),both(DECB,DB()),48,14)
 ex('supino-declinado-no-smith',prx(DEC,.40,.40,-.29,no(DEC['hip'],-104,.35,.235)[1],-.29),both(DECB,SMITH(-.29,h=1.44)),44,14)
-maq=lambda a0,w0,a1,w1:ab(fixa(dict(SEAT,hand=dict(alt=a0,frt=-22,fa=w0,axis=(1,0,0),flip=-1,rel=1,**RT))),dict(hand=fixa(dict(SEAT,hand=dict(alt=a1,frt=80,cot=166,para=(-1,0,.2),axis=(1,0,0),flip=-1,rel=1,**RT)))['hand']))
 VM=dict(chest=(-3,0,2),look=(2,0))
-ex('supino-inclinado-na-maquina',vivo(maq(74,(-.10,1,.42),112,0),**VM),both(SB,STACK(-.62),LEVERS((.48,-.30,1.02),(.68,.06,1.06),.17,-.62)),62,8)
-ex('supino-declinado-na-maquina',vivo(maq(52,(-.10,1,-.42),55,0),**VM),both(SB,STACK(-.62),LEVERS((.48,-.30,1.62),(.52,.10,1.22),.12,-.62)),62,8)
 def ARTIC(piv,mid,d=.42,R=.17):
     """Máquina articulada: cada braço tem o próprio eixo e leva anilhas."""
     def r(g,m,t):
@@ -79,7 +76,6 @@ def ARTIC(piv,mid,d=.42,R=.17):
             h=Vector(m.grip[q]); p=P(piv[0]*x,*piv[1:]); k=P(mid[0]*x,*mid[1:]); e=h+Vector((.12*x,0,0)); g.cyl(h-Vector((.06*x,0,0)),e,.018,'rubber'); g.tube([p,k,e],.024,'frame'); g.ball(p,.045,'frame'); c=p.lerp(k,d)+Vector((.03*x,0,0)); [g.anilha(c+Vector((x*j,0,0)),(x,0,0),R,.044) for j in(.02,.066)]; g.cyl(c,c+Vector((x*.16,0,0)),.02); g.viga(P(piv[0]*x,piv[1],.05),p,.06,.08); g.viga(P(piv[0]*x,piv[1]-.25,.035),P(piv[0]*x,.45,.035),.055,.07,'frame')
         g.viga(P(-piv[0],piv[1],piv[2]),P(piv[0],piv[1],piv[2]),.05,.07,'frame'); g.viga(P(-piv[0],piv[1]-.1,.035),P(piv[0],piv[1]-.1,.035),.05,.06,'frame')
     return r
-ex('supino-articulado',vivo(M['supino-na-maquina']['pose'],**VM),both(SB,ARTIC((.50,-.42,1.62),(.54,.02,1.36))),62,8)
 ex('supino-com-pegada-aberta',prx(LIE,.54,.54,-.30,.79,-.36,(.8,.05,-1)),both(FLATB,RACK,BB()),48,16)
 UPF=dict(LIE,foot=dict(at=(.10,.60,1.02),free=5,out=4,pole=(.05,-.3,1)))
 ex('supino-com-pes-elevados',prx(UPF,.40,.40,-.275,.79,-.355),both(FLATB,RACK,BB()),48,16)

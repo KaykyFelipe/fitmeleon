@@ -69,7 +69,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         {/* As outras pastas caem em Treinos, e a ficha se dissolve por cima da escolhida. */}
         <Stack.Screen name="ficha/[id]" options={{ animation: 'fade' }} />
         <Stack.Screen name="evolucao-ficha/[id]" options={{ animation: 'fade' }} />
-        <Stack.Screen name="editar-ficha" />
+        {/* No iPhone novo, voltar arrastando vale na tela inteira. Aqui, deslizar o exercício para a direita tira ele da ficha: voltar fica só na borda. */}
+        <Stack.Screen name="editar-ficha" options={{ fullScreenGestureEnabled: false }} />
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="compartilhar/[id]" />
         <Stack.Screen name="exercicios" />

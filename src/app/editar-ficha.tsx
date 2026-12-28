@@ -242,7 +242,7 @@ export default function EditarFichaScreen() {
                 <View style={styles.rows}>
                 <ExerciseRows
                   modality={modality} exercises={exercises} color={color} drag={drag} onOpen={(index) => setEditing({ index, combining: false })} options={optionsOf} onGrab={grab}
-                  onRelease={release}
+                  onRelease={release} onRemove={remove}
                 />
                 </View>
               )}
