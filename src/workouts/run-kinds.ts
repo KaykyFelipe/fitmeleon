@@ -1,7 +1,7 @@
 import type { Activity } from '@/profile/types';
 import { formatNumber } from '../lib/format.ts';
 
-/** Tipos de atividade que o GPS grava na área de Corrida (docs/especificacao.md, "Iniciar treino"). Lógica pura. */
+/** Tipos de atividade que o GPS grava na área de Corrida (docs/especificacao.md, "Iniciar ao ar livre"). Lógica pura. */
 
 export type RunKind = 'run' | 'walk' | 'ride' | 'hike' | 'trail';
 

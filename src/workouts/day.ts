@@ -4,7 +4,7 @@ import type { WorkoutModality } from '@/theme';
 import { addDays, formatHours } from '../profile/stats.ts';
 import { formatNumber } from '../lib/format.ts';
 import { volumeKg } from './describe.ts';
-import { footMeters, isRide, kmh, rideMeters } from './run-kinds.ts';
+import { footMeters, kmh, rideMeters } from './run-kinds.ts';
 
 /** O dia da aba Treinos: o nome dele e os três círculos (docs/especificacao.md, seção 3). Lógica pura, no fuso do aparelho. */
 
@@ -32,7 +32,7 @@ const KINDS: Record<WorkoutModality, [Kind, Kind, Kind]> = {
   crossfit: ['calories', 'time', 'reps'],
   home: ['calories', 'rounds', 'time'],
 };
-/** Na área de Corrida, o dia que só teve pedalada mostra a pedalada. Com treino a pé no mesmo dia, valem os quilômetros a pé. */
+/** A Pedalada mostra velocidade no lugar do ritmo. */
 const RIDING: [Kind, Kind, Kind] = ['calories', 'ride', 'speed'];
 const LABELS: Record<Kind, string> = {
   calories: 'Calorias', load: 'Carga', time: 'Tempo', distance: 'Distância', pace: 'Ritmo', ride: 'Distância', speed: 'Velocidade', reps: 'Repetições', rounds: 'Rounds',
@@ -109,10 +109,9 @@ export type Disc = {
 /** Contra quantos dias, contando o próprio, o dia é comparado. */
 export const BEST_OF = 30;
 
-/** Os três círculos de um dia. A lista já vem só com os treinos daquele tipo. */
-export function dayDiscs(activities: Activity[], modality: WorkoutModality, day: Date): Disc[] {
+/** Os três círculos de um dia. A lista já vem só com os treinos daquele esporte. */
+export function dayDiscs(activities: Activity[], modality: WorkoutModality, day: Date, riding = false): Disc[] {
   const byDay = Array.from({ length: BEST_OF }, (_, i) => onDay(activities, addDays(day, -i)));
-  const riding = byDay[0].length > 0 && byDay[0].every(isRide);
   return (riding ? RIDING : KINDS[modality]).map((kind) => {
     const [n, ...others] = byDay.map((list) => measure(kind, list));
     const [value, unit] = n === null ? [null, write(kind, 0)[1]] : write(kind, n);

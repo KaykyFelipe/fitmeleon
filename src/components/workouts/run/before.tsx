@@ -141,7 +141,7 @@ export function Before({ kind, access, signal, here, accuracy, vibrate, color, b
     <View style={styles.screen}>
       {onMap ? <LiveMap segments={[]} color={color} here={here} top={insets.top + 60} bottom={sheet} label="Mapa de onde você está" /> : <Light color={color} />}
       <View style={[styles.head, { paddingTop: insets.top + 8 }]}>
-        <Tap style={[styles.close, onMap && styles.glass]} onPress={onBack} accessibilityLabel="Trocar o tipo">
+        <Tap style={[styles.close, onMap && styles.glass]} onPress={onBack} accessibilityLabel="Voltar">
           <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
         </Tap>
         <Text style={[styles.title, onMap && styles.titleOnMap]} accessibilityRole="header">

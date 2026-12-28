@@ -14,7 +14,7 @@ import { addDays, MONTHS } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
 import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { count, shortDate } from '@/workouts/describe';
-import { SPORTS } from '@/workouts/sports';
+import { WORKOUT_TYPES } from '@/workouts/sports';
 import { BarsChart } from './bars-chart';
 import { ChangeChip } from './change-chip';
 import { Measure } from './measure';
@@ -44,7 +44,7 @@ export function Overview({ activities, period }: { activities: Activity[]; perio
   /** O número só sobe contando na abertura. */
   const [touched, setTouched] = useState(false);
 
-  const cards = SPORTS.map((modality) => ({ modality, data: barsOf(activities, period, modality) })).filter(({ data }) => data.total > 0 || (data.before ?? 0) > 0);
+  const cards = WORKOUT_TYPES.map((modality) => ({ modality, data: barsOf(activities, period, modality) })).filter(({ data }) => data.total > 0 || (data.before ?? 0) > 0);
   const chosen = cards.find((c) => c.modality === sport);
   const data = chosen?.data ?? barsOf(activities, period, null);
   const modality = chosen?.modality ?? null;

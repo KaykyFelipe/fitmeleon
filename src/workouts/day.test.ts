@@ -41,11 +41,12 @@ test('corrida: ritmo de todas as corridas do dia juntas', () => {
   assert.ok(dayDiscs([run(22, 5000, 1800), run(21, 5000, 1500)], 'run', NOW)[2].share < 1);
 });
 
-test('pedalada: dia só dela mostra velocidade; com treino a pé, os quilômetros não se misturam', () => {
-  const go = (day: number, kind: 'run' | 'ride', distanceM: number) => workout(at(day), { modality: 'run', durationS: 3600, run: { kind, distanceM, elevationM: null } });
-  assert.deepEqual(show([go(22, 'ride', 24_500)], 'run').slice(1), ['Distância 24,5 km', 'Velocidade 24,5 km/h']);
-  assert.deepEqual(show([go(22, 'ride', 24_500), go(22, 'run', 10_000)], 'run').slice(1), ['Distância 10 km', 'Ritmo 6:00 /km']);
-  assert.equal(dayDiscs([go(22, 'ride', 10_000), go(21, 'ride', 20_000), go(20, 'run', 40_000)], 'run', NOW)[1].share, 0.5);
+test('pedalada: distância e velocidade, também no dia vazio', () => {
+  const go = (day: number, distanceM: number) => workout(at(day), { modality: 'run', durationS: 3600, run: { kind: 'ride', distanceM, elevationM: null } });
+  const ride = (list: Activity[]) => dayDiscs(list, 'run', NOW, true);
+  assert.deepEqual(ride([go(22, 24_500)]).slice(1).map((d) => `${d.label} ${d.value} ${d.unit}`), ['Distância 24,5 km', 'Velocidade 24,5 km/h']);
+  assert.deepEqual(ride([]).slice(1).map((d) => d.label), ['Distância', 'Velocidade']);
+  assert.equal(ride([go(22, 10_000), go(21, 20_000)])[1].share, 0.5);
 });
 
 test('crossfit soma repetições; casa mostra os rounds só quando a pessoa contou', () => {

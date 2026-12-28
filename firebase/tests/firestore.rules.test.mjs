@@ -135,6 +135,18 @@ describe('dados privados', () => {
     await assertFails(setDoc(mine, { sport: 'natação', sportAt: new Date() }));
     await assertFails(setDoc(mine, { sport: 'gym', sportAt: 'hoje' }));
     await assertFails(setDoc(mine, { sport: 'gym', sportAt: new Date(), outra: 1 }));
+
+    // Os esportes da página, com ou sem um último aberto.
+    const page = { sports: ['walk', 'gym'], sportsFixed: true, sportsAt: new Date() };
+    await assertSucceeds(setDoc(mine, page, { merge: true }));
+    await assertSucceeds(setDoc(mine, page));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/private/settings'), page));
+    await assertFails(setDoc(mine, { ...page, sports: [] }));
+    await assertFails(setDoc(mine, { ...page, sports: ['walk', 'patins'] }));
+    await assertFails(setDoc(mine, { ...page, sports: Array(9).fill('gym') }));
+    await assertFails(setDoc(mine, { ...page, sports: 'gym' }));
+    await assertFails(setDoc(mine, { ...page, sportsFixed: 'sim' }));
+    await assertFails(setDoc(mine, { ...page, sportsAt: 'hoje' }));
   });
   test('peso: só o dono lê, grava e apaga, um por dia e só com a autorização dos dados do corpo', async () => {
     const mine = doc(db('ana'), 'users/ana/weights/2026-12-22');

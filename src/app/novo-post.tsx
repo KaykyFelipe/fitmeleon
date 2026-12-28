@@ -35,6 +35,7 @@ import { MODALITY_ORDER } from '@/profile/stats';
 import { fonts, MIN_TOUCH, POST_TYPE_ORDER, type PostType, themed, TIME, useTheme } from '@/theme';
 import { useRoute } from '@/workouts/route';
 import { useSport } from '@/workouts/sport';
+import { SPORT } from '@/workouts/sports';
 
 const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity', 'transform'] as string[], transitionDuration: TIME.swap };
 const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string }> = {
@@ -116,7 +117,7 @@ export default function NovoPostScreen() {
   // A cor já vem do treino de hoje; sem treino, da aba que a pessoa mais usa.
   const waiting = MODALITY_ORDER.map((m) => readyToPost(done, m, opened)).filter((a) => a !== undefined);
   const newest = waiting.sort((a, b) => b.startAt.getTime() - a.startAt.getTime())[0];
-  const type = picked ?? newest?.modality ?? sport ?? 'gym';
+  const type = picked ?? newest?.modality ?? (sport ? SPORT[sport].type : 'gym');
   const { color, label, prompt } = modalities[type];
   const light = lift(color, 0.18);
 

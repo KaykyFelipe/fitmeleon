@@ -1,5 +1,5 @@
 /**
- * Elevação da corrida pela altura do GPS (docs/especificacao.md, "Iniciar treino"). Lógica pura, em metros.
+ * Elevação da corrida pela altura do GPS (docs/especificacao.md, "Iniciar ao ar livre"). Lógica pura, em metros.
  * A altura erra mais que o lugar no chão e passeia vários metros mesmo no plano. Por isso ela é suavizada, e só conta a subida bem maior que o erro.
  */
 
