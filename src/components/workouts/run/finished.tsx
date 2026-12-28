@@ -16,6 +16,7 @@ import { activeMs, averagePace, isFastestKm, isLongest, kmText, rateText, rateUn
 import { finishedFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
+import { kcalText, useBurned } from '@/workouts/use-burned';
 import { SplitsCard } from './splits-card';
 
 const hour = (ms: number) => {
@@ -23,10 +24,10 @@ const hour = (ms: number) => {
   return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 };
 
-type Props = { run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void; onPost: () => void; onShare: () => void };
+type Props = { uid: string | undefined; run: Run; history: Activity[]; color: string; sending: boolean; demo: boolean; onRetry: () => void; onDone: () => void; onPost: () => void; onShare: () => void };
 
 /** Fim da corrida, da caminhada ou da pedalada. Ela já se salvou: a pessoa só olha e sai. */
-export function Finished({ run, history, color, sending, demo, onRetry, onDone, onPost, onShare }: Props) {
+export function Finished({ uid, run, history, color, sending, demo, onRetry, onDone, onPost, onShare }: Props) {
   const { lift } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -42,6 +43,7 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
   const km = kmText(session.distanceM);
   const time = formatDuration(activeMs(session, end) / 1000);
   const pace = rateText(kind, averagePace(session, end));
+  const calories = useBurned(uid, { id: session.id, ...runActivity(session) });
   const longest = isLongest(kind, session.distanceM, others);
   const { main, other } = finishedFonts(width, [km, time, pace]);
   const status = demo
@@ -101,6 +103,15 @@ export function Finished({ run, history, color, sending, demo, onRetry, onDone, 
               <Text style={styles.unit}> {rateUnit(kind)}</Text>
             </Text>
           </View>
+          {calories && calories !== 'weight' && (
+            <View>
+              <Text style={styles.label}>Calorias</Text>
+              <Text style={[styles.value, { fontSize: other }]} maxFontSizeMultiplier={1.1}>
+                {kcalText(calories)}
+                <Text style={styles.unit}> kcal</Text>
+              </Text>
+            </View>
+          )}
         </View>
         <SplitsCard kind={kind} splits={kms} color={color} record={isFastestKm(kind, kms, others)} />
       </ScrollView>

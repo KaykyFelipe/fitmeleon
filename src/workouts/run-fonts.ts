@@ -8,11 +8,11 @@ const MAX_WIDTH = 560;
 const SIDE = 22;
 export const LIVE_GAP = 16;
 
-/** Correndo: distância e ritmo médio lado a lado, e os números menores embaixo. O resto da tela é do mapa. */
-export function liveFonts({ width, height }: { width: number; height: number }, km: string, pace: string, time: string) {
+/** Correndo: distância e calorias lado a lado, e os números menores embaixo. O resto da tela é do mapa. */
+export function liveFonts({ width, height }: { width: number; height: number }, km: string, kcal: string, time: string) {
   const half = (Math.min(width, MAX_WIDTH) - SIDE * 2 - LIVE_GAP) / 2;
-  // A vírgula e os sinais de minuto ocupam meia letra.
-  const letters = Math.max(km.length - 0.5, pace.length - 1);
+  // A vírgula ocupa meia letra.
+  const letters = Math.max(km.length - 0.5, kcal.length);
   return { big: fit(60, half / (letters * 0.62), height * 0.075), small: fit(25, half / (time.length * 0.62), height * 0.035) };
 }
 

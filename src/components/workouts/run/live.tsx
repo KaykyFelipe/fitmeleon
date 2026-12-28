@@ -1,4 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -13,6 +14,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { activeMs, averagePace, isPaused, kmPace, kmText, rateText, rateUnit, segments, signalOf, type Signal } from '@/workouts/run';
+import { kcalOf } from '@/workouts/calories';
 import { LIVE_GAP, liveFonts } from '@/workouts/run-fonts';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 import type { Run } from '@/workouts/run-store';
@@ -38,6 +40,23 @@ function Side({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const SAY = { '/km': 'por quilômetro', 'km/h': 'quilômetros por hora' };
 
+/** Sem peso não há conta de calorias: no lugar do número, o caminho para informar. */
+function AskWeight() {
+  const styles = useStyles();
+  return (
+    <View style={[styles.stat, styles.low]}>
+      <Tap style={styles.ask} onPress={() => router.push('/peso')} accessibilityLabel="Calorias: informar peso" accessibilityHint="A gravação continua">
+        <Text style={styles.askText} maxFontSizeMultiplier={1.2}>
+          Informar peso
+        </Text>
+        <Text style={styles.statLabel} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+          Calorias
+        </Text>
+      </Tap>
+    </View>
+  );
+}
+
 /** Um número da corrida. A unidade vai no rótulo, para o número sair maior. */
 function Stat({ label, value, unit, say, size }: { label: string; value: string; unit?: string; say?: string; size: number }) {
   const styles = useStyles();
@@ -57,6 +76,8 @@ function Stat({ label, value, unit, say, size }: { label: string; value: string;
 type Props = {
   run: Run;
   color: string;
+  /** `weight`: falta a pessoa informar o peso. `null`: não deu para ler. */
+  weightKg: number | 'weight' | null;
   busy: boolean;
   message: string | null;
   onPause: () => void;
@@ -70,7 +91,7 @@ type Props = {
 };
 
 /** Gravando: o mapa na tela inteira, com a faixa azul crescendo, e os números embaixo. Sair da tela não para a gravação. */
-export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish, onAskFinish, onDiscard, onLeave, onLock, locked }: Props) {
+export function LiveRun({ run, color, weightKg, busy, message, onPause, onResume, onFinish, onAskFinish, onDiscard, onLeave, onLock, locked }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -91,7 +112,8 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
   const time = formatDuration(Math.floor(activeMs(session, now) / 1000));
   const pace = rateText(kind, averagePace(session, now));
   const unit = rateUnit(kind);
-  const { big, small } = liveFonts(window, km, pace, time);
+  const kcal = typeof weightKg === 'number' ? formatNumber(Math.round(kcalOf(session.effort, weightKg))) : '--';
+  const { big, small } = liveFonts(window, km, kcal, time);
   const [sheet, setSheet] = useState(340);
   const here = track[track.length - 1];
 
@@ -136,20 +158,29 @@ export function LiveRun({ run, color, busy, message, onPause, onResume, onFinish
         <View style={styles.panel}>
           <View style={styles.row}>
             <Stat size={big} label="Distância" value={km} unit="km" say="quilômetros" />
-            <Stat size={big} label={kind === 'ride' ? 'Velocidade média' : 'Ritmo médio'} value={pace} unit={unit} say={SAY[unit]} />
+            {weightKg === 'weight' ? <AskWeight /> : <Stat size={big} label="Calorias" value={kcal} unit="≈ kcal" say="quilocalorias, aproximado" />}
           </View>
           <View style={styles.row}>
             <Stat size={small} label="Tempo" value={time} />
-            <Stat size={small} label="Neste km" value={rateText(kind, kmPace(session, now))} unit={unit} say={SAY[unit]} />
+            <Stat size={small} label={kind === 'ride' ? 'Média' : 'Ritmo médio'} value={pace} unit={unit} say={SAY[unit]} />
           </View>
           <View style={styles.bar}>
             <View style={[styles.done, { backgroundColor: color, width: `${(meters % 1000) / 10}%` }]} />
           </View>
-          <Text style={styles.hint}>
-            {session.interrupted
-              ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
-              : `Faltam ${formatNumber(left)} m para o km ${next}`}
-          </Text>
+          <View style={styles.foot}>
+            <Text style={styles.hint}>
+              {session.interrupted
+                ? `O app fechou e a ${word} pausou sozinha. Toque em Continuar para seguir.`
+                : `Faltam ${formatNumber(left)} m para o km ${next}`}
+            </Text>
+            {/* No primeiro quilômetro, seria o mesmo número da média. */}
+            {session.kms.length > 0 && !session.interrupted && (
+              <Text style={styles.hint}>
+                Neste km: <Text style={styles.this}>{rateText(kind, kmPace(session, now))}</Text>
+                {kind === 'ride' && ` ${unit}`}
+              </Text>
+            )}
+          </View>
           {message && (
             <Text style={styles.message} accessibilityRole="alert">
               {message}
@@ -207,6 +238,11 @@ const useStyles = themed(({ colors }) => ({
   statLabel: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.sky },
   bar: { height: 7, borderRadius: 5, marginTop: 6, backgroundColor: colors.skyTrack, overflow: 'hidden' },
   done: { height: 7, borderRadius: 5 },
+  foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 },
+  this: { fontFamily: fonts.bodyMedium, color: colors.text, fontVariant: ['tabular-nums'] },
+  low: { justifyContent: 'flex-end' },
+  ask: { minHeight: MIN_TOUCH, justifyContent: 'flex-end' },
+  askText: { fontFamily: fonts.title, fontSize: 19, lineHeight: 26, marginBottom: 8, color: colors.text, textDecorationLine: 'underline' },
   hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.sky },
   message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 4 },
   controls: { ...column, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 22, paddingTop: 12, minHeight: 134 },

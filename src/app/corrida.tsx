@@ -18,7 +18,9 @@ import { useGps } from '@/lib/use-gps';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
+import { useMyWeights } from '@/profile/weight-store';
 import { themed, useTheme } from '@/theme';
+import { weightAt } from '@/workouts/calories';
 import { isPaused, runActivity, signalOf } from '@/workouts/run';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
@@ -47,6 +49,7 @@ export default function CorridaScreen() {
   const uid = user?.uid ?? NO_ACCOUNT;
   const demo = useDemo();
   const activities = useMyActivities(user?.uid);
+  const weights = useMyWeights(user?.uid);
   const { ready, run, sending } = useRun(uid);
   const [picked, setPicked] = useState<RunKind | null>(null);
   const [vibrate, setVibrate] = useState(true);
@@ -64,6 +67,7 @@ export default function CorridaScreen() {
   const counting = session !== null && !ended && now < session.startedAt;
 
   const history = activities.status === 'ready' ? activities.value : [];
+  const weightKg = weights.status === 'ready' ? (weightAt(weights.value?.entries ?? [], new Date(now)) ?? 'weight') : null;
   const lastRun = history.find((a) => a.run);
   const word = RUN_KINDS[session?.kind ?? 'run'].word;
 
@@ -176,6 +180,7 @@ export default function CorridaScreen() {
         <Finished
           run={run}
           history={history}
+          uid={user?.uid}
           color={color}
           sending={sending}
           demo={demo}
@@ -191,6 +196,7 @@ export default function CorridaScreen() {
         <LiveRun
           run={run}
           color={color}
+          weightKg={weightKg}
           busy={busy}
           message={message}
           locked={locked && !isPaused(run.session)}
