@@ -36,7 +36,7 @@ const BORDER = StyleSheet.hairlineWidth;
 const FAB_SIZE = 56;
 /** Folga entre a barra e o botão de Novo post. */
 export const FAB_GAP = 14;
-/** O alto da barra da Apple no iOS 26, contado do pé da tela. Dentro das abas, a margem segura já vem com ela. */
+/** O alto da barra da Apple no iOS 26, contado do pé da tela. */
 const LIQUID_TOP = 83;
 /** O centro do círculo em que ela se recolhe, contado do pé e do lado da tela. */
 const LIQUID_DOT = 52;
