@@ -79,7 +79,9 @@ function Grip({ carry, label }: { carry: Carry; label: string }) {
   const { drag, onGrab, onRelease } = carry;
   const on = useSharedValue(false);
   const pan = Gesture.Pan()
-    .minDistance(2)
+    // Só para cima e para baixo: para o lado, quem anda é a linha, que mostra o Tirar.
+    .activeOffsetY([-5, 5])
+    .failOffsetX([-8, 8])
     .onStart((e) => {
       on.set(true);
       drag.set(0);
@@ -148,7 +150,7 @@ export function ExerciseRows({ modality, exercises, color, drag, onOpen, options
           const grips = carry !== undefined && k === 0;
           return (
             <SwipeRow
-              key={i} to="right" word="Tirar" label={`Tirar ${e.name} da ficha`} of={e} on={swiped === e} onSwiped={(on) => setSwiped(on ? e : null)} onErase={() => onRemove(i)}>
+              key={i} word="Tirar" label={`Tirar ${e.name} da ficha`} of={e} on={swiped === e} onSwiped={(on) => setSwiped(on ? e : null)} onErase={() => onRemove(i)}>
               {(calm) => (
               <>
                 <Holdable

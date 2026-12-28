@@ -15,12 +15,7 @@ const FLICK = 500;
 /** Passando desta parte da largura, soltar já exclui. */
 const FULL = 0.58;
 
-/** Na borda da tela, o gesto de voltar do celular vem primeiro. */
-const EDGE = 24;
-
 type Props = {
-  /** Para onde a linha anda. */
-  to?: 'left' | 'right';
   /** O que está escrito no botão. */
   word?: string;
   label: string;
@@ -43,11 +38,10 @@ type Props = {
   children: (calm: (run: () => void) => () => void) => ReactNode;
 };
 
-/** A linha que se afasta para um lado e mostra o botão de excluir. Puxar até o fim exclui direto. O mesmo gesto no iPhone e no Android. */
-export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, below = 0, above = 0, enters = false, of, on, onSwiped, onLeaving, onErase, children }: Props) {
+/** A linha que se afasta para a esquerda e mostra o botão de excluir. Puxar até o fim exclui direto. O mesmo gesto no iPhone e no Android. */
+export function SwipeRow({ word: said = 'Excluir', label, height, below = 0, above = 0, enters = false, of, on, onSwiped, onLeaving, onErase, children }: Props) {
   const styles = useStyles();
   const reduce = useReduceMotion();
-  const side = to === 'right' ? 1 : -1;
   const flush = height === undefined;
   const inset = flush ? GAP : 0;
   /** Quanto a linha fica afastada com o botão à mostra. */
@@ -84,8 +78,7 @@ export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, b
     if (!flush) gone.set(withTiming(1, { duration: 240, easing: Easing.inOut(Easing.quad) }, () => scheduleOnRN(onErase)));
   };
   const swipe = Gesture.Pan()
-    .activeOffsetX(on ? [-10, 10] : side * 10)
-    .hitSlop(side > 0 ? { left: -EDGE } : 0)
+    .activeOffsetX(on ? [-10, 10] : -10)
     .failOffsetY([-12, 12])
     .onStart(() => {
       grabbed.set(slide.get());
@@ -95,7 +88,7 @@ export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, b
     })
     .onUpdate((e) => {
       if (leaving.get()) return;
-      const x = Math.max(0, grabbed.get() + e.translationX * side);
+      const x = Math.max(0, grabbed.get() - e.translationX);
       slide.set(x);
       const far = x > wide.get() * FULL;
       if (far === armed.get()) return;
@@ -106,7 +99,7 @@ export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, b
     .onEnd((e) => {
       if (leaving.get()) return;
       if (armed.get()) return void scheduleOnRN(erase);
-      const speed = e.velocityX * side;
+      const speed = -e.velocityX;
       const open = Math.abs(speed) > FLICK ? speed > 0 : slide.get() > room / 2;
       slide.set(withSpring(open ? room : 0, { ...SHUT, velocity: speed }));
       if (open !== on) scheduleOnRN(onSwiped, open);
@@ -121,12 +114,12 @@ export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, b
     const left = 1 - gone.get();
     return { height: height * left, marginBottom: below * left, marginTop: above * left };
   });
-  const row = useAnimatedStyle(() => ({ transform: [{ translateX: slide.get() * side }] }));
+  const row = useAnimatedStyle(() => ({ transform: [{ translateX: -slide.get() }] }));
   // O vermelho cresce com o dedo. O nome fica no lugar do botão e, perto de excluir, corre para a ponta de dentro.
   const red = useAnimatedStyle(() => ({ width: Math.max(0, slide.get() - GAP - inset), opacity: Math.min(1, slide.get() / 24) * (1 - gone.get()) }));
   const word = useAnimatedStyle(() => ({
     opacity: Math.max(0, Math.min(1, (slide.get() - room * 0.55) / (room * 0.4))),
-    transform: [{ translateX: side * Math.max(0, slide.get() - room) * pull.get() }],
+    transform: [{ translateX: -Math.max(0, slide.get() - room) * pull.get() }],
   }));
 
   return (
@@ -140,8 +133,8 @@ export function SwipeRow({ to = 'left', word: said = 'Excluir', label, height, b
             {/* Com o botão à mostra, tocar na linha só a devolve ao lugar. */}
             {on && <Pressable style={StyleSheet.absoluteFill} onPress={() => onSwiped(false)} accessibilityRole="button" accessibilityLabel="Fechar" />}
           </Animated.View>
-          <Animated.View style={[styles.red, side > 0 ? styles.fromLeft : styles.fromRight, flush && styles.inset, { pointerEvents: on ? 'auto' : 'none' }, red]} aria-hidden={!on}>
-            <Pressable style={[styles.touch, side > 0 && styles.start]} onPress={erase} accessibilityRole="button" accessibilityLabel={label}>
+          <Animated.View style={[styles.red, flush && styles.inset, { pointerEvents: on ? 'auto' : 'none' }, red]} aria-hidden={!on}>
+            <Pressable style={styles.touch} onPress={erase} accessibilityRole="button" accessibilityLabel={label}>
               <Animated.Text style={[styles.word, word]} numberOfLines={1} maxFontSizeMultiplier={1.1}>
                 {said}
               </Animated.Text>
@@ -161,11 +154,8 @@ const useStyles = themed(({ colors }) => ({
   flush: { overflow: 'hidden' },
   fill: { justifyContent: 'center' },
   row: { width: '100%' },
-  fromLeft: { left: 0 },
-  fromRight: { right: 0 },
-  inset: { left: GAP, top: 6, bottom: 6 },
-  red: { position: 'absolute', top: 0, bottom: 0, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.danger },
+  red: { position: 'absolute', right: 0, top: 0, bottom: 0, borderRadius: 16, borderCurve: 'continuous', overflow: 'hidden', backgroundColor: colors.danger },
   touch: { flex: 1, justifyContent: 'center', alignItems: 'flex-end' },
-  start: { alignItems: 'flex-start' },
+  inset: { right: GAP, top: 6, bottom: 6 },
   word: { width: BUTTON, textAlign: 'center', fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
 }));
