@@ -184,7 +184,6 @@ inc=lambda f0,f1:pr(INC,.40,.40,f0,1.045,f1)
 IB=BACKREST((.12,.575),-52,.86)
 ex('supino-inclinado',inc(-.095,-.205),both(IB,lambda g,m,t:g.cavalete(-.62,.50,1.32),BB()),42,10); ex('supino-inclinado-com-halteres',prh(INC,(58,-28),(128,82),(0,S(48),C(48)),(-.10,S(48),C(48))),both(IB,DB()),42,10); ex('supino-inclinado-no-smith',inc(-.12,-.12),both(IB,SMITH(-.12,h=1.80)),38,10)
 SEAT=dict(hip=(0,.60),lean=-8,chest=-8,look=-4,foot=dict(at=(.18,.46,F),out=14)); SB=BACKREST((0,.60),-8,.80)
-ex('supino-na-maquina',ab(fixa(dict(SEAT,hand=dict(alt=66,frt=-22,fa=(-.10,1,-.10),axis=(1,0,0),flip=-1,rel=1,**RT))),dict(hand=fixa(dict(SEAT,hand=dict(alt=79,frt=80,cot=166,para=(-1,0,.2),axis=(1,0,0),flip=-1,rel=1,**RT)))['hand'])),both(SB,STACK(-.62),LEVERS((.48,-.30,1.62),(.50,.12,1.30),.12,-.62)),62,8)
 ABRE=dict(reach=(-3,3,15),bend=(12,5,-4),chest=(-3,0,2)) # abre alongando o peito; fecha com a escápula solta
 fly=vivo(lambda t:dict(LIE,hand=arco(84,-10+94*t,curva(t,[(0,144),(.5,150),(1,158)]),**RT)),**ABRE)
 ex('crucifixo',fly,both(FLATB,DB((0,1,0))),30,18)
@@ -579,7 +578,7 @@ BR_=dict(hip=(.0,1.085),lean=3,chest=0,look=-2,foot=dict(at=(.15,-.02,.148),pitc
 BP=dict(hip=(-.10,.64),lean=98,chest=95,look=60,foot=dict(at=(.15,-.34,.20),pitch=58,out=8,toe=-34,pole=PB),hand=FL(.34,.37))
 ex('burpee',liso(keys((0,BF),(.2,BA),(.34,BP),(.48,BCR),(.66,BS),(.84,BR_),(1,BJ))),None,58,8)
 
-import mais,mais_costas,mais_bracos,mais_pernas # os outros exercícios
+import mais,mais_costas,mais_bracos,mais_pernas,maquinas # os outros exercícios
 from quadros import CICLO,PARTES,DESCE
 for k_,n_ in CICLO.items(): M[k_]['ciclo']=n_
 quadros=lambda n:M[n].get('ciclo') or 15*PARTES.get(n,2)+1

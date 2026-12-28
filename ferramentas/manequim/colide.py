@@ -14,6 +14,10 @@ def dentro(k,o,P):
     """Quanto cada ponto entrou na peça, em metros (negativo é fora)."""
     M=np.array(o.matrix_world.inverted()); q=P@M[:3,:3].T+M[:3,3]; b=np.array(o.bound_box); lo,hi=b.min(0),b.max(0); s=np.array(o.matrix_world.to_scale())
     if k.startswith(('cyl','torno')): r=hi[0]; return np.minimum(r-np.hypot(q[:,0],q[:,1]),np.minimum(q[:,2]-lo[2],hi[2]-q[:,2])*s[2])
+    if k.startswith('placa'): # recortada: a caixa em volta dela tem vazios, então vale a distância até a peça de verdade
+        d=np.minimum(q-lo,hi-q).min(1)
+        for j in np.where(d>.01)[0]: _,c,n,_=o.closest_point_on_mesh(V(q[j])); v=V(q[j])-c; d[j]=-v.length if v.dot(n)>0 else v.length
+        return d
     if k.startswith('ball'): return (1-np.linalg.norm(q/hi,axis=1))*hi.min()*s.min()
     return np.minimum(q-lo,hi-q).min(1)
 def tubo(o,P):

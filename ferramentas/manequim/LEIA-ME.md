@@ -5,13 +5,13 @@ Gera as imagens de `assets/moves`, `assets/body` e `assets/gear`, e os índices 
 ## Exercício novo
 
 1. Ponha o exercício em `src/workouts/catalog.ts`.
-2. Crie a pose dele no arquivo do grupo (`moves.py`, `mais.py`, `mais_costas.py`, `mais_bracos.py` ou `mais_pernas.py`), copiando a de um parecido. Ela diz onde ficam mãos, pés e tronco no começo e no fim, qual é o aparelho e de que lado a câmera olha.
+2. Crie a pose dele no arquivo do grupo (`moves.py`, `mais.py`, `mais_costas.py`, `mais_bracos.py`, `mais_pernas.py` ou `maquinas.py`), copiando a de um parecido. Ela diz onde ficam mãos, pés e tronco no começo e no fim, qual é o aparelho e de que lado a câmera olha.
 
    Escreva o braço em ângulos, como num guia de execução: `alt` é a altura dele em relação ao tronco (0 ao lado, 90 na linha do ombro), `frt` é quanto ele vai para a frente (negativo é atrás do tronco) e `cot`, a abertura do cotovelo (180 é esticado). As mãos andam em arco, como de verdade. Ligar dois pontos em linha reta entorta o movimento no meio do caminho.
 
    O corpo inteiro acompanha. Em volta do movimento principal, passe a pose por `vivo`: o tronco, a escápula, a cabeça, o quadril e o punho andam um pouco também. Sem isso, o boneco parece travado. Para puxar e remar, use `preso`: o braço começa esticado, com a escápula solta, e a mão vai em linha reta.
 
-   O aparelho entra inteiro: estrutura, apoios, braço que se move e, quando houver, a torre de pesos (`tower` em `gear.py`), que sobe junto com o esforço.
+   O aparelho entra inteiro: estrutura, apoios, braço que se move e, quando houver, a torre de pesos (`tower` em `gear.py`), que sobe junto com o esforço. Toda peça precisa estar presa em outra até chegar ao chão, e a que se move gira em um eixo com a medida fixa: use `Alavanca`, de `maquinas.py`, ou o encontro de dois círculos, como em `elo`.
 3. Rode, com Python 3.13 e o Node do projeto:
 
 ```bash
@@ -52,6 +52,7 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 | `gear.py` | Barras, halteres, bancos, polia, máquinas |
 | `moves.py` | As primeiras 109 poses, as funções que elas usam e como o corpo acompanha cada uma |
 | `mais.py`, `mais_costas.py`, `mais_bracos.py`, `mais_pernas.py` | As outras poses: peito; ombros, costas e lombar; braços e abdômen; pernas, glúteos e funcionais |
+| `maquinas.py` | Bicicletas, elíptico, escada e supinos na máquina. Em `Alavanca`, o braço da máquina gira no eixo sem esticar e leva a mão |
 | `quadros.py` | Quantos quadros e folhas cada movimento tem, quem começa descendo, quem anda em círculo e quem usa as imagens de outro |
 | `look.py`, `frame.py`, `bake.py` | Luz, materiais, músculos acesos e câmera |
 | `previa.py`, `filme.py` | Mostram uma pose ou o movimento inteiro antes de gerar |

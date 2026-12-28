@@ -40,6 +40,16 @@ class Gear:
         def mk(bm):
             bmesh.ops.create_cube(bm,size=1); bmesh.ops.scale(bm,vec=size,verts=bm.verts); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=min(bev,min(size)*.45),segments=4,profile=.5,affect='EDGES')
         o=self.get(k,mk); self._mat(o,m); o.matrix_world=Matrix.Translation(Vector(c))@(rot.to_4x4() if rot is not None else Matrix()); return o
+    def placa(self,pts,s0,s1,m='aco',d=(0,0),bev=.008):
+        """Peça recortada: o contorno em (frente, altura), de um lado `s0` ao outro `s1`. `d` leva a peça pronta para outro lugar."""
+        k=f'placa{len(self.used)}_{len(pts)}_{pts[0]}_{s0:.3f}_{m}'
+        def mk(bm):
+            c=bm.faces.new([bm.verts.new(P(s0,*p)) for p in pts]); r=bmesh.ops.extrude_face_region(bm,geom=[c]); bmesh.ops.translate(bm,vec=(s1-s0,0,0),verts=[v for v in r['geom'] if isinstance(v,bmesh.types.BMVert)])
+            bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]); bmesh.ops.bevel(bm,geom=bm.edges[:],offset=bev,segments=3,profile=.5,affect='EDGES')
+        novo=k not in self.o; o=self.get(k,mk); self._mat(o,m)
+        if novo: # a face grande fica plana de verdade; só a beirada arredonda
+            q=o.modifiers.new('n','WEIGHTED_NORMAL'); q.keep_sharp=False; q.weight=100
+        o.matrix_world=Matrix.Translation(P(0,*d)); return o
     def ball(self,c,r,m='rubber',scale=(1,1,1),rot=None):
         k=f'ball{len(self.used)}_{r:.4f}_{m}_{scale}'
         o=self.get(k,lambda bm:bmesh.ops.create_uvsphere(bm,u_segments=32,v_segments=18,radius=r)); self._mat(o,m); o.matrix_world=Matrix.Translation(Vector(c))@(rot.to_4x4() if rot is not None else Matrix())@Matrix.Diagonal((*scale,1)); return o
