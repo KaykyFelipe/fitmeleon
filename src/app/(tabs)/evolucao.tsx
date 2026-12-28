@@ -8,6 +8,7 @@ import { MusclesCard } from '@/components/evolution/muscles-card';
 import { Overview } from '@/components/evolution/overview';
 import { PeriodPicker } from '@/components/evolution/period-picker';
 import { RecordsCard } from '@/components/evolution/records-card';
+import { TrainCard } from '@/components/evolution/train-card';
 import { WeightCard } from '@/components/evolution/weight-card';
 import { Cta } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
@@ -47,6 +48,8 @@ function Panel({ activities, weights, period, now }: PanelProps) {
           <Cta label="Ir treinar" onPress={() => router.navigate('/treinos')} />
         </View>
       )}
+      {/* Vale para agora, e não para o período. */}
+      <TrainCard activities={activities} now={now} />
       <WeightCard weights={weights} period={period} now={now} />
     </View>
   );
