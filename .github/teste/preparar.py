@@ -36,3 +36,6 @@ s = open(p).read()
 i = s.index('    posts: [\n'); j = s.index('\n    ],\n', i)
 s = s[:i] + '    posts: [0, 1, 2].flatMap((n) => [\n' + s[i + len('    posts: [\n'):j] + '\n    ].map((x) => (n ? { ...x, id: x.id + n } : x))),\n' + s[j + len('\n    ],\n'):]
 open(p, 'w').write(s)
+
+# No simulador lento, o gesto de rolar vira toque longo e abre o menu do post.
+r('src/components/tap.tsx', '        onLongPress &&\n', '        false && onLongPress &&\n')
