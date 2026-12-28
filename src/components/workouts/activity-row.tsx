@@ -11,6 +11,7 @@ import type { IconName } from '@/components/onboarding/controls';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
+import { postAction, postWorkout } from '@/feed/open-post';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { isDemo } from '@/profile/demo';
@@ -57,6 +58,7 @@ function ActivityMenu({ activity, onOpen, onLeave, onClosed, ...opened }: Opened
       menu={menu}
       options={[
         { label: 'Ver detalhes', icon: 'chart-box-outline', onPress: () => close(onOpen) },
+        { ...postAction(activity), onPress: () => close(() => postWorkout(activity)) },
         { label: 'Apagar treino', icon: 'trash-can-outline', danger: true, onPress: () => setAsking(true) },
       ]}
       open={{ label: 'Abrir o treino', onPress: onOpen }}

@@ -74,8 +74,17 @@ export const FEED_DAYS = 7;
 export const SHAPE = { width: 1000, height: 600 } as const;
 const HIDDEN_M = 200;
 
-/** Último treino daquele tipo que terminou nas últimas 24 horas e ainda não foi publicado. A lista vem do mais novo para o mais antigo. */
-export function readyToPost(activities: Activity[], type: PostType, now: number): Activity | undefined {
+/**
+ * O treino que o Novo post oferece: o último daquele tipo que terminou nas últimas 24 horas e ainda não foi publicado.
+ * `chosen` é o que a pessoa escolheu no perfil: vale de qualquer dia, e nenhum outro do mesmo tipo entra no lugar dele.
+ * A lista vem do mais novo para o mais antigo.
+ */
+export function readyToPost(activities: Activity[], type: PostType, now: number, chosen?: string): Activity | undefined {
+  if (chosen) {
+    const found = activities.find((a) => a.id === chosen);
+    if (!found) return undefined;
+    if (found.modality === type) return found.postId ? undefined : found;
+  }
   return activities.find((a) => {
     const end = a.startAt.getTime() + a.durationS * 1000;
     return a.modality === type && !a.postId && end > now - DAY_MS && a.startAt.getTime() <= now;

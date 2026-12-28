@@ -4,16 +4,17 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ShareUp } from '@/components/feed/icons';
 import { TextButton } from '@/components/onboarding/controls';
 import { Pressable } from '@/components/pressable';
-import { ShareUp } from '@/components/feed/icons';
-import { Tap } from '@/components/tap';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { activityLabel, ModalityIcon } from '@/components/workouts/activity-row';
 import { Record } from '@/components/workouts/progress/record';
 import { RouteCard } from '@/components/map/route-explorer';
+import { Tap } from '@/components/tap';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
+import { postAction, postWorkout } from '@/feed/open-post';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
 import { useMyActivities } from '@/profile/data';
@@ -90,6 +91,8 @@ export default function AtividadeScreen() {
   }
 
   const { color } = modalities[activity.modality];
+  const light = lift(color, 0.25);
+  const posting = postAction(activity);
   const exercises = byExercise(activity.sets);
   const d = activity.startAt;
   const all = [...numbers(activity), ...(calories && calories !== 'weight' ? [{ label: 'Calorias', value: `${kcalText(calories)} kcal` }] : [])];
@@ -149,10 +152,20 @@ export default function AtividadeScreen() {
           {activity.wod?.record && <Record color={color} />}
         </View>
 
-        <Tap style={[styles.share, { borderColor: color }]} onPress={() => router.push(`/compartilhar/${activity.id}`)}>
-          <ShareUp size={20} color={lift(color, 0.25)} />
-          <Text style={styles.shareText}>Compartilhar treino</Text>
-        </Tap>
+        <View style={styles.outside}>
+          <View style={styles.half}>
+            <Tap style={[styles.out, { borderColor: color }]} onPress={() => postWorkout(activity)}>
+              <MaterialCommunityIcons name={posting.icon} size={20} color={light} />
+              <Text style={styles.outText}>{posting.label}</Text>
+            </Tap>
+          </View>
+          <View style={styles.half}>
+            <Tap style={[styles.out, { borderColor: color }]} onPress={() => router.push(`/compartilhar/${activity.id}`)}>
+              <ShareUp size={20} color={light} />
+              <Text style={styles.outText}>Compartilhar</Text>
+            </Tap>
+          </View>
+        </View>
 
         {activity.run?.splits && <SplitsCard kind={kindOf(activity)} splits={activity.run.splits} color={color} />}
 
@@ -250,8 +263,11 @@ const useStyles = themed(({ colors }) => ({
   index: { width: 20, fontFamily: fonts.titleMedium, fontSize: 15 },
   set: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.text },
   reps: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary },
-  share: { flexDirection: 'row', gap: 8, minHeight: 50, borderRadius: 25, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  shareText: { fontFamily: fonts.titleMedium, fontSize: 16, color: colors.text },
+  /** Um embaixo do outro quando a letra do celular é grande. */
+  outside: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  half: { flexGrow: 1 },
+  out: { flexDirection: 'row', gap: 6, paddingHorizontal: 14, minHeight: 50, borderRadius: 25, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  outText: { fontFamily: fonts.titleMedium, fontSize: 16, color: colors.text },
   actions: { flexDirection: 'row', gap: 10 },
   danger: { borderColor: colors.danger },
 }));

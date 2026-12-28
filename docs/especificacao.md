@@ -108,7 +108,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 2. As proporções são as do X (Twitter): "x" e Postar pequenos e no alto, texto ao lado da foto com o fio de neon, e uma só linha de botões em cima do teclado. O seletor de quem pode ver fica acima do texto.
 3. Seis bolas dão a cor do post: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
 4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
-5. O treino não entra sozinho: aparece como sugestão, com nome, dia e hora, e entra quando a pessoa toca. Quem vem do botão Postar da corrida já a encontra anexada. Depois, ele ocupa uma linha, com "x" para tirar e **Ver** para abrir. Na corrida, a chave para postar sem o mapa fica dentro dele.
+5. O treino não entra sozinho: aparece como sugestão, com nome, dia e hora, e entra quando a pessoa toca. Quem vem do botão Postar de um treino já o encontra anexado. Depois, ele ocupa uma linha, com "x" para tirar e **Ver** para abrir. Na corrida, a chave para postar sem o mapa fica dentro dele.
 6. Com o teclado aberto, a foto diminui para o post inteiro caber na tela. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
 7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
 8. Fechar com texto ou foto pede confirmação.
@@ -136,6 +136,8 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Decidido:** a pessoa registra séries, WOD ou macros na área de treino e na aba Dieta. O Novo post sugere a última atividade daquele tipo feita nas últimas 24 horas e ainda não publicada, e a pessoa toca para anexar. Sem atividade, o post sai só com texto e foto.
 
+**Decidido:** qualquer treino do histórico pode ser postado, de qualquer dia. O botão **Postar** fica no treino aberto e no menu de segurar da lista, e o treino já chega anexado. O limite de 24 horas vale só para a sugestão. Um treino já publicado mostra **Ver post** no lugar de Postar; apagado o post, ele volta a poder ser postado. O post leva a data em que foi publicado, e não a do treino.
+
 **Decidido:** quem pode ver ("Todos" ou "Só seguidores") se escolhe no alto do Novo post, sem pergunta na hora de postar. Começa em "Todos", e o app lembra a escolha no aparelho. Conta privada começa em "Só seguidores".
 
 ### Perfil
@@ -152,7 +154,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
-- **Detalhe da atividade:** mostra números, séries e movimentos, e permite apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
+- **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário:** entra junto com seguir pessoas.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
@@ -315,7 +317,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 ### Compartilhar treino
 A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro esportes, na cor de cada um.
 
-- **Onde abre:** no treino aberto, em Compartilhar treino; no fim da corrida, ao lado de Postar; e em Salvar e compartilhar, no fim do treino ao vivo e no registro. Depois de salvar, voltar leva para Treinos.
+- **Onde abre:** no treino aberto e no fim da corrida, em Compartilhar, ao lado de Postar; e em Salvar e compartilhar, no fim do treino ao vivo e no registro. Depois de salvar, voltar leva para Treinos.
 - **Sem fundo:** imagem PNG transparente, só com o treino. O quadriculado da tela mostra o que é transparente e não sai na imagem.
 - **Com minha foto:** a pessoa escolhe da galeria ou tira na hora, arrasta o treino e muda o tamanho com dois dedos. Sai uma imagem de 1080 × 1920, o tamanho dos Stories.
 - **Oito modelos**, em miniatura embaixo. Deslizar a imagem sem fundo também troca de modelo:

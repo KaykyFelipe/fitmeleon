@@ -84,7 +84,8 @@ export default function NovoPostScreen() {
   const reduce = useReduceMotion();
   const typing = useKeyboardOpen();
   const width = Math.min(useWindowDimensions().width, 560);
-  const { tipo } = useLocalSearchParams<{ tipo?: string }>();
+  /** `treino`: o que a pessoa escolheu no perfil, de qualquer dia. */
+  const { tipo, treino } = useLocalSearchParams<{ tipo?: string; treino?: string }>();
   const { user } = useAuth();
   const uid = user?.uid;
   const demo = useDemo();
@@ -119,7 +120,7 @@ export default function NovoPostScreen() {
   const { color, label, prompt } = modalities[type];
   const light = lift(color, 0.18);
 
-  const ready = readyToPost(done, type, opened);
+  const ready = readyToPost(done, type, opened, treino);
   const workout = ready && (withWorkout === undefined ? type === tipo : withWorkout === ready.id) ? ready : undefined;
   const route = useRoute(uid, workout);
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);
