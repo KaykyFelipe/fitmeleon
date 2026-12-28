@@ -1,0 +1,44 @@
+appId: com.fitmeleon.app
+---
+- extendedWaitUntil:
+    visible: "Para você"
+    timeout: 60000
+- scrollUntilVisible:
+    element:
+      text: "Ver treino.*"
+    centerElement: true
+    timeout: 40000
+- tapOn:
+    text: "Ver treino.*"
+    index: 0
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j1-ver-treino
+- tapOn:
+    point: "50%,8%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j1b-fechou
+- tapOn:
+    point: "90%,94%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j2-perfil
+- tapOn:
+    text: "Evolução"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j3-evolucao
+- tapOn:
+    text: "Treinos"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j4-treinos
+- tapOn:
+    text: "Dieta"
+    optional: true
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: ${NOME}-j5-dieta

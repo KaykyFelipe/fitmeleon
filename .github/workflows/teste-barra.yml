@@ -76,6 +76,7 @@ jobs:
           curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
           echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
       - name: Rodar as variantes
+        timeout-minutes: 60
         run: |
           xcrun simctl bootstatus booted -b | tail -1
           xcrun simctl install booted base/Fitmeleon.app
