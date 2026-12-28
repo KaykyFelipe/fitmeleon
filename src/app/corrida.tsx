@@ -67,7 +67,7 @@ export default function CorridaScreen() {
   const counting = session !== null && !ended && now < session.startedAt;
 
   const history = activities.status === 'ready' ? activities.value : [];
-  const weightKg = weights.status === 'ready' ? (weightAt(weights.value?.entries ?? [], new Date(now)) ?? 'weight') : null;
+  const weightKg = weights.status === 'ready' ? weightAt(weights.value?.entries ?? [], new Date(now)) : null;
   const lastRun = history.find((a) => a.run);
   const word = RUN_KINDS[session?.kind ?? 'run'].word;
 

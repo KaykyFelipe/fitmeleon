@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -40,23 +39,6 @@ function Side({ icon, label, onPress }: { icon: IconName; label: string; onPress
 
 const SAY = { '/km': 'por quilômetro', 'km/h': 'quilômetros por hora' };
 
-/** Sem peso não há conta de calorias: no lugar do número, o caminho para informar. */
-function AskWeight() {
-  const styles = useStyles();
-  return (
-    <View style={[styles.stat, styles.low]}>
-      <Tap style={styles.ask} onPress={() => router.push('/peso')} accessibilityLabel="Calorias: informar peso" accessibilityHint="A gravação continua">
-        <Text style={styles.askText} maxFontSizeMultiplier={1.2}>
-          Informar peso
-        </Text>
-        <Text style={styles.statLabel} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-          Calorias
-        </Text>
-      </Tap>
-    </View>
-  );
-}
-
 /** Um número da corrida. A unidade vai no rótulo, para o número sair maior. */
 function Stat({ label, value, unit, say, size }: { label: string; value: string; unit?: string; say?: string; size: number }) {
   const styles = useStyles();
@@ -76,8 +58,8 @@ function Stat({ label, value, unit, say, size }: { label: string; value: string;
 type Props = {
   run: Run;
   color: string;
-  /** `weight`: falta a pessoa informar o peso. `null`: não deu para ler. */
-  weightKg: number | 'weight' | null;
+  /** `null`: a pessoa não informou o peso no cadastro, ou não deu para ler. As calorias ficam com um traço. */
+  weightKg: number | null;
   busy: boolean;
   message: string | null;
   onPause: () => void;
@@ -112,7 +94,7 @@ export function LiveRun({ run, color, weightKg, busy, message, onPause, onResume
   const time = formatDuration(Math.floor(activeMs(session, now) / 1000));
   const pace = rateText(kind, averagePace(session, now));
   const unit = rateUnit(kind);
-  const kcal = typeof weightKg === 'number' ? formatNumber(Math.round(kcalOf(session.effort, weightKg))) : '--';
+  const kcal = weightKg !== null ? formatNumber(Math.round(kcalOf(session.effort, weightKg))) : '--';
   const { big, small } = liveFonts(window, km, kcal, time);
   const [sheet, setSheet] = useState(340);
   const here = track[track.length - 1];
@@ -158,7 +140,7 @@ export function LiveRun({ run, color, weightKg, busy, message, onPause, onResume
         <View style={styles.panel}>
           <View style={styles.row}>
             <Stat size={big} label="Distância" value={km} unit="km" say="quilômetros" />
-            {weightKg === 'weight' ? <AskWeight /> : <Stat size={big} label="Calorias" value={kcal} unit="≈ kcal" say="quilocalorias, aproximado" />}
+            <Stat size={big} label="Calorias" value={kcal} unit="≈ kcal" say="quilocalorias, aproximado" />
           </View>
           <View style={styles.row}>
             <Stat size={small} label="Tempo" value={time} />
@@ -240,9 +222,6 @@ const useStyles = themed(({ colors }) => ({
   done: { height: 7, borderRadius: 5 },
   foot: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 12 },
   this: { fontFamily: fonts.bodyMedium, color: colors.text, fontVariant: ['tabular-nums'] },
-  low: { justifyContent: 'flex-end' },
-  ask: { minHeight: MIN_TOUCH, justifyContent: 'flex-end' },
-  askText: { fontFamily: fonts.title, fontSize: 19, lineHeight: 26, marginBottom: 8, color: colors.text, textDecorationLine: 'underline' },
   hint: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, color: colors.sky },
   message: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.danger, marginTop: 4 },
   controls: { ...column, flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 22, paddingTop: 12, minHeight: 134 },

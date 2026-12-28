@@ -199,6 +199,7 @@
 | 28/12/2026 | As calorias aparecem durante a gravação, no lugar do ritmo médio, que desce para o lugar de "Neste km". | Cliente |
 | 28/12/2026 | "Neste km" não é o mesmo que o ritmo médio, a não ser no primeiro quilômetro. Continua, menor, embaixo da barra, a partir do segundo. | Proposta do desenvolvimento |
 | 28/12/2026 | As calorias da gravação somam por trechos de 15 segundos. No banco fica só o gasto médio, sem o peso. | Proposta do desenvolvimento |
+| 28/12/2026 | A tela da corrida não pede o peso: ele é perguntado no cadastro. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
