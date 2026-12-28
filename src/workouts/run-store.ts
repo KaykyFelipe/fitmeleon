@@ -54,8 +54,9 @@ const readIndex = async (uid: string): Promise<Index> => ({ open: null, waiting:
 async function readRun(uid: string, id: string): Promise<Run | null> {
   const saved = await readJson<Saved>(runKey(id));
   if (!saved?.session) return null;
+  // Uma corrida começada em versão antiga do app não tem todos os campos: `newRun` completa.
   const blocks = await Promise.all(Array.from({ length: Math.ceil(saved.points / BLOCK) }, (_, n) => readJson<Packed[]>(blockKey(id, n))));
-  return { uid, session: { ...saved.session, kind: toKind(saved.session.kind) }, track: blocks.flatMap((b) => b ?? []).slice(0, saved.points).map(unpack) };
+  return { uid, session: { ...newRun(id, saved.session.startedAt, saved.session.vibrate), ...saved.session, kind: toKind(saved.session.kind) }, track: blocks.flatMap((b) => b ?? []).slice(0, saved.points).map(unpack) };
 }
 
 /** As gravações entram em fila: uma lenta não pode terminar depois da seguinte e desfazê-la. */

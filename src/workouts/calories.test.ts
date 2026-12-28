@@ -20,11 +20,11 @@ test('na corrida, na caminhada e na pedalada, a velocidade muda a conta', () => 
   assert.equal(estimate(run('walk', 5), 100), 380);
   assert.equal(estimate(run('ride', 20.8), 100), 800);
   assert.equal(estimate(run('hike', 3), 100), 530);
-  // No meio de dois pontos da tabela, fica entre eles. Fora dela, vale a ponta.
+  // No meio de dois pontos da tabela, fica entre eles. Acima dela, vale a ponta; quase parada, desce até o gasto de ficar em pé.
   const between = estimate(run('ride', 22.4), 100);
   assert.ok(between > 800 && between < 1000);
   assert.equal(estimate(run('ride', 60), 100), 1680);
-  assert.equal(estimate(run('walk', 1), 100), 230);
+  assert.equal(estimate(run('walk', 1), 100), 170);
 });
 
 test('sem distância, a corrida vale um ritmo tranquilo em vez de zero', () => {

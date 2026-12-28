@@ -3,6 +3,7 @@ import { test } from 'node:test';
 
 import { decodePolyline } from '../lib/geo.ts';
 import type { Activity } from '../profile/types.ts';
+import { estimate, kcalOf } from './calories.ts';
 import {
   activeMs, averagePace, endRun, GAP_MS, interrupt, isFastestKm, isLongest, isPaused, kmPace, kmText, makeClock, newRun, paceText, pauseRun, record, reopen, resumeRun, routeLines, runActivity,
   segments, signalOf, splits, type Fix, type RunSession, type TrackPoint,
@@ -171,4 +172,70 @@ test('mais longa: a primeira corrida não é recorde', () => {
   assert.equal(isLongest('run', 5000, []), false);
   assert.equal(isLongest('run', 5000, [run(4000)]), true);
   assert.equal(isLongest('run', 5000, [run(5000)]), false);
+});
+
+/** GPS de cidade: o ponto escorrega devagar em volta do lugar certo, como entre prédios. `speed` é o que o celular informa. */
+function city(legs: [seconds: number, speed: number][], speedOf: (v: number, noise: number) => number | null, seed = 7): Fix[] {
+  let state = seed;
+  const random = () => (state = (state * 16807) % 2147483647) / 2147483647;
+  const noise = () => Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+  let [meters, north, east, t] = [0, 0, 0, 0];
+  return legs.flatMap(([seconds, v]) =>
+    Array.from({ length: seconds }, () => {
+      t++;
+      meters += v;
+      [north, east] = [north * 0.975 + noise() * 1.3, east * 0.975 + noise() * 1.3];
+      return { ...at(meters + north, t, { accuracy: 8, speed: speedOf(v, Math.abs(noise())) }), lng: -46.6 + east / DEGREE };
+    }),
+  );
+}
+const measured = (v: number, noise: number) => v + noise * 0.15;
+const walk = (fixes: Fix[]) => play(newRun('a', T0, true, 'walk'), fixes).session;
+
+test('dez minutos parada: nenhuma distância, mesmo com o GPS escorregando', () => {
+  for (const seed of [1, 2, 3, 4, 5]) assert.equal(walk(city([[600, 0]], measured, seed)).distanceM, 0);
+  // iPhone parado: a velocidade vem negativa, "não sei". Depois de andar um pouco, isso já quer dizer parada.
+  const s = walk(city([[120, 1.35], [600, 0]], (v) => v || -1));
+  assert.ok(s.distanceM < 200, `veio ${s.distanceM}`);
+});
+
+test('anda, para e anda: o tempo parado não soma, e o ritmo médio piora enquanto a pessoa espera', () => {
+  const fixes = city([[300, 1.35], [300, 0], [300, 1.35]], measured);
+  const [walked, waited, all] = [walk(fixes.slice(0, 310)), walk(fixes.slice(0, 600)), walk(fixes)];
+  assert.ok(waited.distanceM - walked.distanceM < 6, `parada, somou ${waited.distanceM - walked.distanceM}`);
+  assert.ok((averagePace(waited, T0 + 600_000) ?? 0) > 1.8 * (averagePace(walked, T0 + 310_000) ?? Infinity));
+  assert.ok(Math.abs(all.distanceM - 810) < 100, `veio ${all.distanceM}`);
+});
+
+test('celular que não informa a velocidade: a caminhada conta, e a parada quase não', () => {
+  for (const none of [0, -1, null]) {
+    const waited = walk(city([[600, 0]], () => none)).distanceM;
+    assert.ok(waited < 110, `parada, veio ${waited}`);
+    const walked = walk(city([[600, 1.35]], () => none)).distanceM;
+    assert.ok(Math.abs(walked - 810) < 100, `andando, veio ${walked}`);
+  }
+});
+
+test('trilha bem devagar ainda é andar', () => {
+  const s = play(newRun('a', T0, true, 'hike'), city([[900, 0.5]], measured)).session;
+  assert.ok(s.distanceM > 400, `veio ${s.distanceM}`);
+});
+
+test('calorias: somam por trecho, crescem com a velocidade e, parada, é só o gasto de ficar em pé', () => {
+  const kcal = (s: RunSession) => kcalOf(s.effort, 80);
+  const [slow, fast] = [play(newRun('a', T0, true), steady(1800, 2.5)).session, play(newRun('a', T0, true), steady(1800, 3.3)).session];
+  // Meia hora com 80 kg a 9 km/h, gasto 9; a tabela dá 360.
+  assert.ok(Math.abs(kcal(slow) - 359) < 8, `veio ${kcal(slow)}`);
+  assert.ok(kcal(fast) > kcal(slow) * 1.15);
+  const walked = walk(steady(600, 1.4));
+  const waited = record(walked, Array.from({ length: 600 }, (_, i) => at(840, 601 + i, { speed: 0 }))).session;
+  // Dez minutos em pé: 1,3 × 80 kg × 1/6 h, uns 17.
+  assert.ok(Math.abs(kcal(waited) - kcal(walked) - 17) < 3, `parada, veio ${kcal(waited) - kcal(walked)}`);
+});
+
+test('a atividade salva leva o gasto médio, e o resumo repete as calorias da tela', () => {
+  const s = endRun(play(newRun('a', T0, true), [...steady(600, 3), ...steady(600, 1.2, 601, 1800)]).session, T0 + 1200_000);
+  const a: Activity = { id: 'a', ...runActivity(s) };
+  assert.ok(Math.abs(estimate(a, 70) - kcalOf(s.effort, 70)) <= 3, `${estimate(a, 70)} e ${kcalOf(s.effort, 70)}`);
+  assert.equal(runActivity(endRun(newRun('b', T0, true), T0)).run?.met, undefined);
 });

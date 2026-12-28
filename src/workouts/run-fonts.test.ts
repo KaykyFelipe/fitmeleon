@@ -18,7 +18,7 @@ test('nenhuma letra fica com tamanho zero: o Android fecha o app', () => {
 test('os números da corrida cabem na largura', () => {
   for (const width of [320, 360, 390, 430]) {
     const half = (width - 44 - 16) / 2;
-    const { big, small } = liveFonts({ width, height: 844 }, '100,25', `12'34"`, '10:13:23');
+    const { big, small } = liveFonts({ width, height: 844 }, '100,25', '1.234', '10:13:23');
     assert.ok(big * 0.62 * 5.5 <= half + 0.01, `distância em ${width}`);
     assert.ok(small * 0.62 * 8 <= half + 0.01, `tempo em ${width}`);
   }

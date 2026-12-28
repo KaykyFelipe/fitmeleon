@@ -195,6 +195,11 @@
 | 28/12/2026 | Categoria Cardio em Adicionar exercícios, com Esteira, Bicicleta ergométrica, Elíptico, Remo indoor e Simulador de escadas. "Remo" e "Escada" mudam de nome no app todo, e os treinos antigos continuam reconhecidos. | Cliente |
 | 28/12/2026 | O relógio do cardio vibra no fim e continua contando até a pessoa tocar em Terminei o cardio. O cardio é parte do treino de musculação e não conta como Corrida. No resumo e no post, os minutos entram no lugar das séries. | Proposta do desenvolvimento, aprovada em imagem |
 | 28/12/2026 | Ficam para depois: inclinação, velocidade, tiros e o gráfico de evolução do cardio. | Proposta do desenvolvimento |
+| 28/12/2026 | Na corrida e na caminhada, ficar parada não pode somar distância. | Cliente |
+| 28/12/2026 | As calorias aparecem durante a gravação, no lugar do ritmo médio, que desce para o lugar de "Neste km". | Cliente |
+| 28/12/2026 | "Neste km" não é o mesmo que o ritmo médio, a não ser no primeiro quilômetro. Continua, menor, embaixo da barra, a partir do segundo. | Proposta do desenvolvimento |
+| 28/12/2026 | As calorias da gravação somam por trechos de 15 segundos. No banco fica só o gasto médio, sem o peso. | Proposta do desenvolvimento |
+| 28/12/2026 | A tela da corrida não pede o peso: ele é perguntado no cadastro. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

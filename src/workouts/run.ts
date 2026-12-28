@@ -2,7 +2,8 @@ import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { distanceM, encodePolyline, type Point } from '../lib/geo.ts';
 import { formatNumber } from '../lib/format.ts';
-import { kindOf, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
+import { moveMet } from './calories.ts';
+import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
 
 /** Contas da corrida, caminhada ou pedalada gravada pelo GPS do celular (docs/especificacao.md, "Iniciar treino"). Lógica pura: hora e tempo em milissegundos, distância em metros. */
 
@@ -31,6 +32,14 @@ export type RunSession = {
   /** O app fechou no meio e o GPS parou: a pausa aberta não foi escolha da pessoa. */
   interrupted: boolean;
   vibrate: boolean;
+  /** Últimos pontos bons: dizem se a pessoa anda ou se é só o GPS balançando. */
+  recent: Fix[];
+  resting: boolean;
+  /** O celular sabe a velocidade. Alguns mandam sempre zero, e aí o zero não quer dizer parada. */
+  gauged: boolean;
+  /** Gasto até aqui (MET × segundos), somado em trechos curtos. `spent` é até onde a conta foi. */
+  effort: number;
+  spent: { ms: number; m: number };
   /** Já está no banco: falta só sair da tela. */
   saved: boolean;
 };
@@ -39,11 +48,23 @@ export type RunSession = {
 export const MAX_ERROR_M = 30;
 /** Mais rápido que isso é salto do GPS. O recorde dos 100 m passa pouco de 12 m/s; de bicicleta, uma descida forte chega a 30. */
 const MAX_SPEED = 12.5;
+const MAX_WALK_SPEED = 7;
 const MAX_RIDE_SPEED = 30;
-/** Passo mínimo para o ponto contar. Parada, a pessoa "anda" alguns metros no GPS. */
+/** Passo mínimo para o ponto contar, nunca menor que o erro do GPS: em passos curtos, o balanço soma mais que o caminho. */
 const MIN_STEP_M = 5;
 const STILL_STEP_M = 12;
 const STILL_SPEED = 0.5;
+/** Para dizer que a pessoa parou ou voltou a andar, vale a velocidade do meio destes segundos, e não a de um ponto só. */
+const WATCH_MS = 15_000;
+const WATCH_MIN_MS = 6000;
+/** Metros por segundo. Entre os dois, fica como estava: quem anda devagar não pisca entre parada e andando. */
+const PACE = { stop: 0.4, go: 0.6 };
+/** Na trilha, com subida, anda-se mais devagar. Sem a velocidade do celular, a conta já desconta o balanço. */
+const SLOW_PACE = { stop: 0.25, go: 0.4 };
+/** Longe assim de onde parou, por todos os últimos pontos, a pessoa saiu dali mesmo que o celular não diga. */
+const LEFT_M = 40;
+/** As calorias somam de tantos em tantos segundos: menos que isso, a velocidade é mais ruído que passo. */
+const LEG_MS = 15_000;
 /** Sem notícia do GPS por mais que isso, ao reabrir o app, a corrida volta pausada. */
 export const GAP_MS = 60_000;
 /** Sem notícia por mais que isso, com o app aberto, a tela avisa. */
@@ -52,7 +73,7 @@ export const SILENT_MS = 15_000;
 const MIN_PACE_M = 50;
 
 export const newRun = (id: string, now: number, vibrate: boolean, kind: RunKind = 'run'): RunSession => ({
-  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, saved: false,
+  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, recent: [], resting: false, gauged: false, effort: 0, spent: { ms: 0, m: 0 }, saved: false,
 });
 
 /** Diferença entre o relógio do GPS e o do celular acima disso precisa de acerto. */
@@ -100,11 +121,42 @@ export const interrupt = (s: RunSession): RunSession => pauseRun(s, s.seenAt, tr
 /** Uma corrida lida do aparelho depois de um buraco no GPS volta pausada na hora em que ele parou, para não contar o tempo perdido. */
 export const reopen = (s: RunSession, now: number): RunSession => (now - s.seenAt > GAP_MS ? interrupt(s) : s);
 
+const middle = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)];
+const center = (list: Fix[]) => {
+  const mean = (get: (f: Fix) => number) => list.reduce((sum, f) => sum + get(f), 0) / list.length;
+  return { lat: mean((f) => f.lat), lng: mean((f) => f.lng), at: mean((f) => f.at) };
+};
+
+/** Velocidade dos últimos segundos, ou `null` se ainda é cedo. Sem a do celular, vale o quanto a pessoa saiu do lugar, na média de vários pontos e com folga para o balanço. */
+function pulse(recent: Fix[], gauged: boolean): number | null {
+  if (recent.length < 4 || recent[recent.length - 1].at - recent[0].at < WATCH_MIN_MS) return null;
+  if (gauged) return middle(recent.map((f) => Math.max(0, f.speed ?? 0)));
+  const third = Math.ceil(recent.length / 3);
+  const [a, b] = [center(recent.slice(0, third)), center(recent.slice(-third))];
+  const slack = Math.min(middle(recent.map((f) => f.accuracy ?? 0)), MAX_ERROR_M) / 2;
+  return Math.max(0, distanceM(a, b) - slack) / ((b.at - a.at) / 1000);
+}
+
+/** Onde a pessoa voltou a andar. O GPS pode ter escorregado enquanto ela estava parada, e esse pedaço não é caminho. */
+function departure(recent: Fix[], gauged: boolean, stop: number): Fix {
+  if (!gauged) return recent[Math.ceil(recent.length / 3)];
+  let i = recent.length - 1;
+  while (i > 0 && (recent[i - 1].speed ?? 0) >= stop) i--;
+  return recent[i];
+}
+
+/** Fecha o trecho das calorias até a hora `ms` da corrida. Parada, o trecho não tem metros e conta só o gasto de ficar em pé. */
+function spend(s: RunSession, ms: number): Pick<RunSession, 'effort' | 'spent'> {
+  const seconds = (ms - s.spent.ms) / 1000;
+  if (seconds <= 0) return { effort: s.effort, spent: s.spent };
+  return { effort: s.effort + moveMet(s.kind, kmh(s.distanceM - s.spent.m, seconds)) * seconds, spent: { ms, m: s.distanceM } };
+}
+
 /** Junta à corrida os pontos novos do GPS. Devolve também os que entraram no percurso. */
 export function record(session: RunSession, fixes: Fix[]): { session: RunSession; added: TrackPoint[] } {
   const s = { ...session, kms: [...session.kms] };
   const added: TrackPoint[] = [];
-  const maxSpeed = s.kind === 'ride' ? MAX_RIDE_SPEED : MAX_SPEED;
+  const maxSpeed = s.kind === 'ride' ? MAX_RIDE_SPEED : s.kind === 'walk' || s.kind === 'hike' ? MAX_WALK_SPEED : MAX_SPEED;
   for (const fix of fixes) {
     // Com a tela apagada, o celular entrega os pontos em lotes, e um lote pode chegar repetido.
     if (fix.at <= s.seenAt || fix.at < s.startedAt || (s.endedAt !== null && fix.at > s.endedAt)) continue;
@@ -117,17 +169,42 @@ export function record(session: RunSession, fixes: Fix[]): { session: RunSession
     const point: TrackPoint = { lat: fix.lat, lng: fix.lng, at: fix.at };
     if (!last || s.pauses.some((p) => p.from >= last.at && p.to !== null && p.to <= fix.at)) {
       s.last = fix;
+      s.recent = [fix];
+      s.resting = false;
       added.push(last ? { ...point, cut: true } : point);
       continue;
     }
-    const step = distanceM(last, fix);
-    const still = fix.speed !== null && fix.speed >= 0 && fix.speed < STILL_SPEED;
-    if (step < Math.max(still ? STILL_STEP_M : MIN_STEP_M, Math.min(fix.accuracy ?? 0, 20) / 2)) continue;
-    if (step / ((fix.at - last.at) / 1000) > maxSpeed) continue;
+    const active = activeMs(s, fix.at);
+    if (active - s.spent.ms >= LEG_MS) Object.assign(s, spend(s, active));
 
-    const [from, to] = [activeMs(s, last.at), activeMs(s, fix.at)];
+    s.gauged ||= (fix.speed ?? 0) > 0;
+    const before = s.recent.filter((f) => fix.at - f.at <= WATCH_MS);
+    const near = before[before.length - 1];
+    // Um salto do GPS não pode dizer que a pessoa andou.
+    if (near && distanceM(near, fix) / ((fix.at - near.at) / 1000) > maxSpeed) continue;
+    s.recent = [...before, fix];
+    const speed = pulse(s.recent, s.gauged);
+    const pace = s.kind === 'hike' || !s.gauged ? SLOW_PACE : PACE;
+    let from = last;
+    if (speed !== null && speed < pace.stop) s.resting = true;
+    if (s.resting) {
+      const gone = speed !== null && s.recent.every((f) => distanceM(last, f) > Math.max(LEFT_M, 2 * (f.accuracy ?? 0)));
+      if (!gone && (speed === null || speed < pace.go)) continue;
+      s.resting = false;
+      const back = departure(s.recent, s.gauged, pace.stop);
+      // Um escorregão do GPS passa pouco do erro dele. Mais longe que isso, foi caminho devagar, e conta desde a parada.
+      if (!gone && back.at > last.at && distanceM(last, back) < 10 + 1.5 * (fix.accuracy ?? 0)) from = back;
+      s.last = from;
+    }
+
+    const step = distanceM(from, fix);
+    const still = fix.speed !== null && fix.speed >= 0 && fix.speed < Math.min(STILL_SPEED, pace.go);
+    if (step < Math.max(still ? STILL_STEP_M : MIN_STEP_M, Math.min(fix.accuracy ?? 0, 20))) continue;
+    if (step / ((fix.at - from.at) / 1000) > maxSpeed) continue;
+
+    const began = activeMs(s, from.at);
     for (let next = (s.kms.length + 1) * 1000; next <= s.distanceM + step; next += 1000) {
-      s.kms.push(Math.round(from + ((next - s.distanceM) / step) * (to - from)));
+      s.kms.push(Math.round(began + ((next - s.distanceM) / step) * (active - began)));
     }
     s.distanceM += step;
     s.last = fix;
@@ -185,14 +262,17 @@ const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', '
 
 export function runActivity(s: RunSession): Omit<Activity, 'id'> {
   const startAt = new Date(s.startedAt);
+  const ms = activeMs(s, s.endedAt ?? s.seenAt);
+  // O fim entra na conta de calorias mesmo sem completar um trecho.
+  const met = ms > 0 ? Math.round((spend(s, ms).effort / (ms / 1000)) * 100) / 100 : 0;
   return {
     modality: 'run',
     title: `${RUN_KINDS[s.kind].label} de ${WEEKDAYS[startAt.getDay()]}`,
     startAt,
-    durationS: Math.round(activeMs(s, s.endedAt ?? s.seenAt) / 1000),
+    durationS: Math.round(ms / 1000),
     calories: null,
     // A altura do GPS erra demais para somar subidas.
-    run: { kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: null, splits: splits(s) },
+    run: { kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: null, splits: splits(s), ...(met > 0 && { met }) },
     sets: [],
     wod: null,
     moves: [],
