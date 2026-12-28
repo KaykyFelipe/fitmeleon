@@ -3,11 +3,6 @@ appId: com.fitmeleon.app
 - extendedWaitUntil:
     visible: "Para você"
     timeout: 60000
-- scrollUntilVisible:
-    element:
-      text: "Ver treino.*"
-    centerElement: true
-    timeout: 40000
 - tapOn:
     text: "Ver treino.*"
     index: 0
@@ -18,27 +13,48 @@ appId: com.fitmeleon.app
     point: "50%,8%"
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: ${NOME}-j1b-fechou
 - tapOn:
-    point: "90%,94%"
+    point: "85%,94%"
 - waitForAnimationToEnd:
     timeout: 3000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 65%
+    duration: 150
 - takeScreenshot: ${NOME}-j2-perfil
 - tapOn:
-    text: "Evolução"
-    optional: true
+    point: "67%,94%"
 - waitForAnimationToEnd:
     timeout: 3000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 65%
+    duration: 150
 - takeScreenshot: ${NOME}-j3-evolucao
 - tapOn:
-    text: "Treinos"
-    optional: true
+    point: "50%,94%"
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: ${NOME}-j4-treinos
+- swipe:
+    start: 50%, 75%
+    end: 50%, 65%
+    duration: 150
+- takeScreenshot: ${NOME}-j4-dieta
 - tapOn:
-    text: "Dieta"
-    optional: true
+    point: "32%,94%"
 - waitForAnimationToEnd:
     timeout: 3000
-- takeScreenshot: ${NOME}-j5-dieta
+- swipe:
+    start: 50%, 75%
+    end: 50%, 65%
+    duration: 150
+- takeScreenshot: ${NOME}-j5-treinos
+- tapOn:
+    point: "15%,94%"
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    start: 50%, 75%
+    end: 50%, 65%
+    duration: 150
+- takeScreenshot: ${NOME}-j6-inicio

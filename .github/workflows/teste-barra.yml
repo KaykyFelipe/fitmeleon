@@ -15,7 +15,11 @@ concurrency:
 
 jobs:
   barra:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [xcode-27, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     env:
       LANG: en_US.UTF-8
@@ -70,7 +74,7 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list runtimes
-          sim=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-26-[0-9]+' | tail -1)
+          sim=$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-2[67]-[0-9]+' | tail -1)
           id=$(xcrun simctl create barra "iPhone 17 Pro Max" "$sim")
           xcrun simctl boot "$id"
           curl -fsSL https://get.maestro.mobile.dev | bash > /dev/null
@@ -84,6 +88,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: barra
+          name: barra-${{ matrix.mac }}
           path: saida
           retention-days: 2

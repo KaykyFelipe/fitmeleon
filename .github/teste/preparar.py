@@ -29,3 +29,10 @@ open(p, 'w').write(s)
 
 # Posts de exemplo, porque o teste roda sem as chaves do Firebase.
 r('src/profile/demo.ts', 'let on = false;', 'let on = true;')
+
+# A lista de exemplo três vezes, para ter o que rolar.
+p = 'src/feed/demo.ts'
+s = open(p).read()
+i = s.index('    posts: [\n'); j = s.index('\n    ],\n', i)
+s = s[:i] + '    posts: [0, 1, 2].flatMap((n) => [\n' + s[i + len('    posts: [\n'):j] + '\n    ].map((x) => (n ? { ...x, id: x.id + n } : x))),\n' + s[j + len('\n    ],\n'):]
+open(p, 'w').write(s)
