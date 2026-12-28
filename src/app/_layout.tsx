@@ -63,6 +63,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="registrar-treino" />
         {/* Sobe de baixo e desce para a barra em cima das abas. Quem fecha é a seta: o gesto de voltar do iPhone é para o lado. */}
         <Stack.Screen name="treino-ao-vivo" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="outro-esporte" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* Depois do treino, a Sequência entra no lugar dele. O gesto de voltar cairia num treino que já fechou. */}
         <Stack.Screen name="sequencia" options={{ animation: 'fade', gestureEnabled: false }} />

@@ -6,7 +6,7 @@ import { moveMet } from './calories.ts';
 import { climb, elevationOf, level, newClimb, type Climb, type Height } from './climb.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
 
-/** Contas da corrida, caminhada ou pedalada gravada pelo GPS do celular (docs/especificacao.md, "Iniciar treino"). Lógica pura: hora e tempo em milissegundos, distância em metros. */
+/** Contas da corrida, caminhada ou pedalada gravada pelo GPS do celular (docs/especificacao.md, "Iniciar ao ar livre"). Lógica pura: hora e tempo em milissegundos, distância em metros. */
 
 /** O que o GPS entrega. `accuracy` é o raio de erro. `speed` vem `null` ou negativa quando o aparelho não sabe. */
 export type Fix = Point & { at: number; accuracy: number | null; speed: number | null; height?: Height | null };

@@ -5,7 +5,7 @@ import { kg } from '../workouts/describe.ts';
 import type { Muscle } from '../workouts/muscles.ts';
 import { METRICS, metricsOf, pointsOf, trained } from '../workouts/progress.ts';
 import { footMeters, kindOf, rideMeters, RUN_KIND_ORDER, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
-import { SPORTS } from '../workouts/sports.ts';
+import { WORKOUT_TYPES } from '../workouts/sports.ts';
 import { formatNumber } from '../lib/format.ts';
 import { addDays, CHART, formatHours, niceTop, startOfWeek } from './stats.ts';
 import type { Activity } from './types';
@@ -70,7 +70,7 @@ export const daysIn = (activities: Activity[], span: Span) => new Set(within(act
 /** Modalidades treinadas no trecho, na ordem fixa do app. */
 export const usedIn = (activities: Activity[], span: Span) => {
   const list = within(activities, span);
-  return SPORTS.filter((m) => list.some((a) => a.modality === m));
+  return WORKOUT_TYPES.filter((m) => list.some((a) => a.modality === m));
 };
 
 /** De baixo para cima na coluna. O roxo e o azul ficam longe um do outro: são os dois que mais se confundem para quem não vê todas as cores. */

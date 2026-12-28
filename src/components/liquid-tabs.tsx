@@ -14,6 +14,7 @@ import { useDayColor } from '@/profile/day-color';
 import { useTheme } from '@/theme';
 import { useMinimized } from '@/workouts/live-store';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
+import { SPORT } from '@/workouts/sports';
 
 const NAMES = Object.keys(TABS) as (keyof typeof TABS)[];
 
@@ -109,7 +110,7 @@ export function LiquidTabs() {
             },
           })}>
           {NAMES.map((name) => {
-            const color = name === 'treinos' && sport ? modalities[sport].color : dayColor;
+            const color = name === 'treinos' && sport ? modalities[SPORT[sport].type].color : dayColor;
             return (
               // As telas já deixam o espaço da barra, e o Início volta ao topo por conta própria.
               <NativeTabs.Trigger
