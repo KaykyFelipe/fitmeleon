@@ -96,25 +96,15 @@ service cloud.firestore {
       }
 
       // Respostas do onboarding (`onboarding`), dados do corpo (`body`) e preferências (`settings`): só o dono, nunca no
-      // perfil público. Nas preferências só cabem o último esporte aberto e os esportes da página, na ordem.
+      // perfil público. Nas preferências só cabe o último tipo de treino aberto.
       match /private/{docId} {
-        function sportIds() {
-          return ['gym', 'crossfit', 'home', 'run', 'walk', 'ride', 'hike', 'trail'];
-        }
-        function validSettings(d) {
-          return d.keys().hasOnly(['sport', 'sportAt', 'sports', 'sportsFixed', 'sportsAt'])
-            && (!('sport' in d) || (d.sport in sportIds() && d.sportAt is timestamp))
-            && (!('sports' in d) || (d.sports is list
-                && d.sports.size() > 0
-                && d.sports.size() <= sportIds().size()
-                && d.sports.hasOnly(sportIds())
-                && d.sportsFixed is bool
-                && d.sportsAt is timestamp));
-        }
         allow read, delete: if isUser(uid);
         allow create, update: if isUser(uid)
           && (docId in ['onboarding', 'body']
-              || (docId == 'settings' && validSettings(request.resource.data)));
+              || (docId == 'settings'
+                  && request.resource.data.keys().hasOnly(['sport', 'sportAt'])
+                  && request.resource.data.sport in ['gym', 'run', 'crossfit', 'home']
+                  && request.resource.data.sportAt is timestamp));
       }
 
       // Consentimentos: o dono cria e só pode registrar a retirada; nada é apagado.

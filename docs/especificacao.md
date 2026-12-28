@@ -29,11 +29,11 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os esportes da pessoa. Cada um usa a cor do seu tipo: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o Health Connect (o que o app pode ler).
-- **Treinos** → página dos esportes → Outro esporte (catálogo) ou tela do esporte (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). Arrastar a tela para a direita volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
+- **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
 
@@ -162,20 +162,14 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
 
 ### Treinos
-Uma página com os esportes da pessoa e uma tela por esporte, simples, na cor do tipo: Musculação roxa, Crossfit vermelha, Casa verde e tudo o que é ao ar livre azul. Na tela do esporte, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar corrida** fica entre as fichas e os Cards. Caminhada, Pedalada, Trilha e Corrida em trilha não têm fichas: no lugar delas fica o manequim em movimento, com o botão de iniciar embaixo. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
+Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A página dos esportes.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um esporte. Ela mostra a data de hoje, a pergunta "Qual é o treino?", um cartão para cada esporte que a pessoa pratica, na cor do tipo e com o manequim fazendo o movimento, e o cartão **Outro esporte**.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro cabem na tela sem rolar; só em telas muito baixas a página rola.
 
-- **Os oito esportes:** Musculação, Crossfit, Casa, Corrida, Caminhada, Pedalada, Trilha e Corrida em trilha. Os esportes de tempo e esforço, como futebol, natação e tênis, entram na próxima parte.
-- **Primeira vez:** quem ainda não tem esporte nem treino vê "O que você pratica?", com os oito para marcar, e toca em Pronto. Quem já treina não passa por isso: a página nasce com o que a pessoa já fez.
-- **Cresce com a pessoa:** com poucos esportes, os cartões são altos; com muitos, ficam menores e a página rola. Um esporte novo entra sozinho quando a pessoa grava ou registra o primeiro treino dele.
-- **O maior, em cima:** o esporte mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros seguem a ordem em que entraram. Depois que a pessoa arruma a página, vale a ordem dela.
-- **Arrumar:** segurar um cartão abre "Meus esportes". Arrastar troca de lugar, o x tira da página e Pronto termina. Tirar da página não apaga treino nenhum, e o último cartão não sai. Quem usa leitor de tela tem as mesmas ações no cartão, sem arrastar.
-- **Outro esporte:** o catálogo, separado em "Academia e casa" e "Ar livre", com um visto nos que já estão na página. Tocar em um que está na página abre a tela dele. Tocar em outro mostra o esporte em tela cheia, com **Começar** (ou **Abrir**, nos que têm fichas), para fazer só desta vez, e **Pôr nos meus esportes**.
+- **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
-- **Entrar e voltar:** o cartão tocado cresce até virar a tela do esporte, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão Treinos e o voltar do Android. A tela do esporte não tem botão no canto para isso. Sair para uma ficha ou para um treino e voltar continua no mesmo esporte.
-- **O que fica salvo:** os esportes da página, na ordem, e o último esporte aberto, no banco (`private/settings`) e no aparelho. Vale o mais novo. O último aberto serve para o desempate da página e para a cor inicial do Novo post.
-- **No resto do app, os tipos continuam quatro:** caminhada, pedalada e trilhas contam como Corrida na Evolução, no Perfil, na sequência e no calendário.
+- **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão Treinos e o voltar do Android. A tela do tipo não tem botão no canto para isso. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
+- **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
 
 **Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje.
 
@@ -190,8 +184,8 @@ Uma página com os esportes da pessoa e uma tela por esporte, simples, na cor do
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
 - **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm do registro ou da saúde do celular: as dos treinos gravados pelo relógio ou por outro app no mesmo horário. O mesmo treino gravado por dois apps conta uma vez. Enquanto nada está ligado, o mostrador convida a conectar.
-- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar corrida ou da saúde do celular.
-- **Ao ar livre:** cada esporte mostra só os números dele. A tela da Pedalada mostra a velocidade em km/h no lugar do ritmo.
+- Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar treino ou da saúde do celular.
+- **Pedalada:** o dia só com pedalada mostra a distância e a velocidade dela. Com treino a pé no mesmo dia, valem os quilômetros e o ritmo a pé.
 
 **Cards.**
 
@@ -280,15 +274,15 @@ Uma página com os esportes da pessoa e uma tela por esporte, simples, na cor do
 - **Abrir:** as outras pastas caem, e a ficha aparece por cima da tocada, sem pasta nenhuma: a lista de exercícios começa logo embaixo do nome. No alto, a evolução (só na Musculação) e os três pontos; ao lado do título, Editar ficha.
 - **A tabela da ficha:** na Musculação, cada exercício tem o manequim, o nome, quando foi a última vez e uma tabela com **Série**, **Kg** e **Reps**, uma linha por série, com o que a pessoa levantou da última vez. Série que a ficha pede e ainda não foi feita mostra um traço na carga e as repetições da ficha, em cinza. Exercício sem carga não tem a coluna Kg. O drop-set entra como linha própria, com uma seta no lugar do número. O cardio não tem tabela: é uma faixa com os minutos da ficha e, embaixo do nome, o que foi feito da última vez. Bi-set e drop-set aparecem embaixo do nome. Tocar abre a página do exercício, com o movimento e a evolução. Segurar deixa trocar o equipamento sem abrir o editor. Nos outros tipos, uma linha por exercício ou parte.
 - **Evolução da ficha:** só na Musculação. Abre pelo botão de gráfico na ficha e pela opção "Ver evolução", nas opções da ficha. A pasta vira o gráfico: uma barra por treino feito com a ficha, nos últimos seis, com a carga total (soma de carga × repetições), começando do zero, e quanto o último mudou em relação ao primeiro deles. Tocar numa barra abre o treino. Embaixo, a maior carga de cada exercício, do primeiro ao último destes treinos. Sem carga nenhuma, conta repetições. Com um treino só, avisa que falta outro para comparar.
-- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha, com o bi-set e o drop-set já montados. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar corrida.
+- **Começar:** na Musculação, o treino ao vivo com os exercícios e o número de séries da ficha, com o bi-set e o drop-set já montados. A carga e as repetições vêm da última vez; as repetições da ficha valem na primeira. A carga não fica na ficha. Se houver outro treino aberto, ele só é apagado com confirmação. No Crossfit e em Casa, o registro já preenchido. A ficha de Corrida é um roteiro, sem botão: para gravar, a pessoa usa o botão Iniciar treino.
 - **Apagar:** pede confirmação. Os treinos feitos com ela continuam no histórico.
 - O app não sugere fichas prontas: isso precisa de um profissional de educação física.
 
-**Iniciar ao ar livre.** Na Corrida, na Caminhada, na Pedalada, na Trilha e na Corrida em trilha, o botão **Iniciar** fica sempre à vista na tela do esporte. O celular grava com o próprio GPS, sem internet e com a tela apagada.
+**Iniciar treino.** Na tela de Corrida, o botão **Iniciar treino** fica sempre embaixo das fichas. O celular grava com o próprio GPS, sem internet e com a tela apagada.
 
-- **O esporte:** vem da tela em que a pessoa está: "Iniciar corrida", "Iniciar caminhada", "Iniciar pedalada" e assim por diante. O toque já leva para a tela do GPS. Para gravar outro sem pôr na página, Treinos → Outro esporte → Começar.
+- **Escolher o tipo:** a primeira tela pergunta "Qual vai ser hoje?" e mostra Corrida, Caminhada, Pedalada, Trilha e Corrida em trilha, cada uma com o seu caminho em neon. O toque já leva para a tela do GPS, e a seta volta para trocar. A última que a pessoa fez vem marcada.
 - **O que muda com o tipo:** o nome nas telas, no aviso do celular e no histórico, e o ícone. A pedalada mostra velocidade em km/h no lugar do ritmo.
-- **Nas contas:** todos os esportes ao ar livre usam a cor azul e contam para tempo, sequência e calendário. Os quilômetros da semana, do gráfico e da comparação são só os feitos a pé: um passeio de bicicleta esconderia semanas de corrida. Recorde compara só com o mesmo tipo.
+- **Nas contas:** todos os tipos ficam na área de Corrida, com a cor azul, e contam para tempo, sequência e calendário. Os quilômetros da semana, do gráfico e da comparação são só os feitos a pé: um passeio de bicicleta esconderia semanas de corrida. Recorde compara só com o mesmo tipo.
 
 - **Antes de sair:** o camaleão procura o sinal. Quando o GPS acha a pessoa, o mapa de ruas toma a tela, com ela no meio, e a folha de baixo mostra a precisão em metros. O app explica para que serve o GPS antes de abrir o pedido do sistema e só pede a localização "durante o uso". Dá para desligar a vibração de cada quilômetro. No Android, a primeira corrida explica como tirar o app da economia de bateria.
 - **Contagem:** 3, 2, 1. Tocar na tela larga na hora.
@@ -502,7 +496,7 @@ O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde 
 
 No claro, as cores das modalidades são mais fechadas, para o texto colorido continuar legível no branco. A lista completa está em `src/theme/colors.ts`.
 
-- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem da corrida. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
+- **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem de Iniciar treino. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Logo:** sempre o mesmo desenho e as mesmas cores. No escuro, em neon; no claro, o brilho lavaria as letras, e elas vêm cheias. O ícone do app é o rosto em neon no meio de um halter, com anilhas brancas acesas dos dois lados, nas distâncias da logo verde, e a pele preenchida, para continuar legível pequeno. O ícone, a imagem de abertura e a de `assets/brand/fitmeleon-halter.png` saem todos de `ferramentas/marca/icones.mjs`.
 - **Logo no print:** toda captura de tela sai com a logo no alto, no meio, mesmo nas telas que não a mostram. Ela fica desenhada onde o aparelho tapa: atrás da ilha dinâmica ou do recorte do iPhone, com o nome inteiro, e atrás do furo da câmera no Android, com o rosto do camaleão, do tamanho do furo. A olho nu, ninguém vê. Onde a logo já está na tela (topo do Início, boas-vindas, pé das Configurações), a escondida não aparece. Aparelho sem ilha, recorte ou furo não tem onde esconder, e o print sai sem ela: o Android só avisa do print depois de tirar a foto.
 - **Abertura do app:** 2,2 segundos, sempre no escuro, nos dois modos. O celular mostra o rosto com os tubos apagados, e a animação começa nesse mesmo desenho: a luz corre pelos tubos, a pele muda de cor, o olho abre, as anilhas batem dos dois lados, ele faz uma repetição e a pessoa entra no app pela pupila dele. O app carrega por trás; se demorar mais, ele espera olhando em volta. Um toque pula para o fim. Com "Reduzir movimento" ligado, não há animação.
@@ -543,8 +537,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 | Trocar de página no Início | Acompanha o dedo e assenta com mola, sem passar do lugar. No toque, 320 ms |
 | Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
 | Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
-| Página dos esportes | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
-| Arrumar os esportes | Os cartões balançam de leve. O que está na mão segue o dedo, e os outros abrem espaço |
+| Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
 | Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. Ele começa a crescer na hora do toque; se a tela do tipo demorar a montar, a cor cobre a espera |
 | Mudar a ordem do treino | Os cartões viram uma lista com o exercício na mão, os outros abrem espaço e o celular vibra a cada lugar. Ao soltar, assenta em 170 ms |
 | Fazer bi-set | Parado em cima de outro por 170 ms, o cartão de baixo cresce para receber os dois, o da mão encaixa e o aviso aparece, com vibração |
@@ -570,7 +563,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 | Virar o corpo | O manequim gira em 460 ms, ou acompanha o dedo e assenta de frente ou de costas |
 | Folha que sobe de baixo | De vidro, solta das bordas da tela. Sobe em 320 ms e desce com o dedo. Solta depois de 110 pontos, ou com um puxão, ela sai; antes disso, volta |
 | Ficha puxada para a esquerda | Vai com o dedo e para com o botão de excluir à mostra. Solta antes da metade, volta |
-| Voltar para a página dos esportes | A tela sai pela direita com o dedo, e a página vem por baixo na metade do passo. Solta antes de um terço, volta |
+| Voltar para os tipos de treino | A tela sai pela direita com o dedo, e a página vem por baixo na metade do passo. Solta antes de um terço, volta |
 | Barrinha das abas de texto | Desliza em 320 ms |
 | Medalha aberta | Gira no eixo vertical em 700 ms |
 | Gráfico | A linha se desenha em 1 s quando aparece na tela, e a semana atual ganha destaque. Ao trocar a modalidade, 550 ms |
@@ -597,7 +590,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
-| `users/{uid}/private/settings` | último esporte aberto, esportes da página na ordem, se a pessoa já arrumou, e quando | o dono | o dono |
+| `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
@@ -614,7 +607,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.
-- No que o app grava ao ar livre, a origem é `gps` e o id nasce no aparelho: tentar salvar de novo grava por cima, sem duplicar. A atividade e o percurso são gravados e apagados juntos.
+- No que o app grava em Iniciar treino, a origem é `gps` e o id nasce no aparelho: tentar salvar de novo grava por cima, sem duplicar. A atividade e o percurso são gravados e apagados juntos.
 - O id da atividade importada é `origem_códigoExterno`, para a mesma atividade não entrar duas vezes.
 - Sequência, totais semanais e medalhas são calculados no servidor (Cloud Functions) a partir das atividades.
 - "Seguindo" usa uma linha do tempo por pessoa (`users/{uid}/feed`), preenchida pelo servidor quando alguém publica. "Para você" consulta os posts públicos dos últimos 7 dias.
@@ -686,7 +679,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
 | Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Incluir Entrar com a Apple quando o login voltar |
-| Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão de iniciar ao ar livre usa, em atividade começada e terminada pela pessoa |
+| Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
 **Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
@@ -698,7 +691,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.
 - As regras de acesso ficam nas Security Rules do Firestore e do Storage, e não só no app.
-- A localização só é usada nas telas de gravar ao ar livre e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
+- A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
 - A imagem de Compartilhar treino é feita no aparelho, e a foto escolhida ali não sobe. O percurso sai sem ruas e sem os primeiros e os últimos 200 m. Peso do corpo e batimentos nunca entram.
 - A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
