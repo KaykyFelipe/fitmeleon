@@ -206,9 +206,7 @@
 | 28/12/2026 | A air bike, que tinha o mesmo selim solto, foi junto. | Proposta do desenvolvimento |
 | 28/12/2026 | A corrida mostra a elevação e a elevação média. | Cliente |
 | 28/12/2026 | Elevação é a soma das subidas, e elevação média é a altura média acima do nível do mar. A conta usa a altura do GPS e descarta o balanço dela: na dúvida, conta de menos, e não de mais. Substitui a decisão de não medir a elevação. | Proposta do desenvolvimento |
-| 28/12/2026 | Meus esportes: a página "Qual é o treino?" mostra só o que a pessoa pratica, com catálogo em Outro esporte e o modo de arrumar. Caminhada, pedalada, trilha e corrida em trilha ganham cartão e tela próprios. Substitui a página fixa de quatro cartões e a tela de escolher o tipo da corrida. | Cliente |
-| 28/12/2026 | Os esportes entram em três partes: a página e o catálogo; os esportes de tempo e esforço, como futebol e natação; os manequins próprios de cada um. | Cliente |
-| 28/12/2026 | Crossfit e Casa mantêm vermelho e verde, também no catálogo, onde o desenho mostrava roxo. Os tipos no banco continuam quatro. | Proposta do desenvolvimento |
+| 28/12/2026 | A página Meus esportes, com o catálogo e a caminhada separada da corrida (PR 71), foi testada e desfeita, porque o resultado não agradou. Voltam os quatro cartões fixos de Treinos e a tela "Qual vai ser hoje?" na corrida. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -13,7 +13,7 @@ import { clampMinutes } from './cardio';
 import { MAX_DROPS } from './combos';
 import { asPlan, byLetter, freeLetter, MAX_PLAN_EXERCISES, MAX_PLAN_NAME, ofSport, planForm, planSession, type Plan, type PlanExercise } from './plans';
 import { newId, openDraft, putDraft, withTimeout } from './save';
-import { WORKOUT_TYPES } from './sports';
+import { SPORTS } from './sports';
 
 /** Exercícios de uma ficha ou de um post. O que não serve fica de fora. */
 export const toExercises = (v: unknown): PlanExercise[] =>
@@ -35,7 +35,7 @@ function toPlan(id: string, d: DocumentData): Plan | null {
   if (!text(d.letter) || exercises.length === 0) return null;
   return {
     id,
-    modality: WORKOUT_TYPES.find((s) => s === d.modality) ?? 'gym',
+    modality: SPORTS.find((s) => s === d.modality) ?? 'gym',
     letter: text(d.letter),
     name: text(d.name) || `Ficha ${text(d.letter)}`,
     exercises,

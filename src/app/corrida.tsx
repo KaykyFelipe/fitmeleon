@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, BackHandler, View } from 'react-native';
 
@@ -10,6 +10,7 @@ import { Before } from '@/components/workouts/run/before';
 import { Countdown, COUNT_MS } from '@/components/workouts/run/countdown';
 import { Finished } from '@/components/workouts/run/finished';
 import { LiveRun } from '@/components/workouts/run/live';
+import { Pick } from '@/components/workouts/run/pick';
 import { useAuth } from '@/lib/auth';
 import { openBatterySettings } from '@/lib/gps-recorder';
 import { useNow } from '@/lib/now';
@@ -21,7 +22,7 @@ import { useMyWeights } from '@/profile/weight-store';
 import { themed, useTheme } from '@/theme';
 import { weightAt } from '@/workouts/calories';
 import { isPaused, runActivity, signalOf } from '@/workouts/run';
-import { RUN_KINDS, toKind } from '@/workouts/run-kinds';
+import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
 import { beginRun, closeRun, discardRun, finishRun, NO_ACCOUNT, pauseNow, resumeNow, screenHeld, sendRuns, skipCount, takeComeback, useRun } from '@/workouts/run-store';
 
 /** A explicação da bateria já apareceu sozinha uma vez neste aparelho. */
@@ -40,7 +41,7 @@ function leave() {
   else router.replace('/treinos');
 }
 
-/** Gravar com o GPS: antes de sair, contagem, gravando e fim. O tipo vem do esporte tocado. A gravação mora em `run-store`, e esta tela só mostra. */
+/** Iniciar treino: tipo, antes de sair, contagem, gravando e fim. A gravação mora em `run-store`, e esta tela só mostra. */
 export default function CorridaScreen() {
   const { color } = useTheme().modalities.run;
   const styles = useStyles();
@@ -50,7 +51,7 @@ export default function CorridaScreen() {
   const activities = useMyActivities(user?.uid);
   const weights = useMyWeights(user?.uid);
   const { ready, run, sending } = useRun(uid);
-  const kind = toKind(useLocalSearchParams<{ tipo?: string }>().tipo);
+  const [picked, setPicked] = useState<RunKind | null>(null);
   const [vibrate, setVibrate] = useState(true);
   const [locked, setLocked] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -67,14 +68,16 @@ export default function CorridaScreen() {
 
   const history = activities.status === 'ready' ? activities.value : [];
   const weightKg = weights.status === 'ready' ? weightAt(weights.value?.entries ?? [], new Date(now)) : null;
+  const lastRun = history.find((a) => a.run);
   const word = RUN_KINDS[session?.kind ?? 'run'].word;
 
   const start = async () => {
+    if (!picked) return;
     setBattery(null);
     setBusy(true);
     setMessage(null);
     try {
-      await beginRun(uid, kind, COUNT_MS, vibrate);
+      await beginRun(uid, picked, COUNT_MS, vibrate);
     } catch {
       setMessage('O GPS não respondeu. Confira a localização do celular e tente de novo.');
     }
@@ -108,6 +111,10 @@ export default function CorridaScreen() {
     discardRun();
     leave();
   };
+  const choose = (kind: RunKind | null) => {
+    setMessage(null);
+    setPicked(kind);
+  };
   const done = () => {
     closeRun();
     router.dismissTo('/treinos');
@@ -125,9 +132,10 @@ export default function CorridaScreen() {
     return () => clearTimeout(timer);
   }, [live]);
 
-  // O voltar do Android: na contagem desiste, travada não faz nada, e gravando só sai da tela.
+  // O voltar do Android: antes de sair troca o tipo, na contagem desiste, travada não faz nada, e gravando só sai da tela.
   const onBack = useEffectEvent(() => {
-    if (counting) discardRun();
+    if (before && picked) choose(null);
+    else if (counting) discardRun();
     else if (ended) done();
     else if (!locked) leave();
     return true;
@@ -147,9 +155,11 @@ export default function CorridaScreen() {
 
   return (
     <View style={styles.screen}>
-      {!run ? (
+      {!run && !picked ? (
+        <Pick last={lastRun ? kindOf(lastRun) : null} color={color} onPick={choose} onClose={leave} />
+      ) : !run && picked ? (
         <Before
-          kind={kind}
+          kind={picked}
           access={access}
           signal={signalOf(fix?.accuracy ?? null, fix ? now - fix.at : 0)}
           here={fix}
@@ -162,9 +172,9 @@ export default function CorridaScreen() {
           onAsk={askGps}
           onBattery={() => setBattery('info')}
           onStart={tryStart}
-          onBack={leave}
+          onBack={() => choose(null)}
         />
-      ) : counting ? (
+      ) : !run ? null : counting ? (
         <Countdown startsAt={run.session.startedAt} color={color} onSkip={skipCount} />
       ) : ended ? (
         <Finished

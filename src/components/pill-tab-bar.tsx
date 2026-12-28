@@ -17,7 +17,6 @@ import { useDayColor } from '@/profile/day-color';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { useMinimized } from '@/workouts/live-store';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
-import { SPORT } from '@/workouts/sports';
 
 type IconName = ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -240,7 +239,7 @@ export function PillTabBar({ state, emitter, navigateToTab, blurTargets }: Props
                     index={index}
                     slot={slot}
                     focused={focused}
-                    color={isWorkouts && sport ? modalities[SPORT[sport].type].color : dayColor}
+                    color={isWorkouts && sport ? modalities[sport].color : dayColor}
                     collapse={collapse}
                     hidden={compact && route.name !== 'index'}
                     onPress={onPress}

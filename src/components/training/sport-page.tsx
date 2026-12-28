@@ -1,103 +1,111 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router, useFocusEffect, useIsFocused } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeInDown, FadeOut, useAnimatedRef, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useFocusEffect, useIsFocused } from 'expo-router';
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { ClearEdge } from '@/components/apple-bar';
-import { Cta } from '@/components/onboarding/controls';
+import { Mark } from '@/components/neon/folder';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
+import { modalityLabel } from '@/components/profile/modality-picker';
 import { Tap } from '@/components/tap';
-import { useMoveClock } from '@/components/workouts/move-figure';
+import { MoveFigure, useMoveClock, type MoveClock } from '@/components/workouts/move-figure';
 import { useAuth } from '@/lib/auth';
-import { isFirebaseConfigured } from '@/lib/firebase';
 import { formatLongDay } from '@/lib/format';
-import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { useDemo } from '@/profile/demo';
-import { fonts, STAGGER, themed, TIME, useTheme } from '@/theme';
+import { fonts, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
 import { useRunning } from '@/workouts/live-store';
 import { openWorkout, useMyPlans } from '@/workouts/plan-store';
 import { NO_ACCOUNT, useRun } from '@/workouts/run-store';
-import { placeSport, removeSport, startSports, useMySports, useSport, useSportsRead } from '@/workouts/sport';
-import { alreadyDone, moved, sportLine, sportOrder, type Sport } from '@/workouts/sports';
-import { sportGrid } from '@/workouts/sports-grid';
-import type { Rect } from './sport-bloom';
-import { SportCatalog } from './sport-catalog';
-import { CARD_RADIUS } from './sport-face';
-import { SportTile } from './sport-tile';
+import { useSport } from '@/workouts/sport';
+import { sportLine, sportOrder, SPORTS } from '@/workouts/sports';
 
 const SIDE = 16;
 const MAX_WIDTH = 560;
+const RADIUS = 26;
+const GAP = 10;
 const TOP = 14;
 /** Data, pergunta e a folga até o primeiro cartão. */
 const HEAD = 74;
-/** Sem internet na primeira vez não dá para saber o que a pessoa pratica: aparecem os que têm fichas e a corrida. */
-const UNKNOWN: Sport[] = ['gym', 'run', 'crossfit', 'home'];
-/** Os que guardam um registro pela metade. O treino de musculação aberto vem da barra em cima das abas. */
-const DRAFTS = ['crossfit', 'home'] as const;
+/** Quanto o cartão grande é mais alto que os outros. */
+const BIG = 1.77;
+const [MIN_CARD, MAX_CARD] = [88, 132];
 
-/** A primeira vez: a pessoa marca o que pratica, e a página nasce com esses esportes. */
-function FirstSports() {
+/**
+ * O manequim de cada tipo, pelo exercício do catálogo. O lado do quadro e a distância de baixo são partes da altura do cartão.
+ * `clear` é a parte da largura dele em que o texto não entra.
+ */
+type Drawing = { id: string; size: number; bottom: number; right: number; clear: number };
+const DRAWINGS: Record<WorkoutModality, Drawing> = {
+  gym: { id: 'remada-curvada', size: 0.92, bottom: 0, right: -14, clear: 0.76 },
+  run: { id: 'corrida', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
+  crossfit: { id: 'kettlebell-swing', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
+  home: { id: 'flexao', size: 1.3, bottom: -0.16, right: 4, clear: 0.98 },
+};
+
+export type Rect = { x: number; y: number; width: number; height: number };
+
+type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: MoveClock; onPick: (from: Rect) => void };
+
+function SportCard({ sport, big, height, line, index, still, clock, onPick }: CardProps) {
+  const { modalities } = useTheme();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
-  const bottom = useTabBarSpace(false);
-  const [chosen, setChosen] = useState<Sport[]>([]);
+  const reduce = useReduceMotion();
+  const place = useRef<ComponentRef<typeof View>>(null);
+  const { color } = modalities[sport];
+  const at = DRAWINGS[sport];
+  const wide = height * at.size;
+  const mark = height * (big ? 1.16 : 1.23);
+  const size = Math.round(big ? Math.min(32, height * 0.16) : Math.min(25, height * 0.22));
   return (
-    <View style={styles.flex}>
-      <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={styles.first}>
-        <Text style={styles.question} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
-          O que você pratica?
-        </Text>
-        <SportCatalog many chosen={chosen} onPick={(s) => setChosen((all) => (all.includes(s) ? all.filter((o) => o !== s) : [...all, s]))} />
-      </ScrollView>
-      <View style={[styles.done, { paddingBottom: bottom }]}>
-        <Cta label="Pronto" disabled={chosen.length === 0} onPress={() => startSports(chosen)} />
+    <Animated.View entering={reduce || still ? undefined : FadeInDown.duration(260).delay(index * STAGGER)}>
+      <View ref={place} collapsable={false}>
+        <Tap
+          style={[styles.card, { height, backgroundColor: color }]}
+          onPress={() => place.current?.measureInWindow((x, y, width, h) => onPick({ x, y, width, height: h }))}
+          accessibilityLabel={`${modalityLabel(sport)}. ${line}`}>
+          <View style={[styles.mark, { right: big ? -30 : -14, top: -height * 0.12 }]}>
+            <Mark modality={sport} size={mark} />
+          </View>
+          <View style={[styles.figure, { right: at.right, bottom: height * at.bottom }]}>
+            <MoveFigure id={at.id} color={color} size={wide} clock={clock} />
+          </View>
+          <View style={[styles.words, big ? styles.high : styles.middle]}>
+            <Text style={[styles.name, { fontSize: size, lineHeight: size * 1.2 }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              {modalityLabel(sport)}
+            </Text>
+            {/* Vazia enquanto carrega: o nome não muda de lugar quando ela chega. */}
+            <Text style={[styles.line, { marginRight: wide * at.clear + at.right }]} numberOfLines={2} maxFontSizeMultiplier={1.2}>
+              {line || ' '}
+            </Text>
+          </View>
+        </Tap>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
-type Hand = { sport: Sport; to: number };
-type Props = { onPick: (sport: Sport, from: Rect) => void; waiting?: boolean };
-
-/** A porta da aba Treinos: os esportes que a pessoa pratica, com o mais treinado grande, em cima. `waiting`: está por baixo da tela de um esporte, com os bonecos parados. */
-export function SportPage({ onPick, waiting = false }: Props) {
-  const { colors } = useTheme();
+/** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima. `waiting`: está por baixo da tela de um tipo, com os bonecos parados. */
+export function SportPage({ onPick, waiting = false }: { onPick: (sport: WorkoutModality, from: Rect) => void; waiting?: boolean }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const reduce = useReduceMotion();
   const bottom = useTabBarSpace(false);
-  const window = useWindowDimensions();
+  const { height } = useWindowDimensions();
   const { user } = useAuth();
   const uid = user?.uid;
-  const demo = useDemo();
   const activities = useMyActivities(uid);
   const plans = useMyPlans(uid);
   const { run } = useRun(uid ?? NO_ACCOUNT);
   const last = useSport();
-  const mine = useMySports();
-  const read = useSportsRead();
   const focused = useIsFocused();
   // Montada por baixo, a página já aparece pronta para quem puxa a tela.
   const [still] = useState(waiting);
   const clock = useMoveClock(focused && !waiting);
   const [now, setNow] = useState(() => new Date());
-  const [drafts, setDrafts] = useState<Sport[]>([]);
+  const [open, setOpen] = useState<WorkoutModality[]>([]);
   const live = useRunning();
-  const [arranging, setArranging] = useState(false);
-  /** O cartão na mão e o lugar em que ele está agora. */
-  const [hand, setHand] = useState<Hand | null>(null);
-  /** O mesmo, na hora: ao soltar, a última mudança de lugar pode ainda não ter chegado à tela. */
-  const held = useRef<Hand | null>(null);
-  const hold = useCallback((next: Hand | null) => {
-    held.current = next;
-    setHand(next);
-  }, []);
-  const grid = useAnimatedRef<Animated.View>();
-  const wave = useSharedValue(0);
 
   // A aba fica aberta de um dia para o outro: ao voltar, a data precisa ser a de hoje.
   useFocusEffect(
@@ -105,137 +113,114 @@ export function SportPage({ onPick, waiting = false }: Props) {
       let alive = true;
       setNow(new Date());
       if (uid) {
-        Promise.all(DRAFTS.map(async (s) => ((await openWorkout(uid, s)) ? s : null))).then((found) => alive && setDrafts(found.filter((s) => s !== null)));
+        Promise.all(SPORTS.map(async (s) => ((await openWorkout(uid, s)) ? s : null))).then((found) => alive && setOpen(found.filter((s) => s !== null)));
       }
       return () => {
         alive = false;
-        setArranging(false);
-        hold(null);
       };
-    }, [hold, uid]),
+    }, [uid]),
   );
-  useEffect(() => {
-    if (!arranging) return;
-    if (!reduce) {
-      wave.set(-1);
-      wave.set(withRepeat(withTiming(1, { duration: 150, easing: Easing.inOut(Easing.quad) }), -1, true));
-    }
-    const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      setArranging(false);
-      return true;
-    });
-    return () => {
-      wave.set(0);
-      back.remove();
-    };
-  }, [arranging, reduce, wave]);
 
   const done = activities.status === 'ready' ? activities.value : [];
-  const saved = plans.status === 'ready' ? plans.value : [];
+  const mine = plans.status === 'ready' ? plans.value : [];
   // Sem as fichas ou os treinos na mão, convidar a montar a primeira ficha seria mentira.
-  const known = (activities.status === 'ready' && plans.status === 'ready') || !isFirebaseConfigured;
-  const failed = activities.status === 'error' || plans.status === 'error' || read === 'failed';
-  const before = mine ? [] : alreadyDone(done, saved, last);
-  const settled = known && read === 'done';
-  // Quem já usava o app não responde nada: a página dele nasce do que ele já fez.
-  const adopt = settled && !demo ? before.join() : '';
-  useEffect(() => {
-    if (adopt) startSports(adopt.split(',') as Sport[]);
-  }, [adopt]);
-
-  if (settled && !mine && before.length === 0) return <FirstSports />;
-
-  const list = mine?.list ?? (before.length > 0 ? before : failed ? UNKNOWN : []);
-  const order = sportOrder({ list, fixed: mine?.fixed ?? false }, done, now, last);
-  const shown = hand ? moved(order, hand.sport, hand.to) : order;
-  const lineOf = (s: Sport) => {
-    const going = run?.session.endedAt === null && run.session.kind === s ? true : s === 'gym' ? live !== null : drafts.includes(s);
-    return known || going ? sportLine(s, saved, done, now, going) : '';
+  const known = activities.status === 'ready' && plans.status === 'ready';
+  const lineOf = (s: WorkoutModality) => {
+    const going = s === 'run' ? run?.session.endedAt === null : s === 'gym' ? live !== null : open.includes(s);
+    return known || going ? sportLine(s, mine, done, now, going) : '';
   };
 
-  const width = Math.min(window.width, MAX_WIDTH) - SIDE * 2;
-  const { slots, more, height } = sportGrid(shown.length, width, window.height - insets.top - TOP - HEAD - bottom, arranging);
-  const grab = (s: Sport) => {
-    haptic.select();
-    setArranging(true);
-    hold({ sport: s, to: order.indexOf(s) });
-  };
-  const release = (s: Sport, ok: boolean) => {
-    const to = held.current?.to ?? null;
-    // Interrompido pelo celular, nada muda de lugar.
-    if (ok && to !== null && to !== order.indexOf(s)) placeSport(order, s, to);
-    hold(null);
-  };
+  // Os quatro cabem na tela sem rolar; em telas baixas, param de encolher e a página rola.
+  const room = height - insets.top - TOP - HEAD - GAP * 3 - bottom;
+  const small = Math.min(MAX_CARD, Math.max(MIN_CARD, Math.floor(room / (3 + BIG))));
+
   return (
-    <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.page, { paddingBottom: bottom }]} scrollEnabled={!hand}>
+    <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={[styles.page, { paddingBottom: bottom }]}>
       <View style={styles.head}>
-        <View style={styles.flex}>
-          <Text style={styles.date} maxFontSizeMultiplier={1.2}>
-            {formatLongDay(now)}
-          </Text>
-          <Text style={styles.question} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
-            {arranging ? 'Meus esportes' : 'Qual é o treino?'}
-          </Text>
-        </View>
-        {arranging && (
-          <Tap style={styles.ready} onPress={() => setArranging(false)}>
-            <Text style={styles.readyText}>Pronto</Text>
-          </Tap>
-        )}
+        <Text style={styles.date} maxFontSizeMultiplier={1.2}>
+          {formatLongDay(now)}
+        </Text>
+        <Text style={styles.question} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
+          Qual é o treino?
+        </Text>
       </View>
-      {list.length > 0 && (
-        <Animated.View ref={grid} style={{ height }} collapsable={false}>
-          {order.map((s) => (
-            <SportTile
-              key={s} sport={s} index={shown.indexOf(s)} slots={slots} line={lineOf(s)} clock={clock} grid={grid} arranging={arranging} held={hand?.sport === s}
-              canRemove={list.length > 1} wave={wave} still={still} onPick={(from) => onPick(s, from)} onArrange={() => setArranging(true)}
-              onGrab={() => grab(s)}
-              onMove={(to) => {
-                haptic.select();
-                hold({ sport: s, to });
-              }}
-              onRelease={(ok) => release(s, ok)}
-              onRemove={() => {
-                haptic.success();
-                removeSport(s);
-              }}
-            />
-          ))}
-          {more && (
-            <Animated.View
-              style={[styles.more, { left: more.x, top: more.y, width: more.width, height: more.height }]} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)}
-              entering={reduce || still ? undefined : FadeInDown.duration(260).delay(shown.length * STAGGER)}>
-              <Tap style={[styles.other, more.width === width ? styles.otherRow : styles.otherHalf, { height: more.height }]} onPress={() => router.push('/outro-esporte')}>
-                <View style={styles.plus}>
-                  <MaterialCommunityIcons name="plus" size={28} color={colors.background} />
-                </View>
-                <Text style={styles.otherText} maxFontSizeMultiplier={1.15}>
-                  Outro esporte
-                </Text>
-              </Tap>
-            </Animated.View>
-          )}
-        </Animated.View>
-      )}
+      {sportOrder(done, now, last).map((s, i) => (
+        <SportCard key={s} sport={s} big={i === 0} height={i === 0 ? Math.round(small * BIG) : small} line={lineOf(s)} index={i} still={still} clock={clock} onPick={(from) => onPick(s, from)} />
+      ))}
       <ClearEdge />
     </ScrollView>
   );
 }
 
+type BloomProps = {
+  color: string;
+  from: Rect;
+  /** A tela do tipo já está montada embaixo. */
+  ready: boolean;
+  /** Já dá para montar a tela do tipo. */
+  onStart: () => void;
+  onEnd: () => void;
+};
+
+/**
+ * O cartão tocado cresce até tomar a tela, e a cor dele se desfaz sobre a tela do tipo. Ele começa antes de ela ser montada:
+ * em celular lento, o toque responde na hora e a cor cobre a espera. Cresce por escala, porque mudar `width` e `height` a cada
+ * quadro faria o Android calcular a tela inteira de novo.
+ */
+export function Bloom({ color, from, ready, onStart, onEnd }: BloomProps) {
+  const styles = useStyles();
+  const { width, height } = useWindowDimensions();
+  const grown = useSharedValue(0);
+  const faded = useSharedValue(0);
+  const born = useRef(0);
+  useEffect(() => {
+    born.current = Date.now();
+    grown.set(withTiming(1, { duration: TIME.swap * 0.6, easing: Easing.out(Easing.cubic) }));
+    const frame = requestAnimationFrame(onStart);
+    return () => cancelAnimationFrame(frame);
+  }, [grown, onStart]);
+  useEffect(() => {
+    if (!ready) return;
+    // Um quadro depois, a tela do tipo já está desenhada. No celular rápido, a cor ainda espera o meio do crescimento.
+    requestAnimationFrame(() => {
+      const wait = Math.max(0, TIME.swap / 2 - (Date.now() - born.current));
+      faded.set(
+        withDelay(
+          wait,
+          withTiming(1, { duration: TIME.swap / 2, easing: Easing.linear }, (finished) => {
+            if (finished) scheduleOnRN(onEnd);
+          }),
+        ),
+      );
+    });
+  }, [faded, onEnd, ready]);
+  const style = useAnimatedStyle(() => {
+    const k = grown.get();
+    const scaleX = 1 + (width / from.width - 1) * k;
+    const scaleY = 1 + (height / from.height - 1) * k;
+    return {
+      borderRadius: (RADIUS * (1 - k)) / Math.sqrt(scaleX * scaleY),
+      opacity: 1 - faded.get(),
+      transform: [{ translateX: (width / 2 - from.x - from.width / 2) * k }, { translateY: (height / 2 - from.y - from.height / 2) * k }, { scaleX }, { scaleY }],
+    };
+  });
+  return <Animated.View style={[styles.bloom, { left: from.x, top: from.y, width: from.width, height: from.height, backgroundColor: color }, style]} />;
+}
+
 const useStyles = themed(({ colors }) => ({
-  flex: { flex: 1 },
-  page: { paddingTop: TOP, paddingHorizontal: SIDE, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  head: { height: HEAD, flexDirection: 'row', alignItems: 'flex-start' },
-  date: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, marginBottom: 2, color: colors.textSecondary },
+  page: { paddingTop: TOP, paddingHorizontal: SIDE, gap: GAP, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  /** A folga até o primeiro cartão já conta o espaço entre eles. */
+  head: { minHeight: HEAD - GAP, gap: 2 },
+  date: { fontFamily: fonts.bodyMedium, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   question: { fontFamily: fonts.title, fontSize: 31, lineHeight: 38, letterSpacing: -0.3, color: colors.text },
-  ready: { height: 40, marginTop: 18, paddingHorizontal: 20, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.text },
-  readyText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.background },
-  more: { position: 'absolute' },
-  other: { borderRadius: CARD_RADIUS, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.line, backgroundColor: colors.card },
-  otherHalf: { padding: 14, gap: 12 },
-  otherRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, gap: 14 },
-  plus: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.text },
-  otherText: { fontFamily: fonts.title, fontSize: 20, lineHeight: 25, letterSpacing: -0.3, color: colors.text },
-  first: { paddingTop: 22, paddingHorizontal: SIDE, paddingBottom: 24, gap: 24, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  done: { paddingHorizontal: SIDE, paddingTop: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
+  card: { borderRadius: RADIUS, overflow: 'hidden', boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.4)' },
+  mark: { position: 'absolute' },
+  figure: { position: 'absolute' },
+  words: { position: 'absolute', left: 20, right: 0, gap: 4 },
+  /** No cartão grande o nome fica em cima: embaixo passam as anilhas e os pés do manequim. */
+  high: { top: 18 },
+  middle: { top: 0, bottom: 0, justifyContent: 'center' },
+  name: { fontFamily: fonts.title, letterSpacing: -0.3, color: colors.onColor },
+  line: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.onColor, opacity: 0.86 },
+  bloom: { position: 'absolute', pointerEvents: 'none' },
 }));
