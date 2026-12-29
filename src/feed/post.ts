@@ -94,6 +94,9 @@ export function readyToPost(activities: Activity[], type: PostType, now: number,
   });
 }
 
+/** O treino pronto entra sozinho no post, e só fica de fora se a pessoa tirou. Sem ele, o post não tem Ver treino. */
+export const goesInPost = (ready: Activity | undefined, removed: string[]): boolean => ready !== undefined && !removed.includes(ready.id);
+
 /** Tira os primeiros e os últimos metros, contados pelo caminho todo. Percurso curto demais some por inteiro. */
 export function trimSegments(segments: Point[][], trimM = HIDDEN_M): Point[][] {
   let walked = 0;

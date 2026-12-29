@@ -218,6 +218,7 @@
 | 29/12/2026 | Cada esporte tem a própria cor e o próprio boneco, com o gesto dele. | Cliente |
 | 29/12/2026 | A lista dos 17 esportes e o que cada um pergunta, a partir das regras de cada esporte. "Como foi" fica só com a pessoa e não vai para o post. | Proposta do desenvolvimento |
 | 29/12/2026 | Os outros esportes não entram na conta de músculos nem em O que treinar. Contam na sequência, no perfil e no tempo da Evolução. | Proposta do desenvolvimento |
+| 29/12/2026 | O treino das últimas 24 horas volta a entrar sozinho no Novo post, à vista e com "x" para tirar, como combinado em 22/12. Substitui a sugestão de 24/12: sem tocar nela, a foto saía sem o Ver treino. | Cliente pediu o Ver treino no post com foto; o jeito é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
