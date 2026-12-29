@@ -102,7 +102,7 @@ const formatOf = (modality: WorkoutModality | null) => (value: number) => {
   if (modality === null) return formatHours(value * 3600);
   if (modality === 'home' || modality === 'sport') return formatHours(value * 60);
   if (modality === 'crossfit') return `${decimal(value)} ${value === 1 ? 'WOD' : 'WODs'}`;
-  return `${decimal(value)} ${CHART[modality].unit}`;
+  return `${modality === 'gym' ? formatNumber(Math.round(value)) : decimal(value)} ${CHART[modality].unit}`;
 };
 
 /** Colunas do gráfico. Sem modalidade, é o tempo de todas, em horas; com uma, é a medida dela. */

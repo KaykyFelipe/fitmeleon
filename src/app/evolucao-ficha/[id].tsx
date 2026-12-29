@@ -41,9 +41,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
   const [now] = useState(() => new Date());
   const { color } = modalities[plan.modality];
   const { workouts, unit, change, exercises } = planProgress(plan, history);
-  // Em toneladas os números cabem dentro das barras.
-  const tons = unit === 'kg' && Math.max(0, ...workouts.map((w) => w.value)) >= 1000;
-  const measure = unit === 'rep.' ? 'Repetições' : tons ? 'Carga em toneladas' : 'Carga em kg';
+  const measure = unit === 'rep.' ? 'Repetições' : 'Carga em kg';
   const span = workouts.length > 1 ? `últimos ${workouts.length} treinos` : 'primeiro treino';
 
   return (
@@ -71,7 +69,7 @@ function Ready({ plan, history }: { plan: Plan; history: Activity[] }) {
                   bars={workouts.map((w) => ({
                     id: w.id,
                     value: w.value,
-                    text: tons ? formatNumber(w.value / 1000, 1, 1) : formatNumber(w.value),
+                    text: formatNumber(w.value),
                     day: `${w.at.getDate()}/${w.at.getMonth() + 1}`,
                     spoken: `${shortDate(w.at, now)}, ${amount(w.value, unit)}`,
                   }))}

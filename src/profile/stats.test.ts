@@ -34,12 +34,12 @@ test('corrida: a caminhada soma quilômetros; a pedalada só soma tempo', () => 
 
 test('academia: volume é repetições vezes carga', () => {
   const list = [at(1, { modality: 'gym', sets: [10, 5].map((reps) => ({ exercise: 'Supino', reps, weightKg: 100, record: false })) })];
-  assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['1,5 t', '30min', '2']);
+  assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['1.500 kg', '30min', '2']);
 });
 
 test('academia: drop-set soma volume, mas não é série nova', () => {
   const list = [at(1, { modality: 'gym', sets: [100, 80, 60].map((weightKg, i) => ({ exercise: 'Supino', reps: 10, weightKg, record: false, ...(i > 0 && { drop: true }) })) })];
-  assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['2,4 t', '30min', '1']);
+  assert.deepEqual(weekNumbers(list, 'gym', now).map((n) => n.value), ['2.400 kg', '30min', '1']);
 });
 
 test('crossfit conta recordes e casa conta calorias', () => {

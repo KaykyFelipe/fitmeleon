@@ -5,7 +5,7 @@ import {
 
 import { mix } from '@/theme';
 import { FLESH } from '@/components/workouts/body-map';
-import type { BodyArt, Face, Kit, Logo } from './kit';
+import type { BodyArt, Face, Kit } from './kit';
 
 /** As ferramentas de desenho dos modelos. As medidas são de um quadro de 1080 de largura. */
 
@@ -31,6 +31,9 @@ const SHADOWS = [
   { y: 3, sigma: 7, alpha: 0.55 },
   { y: 1, sigma: 1.5, alpha: 0.6 },
 ];
+
+/** As letras da logo, sem o brilho, e quanto ele passa de cada lado. A imagem tem os dois. */
+const LOGO = { width: 2000, height: 273, glow: 30 } as const;
 
 export const inkOf = (ink: Ink) => HEX[ink];
 
@@ -146,14 +149,15 @@ export function createBrush(canvas: SkCanvas, kit: Kit) {
   const picture = (source: SkImage, x: number, y: number, width: number, height: number, paint: SkPaint) =>
     canvas.drawImageRectOptions(source, Skia.XYWHRect(0, 0, source.width(), source.height()), Skia.XYWHRect(x, y, width, height), FilterMode.Linear, MipmapMode.Linear, paint);
 
-  const logoHeight = (name: Logo, width: number) => (width * kit.logos[name].height()) / kit.logos[name].width();
-  /** `only` pinta a logo inteira de uma cor. */
-  function logo(name: Logo, x: number, y: number, width: number, { shadow = false, only }: { shadow?: boolean; only?: string } = {}) {
+  const logoHeight = (width: number) => (width * LOGO.height) / LOGO.width;
+  /** A logo de neon. `width` é a das letras: o brilho passa um pouco para fora. `shadow`: escurece em volta, para ler em cima de qualquer foto. */
+  function logo(x: number, y: number, width: number, { shadow = false }: { shadow?: boolean } = {}) {
     const paint = Skia.Paint();
     paint.setAntiAlias(true);
-    if (shadow) paint.setImageFilter(Skia.ImageFilter.MakeDropShadow(0, 2, 4, 4, Skia.Color('rgba(0, 0, 0, 0.6)'), null));
-    if (only) paint.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(only), BlendMode.SrcIn));
-    picture(kit.logos[name], x, y, width, logoHeight(name, width), paint);
+    if (shadow) paint.setImageFilter(Skia.ImageFilter.MakeDropShadow(0, 2, 5, 5, Skia.Color('rgba(0, 0, 0, 0.6)'), null));
+    const scale = width / LOGO.width;
+    const glow = LOGO.glow * scale;
+    picture(kit.logo, x - glow, y - glow, width + glow * 2, LOGO.height * scale + glow * 2, paint);
   }
 
   /** Tubo de neon: sombra, halo largo, halo curto, vidro na cor e miolo quase branco. */

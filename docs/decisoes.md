@@ -251,6 +251,10 @@
 | 29/12/2026 | Todo mundo entra no Ranking sozinho, e quem não quiser desliga em Configurações. Substitui o Entrar no Ranking. O cliente foi avisado do risco com a LGPD: o nome aparece sem a pessoa ter autorizado antes. | Cliente |
 | 29/12/2026 | Para reduzir esse risco: um aviso na primeira vez, com o caminho para sair; a saída vale em qualquer celular; e treino vindo de um app de saúde não conta para o Ranking. | Proposta do desenvolvimento |
 | 29/12/2026 | A Política de Privacidade passa a explicar o Ranking: o que aparece, para quem, a entrada automática e como sair. Todos aceitam a versão nova ao abrir o app, e ninguém entra no Ranking antes disso. | Cliente |
+| 29/12/2026 | O volume de musculação aparece sempre em quilos, como "9.551 kg", e nunca em toneladas. | Cliente |
+| 29/12/2026 | Compartilhar treino usa a logo de neon nos oito modelos. No papel branco e no colorido, ela fica em uma faixa escura, para o brilho aparecer. | Cliente; a faixa é proposta do desenvolvimento |
+| 29/12/2026 | No Ranking, deslizar troca entre Geral e Seguindo. Geral passa a ser a primeira aba. | Cliente; a ordem é proposta do desenvolvimento |
+| 29/12/2026 | Os bonecos dos 17 esportes ganham de 48 a 96 quadros por gesto, no lugar de 32, para o movimento não parecer travado. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -44,7 +44,9 @@ export function WeekCard({ activities, now, only }: Props) {
         {weekNumbers(activities, modality, now).map((n) => (
           <View key={n.label} style={styles.number}>
             <Text style={styles.label}>{n.label}</Text>
-            <Text style={styles.value}>{n.value}</Text>
+            <Text style={styles.value} numberOfLines={1} adjustsFontSizeToFit>
+              {n.value}
+            </Text>
           </View>
         ))}
       </View>

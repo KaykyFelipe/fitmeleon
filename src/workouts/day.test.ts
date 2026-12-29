@@ -30,9 +30,9 @@ test('dia sem treino mostra zero no que o app mede e nada no que ele não sabe',
   assert.ok(dayDiscs([], 'gym', NOW).every((d) => d.share === 0));
 });
 
-test('musculação: soma os treinos do dia, em quilos ou toneladas', () => {
+test('musculação: soma os treinos do dia, em quilos', () => {
   assert.deepEqual(show([workout(at(22), { sets: load(60), calories: 300 })], 'gym'), ['Calorias 300 kcal', 'Carga 600 kg', 'Tempo 50 min']);
-  assert.deepEqual(show([workout(at(22), { sets: load(80) }), workout(at(22), { sets: load(75) })], 'gym'), ['Calorias null kcal', 'Carga 1,6 t', 'Tempo 1h40']);
+  assert.deepEqual(show([workout(at(22), { sets: load(80) }), workout(at(22), { sets: load(75) })], 'gym'), ['Calorias null kcal', 'Carga 1.550 kg', 'Tempo 1h40']);
 });
 
 test('corrida: ritmo de todas as corridas do dia juntas', () => {

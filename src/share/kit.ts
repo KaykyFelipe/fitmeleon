@@ -4,18 +4,14 @@ import { fontAssets, fonts } from '@/theme';
 import { BODY_ART } from '@/workouts/body-art';
 import type { Muscle, Side } from '@/workouts/muscles';
 
-/** As fontes, as logos e o manequim que o desenho usa. */
+/** As fontes, a logo e o manequim que o desenho usa. */
 
 export type Face = 'title' | 'titleMedium' | 'bodySemiBold' | 'bodyMedium';
-export type Logo = 'white' | 'black' | 'neon';
 export type BodyArt = { shape: SkImage; relief: SkImage; lit: { image: SkImage; level: number }[] };
-export type Kit = { faces: Record<Face, SkTypeface>; logos: Record<Logo, SkImage>; body: Partial<Record<Side, BodyArt>> };
+export type Kit = { faces: Record<Face, SkTypeface>; logo: SkImage; body: Partial<Record<Side, BodyArt>> };
 
-const LOGOS: Record<Logo, number> = {
-  white: require('@/assets/brand/fitmeleon-logotipo-branco.png'),
-  black: require('@/assets/brand/fitmeleon-logotipo.png'),
-  neon: require('@/assets/brand/fitmeleon-logotipo-neon.png'),
-};
+/** A de neon, a mesma do alto do Início. */
+const LOGO: number = require('@/assets/brand/fitmeleon-logotipo-neon.png');
 
 const must = <T>(value: T | null): T => {
   if (value === null) throw new Error('não deu para abrir uma peça do desenho');
@@ -24,13 +20,13 @@ const must = <T>(value: T | null): T => {
 const image = async (source: number) => must(await loadData(source, (data) => Skia.Image.MakeImageFromEncoded(data)));
 const face = async (name: Face) => must(await loadData(fontAssets[fonts[name]], (data) => Skia.Typeface.MakeFreeTypeFaceFromData(data)));
 
-let base: Promise<Pick<Kit, 'faces' | 'logos'>> | null = null;
+let base: Promise<Pick<Kit, 'faces' | 'logo'>> | null = null;
 
 async function loadBase() {
-  const [title, titleMedium, bodySemiBold, bodyMedium, white, black, neon] = await Promise.all([
-    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGOS.white), image(LOGOS.black), image(LOGOS.neon),
+  const [title, titleMedium, bodySemiBold, bodyMedium, logo] = await Promise.all([
+    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGO),
   ]);
-  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logos: { white, black, neon } };
+  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logo };
 }
 
 async function loadBody(side: Side, muscles: Map<Muscle, number>): Promise<BodyArt> {

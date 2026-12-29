@@ -66,7 +66,7 @@ test('o anexo não leva calorias, batimento nem o id do treino', () => {
 
 test('números de cada tipo', () => {
   const sets = Array.from({ length: 8 }, () => set('Remada', 10, 60));
-  assert.deepEqual(numbersOf(attachmentOf(activity({ sets }))).map((n) => n.value), ['4,8 t', '52min', '8']);
+  assert.deepEqual(numbersOf(attachmentOf(activity({ sets }))).map((n) => n.value), ['4.800 kg', '52min', '8']);
   const run = activity({ modality: 'run', durationS: 2632, run: { distanceM: 8200, elevationM: null } });
   assert.deepEqual(numbersOf(attachmentOf(run)).map((n) => n.value).slice(0, 2), ['8,2 km', `5'21"`]);
   const ride = activity({ modality: 'run', durationS: 3600, run: { kind: 'ride', distanceM: 25_000, elevationM: null } });

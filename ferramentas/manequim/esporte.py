@@ -212,5 +212,9 @@ def faixa(g,m):
 def fase(t,D,a,b): # quanto do trecho a→b já passou, com a volta do ciclo
     x=(t*D-a)%D; return x/((b-a)%D) if x<=(b-a)%D else None
 E={}
-def es(n,D,K,musc,gr=None,az=35,el=6,Q=32,**k): 
+def quantos(D):
+    """Quadros de uma volta de D segundos, em folhas de 16. Com menos de uns 25 por segundo, o gesto parece travar."""
+    return 48 if D<1.5 else 64 if D<2.6 else 80 if D<4 else 96
+def es(n,D,K,musc,gr=None,az=35,el=6,**k): 
+    Q=quantos(D)
     f=Gesto(D,K,**k); E[n]=dict(p=musc[0],s=musc[1:],D=D,Q=Q); ex(n,f,gr,az,el); moves.M[n].update(ciclo=Q,fino=24); E[n]['f']=f

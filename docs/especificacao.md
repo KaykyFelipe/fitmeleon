@@ -122,7 +122,7 @@ O desenho está em `docs/desenhos/menu-lateral.html`.
 
 ### Ranking
 O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias seguidos de treino.
-- **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
+- **Abas:** Geral e Seguindo, lado a lado. Deslizar para os lados ou tocar no nome troca de aba, e a barrinha acompanha o dedo. Abre em Geral. Nesta tela, o gesto de voltar do iPhone sai só da borda. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
 - **Entrar e sair:** todo mundo com uma sequência entra sozinho. Na primeira vez, um aviso diz "Você está no Ranking", com o botão Mudar. A chave **Aparecer no Ranking**, em Configurações → Privacidade, começa ligada. Desligar, ou tocar em Sair do Ranking, apaga na hora, e a pessoa não volta sozinha, nem em outro celular. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
@@ -201,7 +201,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão Treinos e o voltar do Android. A tela do tipo não tem botão no canto para isso. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
 - **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
 
-**Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento.
+**Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento. Na tela do esporte, o manequim faz o gesto inteiro, com 48 a 96 quadros por volta, conforme a duração dele.
 
 Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
 
@@ -405,6 +405,7 @@ A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde
 | Cartão | A ficha do app, inclinada |
 | Moldura | Contorno em neon em volta da foto, com os números embaixo |
 
+- **Logo:** a de neon, em todos. No Resumo e no Cartão ela fica em uma faixa escura, embaixo.
 - **Letra branca ou preta:** botão "Aa", na Lista, no Limpo e nos Números. Os outros têm fundo ou cor próprios.
 - **Salvar** guarda na galeria. O app pede só para salvar, nunca para ver as fotos. **Compartilhar** abre a lista de apps do celular. Nada é postado sozinho.
 - **Sem percurso:** a corrida usa o desenho do esporte no lugar.
@@ -415,7 +416,7 @@ A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde
 - **Período:** botão no canto do alto, com 4 semanas, 12 semanas ou 12 meses e a data em que cada um começa. Muda a tela toda, menos O que treinar e a Evolução por exercício. Semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
 - **Tempo de treino:** o total do período, em quantos dias, e quanto mudou sobre o período anterior. Enquanto não dá para comparar, mostra a média por semana, que conta a partir do primeiro treino da pessoa.
 - **Doze colunas:** semanas ou meses, empilhados por esporte, em horas. Em 4 semanas, as oito primeiras são de antes do período e ficam apagadas. De baixo para cima: Musculação, Crossfit, Corrida e Casa, para o roxo e o azul não se encostarem. Tocar numa coluna mostra o tempo dela e de cada esporte; tocar de novo volta ao total.
-- **Cartão por esporte:** a medida dele (toneladas, quilômetros, WODs ou minutos), quanto mudou e o caminho das 12 colunas. Tocar mostra só ele no número e no gráfico; "Ver todos" volta. Só aparece o esporte treinado no período ou no anterior. Quem só pedala vê os quilômetros da bicicleta; para quem também corre ou caminha, a pedalada fica fora da soma.
+- **Cartão por esporte:** a medida dele (quilos, quilômetros, WODs ou minutos), quanto mudou e o caminho das 12 colunas. Tocar mostra só ele no número e no gráfico; "Ver todos" volta. Só aparece o esporte treinado no período ou no anterior. Quem só pedala vê os quilômetros da bicicleta; para quem também corre ou caminha, a pedalada fica fora da soma.
 - **Comparação:** o período anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta. Distância e carga aparecem em porcentagem; o resto, e o que sairia de quase nada, em diferença. Sem verde nem vermelho: treinar menos pode ser o plano.
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), a mais longa de cada tipo (corrida, caminhada, pedalada, trilha e corrida em trilha) e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
 - **Músculos:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. Tocar num músculo leva aos exercícios dele. É um retrato do que foi feito, não uma recomendação.
@@ -487,7 +488,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Modalidade | Três números | Medida do gráfico |
 |---|---|---|
 | Corrida | Distância a pé, tempo, elevação | km a pé |
-| Musculação | Volume, tempo, séries | toneladas |
+| Musculação | Volume, tempo, séries | quilos |
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
 | Esportes | Vezes, tempo, quantos esportes diferentes | minutos |
