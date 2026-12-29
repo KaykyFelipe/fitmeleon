@@ -229,6 +229,8 @@
 | 29/12/2026 | A autorização dos dados do corpo pode ser retirada no app. | Cliente |
 | 29/12/2026 | Fica em Configurações, **Apagar dados do corpo**: pergunta antes, apaga silhueta, altura, metas, alergias e todos os pesos, e não dá para desfazer. | Proposta do desenvolvimento |
 | 29/12/2026 | Menu lateral aprovado em desenho e **ainda não feito no app**: a foto no canto do Início abre a cauda do camaleão em neon, com Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações. Também abre deslizando da esquerda para a direita. O desenho está em `docs/desenhos/menu-lateral.html`. | Cliente |
+| 29/12/2026 | Tela Conexões aprovada em desenho e **ainda não feita no app**: cabos de neon ligam cada fonte à logo. O cartão de cima muda com o celular: Apple Saúde no iPhone, Samsung Health no Samsung e o contador de passos nos demais. Embaixo, Strava, Garmin Connect e importar do Hevy. O desenho está em `docs/desenhos/conexoes.html`. | Cliente |
+| 29/12/2026 | Conexões, limites a respeitar: o Strava só deixa mostrar os dados dele para a própria pessoa, então esses treinos não vão para o feed nem para o Ranking; o Garmin depende de aprovação como empresa; o Hevy entra pelo arquivo exportado; o Samsung Health continua chegando pelo Health Connect. Começar pelo cartão do celular e pelo Hevy. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
