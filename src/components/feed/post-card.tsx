@@ -232,8 +232,8 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
           words
         )}
         {(photos.length > 0 || route.length > 0) && (
-          <View ref={media} style={styles.media} collapsable={false}>
-            <PostMedia route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} away={away} />
+          <View style={styles.media}>
+            <PostMedia box={media} route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} away={away} />
           </View>
         )}
         <View style={styles.actions}>

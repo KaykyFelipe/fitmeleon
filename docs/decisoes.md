@@ -212,6 +212,7 @@
 | 28/12/2026 | Descanso de 3 dias para os músculos grandes e de 2 para os outros, menor quando o treino é leve. Sem treino por 7 dias, o músculo conta como em falta, porque a recomendação é treinar cada um duas vezes por semana. | Cliente, a partir da proposta do desenvolvimento |
 | 28/12/2026 | Quem esquece a senha recupera a conta por um link no e-mail, em Entrar. Em Configurações, dá para trocar a senha, e quem só entra com o Google cria a primeira pelo mesmo link. O app não diz se um e-mail tem conta. | Cliente pediu a recuperação e a troca |
 | 28/12/2026 | Entrar com o Google e com a Apple chega ao celular agora, e não mais na etapa 6. O Google entra primeiro no Android. No iPhone, os dois ficam prontos no código e aparecem quando houver conta paga da Apple. | Cliente pediu; a ordem é uma proposta apresentada junto |
+| 28/12/2026 | A foto do post aparece sempre inteira, sem corte, como nas redes sociais. Antes, a de Stories era cortada para caber em 4:5. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

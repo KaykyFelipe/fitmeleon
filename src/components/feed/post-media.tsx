@@ -1,10 +1,11 @@
 import { Image } from 'expo-image';
-import { useRef, useState, type ComponentRef } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
 import { Pressable } from '@/components/pressable';
+import { PHOTO_GAP, TALLEST, wholePhotos } from '@/feed/photo-size';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { mix, TIME, useTheme } from '@/theme';
@@ -13,6 +14,8 @@ import type { Frame } from '@/components/hold/lift';
 type Picture = { url: string; width: number; height: number };
 type Tapped = (run?: () => void) => (() => void) | undefined;
 type Props = {
+  /** O quadro na tela: ele pode ser mais estreito que o post. */
+  box?: RefObject<ComponentRef<typeof View> | null>;
   route: string[];
   photos: Picture[];
   color: string;
@@ -29,28 +32,34 @@ const MAP_RATIO = 1.8;
 export const RADIUS = 15;
 
 /** O quadro do post: a foto inteira, sem nada por cima, ou o mapa do percurso. */
-export function PostMedia({ route, photos, color, width: known = 0, tapped, onPhoto, away = null }: Props) {
+export function PostMedia({ box, route, photos, color, width: known = 0, tapped, onPhoto, away = null }: Props) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(known);
+  const tallest = useWindowDimensions().height * TALLEST;
   if (photos.length === 0 && route.length === 0) return null;
-  // De retrato 4:5 a paisagem 16:10: foto muito comprida não toma a tela inteira.
-  const ratio = photos.length > 1 ? 1.25 : photos[0] ? Math.min(1.6, Math.max(0.8, photos[0].width / photos[0].height)) : MAP_RATIO;
-  const height = Math.round(width / ratio);
+  const sizes = width > 0 ? wholePhotos(photos, width, tallest, PHOTO_GAP) : [];
+  const height = sizes[0]?.height ?? Math.round(width / MAP_RATIO);
+  // Foto estreita, quadro estreito: segurar, apertar e os cantos redondos seguem a foto, e não a coluna.
+  const wide = sizes.length > 0 ? sizes.reduce((all, s) => all + s.width, PHOTO_GAP * (sizes.length - 1)) : '100%';
   // Atrás de foto não vai cor: ela apareceria na beirada ao apertar, e piscaria na cópia que ainda não carregou.
   const ground = photos.length > 0 ? (known > 0 ? 'transparent' : colors.card) : mix(color, colors.background, 0.86);
   return (
-    <View style={[styles.frame, { backgroundColor: ground, height: height || 180 }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
-      {photos.length > 0
-        ? photos.map((p, i) => (
-            <Thumb key={p.url} url={p.url} still={known > 0} away={away === i} tapped={tapped} label={photos.length > 1 ? `Foto ${i + 1} do post` : 'Foto do post'} onOpen={(from) => onPhoto?.(i, from)} />
-          ))
-        : width > 0 && <RoutePhoto still={known > 0} route={route} color={color} width={width} height={height} />}
+    <View style={styles.room} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View ref={box} style={[styles.frame, { backgroundColor: ground, width: wide, height: height || 180 }]} collapsable={false}>
+        {photos.length > 0
+          ? photos.map((p, i) => (
+              <Thumb key={p.url} url={p.url} width={sizes[i]?.width} still={known > 0} away={away === i} tapped={tapped} label={photos.length > 1 ? `Foto ${i + 1} do post` : 'Foto do post'} onOpen={(from) => onPhoto?.(i, from)} />
+            ))
+          : width > 0 && <RoutePhoto still={known > 0} route={route} color={color} width={width} height={height} />}
+      </View>
     </View>
   );
 }
 
 type ThumbProps = {
   url: string;
+  /** Antes de saber a largura do post, elas dividem o quadro. */
+  width: number | undefined;
   label: string;
   /** Cópia de uma foto que já está na tela: aparece pronta, sem clarear. */
   still: boolean;
@@ -61,7 +70,7 @@ type ThumbProps = {
 };
 
 /** Uma foto do post. Tocar abre ela, e não o post. Quem cuida de segurar é `Held`. */
-function Thumb({ url, label, still, away, tapped = (run) => run, onOpen }: ThumbProps) {
+function Thumb({ url, width, label, still, away, tapped = (run) => run, onOpen }: ThumbProps) {
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const press = useSharedValue(0);
@@ -73,7 +82,7 @@ function Thumb({ url, label, still, away, tapped = (run) => run, onOpen }: Thumb
       onOpen({ x, y, width, height });
     });
   return (
-    <View ref={box} style={styles.fill} collapsable={false}>
+    <View ref={box} style={width === undefined ? styles.fill : { width }} collapsable={false}>
       <Pressable
         style={styles.fill}
         onPress={() => tapped(open)?.()}
@@ -93,5 +102,6 @@ function Thumb({ url, label, still, away, tapped = (run) => run, onOpen }: Thumb
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   away: { opacity: 0 },
-  frame: { width: '100%', borderRadius: RADIUS, overflow: 'hidden', flexDirection: 'row', gap: 3 },
+  room: { width: '100%' },
+  frame: { borderRadius: RADIUS, overflow: 'hidden', flexDirection: 'row', gap: PHOTO_GAP },
 });

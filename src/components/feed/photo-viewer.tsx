@@ -13,6 +13,7 @@ import { ClosedGlass } from '@/components/glass';
 import { HiddenLogo } from '@/components/hidden-logo';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
+import { besides, PHOTO_GAP } from '@/feed/photo-size';
 import { labelOf, timeAgo, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -30,9 +31,8 @@ import { workoutIcon } from './workout-chip';
 /** Quanto puxar a foto para ela voltar ao post, e quanto empurrar para o lado para trocar de foto. */
 const LET_GO = 90;
 const TURN = 60;
-/** Espaço entre uma foto e outra, e entre elas no quadro do post. */
+/** Espaço entre uma foto e outra. */
 const GAP = 16;
-const THUMB_GAP = 3;
 const ZOOM = 2.5;
 const MAX_ZOOM = 4;
 /** O fundo é preto nos dois modos, então as cores são sempre as do escuro. */
@@ -95,13 +95,14 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const axis = useSharedValue<'' | 'x' | 'y'>('');
 
   // A foto fica no espaço livre acima dos botões. A comprida demais usa a tela toda, e eles passam por cima dela.
+  const thumbs = besides(from, post.photos, first, PHOTO_GAP);
   const places = post.photos.map((p, i) => {
     const ratio = p.width > 0 && p.height > 0 ? p.width / p.height : from.width / from.height;
     const width = Math.min(window.width, window.height * ratio);
     const height = width / ratio;
     const free = window.height - insets.top - (foot ?? 0);
     return {
-      from: { ...from, x: from.x + (i - first) * (from.width + THUMB_GAP) },
+      from: thumbs[i],
       to: { x: (window.width - width) / 2, y: height <= free ? insets.top + (free - height) / 2 : (window.height - height) / 2, width, height },
       covered: height > free,
     };

@@ -83,9 +83,12 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label
   const dragged = useSharedValue(false);
 
   // O conteúdo é desenhado na largura que tinha na lista e só encolhe ou cresce: nenhuma palavra muda de linha no caminho.
-  const width = room.right - room.left;
-  const size = width / drawn;
   const first = frame.width / drawn;
+  const widest = (room.right - room.left) / drawn;
+  // A foto cresce até onde cabe inteira, com as opções embaixo. O post pode ser cortado: ele continua ao abrir.
+  const size = bare ? Math.min(widest, (room.bottom - room.top - menu.height - GAP) / (frame.height / first)) : widest;
+  const right = menu.left > room.left + 1;
+  const left = right ? room.right - drawn * size : room.left;
 
   useEffect(() => {
     if (!placed) return;
@@ -106,7 +109,6 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label
     const under = next.top + next.height + GAP;
     onPlace({ left: menu.left, top: under, width: menu.width, height: menu.height }, { x: right ? room.right - 34 : room.left + 34, y: under });
   };
-  const right = menu.left > room.left + 1;
 
   const letGo = (far: boolean, picked: number) => {
     if (picked >= 0) {
@@ -191,7 +193,7 @@ export function Lift({ lifted, room, menu, onPlace, leave, hover, options, label
       // Voltando, ele se desfaz em cima do post, que já está lá embaixo.
       opacity: place.get() === null ? 0 : reduce ? open.get() * away : Math.min(1, away * 2.4),
       // O lugar também vai por aqui: mudar `left` e `top` a cada quadro faria o Android calcular a tela inteira de novo.
-      transform: [{ translateX: between(frame.x, room.left) }, { translateY: between(frame.y, top.get()) }, { scale }],
+      transform: [{ translateX: between(frame.x, left) }, { translateY: between(frame.y, top.get()) }, { scale }],
     };
   });
 

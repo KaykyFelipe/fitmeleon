@@ -23,6 +23,7 @@ import { useAuthor } from '@/feed/author';
 import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
 import { pickPhotos, takePhoto, type LocalPhoto } from '@/feed/photos';
+import { wholePhotos } from '@/feed/photo-size';
 import { attachmentOf, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
@@ -44,6 +45,7 @@ const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string
 const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 const SIDE = 16;
 const GAP = 12;
+const PHOTOS_GAP = 8;
 
 /** Uma cor do dia. A escolhida cresce e ganha o anel branco; as outras ficam mais apagadas. */
 function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () => void }) {
@@ -67,14 +69,6 @@ function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () 
   );
 }
 
-/** A foto inteira cabe no quadro: a altura manda, e a largura acompanha. */
-function photoSize(p: LocalPhoto, total: number, room: number, tallest: number) {
-  if (total > 1) return { width: (room - 8) / 2, height: Math.min(tallest, (room - 8) / 1.6) };
-  const ratio = Math.min(1.6, Math.max(0.8, p.width / p.height));
-  const height = Math.min(tallest, room / ratio);
-  return { width: height * ratio, height };
-}
-
 /** Novo post: a tela inteira pega a cor do que a pessoa fez, como um camaleão. */
 export default function NovoPostScreen() {
   const { colors, lift, modalities } = useTheme();
@@ -83,7 +77,8 @@ export default function NovoPostScreen() {
   const insets = useSafeAreaInsets();
   const reduce = useReduceMotion();
   const typing = useKeyboardOpen();
-  const width = Math.min(useWindowDimensions().width, 560);
+  const window = useWindowDimensions();
+  const width = Math.min(window.width, 560);
   /** `treino`: o que a pessoa escolheu no perfil, de qualquer dia. */
   const { tipo, treino } = useLocalSearchParams<{ tipo?: string; treino?: string }>();
   const { user } = useAuth();
@@ -200,8 +195,9 @@ export default function NovoPostScreen() {
   const when = (at: Date) => `${relativeDay(at, new Date(opened)).toLowerCase()}, ${clock(at)}`;
 
   // A foto se ajusta para o post inteiro caber acima do teclado.
-  const tallest = typing ? 170 : 280;
+  const tallest = typing ? 170 : Math.max(280, window.height / 2);
   const room = width - SIDE * 2 - FACE - GAP;
+  const sizes = wholePhotos(photos, room, tallest, PHOTOS_GAP);
   const { icon, label: who } = AUDIENCE[audience];
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
@@ -291,7 +287,7 @@ export default function NovoPostScreen() {
           {photos.length > 0 && (
             <View style={styles.photos}>
               {photos.map((p, i) => (
-                <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, photoSize(p, photos.length, room, tallest)]}>
+                <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, sizes[i]]}>
                   <Image source={p.uri} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`Foto ${i + 1}`} />
                   <Tap style={styles.drop} onPress={() => setPhotos(photos.filter((x) => x !== p))} accessibilityLabel={`Tirar a foto ${i + 1}`}>
                     <MaterialCommunityIcons name="close" size={18} color={colors.text} />
@@ -409,7 +405,7 @@ const useStyles = themed(({ colors }) => ({
   when: { flexShrink: 0, fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   mapRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   safe: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
-  photos: { flexDirection: 'row', gap: 8 },
+  photos: { flexDirection: 'row', gap: PHOTOS_GAP },
   photo: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.card },
   drop: { alignSelf: 'flex-end', margin: 6, width: MIN_TOUCH - 8, height: MIN_TOUCH - 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.7)' },
   foot: { ...column },

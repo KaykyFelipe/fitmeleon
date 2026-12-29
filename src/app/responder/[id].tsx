@@ -2,7 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
@@ -15,12 +15,19 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
+import { wholePhotos } from '@/feed/photo-size';
 import { MAX_COMMENT, numbersOf, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+
+const SIDE = 16;
+const GAP = 12;
+const PHOTOS_GAP = 6;
+/** Pequena, para a resposta caber acima do teclado. */
+const PHOTO_HEIGHT = 110;
 
 /** Responder a um post ou, com `c`, a um comentário dele: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
 export default function ReplyScreen() {
@@ -29,6 +36,7 @@ export default function ReplyScreen() {
   const card = useCard();
   const { id, c, texto } = useLocalSearchParams<{ id: string; c?: string; texto?: string }>();
   const insets = useSafeAreaInsets();
+  const room = Math.min(useWindowDimensions().width, 560) - SIDE * 2 - AVATAR - GAP;
   const { user } = useAuth();
   const demo = useDemo();
   const uid = user?.uid;
@@ -62,6 +70,7 @@ export default function ReplyScreen() {
   const target = found && (c ? to : found);
   const color = found ? modalities[found.type].color : colors.action;
   const light = lift(color, 0.18);
+  const sizes = wholePhotos(found?.photos ?? [], room, PHOTO_HEIGHT, PHOTOS_GAP);
   const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);
 
   const send = async () => {
@@ -140,7 +149,7 @@ export default function ReplyScreen() {
               {!to && found.photos.length > 0 && (
                 <View style={styles.photos}>
                   {found.photos.map((p, i) => (
-                    <Image key={p.url} source={p.url} style={[styles.photo, { aspectRatio: Math.min(1.6, Math.max(0.8, p.width / p.height)) }]} contentFit="cover" accessibilityLabel={`Foto ${i + 1} do post`} />
+                    <Image key={p.url} source={p.url} style={[styles.photo, sizes[i]]} contentFit="cover" accessibilityLabel={`Foto ${i + 1} do post`} />
                   ))}
                 </View>
               )}
@@ -205,8 +214,8 @@ const useStyles = themed(({ colors }) => ({
   sendText: { fontFamily: fonts.title, fontSize: 14.5, lineHeight: 19, color: colors.onColor },
   loading: { marginTop: 60 },
   gone: { marginTop: 48, textAlign: 'center' },
-  content: { ...column, paddingHorizontal: 16, paddingTop: 10, paddingBottom: 16 },
-  row: { flexDirection: 'row', gap: 12 },
+  content: { ...column, paddingHorizontal: SIDE, paddingTop: 10, paddingBottom: 16 },
+  row: { flexDirection: 'row', gap: GAP },
   side: { width: AVATAR, alignItems: 'center' },
   wire: { flex: 1, minHeight: 20, marginVertical: 9 },
   post: { flex: 1, minWidth: 0, paddingBottom: 20 },
@@ -214,8 +223,8 @@ const useStyles = themed(({ colors }) => ({
   name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: colors.text },
   time: { fontFamily: fonts.body, color: colors.textSecondary },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
-  photos: { flexDirection: 'row', gap: 6, marginTop: 8 },
-  photo: { height: 110, borderRadius: 12, backgroundColor: colors.card },
+  photos: { flexDirection: 'row', gap: PHOTOS_GAP, marginTop: 8 },
+  photo: { borderRadius: 12, backgroundColor: colors.card },
   numbers: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.soft, marginTop: 6 },
   to: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary, marginTop: 10 },
   input: { flex: 1, minHeight: 40, padding: 0, paddingTop: 8, fontFamily: fonts.body, fontSize: 18, lineHeight: 24, color: colors.text, textAlignVertical: 'top' },
