@@ -1,6 +1,7 @@
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
+  getAdditionalUserInfo,
   onAuthStateChanged,
   reauthenticateWithCredential,
   sendPasswordResetEmail,
@@ -23,10 +24,12 @@ type AuthState = {
   user: User | null;
   /** Situação do aceite dos termos da pessoa logada. */
   terms: TermsStatus;
+  /** Tem conta, mas ainda não fez o cadastro: entrou com o Google ou a Apple sem ter conta, ou parou no meio. */
+  newcomer: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
-  /** Com o Google ou a Apple. Quem desiste no meio não recebe erro. */
-  signInWith: (which: keyof typeof logins) => Promise<void>;
+  /** Com o Google ou a Apple. Quem desiste no meio não recebe erro. Diz se a conta nasceu agora. */
+  signInWith: (which: keyof typeof logins) => Promise<boolean>;
   /** Manda o link que cria uma senha nova. Não diz se o e-mail tem conta, para ninguém descobrir quem usa o app. */
   sendPasswordLink: (email: string) => Promise<void>;
   /** Só para quem já tem senha. Os outros aparelhos saem da conta. */
@@ -46,7 +49,7 @@ const AuthContext = createContext<AuthState | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(isFirebaseConfigured);
-  const [termsOf, setTermsOf] = useState<{ uid: string; status: TermsStatus } | null>(null);
+  const [termsOf, setTermsOf] = useState<{ uid: string; status: TermsStatus; newcomer: boolean } | null>(null);
   const uid = user?.uid;
 
   useEffect(() => {
@@ -59,21 +62,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!uid) return;
-    return watchTerms(uid, (status) => setTermsOf({ uid, status }));
+    return watchTerms(uid, (status, newcomer) => setTermsOf({ uid, status, newcomer }));
   }, [uid]);
 
+  // O aceite de uma conta nunca vale para outra.
+  const mine = termsOf?.uid === uid ? termsOf : null;
   const value: AuthState = {
     loading,
     user,
-    // O aceite de uma conta nunca vale para outra.
-    terms: termsOf && termsOf.uid === uid ? termsOf.status : 'loading',
+    terms: mine?.status ?? 'loading',
+    newcomer: mine !== null && mine.newcomer && mine.status !== 'accepted',
     signIn: async (email, password) => {
       await signInWithEmailAndPassword(firebase().auth, email.trim(), password);
     },
     signUp: async (email, password) => {
       await createUserWithEmailAndPassword(firebase().auth, email.trim(), password);
     },
-    signInWith: (which) => logins[which].signIn(firebase().auth),
+    signInWith: async (which) => {
+      const entered = await logins[which].signIn(firebase().auth);
+      return entered !== null && getAdditionalUserInfo(entered)?.isNewUser === true;
+    },
     sendPasswordLink: async (email) => {
       try {
         await sendPasswordResetEmail(firebase().auth, email.trim());

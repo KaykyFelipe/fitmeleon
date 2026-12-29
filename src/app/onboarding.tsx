@@ -11,11 +11,12 @@ import { Glow } from '@/components/onboarding/glow';
 import { DirectionContext } from '@/components/onboarding/reveal';
 import { StepContext } from '@/components/onboarding/step';
 import { BirthStep, CommunityStep, NameStep, SexStep, SourceStep, StreakStep } from '@/components/onboarding/steps/about';
-import { BodyConsentStep, GoalStep, HeightStep, PaceStep, ProjectionStep, ShapeStep, TargetStep, WeightStep } from '@/components/onboarding/steps/body';
+import { GoalStep, HeightStep, PaceStep, ProjectionStep, ShapeStep, TargetStep, WeightStep } from '@/components/onboarding/steps/body';
 import { AccountStep, HealthStep, NotificationsStep } from '@/components/onboarding/steps/finish';
 import { DietStep, MealsStep } from '@/components/onboarding/steps/food';
 import { ActivityStep, LevelStep, ModalitiesStep, MusclesStep, PlaceStep, RoutineStep } from '@/components/onboarding/steps/training';
 import { Pressable } from '@/components/pressable';
+import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useDraft } from '@/onboarding/draft';
 import { canContinue, FIRST_STEP, isChapter, nextStep, previousStep, progress, visibleSteps, type Answers, type StepId } from '@/onboarding/flow';
@@ -29,7 +30,6 @@ const SCREENS: Partial<Record<StepId, ComponentType>> = {
   sequencia: StreakStep,
   comunidade: CommunityStep,
   objetivo: GoalStep,
-  'corpo-aceite': BodyConsentStep,
   biotipo: ShapeStep,
   altura: HeightStep,
   peso: WeightStep,
@@ -72,6 +72,7 @@ function Flow() {
   const router = useRouter();
   const reduce = useReduceMotion();
   const { answers, step: saved, update, goTo } = useDraft();
+  const { user, signOut } = useAuth();
   const [today] = useState(() => new Date());
   const [direction, setDirection] = useState<1 | -1>(1);
   const leaving = useRef(false);
@@ -115,6 +116,8 @@ function Flow() {
   const back = () => {
     const target = previousStep(step, answers);
     if (target) move(target, -1);
+    // Já conectada, sair do cadastro é sair da conta.
+    else if (user) void signOut();
     else if (router.canGoBack()) router.back();
     else router.replace('/boas-vindas');
   };

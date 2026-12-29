@@ -1,4 +1,5 @@
-import { collection, doc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { collection, doc, getDocsFromServer, limit, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 
 import { LEGAL_VERSION } from '@/legal/documents';
 import type { HealthPart } from '@/lib/steps/types';
@@ -18,19 +19,65 @@ const PURPOSES = ['termos', 'privacidade', 'maior_de_18'] as const;
 const consentDoc = (uid: string, purpose: (typeof PURPOSES)[number]) =>
   doc(firebase().db, 'users', uid, 'consents', `${purpose}_${LEGAL_VERSION}`);
 
-/** Os três registros são gravados juntos, então basta acompanhar o dos termos. */
-export function watchTerms(uid: string, onChange: (status: TermsStatus) => void) {
-  return onSnapshot(
-    consentDoc(uid, 'termos'),
-    { includeMetadataChanges: true },
-    (snapshot) => {
-      // Espera o servidor confirmar a gravação antes de liberar o app.
-      if (snapshot.metadata.hasPendingWrites) return;
-      if (snapshot.exists()) onChange('accepted');
-      else onChange(snapshot.metadata.fromCache ? 'unavailable' : 'pending');
-    },
-    () => onChange('unavailable'),
-  );
+/** Quem já aceitou esta versão neste aparelho. Com isso, o app abre na hora e também sem internet, em vez de pedir o aceite de novo. */
+const KEY = 'fitmeleon.aceite';
+const mark = (uid: string) => `${uid} ${LEGAL_VERSION}`;
+const acceptedHere = (uid: string) => AsyncStorage.getItem(KEY).then((saved) => saved === mark(uid)).catch(() => false);
+
+/** Nunca aceitou nenhuma versão: a conta acabou de nascer, ou a pessoa parou no meio do cadastro. */
+async function neverAccepted(uid: string): Promise<boolean> {
+  const found = await getDocsFromServer(query(collection(firebase().db, 'users', uid, 'consents'), where('purpose', '==', 'termos'), limit(1)));
+  return found.empty;
+}
+
+/**
+ * Os três registros são gravados juntos, então basta acompanhar o dos termos.
+ * `newcomer`: ainda não fez o cadastro. Serve para quem entra com o Google ou a Apple sem ter conta.
+ */
+export function watchTerms(uid: string, onChange: (status: TermsStatus, newcomer: boolean) => void) {
+  let alive = true;
+  let remembered = false;
+  let newcomer: boolean | null = null;
+  let stop = () => {};
+  const tell = (status: TermsStatus) => {
+    if (alive) onChange(status, newcomer === true);
+  };
+  const missing = async () => {
+    remembered = false;
+    AsyncStorage.removeItem(KEY).catch(() => {});
+    try {
+      newcomer ??= await neverAccepted(uid);
+      tell('pending');
+    } catch {
+      tell('unavailable');
+    }
+  };
+  void acceptedHere(uid).then((here) => {
+    if (!alive) return;
+    remembered = here;
+    if (here) tell('accepted');
+    stop = onSnapshot(
+      consentDoc(uid, 'termos'),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        // Espera o servidor confirmar a gravação antes de liberar o app.
+        if (snapshot.metadata.hasPendingWrites) return;
+        if (snapshot.exists()) {
+          remembered = true;
+          AsyncStorage.setItem(KEY, mark(uid)).catch(() => {});
+          tell('accepted');
+        } else if (!snapshot.metadata.fromCache) void missing();
+        else if (!remembered) tell('unavailable');
+      },
+      () => {
+        if (!remembered) tell('unavailable');
+      },
+    );
+  });
+  return () => {
+    alive = false;
+    stop();
+  };
 }
 
 export async function acceptTerms(uid: string) {

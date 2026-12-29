@@ -16,7 +16,10 @@ export type Answers = {
   sex: Sex | null;
   source: string | null;
   goal: Goal | null;
-  /** Aceite para perguntar sobre corpo e alergias (dado sensível). null = ainda não respondeu. */
+  /**
+   * Autorização para guardar corpo e alergias (dado sensível). Vale ao responder à silhueta ou à altura, com o aviso na própria tela.
+   * `null`: ainda não chegou lá. `false`: preferiu não informar.
+   */
   bodyConsent: boolean | null;
   bodyShape: number | null;
   heightCm: number;
@@ -74,7 +77,7 @@ export const EMPTY_ANSWERS: Answers = {
 
 const ALL_STEPS = [
   'cap-comeco', 'nome', 'aniversario', 'sexo', 'origem', 'sequencia', 'comunidade',
-  'cap-objetivo', 'objetivo', 'corpo-aceite', 'biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao',
+  'cap-objetivo', 'objetivo', 'biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao',
   'cap-treino', 'modalidades', 'experiencia', 'musculos', 'rotina', 'local', 'dia-a-dia',
   'cap-prato', 'refeicoes', 'alimentacao',
   'avisos', 'saude', 'conta',
@@ -84,13 +87,14 @@ export const FIRST_STEP: StepId = ALL_STEPS[0];
 
 export const isChapter = (step: StepId) => step.startsWith('cap-');
 
-const BODY_STEPS: StepId[] = ['biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao'];
+/** Somem para quem prefere não informar. A silhueta e a altura ficam: é nelas que a pessoa muda de ideia. */
+const BODY_STEPS: StepId[] = ['peso', 'meta', 'ritmo', 'projecao'];
 
 export function visibleSteps(a: Answers): StepId[] {
   const range = targetRange(a);
   const hasTarget = range !== null && a.targetKg !== null && a.targetKg !== a.weightKg;
   return ALL_STEPS.filter((step) => {
-    if (BODY_STEPS.includes(step) && a.bodyConsent !== true) return false;
+    if (BODY_STEPS.includes(step) && a.bodyConsent === false) return false;
     if (step === 'meta') return range !== null;
     if (step === 'ritmo' || step === 'projecao') return hasTarget;
     // Só corrida: não faz sentido escolher músculos.
@@ -131,6 +135,22 @@ export function ageOn(birth: BirthDate, today: Date): number {
 }
 
 export const MIN_AGE = 18;
+
+// ---------- Tempo de treino ----------
+
+/** De 10 em 10 minutos, até 3 horas. */
+export const DURATIONS = Array.from({ length: 18 }, (_, i) => (i + 1) * 10);
+export const durationIndex = (minutes: number) => clamp(Math.round(minutes / 10) - 1, { min: 0, max: DURATIONS.length - 1 });
+export function durationText(minutes: number): string {
+  const [h, m] = [Math.floor(minutes / 60), minutes % 60];
+  return [h > 0 && `${h} h`, m > 0 && `${m} min`].filter(Boolean).join(' ');
+}
+
+/** Respostas guardadas no aparelho, talvez por uma versão antiga do app: completa os campos novos e acerta o tempo, que antes podia ser 45. */
+export function restore(saved: Partial<Answers>): Answers {
+  const answers = { ...EMPTY_ANSWERS, ...saved };
+  return { ...answers, minutes: DURATIONS[durationIndex(answers.minutes)] ?? EMPTY_ANSWERS.minutes };
+}
 
 // ---------- Peso: limites de segurança ----------
 
@@ -217,7 +237,7 @@ export function canContinue(step: StepId, a: Answers, today: Date): boolean {
 
 // ---------- O que vai para a conta ----------
 
-/** Separa as respostas em dois documentos privados. Os dados do corpo só existem com o aceite. */
+/** Separa as respostas em dois documentos privados. Os dados do corpo só existem com a autorização. */
 export function answersToSave(a: Answers) {
   const steps = visibleSteps(a);
   const general = {

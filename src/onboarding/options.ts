@@ -56,8 +56,6 @@ export const WEEK = [
   { letter: 'S', name: 'Sexta' }, { letter: 'S', name: 'Sábado' }, { letter: 'D', name: 'Domingo' },
 ];
 
-export const DURATIONS = [30, 45, 60, 90];
-
 export const PLACES: Option[] = [
   { value: 'academia', label: 'Academia completa', icon: 'weight-lifter' },
   { value: 'casa_pesos', label: 'Em casa, com pesos', icon: 'dumbbell' },

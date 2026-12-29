@@ -218,6 +218,11 @@
 | 29/12/2026 | Cada esporte tem a própria cor e o próprio boneco, com o gesto dele. | Cliente |
 | 29/12/2026 | A lista dos 17 esportes e o que cada um pergunta, a partir das regras de cada esporte. "Como foi" fica só com a pessoa e não vai para o post. | Proposta do desenvolvimento |
 | 29/12/2026 | Os outros esportes não entram na conta de músculos nem em O que treinar. Contam na sequência, no perfil e no tempo da Evolução. | Proposta do desenvolvimento |
+| 29/12/2026 | O cadastro não pergunta mais "Posso perguntar sobre o seu corpo?": as perguntas vêm direto. | Cliente |
+| 29/12/2026 | No lugar da tela, um aviso curto junto da pergunta diz que responder autoriza a guardar os dados do corpo, porque a LGPD pede consentimento específico. Um advogado deve confirmar o texto. | Proposta do desenvolvimento |
+| 29/12/2026 | Tempo de treino em roda, de 10 em 10 minutos, até 3 horas. | Cliente |
+| 29/12/2026 | Criar conta com o Google e, no iPhone, com a Apple. Quem tenta entrar por eles sem ter conta cai no começo do cadastro. | Cliente |
+| 29/12/2026 | A conta fica sempre salva no aparelho, em qualquer jeito de entrar. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

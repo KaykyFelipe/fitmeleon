@@ -14,7 +14,7 @@ import { Notices } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { FORCE_MOTION, useReduceMotion } from '@/lib/motion';
-import { DraftProvider } from '@/onboarding/draft';
+import { DraftProvider, useDraft } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
 import { fontAssets, loadAppearance, type Theme, useTheme } from '@/theme';
 // Só por importar: o GPS entrega os pontos da corrida mesmo quando o sistema abre o app sem tela.
@@ -32,14 +32,15 @@ const navigation = ({ dark, colors }: Theme) => {
 
 function RootNavigator({ onReady }: { onReady: () => void }) {
   const { colors } = useTheme();
-  const { user, loading, terms } = useAuth();
+  const { user, loading, terms, newcomer } = useAuth();
+  const { loaded, finished } = useDraft();
   const [fontsLoaded] = useFonts(fontAssets);
   useSaveOnboarding();
   const [painted, setPainted] = useState(false);
   useEffect(() => {
     loadAppearance().then(() => setPainted(true));
   }, []);
-  const ready = painted && fontsLoaded && !loading && !(user && terms === 'loading');
+  const ready = painted && fontsLoaded && !loading && loaded && !(user && terms === 'loading');
 
   useEffect(() => {
     if (ready) onReady();
@@ -49,13 +50,15 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
 
   // Sem Firebase configurado, as abas abrem com um aviso no Perfil, para dar para ver o visual.
   const signedIn = !isFirebaseConfigured || Boolean(user);
-  const mustAccept = Boolean(user) && terms !== 'accepted';
+  // Entrou com o Google ou a Apple sem ter conta: faz o cadastro já conectada, e só depois aceita os termos.
+  const joining = newcomer && !finished;
+  const mustAccept = Boolean(user) && terms !== 'accepted' && !joining;
   // Sem um destino explícito, o Expo Router pode cair nos textos legais, que ficam sempre liberados.
-  const entry = !signedIn ? 'boas-vindas' : mustAccept ? 'aceite' : '(tabs)';
+  const entry = !signedIn ? 'boas-vindas' : joining ? 'onboarding' : mustAccept ? 'aceite' : '(tabs)';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={signedIn && !mustAccept} redirectTo={entry}>
+      <Stack.Protected guard={signedIn && !mustAccept && !joining} redirectTo={entry}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prova-saude" />
         <Stack.Screen name="editar-perfil" />
@@ -87,9 +90,11 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
       <Stack.Protected guard={mustAccept} redirectTo={entry}>
         <Stack.Screen name="aceite" />
       </Stack.Protected>
+      <Stack.Protected guard={!signedIn || joining} redirectTo={entry}>
+        <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+      </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo={entry}>
         <Stack.Screen name="boas-vindas" />
-        <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="entrar" options={{ animation: 'fade' }} />
         <Stack.Screen name="recuperar-senha" />
       </Stack.Protected>

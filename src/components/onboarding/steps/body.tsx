@@ -33,39 +33,13 @@ export function GoalStep() {
   );
 }
 
-const PROMISES = ['Só você vê. Nunca aparece no perfil nem no feed.', 'Não usamos em anúncios nem vendemos.', 'Fica neste aparelho até você criar a conta.'];
-
-/** Dado sensível (LGPD): o aceite é separado dos termos e vem antes de qualquer pergunta sobre o corpo. */
-export function BodyConsentStep() {
+/** Dado sensível (LGPD): a autorização é separada dos termos e aparece junto da pergunta, antes da resposta. */
+function BodyNotice() {
   const styles = useStyles();
-  const { next, color } = useStep();
   return (
-    <Step
-      eyebrow="Antes de continuar"
-      title="Posso perguntar sobre o seu corpo?"
-      cta="Pode perguntar"
-      onCta={() => next({ bodyConsent: true })}
-      skip={{ label: 'Prefiro pular essa parte', onPress: () => next({ bodyConsent: false, allergies: [] }) }}>
-      <Reveal index={2} pop style={styles.center}>
-        <Chameleon size={104} color={color} look={{ x: -0.2, y: 0.5 }} />
-      </Reveal>
-      <Reveal index={3}>
-        <Text style={styles.text}>
-          São perguntas sobre altura, peso, metas e alergias. Esses dados são sensíveis, por isso só entram com a sua autorização, que você
-          pode retirar quando quiser.
-        </Text>
-      </Reveal>
-      <View style={styles.promises}>
-        {PROMISES.map((p, i) => (
-          <Reveal key={p} index={i + 4}>
-            <View style={styles.promiseRow}>
-              <View style={[styles.dot, { backgroundColor: color }]} />
-              <Text style={styles.promise}>{p}</Text>
-            </View>
-          </Reveal>
-        ))}
-      </View>
-    </Step>
+    <Text style={styles.notice}>
+      Ao responder, você autoriza o app a guardar silhueta, altura, peso, metas e alergias. Só você vê, e pode retirar a autorização.
+    </Text>
   );
 }
 
@@ -80,6 +54,8 @@ export function ShapeStep() {
       eyebrow="Sem certo nem errado"
       title="Com qual você se parece hoje?"
       cta="Estou assim hoje"
+      onCta={() => next({ bodyConsent: true })}
+      footer={<BodyNotice />}
       skip={{ label: 'Prefiro pular', onPress: () => next({ bodyShape: null }) }}>
       <View style={styles.shapes}>
         {SHAPES.map((w, i) => {
@@ -118,11 +94,17 @@ const BAR = 190;
 
 export function HeightStep() {
   const styles = useStyles();
-  const { answers, set, color } = useStep();
+  const { answers, set, next, color } = useStep();
   const { heightCm, heightUnit } = answers;
   const fill = 26 + ((heightCm - HEIGHT.min) / (HEIGHT.max - HEIGHT.min)) * (BAR - 26);
   return (
-    <Step eyebrow="Agora, as medidas" title="Qual é a sua altura?" cta="É essa">
+    <Step
+      eyebrow="Agora, as medidas"
+      title="Qual é a sua altura?"
+      cta="É essa"
+      onCta={() => next({ bodyConsent: true })}
+      footer={answers.bodyConsent !== true && <BodyNotice />}
+      skip={{ label: 'Prefiro não informar', onPress: () => next({ bodyConsent: false, bodyShape: null, allergies: [] }) }}>
       <Reveal index={2}>
         <Segmented options={[{ value: 'cm', label: 'cm' }, { value: 'ft', label: 'ft' }]} value={heightUnit} onChange={(v) => set({ heightUnit: v })} />
       </Reveal>
@@ -329,10 +311,7 @@ const useStyles = themed(({ colors }) => ({
   list: { gap: 10 },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.textSecondary, textAlign: 'center' },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
-  promises: { gap: 10 },
-  promiseRow: { flexDirection: 'row', gap: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4, marginTop: 7 },
-  promise: { flex: 1, fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: colors.text },
+  notice: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary, textAlign: 'center', marginBottom: 6 },
   shapes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   shapeCell: { width: '31%' },
   shape: { alignItems: 'center', paddingVertical: 14, borderRadius: 18, borderWidth: 1.5 },
