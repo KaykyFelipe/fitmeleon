@@ -84,19 +84,26 @@ test('busca sem acento', () => {
 
 /** O índice importa imagens, que o Node não abre: aqui ele é lido como texto. */
 const ART = readFileSync(new URL('./sport-art.ts', import.meta.url), 'utf8');
-test('todo esporte tem imagens, e o ritmo passa pelos 32 quadros, um de cada vez', () => {
-  for (const id of SPORT_IDS) {
-    const files = [...ART.matchAll(new RegExp(`@/(assets/sports/${id}(?:-2|-first|-still)?(?:-lit)?\\.webp)`, 'g'))].map((m) => m[1]);
-    assert.equal(new Set(files).size, 8, id);
+test('todo esporte tem imagens, e o ritmo passa por todos os quadros, sem saltos e sem travar', () => {
+  const arts = [...ART.matchAll(/loop: (\d+),\s+turns: (\d+),[^]*?pace: '([^']+)'/g)];
+  assert.equal(arts.length, SPORT_IDS.length);
+  SPORT_IDS.forEach((id) => {
+    const start = ART.search(new RegExp(`^  '?${id}'?: `, 'm'));
+    const art = arts.find((a) => a.index > start);
+    assert.ok(start >= 0 && art, id);
+    const [loop, turns] = [Number(art[1]), Number(art[2])];
+    const files = [...ART.matchAll(new RegExp(`@/(assets/sports/${id}(?:-\\d|-first|-still)?(?:-lit)?\\.webp)`, 'g'))].map((m) => m[1]);
+    // Folhas de 16, mais a primeira pose e a parada, cada uma com a imagem do corpo e a do músculo.
+    assert.equal(new Set(files).size, (loop / 16 + 2) * 2, id);
     for (const f of files) assert.ok(existsSync(new URL(`../../${f}`, import.meta.url)), f);
-  }
-  const paces = [...ART.matchAll(/turns: (\d+),[^]*?pace: '([^']+)'/g)];
-  assert.equal(paces.length, SPORT_IDS.length);
-  for (const [, turns, pace] of paces) {
+    const pace = JSON.parse(`"${art[3]}"`) as string;
     const frames = [...pace].map((c) => c.charCodeAt(0) - 48);
-    assert.ok(Math.max(...frames) <= 31 && Math.min(...frames) >= 0);
+    assert.ok(Math.max(...frames) === loop - 1 && Math.min(...frames) === 0, id);
     // Do último quadro para o primeiro também é um passo.
-    assert.ok(frames.every((f, i) => (frames[(i + 1) % frames.length] - f + 32) % 32 <= 2), `${turns} voltas`);
-    assert.ok(Math.abs(pace.length - Math.round((14 / Number(turns)) * 60)) <= 1);
-  }
+    assert.ok(frames.every((f, i) => (frames[(i + 1) % frames.length] - f + loop) % loop <= loop / 16), id);
+    const seconds = 14 / turns;
+    assert.ok(Math.abs(pace.length - Math.round(seconds * 60)) <= 1, id);
+    // Só o gesto lento, de mais de 4 segundos, pode ter menos de 20 quadros por segundo.
+    assert.ok(loop / seconds >= (seconds > 4 ? 13 : 20), id);
+  });
 });
