@@ -244,6 +244,8 @@
 | 29/12/2026 | Conexões, primeira entrega: Apple Saúde ou contador de passos, e Hevy pelo arquivo exportado. Strava e Garmin aparecem como **Em breve**: os dois pedem cadastro, aprovação e um servidor para guardar a chave secreta. | Proposta do desenvolvimento |
 | 29/12/2026 | No Samsung, o cartão de Conexões mostra o contador de passos, e não o Samsung Health: o caminho até ele era o Health Connect, que ficou fora da primeira versão. | Consequência da decisão do cliente sobre o Health Connect |
 | 29/12/2026 | Treinos trazidos do Hevy contam no histórico, nos recordes e na sequência. Séries de aquecimento ficam de fora, e exercícios por tempo, como a prancha, entram como tempo. Importar de novo só traz os que faltam, e **Apagar importados** tira todos. | Proposta do desenvolvimento |
+| 29/12/2026 | Ao rolar para baixo no Início, a barra encolhe até sobrar só o ícone da casa, e ao subir ela volta. Aprovado pelo vídeo. Vale para todos os aparelhos e, no iPhone com iOS 26 ou superior, substitui a barra que saía inteira da tela. | Cliente |
+| 29/12/2026 | No iPhone com iOS 26 ou superior, a barra da Apple não encolhe quando o app manda. Por isso, uma barra de vidro do app aparece no mesmo lugar só durante o movimento e enquanto a página desce. Com a barra inteira, continua a da Apple. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

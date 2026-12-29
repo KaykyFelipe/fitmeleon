@@ -65,6 +65,11 @@ export const SNAP = { mass: 1, damping: 32, stiffness: 520 } as const;
 /** Mola que fecha: chega sem passar do ponto. Tampa e papel que voltam para dentro não podem atravessar o fundo. */
 export const SHUT = { mass: 1, damping: 30, stiffness: 210 } as const;
 
+/** Mola da barra que encolhe até a casa, com o topo e o Novo post junto: assenta em meio segundo e passa só um pouco. */
+export const FOLD = { mass: 1, damping: 21, stiffness: 170 } as const;
+/** Quando ela já parou, em milissegundos. */
+export const FOLD_MS = 560;
+
 /** Intervalo entre itens que entram em sequência. Use em até oito itens. */
 export const STAGGER = 60;
 
