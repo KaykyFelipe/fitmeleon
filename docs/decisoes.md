@@ -228,6 +228,7 @@
 | 29/12/2026 | Os Termos de Uso e a Política de Privacidade dizem o e-mail para remover dados, `fitmeleon.app@gmail.com`, e a política descreve o aviso que fica junto das perguntas do corpo. A versão dos textos subiu, e o app pede novo aceite. | Cliente |
 | 29/12/2026 | A autorização dos dados do corpo pode ser retirada no app. | Cliente |
 | 29/12/2026 | Fica em Configurações, **Apagar dados do corpo**: pergunta antes, apaga silhueta, altura, metas, alergias e todos os pesos, e não dá para desfazer. | Proposta do desenvolvimento |
+| 29/12/2026 | Menu lateral aprovado em desenho e **ainda não feito no app**: a foto no canto do Início abre a cauda do camaleão em neon, com Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações. Também abre deslizando da esquerda para a direita. O desenho está em `docs/desenhos/menu-lateral.html`. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
