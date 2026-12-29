@@ -223,6 +223,7 @@
 | 29/12/2026 | Tempo de treino em roda, de 10 em 10 minutos, até 3 horas. | Cliente |
 | 29/12/2026 | Criar conta com o Google e, no iPhone, com a Apple. Quem tenta entrar por eles sem ter conta cai no começo do cadastro. | Cliente |
 | 29/12/2026 | A conta fica sempre salva no aparelho, em qualquer jeito de entrar. | Cliente |
+| 29/12/2026 | Entrar com a Apple não é ligado agora: ainda não há conta paga de desenvolvedor da Apple. O código fica pronto e o botão, escondido. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
