@@ -31,7 +31,7 @@ const ORDER = [...BIG, ...SMALL];
 /** Descanso depois de um treino cheio: de 48 a 72 horas, conforme o tamanho do músculo. */
 const fullRest = (m: Muscle) => (BIG.includes(m) ? 72 : 48);
 /** Quanto trabalho num treino só já pede o descanso cheio: séries, metros ou treinos. Menos que isso pede menos, na proporção. */
-const FULL = { gym: 6, run: 10_000, crossfit: 1, home: 1.5 };
+const FULL = { gym: 6, run: 10_000, crossfit: 1, home: 1.5, sport: 1 };
 /** Andar cansa bem menos que correr a mesma distância. */
 const WALK = 0.25;
 /** Abaixo disto o músculo só ajudou de leve: não cansa nem conta como treinado. */

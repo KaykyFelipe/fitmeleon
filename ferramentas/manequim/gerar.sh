@@ -48,6 +48,9 @@ node --input-type=module -e "
 
 case "${1:-}" in
   corpo) v/bin/python body.py giro; v/bin/python body.py masks; v/bin/python packbody.py "$RAIZ/assets/body" "$RAIZ/src/workouts"; exit ;;
+  esportes) # bash gerar.sh esportes futebol,volei. Sem os nomes, refaz os 17.
+    nomes=${2:-futebol,volei,basquete,handebol,tenis,tenis-de-mesa,badminton,muay-thai,boxe,judo,carate,natacao,surfe,remo,ioga,skate,danca}
+    v/bin/python final_esporte.py "$nomes"; v/bin/python pack_esporte.py "$RAIZ" "$nomes"; exit ;;
   aparelhos) v/bin/python equip.py; v/bin/python gearpack.py; exit ;;
 esac
 

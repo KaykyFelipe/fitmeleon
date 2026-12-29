@@ -97,15 +97,19 @@ class Man:
         P=lambda s,f,u,side:np.array([s*side,-f,u])
         hip0=(H['thigh_l']+H['thigh_r'])/2; lean=p.get('lean',0); chest=p.get('chest',lean); look=p.get('look',chest*.5); 
         yaw=np.array(Matrix.Rotation(math.radians(p.get('twist',0)),3,'Z'))
-        Rp=rx(lean); hip=np.array([p.get('side',0),-p['hip'][0],p['hip'][1]])
+        G0=np.array(Matrix.Rotation(math.radians(p.get('hy',0)),3,'Z')@Matrix.Rotation(math.radians(p.get('hr',0)),3,'Y')) # hy gira o quadril (e tudo acima) para a esquerda; hr tomba para o lado esquerdo
+        Rp=G0@rx(lean); hip=np.array([p.get('side',0),-p['hip'][0],p['hip'][1]])
         def put(b,Rot,pos): R[b]=Rot; X[b]=pos
         put('Root',np.eye(3),H['Root']); put('pelvis',Rp,hip+Rp@(H['pelvis']-hip0))
         def child(b,Rot): 
             par=self.parent[b]; put(b,Rot,X[par]+R[par]@(H[b]-H[par]))
         # torce: gira o tronco em volta da própria coluna, também deitado; tomba: dobra a coluna para o lado esquerdo. Cada vértebra leva um terço
         def giro(k): return np.array(Matrix.Rotation(math.radians(p.get('tomba',0))*k,3,'Y')@Matrix.Rotation(math.radians(p.get('torce',0))*k,3,'Z'))
-        for k,b in enumerate(['spine_01','spine_02','spine_03']): child(b,(yaw@rx(lean+(chest-lean)*(k+1)/3) if k==2 else rx(lean+(chest-lean)*(k+1)/3))@giro((k+1)/3))
-        yf=np.array(Matrix.Rotation(math.radians(p.get('face',p.get('twist',0))),3,'Z')); child('neck_01',yf@rx(chest+(look-chest)*.45)@giro(.9)); child('head',yf@rx(look)@giro(.7))
+        for k,b in enumerate(['spine_01','spine_02','spine_03']): child(b,G0@(yaw@rx(lean+(chest-lean)*(k+1)/3) if k==2 else rx(lean+(chest-lean)*(k+1)/3))@giro((k+1)/3))
+        yf=np.array(Matrix.Rotation(math.radians(p.get('face',p.get('twist',0))),3,'Z')); 
+        if 'cab' in p: # a cabeça olha para onde se disser, sem depender do tronco: giro no próprio eixo e em volta da vertical
+            Rh_=np.array(Matrix.Rotation(math.radians(p.get('face',0)),3,'Z')@Matrix.Rotation(math.radians(look),3,'X')@Matrix.Rotation(math.radians(p['cab']),3,'Z')); Rt=R['spine_03']; mq=Matrix((Rt).tolist()).to_quaternion().slerp(Matrix(Rh_.tolist()).to_quaternion(),.5); child('neck_01',np.array(mq.to_matrix())); child('head',Rh_)
+        else: child('neck_01',G0@yf@rx(chest+(look-chest)*.45)@giro(.9)); child('head',G0@yf@rx(look)@giro(.7))
         self.grip={}
         for side,q in((1,'l'),(-1,'r')):
             g=p['hand'] if q=='l' or 'hand2' not in p else p['hand2']
@@ -120,7 +124,8 @@ class Man:
                 Rk=Rc@np.array(Matrix.Rotation(math.radians(-lift*side),3,'Y'))@np.array(Matrix.Rotation(math.radians(-fwd*side),3,'Z'))
                 child('clavicle_'+q,Rk); return Rk,X['clavicle_'+q]+Rk@(H['upperarm_'+q]-H['clavicle_'+q])
             axis=W_(g.get('axis',(1,0,0))); dr=W_(g['dir']) if 'dir' in g else None; axis/=np.linalg.norm(axis)
-            if 'at' in g: grip=(mids+Rc@P(*g['at'],side)) if rel else P(*g['at'],side); pole=W_(g['pole'])
+            if 'pron' in g: grip,pole=sh+W_(g['ua']),W_(g['ua'])
+            elif 'at' in g: grip=(mids+Rc@P(*g['at'],side)) if rel else P(*g['at'],side); pole=W_(g['pole'])
             else: grip,pole,axis=self.braco(g,side,q,W_,sh,ombro,axis,dr,Lu,Ll)
             Rk,S0=ombro(grip)
             # base da mão em repouso: dedos, linha dos nós e palma
@@ -129,7 +134,7 @@ class Man:
             hd=pole*0; wrist=grip.copy()
             fd=grip-S0
             melhor=(9,None)
-            for it in range(240):
+            for it in range(0 if 'pron' in g else 240):
                 passo=.55 if it<30 else .55*(1-(it-30)/215)**2+.01
                 d=wrist-S0; D_=np.linalg.norm(d); D_=min(D_,(Lu+Ll)*.997); dn=d/np.linalg.norm(d); a=(D_*D_+Lu*Lu-Ll*Ll)/(2*D_); h=math.sqrt(max(0,Lu*Lu-a*a)); pn=pole-dn*(pole@dn); pn/=np.linalg.norm(pn)+1e-9
                 E=S0+dn*a+pn*h; Wr=S0+dn*D_; fa=(Wr-E)/np.linalg.norm(Wr-E)
@@ -141,11 +146,17 @@ class Man:
                 if er<melhor[0]: melhor=(er,(E,Wr,fa,hn,kn_,pal,pn,alvo))
                 if er<.0005 and it>=30: break
                 wrist=wrist*(1-passo)+passo*alvo
-            er,(E,Wr,fa,hn,kn_,pal,pn,alvo)=melhor; self.erro=getattr(self,'erro',{}); self.erro[q]=er; self.eixo=getattr(self,'eixo',{}); self.eixo[q]=(axis[0],axis[1],axis[2])
+            if 'pron' in g: # braço e antebraço por direção; a mão segue o antebraço, com a palma girada `pron` graus (0: polegar para cima com o braço à frente; 90: palma para baixo)
+                n1=lambda v:v/np.linalg.norm(v); a=n1(W_(g['ua'])); fa=n1(W_(g['fa'])); E=S0+a*Lu; Wr=E+fa*Ll; hin=n1(np.cross(a,fa+.12*n1(W_(g.get('para',(0,.5,1)))))); Rl=self.frame(fa,hin)@self.frame(l0,hinge0).T
+                kn_=n1(Rl@kn); kn_=n1(kn_-fa*(kn_@fa)); kn_=np.array(Matrix.Rotation(math.radians(-g['pron']*side),3,Vector(fa)))@kn_; hn=fa; pal=np.cross(hn,kn_)*side
+                c,s_=math.cos(math.radians(g.get('bend',0))),math.sin(math.radians(g.get('bend',0))); hn,pal=hn*c+pal*s_,pal*c-hn*s_; c,s_=math.cos(math.radians(g.get('desv',0))),math.sin(math.radians(g.get('desv',0))); hn,kn_=hn*c+kn_*s_,kn_*c-hn*s_
+                pn=-n1(np.cross(hin,a)); axis=kn_; alvo=Wr; grip=Wr+hn*Lm*g.get('deep',.92)+pal*g.get('off',.03); melhor=(0,(E,Wr,fa,hn,kn_,pal,pn,alvo)); wrist=Wr
+            er,(E,Wr,fa,hn,kn_,pal,pn,alvo)=melhor; self.dedos=getattr(self,'dedos',{}); self.dedos[q]=hn; self.palma=getattr(self,'palma',{}); self.palma[q]=pal; self.erro=getattr(self,'erro',{}); self.erro[q]=er; self.eixo=getattr(self,'eixo',{}); self.eixo[q]=(axis[0],axis[1],axis[2])
             Bh=self.frame(hn,kn_)
             uu=E-S0; ll=Wr-E; hin=np.cross(uu,ll); 
-            if np.linalg.norm(hin)<.012*Lu: hin=np.cross(uu,-pn*1.0) if False else np.cross(pn,uu)*-1
-            if hin@np.cross(uu,-pn)<0: hin=-hin
+            if 'pron' in g: hin=np.cross(uu/Lu,ll/Ll+.12*W_(g.get('para',(0,.5,1)))/np.linalg.norm(g.get('para',(0,.5,1))))
+            elif np.linalg.norm(hin)<.012*Lu: hin=np.cross(uu,-pn*1.0) if False else np.cross(pn,uu)*-1
+            if 'pron' not in g and hin@np.cross(uu,-pn)<0: hin=-hin
             Ru=self.frame(uu,hin)@self.frame(u0,hinge0).T; put('upperarm_'+q,Ru,S0)
             # ombro: só o balanço do braço, com um quarto do giro dele
             v0=Rk@u0; v0=v0/np.linalg.norm(v0); v1=uu/np.linalg.norm(uu); Rs=np.array(Vector(v0).rotation_difference(Vector(v1)).to_matrix())@Rk; a0=Rs@hinge0; a1=Ru@hinge0; a0=a0-v1*(a0@v1); a1=a1-v1*(a1@v1); g_=math.atan2(np.cross(a0,a1)@v1,a0@a1); self.giro=getattr(self,'giro',{}); self.giro[q]=round(math.degrees(g_))

@@ -44,6 +44,15 @@ export function moveAt(clock: number, { turns, long, down }: MoveKind): number {
   return 1 - ease((rep - back) / (1 - back), down ? 1.25 : 1);
 }
 
+/**
+ * O quadro de um gesto de esporte, que tem o próprio ritmo: `pace` diz qual mostrar em cada passo de uma volta, um caractere por passo,
+ * de '0' em diante. `progress`: de 0 a 1 dentro da volta.
+ */
+export function paceAt(progress: number, pace: string): number {
+  'worklet';
+  return pace.charCodeAt(Math.min(pace.length - 1, Math.floor(progress * pace.length))) - 48;
+}
+
 /** Passos da linha do tempo pronta, por segundo. */
 const RATE = 60;
 

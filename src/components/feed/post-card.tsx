@@ -7,7 +7,7 @@ import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { deletePost } from '@/feed/data';
 import { useLike } from '@/feed/likes';
-import { labelOf, shareText, type Post } from '@/feed/post';
+import { labelOf, postTone, shareText, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { isDemo } from '@/profile/demo';
@@ -47,9 +47,10 @@ type Props = {
 
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
 export function PostCard({ post, uid, now, open = false, linked = false, onReply, onDeleted }: Props) {
-  const { modalities } = useTheme();
+  const theme = useTheme();
+  const { modalities } = theme;
   const { type, attachment } = post;
-  const { color } = modalities[type];
+  const color = postTone(type, attachment, theme);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const media = useRef<ComponentRef<typeof View>>(null);
   const [seeing, setSeeing] = useState(false);
@@ -186,10 +187,11 @@ type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
 
 /** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
 function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, away, onWorkout }: BodyProps) {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift, modalities } = theme;
   const styles = useStyles();
   const { type, attachment, photos } = post;
-  const { color } = modalities[type];
+  const color = postTone(type, attachment, theme);
   const light = lift(color, 0.18);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);

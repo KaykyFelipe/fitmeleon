@@ -8,7 +8,7 @@ import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { kmLabel } from '@/workouts/cardio';
 import { findExercise, variantsOf } from '@/workouts/catalog';
 import { blockAt, blocksOf, comboName, MAX_TOGETHER } from '@/workouts/combos';
@@ -31,7 +31,7 @@ const SMALL_FIGURE = 96;
 const AROUND = 270;
 
 /** As contagens que mais se usam, a um toque. */
-const REPS: Partial<Record<WorkoutModality, number[]>> = { gym: [6, 8, 10, 12, 15, 20], home: [10, 15, 20, 30], crossfit: [21, 30, 45, 50, 100] };
+const REPS: Partial<Record<PlanModality, number[]>> = { gym: [6, 8, 10, 12, 15, 20], home: [10, 15, 20, 30], crossfit: [21, 30, 45, 50, 100] };
 const DROPS: { value: Exclude<DropWhere, 'custom'>; text: string }[] = [
   { value: 'none', text: 'Não' },
   { value: 'last', text: 'Na última' },
@@ -51,7 +51,7 @@ function Part({ title, text, children }: { title: string; text?: string; childre
 }
 
 type Props = {
-  modality: WorkoutModality;
+  modality: PlanModality;
   list: PlanExercise[];
   index: number;
   color: string;

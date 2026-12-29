@@ -11,6 +11,7 @@ import { MODALITY_ORDER } from '@/profile/stats';
 import { WOD_FORMATS } from '@/profile/types';
 import { POST_TYPE_ORDER } from '@/theme';
 import { toExercises } from '@/workouts/plan-store';
+import { toSport } from '@/workouts/more-sports';
 import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
@@ -33,7 +34,8 @@ const strings = (v: unknown) => (Array.isArray(v) ? v.filter((x) => typeof x ===
 /** O post vem de outra pessoa: campo que falta ou não serve vira vazio, e o percurso só passa se for mesmo um percurso. */
 function toAttachment(d: DocumentData | null | undefined): Attachment | null {
   const modality = MODALITY_ORDER.find((m) => m === d?.modality);
-  if (!d || !modality) return null;
+  const sport = modality === 'sport' ? toSport(d?.sport) : null;
+  if (!d || !modality || (modality === 'sport' && !sport)) return null;
   return {
     modality,
     title: text(d.title),
@@ -48,6 +50,7 @@ function toAttachment(d: DocumentData | null | undefined): Attachment | null {
     moves: strings(d.moves),
     rounds: num(d.rounds),
     wod: d.wod ? { format: WOD_FORMATS.find((f) => f === d.wod.format) ?? 'Outro', result: text(d.wod.result), rx: d.wod.rx === true } : null,
+    ...(sport && { sport: { id: sport.id, nums: sport.nums, picks: sport.picks } }),
   };
 }
 

@@ -14,7 +14,7 @@ export type Pair = [body: number, lit: number];
  * `first`: a primeira pose, nítida, para esperar as folhas. `still`: a imagem parada e pequena das listas.
  * `loop`: anda em círculo, com esse tanto de quadros ao todo, e dá `turns` voltas em uma volta do relógio. `down`: começa descendo, como o agachamento.
  */
-export type MoveArt = { sheets: Pair[]; first: Pair; still: Pair; loop?: number; turns?: number; down?: true };
+export type MoveArt = { sheets: Pair[]; first: Pair; still: Pair; loop?: number; turns?: number; down?: true; pace?: string };
 
 /** Passos de cada folha, da primeira pose à última. */
 export const STEPS = 15;

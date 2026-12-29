@@ -132,3 +132,10 @@ test('conversa: respostas ligadas a quem responderam, vistas do post e de um com
   assert.deepEqual(ids(conversation(loop, 'x').above), ['y']);
   assert.equal(conversation(loop, 'x').replies[0].more, 0);
 });
+
+test('outro esporte no post: o resultado e as escolhas vão, o esforço não', () => {
+  const a = activity({ modality: 'sport', title: 'Futebol', durationS: 4800, sport: { id: 'futebol', nums: { us: 3, them: 2 }, picks: { kind: 'Society' }, effort: 4 } });
+  assert.deepEqual(attachmentOf(a).sport, { id: 'futebol', nums: { us: 3, them: 2 }, picks: { kind: 'Society' } });
+  assert.ok(!JSON.stringify(attachmentOf(a)).includes('effort'));
+  assert.equal(attachmentOf(activity({})).sport, undefined);
+});

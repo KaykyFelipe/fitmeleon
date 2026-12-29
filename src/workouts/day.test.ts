@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
+import type { PlanModality } from '@/theme';
 import { dayDiscs, dayName, daysBetween } from './day.ts';
 
 const NOW = new Date(2026, 11, 22, 19);
@@ -12,7 +13,7 @@ const workout = (startAt: Date, more: Partial<Activity> = {}): Activity => ({
   id: String(startAt.getTime()), modality: 'gym', title: '', startAt, durationS: 3000, calories: null, run: null, sets: [], wod: null, moves: [], ...more,
 });
 const load = (kg: number) => [{ exercise: 'Supino reto', reps: 10, weightKg: kg, record: false }];
-const show = (list: Activity[], modality: Activity['modality'], day = NOW) => dayDiscs(list, modality, day).map((d) => `${d.label} ${d.value} ${d.unit}`.trim());
+const show = (list: Activity[], modality: PlanModality, day = NOW) => dayDiscs(list, modality, day).map((d) => `${d.label} ${d.value} ${d.unit}`.trim());
 
 test('nome do dia: três com palavra, depois a data', () => {
   assert.deepEqual([22, 21, 20, 19].map((d) => dayName(at(d), NOW)), ['Hoje', 'Ontem', 'Anteontem', '19/12']);

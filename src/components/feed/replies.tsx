@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useComments } from '@/feed/data';
-import { conversation, type Post } from '@/feed/post';
+import { conversation, postTone, type Post } from '@/feed/post';
 import { fonts, themed, TIME, useTheme } from '@/theme';
 import { AVATAR } from './avatar';
 import { CommentBody } from './comment-body';
@@ -12,7 +12,8 @@ const FEW = 2;
 
 /** As primeiras respostas de um post ou comentário, dentro do cartão levantado. Enquanto chegam, o lugar delas já aparece. */
 export function Replies({ post, uid, now, to = null }: { post: Post; uid: string | undefined; now: Date; to?: string | null }) {
-  const { lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { lift } = theme;
   const styles = useStyles();
   const comments = useComments(post.id, uid);
   if (comments.status === 'error') return null;
@@ -35,7 +36,7 @@ export function Replies({ post, uid, now, to = null }: { post: Post; uid: string
       {replies.slice(0, FEW).map(({ comment }, i) => (
         <CommentBody key={comment.id} comment={comment} post={post} uid={uid} now={now} linked={i < Math.min(replies.length, FEW) - 1} last />
       ))}
-      {rest > 0 && <Text style={[styles.rest, { color: lift(modalities[post.type].color, 0.18) }]}>{rest === 1 ? 'Mais 1 resposta' : `Mais ${rest} respostas`}</Text>}
+      {rest > 0 && <Text style={[styles.rest, { color: lift(postTone(post.type, post.attachment, theme), 0.18) }]}>{rest === 1 ? 'Mais 1 resposta' : `Mais ${rest} respostas`}</Text>}
     </Animated.View>
   );
 }

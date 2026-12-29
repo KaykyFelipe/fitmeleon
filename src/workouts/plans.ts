@@ -1,5 +1,5 @@
 import type { Activity, WodFormat } from '@/profile/types';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { formatNumber, inOrder } from '../lib/format.ts';
 import { CARDIO_METERS, CARDIO_MINUTES, clampMinutes, kmLabel, partsOf } from './cardio.ts';
@@ -34,7 +34,7 @@ export type PlanExercise = {
 /** Documento de `users/{uid}/plans`. A carga não fica na ficha: ela vem da última vez que a pessoa fez o exercício. */
 export type Plan = {
   id: string;
-  modality: WorkoutModality;
+  modality: PlanModality;
   /** Lugar na ordem do rodízio, de A a G. Não aparece: o nome é a pessoa que dá. */
   letter: string;
   name: string;
@@ -64,7 +64,7 @@ export const RUN_STEPS: PlanExercise[] = [
 
 export const byLetter = (plans: Plan[]) => [...plans].sort((a, b) => inOrder(a.letter, b.letter) || inOrder(a.id.toLowerCase(), b.id.toLowerCase()));
 
-export const ofSport = (plans: Plan[], modality: WorkoutModality) => plans.filter((p) => p.modality === modality);
+export const ofSport = (plans: Plan[], modality: PlanModality) => plans.filter((p) => p.modality === modality);
 
 /** Primeiro lugar livre entre as fichas do mesmo tipo: apagar a primeira não muda a ordem das outras. */
 export const freeLetter = (plans: Plan[]): string | null => LETTERS.find((l) => plans.every((p) => p.letter !== l)) ?? null;
@@ -127,7 +127,7 @@ export function planMeta(plan: Plan, history: Activity[], now: Date): string {
 }
 
 /** O que está escrito no papel de um exercício: "4 × 10", "45 reps", "6 × 400 m". */
-export function exerciseText(modality: WorkoutModality, { sets, reps, meters, minutes }: PlanExercise): string {
+export function exerciseText(modality: PlanModality, { sets, reps, meters, minutes }: PlanExercise): string {
   if (minutes !== undefined) return [`${minutes} min`, meters && kmLabel(meters)].filter(Boolean).join(' · ');
   if (modality === 'gym') return `${sets} × ${reps}`;
   if (modality === 'run') return `${sets > 1 ? `${sets} × ` : ''}${distance(meters ?? 0)}`;
@@ -136,7 +136,7 @@ export function exerciseText(modality: WorkoutModality, { sets, reps, meters, mi
 
 const clamp = (n: number, max: number, min = 1) => Math.min(max, Math.max(min, Math.round(n)));
 
-export function newPlanExercise(name: string, modality: WorkoutModality = 'gym'): PlanExercise {
+export function newPlanExercise(name: string, modality: PlanModality = 'gym'): PlanExercise {
   if (modality === 'run') return { ...(RUN_STEPS.find((s) => s.name === name) ?? RUN_STEPS[1]), name };
   if (modality === 'gym') return isCardio(name) ? { name: name.trim(), sets: 1, reps: 1, minutes: CARDIO_MINUTES.start } : { name: name.trim(), sets: 3, reps: 10 };
   return { name: name.trim(), sets: 1, reps: modality === 'home' ? 10 : 0 };
@@ -267,7 +267,7 @@ export const stepMeters = (list: PlanExercise[], i: number, up: boolean): PlanEx
   });
 
 /** Nome para quem não escreveu nenhum: a distância na corrida e, no resto, os músculos ("Peito e tríceps"). */
-export const suggestedName = (exercises: PlanExercise[], modality: WorkoutModality = 'gym'): string =>
+export const suggestedName = (exercises: PlanExercise[], modality: PlanModality = 'gym'): string =>
   (modality === 'run' ? (exercises.length > 0 ? `Corrida de ${distance(totalMeters(exercises))}` : '') : modality === 'gym' ? gymTitle(exercises.map((e) => ({ name: e.name, cardio: e.minutes }))) : muscleTitle(exercises.map((e) => e.name))).slice(0, MAX_PLAN_NAME);
 
 /** Treino ao vivo montado pela ficha: o número de séries é dela, e a carga e as repetições são da última vez. Na primeira vez, as repetições são as da ficha. */

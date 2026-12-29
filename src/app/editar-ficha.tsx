@@ -24,7 +24,7 @@ import { haptic } from '@/lib/haptics';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type WodFormat } from '@/profile/types';
-import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, themed, useTheme, type PlanModality } from '@/theme';
 import { blockAt, blocksOf, comboName } from '@/workouts/combos';
 import { lastWorkout } from '@/workouts/live';
 import { openExercise, sportOf } from '@/workouts/open-exercise';
@@ -35,7 +35,7 @@ import {
 } from '@/workouts/plans';
 
 /** O que muda na tela de um tipo de treino para o outro. */
-const WORDS: Record<WorkoutModality, { example: string; list: string; add: string; empty: string; tip: string }> = {
+const WORDS: Record<PlanModality, { example: string; list: string; add: string; empty: string; tip: string }> = {
   gym: {
     example: 'Por exemplo: Segunda-feira, ou só A', list: 'Exercícios', add: 'Adicionar exercícios', empty: 'Toque em quantos quiser e ponha todos de uma vez.',
     tip: 'A carga vem do seu último treino.',

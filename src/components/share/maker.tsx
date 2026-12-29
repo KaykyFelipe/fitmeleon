@@ -70,10 +70,10 @@ export function ShareMaker({ activity, route }: { activity: Activity; route: Poi
 }
 
 function Studio({ content, kit }: Loaded) {
-  const { colors, modalities } = useTheme();
+  const { colors, modalities, sports } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { color } = modalities[content.modality];
+  const color = content.sport ? sports[content.sport] : modalities[content.modality].color;
   const [model, setModel] = useState<ShareModel>('list');
   const [ink, setInk] = useState<Ink>('white');
   const [mode, setMode] = useState<'alone' | 'photo'>('alone');

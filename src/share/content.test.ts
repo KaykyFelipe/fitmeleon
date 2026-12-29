@@ -97,3 +97,8 @@ test('nada de peso do corpo, batimento ou calorias', () => {
   const text = JSON.stringify(of({ ...run, splits: [351] })).toLowerCase();
   for (const word of ['kcal', 'bpm', 'batimento', 'peso']) assert.ok(!text.includes(word), word);
 });
+
+test('outro esporte: a imagem leva o placar e o nome dele', () => {
+  const text = JSON.stringify(of({ modality: 'sport', title: 'Futebol', durationS: 4800, sport: { id: 'futebol', nums: { us: 3, them: 2 }, picks: { kind: 'Society' } } }));
+  for (const word of ['Futebol', '3', '2', 'Society']) assert.ok(text.includes(word), word);
+});

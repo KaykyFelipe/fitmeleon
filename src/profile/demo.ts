@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import type { Point } from '@/lib/geo';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality, WorkoutModality } from '@/theme';
 import { dayId } from '@/workouts/form';
 import type { Plan, PlanExercise } from '@/workouts/plans';
 import type { Activity, Profile } from './types';
@@ -41,10 +41,10 @@ export const DEMO_PROFILE: Profile = {
   following: 312,
 };
 
-const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala' };
+const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala', sport: 'Futebol' };
 const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];
 
-const plan = (modality: WorkoutModality, letter: string, name: string, exercises: PlanExercise[], more: Partial<Plan> = {}): Plan => ({
+const plan = (modality: PlanModality, letter: string, name: string, exercises: PlanExercise[], more: Partial<Plan> = {}): Plan => ({
   id: `demo-${modality}-${letter}`, modality, letter, name, exercises, format: null, rounds: null, ...more,
 });
 const sets = (...names: string[]) => names.map((name) => ({ name, sets: 4, reps: 10 }));

@@ -6,7 +6,7 @@ import { ScreenHeader } from '@/components/profile/screen-header';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import type { Activity } from '@/profile/types';
-import { themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { findExercise, isCardio, sameName } from '@/workouts/catalog';
 import type { Kind } from '@/workouts/choose';
 import { CatalogList } from './catalog-list';
@@ -15,7 +15,7 @@ import { InfoSheet } from './info-sheet';
 
 type Props = {
   title: string;
-  modality: WorkoutModality;
+  modality: PlanModality;
   kind: Kind;
   /** Os que já estão na ficha ou no treino. */
   taken: string[];

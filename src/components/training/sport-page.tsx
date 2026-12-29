@@ -1,4 +1,5 @@
-import { useFocusEffect, useIsFocused } from 'expo-router';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { router, useFocusEffect, useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -15,8 +16,9 @@ import { useAuth } from '@/lib/auth';
 import { formatLongDay } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { fonts, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, STAGGER, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { useRunning } from '@/workouts/live-store';
+import { MORE_SPORTS } from '@/workouts/more-sports';
 import { openWorkout, useMyPlans } from '@/workouts/plan-store';
 import { NO_ACCOUNT, useRun } from '@/workouts/run-store';
 import { useSport } from '@/workouts/sport';
@@ -31,14 +33,17 @@ const TOP = 14;
 const HEAD = 74;
 /** Quanto o cartão grande é mais alto que os outros. */
 const BIG = 1.77;
-const [MIN_CARD, MAX_CARD] = [88, 132];
+const [MIN_CARD, MAX_CARD] = [76, 132];
+/** O botão Mais esportes, embaixo dos quatro. */
+const MORE = 62;
+const SAMPLES = ['futebol', 'natacao', 'muay-thai'] as const;
 
 /**
  * O manequim de cada tipo, pelo exercício do catálogo. O lado do quadro e a distância de baixo são partes da altura do cartão.
  * `clear` é a parte da largura dele em que o texto não entra.
  */
 type Drawing = { id: string; size: number; bottom: number; right: number; clear: number };
-const DRAWINGS: Record<WorkoutModality, Drawing> = {
+const DRAWINGS: Record<PlanModality, Drawing> = {
   gym: { id: 'remada-curvada', size: 0.92, bottom: 0, right: -14, clear: 0.76 },
   run: { id: 'corrida', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
   crossfit: { id: 'kettlebell-swing', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
@@ -47,7 +52,7 @@ const DRAWINGS: Record<WorkoutModality, Drawing> = {
 
 export type Rect = { x: number; y: number; width: number; height: number };
 
-type CardProps = { sport: WorkoutModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: MoveClock; onPick: (from: Rect) => void };
+type CardProps = { sport: PlanModality; big: boolean; height: number; line: string; index: number; still: boolean; clock: MoveClock; onPick: (from: Rect) => void };
 
 function SportCard({ sport, big, height, line, index, still, clock, onPick }: CardProps) {
   const { modalities } = useTheme();
@@ -87,8 +92,8 @@ function SportCard({ sport, big, height, line, index, still, clock, onPick }: Ca
   );
 }
 
-/** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima. `waiting`: está por baixo da tela de um tipo, com os bonecos parados. */
-export function SportPage({ onPick, waiting = false }: { onPick: (sport: WorkoutModality, from: Rect) => void; waiting?: boolean }) {
+/** A porta da aba Treinos: os quatro tipos em cartões, com o mais treinado grande, em cima, e o caminho para os outros esportes. `waiting`: está por baixo da tela de um tipo, com os bonecos parados. */
+export function SportPage({ onPick, waiting = false }: { onPick: (sport: PlanModality, from: Rect) => void; waiting?: boolean }) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const bottom = useTabBarSpace(false);
@@ -104,7 +109,7 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
   const [still] = useState(waiting);
   const clock = useMoveClock(focused && !waiting);
   const [now, setNow] = useState(() => new Date());
-  const [open, setOpen] = useState<WorkoutModality[]>([]);
+  const [open, setOpen] = useState<PlanModality[]>([]);
   const live = useRunning();
 
   // A aba fica aberta de um dia para o outro: ao voltar, a data precisa ser a de hoje.
@@ -125,13 +130,13 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
   const mine = plans.status === 'ready' ? plans.value : [];
   // Sem as fichas ou os treinos na mão, convidar a montar a primeira ficha seria mentira.
   const known = activities.status === 'ready' && plans.status === 'ready';
-  const lineOf = (s: WorkoutModality) => {
+  const lineOf = (s: PlanModality) => {
     const going = s === 'run' ? run?.session.endedAt === null : s === 'gym' ? live !== null : open.includes(s);
     return known || going ? sportLine(s, mine, done, now, going) : '';
   };
 
   // Os quatro cabem na tela sem rolar; em telas baixas, param de encolher e a página rola.
-  const room = height - insets.top - TOP - HEAD - GAP * 3 - bottom;
+  const room = height - insets.top - TOP - HEAD - GAP * 4 - MORE - bottom;
   const small = Math.min(MAX_CARD, Math.max(MIN_CARD, Math.floor(room / (3 + BIG))));
 
   return (
@@ -147,8 +152,33 @@ export function SportPage({ onPick, waiting = false }: { onPick: (sport: Workout
       {sportOrder(done, now, last).map((s, i) => (
         <SportCard key={s} sport={s} big={i === 0} height={i === 0 ? Math.round(small * BIG) : small} line={lineOf(s)} index={i} still={still} clock={clock} onPick={(from) => onPick(s, from)} />
       ))}
+      <MoreSports still={still} />
       <ClearEdge />
     </ScrollView>
+  );
+}
+
+/** Os outros esportes, em uma página só deles. */
+function MoreSports({ still }: { still: boolean }) {
+  const { colors, sports } = useTheme();
+  const styles = useStyles();
+  const reduce = useReduceMotion();
+  return (
+    <Animated.View entering={reduce || still ? undefined : FadeInDown.duration(260).delay(SPORTS.length * STAGGER)}>
+      <Tap style={styles.more} onPress={() => router.push('/mais-esportes')}>
+        <View style={styles.balls} aria-hidden>
+          {SAMPLES.map((id) => (
+            <View key={id} style={[styles.ball, { backgroundColor: sports[id] }]}>
+              <MaterialCommunityIcons name={MORE_SPORTS[id].icon} size={19} color={colors.onColor} />
+            </View>
+          ))}
+        </View>
+        <Text style={styles.moreText} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+          Mais esportes
+        </Text>
+        <MaterialCommunityIcons name="chevron-right" size={26} color={colors.textSecondary} />
+      </Tap>
+    </Animated.View>
   );
 }
 
@@ -222,5 +252,12 @@ const useStyles = themed(({ colors }) => ({
   middle: { top: 0, bottom: 0, justifyContent: 'center' },
   name: { fontFamily: fonts.title, letterSpacing: -0.3, color: colors.onColor },
   line: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.onColor, opacity: 0.86 },
+  more: {
+    height: MORE, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 14, borderRadius: RADIUS, borderWidth: 1, borderColor: colors.cardBorder,
+    backgroundColor: colors.card,
+  },
+  balls: { flexDirection: 'row', paddingRight: 9 },
+  ball: { width: 36, height: 36, marginRight: -9, borderRadius: 18, borderWidth: 2, borderColor: colors.card, alignItems: 'center', justifyContent: 'center' },
+  moreText: { flex: 1, fontFamily: fonts.title, fontSize: 20, letterSpacing: -0.3, color: colors.text },
   bloom: { position: 'absolute', pointerEvents: 'none' },
 }));

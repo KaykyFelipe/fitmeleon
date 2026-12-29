@@ -17,6 +17,8 @@ const RADIUS = 128;
 const SEEN = 3.6;
 /** Soltando com velocidade, por quantos segundos a roda ainda anda. */
 const GLIDE_S = 0.28;
+/** Só as linhas de perto existem na tela, de bloco em bloco: a roda do placar do basquete vai a 200. */
+const BLOCK = 24;
 
 function near(position: number, last: number) {
   'worklet';
@@ -43,6 +45,9 @@ export function Wheel({ labels, start, onChange, color, accessibilityLabel }: Pr
   const position = useSharedValue(start);
   const from = useSharedValue(start);
   const [now, setNow] = useState(start);
+
+  const block = Math.floor(now / BLOCK);
+  const [low, high] = [Math.max(0, (block - 1) * BLOCK), (block + 2) * BLOCK];
 
   const pass = (index: number) => {
     haptic.select();
@@ -90,8 +95,8 @@ export function Wheel({ labels, start, onChange, color, accessibilityLabel }: Pr
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => turnTo(near(now + (e.nativeEvent.actionName === 'increment' ? 1 : -1), last))}>
         <View style={[styles.band, { backgroundColor: mix(color, colors.background, 0.84), borderColor: `${color}55` }]} />
-        {labels.map((label, i) => (
-          <Item key={label} label={label} index={i} position={position} />
+        {labels.slice(low, high).map((label, i) => (
+          <Item key={low + i} label={label} index={low + i} position={position} />
         ))}
       </View>
     </GestureDetector>

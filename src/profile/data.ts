@@ -4,6 +4,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
+import { toSport } from '@/workouts/more-sports';
 import { toKind } from '@/workouts/run-kinds';
 import { MODALITY_ORDER } from './stats';
 import { DEMO_PROFILE, demoActivities, useDemo } from './demo';
@@ -21,7 +22,8 @@ export const num = (v: unknown): number | null => (typeof v === 'number' && Numb
 function toActivity(id: string, d: DocumentData): Activity | null {
   const modality = MODALITY_ORDER.find((m) => m === d.modality);
   const startAt = d.startAt?.toDate?.() as Date | undefined;
-  if (!modality || !startAt) return null;
+  const sport = modality === 'sport' ? toSport(d.sport) : null;
+  if (!modality || !startAt || (modality === 'sport' && !sport)) return null;
   return {
     id,
     modality,
@@ -39,6 +41,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
           ...(num(d.run.met) && { met: num(d.run.met) as number }),
         }
       : null,
+    ...(sport && { sport }),
     sets: list(d.sets).map((s) => ({
       exercise: text(s.exercise),
       reps: num(s.reps) ?? 0,

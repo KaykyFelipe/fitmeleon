@@ -14,15 +14,16 @@ import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { byDate, openAtFirst, type DateGroup } from '@/workouts/by-date';
 import { count } from '@/workouts/describe';
 import { ActivityRow } from './activity-row';
+import { toneOf } from '@/workouts/more-sports';
 
 /** A barra dividida entre os tipos de treino daquele tempo. */
 function Mix({ mix }: Pick<DateGroup, 'mix'>) {
-  const { modalities } = useTheme();
+  const theme = useTheme();
   const styles = useStyles();
   return (
-    <View style={styles.mix} accessible accessibilityLabel={mix.map((m) => `${m.count} de ${modalityLabel(m.modality)}`).join(', ')}>
+    <View style={styles.mix} accessible accessibilityLabel={mix.map((m) => `${m.count} de ${modalityLabel(m.modality, m.sport)}`).join(', ')}>
       {mix.map((m) => (
-        <View key={m.modality} style={[styles.part, { flex: m.count, backgroundColor: modalities[m.modality].color }]} />
+        <View key={m.sport?.id ?? m.modality} style={[styles.part, { flex: m.count, backgroundColor: toneOf(m, theme) }]} />
       ))}
     </View>
   );

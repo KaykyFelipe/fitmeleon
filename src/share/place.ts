@@ -41,7 +41,7 @@ const LONGEST = 2100;
 /** Quantas vezes ampliar o desenho para a imagem continuar nítida quando a pessoa aumenta ela no Instagram. */
 export const exportScale = (width: number, height: number) => Math.min(3, LONGEST / Math.max(width, height));
 
-const SPORT: Record<WorkoutModality, string> = { run: 'corrida', gym: 'academia', crossfit: 'crossfit', home: 'casa' };
+const SPORT: Record<WorkoutModality, string> = { run: 'corrida', gym: 'academia', crossfit: 'crossfit', home: 'casa', sport: 'esporte' };
 
 export function fileName(modality: WorkoutModality, model: ShareModel, type: 'png' | 'jpg'): string {
   const { label } = SHARE_MODELS.find((m) => m.id === model)!;

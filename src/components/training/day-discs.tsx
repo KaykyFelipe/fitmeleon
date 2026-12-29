@@ -8,7 +8,7 @@ import { useSvgId } from '@/components/onboarding/use-svg-id';
 import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { SOURCE } from '@/lib/steps/device';
-import { fonts, mix, STAGGER, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, mix, STAGGER, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { BEST_OF, type Disc } from '@/workouts/day';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -34,7 +34,7 @@ function ticks(cx: number, n: number): string {
 }
 
 /** O que liga os três círculos: barra com anilhas, percurso, alças de kettlebell ou corda de pular. Só enfeite. */
-function Scene({ modality, width }: { modality: WorkoutModality; width: number }) {
+function Scene({ modality, width }: { modality: PlanModality; width: number }) {
   const { colors, modalities } = useTheme();
   const { color } = modalities[modality];
   const metal = useSvgId('metal');
@@ -122,7 +122,7 @@ function Dial({ cx, share, color, order }: { cx: number; share: number; color: s
 
 type Props = {
   discs: Disc[];
-  modality: WorkoutModality;
+  modality: PlanModality;
   width: number;
   /** Abre o treino do dia, se houve. */
   onOpen?: () => void;

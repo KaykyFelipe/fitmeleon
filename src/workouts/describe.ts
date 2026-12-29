@@ -4,6 +4,7 @@ import type { Activity } from '@/profile/types';
 import { formatNumber } from '../lib/format.ts';
 import { cardioSeconds, minutesText } from './cardio.ts';
 import { blockAt, blocksOf, comboName, countSeries } from './combos.ts';
+import { mainNumber } from './more-sports.ts';
 import { isRide, kmh, kmhText } from './run-kinds.ts';
 
 /** Textos das atividades na lista e no detalhe. */
@@ -59,7 +60,7 @@ export const rate = (a: Activity) => {
 /** Linha de números embaixo do título: os mais importantes de cada modalidade. */
 export function activityLine(a: Activity): string {
   const time = formatHours(a.durationS);
-  const parts: (string | false)[] = (() => {
+  const parts: (string | false | undefined)[] = (() => {
     switch (a.modality) {
       case 'run': {
         const meters = a.run?.distanceM ?? 0;
@@ -79,6 +80,8 @@ export function activityLine(a: Activity): string {
         return [a.wod?.result || time, a.moves.map((m) => m.name).join(' e ') || false, a.wod ? (a.wod.rx ? 'RX' : 'Adaptado') : false];
       case 'home':
         return [time, a.moves.length > 0 && count(a.moves.length, 'exercício', 'exercícios'), a.calories !== null && `${a.calories} kcal`];
+      case 'sport':
+        return [a.sport && mainNumber(a.sport)?.value, time];
     }
   })();
   return parts.filter(Boolean).join(' · ');

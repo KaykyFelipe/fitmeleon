@@ -7,7 +7,9 @@ import Animated, {
 
 import { useReduceMotion } from '@/lib/motion';
 import { MOVE_ART, STEPS, type MoveArt, type Pair } from '@/workouts/move-art';
-import { AT_REST, CYCLE, moveAt, moveFrames } from '@/workouts/move-time';
+import { AT_REST, CYCLE, moveAt, moveFrames, paceAt } from '@/workouts/move-time';
+import { toSportId, type SportId } from '@/workouts/more-sports';
+import { SPORT_ART } from '@/workouts/sport-art';
 import { MoveSprite } from './move-sprite';
 
 /** Os quadros ficam em folhas, quatro por linha. */
@@ -68,21 +70,25 @@ type SheetProps = {
   /** Qual das folhas em uso é esta, e quantas são. Os quadros se alternam entre elas. */
   turn: number;
   count: number;
+  /** Quantas folhas a figura tem, mesmo as que não estão em uso. */
+  sheets: number;
   /** Quadros em cada folha. */
   each: number;
   /** A figura anda em círculo: o último quadro emenda no primeiro. */
   loop: boolean;
+  /** O quadro de cada passo da volta, nos gestos de esporte. */
+  pace?: string;
   /** De 0 a 1; negativo enquanto não começou. */
   progress: SharedValue<number>;
   onReady: () => void;
 };
 
 /** Uma folha de quadros, recortada no quadro do instante. */
-function Sheet({ art, color, size, turn, count, each, loop, progress, onReady }: SheetProps) {
+function Sheet({ art, color, size, turn, count, each, loop, pace, sheets, progress, onReady }: SheetProps) {
   const rows = Math.ceil(each / COLUMNS);
   const frame = useAnimatedStyle(() => {
     const p = progress.get();
-    const now = p < 0 ? 0 : loop ? Math.floor(p * each * count) % (each * count) : Math.round(p * STEPS * count);
+    const now = p < 0 ? 0 : pace ? Math.floor((paceAt(p, pace) * count) / sheets) : loop ? Math.floor(p * each * count) % (each * count) : Math.round(p * STEPS * count);
     const at = Math.floor(now / count);
     return { opacity: p >= 0 && now % count === turn ? 1 : 0, transform: [{ translateX: -(at % COLUMNS) * size }, { translateY: -Math.floor(at / COLUMNS) * size }] };
   });
@@ -100,7 +106,7 @@ function Moving({ art, color, size, clock, full, still }: MovingProps) {
   const sheets = full && !still ? art.sheets : art.sheets.slice(0, 1);
   const [ready, setReady] = useState<number[]>([]);
   const count = ready.length === sheets.length ? sheets.length : 1;
-  const { loop, turns, down } = art;
+  const { loop, turns, down, pace } = art;
   const long = art.sheets.length > 2;
   const each = loop ? loop / art.sheets.length : STEPS + 1;
   /** O instante do relógio em que a primeira folha ficou pronta: o movimento parte dali, da mesma pose que já estava na tela. */
@@ -122,21 +128,30 @@ function Moving({ art, color, size, clock, full, still }: MovingProps) {
         </Animated.View>
       )}
       {sheets.map((sheet, i) => (
-        <Sheet key={i} art={sheet} color={color} size={size} turn={i} count={count} each={each} loop={loop !== undefined} progress={progress} onReady={() => came(i)} />
+        <Sheet key={i} art={sheet} color={color} size={size} turn={i} count={count} each={each} loop={loop !== undefined} pace={pace} sheets={art.sheets.length} progress={progress} onReady={() => came(i)} />
       ))}
     </>
   );
 }
 
+/** Os gestos dos outros esportes: "esporte:futebol". */
+const SPORT = 'esporte:';
+export const sportFigure = (id: SportId) => `${SPORT}${id}`;
+function sport(id: string): MoveArt | undefined {
+  const found = id.startsWith(SPORT) ? toSportId(id.slice(SPORT.length)) : null;
+  return found ? SPORT_ART[found]() : undefined;
+}
+
 const arts = new Map<string, MoveArt | undefined>();
 function artOf(id: string): MoveArt | undefined {
-  if (!arts.has(id)) arts.set(id, MOVE_ART[id]?.());
+  if (!arts.has(id)) arts.set(id, sport(id) ?? MOVE_ART[id]?.());
   return arts.get(id);
 }
 
 const timelines = new Map<string, string>();
 /** A linha do tempo é a mesma para todos os exercícios do mesmo tipo. */
-function timeline({ sheets, loop, turns, down }: MoveArt): string {
+function timeline({ sheets, loop, turns, down, pace }: MoveArt): string {
+  if (pace) return pace;
   const kind = { turns, down, long: sheets.length > 2 };
   const frames = loop ?? STEPS * sheets.length + 1;
   const key = `${frames} ${JSON.stringify(kind)}`;

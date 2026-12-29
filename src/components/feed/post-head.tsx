@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
-import { labelOf, timeAgo, type Post } from '@/feed/post';
+import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { fonts, type PostType, themed, useTheme } from '@/theme';
 import { workoutIcon } from './workout-chip';
 
@@ -11,10 +11,11 @@ export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, meal: '
 
 /** "Caio · Corrida · 36 min": quem, o que fez e há quanto tempo, em uma linha. */
 export function PostHead({ post, now }: { post: Post; now: Date }) {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift, modalities } = theme;
   const styles = useStyles();
   const { type, attachment } = post;
-  const light = lift(modalities[type].color, 0.18);
+  const light = lift(postTone(type, attachment, theme), 0.18);
   return (
     <>
       <Text style={styles.name} numberOfLines={1}>

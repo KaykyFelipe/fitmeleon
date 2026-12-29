@@ -1,11 +1,12 @@
 import type { Activity, WodFormat } from '@/profile/types';
-import type { PostType, WorkoutModality } from '@/theme';
+import type { PostType, Theme, WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { decodePolyline, distanceM, encodePolyline, simplifyRoute, type Point } from '../lib/geo.ts';
 import { formatHours } from '../profile/stats.ts';
 import { workoutPaint } from '../workouts/body-paint.ts';
 import { kg, pace, relativeDay, shortDate, volumeKg } from '../workouts/describe.ts';
 import { exercisesFrom, type PlanExercise } from '../workouts/plans.ts';
+import { mainNumber, MORE_SPORTS, sportLines, type SportData } from '../workouts/more-sports.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from '../workouts/run-kinds.ts';
 import { pathOf, routeShape } from '../workouts/run-shape.ts';
 import { formatNumber } from '../lib/format.ts';
@@ -35,6 +36,8 @@ export type Attachment = {
   moves: string[];
   rounds: number | null;
   wod: { format: WodFormat; result: string; rx: boolean } | null;
+  /** Só nos outros esportes. O esforço fica com a pessoa. */
+  sport?: Omit<SportData, 'effort'>;
 };
 
 export type Post = {
@@ -133,6 +136,7 @@ export function attachmentOf(a: Activity, segments: Point[][] = []): Attachment 
     moves: a.moves.slice(0, 20).map((m) => (m.reps ? `${m.reps} ${m.name}` : m.name)),
     rounds: a.rounds ?? null,
     wod: a.wod ? { format: a.wod.format, result: a.wod.result, rx: a.wod.rx } : null,
+    ...(a.sport && { sport: { id: a.sport.id, nums: a.sport.nums, picks: a.sport.picks } }),
   };
 }
 
@@ -169,14 +173,25 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
           a.moves.length > 0 && { value: String(a.moves.length), label: a.moves.length === 1 ? 'exercício' : 'exercícios' },
           a.rounds !== null && a.rounds > 0 && { value: String(a.rounds), label: a.rounds === 1 ? 'round' : 'rounds' },
         ];
+      case 'sport': {
+        if (!a.sport) return [time];
+        const main = mainNumber(a.sport);
+        // Mais um: o que a pessoa fez naquele jogo. As linhas de cima já são o placar e o tempo.
+        const [more] = sportLines(a.sport, a.durationS).filter(([label, value]) => ['Tipo', 'Jogo', 'Estilo', 'Treino', 'Posição', 'Prancha', 'Onde'].includes(label) && value.length <= 14);
+        return [main, time, more && { value: more[1], label: more[0].toLowerCase() }];
+      }
     }
   })();
   return list.filter((n) => typeof n === 'object' && n !== null);
 }
 
-/** "Treino", "Caminhada": na área de Corrida, o post tem o nome do que foi feito. */
+/** "Treino", "Caminhada", "Futebol": o post tem o nome do que foi feito. */
 export const labelOf = (type: PostType, labels: Record<PostType, { label: string }>, a: Attachment | null) =>
-  type === 'run' && a?.kind ? RUN_KINDS[a.kind].label : labels[type].label;
+  type === 'run' && a?.kind ? RUN_KINDS[a.kind].label : type === 'sport' && a?.sport ? MORE_SPORTS[a.sport.id].label : labels[type].label;
+
+/** A cor de um post: a do esporte que ele leva ou, sem treino, a do tipo. */
+export const postTone = (type: PostType, a: Attachment | null, theme: Pick<Theme, 'modalities' | 'sports'>) => 
+  type === 'sport' && a?.sport ? theme.sports[a.sport.id] : theme.modalities[type].color;
 
 /** Músculos que o treino do post trabalhou, de 0 a 1. A lista vem de outra pessoa: exercício fora do catálogo não pinta nada. */
 export const musclesOf = (a: Attachment) =>

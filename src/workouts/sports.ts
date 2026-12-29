@@ -1,5 +1,5 @@
 import type { Activity } from '@/profile/types';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays } from '../profile/stats.ts';
 import { onDay } from './day.ts';
@@ -8,10 +8,10 @@ import { footMeters, rideMeters } from './run-kinds.ts';
 
 /** Tipos de treino da aba Treinos (docs/especificacao.md, seção 3). Lógica pura, sem tela nem banco. */
 
-export const SPORTS: WorkoutModality[] = ['gym', 'run', 'crossfit', 'home'];
+export const SPORTS: PlanModality[] = ['gym', 'run', 'crossfit', 'home'];
 
 /** O último tipo aberto e quando foi, em milissegundos. */
-export type SportChoice = { sport: WorkoutModality; at: number };
+export type SportChoice = { sport: PlanModality; at: number };
 
 /** Lê o que veio do aparelho ou do banco. Qualquer coisa fora do esperado conta como "nunca escolheu". */
 export function toChoice(sport: unknown, at: unknown): SportChoice | null {
@@ -29,16 +29,16 @@ export function latest(a: SportChoice | null, b: SportChoice | null): SportChoic
 const LATELY = 30;
 
 /** O mais treinado dos últimos 30 dias vem na frente. No empate, ou sem treino, o último aberto. Os outros não mudam de lugar entre si. */
-export function sportOrder(activities: Activity[], now: Date, last: WorkoutModality | null): WorkoutModality[] {
+export function sportOrder(activities: Activity[], now: Date, last: PlanModality | null): PlanModality[] {
   const since = addDays(now, -LATELY);
   const lately = activities.filter((a) => a.startAt >= since);
-  const times = (s: WorkoutModality) => lately.filter((a) => a.modality === s).length;
+  const times = (s: PlanModality) => lately.filter((a) => a.modality === s).length;
   const [first] = [last ?? SPORTS[0], ...SPORTS].sort((a, b) => times(b) - times(a));
   return [first, ...SPORTS.filter((s) => s !== first)];
 }
 
 /** Para quem ainda não fez nada daquele tipo. */
-const INVITE: Record<WorkoutModality, string> = {
+const INVITE: Record<PlanModality, string> = {
   gym: 'Monte a sua primeira ficha',
   run: 'Corrida, caminhada e mais',
   crossfit: 'Registre o seu primeiro WOD',
@@ -46,7 +46,7 @@ const INVITE: Record<WorkoutModality, string> = {
 };
 
 /** A linha de baixo do nome, na página dos tipos: o que há para fazer ou o que já foi feito hoje. */
-export function sportLine(sport: WorkoutModality, plans: Plan[], activities: Activity[], now: Date, open = false): string {
+export function sportLine(sport: PlanModality, plans: Plan[], activities: Activity[], now: Date, open = false): string {
   if (open) return 'Treino aberto';
   const list = activities.filter((a) => a.modality === sport);
   const today = onDay(list, now);

@@ -14,7 +14,7 @@ import { resetScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { HOME_TABS, HomeHeader, type HomeTab } from '@/components/home-header';
 import { useFeed } from '@/feed/data';
 import { setJustPosted, useJustPosted } from '@/feed/just-posted';
-import type { Post } from '@/feed/post';
+import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
@@ -29,7 +29,8 @@ const NONE: Post[] = [];
 
 /** Início: Para você, Seguindo e Explorar lado a lado. Deslizar para os lados ou tocar no nome troca de página. */
 export default function HomeScreen() {
-  const { colors, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useStyles();
   const [tab, setTab] = useState<HomeTab>('Para você');
   const reduce = useReduceMotion();
@@ -102,7 +103,7 @@ export default function HomeScreen() {
       </GestureDetector>
       {/* Tocar na barra recolhida abre tudo de novo, mesmo que o iPhone não troque de aba. */}
       <BarTouch onBarTouch={resetScroll} />
-      {lit && !reduce && <Sweep color={modalities[lit.type].color} onEnd={calm} />}
+      {lit && !reduce && <Sweep color={postTone(lit.type, lit.attachment, theme)} onEnd={calm} />}
     </View>
   );
 }

@@ -4,12 +4,13 @@ import { Text, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 import { modalityLabel } from '@/components/profile/modality-picker';
-import { MODALITY_ICON } from '@/components/workouts/activity-row';
+import { iconOf } from '@/components/workouts/activity-row';
 import type { DayCell } from '@/profile/stats';
 import { fonts, mix, SHOW, STAGGER, themed, useTheme } from '@/theme';
 import { cooled, flight } from './coin';
 import { back, out, part, shake, there } from './pace';
 import { DAY_ROW } from './place';
+import { toneOf } from '@/workouts/more-sports';
 
 const LETTERS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
@@ -92,7 +93,8 @@ function Socket({ size, clock }: { size: number; clock: SharedValue<number> }) {
 }
 
 function Day({ cell, i, size, target, clock }: { cell: DayCell; i: number; size: number; target: number | null; clock: SharedValue<number> }) {
-  const { colors, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useStyles();
   const hit = target === i;
   const start = SHOW.days + i * STAGGER;
@@ -108,9 +110,9 @@ function Day({ cell, i, size, target, clock }: { cell: DayCell; i: number; size:
     const k = there(part(t, 0, 250));
     return { transform: [{ translateY: (-13 / Math.sqrt(away)) * out(k) + shake(t - 250, 90, 40) * 3 }, { rotate: `${(i < (target ?? 0) ? -1 : 1) * k * (14 / away)}deg` }] };
   });
-  const color = cell.modality ? modalities[cell.modality].color : colors.divider;
+  const color = cell.modality ? toneOf({ modality: cell.modality, sport: cell.sport }, theme) : colors.divider;
   const round = { width: size, height: size, borderRadius: size / 2 };
-  const icon = cell.modality && <MaterialCommunityIcons name={MODALITY_ICON[cell.modality]} size={Math.round(size * 0.56)} color={colors.onColor} />;
+  const icon = cell.modality && <MaterialCommunityIcons name={iconOf(cell.modality, cell.sport)} size={Math.round(size * 0.56)} color={colors.onColor} />;
   return (
     <View style={[styles.column, hit && styles.above]}>
       <Text style={[styles.letter, cell.today && styles.now]} maxFontSizeMultiplier={1.2}>
@@ -150,7 +152,7 @@ function Link({ i, size, target, clock }: { i: number; size: number; target: num
 /** Os sete dias da semana, cada um na cor e no ícone do treino, com os seguidos ligados pelo fogo. `target` é o que a brasa acende. */
 export function WeekDays({ week, target, size, clock }: { week: DayCell[]; target: number | null; size: number; clock: SharedValue<number> }) {
   const styles = useStyles();
-  const said = week.map((d, i) => (d.future ? null : `${NAMES[i]}${d.today ? ', hoje' : ''}: ${d.modality ? modalityLabel(d.modality) : 'sem treino'}`)).filter(Boolean);
+  const said = week.map((d, i) => (d.future ? null : `${NAMES[i]}${d.today ? ', hoje' : ''}: ${d.modality ? modalityLabel(d.modality, d.sport) : 'sem treino'}`)).filter(Boolean);
   return (
     <View style={styles.card} accessible accessibilityLabel={`Nesta semana. ${said.join('. ')}`}>
       <View style={styles.links}>{week.map((cell, i) => i > 0 && cell.modality && week[i - 1].modality && <Link key={i} i={i} size={size} target={target} clock={clock} />)}</View>

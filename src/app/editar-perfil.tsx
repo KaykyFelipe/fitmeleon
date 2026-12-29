@@ -16,7 +16,7 @@ import { useAuth } from '@/lib/auth';
 import { saveProfile, useMyProfile, useOnboardingName, type ProfileEdit } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { setFace } from '@/profile/faces';
-import { MODALITY_ORDER } from '@/profile/stats';
+import { SPORTS } from '@/workouts/sports';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 const MAX_NAME = 40;
@@ -114,7 +114,7 @@ export default function EditarPerfilScreen() {
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
           <View style={styles.photo}>
             <Tap onPress={() => choose('gallery')} disabled={picking || state === 'saving'} accessibilityLabel={face ? 'Trocar a foto de perfil' : 'Escolher uma foto de perfil'}>
-              <ModalityRing size={AVATAR + 12} strokeWidth={3.5} colors={MODALITY_ORDER.map((m) => modalities[m].color)}>
+              <ModalityRing size={AVATAR + 12} strokeWidth={3.5} colors={SPORTS.map((m) => modalities[m].color)}>
                 <Face name={form.name} url={face} size={AVATAR} ground={colors.card} />
                 {picking && (
                   <View style={[StyleSheet.absoluteFill, styles.picking]}>

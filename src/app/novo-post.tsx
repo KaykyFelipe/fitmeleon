@@ -36,6 +36,7 @@ import { MODALITY_ORDER } from '@/profile/stats';
 import { fonts, MIN_TOUCH, POST_TYPE_ORDER, type PostType, themed, TIME, useTheme } from '@/theme';
 import { useRoute } from '@/workouts/route';
 import { useSport } from '@/workouts/sport';
+import { toneOf } from '@/workouts/more-sports';
 
 const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity', 'transform'] as string[], transitionDuration: TIME.swap };
 const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string }> = {
@@ -71,7 +72,8 @@ function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () 
 
 /** Novo post: a tela inteira pega a cor do que a pessoa fez, como um camaleão. */
 export default function NovoPostScreen() {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift, modalities } = theme;
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
@@ -112,10 +114,10 @@ export default function NovoPostScreen() {
   const waiting = MODALITY_ORDER.map((m) => readyToPost(done, m, opened)).filter((a) => a !== undefined);
   const newest = waiting.sort((a, b) => b.startAt.getTime() - a.startAt.getTime())[0];
   const type = picked ?? newest?.modality ?? sport ?? 'gym';
-  const { color, label, prompt } = modalities[type];
-  const light = lift(color, 0.18);
-
   const ready = readyToPost(done, type, opened, treino);
+  const { label, prompt } = modalities[type];
+  const color = ready ? toneOf(ready, theme) : modalities[type].color;
+  const light = lift(color, 0.18);
   const workout = ready && (withWorkout === undefined ? type === tipo : withWorkout === ready.id) ? ready : undefined;
   const route = useRoute(uid, workout);
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);

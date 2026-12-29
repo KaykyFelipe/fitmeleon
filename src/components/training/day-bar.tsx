@@ -11,6 +11,7 @@ import { addDays, monthGrid, MONTHS } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { dayName, daysBetween } from '@/workouts/day';
+import { toneOf } from '@/workouts/more-sports';
 
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 export const DAY_BAR = 44;
@@ -37,7 +38,8 @@ function Arrow({ icon, label, off = false, onPress }: { icon: 'chevron-left' | '
 
 /** Mês com um ponto na cor do treino de cada dia. Tocar em um dia leva a ele. */
 function Calendar({ ago, onChange, now, activities, color }: Props) {
-  const { colors, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useStyles();
   const day = addDays(now, -ago);
   // Meses para trás a partir do atual.
@@ -72,11 +74,11 @@ function Calendar({ ago, onChange, now, activities, color }: Props) {
                 disabled={c.future}
                 accessibilityRole="button"
                 aria-selected={chosen}
-                accessibilityLabel={`Dia ${c.day}${c.today ? ', hoje' : ''}${c.future ? '' : `: ${c.modality ? modalityLabel(c.modality) : 'sem treino'}`}`}>
+                accessibilityLabel={`Dia ${c.day}${c.today ? ', hoje' : ''}${c.future ? '' : `: ${c.modality ? modalityLabel(c.modality, c.sport) : 'sem treino'}`}`}>
                 <Text style={[styles.number, { color: chosen ? colors.onColor : c.future ? colors.glassStrong : colors.text }]} maxFontSizeMultiplier={1.2}>
                   {c.day}
                 </Text>
-                <View style={[styles.dot, c.modality && { backgroundColor: chosen ? colors.onColor : modalities[c.modality].color }]} />
+                <View style={[styles.dot, c.modality && { backgroundColor: chosen ? colors.onColor : toneOf({ modality: c.modality, sport: c.sport }, theme) }]} />
               </Pressable>
             </View>
           );

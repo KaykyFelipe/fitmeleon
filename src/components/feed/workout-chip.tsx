@@ -3,12 +3,12 @@ import { Text, View } from 'react-native';
 
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
-import { MODALITY_ICON } from '@/components/workouts/activity-row';
+import { iconOf } from '@/components/workouts/activity-row';
 import { numbersOf, type Attachment } from '@/feed/post';
 import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 
-export const workoutIcon = (a: Attachment): IconName => (a.kind ? RUN_KINDS[a.kind].icon : MODALITY_ICON[a.modality]);
+export const workoutIcon = (a: Attachment): IconName => (a.kind ? RUN_KINDS[a.kind].icon : iconOf(a.modality, a.sport));
 
 type Props = {
   attachment: Attachment;

@@ -74,7 +74,7 @@ export const usedIn = (activities: Activity[], span: Span) => {
 };
 
 /** De baixo para cima na coluna. O roxo e o azul ficam longe um do outro: são os dois que mais se confundem para quem não vê todas as cores. */
-const STACK: WorkoutModality[] = ['gym', 'crossfit', 'run', 'home'];
+const STACK: WorkoutModality[] = ['gym', 'crossfit', 'run', 'home', 'sport'];
 
 export type Bar = Span & {
   value: number;
@@ -100,7 +100,7 @@ const decimal = (n: number) => formatNumber(n, 1);
 /** 90 minutos viram "1h30"; as outras medidas são o número com a unidade. */
 const formatOf = (modality: WorkoutModality | null) => (value: number) => {
   if (modality === null) return formatHours(value * 3600);
-  if (modality === 'home') return formatHours(value * 60);
+  if (modality === 'home' || modality === 'sport') return formatHours(value * 60);
   if (modality === 'crossfit') return `${decimal(value)} ${value === 1 ? 'WOD' : 'WODs'}`;
   return `${decimal(value)} ${CHART[modality].unit}`;
 };

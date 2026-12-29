@@ -15,7 +15,7 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
-import { conversation } from '@/feed/post';
+import { conversation, postTone } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -25,7 +25,8 @@ import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 
 /** Um post aberto, com os comentários. Com `c`, a conversa a partir de um comentário: o que veio antes em cima, as respostas embaixo. */
 export default function PostScreen() {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift } = theme;
   const styles = useStyles();
   const card = useCard();
   const { id, c } = useLocalSearchParams<{ id: string; c?: string }>();
@@ -64,7 +65,7 @@ export default function PostScreen() {
     );
   }
 
-  const { color } = modalities[found.type];
+  const color = postTone(found.type, found.attachment, theme);
   /** Limpa o campo e fecha o teclado. Ao fechar, o corretor do iPhone ainda troca a última palavra e a devolveria ao campo: até ele ser tocado de novo, nada entra. */
   const clear = () => {
     sent.current = true;
