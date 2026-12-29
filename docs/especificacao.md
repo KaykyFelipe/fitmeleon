@@ -58,7 +58,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | E no prato? | Refeições; estilo, restrições e alergias |
 | Final | Lembretes, conexão de saúde, criar conta |
 
-- **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
+- **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que dá para retirar a autorização em Configurações. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
 - **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
 - **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
 - **Google ou Apple sem conta:** em Entrar, quem ainda não tem conta cai no começo destas perguntas, já conectado, com um aviso. No fim, a última tela mostra o e-mail e só pede **Concluir**. Quem fecha o app no meio volta de onde parou, e voltar na primeira tela sai da conta.
@@ -161,7 +161,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Conta (a senha), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
@@ -740,6 +740,10 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 **Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
 **Dados do corpo:** o aviso de consentimento aparece no onboarding, junto da primeira pergunta do corpo e antes da resposta. A pessoa pode não informar sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
+
+**Retirar a autorização do corpo:** em Configurações, **Apagar dados do corpo** pergunta antes e então apaga `private/body` e todos os pesos e registra a retirada em `consents`. Os pesos saem primeiro e o documento do corpo por último: se a internet cair no meio, a linha continua lá e tocar de novo termina. A linha só aparece para quem autorizou, ou quando não dá para saber por falta de internet. Para voltar a registrar, a pessoa autoriza de novo em Registrar peso.
+
+**Remoção de dados:** os Termos de Uso, a Política de Privacidade e a página `/lgpd/` dizem para escrever para `fitmeleon.app@gmail.com`, pelo e-mail da conta. No app, tocar no endereço abre o e-mail do celular.
 
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.
