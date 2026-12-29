@@ -1,21 +1,21 @@
-import { FirebaseError } from 'firebase/app';
 import {
   createUserWithEmailAndPassword,
   EmailAuthProvider,
-  GoogleAuthProvider,
   onAuthStateChanged,
   reauthenticateWithCredential,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signInWithPopup,
   signOut as firebaseSignOut,
   updatePassword,
   type User,
 } from 'firebase/auth';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
+import { codeOf } from './account';
 import { watchTerms, type TermsStatus } from './consent';
 import { firebase, isFirebaseConfigured } from './firebase';
+import { apple } from './login/apple';
+import { google } from './login/google';
 
 type AuthState = {
   /** Ainda descobrindo se há sessão salva. */
@@ -25,8 +25,8 @@ type AuthState = {
   terms: TermsStatus;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
-  /** Abre a janela do Google. Só funciona no navegador; no celular o login com Google chega na etapa 6. */
-  signInWithGoogle: () => Promise<void>;
+  /** Com o Google ou a Apple. Quem desiste no meio não recebe erro. */
+  signInWith: (which: keyof typeof logins) => Promise<void>;
   /** Manda o link que cria uma senha nova. Não diz se o e-mail tem conta, para ninguém descobrir quem usa o app. */
   sendPasswordLink: (email: string) => Promise<void>;
   /** Só para quem já tem senha. Os outros aparelhos saem da conta. */
@@ -34,11 +34,14 @@ type AuthState = {
   signOut: () => Promise<void>;
 };
 
+/** Os jeitos de entrar sem senha. Cada um diz se funciona neste aparelho (`ready`). */
+export const logins = { google, apple };
+
 const AuthContext = createContext<AuthState | null>(null);
 
 /**
  * E-mail e senha do Firebase Authentication,
- * mais o Google no navegador.
+ * mais o Google e, no iPhone, a Apple.
  */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -70,17 +73,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signUp: async (email, password) => {
       await createUserWithEmailAndPassword(firebase().auth, email.trim(), password);
     },
-    signInWithGoogle: async () => {
-      const provider = new GoogleAuthProvider();
-      // Sempre deixa escolher a conta, mesmo com uma só conectada no navegador.
-      provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(firebase().auth, provider);
-    },
+    signInWith: (which) => logins[which].signIn(firebase().auth),
     sendPasswordLink: async (email) => {
       try {
         await sendPasswordResetEmail(firebase().auth, email.trim());
       } catch (e) {
-        if (!(e instanceof FirebaseError && e.code === 'auth/user-not-found')) throw e;
+        if (codeOf(e) !== 'auth/user-not-found') throw e;
       }
     },
     changePassword: async (current, next) => {
@@ -90,13 +88,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await reauthenticateWithCredential(currentUser, EmailAuthProvider.credential(currentUser.email, current));
       await updatePassword(currentUser, next);
     },
-    signOut: () => firebaseSignOut(firebase().auth),
+    signOut: async () => {
+      void google.forget?.().catch(() => {});
+      await firebaseSignOut(firebase().auth);
+    },
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-/** A conta tem senha, ou só entra com o Google? */
+/** A conta tem senha, ou só entra com o Google ou a Apple? */
 export const hasPassword = (user: User) => user.providerData.some((p) => p.providerId === EmailAuthProvider.PROVIDER_ID);
 
 export function useAuth(): AuthState {

@@ -106,6 +106,7 @@ async function principal() {
   const cmake = WINDOWS ? acharCmake(sdk) : undefined;
   instalarBibliotecas();
   const chaves = lerChaves();
+  if (!chaves.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID) console.warn('Aviso: sem EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID no .env, o app sai sem o botão Continuar com o Google.');
   const marcarPronto = prepararAndroid(values.limpo);
   compilar(java, sdk, cmake);
   marcarPronto();

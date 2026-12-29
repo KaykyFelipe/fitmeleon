@@ -1,10 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { FirebaseError } from 'firebase/app';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { TextButton } from '@/components/onboarding/controls';
-import { authMessage, resendWait } from '@/lib/account';
+import { authMessage, codeOf, resendWait } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { useNow } from '@/lib/now';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -22,7 +21,7 @@ export function usePasswordLink() {
       await sendPasswordLink(email);
       setSent({ email: email.trim(), at: Date.now() });
     } catch (e) {
-      setError(authMessage(e instanceof FirebaseError ? e.code : undefined, 'recuperar'));
+      setError(authMessage(codeOf(e), 'recuperar'));
     } finally {
       setBusy(false);
     }

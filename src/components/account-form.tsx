@@ -1,15 +1,19 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { FirebaseError } from 'firebase/app';
-import { useRef, useState, type ComponentRef } from 'react';
-import { Platform, Text, TextInput, View } from 'react-native';
+import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { Text, TextInput, View } from 'react-native';
 
 import { EmailField, PasswordField } from '@/components/account-fields';
+import { GoogleMark } from '@/components/google-mark';
 import { Cta } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Pressable } from '@/components/pressable';
-import { authMessage, isCancelled, MIN_PASSWORD } from '@/lib/account';
-import { useAuth } from '@/lib/auth';
+import { authMessage, codeOf, MIN_PASSWORD } from '@/lib/account';
+import { logins, useAuth } from '@/lib/auth';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+
+/** Os botões que aparecem neste aparelho, e como a mensagem de senha errada fala deles. */
+const { apple, google } = logins;
+const OTHERS = [google.ready && 'o Google', apple.ready && 'a Apple'].filter(Boolean).join(' ou ') || undefined;
 
 type Props = {
   mode: 'criar' | 'entrar';
@@ -20,12 +24,12 @@ type Props = {
   onForgot?: (email: string) => void;
 };
 
-/** E-mail e senha, mais Google no navegador. Usado em "Entrar" e no fim do onboarding. */
+/** E-mail e senha, mais Google e, no iPhone, Apple. Usado em "Entrar" e no fim do onboarding. */
 export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
   const { colors } = useTheme();
   const color = given ?? colors.action;
   const styles = useStyles();
-  const { signIn, signUp, signInWithGoogle } = useAuth();
+  const { signIn, signUp, signInWith } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,8 +45,7 @@ export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
     try {
       await action();
     } catch (e) {
-      const code = e instanceof FirebaseError ? e.code : undefined;
-      if (!isCancelled(code)) setError(authMessage(code, 'entrar'));
+      setError(authMessage(codeOf(e), 'entrar', creating ? undefined : OTHERS));
     } finally {
       setBusy(false);
     }
@@ -73,17 +76,32 @@ export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
       <Reveal index={5}>
         <Cta label={creating ? 'Criar minha conta' : 'Entrar'} color={color} disabled={!filled} busy={busy} onPress={submit} />
       </Reveal>
-      {/* No celular, o Google precisa de biblioteca nativa e, no iPhone, vem junto com a Apple (etapa 6). */}
-      {Platform.OS === 'web' && (
+      {OTHERS && (
         <Reveal index={6} style={styles.form}>
           <Text style={styles.or}>ou</Text>
-          <Pressable style={[styles.google, busy && styles.disabled]} disabled={busy} onPress={() => run(signInWithGoogle)} accessibilityRole="button">
-            <MaterialCommunityIcons name="google" size={20} color={colors.text} />
-            <Text style={styles.googleText}>Continuar com Google</Text>
-          </Pressable>
+          {apple.ready && (
+            <OtherButton label="Continuar com a Apple" disabled={busy} onPress={() => run(() => signInWith('apple'))}>
+              <MaterialCommunityIcons name="apple" size={24} color={colors.text} />
+            </OtherButton>
+          )}
+          {google.ready && (
+            <OtherButton label="Continuar com o Google" disabled={busy} onPress={() => run(() => signInWith('google'))}>
+              <GoogleMark size={20} />
+            </OtherButton>
+          )}
         </Reveal>
       )}
     </View>
+  );
+}
+
+function OtherButton({ label, disabled, onPress, children }: { label: string; disabled: boolean; onPress: () => void; children: ReactNode }) {
+  const styles = useStyles();
+  return (
+    <Pressable style={[styles.other, disabled && styles.disabled]} disabled={disabled} onPress={onPress} accessibilityRole="button">
+      {children}
+      <Text style={styles.otherText}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -93,10 +111,10 @@ const useStyles = themed(({ colors }) => ({
   forgotText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
   error: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.alert, textAlign: 'center' },
   or: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
-  google: {
+  other: {
     minHeight: 52, borderRadius: 26, borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card,
     flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center',
   },
-  googleText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
+  otherText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   disabled: { opacity: 0.6 },
 }));
