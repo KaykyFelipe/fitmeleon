@@ -32,7 +32,13 @@ function createAuth(app: FirebaseApp): Auth {
   const { getReactNativePersistence } = require('firebase/auth') as {
     getReactNativePersistence: (storage: typeof AsyncStorage) => Persistence;
   };
-  return initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  try {
+    // Guarda a sessão no aparelho: a conta continua aberta ao fechar o app, em qualquer jeito de entrar.
+    return initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  } catch {
+    // Já existe, com a mesma configuração: acontece quando o código recarrega no desenvolvimento.
+    return getAuth(app);
+  }
 }
 
 /** Devolve os serviços do Firebase, criados uma única vez. Lança erro se o `.env` não estiver preenchido. */
@@ -41,9 +47,8 @@ export function firebase(): FirebaseServices {
     throw new Error('Firebase não configurado: preencha o arquivo .env (veja .env.example).');
   }
   if (!services) {
-    const alreadyCreated = getApps().length > 0;
-    const app = alreadyCreated ? getApp() : initializeApp(firebaseConfig);
-    const auth = alreadyCreated ? getAuth(app) : createAuth(app);
+    const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
+    const auth = createAuth(app);
     // O idioma do e-mail de recuperar a senha, da página onde a senha nova é criada e da janela do Google.
     auth.languageCode = 'pt-BR';
     services = {

@@ -53,12 +53,16 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | Parte | Telas |
 |---|---|
 | Quem é você? | Nome e sobrenome, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
-| Aonde quer chegar? | Objetivo, **autorização para dados do corpo**, silhueta (dá para pular), altura, peso, meta, ritmo, projeção |
-| Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e duração, lugar, dia a dia |
+| Aonde quer chegar? | Objetivo, silhueta (dá para pular), altura (dá para não informar), peso, meta, ritmo, projeção |
+| Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e tempo de treino, lugar, dia a dia |
 | E no prato? | Refeições; estilo, restrições e alergias |
 | Final | Lembretes, conexão de saúde, criar conta |
 
-- **Dados do corpo:** a autorização vem antes das perguntas e é separada dos termos. Sem ela, silhueta, altura, peso, meta, ritmo, projeção e alergias não aparecem.
+- **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
+- **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
+- **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
+- **Google ou Apple sem conta:** em Entrar, quem ainda não tem conta cai no começo destas perguntas, já conectado, com um aviso. No fim, a última tela mostra o e-mail e só pede **Concluir**. Quem fecha o app no meio volta de onde parou, e voltar na primeira tela sai da conta.
+- **Conta salva:** em qualquer jeito de entrar, a conta continua aberta até a pessoa tocar em Sair. O aceite dos termos fica guardado no aparelho, então o app abre também sem internet.
 - **Telas que somem:** sem objetivo de peso (Manter, Ainda não sei), não há meta, ritmo nem projeção. Quem só corre não vê a tela de músculos.
 - **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
 - **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
@@ -735,7 +739,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 
 **Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
-**Dados do corpo:** o consentimento é pedido no onboarding, antes das perguntas, e pode ser recusado sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
+**Dados do corpo:** o aviso de consentimento aparece no onboarding, junto da primeira pergunta do corpo e antes da resposta. A pessoa pode não informar sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.

@@ -18,11 +18,11 @@ export const apple: Login = {
     try {
       ({ identityToken: token } = await signInAsync({ requestedScopes: [AppleAuthenticationScope.EMAIL], nonce: await nonce.hash('hex') }));
     } catch (e) {
-      if (codeOf(e) === 'ERR_REQUEST_CANCELED') return;
+      if (codeOf(e) === 'ERR_REQUEST_CANCELED') return null;
       throw new LoginError('apple/falhou', e);
     }
     if (!token) throw new LoginError('apple/falhou');
     // A Apple assina o resumo do segredo; o Firebase confere com o segredo inteiro.
-    await signInWithCredential(auth, new OAuthProvider('apple.com').credential({ idToken: token, rawNonce: nonce.secret }));
+    return signInWithCredential(auth, new OAuthProvider('apple.com').credential({ idToken: token, rawNonce: nonce.secret }));
   },
 };

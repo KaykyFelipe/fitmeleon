@@ -11,9 +11,10 @@ export const google: Login = {
     // Sempre deixa escolher a conta, mesmo com uma só conectada no navegador.
     provider.setCustomParameters({ prompt: 'select_account' });
     try {
-      await signInWithPopup(auth, provider);
+      return await signInWithPopup(auth, provider);
     } catch (e) {
       if (!isCancelled(codeOf(e))) throw e;
+      return null;
     }
   },
 };

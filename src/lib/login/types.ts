@@ -1,11 +1,11 @@
-import type { Auth } from 'firebase/auth';
+import type { Auth, UserCredential } from 'firebase/auth';
 
 /** Um jeito de entrar sem senha. Cada plataforma tem o seu arquivo. */
 export type Login = {
   /** Este aparelho e este `.env` têm o que é preciso? Sem isso, o botão não aparece. */
   ready: boolean;
-  /** Termina sem erro e sem entrar quando a pessoa desiste. */
-  signIn: (auth: Auth) => Promise<void>;
+  /** Devolve `null`, sem erro, quando a pessoa desiste. */
+  signIn: (auth: Auth) => Promise<UserCredential | null>;
   /** Ao sair da conta, para a próxima vez perguntar de novo qual usar. */
   forget?: () => Promise<void>;
 };

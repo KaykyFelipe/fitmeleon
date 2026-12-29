@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
-  ageOn, answersToSave, canContinue, EMPTY_ANSWERS, formatHeight, formatWeight, isFullName, minHealthyKg, nextStep, paceRange, previousStep, progress,
-  projection, targetRange, toggle, visibleSteps, type Answers,
+  ageOn, answersToSave, canContinue, durationIndex, DURATIONS, durationText, EMPTY_ANSWERS, formatHeight, formatWeight, isFullName, minHealthyKg, nextStep, paceRange, previousStep, progress,
+  projection, restore, targetRange, toggle, visibleSteps, type Answers,
 } from './flow.ts';
 
 const today = new Date(2026, 11, 22);
@@ -23,17 +23,23 @@ test('18 anos conta a partir do dia do aniversário', () => {
   assert.equal(canContinue('aniversario', answers({ birth: { day: 23, month: 12, year: 2008 } }), today), false);
 });
 
-test('sem o aceite, nenhuma pergunta de corpo aparece', () => {
-  for (const bodyConsent of [null, false]) {
-    const steps = visibleSteps(answers({ goal: 'perder', bodyConsent, targetKg: 65, paceKg: 0.5 }));
-    for (const s of ['biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao'] as const) assert.ok(!steps.includes(s), s);
-  }
+test('as perguntas do corpo vêm direto, e só somem para quem prefere não informar', () => {
+  const steps = (bodyConsent: boolean | null) => visibleSteps(answers({ goal: 'perder', bodyConsent, targetKg: 65, paceKg: 0.5 }));
+  assert.equal(nextStep('objetivo', answers({ goal: 'perder' })), 'biotipo');
+  for (const s of ['biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao'] as const) assert.ok(steps(null).includes(s) && steps(true).includes(s), s);
+  for (const s of ['peso', 'meta', 'ritmo', 'projecao'] as const) assert.ok(!steps(false).includes(s), s);
+  // Quem não informou segue em frente, e pode voltar e mudar de ideia.
+  assert.equal(nextStep('altura', answers({ goal: 'perder', bodyConsent: false })), 'cap-treino');
+  assert.equal(previousStep('modalidades', answers({ goal: 'perder', bodyConsent: false })), 'altura');
 });
 
-test('o aceite vem antes de qualquer pergunta de corpo', () => {
-  const steps = visibleSteps(answers({ goal: 'perder', bodyConsent: true, targetKg: 65, paceKg: 0.5 }));
-  assert.ok(steps.indexOf('corpo-aceite') < steps.indexOf('biotipo'));
-  assert.equal(nextStep('peso', answers({ goal: 'perder', bodyConsent: true })), 'meta');
+test('tempo de treino: de 10 em 10 minutos, até 3 horas', () => {
+  assert.deepEqual([DURATIONS[0], DURATIONS.at(-1), DURATIONS.length], [10, 180, 18]);
+  assert.deepEqual([50, 60, 70, 120, 180].map(durationText), ['50 min', '1 h', '1 h 10 min', '2 h', '3 h']);
+  for (const m of DURATIONS) assert.equal(DURATIONS[durationIndex(m)], m);
+  // Um rascunho antigo, com 45 minutos, cai em um tempo que a roda tem.
+  assert.equal(restore({ minutes: 45, name: 'Ana' }).minutes, 50);
+  assert.equal(restore({}).minutes, 60);
 });
 
 test('manter o peso não pede meta nem ritmo', () => {
@@ -94,7 +100,7 @@ test('unidades', () => {
   assert.equal(formatHeight(182, 'ft'), `6'0"`);
 });
 
-test('dados do corpo só vão para a conta com o aceite', () => {
+test('dados do corpo só vão para a conta com a autorização', () => {
   const a = answers({ name: ' Marina  Alves ', goal: 'perder', targetKg: 65, paceKg: 0.5, allergies: ['ovo'] });
   assert.equal(answersToSave({ ...a, bodyConsent: false }).body, null);
   const general = JSON.stringify(answersToSave({ ...a, bodyConsent: true }).general);

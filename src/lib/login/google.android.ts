@@ -20,10 +20,10 @@ export const google: Login = {
       token = await native.signIn(CLIENT);
     } catch (e) {
       const why = androidFailure(codeOf(e), e instanceof Error ? e.message : undefined);
-      if (why === 'desistiu') return;
+      if (why === 'desistiu') return null;
       throw new LoginError(why, e);
     }
-    await signInWithCredential(auth, GoogleAuthProvider.credential(token));
+    return signInWithCredential(auth, GoogleAuthProvider.credential(token));
   },
   forget: async () => native?.forget(),
 };
