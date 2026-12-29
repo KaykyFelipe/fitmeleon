@@ -30,7 +30,7 @@ type Props = {
   activityCount: number | null;
 };
 
-/** Desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
+/** Desligado, o toque abre a tela de permissão do Apple Saúde ou a do contador do celular. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
 function HealthCard() {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -49,7 +49,7 @@ function HealthCard() {
       <View style={styles.flex}>
         <Text style={styles.healthTitle}>{link ? `${name.charAt(0).toUpperCase()}${name.slice(1)}` : `Conectar o ${name}`}</Text>
         <Text style={styles.healthText}>
-          {!link ? 'Passos e calorias' : typeof steps === 'number' ? `${formatNumber(steps)} passos hoje` : 'Ligado'}
+          {!link ? (health ? 'Passos e calorias' : 'Passos do dia') : typeof steps === 'number' ? `${formatNumber(steps)} passos hoje` : 'Ligado'}
         </Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />

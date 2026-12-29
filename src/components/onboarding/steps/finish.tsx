@@ -106,7 +106,7 @@ function HealthHub({ reads, color }: { reads: typeof READS; color: string }) {
   );
 }
 
-/** O botão abre direto a tela do Apple Saúde, no iPhone, ou a do Health Connect, no Android. Sem nenhum dos dois, a permissão do contador do celular. */
+/** O botão abre direto a tela do Apple Saúde, no iPhone. No Android, e no iPhone sem ele, a permissão do contador do celular. */
 export function HealthStep() {
   const styles = useStyles();
   const { next, color } = useStep();

@@ -3,7 +3,7 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-29.1';
+export const LEGAL_VERSION = '2026-12-29.2';
 export const LEGAL_DATE = '29 de dezembro de 2026';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
@@ -109,7 +109,7 @@ export const PRIVACY: LegalDocument = {
         'Corpo, só se você autorizar: silhueta, altura, peso, meta de peso, ritmo e alergias.',
         'Treinos e refeições: o que você registra no app.',
         'Localização, só quando você grava uma corrida, caminhada, pedalada ou trilha: o GPS mostra a força do sinal quando você abre a tela de gravar. Depois que você começa, ele grava o percurso, a distância e o tempo até você terminar, também com a tela apagada. Você pode recusar e usar o resto do app.',
-        'Saúde: treinos, percursos, distância e calorias do Apple Saúde ou do Health Connect, só se você conectar.',
+        'Saúde: passos, treinos, percursos, distância e calorias do Apple Saúde, no iPhone, e os passos do contador do próprio celular, só se você conectar.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
       ],
     },
@@ -125,7 +125,7 @@ export const PRIVACY: LegalDocument = {
       title: '4. Dados de saúde e do corpo',
       paragraphs: [
         'Dados de saúde e do corpo são sensíveis. Aceitar esta política não autoriza o uso deles. No cadastro, um aviso junto das perguntas sobre o seu corpo diz que responder autoriza o app a guardar silhueta, altura, peso, metas e alergias. Para ler a saúde do celular, o app pede a permissão quando você escolhe conectar. Você pode não informar ou recusar e continuar usando o app.',
-        'Você pode retirar cada autorização quando quiser, em Configurações. Apagar dados do corpo retira a autorização e apaga da sua conta silhueta, altura, peso, metas e alergias. Desligar as chaves de Passos e calorias faz o app parar de ler a saúde do celular.',
+        'Você pode retirar cada autorização quando quiser, em Configurações. Apagar dados do corpo retira a autorização e apaga da sua conta silhueta, altura, peso, metas e alergias. Desligar as chaves de passos e, no iPhone, a de calorias faz o app parar de ler esses números.',
         'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app.',
         'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
       ],

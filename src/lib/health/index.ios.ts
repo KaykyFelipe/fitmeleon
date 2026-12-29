@@ -105,14 +105,11 @@ export const health: HealthService = {
         durationS: toSeconds(workout.duration),
         distanceM: toMeters(workout.totalDistance),
         calories: toKcal(workout.totalEnergyBurned),
-        route,
-        routeStatus: route.length > 1 ? 'data' : 'none',
+        route: route.length > 1 ? route : [],
       });
     }
     return runs;
   },
-
-  requestRoute: async (run) => run.route,
 };
 
 export type * from './types';

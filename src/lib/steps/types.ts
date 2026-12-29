@@ -1,4 +1,4 @@
-/** De onde vêm os passos: o Apple Saúde ou o Health Connect (`health`), ou o contador do próprio aparelho (`phone`). */
+/** De onde vêm os passos: o Apple Saúde (`health`) ou o contador do próprio aparelho (`phone`). */
 export type StepSource = 'health' | 'phone';
 
 /** O que a pessoa liga: os passos do dia e as calorias que o relógio gravou nos treinos. */
@@ -7,7 +7,7 @@ export type HealthPart = 'steps' | 'calories';
 /** O que a pessoa liberou na tela do celular, e em qual. `parts` vazio é uma recusa. */
 export type Asked = { source: StepSource; parts: HealthPart[] };
 
-/** O contador de passos do próprio aparelho, para quem não usa o Apple Saúde nem o Health Connect. */
+/** O contador de passos do próprio aparelho: o único no Android e, no iPhone, o de quem não usa o Apple Saúde. */
 export interface PhoneCounter {
   /** Quantos dias o aparelho guarda, contando hoje. */
   readonly days: number;
@@ -19,10 +19,4 @@ export interface PhoneCounter {
   /** `null` sem nenhum registro no período. */
   read(from: Date, to: Date): Promise<number | null>;
   stop(): Promise<void>;
-}
-
-/** O app da Samsung. Ele só manda os passos para o Health Connect depois que a pessoa libera dentro dele. */
-export interface SamsungHealth {
-  installed(): boolean;
-  open(): void;
 }

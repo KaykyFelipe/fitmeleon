@@ -19,7 +19,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
-| Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
+| Saúde | Apple Saúde no iPhone e contador de passos do celular no Android | Health Connect, Garmin direto, envio de treino para o relógio |
 | Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, Google no Android e no navegador, Google e Apple no iPhone | Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
@@ -39,7 +39,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
-- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o Health Connect (o que o app pode ler).
+- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
 - **Dieta**: tela ainda não desenhada.
@@ -67,7 +67,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
 - **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
 - **Idade:** menores de 18 anos não passam da tela de nascimento.
-- **Saúde:** a tela leva o nome do app de cada celular, "Conectar o Apple Saúde?" ou "Conectar o Health Connect?", e diz o que o app vai ler. O botão abre direto a tela de permissão dele. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
+- **Saúde:** no iPhone, "Conectar o Apple Saúde?"; no Android, "Posso contar seus passos?". A tela diz o que o app vai ler, e o botão abre direto a permissão do celular. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
 - **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
 - As respostas ainda não mudam nada dentro do app: usar para treino e dieta fica para depois.
 
@@ -161,14 +161,14 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Nome de usuário:** entra junto com seguir pessoas.
-- **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou do Health Connect. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
+- **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
 **Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
@@ -226,7 +226,7 @@ Todos têm também o tempo e "Como foi".
 | Casa | Calorias, rounds, tempo |
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
-- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm do registro ou da saúde do celular: as dos treinos gravados pelo relógio ou por outro app no mesmo horário. O mesmo treino gravado por dois apps conta uma vez. Enquanto nada está ligado, o mostrador convida a conectar.
+- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm do registro ou da saúde do celular: as dos treinos gravados pelo relógio ou por outro app no mesmo horário. O mesmo treino gravado por dois apps conta uma vez. No iPhone, enquanto nada está ligado, o mostrador convida a conectar. No Android não há de onde ler calorias: sem o número informado, fica o traço.
 - Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar treino ou da saúde do celular.
 - **Pedalada:** o dia só com pedalada mostra a distância e a velocidade dela. Com treino a pé no mesmo dia, valem os quilômetros e o ritmo a pé.
 
@@ -418,28 +418,29 @@ Aberta em "Registrar peso", na Evolução.
 - **Seus registros:** cada um com a diferença para o anterior. Tocar corrige, mesmo os antigos; a lixeira pede confirmação e apaga. O peso informado ao criar a conta é o primeiro da lista e também pode ser apagado.
 
 ### Conexões de saúde
-**Passos e calorias: pronto.** Conectar abre a tela de verdade do celular, sem nenhuma tela do Fitmeleon antes: a do Apple Saúde no iPhone e a do Health Connect no Android. Dá para conectar pelo cadastro, pelo cartão Passos, pelo mostrador de Calorias, pelo cartão do Perfil e pelas Configurações. O resultado vem em um aviso curto no alto.
+**Passos e calorias: pronto.** Conectar abre a tela de verdade do celular, sem nenhuma tela do Fitmeleon antes: a do Apple Saúde no iPhone e a do contador de passos no Android. Dá para conectar pelo cadastro, pelo cartão Passos, pelo cartão do Perfil, pelas Configurações e, no iPhone, pelo mostrador de Calorias. O resultado vem em um aviso curto no alto.
 
 **Nas Configurações,** a seção **Passos e calorias** mostra os passos de hoje em destaque, com a fonte, e tem uma chave para cada coisa:
-- **Apple Saúde** (iPhone) ou **Health Connect** (Android): Passos, Calorias dos treinos e um atalho que abre o próprio app. Em um Samsung, também o atalho que abre o Samsung Health, onde a pessoa libera os passos. Se o Health Connect não estiver instalado, a seção oferece instalar.
-- **Contador do iPhone** ou **Contador do celular:** o contador de passos do próprio aparelho.
+- **Apple Saúde** (iPhone): Passos, Calorias dos treinos e um atalho que abre o próprio app.
+- **Contador do iPhone** ou **Contador do celular:** o contador de passos do próprio aparelho. No Android, é a única chave, e a seção se chama só **Passos**.
 - **Instalação sem acesso:** o `.ipa` assinado com conta grátis da Apple não traz a permissão do Apple Saúde. O app percebe isso sem abrir nenhuma tela, troca as chaves dele por uma linha que explica o motivo e deixa o contador do iPhone. Só a assinatura com a conta paga de desenvolvedor resolve.
-- Os passos vêm de uma fonte por vez: ligar uma desliga a outra. Ligar uma chave abre a tela do celular; se a pessoa não liberar, a chave volta.
+- No iPhone, os passos vêm de uma fonte por vez: ligar uma desliga a outra. Ligar uma chave abre a tela do celular; se a pessoa não liberar, a chave volta.
 
 O app tenta a primeira fonte; se ela não servir naquele aparelho, abre a segunda no lugar:
 
 | Celular | Primeira fonte | Segunda |
 |---|---|---|
 | iPhone | Apple Saúde, que já junta o iPhone e o relógio sem contar duas vezes | O contador do próprio iPhone, que guarda sete dias. Funciona até no app instalado sem conta paga da Apple |
-| Samsung | Health Connect, que recebe os passos do Samsung Health | O contador do próprio celular |
-| Outras marcas, Android 14 ou mais novo | Health Connect, que também conta os passos do aparelho | O contador do próprio celular |
-| Outras marcas, Android 8 a 13 | O contador do próprio celular | O Health Connect, instalado pela Play Store, para quem usa relógio |
+| Android, de qualquer marca | O contador do próprio celular | Não há |
+
+**O Health Connect fica fora da primeira versão.** O app não pede nenhuma permissão dele. Assim, a Play Store não precisa analisar esse pedido antes de publicar. Depois de o app estar no ar, decidimos se ele volta (seção 7).
+- **O que falta no Android sem ele:** os passos do relógio e do Samsung Health e as calorias medidas pelo relógio.
+- **Quem já tinha ligado o Health Connect** em uma versão de teste: ao abrir a nova, o app encerra aquela autorização em `consents`, e o cartão Passos volta a mostrar "Conectar".
 
 - **Contador do próprio celular no Android:** módulo do projeto, em `modules/step-recorder`, sobre o contador dos Serviços do Google. Conta com o app fechado, não pede conta do Google e guarda dez dias. Só conta a partir do momento em que a pessoa liga. Aparelho sem os Serviços do Google ou sem sensor de passos fica sem o número.
 - **Consentimento:** o texto do que o app lê aparece no cadastro e, no iPhone, dentro da própria tela do Apple Saúde. Nas Configurações, o nome de cada chave diz o que é lido. Fica registrado em `consents` (`purpose: 'saude'`, com as categorias `steps` e `calories` e as fontes), e a leitura só começa depois desse registro. Desligar registra a retirada e para de ler na hora. Quem liberou no cadastro já chega com tudo ligado.
 - **Onde ficam os números:** só no celular. O app lê na hora de mostrar e não grava passos nem calorias da saúde no banco. Eles não entram em post nenhum.
 - **Sem dados:** a Apple não informa ao app se a leitura foi negada. Quando nada chega, o destaque dos passos diz "Nada chegou hoje" e ensina o que conferir.
-- **A tela do Samsung Health** não abre de dentro do app: a Samsung só libera a leitura direta para parceiros aprovados. Por isso, os passos dele chegam pelo Health Connect.
 - **Fica para depois:** salvar no Apple Saúde os treinos feitos no Fitmeleon e importar atividades de outros apps. Publicar sozinho não entra: a pessoa sempre toca em Postar.
 
 **Falta:** os outros grupos do protótipo, cada um com a sua chave quando o app passar a usar o dado: Distância e rotas, Frequência cardíaca, Peso e medidas, Sono. O cadastro só pede o que já é usado.
@@ -668,27 +669,27 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 ## 7. Integrações
 
-Apple Saúde e Health Connect entram na versão 1. O Garmin direto vem depois, porque depende de aprovação.
+O Apple Saúde entra na versão 1. O Health Connect e o Garmin direto ficam para depois, porque dependem de aprovação.
 
 | Fonte | O que traz | Limite que afeta o app |
 |---|---|---|
 | Apple Saúde | Treinos, percurso, batimentos, passos, energia, peso, sono | O percurso pode chegar depois do treino, então o app precisa atualizar o mapa mais tarde |
-| Health Connect | Os mesmos grupos, incluindo o que o Samsung Health envia. No Android 14 ou mais novo, conta também os passos do aparelho | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
+| Health Connect, depois | Os mesmos grupos, incluindo o que o Samsung Health envia. No Android 14 ou mais novo, conta também os passos do aparelho | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
 | Garmin, versão 1 | Treino e batimentos, pela saúde do celular | O Garmin não envia o percurso ao Apple Saúde. A corrida entra sem mapa |
 | Garmin, depois | Atividade completa, e o treino do dia enviado ao relógio | Exige cadastro como empresa |
 
-- **Mapa da corrida no Android:** o percurso gravado por outro app pede autorização da pessoa e não pode ser lido em segundo plano. A corrida entra sem mapa, com o botão "Mostrar percurso". O toque abre a autorização.
+- **Se o Health Connect voltar:** o código saiu inteiro no PR "Android: tirar o Health Connect da primeira versão", e desfazer esse PR o traz de volta. É preciso declarar cada permissão no Play Console e esperar a análise do Google. Usava a biblioteca `react-native-health-connect` 5.2 (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). O percurso gravado por outro app pede autorização da pessoa, uma corrida por vez, e não pode ser lido em segundo plano. A Samsung só libera a leitura direta do Samsung Health para parceiros aprovados: os passos dele chegam pelo Health Connect.
 - **Garmin:** o programa de desenvolvedores reabriu em outubro de 2026. O nível Starter inclui as APIs de atividades e de treinos, sem histórico e com número limitado de usuários. O pedido exige site público e política de privacidade.
 - **Mapas reais:** estilo escuro ou claro do Mapbox, conforme o modo, com o percurso no azul de Corrida. No feed, imagem estática, que recebe só o percurso já sem as pontas. Na corrida, no resumo e no detalhe, mapa nativo (`@rnmapbox/maps` 10.3), com o envio de localização do Mapbox desligado: o percurso inteiro é desenhado no aparelho. Mover o mapa no detalhe fica para depois. No navegador, que serve só para desenvolver, aparece o desenho sem ruas. O logo e os créditos do Mapbox ficam visíveis, por exigência dele.
 - **GPS do celular:** `expo-location` com `expo-task-manager`. No Android, um serviço com aviso fixo mantém a gravação com a tela apagada; no iPhone, o modo de localização em segundo plano, com o sinal azul do sistema. Nenhum dos dois pede a localização "o tempo todo". Fechar o app na lista de recentes para o GPS no iPhone.
-- **Bibliotecas:** `@kingstinct/react-native-healthkit` 16 no iPhone e `react-native-health-connect` 5.2 no Android (a 6.0 exige React Native 0.89, e o Expo SDK 58 usa o 0.88). As duas já trazem leitura de percurso. Falta provar em aparelhos reais: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
+- **Biblioteca:** `@kingstinct/react-native-healthkit` 16, no iPhone, que já traz leitura de percurso. Falta provar em um aparelho real: é a primeira tarefa técnica, com o roteiro em `docs/prova-saude.md`.
 
 ## 8. Tecnologia
 
 Um código só para iPhone e Android, com Expo e React Native, e o Firebase no servidor.
 
 ```
-Celular: Saúde do sistema (Apple Saúde, Health Connect) → App Fitmeleon (Expo) ← Mapbox
+Celular: Apple Saúde ou contador de passos → App Fitmeleon (Expo) ← Mapbox
                                      ↕ cada pessoa só lê o que pode ver (Security Rules)
 Firebase, região São Paulo: Authentication · Firestore · Storage (fotos e vídeos) · Cloud Functions (medalhas, sequência, linha do tempo, corte do percurso público, avisos)
                                      → Expo Push (avisos no celular)
@@ -730,7 +731,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Excluir a conta dentro do app | Apple 5.1.1 | Configurações |
 | Não usar dado de saúde em anúncios | Apple 5.1.3 e Google | Nenhuma ferramenta de anúncio recebe esses dados |
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
-| Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
+| Justificar cada dado do Health Connect | Google | Não se aplica à primeira versão, que não pede nenhum. Se ele voltar, pedir só o que uma tela usa |
 | Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Excluir a conta, quando existir, precisa também avisar a Apple (revogar o acesso) |
 | Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |

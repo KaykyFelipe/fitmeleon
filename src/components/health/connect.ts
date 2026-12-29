@@ -5,13 +5,10 @@ import { notify } from '@/components/toast';
 import { haptic } from '@/lib/haptics';
 import { health } from '@/lib/health';
 import { PHONE, SOURCE } from '@/lib/steps/device';
-import { connect, stepSources } from '@/lib/steps/store';
+import { connect } from '@/lib/steps/store';
 import type { HealthPart, StepSource } from '@/lib/steps/types';
 
-const STORE = 'market://details?id=com.google.android.apps.healthdata';
-export const installHealthConnect = () => void Linking.openURL(STORE).catch(() => {});
-
-/** Conectar abre direto a tela do Apple Saúde, a do Health Connect ou a permissão do contador, sem nenhuma tela do Fitmeleon antes. O resultado vem em um aviso curto. */
+/** Conectar abre direto a tela do Apple Saúde ou a permissão do contador, sem nenhuma tela do Fitmeleon antes. O resultado vem em um aviso curto. */
 export function useConnect(uid: string | undefined, color?: string) {
   const busy = useRef(false);
   return useCallback(
@@ -31,7 +28,6 @@ export function useConnect(uid: string | undefined, color?: string) {
           action: { label: 'Ajustes', onPress: () => void (source === 'health' ? health.open() : Linking.openSettings()).catch(() => {}) },
         });
       if (Platform.OS === 'web') return notify('Conecte pelo app no celular', { bad: true });
-      if ((await stepSources()).health === 'needs_update') return notify('Falta o Health Connect neste celular', { bad: true, action: { label: 'Instalar', onPress: installHealthConnect } });
       notify(sources?.[0] === 'health' ? `Esta instalação não tem acesso ao ${SOURCE}` : 'Este celular não conta passos', { bad: true });
     },
     [color, uid],

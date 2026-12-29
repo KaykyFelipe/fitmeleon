@@ -1,6 +1,8 @@
 # Prova da saúde: roteiro de teste no celular
 
-Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece com mapa num iPhone e num Android.**
+Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece com mapa num iPhone.**
+
+No Android, esta versão não lê o Health Connect: o roteiro dele cobre só os passos do contador do celular.
 
 ## Antes de começar
 - Tenha pelo menos uma corrida **com GPS** nos últimos 30 dias, gravada pelo relógio ou por um app de corrida (Strava, Nike Run Club, Apple Watch, Samsung Health etc.).
@@ -14,12 +16,6 @@ Objetivo da etapa 1 (especificação, seção 10): **uma corrida real aparece co
 4. App instalado com conta grátis da Apple: a linha Corridas com percurso não aparece. No lugar das chaves do Apple Saúde fica **Sem acesso nesta instalação**, que explica o motivo. O resto deste roteiro do iPhone precisa da conta paga.
 5. Se aparecer "Nenhum dado recebido": no app Saúde, vá em **Compartilhamento → Apps → Fitmeleon** e ligue tudo. A Apple não avisa o app quando a leitura é negada.
 
-## Android (Health Connect)
-1. Abra o app → **Perfil → Configurações (engrenagem) → Corridas com percurso**.
-2. Toque em **Conectar ao Health Connect** e permita Exercício, Distância e Calorias.
-3. **Esperado:** a lista de corridas. Corridas gravadas por outro app mostram o botão **Mostrar percurso**.
-4. Toque em **Mostrar percurso** e autorize. **Esperado:** o mapa aparece.
-
 ## Passos e calorias do dia
 Precisa de um app novo no celular: o contador é uma biblioteca nativa. Faça com a sua conta e com os dados de exemplo desligados.
 
@@ -30,24 +26,20 @@ Precisa de um app novo no celular: o contador é uma biblioteca nativa. Faça co
 4. App instalado sem conta paga da Apple: no lugar do Apple Saúde, abre o pedido do iPhone para **Movimento e Preparo Físico**. Permita. **Esperado:** passos de hoje e dos últimos seis dias.
 5. Com relógio: num dia com treino gravado no relógio e no Fitmeleon no mesmo horário, o mostrador **Calorias** traz as do relógio.
 
-**Samsung**
-1. No Fitmeleon, toque no **cartão Passos**. A tela do Health Connect abre na hora. Libere Passos, Exercício e Calorias totais.
-2. Em **Configurações → Abrir o Samsung Health**, entre nas configurações dele, em **Health Connect**, e libere Passos e Exercício.
-3. **Esperado:** o número fica perto do Samsung Health. Ele pode atrasar alguns minutos, porque o Samsung Health envia de tempos em tempos.
+**Android, de qualquer marca**
+1. Toque no **cartão Passos**. Abre o pedido de **Atividade física**. Permita.
+2. Logo depois de ligar aparece um traço: ande um pouco e volte. **Esperado:** os passos andam, mesmo com o app fechado, a partir do momento em que você ligou.
+3. **Configurações → Passos:** só a chave **Contador do celular**, sem Health Connect, Samsung Health nem calorias.
+4. Quem já tinha ligado o Health Connect em um app de teste mais antigo: o cartão volta a mostrar "Conectar". Toque e permita de novo.
 
-**Outras marcas (Motorola, Xiaomi e outras)**
-1. Com Android 14 ou mais novo, o cartão Passos abre o Health Connect. Logo depois de ligar aparece um traço: ande um pouco e volte. O Android passa a contar a partir dessa autorização.
-2. Com Android 13 ou mais antigo, o cartão abre o pedido de **Atividade física**. Permita. Ele também começa a contar quando você liga, mesmo com o app fechado.
-
-**Desligar:** Configurações → desligue a chave **Passos do Apple Saúde**, **Passos do Health Connect** ou **Contador do celular**. **Esperado:** o cartão volta a "Conectar", e o registro da retirada aparece em `consents`.
+**Desligar:** Configurações → desligue a chave **Passos do Apple Saúde** ou **Contador do celular**. **Esperado:** o cartão volta a "Conectar", e o registro da retirada aparece em `consents`.
 
 ## O que anotar e me mandar
 - Aparelho e sistema (ex.: iPhone 15, iOS 26; Galaxy S24, Android 15).
 - App ou relógio que gravou a corrida.
 - Print da lista com o mapa, ou o texto do erro que apareceu.
-- Nos passos: o número do Fitmeleon e o do app Saúde, Samsung Health ou Health Connect, no mesmo minuto.
+- Nos passos: o número do Fitmeleon e o do app Saúde ou Samsung Health, no mesmo minuto. No Android, eles não ficam iguais: o Fitmeleon conta só a partir de quando foi ligado, e só o que o celular sente.
 
 ## Limites já conhecidos
 - **Garmin pelo Apple Saúde** chega sem percurso: o Garmin não envia o mapa ao Apple Saúde.
-- **Health Connect** só entrega os últimos 30 dias sem uma permissão extra.
 - No iPhone, o percurso pode chegar alguns minutos depois do treino, quando o relógio termina de sincronizar.
