@@ -45,7 +45,7 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
   );
 }
 
-/** Quem está há mais dias seguidos treinando. Só aparece quem escolheu entrar. */
+/** Quem está há mais dias seguidos treinando. Só aparece quem ligou isso em Configurações. */
 export default function Ranking() {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
@@ -55,18 +55,12 @@ export default function Ranking() {
   const demo = useDemo();
   const me = useMe(user?.uid);
   const [circle, setCircle] = useState<Circle>('Geral');
-  const { list, mine, joined, place, join, leave, again } = useRanking(user?.uid, circle);
-  const [busy, setBusy] = useState(false);
+  const { list, closed, mine, joined, place, leave, again } = useRanking(user?.uid, circle);
   const [leaving, setLeaving] = useState(false);
 
   const id = demo ? DEMO_ME : (user?.uid ?? '');
   const people = list.status === 'ready' ? list.value : [];
   const listed = people.some((p) => p.id === id);
-  const enter = async () => {
-    setBusy(true);
-    await join().then(again, () => notify('Não deu para entrar agora. Tente de novo', { bad: true }));
-    setBusy(false);
-  };
   const quit = () => {
     setLeaving(false);
     leave().then(again, () => notify('Não deu para sair agora. Tente de novo', { bad: true }));
@@ -92,7 +86,7 @@ export default function Ranking() {
         {list.status === 'loading' && <ActivityIndicator style={styles.wait} color={colors.action} />}
         {list.status === 'error' && (
           <View style={styles.message}>
-            <Text style={styles.empty}>Não deu para carregar o Ranking</Text>
+            <Text style={styles.empty}>{closed ? 'O Ranking ainda não foi ligado no servidor' : 'Não deu para carregar o Ranking'}</Text>
             <TextButton label="Tentar de novo" onPress={again} />
           </View>
         )}
@@ -114,14 +108,6 @@ export default function Ranking() {
         {list.status === 'ready' && joined && !listed && circle === 'Geral' && mine && mine.days > 0 && (
           <View style={styles.far}>
             <Line place={demo ? 312 : place} person={{ name: mine.name, days: mine.days }} url={me.url} mine order={6} />
-          </View>
-        )}
-        {list.status !== 'loading' && joined === false && mine && (
-          <View style={styles.enter}>
-            <Text style={styles.terms}>
-              {mine.days > 0 ? 'Quem usa o app verá seu nome, sua sequência, seu recorde e sua modalidade mais feita' : 'Treine hoje para começar uma sequência e entrar'}
-            </Text>
-            <Cta label="Entrar no Ranking" onPress={() => void enter()} disabled={mine.days === 0} busy={busy} />
           </View>
         )}
         {joined && !demo && <TextButton label="Sair do Ranking" onPress={() => setLeaving(true)} />}
@@ -153,6 +139,4 @@ const useStyles = themed(({ colors }) => ({
   name: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
   days: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.text, fontVariant: ['tabular-nums'] },
   green: { color: colors.action },
-  enter: { gap: 12, marginTop: 20 },
-  terms: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, textAlign: 'center', color: colors.textSecondary },
 }));

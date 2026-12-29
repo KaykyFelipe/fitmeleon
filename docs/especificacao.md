@@ -118,14 +118,14 @@ O desenho está em `docs/desenhos/menu-lateral.html`.
 - **Abrir:** tocar na foto do canto do Início ou deslizar da esquerda para a direita em Para você. Em Seguindo e Explorar, o mesmo gesto volta de aba. O Início inteiro, com a barra, vai para a direita, e a foto voa do canto até o alto do menu.
 - **Fechar:** deslizar de volta, tocar no pedaço do Início que sobra ou o voltar do Android.
 - **No alto:** foto, nome, que abre o Perfil, e os sete dias da semana, cada um na cor do treino feito.
-- **Itens:** Ranking, Sequência, com o número de dias, Conexões, Exercícios, Suporte, que abre um e-mail, e Configurações. A cauda do camaleão, em neon, passa por eles e termina enrolada. Tocar num item acende o círculo e pinta a cauda da cor dele. Em tela baixa os itens se aproximam, e o enrolado só aparece se couber.
+- **Itens:** Ranking, Sequência, com o número de dias, Conexões, Exercícios, Suporte, que abre um e-mail, e Configurações. A cauda do camaleão, em neon, passa por eles e termina enrolada. Tocar num item acende o círculo e pinta a cauda da cor dele. No modo claro, o menu usa cores mais vivas que as do resto do app. Em tela baixa os itens se aproximam, e o enrolado só aparece se couber.
 
 ### Ranking
 O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias seguidos de treino.
 - **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
-- **Entrar e sair:** ninguém aparece sem tocar em Entrar no Ranking. O texto acima do botão diz o que os outros verão. Sair apaga na hora.
+- **Entrar e sair:** ninguém aparece sem ligar **Aparecer no Ranking**, em Configurações → Privacidade, que começa desligado. Ao ligar, uma pergunta diz o que os outros verão. Desligar, ou tocar em Sair do Ranking, apaga na hora. A tela do Ranking não convida a entrar.
 - **Validade:** quem não treina some sozinho quando a sequência acaba, no fim do dia seguinte ao último treino, mesmo sem abrir o app.
 - **Empate:** fica na frente quem tem o maior recorde. Pessoas bloqueadas não aparecem.
 - **Fotos:** por enquanto, só a da própria pessoa; nas outras, a inicial do nome.

@@ -246,6 +246,9 @@
 | 29/12/2026 | Treinos trazidos do Hevy contam no histórico, nos recordes e na sequência. Séries de aquecimento ficam de fora, e exercícios por tempo, como a prancha, entram como tempo. Importar de novo só traz os que faltam, e **Apagar importados** tira todos. | Proposta do desenvolvimento |
 | 29/12/2026 | Ao rolar para baixo no Início, a barra encolhe até sobrar só o ícone da casa, e ao subir ela volta. Aprovado pelo vídeo. Vale para todos os aparelhos e, no iPhone com iOS 26 ou superior, substitui a barra que saía inteira da tela. | Cliente |
 | 29/12/2026 | No iPhone com iOS 26 ou superior, a barra da Apple não encolhe quando o app manda. Por isso, uma barra de vidro do app aparece no mesmo lugar só durante o movimento e enquanto a página desce. Com a barra inteira, continua a da Apple. | Proposta do desenvolvimento |
+| 29/12/2026 | O menu lateral usa cores mais vivas no modo claro, em que pareciam apagadas. O desenho dos botões continua o mesmo: círculo com contorno e ícone na cor. Botão com degradê e brilho, e botão chapado em forma de folha, foram recusados. | Cliente |
+| 29/12/2026 | O convite para entrar sai da tela do Ranking. | Cliente |
+| 29/12/2026 | Aparecer no Ranking vira uma chave em Configurações, desligada no começo: mostrar o nome e a sequência para os outros precisa da autorização da pessoa. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

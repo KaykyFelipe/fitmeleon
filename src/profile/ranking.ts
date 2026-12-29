@@ -8,7 +8,7 @@ import { useBlocks } from '@/feed/data';
 import { firebase } from '@/lib/firebase';
 import { useNow } from '@/lib/now';
 import { withTimeout } from '@/workouts/save';
-import { num, remote, text, useMyActivities, type Loaded, type Remote } from './data';
+import { notPublished, num, remote, text, useMyActivities, type Loaded, type Remote } from './data';
 import { demoRanking, useDemo } from './demo';
 import { board, rankOf, type Rank, type Ranked } from './rank';
 import { MODALITY_ORDER } from './stats';
@@ -43,8 +43,8 @@ function useMine(uid: string | undefined): Mine | null {
   );
 }
 
-/** O que está publicado: `undefined` enquanto lê, `null` para quem não entrou. */
-function usePublished(uid: string | undefined): DocumentData | null | undefined {
+/** O que está publicado: `undefined` enquanto lê, `null` para quem não entrou. Uma recusa encerra a escuta: mudar `turn` escuta de novo. */
+function usePublished(uid: string | undefined, turn = 0): DocumentData | null | undefined {
   const demo = useDemo();
   const [state, setState] = useState<{ uid: string; data: DocumentData | null } | null>(null);
   useEffect(() => {
@@ -57,7 +57,7 @@ function usePublished(uid: string | undefined): DocumentData | null | undefined 
       },
       () => setState({ uid, data: null }),
     );
-  }, [demo, uid]);
+  }, [demo, turn, uid]);
   return state && state.uid === uid ? state.data : undefined;
 }
 
@@ -115,24 +115,46 @@ async function readPlace({ days, record }: Rank): Promise<number> {
 export type Circle = 'Seguindo' | 'Geral';
 export type Board = {
   list: Remote<Ranked[]>;
+  /** O erro é do Firebase, que ainda não tem as regras ou os índices do Ranking. Tentar de novo não resolve. */
+  closed: boolean;
   /** A sequência da própria pessoa, mesmo sem ter entrado. */
   mine: { name: string; days: number } | null;
   /** `undefined` enquanto não se sabe. */
   joined: boolean | undefined;
   /** A posição de quem não coube na lista. */
   place: number | null;
-  join: () => Promise<void>;
   leave: () => Promise<void>;
   again: () => void;
 };
 
+/** Se a pessoa aparece no Ranking, e a chave que liga e desliga isso. */
+export function useRankMember(uid: string | undefined) {
+  const demo = useDemo();
+  const mine = useMine(uid);
+  const [turn, setTurn] = useState(0);
+  const shown = usePublished(uid, turn);
+  return {
+    joined: demo ? true : shown === undefined ? undefined : shown !== null,
+    /** Sem sequência não há o que mostrar. `undefined` enquanto carrega. */
+    days: mine ? (mine.rank?.days ?? 0) : undefined,
+    join: async () => {
+      if (uid && mine?.rank) await withTimeout(Promise.resolve(publish(uid, mine)).then(() => {}));
+      setTurn((n) => n + 1);
+    },
+    leave: async () => {
+      if (uid && !demo) await withTimeout(deleteDoc(mineDoc(uid)));
+    },
+  };
+}
+
 export function useRanking(uid: string | undefined, circle: Circle): Board {
   const demo = useDemo();
   const mine = useMine(uid);
-  const shown = usePublished(uid);
-  const { hidden } = useBlocks(demo ? undefined : uid);
   const [turn, setTurn] = useState(0);
+  const shown = usePublished(uid, turn);
+  const { hidden } = useBlocks(demo ? undefined : uid);
   const [read, setRead] = useState<(Loaded<Ranked[]> & { circle: Circle }) | null>(null);
+  const [closed, setClosed] = useState(false);
   const [far, setFar] = useState<{ key: string; place: number } | null>(null);
   const version = shown === undefined ? null : `${shown?.days ?? ''}·${shown?.private ?? ''}·${shown?.until?.toMillis?.() ?? ''}`;
 
@@ -140,8 +162,8 @@ export function useRanking(uid: string | undefined, circle: Circle): Board {
     if (!uid || demo || version === null) return;
     let alive = true;
     (circle === 'Geral' ? readEveryone() : readFollowed(uid)).then(
-      (value) => alive && setRead({ uid, circle, value }),
-      () => alive && setRead({ uid, circle, error: true }),
+      (value) => alive && (setRead({ uid, circle, value }), setClosed(false)),
+      (e) => alive && (setRead({ uid, circle, error: true }), setClosed(notPublished(e))),
     );
     return () => {
       alive = false;
@@ -175,12 +197,10 @@ export function useRanking(uid: string | undefined, circle: Circle): Board {
   const again = useCallback(() => setTurn((n) => n + 1), []);
   return {
     list,
+    closed,
     mine: mine && { name: mine.name, days: rank?.days ?? 0 },
     joined: demo ? true : shown === undefined ? undefined : shown !== null,
     place: far && far.key === key ? far.place : null,
-    join: async () => {
-      if (uid && mine?.rank) await withTimeout(Promise.resolve(publish(uid, mine)).then(() => {}));
-    },
     leave: async () => {
       if (uid) await withTimeout(deleteDoc(mineDoc(uid)));
     },

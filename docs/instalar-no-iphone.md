@@ -54,7 +54,7 @@ Confira se as seis chaves do Firebase chegaram, porque elas entram no app na hor
 npx eas-cli@latest env:list preview
 ```
 
-Publique também as regras de acesso, uma vez e sempre que elas mudarem. Sem isso, o app não consegue postar:
+Publique também as regras de acesso, uma vez e sempre que elas mudarem. Sem isso, o app não consegue postar nem abrir o Ranking. Gerar o app não publica as regras:
 ```bash
 npx firebase deploy --only firestore:rules,firestore:indexes
 ```
