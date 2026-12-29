@@ -2,13 +2,12 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { AppState, Platform, Text, View } from 'react-native';
 
-import { installHealthConnect, useConnect } from '@/components/health/connect';
+import { useConnect } from '@/components/health/connect';
 import { NoAccess } from '@/components/health/no-access';
 import { Toggle } from '@/components/toggle';
 import { formatNumber } from '@/lib/format';
 import { health } from '@/lib/health';
-import { IOS, PHONE, SOURCE } from '@/lib/steps/device';
-import { samsung } from '@/lib/steps/samsung';
+import { HEALTH_APP, IOS, PHONE, SOURCE } from '@/lib/steps/device';
 import { disconnect, stepSources, useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { HealthPart, StepSource } from '@/lib/steps/types';
 import { fonts, themed, useTheme } from '@/theme';
@@ -21,11 +20,11 @@ const TEXT = IOS
       counter: 'Contador do iPhone',
     }
   : {
-      empty: 'Nada chegou hoje. Em um Samsung, libere Passos no Samsung Health',
+      empty: 'Nada contado hoje. Ande um pouco com o celular e volte aqui',
       counter: 'Contador do celular',
     };
 
-/** O que este aparelho tem. Confere de novo ao voltar para o app, porque a pessoa pode ter instalado algo. */
+/** O que este aparelho tem. Confere de novo ao voltar para o app, porque algo pode ter mudado nos Ajustes. */
 function useSources() {
   const [can, setCan] = useState<Awaited<ReturnType<typeof stepSources>> | null>(null);
   useEffect(() => {
@@ -82,7 +81,7 @@ export function HealthSettings({ uid }: { uid: string | undefined }) {
     <Toggle value={on || asking === part + source} onValueChange={(next) => void flip(part, source)(next)} accessibilityLabel={label} />
   );
 
-  const heart = <Tile icon={IOS ? 'heart' : 'heart-pulse'} color={IOS ? HEART : modalities.run.color} paper />;
+  const heart = <Tile icon="heart" color={HEART} paper />;
   const phone = can.phone && (
     <Row
       lead={<Tile icon="cellphone" color={modalities.home.color} />} label={TEXT.counter}
@@ -97,7 +96,7 @@ export function HealthSettings({ uid }: { uid: string | undefined }) {
     );
   return (
     <>
-      <Group title="Passos e calorias">
+      <Group title={HEALTH_APP ? 'Passos e calorias' : 'Passos'}>
         {link?.steps && <Today steps={today} from={`do ${link.steps === 'health' ? SOURCE : PHONE}`} />}
         {can.health === 'available' && (
           <Row
@@ -112,13 +111,11 @@ export function HealthSettings({ uid }: { uid: string | undefined }) {
           />
         )}
         {phone}
-        {can.health === 'needs_update' && <Row lead={heart} label="Instalar o Health Connect" onPress={installHealthConnect} away />}
         {can.health === 'no_access' && <Row lead={heart} label={SOURCE} hint="Sem acesso nesta instalação" onPress={() => setWhy(true)} />}
       </Group>
       {can.health === 'available' && (
         <Group>
           <Row lead={<Tile icon="map-marker-path" color={modalities.run.color} />} label="Corridas com percurso" hint="Em teste" onPress={() => router.push('/prova-saude')} />
-          {samsung.installed() && <Row lead={<Tile icon="watch-variant" color={modalities.gym.color} />} label="Abrir o Samsung Health" hint="Libere Passos em Configurações → Health Connect" onPress={samsung.open} away />}
           <Row lead={heart} label={`Abrir o ${SOURCE}`} onPress={() => void health.open().catch(() => {})} away />
         </Group>
       )}

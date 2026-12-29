@@ -1,6 +1,6 @@
 import type { HealthService } from './types';
 
-/** No navegador não existe saúde do celular. As versões do iPhone e do Android ficam em index.ios.ts e index.android.ts. */
+/** No Android, o app não lê nenhum app de saúde, e no navegador não existe um. A versão do iPhone fica em index.ios.ts. */
 export const health: HealthService = {
   source: null,
   availability: async () => 'unavailable',
@@ -9,7 +9,6 @@ export const health: HealthService = {
   readWorkouts: async () => [],
   open: async () => {},
   readRecentRuns: async () => [],
-  requestRoute: async () => [],
 };
 
 export type * from './types';

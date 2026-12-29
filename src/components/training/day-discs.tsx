@@ -126,7 +126,7 @@ type Props = {
   width: number;
   /** Abre o treino do dia, se houve. */
   onOpen?: () => void;
-  /** Conecta as calorias, enquanto nenhuma fonte está ligada e ninguém informou nenhuma. */
+  /** Conecta as calorias, enquanto nenhuma fonte está ligada e o dia não tem nenhum número. */
   onConnect?: () => void;
 };
 
@@ -143,10 +143,11 @@ export function DayDiscs({ discs, modality, width, onOpen, onConnect }: Props) {
           <Dial key={d.label} cx={PLACES[i] * width} share={d.share} color={color} order={i} />
         ))}
       </Svg>
-      {discs.map(({ label, value, unit, share }, i) => {
+      {discs.map(({ label, value, unit, share, estimated }, i) => {
         const connect = label === 'Calorias' && value === null && onConnect !== undefined;
-        const said = value === null ? 'sem número neste dia' : `${value} ${unit}${share > 0 ? `, ${Math.round(share * 100)}% do seu melhor dia em ${BEST_OF}` : ''}`;
-        const size = (value ?? '').length > 4 ? 15 : (value ?? '').length > 3 ? 17 : 19;
+        const said = value === null ? 'sem número neste dia' : `${estimated ? value.replace('≈', 'cerca de') : value} ${unit}${share > 0 ? `, ${Math.round(share * 100)}% do seu melhor dia em ${BEST_OF}` : ''}`;
+        const long = (value ?? '').length;
+        const size = long > 5 ? 13 : long > 4 ? 15 : long > 3 ? 17 : 19;
         const inside: ReactNode = connect ? (
           <>
             <MaterialCommunityIcons name="heart-plus-outline" size={20} color={color} />

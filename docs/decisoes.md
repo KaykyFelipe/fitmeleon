@@ -228,6 +228,10 @@
 | 29/12/2026 | Os Termos de Uso e a Política de Privacidade dizem o e-mail para remover dados, `fitmeleon.app@gmail.com`, e a política descreve o aviso que fica junto das perguntas do corpo. A versão dos textos subiu, e o app pede novo aceite. | Cliente |
 | 29/12/2026 | A autorização dos dados do corpo pode ser retirada no app. | Cliente |
 | 29/12/2026 | Fica em Configurações, **Apagar dados do corpo**: pergunta antes, apaga silhueta, altura, metas, alergias e todos os pesos, e não dá para desfazer. | Proposta do desenvolvimento |
+| 29/12/2026 | O Health Connect sai do Android antes da primeira publicação. Depois de o app estar no ar, decidimos se ele volta. No iPhone, o Apple Saúde continua. Substitui, no Android, a decisão de 25/12. | Cliente |
+| 29/12/2026 | Sem o Health Connect, os passos do Android vêm só do contador do celular, em qualquer marca. O mostrador Calorias não convida mais a conectar no Android, e quem tinha ligado o Health Connect volta a ver "Conectar". | Proposta do desenvolvimento |
+| 29/12/2026 | A Política de Privacidade passa a citar os passos e o contador do celular, e deixa de citar o Health Connect. A versão dos textos subiu, e o app pede novo aceite. | Proposta do desenvolvimento |
+| 29/12/2026 | O mostrador Calorias da aba Treinos usa a mesma conta aproximada do Ver treino, com "≈", quando ninguém informou nem mediu o número. Muda, nas calorias, a regra de 23/12 de só mostrar números medidos. | Cliente |
 | 29/12/2026 | Menu lateral aprovado em desenho e **ainda não feito no app**: a foto no canto do Início abre a cauda do camaleão em neon, com Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações. Também abre deslizando da esquerda para a direita. O desenho está em `docs/desenhos/menu-lateral.html`. | Cliente |
 | 29/12/2026 | Tela Conexões aprovada em desenho e **ainda não feita no app**: cabos de neon ligam cada fonte à logo. O cartão de cima muda com o celular: Apple Saúde no iPhone, Samsung Health no Samsung e o contador de passos nos demais. Embaixo, Strava, Garmin Connect e importar do Hevy. O desenho está em `docs/desenhos/conexoes.html`. | Cliente |
 | 29/12/2026 | Conexões, limites a respeitar: o Strava só deixa mostrar os dados dele para a própria pessoa, então esses treinos não vão para o feed nem para o Ranking; o Garmin depende de aprovação como empresa; o Hevy entra pelo arquivo exportado; o Samsung Health continua chegando pelo Health Connect. Começar pelo cartão do celular e pelo Hevy. | Proposta do desenvolvimento |
@@ -245,5 +249,5 @@
 | Quais são os links do app na App Store e no Google Play? | Preencher em `site/config.mjs` quando o app for publicado. |
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
 | O dia de descanso quebra a sequência? | Hoje quebra. Quem treina três vezes por semana nunca passa de um ou dois dias. Vale deixar os dias de descanso da rotina fora da conta. |
-| A Política de Privacidade cita os passos? | Incluir. Hoje ela lista treinos, percursos, distância e calorias; os passos aparecem só no cadastro, nas Configurações e na tela do Apple Saúde. Mudar o texto pede um novo aceite a todas as pessoas, no app e no site. |
+| O Health Connect volta ao Android? | Decidir depois de o app estar publicado. Ele traz os passos do relógio e do Samsung Health e as calorias medidas, e pede a análise do Google. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |
