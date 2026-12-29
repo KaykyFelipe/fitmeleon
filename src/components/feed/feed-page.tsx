@@ -8,7 +8,7 @@ import { ClearEdge } from '@/components/apple-bar';
 import { PostCard } from '@/components/feed/post-card';
 import { PullFace } from '@/components/feed/pull-face';
 import { usePull } from '@/components/feed/use-pull';
-import { trackHomeScroll } from '@/components/hide-on-scroll';
+import { onHomeTop, trackHomeScroll } from '@/components/hide-on-scroll';
 import { useHomeHeaderHeight } from '@/components/home-header';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { notify } from '@/components/toast';
@@ -58,6 +58,8 @@ export function FeedPage({ active, posts, uid, now, fresh, refresh, empty }: Pro
     [active, list, pull, reduce],
   );
   useScrollToTop(toTop);
+  // No iPhone com iOS 26, a casa sozinha não é a barra da Apple, e o toque nela chega por aqui.
+  useEffect(() => onHomeTop(() => toTop.current?.scrollToTop()), []);
 
   useEffect(() => {
     if (fresh) list.current?.scrollToOffset({ offset: 0, animated: false });

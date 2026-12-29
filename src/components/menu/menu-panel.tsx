@@ -32,15 +32,23 @@ const WEEK_NAMES = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado',
 /** Tempo de a tela nova cobrir o menu, para ele fechar sem ninguém ver. */
 const COVERED_MS = 650;
 
-type Item = { label: string; icon: IconName; color: (t: Theme) => string; to: Href | 'mail' };
+/**
+ * As cores do menu no modo claro. As do resto do app são mais fundas, para texto pequeno, e aqui pareciam apagadas.
+ * Só desenho: o nome ao lado é que informa.
+ */
+const BRIGHT = { gold: '#f2a900', orange: '#ff7500', red: '#ff3527', purple: '#8b3dff', blue: '#0f7bff', green: '#0fbf5c' };
+const paint = ({ dark, colors, modalities }: Theme): typeof BRIGHT =>
+  dark ? { gold: colors.gold, orange: modalities.meal.color, red: modalities.crossfit.color, purple: modalities.gym.color, blue: modalities.run.color, green: colors.action } : BRIGHT;
+
+type Item = { label: string; icon: IconName; color: keyof typeof BRIGHT; to: Href | 'mail' };
 /** De cima para baixo, na ordem das cores da cauda. */
 const ITEMS: Item[] = [
-  { label: 'Ranking', icon: 'trophy-outline', color: (t) => t.colors.gold, to: '/ranking' },
-  { label: 'Sequência', icon: 'fire', color: (t) => t.modalities.meal.color, to: '/sequencia' },
-  { label: 'Conexões', icon: 'link-variant', color: (t) => t.modalities.crossfit.color, to: '/conexoes' },
-  { label: 'Exercícios', icon: 'dumbbell', color: (t) => t.modalities.gym.color, to: '/exercicios' },
-  { label: 'Suporte', icon: 'chat-outline', color: (t) => t.modalities.run.color, to: 'mail' },
-  { label: 'Configurações', icon: 'cog-outline', color: (t) => t.colors.action, to: '/configuracoes' },
+  { label: 'Ranking', icon: 'trophy-outline', color: 'gold', to: '/ranking' },
+  { label: 'Sequência', icon: 'fire', color: 'orange', to: '/sequencia' },
+  { label: 'Conexões', icon: 'link-variant', color: 'red', to: '/conexoes' },
+  { label: 'Exercícios', icon: 'dumbbell', color: 'purple', to: '/exercicios' },
+  { label: 'Suporte', icon: 'chat-outline', color: 'blue', to: 'mail' },
+  { label: 'Configurações', icon: 'cog-outline', color: 'green', to: '/configuracoes' },
 ];
 
 type NodeProps = { item: Item; index: number; y: number; size: number; width: number; picked: boolean; badge: number; onPress: () => void };
@@ -49,7 +57,7 @@ type NodeProps = { item: Item; index: number; y: number; size: number; width: nu
 function Node({ item, index, y, size, width, picked, badge, onPress }: NodeProps) {
   const theme = useTheme();
   const styles = useStyles();
-  const color = item.color(theme);
+  const color = paint(theme)[item.color];
   const at = 0.13 + index * 0.115;
   const come = useAnimatedStyle(() => {
     const q = interpolate(menuAt.get(), [at, at + 0.16], [0, 1], 'clamp');
@@ -72,7 +80,7 @@ function Node({ item, index, y, size, width, picked, badge, onPress }: NodeProps
           {item.label}
         </Text>
         {badge > 0 && (
-          <Text style={[styles.badge, { color }]} maxFontSizeMultiplier={1.2}>
+          <Text style={[styles.badge, { color: theme.modalities.meal.color }]} maxFontSizeMultiplier={1.2}>
             {badge}
           </Text>
         )}
@@ -120,6 +128,7 @@ export function MenuPanel({ width, name, open }: { width: number; name: string; 
 
   const [picked, setPicked] = useState<number | null>(null);
   const [tint, setTint] = useState(theme.colors.action);
+  const tones = paint(theme);
   const shown = useSharedValue(0);
   // Aberto de novo, a cauda volta às cores dela.
   const [was, setWas] = useState(open);
@@ -160,7 +169,7 @@ export function MenuPanel({ width, name, open }: { width: number; name: string; 
     }
     const to = item.to;
     setPicked(i);
-    setTint(item.color(theme));
+    setTint(tones[item.color]);
     shown.set(reduce ? 1 : withTiming(1, { duration: TIME.fade }));
     leave(() => router.push(to));
   };
@@ -169,7 +178,7 @@ export function MenuPanel({ width, name, open }: { width: number; name: string; 
     <View style={styles.fill}>
       <Tail
         path={menuTail(LINE, from, spots, curls ? CURL : 0)} width={width} height={height} style={styles.tail}
-        colors={ITEMS.map((i) => i.color(theme))} from={[0, spots[0]]} to={[0, last]} drawn={drawn} tint={{ color: tint, shown }}
+        colors={ITEMS.map((i) => tones[i.color])} from={[0, spots[0]]} to={[0, last]} drawn={drawn} tint={{ color: tint, shown }}
       />
       <Animated.View style={[styles.words, { top: menuFaceTop(insets.top), height: MENU_FACE }, words]}>
         <Tap

@@ -19,6 +19,12 @@ test('sem sequência, não há o que mostrar', () => {
   assert.equal(rankOf([workout(2)], now), null);
 });
 
+test('treino vindo de um app de saúde não entra na conta', () => {
+  const run = { ...workout(0, 'run'), fromHealth: true };
+  assert.equal(rankOf([run], now), null);
+  assert.equal(rankOf([run, workout(1), workout(2)], now)?.days, 2);
+});
+
 test('a cor é a do treino mais feito nas últimas duas semanas', () => {
   const old = Array.from({ length: 20 }, (_, i) => workout(20 + i, 'run'));
   const r = rankOf([workout(0, 'home'), workout(1), workout(2), ...old], now);

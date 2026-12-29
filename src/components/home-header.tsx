@@ -42,7 +42,7 @@ export function HomeHeader({ me, active, onChange, position, hidden, hasNotifica
   const reduce = useReduceMotion();
   // Com o menu saindo, quem aparece é a foto que voa até ele.
   const here = useAnimatedStyle(() => ({ opacity: menuAt.get() > 0 ? 0 : 1 }));
-  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: -collapse.get() * height }] }), [height]);
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateY: -Math.max(0, collapse.get()) * height }] }), [height]);
 
   return (
     <View style={styles.layer}>

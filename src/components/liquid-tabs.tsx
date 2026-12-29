@@ -1,21 +1,50 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useIsFocused, useSegments } from 'expo-router';
+import { router, useIsFocused, useSegments } from 'expo-router';
 import { NativeTabs, type NativeTabsProps } from 'expo-router/native-tabs';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaInsetsContext, useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-context';
 
-import { resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
-import { FAB_GAP, LIVE_GAP, NewPostButton, NO_POST, TABS, useBarTop } from '@/components/pill-tab-bar';
+import { goHomeTop, resetScroll, useHiddenByScroll, useHomeCompact } from '@/components/hide-on-scroll';
+import { FAB_GAP, LIQUID_BAR, LIVE_GAP, NewPostButton, NO_POST, useBarTop } from '@/components/pill-tab-bar';
+import { TAB_NAMES, TabCapsule, TABS, type TabName } from '@/components/tab-capsule';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
+import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
-import { useTheme } from '@/theme';
+import { FOLD_MS, useTheme } from '@/theme';
 import { useMinimized } from '@/workouts/live-store';
 import { leaveSport, useOpenSport } from '@/workouts/sport';
 
-const NAMES = Object.keys(TABS) as (keyof typeof TABS)[];
+/** Tempo de o vidro que chega se desenhar antes de o outro sair: uns três quadros. */
+const SWAP_MS = 50;
+
+/**
+ * Quem está na tela: a barra da Apple não encolhe quando o app manda. Então a do app nasce por cima dela, no mesmo lugar, a da Apple sai
+ * sem animação, e a do app encolhe até a casa. Na volta, ela se abre inteira e devolve o lugar.
+ */
+function useStandIn(compact: boolean) {
+  const reduce = useReduceMotion();
+  const [turn, setTurn] = useState<'apple' | 'ours' | 'both'>('apple');
+  const [was, setWas] = useState(compact);
+  if (was !== compact) {
+    setWas(compact);
+    if (compact && turn === 'apple') setTurn('both');
+  }
+  useEffect(() => {
+    // Com as duas na tela, sai a que não é mais a vez. Aberta de novo, a do app espera a mola parar.
+    if (turn === 'both') {
+      const timer = setTimeout(() => setTurn(compact ? 'ours' : 'apple'), SWAP_MS);
+      return () => clearTimeout(timer);
+    }
+    if (turn === 'ours' && !compact) {
+      const timer = setTimeout(() => setTurn('both'), reduce ? 0 : FOLD_MS);
+      return () => clearTimeout(timer);
+    }
+  }, [compact, reduce, turn]);
+  return { apple: turn !== 'ours', ours: turn !== 'apple' };
+}
 
 /** A barra da Apple monta as cinco telas ao abrir o app. Assim, cada uma espera a primeira visita, como nos outros aparelhos. */
 function OnFirstVisit({ children }: { children: ReactNode }) {
@@ -62,6 +91,15 @@ export function LiquidTabs() {
   const compact = useHomeCompact();
   const collapse = useCollapse(compact);
   const edges = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { apple, ours } = useStandIn(compact);
+  const colorOf = (name: TabName) => (name === 'treinos' && sport ? modalities[sport].color : dayColor);
+  const press = (name: TabName) => {
+    haptic.select();
+    if (name === current) return goHomeTop();
+    if (name === 'treinos') leaveSport();
+    router.navigate(name === 'index' ? '/' : `/${name}`);
+  };
 
   useEffect(resetScroll, [current]);
 
@@ -76,9 +114,10 @@ export function LiquidTabs() {
           shadowColor="transparent"
           blurEffect="none"
           // Encolher por conta própria, o iPhone faz na hora dele, e às vezes não faz: o Novo post descia em cima da aba Perfil.
-          // Aqui a barra sai e volta quando o app manda, junto com o topo e o Novo post.
+          // Quem encolhe é a do app, quando ele manda, junto com o topo e o Novo post.
           minimizeBehavior="never"
-          hidden={compact}
+          hidden={!apple}
+          disableHiddenAnimation
           screenListeners={({ route }) => ({
             focus: () => setCurrent(route.name),
             // Vale para o toque e para soltar o dedo em cima da aba.
@@ -87,8 +126,8 @@ export function LiquidTabs() {
               if (route.name === 'treinos') leaveSport();
             },
           })}>
-          {NAMES.map((name) => {
-            const color = name === 'treinos' && sport ? modalities[sport].color : dayColor;
+          {TAB_NAMES.map((name) => {
+            const color = colorOf(name);
             return (
               // As telas já deixam o espaço da barra, e o Início volta ao topo por conta própria.
               <NativeTabs.Trigger
@@ -109,6 +148,21 @@ export function LiquidTabs() {
         </NativeTabs>
       </Edges>
       <View style={styles.above}>
+        {ours && (
+          <View style={[styles.bar, { bottom: top - LIQUID_BAR.height }]}>
+            <TabCapsule
+              width={width - LIQUID_BAR.side * 2}
+              height={LIQUID_BAR.height}
+              padding={LIQUID_BAR.padding}
+              current={current}
+              colorOf={colorOf}
+              collapse={collapse}
+              compact={compact}
+              bubble
+              onPress={press}
+            />
+          </View>
+        )}
         <LiveBar bottom={top + LIVE_GAP} />
         <NewPostButton color={colors.action} bottom={top + FAB_GAP} lift={live ? LIVE_BAR : 0} collapse={collapse} away={away || NO_POST.includes(current)} />
       </View>
@@ -118,6 +172,7 @@ export function LiquidTabs() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  bar: { position: 'absolute', left: LIQUID_BAR.side, pointerEvents: 'box-none' },
   /** Fora do botão e do treino minimizado, o toque passa direto. */
   above: { ...StyleSheet.absoluteFill, pointerEvents: 'box-none' },
 });

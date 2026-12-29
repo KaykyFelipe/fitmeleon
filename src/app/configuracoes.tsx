@@ -17,6 +17,7 @@ import { AppearancePicker } from '@/components/settings/appearance';
 import { ForgetBody } from '@/components/settings/forget-body';
 import { Group, Row, Tile } from '@/components/settings/group';
 import { HealthSettings } from '@/components/settings/health';
+import { RankingSettings } from '@/components/settings/ranking';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
@@ -96,6 +97,7 @@ export default function ConfiguracoesScreen() {
           <AppearancePicker />
         </View>
         <HealthSettings uid={user?.uid} />
+        {user && <RankingSettings uid={user.uid} />}
         {user && blocked.length > 0 && (
           <Group title="Pessoas bloqueadas">
             {blocked.map((b) => (

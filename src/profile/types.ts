@@ -56,6 +56,8 @@ export type Activity = {
   planId?: string | null;
   /** Post em que o treino foi publicado. */
   postId?: string | null;
+  /** Veio de um app de saúde: nunca aparece para os outros sozinho, nem na conta do Ranking. */
+  fromHealth?: boolean;
 };
 
 /** Perfil público de `users/{uid}`. Só existe depois que a pessoa salva em Editar perfil. */

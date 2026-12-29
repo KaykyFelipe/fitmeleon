@@ -3,7 +3,7 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-29.2';
+export const LEGAL_VERSION = '2026-12-29.3';
 export const LEGAL_DATE = '29 de dezembro de 2026';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
@@ -108,6 +108,7 @@ export const PRIVACY: LegalDocument = {
         'Perguntas iniciais: nome completo, data de nascimento, sexo, por onde você nos conheceu, objetivo, modalidades, experiência, rotina de treino, refeições e preferências de alimentação.',
         'Corpo, só se você autorizar: silhueta, altura, peso, meta de peso, ritmo e alergias.',
         'Treinos e refeições: o que você registra no app.',
+        'Ranking: sua sequência de dias treinando, seu recorde e o tipo de treino que você mais faz, calculados a partir dos treinos que você registra ou importa de um arquivo. Treinos vindos do Apple Saúde não entram na conta.',
         'Localização, só quando você grava uma corrida, caminhada, pedalada ou trilha: o GPS mostra a força do sinal quando você abre a tela de gravar. Depois que você começa, ele grava o percurso, a distância e o tempo até você terminar, também com a tela apagada. Você pode recusar e usar o resto do app.',
         'Saúde: passos, treinos, percursos, distância e calorias do Apple Saúde, no iPhone, e os passos do contador do próprio celular, só se você conectar.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
@@ -117,6 +118,7 @@ export const PRIVACY: LegalDocument = {
       title: '3. Para que usamos',
       paragraphs: [
         'Para criar e manter sua conta, mostrar suas atividades e seu conteúdo e fazer o app funcionar, conforme os Termos de Uso.',
+        'Para montar o Ranking, que compara as sequências de treino de quem usa o app.',
         'Para proteger o app e as pessoas contra fraude e abuso e para cumprir obrigações da lei.',
         'Não vendemos seus dados e não usamos dados de saúde em anúncios.',
       ],
@@ -126,7 +128,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         'Dados de saúde e do corpo são sensíveis. Aceitar esta política não autoriza o uso deles. No cadastro, um aviso junto das perguntas sobre o seu corpo diz que responder autoriza o app a guardar silhueta, altura, peso, metas e alergias. Para ler a saúde do celular, o app pede a permissão quando você escolhe conectar. Você pode não informar ou recusar e continuar usando o app.',
         'Você pode retirar cada autorização quando quiser, em Configurações. Apagar dados do corpo retira a autorização e apaga da sua conta silhueta, altura, peso, metas e alergias. Desligar as chaves de passos e, no iPhone, a de calorias faz o app parar de ler esses números.',
-        'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app.',
+        'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app. A exceção é o primeiro nome, que pode aparecer para outras pessoas como explica a seção 5.',
         'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
       ],
     },
@@ -134,6 +136,9 @@ export const PRIVACY: LegalDocument = {
       title: '5. Quem pode ver',
       paragraphs: [
         'Seu perfil básico pode ser visto por quem tem conta no app. Cada post aparece para todos ou só para seus seguidores, como você escolher.',
+        'Ranking: quando você tem uma sequência de treinos, você entra nele automaticamente. Quem tem conta no app vê seu nome, sua sequência, seu recorde e o tipo de treino que você mais faz. Com a conta privada, só vê quem você aceitou como seguidor. Peso, passos, sono e batimentos nunca aparecem.',
+        'Para sair do Ranking, desligue Aparecer no Ranking, em Configurações. Seus dados saem dele na hora, e você não volta a menos que ligue de novo.',
+        'Se você ainda não salvou um perfil, no Ranking, nos posts e nos comentários aparece o primeiro nome que você informou no cadastro.',
         'Fotos e vídeos de posts podem ser abertos por qualquer pessoa com conta que tenha o link direto do arquivo.',
         'O percurso inteiro das suas atividades só aparece para você. Em atividades publicadas, o mapa esconde o começo e o fim.',
       ],

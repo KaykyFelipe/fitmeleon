@@ -77,8 +77,8 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 ### Início
 - **Topo:** a foto da pessoa à esquerda, que abre o menu lateral, logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
 - **Trocar de página:** tocar no nome ou deslizar para os lados. As três páginas ficam lado a lado e andam com o dedo, e a barrinha verde acompanha. Passando de um terço da tela, ou com um gesto rápido, a troca vale; antes disso, volta. Na última, a página resiste; na primeira, puxar para a direita abre o menu lateral. Cada uma guarda onde a pessoa parou.
-- **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando. No iPhone com iOS 26 ou superior, a barra inteira sai pela parte de baixo da tela, e o Novo post desce para o lugar que ela deixou.
-- **Ao rolar para cima:** tudo volta junto, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No iPhone, quem manda a barra sair e voltar é o app, na mesma conta do topo e do Novo post: se cada um decidisse por si, o botão poderia parar em cima da aba Perfil. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
+- **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Perfil, Evolução, Dieta e Treinos correm para a casa e se apagam, nessa ordem, e a cápsula encolhe até virar um botão redondo só com o ícone da casa, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando. Tocar na casa volta ao topo do feed. É igual em todos os aparelhos.
+- **Ao rolar para cima:** tudo volta junto, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No iPhone com iOS 26 ou superior, quem encolhe é uma barra de vidro do app, que toma o lugar da barra da Apple e o devolve quando se abre: a da Apple encolhe na hora dela, e o Novo post poderia parar em cima da aba Perfil. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
 - **Tocar em Início com o Início aberto** volta ao topo do feed. Já no topo, busca posts novos.
 - **Puxar para atualizar:** no topo de Para você, Seguindo ou Explorar, arrastar a página para baixo desenha o camaleão da logo, pequeno, traço a traço: as folhas sobem do queixo, o rabo se enrola, a boca sorri e o olho abre. Com ele inteiro, o celular vibra uma vez, e soltar busca de novo; soltar antes desfaz o desenho e não busca. Enquanto busca, as cores andam pela pele, uma luz dá a volta no rosto e ele olha de um lado para o outro. No fim, pisca e o vão se fecha. Quem desceu a página no meio da busca não vê os posts pularem. Sem resposta em 10 segundos, um aviso pede para conferir a internet, e os posts que já estavam na tela continuam.
 - **Sem posts, o mural fica apagado:** um post desenhado em tubos de neon sem luz, que falha tentando ligar uma vez, a frase "Este mural está apagado" e o botão **Acender o mural**, que abre o Novo post. Seguindo e Explorar mostram o mesmo desenho, com um texto próprio, até existirem.
@@ -118,14 +118,14 @@ O desenho está em `docs/desenhos/menu-lateral.html`.
 - **Abrir:** tocar na foto do canto do Início ou deslizar da esquerda para a direita em Para você. Em Seguindo e Explorar, o mesmo gesto volta de aba. O Início inteiro, com a barra, vai para a direita, e a foto voa do canto até o alto do menu.
 - **Fechar:** deslizar de volta, tocar no pedaço do Início que sobra ou o voltar do Android.
 - **No alto:** foto, nome, que abre o Perfil, e os sete dias da semana, cada um na cor do treino feito.
-- **Itens:** Ranking, Sequência, com o número de dias, Conexões, Exercícios, Suporte, que abre um e-mail, e Configurações. A cauda do camaleão, em neon, passa por eles e termina enrolada. Tocar num item acende o círculo e pinta a cauda da cor dele. Em tela baixa os itens se aproximam, e o enrolado só aparece se couber.
+- **Itens:** Ranking, Sequência, com o número de dias, Conexões, Exercícios, Suporte, que abre um e-mail, e Configurações. A cauda do camaleão, em neon, passa por eles e termina enrolada. Tocar num item acende o círculo e pinta a cauda da cor dele. No modo claro, o menu usa cores mais vivas que as do resto do app. Em tela baixa os itens se aproximam, e o enrolado só aparece se couber.
 
 ### Ranking
 O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias seguidos de treino.
 - **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
-- **Entrar e sair:** ninguém aparece sem tocar em Entrar no Ranking. O texto acima do botão diz o que os outros verão. Sair apaga na hora.
+- **Entrar e sair:** todo mundo com uma sequência entra sozinho. Na primeira vez, um aviso diz "Você está no Ranking", com o botão Mudar. A chave **Aparecer no Ranking**, em Configurações → Privacidade, começa ligada. Desligar, ou tocar em Sair do Ranking, apaga na hora, e a pessoa não volta sozinha, nem em outro celular. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
 - **Validade:** quem não treina some sozinho quando a sequência acaba, no fim do dia seguinte ao último treino, mesmo sem abrir o app.
 - **Empate:** fica na frente quem tem o maior recorde. Pessoas bloqueadas não aparecem.
 - **Fotos:** por enquanto, só a da própria pessoa; nas outras, a inicial do nome.
@@ -189,7 +189,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
+**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -616,7 +616,7 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 | Momento | Comportamento |
 |---|---|
 | Trocar de página no Início | Acompanha o dedo e assenta com mola, sem passar do lugar. No toque, 320 ms |
-| Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. No iPhone com iOS 26 ou superior, a barra sai e volta com a animação do sistema, na mesma hora. Virar no meio do caminho continua de onde está |
+| Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em uma mola de meio segundo, que passa só um pouco do ponto. Virar no meio do caminho continua de onde está |
 | Menu lateral | Vai com o dedo e assenta com mola. A cauda se desenha e os itens entram um depois do outro, conforme ele abre |
 | Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
 | Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
@@ -671,14 +671,14 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
-| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
+| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Só existe para quem entrou | quem usa o app; conta privada, só quem ela aceitou | o dono |
+| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |
 | `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
@@ -736,7 +736,7 @@ Garmin Connect: depois da versão 1
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Sons | `expo-audio` | Só para tocar os sons do app, sem pedir o microfone. Os arquivos saem de `ferramentas/sons/gerar.py` |
 | Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |
-| Barra inferior | No iOS 26 ou superior, a nativa (`expo-router/native-tabs`), em `src/components/liquid-tabs.tsx`. Nos outros, a do app, em `src/components/pill-tab-bar.tsx` | A bolha de vidro que segue o dedo só existe na barra da Apple. O que falta no React Native está em `modules/fitmeleon-ios`: tirar a faixa lisa atrás dela. Precisa do Xcode 26 ou mais novo para compilar |
+| Barra inferior | No iOS 26 ou superior, a nativa (`expo-router/native-tabs`), em `src/components/liquid-tabs.tsx`. Nos outros, a do app, em `src/components/pill-tab-bar.tsx`. A cápsula que encolhe até a casa é a mesma nos dois, em `src/components/tab-capsule.tsx` | A bolha de vidro que segue o dedo só existe na barra da Apple. O que falta no React Native está em `modules/fitmeleon-ios`: tirar a faixa lisa atrás dela. Precisa do Xcode 26 ou mais novo para compilar |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
 | Avisos | Expo Push | Um caminho só para os dois sistemas |

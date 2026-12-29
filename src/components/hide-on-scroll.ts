@@ -47,3 +47,11 @@ const useTracker = (tracker: Tracker): boolean => useSyncExternalStore(tracker.s
 export const useHomeCompact = (): boolean => useTracker(home);
 /** Verdadeiro enquanto a página desce, fora do Início. */
 export const useHiddenByScroll = (): boolean => useTracker(others);
+
+const topListeners = new Set<() => void>();
+/** Tocar na casa com a barra encolhida: quem mostra a página volta ao topo dela. */
+export const goHomeTop = () => topListeners.forEach((l) => l());
+export function onHomeTop(listener: () => void) {
+  topListeners.add(listener);
+  return () => void topListeners.delete(listener);
+}

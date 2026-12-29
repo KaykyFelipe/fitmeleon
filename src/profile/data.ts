@@ -27,6 +27,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
   return {
     id,
     modality,
+    ...((d.source === 'apple_health' || d.source === 'health_connect') && { fromHealth: true }),
     title: text(d.title),
     startAt,
     durationS: num(d.durationS) ?? 0,
@@ -82,6 +83,9 @@ const toProfile = (d: DocumentData): Profile => ({
 });
 
 export type Loaded<T> = { uid: string; value: T } | { uid: string; error: true };
+/** O Firebase recusou por falta das regras ou dos índices novos, e não por falta de internet. */
+export const notPublished = (e: unknown): boolean => ['permission-denied', 'failed-precondition'].includes(String((e as { code?: unknown } | null)?.code));
+
 export type Remote<T> = { status: 'loading' } | { status: 'error' } | { status: 'ready'; value: T };
 
 /** O que foi lido de uma conta nunca aparece em outra. */
