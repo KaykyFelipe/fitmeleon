@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import type { Activity } from '../../profile/types';
-import { caloriesDuring, dayRange, phoneKeeps, withCalories } from './daily.ts';
+import { caloriesDuring, dayRange, phoneKeeps } from './daily.ts';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 25, h, m);
 const lift = { startAt: at(18), durationS: 3600 };
@@ -35,11 +34,4 @@ test('o mesmo treino gravado por dois apps conta uma vez', () => {
 test('a caminhada até a academia e o treino da manhã ficam de fora', () => {
   assert.equal(caloriesDuring(lift, [{ startAt: at(17, 30), durationS: 2400, calories: 120 }]), null);
   assert.equal(caloriesDuring(lift, [{ startAt: at(7), durationS: 3600, calories: 400 }]), null);
-});
-
-test('o que a pessoa informou ganha da saúde do celular', () => {
-  const list = [{ ...lift, calories: 500 }, { ...lift, calories: null }] as unknown as Activity[];
-  const found = withCalories(list, [{ startAt: at(18), durationS: 3600, calories: 300 }]);
-  assert.deepEqual(found.map((a) => a.calories), [500, 300]);
-  assert.equal(withCalories(list, []), list);
 });

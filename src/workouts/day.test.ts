@@ -5,6 +5,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '../profile/types.ts';
 import type { PlanModality } from '@/theme';
+import { burned } from './calories.ts';
 import { dayDiscs, dayName, daysBetween } from './day.ts';
 
 const NOW = new Date(2026, 11, 22, 19);
@@ -60,4 +61,29 @@ test('os tracinhos comparam com o melhor dia dos últimos 30', () => {
   const list = [workout(at(22), { sets: load(50) }), workout(at(10), { sets: load(100) }), workout(at(1, 10), { sets: load(500) })];
   assert.equal(dayDiscs(list, 'gym', NOW)[1].share, 0.5);
   assert.equal(dayDiscs(list, 'gym', at(10))[1].share, 1);
+});
+
+/** Uma hora de musculação com 80 kg dá 280 kcal na conta aproximada. */
+const HOUR = 3600;
+const calories = (list: Activity[], entries = [{ day: '2026-12-01', weightKg: 80 }]) => dayDiscs(list, 'gym', NOW, (a) => burned(a, [], entries))[0];
+
+test('calorias: sem número informado, entra a conta aproximada, e o mostrador avisa com ≈', () => {
+  assert.deepEqual(calories([workout(at(22), { durationS: HOUR })]), { label: 'Calorias', value: '≈ 280', unit: 'kcal', share: 1, estimated: true });
+});
+
+test('calorias: o que a pessoa informou ganha da conta e não leva o ≈', () => {
+  assert.deepEqual(calories([workout(at(22), { durationS: HOUR, calories: 300 })]), { label: 'Calorias', value: '300', unit: 'kcal', share: 1, estimated: false });
+});
+
+test('calorias: se um dos treinos do dia é aproximado, a soma também é', () => {
+  const day = calories([workout(at(22), { durationS: HOUR, calories: 300 }), workout(at(22), { durationS: HOUR })]);
+  assert.deepEqual([day.value, day.estimated], ['≈ 580', true]);
+});
+
+test('calorias: sem peso registrado ou sem treino, continua o traço', () => {
+  assert.deepEqual([calories([workout(at(22), { durationS: HOUR })], []).value, calories([]).value], [null, null]);
+});
+
+test('calorias: os tracinhos comparam também os dias aproximados', () => {
+  assert.equal(calories([workout(at(22), { durationS: HOUR }), workout(at(21), { durationS: 2 * HOUR })]).share, 0.5);
 });
