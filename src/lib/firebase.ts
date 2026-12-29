@@ -43,9 +43,12 @@ export function firebase(): FirebaseServices {
   if (!services) {
     const alreadyCreated = getApps().length > 0;
     const app = alreadyCreated ? getApp() : initializeApp(firebaseConfig);
+    const auth = alreadyCreated ? getAuth(app) : createAuth(app);
+    // O idioma do e-mail de recuperar a senha, da página onde a senha nova é criada e da janela do Google.
+    auth.languageCode = 'pt-BR';
     services = {
       app,
-      auth: alreadyCreated ? getAuth(app) : createAuth(app),
+      auth,
       db: getFirestore(app),
       storage: getStorage(app),
     };

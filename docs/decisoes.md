@@ -210,6 +210,7 @@
 | 28/12/2026 | A Evolução ganha a caixa "O que treinar", entre Músculos e Peso: o corpo pintado pelo cansaço (vermelho fadigado, amarelo em recuperação, azul recuperado, verde enfraquecido) e três recomendações de músculos em falta. | Cliente |
 | 28/12/2026 | Nessa caixa volta o boneco em linhas, desenho próprio. O resto do app continua com o manequim. | Cliente |
 | 28/12/2026 | Descanso de 3 dias para os músculos grandes e de 2 para os outros, menor quando o treino é leve. Sem treino por 7 dias, o músculo conta como em falta, porque a recomendação é treinar cada um duas vezes por semana. | Cliente, a partir da proposta do desenvolvimento |
+| 28/12/2026 | Quem esquece a senha recupera a conta por um link no e-mail, em Entrar. Em Configurações, dá para trocar a senha, e quem só entra com o Google cria a primeira pelo mesmo link. O app não diz se um e-mail tem conta. | Cliente pediu a recuperação e a troca |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

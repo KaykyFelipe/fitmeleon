@@ -3,42 +3,31 @@ import { FirebaseError } from 'firebase/app';
 import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Text, TextInput, View } from 'react-native';
 
+import { EmailField, PasswordField } from '@/components/account-fields';
 import { Cta } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Pressable } from '@/components/pressable';
+import { authMessage, isCancelled, MIN_PASSWORD } from '@/lib/account';
 import { useAuth } from '@/lib/auth';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
-
-const ERRORS: Record<string, string> = {
-  'auth/invalid-credential': 'E-mail ou senha incorretos.',
-  'auth/invalid-email': 'E-mail inválido.',
-  'auth/email-already-in-use': 'Esse e-mail já tem conta. Volte ao início e toque em "Já tenho conta".',
-  'auth/weak-password': 'A senha precisa ter pelo menos 6 caracteres.',
-  'auth/network-request-failed': 'Sem internet. Tente de novo.',
-  'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.',
-  'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups e tente de novo.',
-};
-
-/** A pessoa desistiu do login com Google: não é erro. */
-const CANCELLED = ['auth/popup-closed-by-user', 'auth/cancelled-popup-request'];
 
 type Props = {
   mode: 'criar' | 'entrar';
   color?: string;
   /** Chamado logo antes de falar com o servidor. */
   onSubmit: () => void;
+  /** Esqueceu a senha: recebe o e-mail já digitado. Sem isso, o botão não aparece. */
+  onForgot?: (email: string) => void;
 };
 
 /** E-mail e senha, mais Google no navegador. Usado em "Entrar" e no fim do onboarding. */
-export function AccountForm({ mode, color: given, onSubmit }: Props) {
+export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
   const { colors } = useTheme();
   const color = given ?? colors.action;
   const styles = useStyles();
   const { signIn, signUp, signInWithGoogle } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [visible, setVisible] = useState(false);
-  const [focused, setFocused] = useState<'email' | 'senha' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null);
@@ -52,8 +41,8 @@ export function AccountForm({ mode, color: given, onSubmit }: Props) {
     try {
       await action();
     } catch (e) {
-      if (e instanceof FirebaseError && CANCELLED.includes(e.code)) return;
-      setError((e instanceof FirebaseError && ERRORS[e.code]) || 'Não deu certo. Tente de novo.');
+      const code = e instanceof FirebaseError ? e.code : undefined;
+      if (!isCancelled(code)) setError(authMessage(code, 'entrar'));
     } finally {
       setBusy(false);
     }
@@ -63,43 +52,18 @@ export function AccountForm({ mode, color: given, onSubmit }: Props) {
   return (
     <View style={styles.form}>
       <Reveal index={3}>
-        <TextInput
-          style={[styles.input, { borderColor: focused === 'email' ? color : colors.cardBorder }]}
-          placeholder="E-mail"
-          accessibilityLabel="E-mail"
-          placeholderTextColor={colors.textSecondary}
-          autoCapitalize="none"
-          autoComplete="email"
-          keyboardType="email-address"
-          returnKeyType="next"
-          value={email}
-          onChangeText={setEmail}
-          onFocus={() => setFocused('email')}
-          onBlur={() => setFocused(null)}
-          onSubmitEditing={() => passwordInput.current?.focus()}
-        />
+        <EmailField color={color} value={email} onChangeText={setEmail} returnKeyType="next" onSubmitEditing={() => passwordInput.current?.focus()} />
       </Reveal>
       <Reveal index={4}>
-        <View style={[styles.input, styles.password, { borderColor: focused === 'senha' ? color : colors.cardBorder }]}>
-          <TextInput
-            ref={passwordInput}
-            style={styles.passwordInput}
-            placeholder={creating ? 'Senha (6 caracteres ou mais)' : 'Senha'}
-            accessibilityLabel="Senha"
-            placeholderTextColor={colors.textSecondary}
-            secureTextEntry={!visible}
-            autoCapitalize="none"
-            autoComplete={creating ? 'new-password' : 'current-password'}
-            value={password}
-            onChangeText={setPassword}
-            onFocus={() => setFocused('senha')}
-            onBlur={() => setFocused(null)}
-            onSubmitEditing={() => filled && !busy && submit()}
-          />
-          <Pressable style={styles.eye} onPress={() => setVisible((v) => !v)} accessibilityRole="button" accessibilityLabel={visible ? 'Esconder senha' : 'Mostrar senha'}>
-            <MaterialCommunityIcons name={visible ? 'eye-off-outline' : 'eye-outline'} size={22} color={colors.textSecondary} />
+        <PasswordField
+          ref={passwordInput} color={color} label="Senha" fresh={creating} hint={creating ? `${MIN_PASSWORD} caracteres ou mais` : undefined}
+          value={password} onChangeText={setPassword} onSubmitEditing={() => filled && !busy && submit()}
+        />
+        {onForgot && (
+          <Pressable style={styles.forgot} onPress={() => onForgot(email.trim())} disabled={busy} accessibilityRole="button">
+            <Text style={[styles.forgotText, { color }]}>Esqueci minha senha</Text>
           </Pressable>
-        </View>
+        )}
       </Reveal>
       {error && (
         <Text style={styles.error} accessibilityRole="alert">
@@ -125,13 +89,8 @@ export function AccountForm({ mode, color: given, onSubmit }: Props) {
 
 const useStyles = themed(({ colors }) => ({
   form: { gap: 12 },
-  input: {
-    minHeight: 54, borderRadius: 16, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16,
-    fontFamily: fonts.body, fontSize: 16, color: colors.text, outlineStyle: 'solid', outlineWidth: 0,
-  },
-  password: { flexDirection: 'row', alignItems: 'center', paddingRight: 4 },
-  passwordInput: { flex: 1, minHeight: 50, fontFamily: fonts.body, fontSize: 16, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
-  eye: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  forgot: { alignSelf: 'flex-end', minHeight: MIN_TOUCH, justifyContent: 'center', paddingHorizontal: 6, marginBottom: -12 },
+  forgotText: { fontFamily: fonts.bodySemiBold, fontSize: 14 },
   error: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.alert, textAlign: 'center' },
   or: { fontFamily: fonts.body, fontSize: 14, color: colors.textSecondary, textAlign: 'center' },
   google: {

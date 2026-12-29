@@ -10,6 +10,7 @@ import { Glow } from '@/components/onboarding/glow';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Pressable } from '@/components/pressable';
+import { rememberEmail } from '@/lib/typed-email';
 import { useDraft } from '@/onboarding/draft';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
@@ -45,7 +46,13 @@ export default function EntrarScreen() {
             </Reveal>
             <TailUnderline delay={700} width={150} />
           </View>
-          <AccountForm mode="entrar" onSubmit={unfinish} />
+          <AccountForm
+            mode="entrar" onSubmit={unfinish}
+            onForgot={(email) => {
+              rememberEmail(email);
+              router.push('/recuperar-senha');
+            }}
+          />
           <TextButton label="Ainda não tenho conta" onPress={() => router.replace('/onboarding')} />
         </ScrollView>
       </KeyboardAvoidingView>
