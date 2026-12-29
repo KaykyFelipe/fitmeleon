@@ -95,6 +95,15 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         </View>
       </View>
 
+      {profile?.username ? (
+        <Text style={styles.handle}>@{profile.username}</Text>
+      ) : (
+        profile && (
+          <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
+            <Text style={styles.bioLink}>Escolha seu nome de usuário</Text>
+          </Pressable>
+        )
+      )}
       {profile?.bio ? (
         <Text style={styles.bio}>{profile.bio}</Text>
       ) : (
@@ -116,7 +125,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
             style={[card.outline, styles.button]}
             onPress={() => {
               // Fechar a janela de compartilhar no navegador também cai no erro; não há o que avisar.
-              Share.share({ message: `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${name}.` : ''}` }).catch(() => {});
+              Share.share({ message: `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${profile?.username ? `@${profile.username}` : name}.` : ''}` }).catch(() => {});
             }}
             accessibilityRole="button">
             <Text style={card.outlineText}>Compartilhar perfil</Text>
@@ -138,6 +147,7 @@ const useStyles = themed(({ colors }) => ({
   count: { flex: 1, alignItems: 'center' },
   countValue: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
   countLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
+  handle: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text, marginBottom: -8 },
   bio: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
   bioEmpty: { minHeight: MIN_TOUCH, justifyContent: 'center', marginVertical: -8 },
   bioLink: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.action },

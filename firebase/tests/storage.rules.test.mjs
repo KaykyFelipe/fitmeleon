@@ -1,6 +1,6 @@
 // Regras do Storage. Roda com `npm run test:rules`, no emulador.
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
+import { deleteObject, getBytes, listAll, ref, uploadBytes } from 'firebase/storage';
 import { readFileSync } from 'node:fs';
 import { after, before, test } from 'node:test';
 
@@ -31,4 +31,10 @@ test('foto do perfil: só o dono sobe, troca e apaga; quem tem conta vê', async
 test('foto do perfil: só imagem de até 5 MB', async () => {
   await assertFails(uploadBytes(face('ana'), small, { contentType: 'text/html' }));
   await assertFails(uploadBytes(face('ana'), new Uint8Array(6 * 1024 * 1024), jpeg));
+});
+
+test('só o dono lista os próprios arquivos', async () => {
+  const folder = (uid) => ref(env.authenticatedContext(uid).storage(), 'users/ana/posts');
+  await assertSucceeds(listAll(folder('ana')));
+  await assertFails(listAll(folder('bia')));
 });

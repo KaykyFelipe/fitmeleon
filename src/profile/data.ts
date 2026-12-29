@@ -1,5 +1,5 @@
 import {
-  collection, doc, getDoc, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, updateDoc, type DocumentData,
+  collection, doc, getDoc, limit, onSnapshot, orderBy, query, type DocumentData,
 } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -75,6 +75,7 @@ export const toPhotoUrl = (v: unknown): string | null => (text(v).startsWith(OUR
 
 const toProfile = (d: DocumentData): Profile => ({
   name: text(d.name),
+  username: text(d.username) || null,
   bio: text(d.bio),
   photoUrl: toPhotoUrl(d.photoUrl),
   privateAccount: d.privateAccount === true,
@@ -150,23 +151,4 @@ export function useOnboardingName(uid: string | undefined): string {
     };
   }, [uid]);
   return found && found.uid === uid ? found.name : '';
-}
-
-export type ProfileEdit = Pick<Profile, 'name' | 'bio' | 'photoUrl' | 'privateAccount'>;
-
-export async function saveProfile(uid: string, edit: ProfileEdit, exists: boolean) {
-  const ref = doc(firebase().db, 'users', uid);
-  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  if (exists) {
-    await updateDoc(ref, { ...edit, timeZone });
-    return;
-  }
-  await setDoc(ref, {
-    ...edit,
-    username: null,
-    timeZone,
-    defaultPostVisibility: null,
-    counts: { activities: 0, followers: 0, following: 0 },
-    createdAt: serverTimestamp(),
-  });
 }

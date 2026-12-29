@@ -10,7 +10,7 @@ export type Visibility = 'public' | 'followers';
 
 /** users/{uid} — perfil público. */
 export type UserProfile = {
-  username: string;
+  username: string | null;
   name: string;
   bio: string;
   photoUrl: string | null;

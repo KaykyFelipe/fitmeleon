@@ -41,6 +41,7 @@ function Me() {
   const profile = useMyProfile(user?.uid);
   const first = useOnboardingName(user?.uid);
   const name = (profile.status === 'ready' && profile.value?.name) || first;
+  const username = profile.status === 'ready' ? profile.value?.username : null;
   return (
     <Tap style={styles.me} onPress={() => router.push('/editar-perfil')} accessibilityLabel={`${name || 'Seu perfil'}. Editar perfil`}>
       <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
@@ -50,6 +51,11 @@ function Me() {
         <Text style={styles.name} numberOfLines={1}>
           {name || 'Seu perfil'}
         </Text>
+        {username && (
+          <Text style={styles.handle} numberOfLines={1}>
+            @{username}
+          </Text>
+        )}
         <Text style={styles.mail} numberOfLines={1}>
           {user?.email ?? 'Sem conta'}
         </Text>
@@ -142,6 +148,11 @@ export default function ConfiguracoesScreen() {
             <Text style={styles.leaveText}>Sair da conta</Text>
           </Tap>
         )}
+        {user && (
+          <Tap style={styles.erase} onPress={() => router.push('/excluir-conta')}>
+            <Text style={styles.eraseText}>Excluir conta</Text>
+          </Tap>
+        )}
         <View style={styles.end} onLayout={(e) => look({ logo: e.nativeEvent.layout.y })} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
           <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" />
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
@@ -172,12 +183,15 @@ const useStyles = themed(({ colors }) => ({
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 6 },
   words: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  handle: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
   mail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   pill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   pillText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },
   leaveText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.danger },
+  erase: { alignSelf: 'center', minHeight: MIN_TOUCH, paddingHorizontal: 20, marginTop: -14, justifyContent: 'center' },
+  eraseText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.danger },
   end: { alignItems: 'center', gap: 6 },
   logo: { width: 96, height: 96, marginVertical: -14 },
   version: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },

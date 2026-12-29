@@ -256,6 +256,11 @@
 | 29/12/2026 | Compartilhar treino ganha a escolha de sair só com o ícone, no lugar do nome. | Cliente |
 | 29/12/2026 | No Ranking, deslizar troca entre Geral e Seguindo. Geral passa a ser a primeira aba. | Cliente; a ordem é proposta do desenvolvimento |
 | 29/12/2026 | Os bonecos dos 17 esportes ganham de 48 a 96 quadros por gesto, no lugar de 32, para o movimento não parecer travado. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
+| 29/12/2026 | Cada pessoa escolhe um nome de usuário (@) no cadastro, depois do nome e do sobrenome. O app avisa se está livre e não deixa continuar com um que já tem dono. Em Editar perfil dá para trocar. | Cliente |
+| 29/12/2026 | O perfil público passa a nascer no cadastro, com o @ e o primeiro nome, para a pessoa poder ser encontrada. O nome completo continua privado. | Proposta do desenvolvimento |
+| 29/12/2026 | Editar perfil ganha gênero, altura e peso. Os três são privados. | Cliente; a privacidade segue as regras do projeto |
+| 29/12/2026 | Editar perfil redesenhado com a identidade do app: aro de cores, nome grande e o camaleão que muda de cor com a resposta do @. O formulário em lista, com fundo cinza, foi recusado. | Cliente |
+| 29/12/2026 | Excluir a conta passa a ser feito no app, no fim das Configurações, sem e-mail. Tudo sai na hora, inclusive o @. Sem servidor, é o próprio app que apaga, e por isso ele precisa ficar aberto até terminar. | Cliente; o modo de apagar é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

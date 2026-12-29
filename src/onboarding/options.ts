@@ -6,6 +6,7 @@ type Option<T extends string = string> = { value: T; label: string; icon: IconNa
 export const SEXES: Option<Sex>[] = [
   { value: 'feminino', label: 'Feminino', icon: 'gender-female' },
   { value: 'masculino', label: 'Masculino', icon: 'gender-male' },
+  { value: 'outro', label: 'Outro', icon: 'gender-non-binary' },
   { value: 'nao_dizer', label: 'Prefiro não dizer', icon: 'minus-circle-outline' },
 ];
 

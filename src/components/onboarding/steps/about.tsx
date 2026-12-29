@@ -1,10 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
+import { NameVerdict } from '@/components/profile/name-verdict';
+import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { ageOn, daysInMonth, firstName, isFullName, MIN_AGE } from '@/onboarding/flow';
 import { SEXES, SOURCES } from '@/onboarding/options';
+import { cleanUsername, usernameIdeas } from '@/profile/username';
+import { freeIdeas, nameReady, useNameCheck } from '@/profile/username-check';
 import { fonts, themed, useTheme } from '@/theme';
 import { Flame, Initial, Medal } from '../art';
 import { OptionCard } from '../controls';
@@ -36,6 +40,58 @@ export function NameStep() {
           onSubmitEditing={() => complete && next()}
         />
         <Text style={styles.hint}>{typed && !complete ? 'Falta o sobrenome.' : ' '}</Text>
+      </Reveal>
+    </Step>
+  );
+}
+
+/** O @ já vem preenchido com um que está livre: quem gostar só continua. */
+export function UsernameStep() {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const { answers, set, next, color } = useStep();
+  const { user } = useAuth();
+  const { name, username } = answers;
+  const { check, ideas } = useNameCheck(username, { uid: user?.uid, fullName: name });
+  const touched = useRef(username !== '');
+  useEffect(() => {
+    if (touched.current) return;
+    let alive = true;
+    void freeIdeas(name).then(([free]) => {
+      if (alive && !touched.current) set({ username: free ?? usernameIdeas(name)[0] ?? '' });
+    });
+    return () => {
+      alive = false;
+    };
+    // Só ao abrir: depois, quem manda é a pessoa.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const change = (text: string) => {
+    touched.current = true;
+    set({ username: cleanUsername(text) });
+  };
+  const ready = nameReady(check);
+  return (
+    <Step eyebrow="É por ele que te acham aqui" title="Escolha seu nome de usuário" cta="Continuar" waiting={!ready}>
+      <Reveal index={2} style={styles.gap}>
+        <View style={[styles.input, styles.handle, { borderColor: ready ? color : colors.cardBorder }]}>
+          <Text style={styles.at}>@</Text>
+          <TextInput
+            style={styles.handleInput}
+            placeholder="seu.nome"
+            placeholderTextColor={colors.textSecondary}
+            accessibilityLabel="Nome de usuário"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="username-new"
+            spellCheck={false}
+            returnKeyType="next"
+            value={username}
+            onChangeText={change}
+            onSubmitEditing={() => ready && next()}
+          />
+        </View>
+        <NameVerdict name={username} check={check} ideas={ideas} onPick={change} center />
       </Reveal>
     </Step>
   );
@@ -199,6 +255,10 @@ const useStyles = themed(({ colors }) => ({
     minHeight: 60, borderRadius: 16, borderWidth: 1.5, backgroundColor: colors.card, paddingHorizontal: 16,
     fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.text, textAlign: 'center', outlineStyle: 'solid', outlineWidth: 0,
   },
+  gap: { gap: 12 },
+  handle: { flexDirection: 'row', alignItems: 'center' },
+  at: { fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.textSecondary },
+  handleInput: { flex: 1, minHeight: 56, paddingHorizontal: 2, fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
   hint: { marginTop: 10, minHeight: 20, fontFamily: fonts.body, fontSize: 14, color: colors.warm, textAlign: 'center' },
   wheels: { flexDirection: 'row', height: WHEEL_HEIGHT },
   wheelBand: {

@@ -53,7 +53,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 
 | Parte | Telas |
 |---|---|
-| Quem é você? | Nome e sobrenome, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
+| Quem é você? | Nome e sobrenome, nome de usuário, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
 | Aonde quer chegar? | Objetivo, silhueta (dá para pular), altura (dá para não informar), peso, meta, ritmo, projeção |
 | Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e tempo de treino, lugar, dia a dia |
 | E no prato? | Refeições; estilo, restrições e alergias |
@@ -179,17 +179,22 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
-- **Nome de usuário:** entra junto com seguir pessoas.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
+**Nome de usuário (@):** um por pessoa, de 3 a 20 letras sem acento, números, ponto e _. No cadastro, vem logo depois do nome, já preenchido com um que está livre. Enquanto a pessoa digita, o app diz se está livre; se já tem dono, mostra três opções que estão, e não deixa continuar. Sem internet, ela segue, e a resposta vem ao salvar. Em Editar perfil dá para trocar, e o antigo fica livre na hora. Palavras que fariam alguém se passar pelo app, como "suporte", são reservadas.
+
+**Editar perfil:** no alto, a foto no aro de quatro cores, com Galeria e Câmera dos lados, e o nome grande, que se escreve ali mesmo. O @ fica em um cartão com o camaleão em cima, e ele muda de cor com a resposta: verde é da pessoa ou está livre, coral já tem dono. Depois vêm a bio, três blocos (gênero, altura e peso) e a conta privada. Gênero, altura e peso são privados. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso.
+
+**Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
+
+**Nome público:** o nome completo do cadastro é privado. O perfil público nasce com o @ escolhido e o primeiro nome, e muda em Editar perfil. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -673,6 +678,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
+| `usernames/{nome}` | de quem é o @ (`uid`) e desde quando. O id é o próprio @, e por isso não há dois iguais | qualquer um, um de cada vez, para o cadastro saber se está livre | o dono, junto com o perfil |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
@@ -765,7 +771,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não usar dado de saúde em anúncios | Apple 5.1.3 e Google | Nenhuma ferramenta de anúncio recebe esses dados |
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Não se aplica à primeira versão, que não pede nenhum. Se ele voltar, pedir só o que uma tela usa |
-| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Excluir a conta, quando existir, precisa também avisar a Apple (revogar o acesso) |
+| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Antes de ligar o da Apple, Excluir conta precisa também avisar a Apple (revogar o acesso) |
 | Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 

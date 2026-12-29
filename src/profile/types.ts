@@ -63,6 +63,8 @@ export type Activity = {
 /** Perfil público de `users/{uid}`. Só existe depois que a pessoa salva em Editar perfil. */
 export type Profile = {
   name: string;
+  /** O @, sem o @. `null` para quem ainda não escolheu. */
+  username: string | null;
   bio: string;
   /** Endereço da foto no Firebase Storage. */
   photoUrl: string | null;

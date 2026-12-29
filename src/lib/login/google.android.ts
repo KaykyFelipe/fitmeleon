@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
-import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
+import { GoogleAuthProvider, reauthenticateWithCredential, signInWithCredential, type OAuthCredential } from 'firebase/auth';
 
 import { codeOf } from '@/lib/account';
 import { androidFailure } from './google-flow';
@@ -11,19 +11,29 @@ const native = requireOptionalNativeModule<{ signIn(webClientId: string): Promis
 const CLIENT = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
 
 /** A janela de contas do próprio Android. */
+async function ask(): Promise<OAuthCredential | null> {
+  if (!native || !CLIENT) throw new LoginError('google/configuracao');
+  let token: string;
+  try {
+    token = await native.signIn(CLIENT);
+  } catch (e) {
+    const why = androidFailure(codeOf(e), e instanceof Error ? e.message : undefined);
+    if (why === 'desistiu') return null;
+    throw new LoginError(why, e);
+  }
+  return GoogleAuthProvider.credential(token);
+}
+
 export const google: Login = {
   ready: Boolean(native && CLIENT),
   signIn: async (auth) => {
-    if (!native || !CLIENT) throw new LoginError('google/configuracao');
-    let token: string;
-    try {
-      token = await native.signIn(CLIENT);
-    } catch (e) {
-      const why = androidFailure(codeOf(e), e instanceof Error ? e.message : undefined);
-      if (why === 'desistiu') return null;
-      throw new LoginError(why, e);
-    }
-    return signInWithCredential(auth, GoogleAuthProvider.credential(token));
+    const proof = await ask();
+    return proof && signInWithCredential(auth, proof);
+  },
+  prove: async (user) => {
+    const proof = await ask();
+    if (proof) await reauthenticateWithCredential(user, proof);
+    return proof !== null;
   },
   forget: async () => native?.forget(),
 };

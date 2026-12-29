@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
+import { collectionGroup, deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
 
@@ -22,7 +22,7 @@ const db = (uid) => (uid ? env.authenticatedContext(uid).firestore() : env.unaut
 const seed = (fn) => env.withSecurityRulesDisabled((ctx) => fn(ctx.firestore()));
 
 const profile = (privateAccount = false) => ({
-  username: 'x', name: 'X', bio: '', photoUrl: null, timeZone: 'America/Sao_Paulo',
+  username: null, name: 'X', bio: '', photoUrl: null, timeZone: 'America/Sao_Paulo',
   privateAccount, defaultPostVisibility: null, counts: { activities: 0, followers: 0, following: 0 },
 });
 
@@ -83,6 +83,126 @@ describe('perfis', () => {
   test('sem login não se lê nada', async () => {
     await seed((s) => setDoc(doc(s, 'users/ana'), profile()));
     await assertFails(getDoc(doc(db(null), 'users/ana')));
+  });
+});
+
+/** Como o app faz: o @ novo entra, o antigo sai e o perfil muda, tudo junto. */
+const rename = (uid, name, before = null, created = false) => {
+  const mine = db(uid);
+  const batch = writeBatch(mine);
+  if (name) batch.set(doc(mine, `usernames/${name}`), { uid, at: serverTimestamp() });
+  if (before) batch.delete(doc(mine, `usernames/${before}`));
+  if (created) batch.set(doc(mine, `users/${uid}`), { ...profile(), username: name });
+  else batch.update(doc(mine, `users/${uid}`), { username: name });
+  return batch.commit();
+};
+
+describe('@ de cada pessoa', () => {
+  test('nasce com o perfil, um só por pessoa, e ninguém pega o de outra', async () => {
+    await assertSucceeds(rename('ana', 'ana.souza', null, true));
+    await assertFails(rename('bia', 'ana.souza', null, true));
+    await assertSucceeds(rename('bia', 'bia', null, true));
+    // Um segundo @ sem soltar o primeiro, ou só no perfil, ou só na lista.
+    await assertFails(rename('bia', 'bia2'));
+    await assertFails(updateDoc(doc(db('bia'), 'users/bia'), { username: 'ana.souza' }));
+    await assertFails(updateDoc(doc(db('bia'), 'users/bia'), { username: 'livre' }));
+    await assertFails(setDoc(doc(db('bia'), 'usernames/livre'), { uid: 'bia', at: serverTimestamp() }));
+    await assertFails(setDoc(doc(db('bia'), 'usernames/livre'), { uid: 'ana', at: serverTimestamp() }));
+  });
+  test('trocar solta o antigo, e outra pessoa pode usar', async () => {
+    await rename('ana', 'ana', null, true);
+    await assertSucceeds(rename('ana', 'ana.corre', 'ana'));
+    await assertSucceeds(rename('bia', 'ana', null, true));
+    // Ninguém solta o @ de outra pessoa, nem o próprio enquanto está no perfil.
+    await assertFails(deleteDoc(doc(db('bia'), 'usernames/ana.corre')));
+    await assertFails(deleteDoc(doc(db('ana'), 'usernames/ana.corre')));
+    // O resto do perfil muda sem mexer no @.
+    await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana'), { bio: 'oi' }));
+  });
+  test('formato e nomes reservados', async () => {
+    await setDoc(doc(db('ana'), 'users/ana'), profile());
+    for (const bad of ['an', 'Ana', '.ana', '_ana', 'ana.', 'a..b', 'ana-b', 'a'.repeat(21), 'suporte', 'fitmeleon', 'fitmeleon.oficial']) await assertFails(rename('ana', bad));
+    await assertSucceeds(rename('ana', 'a'.repeat(20)));
+  });
+  test('sem conta dá para saber se um @ está livre, mas ninguém lê a lista', async () => {
+    await rename('ana', 'ana', null, true);
+    await assertSucceeds(getDoc(doc(db(null), 'usernames/ana')));
+    await assertFails(getDocs(collection(db('ana'), 'usernames')));
+    await assertFails(getDocs(collection(db(null), 'usernames')));
+  });
+});
+
+describe('excluir a conta', () => {
+  const erase = (uid, name) => {
+    const mine = db(uid);
+    const batch = writeBatch(mine);
+    if (name) batch.delete(doc(mine, `usernames/${name}`));
+    batch.delete(doc(mine, `users/${uid}`));
+    return batch.commit();
+  };
+  test('o perfil sai junto com o @, e só pela própria pessoa', async () => {
+    await rename('ana', 'ana', null, true);
+    await assertFails(deleteDoc(doc(db('bia'), 'users/ana')));
+    await assertFails(erase('ana', null));
+    await assertSucceeds(erase('ana', 'ana'));
+    await assertSucceeds(rename('bia', 'ana', null, true));
+  });
+  test('os consentimentos só saem depois do perfil e das respostas', async () => {
+    const consent = doc(db('ana'), 'users/ana/consents/c1');
+    await setDoc(doc(db('ana'), 'users/ana'), profile());
+    await setDoc(doc(db('ana'), 'users/ana/private/onboarding'), { name: 'Ana' });
+    await setDoc(doc(db('ana'), 'users/ana/private/body'), { heightCm: 170 });
+    await setDoc(consent, { purpose: 'termos', textVersion: '1', withdrawnAt: null });
+    await assertFails(deleteDoc(consent));
+    await deleteDoc(doc(db('ana'), 'users/ana'));
+    await assertFails(deleteDoc(consent));
+    await deleteDoc(doc(db('ana'), 'users/ana/private/onboarding'));
+    await assertFails(deleteDoc(consent));
+    await deleteDoc(doc(db('ana'), 'users/ana/private/body'));
+    await assertFails(deleteDoc(doc(db('bia'), 'users/ana/consents/c1')));
+    await assertSucceeds(deleteDoc(consent));
+  });
+  test('cada pessoa acha só os próprios comentários e curtidas, em qualquer post', async () => {
+    await seed((s) => setDoc(doc(s, 'posts/p1'), post('bia', 'public')));
+    await comment('ana', 'p1', 'c1');
+    await comment('bia', 'p1', 'c2');
+    const mine = (uid, who, group, field) => getDocs(query(collectionGroup(db(uid), group), where(field, '==', who)));
+    await assertSucceeds(mine('ana', 'ana', 'comments', 'authorId'));
+    await assertFails(mine('ana', 'bia', 'comments', 'authorId'));
+    await assertSucceeds(mine('ana', 'ana', 'likes', 'by'));
+    await assertFails(mine('ana', 'bia', 'likes', 'by'));
+    await assertFails(getDocs(collectionGroup(db('ana'), 'likes')));
+  });
+  test('a curtida e o comentário saem mesmo de um post que a pessoa já não vê, ou que já não existe', async () => {
+    await seed((s) => setDoc(doc(s, 'posts/p1'), post('bia', 'public')));
+    await like('ana', 'p1');
+    await comment('ana', 'p1', 'c1');
+    await seed((s) => setDoc(doc(s, 'blocks/bia_ana'), { blockerId: 'bia', blockedId: 'ana' }));
+    await assertSucceeds(unlike('ana', 'p1'));
+    // Voltar a curtir continua proibido.
+    await assertFails(like('ana', 'p1'));
+    const mine = db('ana');
+    const batch = writeBatch(mine);
+    batch.delete(doc(mine, 'posts/p1/comments/c1'));
+    batch.update(doc(mine, 'posts/p1'), { commentCount: increment(-1), lastComment: 'c1' });
+    await assertSucceeds(batch.commit());
+    await seed((s) => setDoc(doc(s, 'posts/sumiu/likes/ana'), { by: 'ana' }));
+    await seed((s) => setDoc(doc(s, 'posts/sumiu/comments/c9'), { authorId: 'ana', text: 'oi' }));
+    await assertFails(deleteDoc(doc(db('bia'), 'posts/sumiu/likes/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'posts/sumiu/likes/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'posts/sumiu/comments/c9')));
+  });
+  test('a curtida diz de quem é, e não pode dizer outra pessoa', async () => {
+    await seed((s) => setDoc(doc(s, 'posts/p1'), post('bia', 'public')));
+    const as = (by) => {
+      const mine = db('ana');
+      const batch = writeBatch(mine);
+      batch.set(doc(mine, 'posts/p1/likes/ana'), { createdAt: serverTimestamp(), by });
+      batch.update(doc(mine, 'posts/p1'), { likeCount: increment(1) });
+      return batch.commit();
+    };
+    await assertFails(as('bia'));
+    await assertSucceeds(as('ana'));
   });
 });
 
@@ -157,7 +277,8 @@ describe('dados privados', () => {
     await assertFails(setDoc(doc(db('ana'), 'users/ana/stats/current'), { streakWeeks: 99 }));
     await assertFails(setDoc(doc(db('ana'), 'users/ana/medalsEarned/meia-camaleao'), { at: 1 }));
   });
-  test('consentimento não pode ser apagado, só retirado', async () => {
+  test('com a conta em uso, o consentimento não pode ser apagado, só retirado', async () => {
+    await setDoc(doc(db('ana'), 'users/ana/private/onboarding'), { name: 'Ana' });
     await assertSucceeds(setDoc(doc(db('ana'), 'users/ana/consents/c1'), { purpose: 'saude', textVersion: '1', withdrawnAt: null }));
     await assertFails(deleteDoc(doc(db('ana'), 'users/ana/consents/c1')));
     await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana/consents/c1'), { withdrawnAt: serverTimestamp() }));
