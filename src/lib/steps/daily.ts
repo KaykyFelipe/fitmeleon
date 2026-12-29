@@ -36,7 +36,3 @@ export function caloriesDuring(activity: Pick<Activity, 'startAt' | 'durationS'>
   }
   return taken.length > 0 ? Math.round(sum) : null;
 }
-
-/** As atividades com as calorias da saúde do celular onde a pessoa não informou nenhuma. Vale só na tela: nada disso é salvo. */
-export const withCalories = (activities: Activity[], workouts: HealthWorkout[]): Activity[] =>
-  workouts.length === 0 ? activities : activities.map((a) => (typeof a.calories === 'number' ? a : { ...a, calories: caloriesDuring(a, workouts) }));

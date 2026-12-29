@@ -26,13 +26,14 @@ import { RunButton } from '@/components/workouts/run/run-button';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
-import { withCalories } from '@/lib/steps/daily';
 import { HEALTH_APP } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
+import { useMyWeights } from '@/profile/weight-store';
 import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type PlanModality } from '@/theme';
+import { burned } from '@/workouts/calories';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { useRunning } from '@/workouts/live-store';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
@@ -190,6 +191,8 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   // Enquanto lê o que está ligado, o cartão espera em vez de convidar.
   const linked = link === undefined || Boolean(link?.steps);
   const workouts = useHealthWorkouts(link);
+  const weights = useMyWeights(uid);
+  const entries = weights.status === 'ready' ? (weights.value?.entries ?? []) : [];
   const [last] = onDay(list, day);
   const mine = plans.status === 'ready' ? rotation(ofSport(plans.value, sport), list) : [];
   const ready = plans.status === 'ready' || !isFirebaseConfigured;
@@ -243,7 +246,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
             <DayBar ago={ago} onChange={setAgo} now={now} activities={all} color={color} />
             <View style={styles.discs}>
               <DayDiscs
-                discs={dayDiscs(withCalories(list, workouts), sport, day)}
+                discs={dayDiscs(list, sport, day, (a) => burned(a, workouts, entries))}
                 modality={sport}
                 width={width}
                 onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}

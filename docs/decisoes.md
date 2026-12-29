@@ -231,6 +231,7 @@
 | 29/12/2026 | O Health Connect sai do Android antes da primeira publicação. Depois de o app estar no ar, decidimos se ele volta. No iPhone, o Apple Saúde continua. Substitui, no Android, a decisão de 25/12. | Cliente |
 | 29/12/2026 | Sem o Health Connect, os passos do Android vêm só do contador do celular, em qualquer marca. O mostrador Calorias não convida mais a conectar no Android, e quem tinha ligado o Health Connect volta a ver "Conectar". | Proposta do desenvolvimento |
 | 29/12/2026 | A Política de Privacidade passa a citar os passos e o contador do celular, e deixa de citar o Health Connect. A versão dos textos subiu, e o app pede novo aceite. | Proposta do desenvolvimento |
+| 29/12/2026 | O mostrador Calorias da aba Treinos usa a mesma conta aproximada do Ver treino, com "≈", quando ninguém informou nem mediu o número. Muda, nas calorias, a regra de 23/12 de só mostrar números medidos. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

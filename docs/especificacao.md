@@ -226,7 +226,8 @@ Todos têm também o tempo e "Como foi".
 | Casa | Calorias, rounds, tempo |
 
 - **Tracinhos em volta:** comparam o dia com o melhor dia daquele tipo nos últimos 30. É um retrato, não uma meta.
-- **Sem o dado,** aparece um traço, nunca um zero inventado. Calorias vêm do registro ou da saúde do celular: as dos treinos gravados pelo relógio ou por outro app no mesmo horário. O mesmo treino gravado por dois apps conta uma vez. No iPhone, enquanto nada está ligado, o mostrador convida a conectar. No Android não há de onde ler calorias: sem o número informado, fica o traço.
+- **Sem o dado,** aparece um traço, nunca um zero inventado.
+- **Calorias:** a mesma conta do Ver treino. Vale o que a pessoa informou; sem isso, o que o relógio ou outro app gravou no mesmo horário (só no iPhone, com o Apple Saúde ligado); sem os dois, a conta aproximada pelo peso. O mesmo treino gravado por dois apps conta uma vez. Se um dos treinos do dia entrou pela conta aproximada, o total leva o "≈". Sem peso registrado, ou em dia sem treino, fica o traço. No iPhone, enquanto nada está ligado, o traço dá lugar ao convite para conectar.
 - Com treino no dia, o toque num mostrador abre esse treino. Corrida não se registra à mão: ela vem do botão Iniciar treino ou da saúde do celular.
 - **Pedalada:** o dia só com pedalada mostra a distância e a velocidade dela. Com treino a pé no mesmo dia, valem os quilômetros e o ritmo a pé.
 

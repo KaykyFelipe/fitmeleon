@@ -3,6 +3,7 @@ import type { PlanModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays, formatHours } from '../profile/stats.ts';
 import { formatNumber } from '../lib/format.ts';
+import type { Burned } from './calories.ts';
 import { volumeKg } from './describe.ts';
 import { footMeters, isRide, kmh, rideMeters } from './run-kinds.ts';
 
@@ -43,10 +44,14 @@ const sum = <T>(list: T[], pick: Pick<T>) => list.reduce((n, item) => n + (pick(
 /** Soma só o que foi informado; `null` quando ninguém informou, para não mostrar um zero que não é verdade. */
 const known = <T>(list: T[], pick: Pick<T>) => (list.some((item) => typeof pick(item) === 'number') ? sum(list, pick) : null);
 
-function measure(kind: Kind, list: Activity[]): number | null {
+/** Quanto um treino gastou. `null` quando não há como saber. */
+type Burn = (a: Activity) => Burned | null;
+const informed: Burn = (a) => (typeof a.calories === 'number' ? { kcal: a.calories, estimated: false } : null);
+
+function measure(kind: Kind, list: Activity[], burn: Burn): number | null {
   switch (kind) {
     case 'calories':
-      return known(list, (a) => a.calories);
+      return known(list, (a) => burn(a)?.kcal);
     case 'load':
       return sum(list, volumeKg);
     case 'time':
@@ -104,21 +109,24 @@ export type Disc = {
   unit: string;
   /** Quanto o dia chegou do melhor dia dos últimos 30, de 0 a 1. */
   share: number;
+  /** O número, ou parte dele, saiu da conta aproximada das calorias. Ele já vem com "≈". */
+  estimated: boolean;
 };
 
 /** Contra quantos dias, contando o próprio, o dia é comparado. */
 export const BEST_OF = 30;
 
-/** Os três círculos de um dia. A lista já vem só com os treinos daquele tipo. */
-export function dayDiscs(activities: Activity[], modality: PlanModality, day: Date): Disc[] {
+/** Os três círculos de um dia. A lista já vem só com os treinos daquele tipo. Sem `burn`, só contam as calorias informadas. */
+export function dayDiscs(activities: Activity[], modality: PlanModality, day: Date, burn = informed): Disc[] {
   const byDay = Array.from({ length: BEST_OF }, (_, i) => onDay(activities, addDays(day, -i)));
   const riding = byDay[0].length > 0 && byDay[0].every(isRide);
   return (riding ? RIDING : KINDS[modality]).map((kind) => {
-    const [n, ...others] = byDay.map((list) => measure(kind, list));
+    const [n, ...others] = byDay.map((list) => measure(kind, list, burn));
     const [value, unit] = n === null ? [null, write(kind, 0)[1]] : write(kind, n);
     const all = [n, ...others].filter((x): x is number => x !== null && x > 0);
     // No ritmo, menos é melhor.
     const share = !n || all.length === 0 ? 0 : kind === 'pace' ? Math.min(...all) / n : n / Math.max(...all);
-    return { label: LABELS[kind], value, unit, share };
+    const estimated = kind === 'calories' && byDay[0].some((a) => burn(a)?.estimated);
+    return { label: LABELS[kind], value: estimated ? `≈ ${value}` : value, unit, share, estimated };
   });
 }
