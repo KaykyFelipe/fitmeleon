@@ -405,6 +405,7 @@ A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde
 | Cartão | A ficha do app, inclinada |
 | Moldura | Contorno em neon em volta da foto, com os números embaixo |
 
+- **Nome ou Ícone:** nos oito modelos, a pessoa escolhe entre a logo escrita e só o ícone do app, o rosto no halter. Abre em Nome.
 - **Logo:** a de neon, em todos. No Resumo e no Cartão ela fica em uma faixa escura, embaixo.
 - **Letra branca ou preta:** botão "Aa", na Lista, no Limpo e nos Números. Os outros têm fundo ou cor próprios.
 - **Salvar** guarda na galeria. O app pede só para salvar, nunca para ver as fotos. **Compartilhar** abre a lista de apps do celular. Nada é postado sozinho.

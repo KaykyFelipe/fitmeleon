@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ShareUp } from '@/components/feed/icons';
 import { Cta, Segmented, TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { pickPhotos, takePhoto } from '@/feed/photos';
@@ -17,7 +18,7 @@ import type { Activity } from '@/profile/types';
 import { inkOf, type Ink } from '@/share/brush';
 import { INKED, SHARE_MODELS, shareContent, type ShareContent, type ShareModel } from '@/share/content';
 import { drawModel, FRAME, sidesOf, type Drawn } from '@/share/draw';
-import { loadKit, type Kit } from '@/share/kit';
+import { loadKit, type Kit, type Mark } from '@/share/kit';
 import { fileName, stepModel } from '@/share/place';
 import { renderAlone, renderOnPhoto, type Spot } from '@/share/render';
 import { saveShot, sendShot } from '@/share/send';
@@ -25,6 +26,10 @@ import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { Alone, OnPhoto } from './stage';
 import { Strip } from './strip';
 
+const MARKS: { value: Mark; label: string }[] = [
+  { value: 'name', label: 'Nome' },
+  { value: 'icon', label: 'Ícone' },
+];
 const HOME: Spot = { x: 0, y: 0, scale: 1 };
 
 type Loaded = { content: ShareContent; kit: Kit };
@@ -76,6 +81,7 @@ function Studio({ content, kit }: Loaded) {
   const color = content.sport ? sports[content.sport] : modalities[content.modality].color;
   const [model, setModel] = useState<ShareModel>('list');
   const [ink, setInk] = useState<Ink>('white');
+  const [mark, setMark] = useState<Mark>('name');
   const [mode, setMode] = useState<'alone' | 'photo'>('alone');
   const [uri, setUri] = useState<string | null>(null);
   const [room, setRoom] = useState<{ width: number; height: number } | null>(null);
@@ -84,8 +90,8 @@ function Studio({ content, kit }: Loaded) {
   const spot = useSharedValue<Spot>(HOME);
   const photo = useImage(uri, () => setMessage('Não deu para abrir essa foto. Tente outra.'));
 
-  const drawn = useMemo(() => Object.fromEntries(SHARE_MODELS.map(({ id }) => [id, drawModel(id, content, 'white', kit)])) as Record<ShareModel, Drawn>, [content, kit]);
-  const current = useMemo(() => (ink === 'black' && INKED.has(model) ? drawModel(model, content, 'black', kit) : drawn[model]), [content, drawn, ink, kit, model]);
+  const drawn = useMemo(() => Object.fromEntries(SHARE_MODELS.map(({ id }) => [id, drawModel(id, content, 'white', kit, mark)])) as Record<ShareModel, Drawn>, [content, kit, mark]);
+  const current = useMemo(() => (ink === 'black' && INKED.has(model) ? drawModel(model, content, 'black', kit, mark) : drawn[model]), [content, drawn, ink, kit, mark, model]);
   const label = `Modelo ${SHARE_MODELS.find((m) => m.id === model)!.label}. ${content.title}: ${content.lines.map(([name, value]) => `${name} ${value}`).join(', ')}`;
 
   const choose = (next: ShareModel) => {
@@ -170,6 +176,17 @@ function Studio({ content, kit }: Loaded) {
           {hint}
         </Text>
         <View style={styles.tools}>
+          {!empty && (
+            <View style={styles.marks} accessibilityRole="radiogroup" accessibilityLabel="Marca do Fitmeleon">
+              {MARKS.map(({ value, label: name }) => (
+                <Pressable key={value} style={[styles.mark, value === mark && styles.marked]} onPress={() => setMark(value)} accessibilityRole="radio" aria-checked={value === mark}>
+                  <Text style={[styles.markText, value === mark && styles.markedText]} maxFontSizeMultiplier={1.1}>
+                    {name}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
           {!empty && INKED.has(model) && (
             <Tap
               style={[styles.tool, { backgroundColor: inkOf(ink === 'white' ? 'black' : 'white'), borderColor: inkOf(ink) }]}
@@ -220,6 +237,11 @@ const useStyles = themed(({ colors }) => ({
   tools: { flexDirection: 'row', gap: 8 },
   tool: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
   toolText: { fontFamily: fonts.title, fontSize: 17, lineHeight: 22 },
+  marks: { flexDirection: 'row', height: MIN_TOUCH, padding: 3, borderRadius: MIN_TOUCH / 2, borderWidth: 1, borderColor: colors.line },
+  mark: { justifyContent: 'center', paddingHorizontal: 12, borderRadius: MIN_TOUCH / 2 },
+  marked: { backgroundColor: colors.text },
+  markText: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  markedText: { color: colors.onColor },
   hint: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   message: { color: colors.danger },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingHorizontal: 16 },

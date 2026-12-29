@@ -4,14 +4,21 @@ import { fontAssets, fonts } from '@/theme';
 import { BODY_ART } from '@/workouts/body-art';
 import type { Muscle, Side } from '@/workouts/muscles';
 
-/** As fontes, a logo e o manequim que o desenho usa. */
+/** As fontes, as logos e o manequim que o desenho usa. */
 
 export type Face = 'title' | 'titleMedium' | 'bodySemiBold' | 'bodyMedium';
+/** Como a marca aparece: o nome escrito ou só o ícone. */
+export type Mark = 'name' | 'icon';
 export type BodyArt = { shape: SkImage; relief: SkImage; lit: { image: SkImage; level: number }[] };
-export type Kit = { faces: Record<Face, SkTypeface>; logo: SkImage; body: Partial<Record<Side, BodyArt>> };
+export type Kit = { faces: Record<Face, SkTypeface>; logos: Record<Mark | 'iconOnLight', SkImage>; body: Partial<Record<Side, BodyArt>> };
 
-/** A de neon, a mesma do alto do Início. */
-const LOGO: number = require('@/assets/brand/fitmeleon-logotipo-neon.png');
+/** As de neon: a do alto do Início e a do ícone do app. */
+const LOGOS: Record<Mark | 'iconOnLight', number> = {
+  name: require('@/assets/brand/fitmeleon-logotipo-neon.png'),
+  icon: require('@/assets/brand/fitmeleon-halter.png'),
+  // As anilhas brancas sumiriam no claro.
+  iconOnLight: require('@/assets/brand/fitmeleon-halter-claro.png'),
+};
 
 const must = <T>(value: T | null): T => {
   if (value === null) throw new Error('não deu para abrir uma peça do desenho');
@@ -20,13 +27,13 @@ const must = <T>(value: T | null): T => {
 const image = async (source: number) => must(await loadData(source, (data) => Skia.Image.MakeImageFromEncoded(data)));
 const face = async (name: Face) => must(await loadData(fontAssets[fonts[name]], (data) => Skia.Typeface.MakeFreeTypeFaceFromData(data)));
 
-let base: Promise<Pick<Kit, 'faces' | 'logo'>> | null = null;
+let base: Promise<Pick<Kit, 'faces' | 'logos'>> | null = null;
 
 async function loadBase() {
-  const [title, titleMedium, bodySemiBold, bodyMedium, logo] = await Promise.all([
-    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGO),
+  const [title, titleMedium, bodySemiBold, bodyMedium, name, icon, iconOnLight] = await Promise.all([
+    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGOS.name), image(LOGOS.icon), image(LOGOS.iconOnLight),
   ]);
-  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logo };
+  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logos: { name, icon, iconOnLight } };
 }
 
 async function loadBody(side: Side, muscles: Map<Muscle, number>): Promise<BodyArt> {
