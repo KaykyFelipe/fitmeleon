@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, conversation, drawing, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, conversation, drawing, goesInPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -39,6 +39,18 @@ test('quem troca a cor do post volta a ver a sugestão do tipo novo', () => {
   const list = [activity({ id: 'corrida', modality: 'run' }), activity({ id: 'antigo', startAt: ago(24 * 90) })];
   assert.equal(readyToPost(list, 'run', now.getTime(), 'antigo')?.id, 'corrida');
   assert.equal(readyToPost(list, 'meal', now.getTime(), 'antigo'), undefined);
+});
+
+test('o treino pronto entra no post sem ninguém pedir, e só sai se a pessoa tirar', () => {
+  const today = activity({ id: 'hoje' });
+  assert.equal(goesInPost(today, []), true);
+  assert.equal(goesInPost(today, ['hoje']), false);
+  assert.equal(goesInPost(undefined, []), false);
+});
+
+test('tirar um treino não tira o de outro tipo', () => {
+  assert.equal(goesInPost(activity({ id: 'corrida', modality: 'run' }), ['hoje']), true);
+  assert.equal(goesInPost(activity({ id: 'hoje' }), ['hoje', 'corrida']), false);
 });
 
 test('treino que atravessou o limite conta pelo fim', () => {

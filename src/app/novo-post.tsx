@@ -24,7 +24,7 @@ import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
 import { pickPhotos, takePhoto, type LocalPhoto } from '@/feed/photos';
 import { wholePhotos } from '@/feed/photo-size';
-import { attachmentOf, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
+import { attachmentOf, goesInPost, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -100,8 +100,8 @@ export default function NovoPostScreen() {
   const [tall, setTall] = useState(0);
   const [place, setPlace] = useState<string | null>(null);
   const [photos, setPhotos] = useState<LocalPhoto[]>([]);
-  // O treino só entra se a pessoa tocar. Quem veio do botão Postar de um treino já escolheu.
-  const [withWorkout, setWithWorkout] = useState<string | null | undefined>(undefined);
+  // O treino entra sozinho, à vista e com um "x". Aqui ficam os que a pessoa tirou.
+  const [removed, setRemoved] = useState<string[]>([]);
   const [seeing, setSeeing] = useState(false);
   const [chosen, setChosen] = useState<Visibility | null>(null);
   const [asking, setAsking] = useState(false);
@@ -118,7 +118,7 @@ export default function NovoPostScreen() {
   const { label, prompt } = modalities[type];
   const color = ready ? toneOf(ready, theme) : modalities[type].color;
   const light = lift(color, 0.18);
-  const workout = ready && (withWorkout === undefined ? type === tipo : withWorkout === ready.id) ? ready : undefined;
+  const workout = goesInPost(ready, removed) ? ready : undefined;
   const route = useRoute(uid, workout);
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);
   const [withMap, setWithMap] = useState(true);
@@ -126,7 +126,9 @@ export default function NovoPostScreen() {
   const audience = chosen ?? remembered ?? (author.private ? 'followers' : 'public');
   const body = text.trim();
   const busy = state !== 'idle' && state !== 'queued';
-  const canPost = (body !== '' || photos.length > 0 || attachment !== null) && !busy && author.ready && remembered !== undefined;
+  // Postar antes de os treinos chegarem deixaria o de hoje de fora, sem ninguém notar. Sem internet, a espera acaba sozinha.
+  const searching = uid !== undefined && activities.status === 'loading';
+  const canPost = (body !== '' || photos.length > 0 || attachment !== null) && !busy && !searching && author.ready && remembered !== undefined;
   const dirty = body !== '' || photos.length > 0;
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -273,11 +275,11 @@ export default function NovoPostScreen() {
           )}
           {attachment && workout ? (
             <Animated.View key={workout.id} entering={reduce ? undefined : FadeIn.duration(TIME.swap)}>
-              <WorkoutChip attachment={attachment} color={color} onPress={see} onRemove={() => setWithWorkout(null)} />
+              <WorkoutChip attachment={attachment} color={color} onPress={see} onRemove={() => setRemoved((all) => [...all, workout.id])} />
             </Animated.View>
           ) : (
             ready && (
-              <Tap style={[styles.suggest, { borderColor: `${color}77` }]} onPress={() => setWithWorkout(ready.id)} accessibilityLabel={`Adicionar ao post: ${ready.title || label}, ${when(ready.startAt)}`}>
+              <Tap style={[styles.suggest, { borderColor: `${color}77` }]} onPress={() => setRemoved((all) => all.filter((x) => x !== ready.id))} accessibilityLabel={`Adicionar ao post: ${ready.title || label}, ${when(ready.startAt)}`}>
                 <MaterialCommunityIcons name="plus" size={18} color={light} />
                 <Text style={[styles.suggestText, { color: light }]} numberOfLines={1}>
                   {ready.title || label}
