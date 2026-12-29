@@ -15,6 +15,35 @@
         { "fieldPath": "authorId", "order": "ASCENDING" },
         { "fieldPath": "createdAt", "order": "DESCENDING" }
       ]
+    },
+    {
+      "collectionGroup": "ranking",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "private", "order": "ASCENDING" },
+        { "fieldPath": "days", "order": "DESCENDING" },
+        { "fieldPath": "record", "order": "DESCENDING" },
+        { "fieldPath": "until", "order": "DESCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "ranking",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "private", "order": "ASCENDING" },
+        { "fieldPath": "days", "order": "ASCENDING" },
+        { "fieldPath": "until", "order": "ASCENDING" }
+      ]
+    },
+    {
+      "collectionGroup": "ranking",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "private", "order": "ASCENDING" },
+        { "fieldPath": "days", "order": "ASCENDING" },
+        { "fieldPath": "record", "order": "ASCENDING" },
+        { "fieldPath": "until", "order": "ASCENDING" }
+      ]
     }
   ],
   "fieldOverrides": []
