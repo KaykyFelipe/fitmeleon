@@ -14,6 +14,7 @@ import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { AppearancePicker } from '@/components/settings/appearance';
+import { ForgetBody } from '@/components/settings/forget-body';
 import { Group, Row, Tile } from '@/components/settings/group';
 import { HealthSettings } from '@/components/settings/health';
 import { Tap } from '@/components/tap';
@@ -23,6 +24,7 @@ import { unblock, useBlocks } from '@/feed/data';
 import { hasPassword, useAuth } from '@/lib/auth';
 import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
+import { useBodyAllowed } from '@/profile/weight-store';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 const NEON = require('@/assets/brand/fitmeleon-halter.png');
@@ -65,6 +67,10 @@ export default function ConfiguracoesScreen() {
   const { user, signOut } = useAuth();
   const demo = useDemo();
   const { mine: blocked } = useBlocks(user?.uid);
+  const body = useBodyAllowed(user?.uid);
+  // Sem internet não dá para saber, e a linha fica: retirar a autorização precisa estar sempre à mão.
+  const canForget = body.status === 'error' || (body.status === 'ready' && body.value);
+  const [forgetting, setForgetting] = useState(false);
   const [leaving, setLeaving] = useState(false);
   /** A logo do pé da página, enquanto a rolagem mostra ela. */
   const [foot, setFoot] = useState(false);
@@ -111,6 +117,7 @@ export default function ConfiguracoesScreen() {
         {user && (
           <Group title="Conta">
             <Row lead={<Tile icon="lock" color={colors.action} />} label={hasPassword(user) ? 'Trocar senha' : 'Criar senha'} onPress={() => router.push('/senha')} />
+            {canForget && <Row lead={<Tile icon="human" color={colors.danger} />} label="Apagar dados do corpo" onPress={() => setForgetting(true)} />}
           </Group>
         )}
         <Group title="Sobre o app">
@@ -138,6 +145,7 @@ export default function ConfiguracoesScreen() {
           <Text style={styles.version}>Fitmeleon {Constants.expoConfig?.version}</Text>
         </View>
       </ScrollView>
+      {user && forgetting && <ForgetBody uid={user.uid} onClose={() => setForgetting(false)} />}
       {leaving && (
         <Dialog title="Sair da conta?" onClose={() => setLeaving(false)}>
           <Cta label="Ficar" onPress={() => setLeaving(false)} />

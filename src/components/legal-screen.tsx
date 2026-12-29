@@ -1,11 +1,31 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { ScrollView, Text, View } from 'react-native';
+import { Fragment } from 'react';
+import { Linking, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Pressable } from '@/components/pressable';
-import { LEGAL_DATE, type LegalDocument } from '@/legal/documents';
+import { CONTACT, LEGAL_DATE, type LegalDocument } from '@/legal/documents';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+
+/** O parágrafo, com o e-mail de contato aberto para tocar: ele abre o app de e-mail do celular. */
+function Paragraph({ text }: { text: string }) {
+  const styles = useStyles();
+  return (
+    <Text style={styles.text}>
+      {text.split(CONTACT).map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && (
+            <Text style={styles.mail} onPress={() => void Linking.openURL(`mailto:${CONTACT}`).catch(() => {})} accessibilityRole="link">
+              {CONTACT}
+            </Text>
+          )}
+          {part}
+        </Fragment>
+      ))}
+    </Text>
+  );
+}
 
 /** Tela de leitura dos Termos de Uso, da Política de Privacidade e dos créditos. */
 export function LegalScreen({ document }: { document: LegalDocument }) {
@@ -34,9 +54,7 @@ export function LegalScreen({ document }: { document: LegalDocument }) {
               {section.title}
             </Text>
             {section.paragraphs.map((paragraph) => (
-              <Text key={paragraph} style={styles.text}>
-                {paragraph}
-              </Text>
+              <Paragraph key={paragraph} text={paragraph} />
             ))}
           </View>
         ))}
@@ -53,4 +71,5 @@ const useStyles = themed(({ colors }) => ({
   section: { gap: 8, marginTop: 12 },
   heading: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 23, color: colors.textSecondary },
+  mail: { fontFamily: fonts.bodySemiBold, color: colors.text, textDecorationLine: 'underline' },
 }));
