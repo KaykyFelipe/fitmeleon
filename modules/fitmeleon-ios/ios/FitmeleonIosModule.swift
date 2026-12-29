@@ -5,9 +5,5 @@ public final class FitmeleonIosModule: Module {
     Name("FitmeleonIos")
 
     View(ClearEdgeView.self) {}
-
-    View(BarTouchView.self) {
-      Events("onBarTouch")
-    }
   }
 }

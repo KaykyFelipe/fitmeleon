@@ -17,28 +17,6 @@ import { leaveSport, useOpenSport } from '@/workouts/sport';
 
 const NAMES = Object.keys(TABS) as (keyof typeof TABS)[];
 
-/** Por quanto tempo o recolher fica desligado para a barra abrir. */
-const OPEN_MS = 600;
-
-/**
- * Ao rolar para cima, o iPhone só abre a barra depois de um bom pedaço, e o cabeçalho e o Novo post já voltaram.
- * Não há como mandar abrir, mas desligar o recolher abre na hora. Logo depois ele volta, para a próxima descida.
- */
-function useOpening(compact: boolean): boolean {
-  const [was, setWas] = useState(compact);
-  const [opening, setOpening] = useState(false);
-  if (was !== compact) {
-    setWas(compact);
-    setOpening(!compact);
-  }
-  useEffect(() => {
-    if (!opening) return;
-    const timer = setTimeout(() => setOpening(false), OPEN_MS);
-    return () => clearTimeout(timer);
-  }, [opening]);
-  return opening;
-}
-
 /** A barra da Apple monta as cinco telas ao abrir o app. Assim, cada uma espera a primeira visita, como nos outros aparelhos. */
 function OnFirstVisit({ children }: { children: ReactNode }) {
   const focused = useIsFocused();
@@ -83,7 +61,6 @@ export function LiquidTabs() {
   const top = useBarTop();
   const compact = useHomeCompact();
   const collapse = useCollapse(compact);
-  const opening = useOpening(compact);
   const edges = useSafeAreaInsets();
 
   useEffect(resetScroll, [current]);
@@ -98,8 +75,10 @@ export function LiquidTabs() {
           backgroundColor="transparent"
           shadowColor="transparent"
           blurEffect="none"
-          // Só no Início a barra encolhe ao rolar para baixo, como nos outros aparelhos.
-          minimizeBehavior={current === 'index' && !opening ? 'onScrollDown' : 'never'}
+          // Encolher por conta própria, o iPhone faz na hora dele, e às vezes não faz: o Novo post descia em cima da aba Perfil.
+          // Aqui a barra sai e volta quando o app manda, junto com o topo e o Novo post.
+          minimizeBehavior="never"
+          hidden={compact}
           screenListeners={({ route }) => ({
             focus: () => setCurrent(route.name),
             // Vale para o toque e para soltar o dedo em cima da aba.

@@ -237,6 +237,7 @@
 | 29/12/2026 | Conexões, limites a respeitar: o Strava só deixa mostrar os dados dele para a própria pessoa, então esses treinos não vão para o feed nem para o Ranking; o Garmin depende de aprovação como empresa; o Hevy entra pelo arquivo exportado; o Samsung Health continua chegando pelo Health Connect. Começar pelo cartão do celular e pelo Hevy. | Proposta do desenvolvimento |
 | 29/12/2026 | Ranking por sequência, em desenho e **ainda não feito no app**: pódio de anilhas com os três primeiros, o camaleão em cima do primeiro e, do quarto em diante, só posição, foto, nome e número. O desenho está em `docs/desenhos/ranking.html`. | Cliente |
 | 29/12/2026 | Ranking, regras: abas Seguindo e Geral; no empate, fica na frente quem tem o maior recorde; as anilhas mostram as cores dos últimos treinos, e a altura vem da colocação. | Proposta do desenvolvimento |
+| 29/12/2026 | No iPhone com iOS 26 ou superior, a barra de baixo sai inteira ao rolar para baixo e volta ao rolar para cima, junto com o topo e o Novo post. Antes o sistema a encolhia por conta própria, às vezes não encolhia, e o Novo post ficava em cima da aba Perfil. | Cliente; solução do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
