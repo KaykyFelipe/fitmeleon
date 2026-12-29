@@ -25,6 +25,9 @@ export const inOrder = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
 /** "26 de dezembro", ou "26 de dezembro de 2026". */
 export const formatDay = (date: Date, year = false) => `${date.getDate()} de ${MONTHS[date.getMonth()]}${year ? ` de ${date.getFullYear()}` : ''}`;
 
+/** "mar 2024". */
+export const formatMonth = (date: Date) => `${MONTHS[date.getMonth()].slice(0, 3)} ${date.getFullYear()}`;
+
 export function formatDistance(meters: number | null): string {
   if (meters == null) return '—';
   return `${formatNumber(meters / 1000, 2, 2)} km`;

@@ -232,6 +232,18 @@
 | 29/12/2026 | Sem o Health Connect, os passos do Android vêm só do contador do celular, em qualquer marca. O mostrador Calorias não convida mais a conectar no Android, e quem tinha ligado o Health Connect volta a ver "Conectar". | Proposta do desenvolvimento |
 | 29/12/2026 | A Política de Privacidade passa a citar os passos e o contador do celular, e deixa de citar o Health Connect. A versão dos textos subiu, e o app pede novo aceite. | Proposta do desenvolvimento |
 | 29/12/2026 | O mostrador Calorias da aba Treinos usa a mesma conta aproximada do Ver treino, com "≈", quando ninguém informou nem mediu o número. Muda, nas calorias, a regra de 23/12 de só mostrar números medidos. | Cliente |
+| 29/12/2026 | Menu lateral aprovado em desenho: a foto no canto do Início abre a cauda do camaleão em neon, com Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações. Também abre deslizando da esquerda para a direita. O desenho está em `docs/desenhos/menu-lateral.html`. | Cliente |
+| 29/12/2026 | Tela Conexões aprovada em desenho: cabos de neon ligam cada fonte à logo. O cartão de cima muda com o celular: Apple Saúde no iPhone, Samsung Health no Samsung e o contador de passos nos demais. Embaixo, Strava, Garmin Connect e importar do Hevy. O desenho está em `docs/desenhos/conexoes.html`. | Cliente |
+| 29/12/2026 | Conexões, limites a respeitar: o Strava só deixa mostrar os dados dele para a própria pessoa, então esses treinos não vão para o feed nem para o Ranking; o Garmin depende de aprovação como empresa; o Hevy entra pelo arquivo exportado; o Samsung Health chegava pelo Health Connect, que saiu do Android. Começar pelo cartão do celular e pelo Hevy. | Proposta do desenvolvimento |
+| 29/12/2026 | Ranking por sequência: o pódio é a cauda do camaleão, uma linha só em neon que desenha os três degraus e termina enrolada. O camaleão fica atrás da foto do primeiro e, do quarto em diante, há só posição, foto, nome e número. Sem 3D. O desenho está em `docs/desenhos/ranking.html`. | Cliente |
+| 29/12/2026 | Ranking, regras: abas Seguindo e Geral; no empate, fica na frente quem tem o maior recorde. O camaleão tem a cor do treino que o primeiro mais fez nas últimas duas semanas. | Proposta do desenvolvimento |
+| 29/12/2026 | No iPhone com iOS 26 ou superior, a barra de baixo sai inteira ao rolar para baixo e volta ao rolar para cima, junto com o topo e o Novo post. Antes o sistema a encolhia por conta própria, às vezes não encolhia, e o Novo post ficava em cima da aba Perfil. | Cliente; solução do desenvolvimento |
+| 29/12/2026 | O menu lateral, a tela Conexões e o Ranking entram no app, com o pódio da cauda. | Cliente |
+| 29/12/2026 | Só aparece no Ranking quem toca em **Entrar no Ranking**, e dá para sair quando quiser. O app mostra o nome, a sequência, o recorde e a modalidade mais feita. Peso, passos e batimentos nunca entram. Conta privada só aparece para quem ela aceitou. | Proposta do desenvolvimento |
+| 29/12/2026 | Sem servidor, é o app de cada pessoa que escreve a própria sequência no Ranking. As regras de acesso conferem o formato, os limites, a privacidade e a validade, mas não refazem a conta: quem mexer no app consegue mandar um número falso. Resolver exige Cloud Functions. | Proposta do desenvolvimento |
+| 29/12/2026 | Conexões, primeira entrega: Apple Saúde ou contador de passos, e Hevy pelo arquivo exportado. Strava e Garmin aparecem como **Em breve**: os dois pedem cadastro, aprovação e um servidor para guardar a chave secreta. | Proposta do desenvolvimento |
+| 29/12/2026 | No Samsung, o cartão de Conexões mostra o contador de passos, e não o Samsung Health: o caminho até ele era o Health Connect, que ficou fora da primeira versão. | Consequência da decisão do cliente sobre o Health Connect |
+| 29/12/2026 | Treinos trazidos do Hevy contam no histórico, nos recordes e na sequência. Séries de aquecimento ficam de fora, e exercícios por tempo, como a prancha, entram como tempo. Importar de novo só traz os que faltam, e **Apagar importados** tira todos. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
@@ -245,4 +257,5 @@
 | Quem revisa os termos e a política? | Um advogado, antes do lançamento. Os textos atuais são rascunho. |
 | O dia de descanso quebra a sequência? | Hoje quebra. Quem treina três vezes por semana nunca passa de um ou dois dias. Vale deixar os dias de descanso da rotina fora da conta. |
 | O Health Connect volta ao Android? | Decidir depois de o app estar publicado. Ele traz os passos do relógio e do Samsung Health e as calorias medidas, e pede a análise do Google. |
+| Quando ligar o Strava e o Garmin? | Depois de haver servidor. O Strava cobra assinatura de quem desenvolve e só deixa mostrar os dados para a própria pessoa; o Garmin exige cadastro como empresa. |
 | O nome Fitmeleon está livre? | Consultar INPI, lojas, domínio e redes antes de divulgar. |

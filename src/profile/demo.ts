@@ -4,6 +4,7 @@ import type { Point } from '@/lib/geo';
 import type { PlanModality, WorkoutModality } from '@/theme';
 import { dayId } from '@/workouts/form';
 import type { Plan, PlanExercise } from '@/workouts/plans';
+import type { Ranked } from './rank';
 import type { Activity, Profile } from './types';
 import type { Weight } from './weight';
 
@@ -143,3 +144,15 @@ export function demoWeights(now: Date): Weight[] {
 
 /** Passos de exemplo de um dia. Os de verdade só existem com a conexão de saúde. */
 export const demoSteps = (day: Date) => 6200 + ((day.getDate() * 1373 + day.getMonth() * 911) % 6100);
+
+/** A conta de exemplo não tem código de usuário: no Ranking ela é esta. */
+export const DEMO_ME = 'eu';
+
+export function demoRanking(circle: 'Seguindo' | 'Geral', now: Date): Ranked[] {
+  const rows: [string, number, Ranked['modality']][] =
+    circle === 'Geral'
+      ? [['Malu', 212, 'run'], ['Davi', 187, 'gym'], ['Iara', 164, 'home'], ['Beto', 151, 'crossfit'], ['Tom', 148, 'home'], ['Gabi', 139, 'gym']]
+      : [['Bia', 48, 'gym'], ['Nina', 35, 'home'], ['Théo', 21, 'crossfit'], [DEMO_PROFILE.name, 12, 'gym'], ['Caio', 9, 'run'], ['Lu', 7, 'home'], ['Rafa', 3, 'run']];
+  const until = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
+  return rows.map(([name, days, modality]) => ({ id: name === DEMO_PROFILE.name ? DEMO_ME : name, name, days, record: days, modality, until }));
+}

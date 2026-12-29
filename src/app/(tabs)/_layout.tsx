@@ -4,22 +4,25 @@ import { useEffect, useState } from 'react';
 
 import { BehindGlass, LIQUID, newTarget } from '@/components/glass';
 import { LiquidTabs } from '@/components/liquid-tabs';
+import { SideMenu } from '@/components/menu/side-menu';
 import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
+import { useRankSync } from '@/profile/ranking';
 import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
 import { NO_ACCOUNT, screenOpening, takeComeback, useRun } from '@/workouts/run-store';
 import { useSportSync } from '@/workouts/sport';
 
-/** Início, Treinos, Dieta, Evolução e Perfil. No iPhone com iOS 26 ou superior, a barra é a da Apple, de vidro líquido. */
+/** Início, Treinos, Dieta, Evolução e Perfil, com o menu lateral atrás. No iPhone com iOS 26 ou superior, a barra é a da Apple, de vidro líquido. */
 export default function TabsLayout() {
   const { user } = useAuth();
   useSportSync(user?.uid);
+  useRankSync(user?.uid);
   const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
   useEffect(() => {
     if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));
   }, [ready]);
-  return LIQUID ? <LiquidTabs /> : <PillTabs />;
+  return <SideMenu>{LIQUID ? <LiquidTabs /> : <PillTabs />}</SideMenu>;
 }
 
 /** Android, navegador e iPhone mais antigo: a barra do app. Uma tela se dissolve na outra. */

@@ -79,6 +79,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="atividade/[id]" />
         <Stack.Screen name="compartilhar/[id]" />
         <Stack.Screen name="exercicios" />
+        <Stack.Screen name="conexoes" />
+        <Stack.Screen name="ranking" />
         <Stack.Screen name="exercicio/[id]" />
         <Stack.Screen name="peso" />
         {/* O gesto de voltar do iPhone jogaria fora o texto sem perguntar. */}

@@ -25,7 +25,7 @@ const TEXT = IOS
     };
 
 /** O que este aparelho tem. Confere de novo ao voltar para o app, porque algo pode ter mudado nos Ajustes. */
-function useSources() {
+export function useSources() {
   const [can, setCan] = useState<Awaited<ReturnType<typeof stepSources>> | null>(null);
   useEffect(() => {
     let alive = true;

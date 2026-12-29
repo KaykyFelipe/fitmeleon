@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
 
@@ -377,6 +377,56 @@ describe('posts', () => {
     await assertSucceeds(deleteDoc(doc(db('bia'), 'blocks/bia_ana')));
     await assertSucceeds(setDoc(doc(db('bia'), 'reports/r1'), { reporterId: 'bia', postId: 'p1', status: 'open' }));
     await assertFails(setDoc(doc(db('bia'), 'reports/r2'), { reporterId: 'caio', postId: 'p1', status: 'open' }));
+  });
+});
+
+describe('ranking', () => {
+  const DAY = 86_400_000;
+  const rank = (change = {}) => ({
+    name: 'Ana', days: 12, record: 20, modality: 'gym', private: false, until: Timestamp.fromMillis(Date.now() + DAY), at: serverTimestamp(), ...change,
+  });
+  const everyone = (uid, ...more) =>
+    query(collection(db(uid), 'ranking'), where('private', '==', false), where('until', '>', Timestamp.now()), ...more);
+
+  test('cada pessoa escreve só a própria sequência, e pode sair', async () => {
+    await assertSucceeds(setDoc(doc(db('ana'), 'ranking/ana'), rank()));
+    await assertSucceeds(setDoc(doc(db('ana'), 'ranking/ana'), rank({ days: 13 })));
+    await assertFails(setDoc(doc(db('bia'), 'ranking/ana'), rank()));
+    await assertFails(deleteDoc(doc(db('bia'), 'ranking/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'ranking/ana')));
+  });
+  test('número impossível, validade longa e dado de saúde são recusados', async () => {
+    const mine = doc(db('ana'), 'ranking/ana');
+    await assertFails(setDoc(mine, rank({ days: 0 })));
+    await assertFails(setDoc(mine, rank({ days: 21 })));
+    await assertFails(setDoc(mine, rank({ days: 9000, record: 9000 })));
+    await assertFails(setDoc(mine, rank({ until: Timestamp.fromMillis(Date.now() + 10 * DAY) })));
+    await assertFails(setDoc(mine, rank({ weightKg: 70 })));
+    await assertFails(setDoc(mine, rank({ steps: 8000 })));
+  });
+  test('conta privada não pode se passar por aberta, e só quem ela aceitou a vê', async () => {
+    await seed((s) => setDoc(doc(s, 'users/ana'), profile(true)));
+    await assertFails(setDoc(doc(db('ana'), 'ranking/ana'), rank()));
+    await assertSucceeds(setDoc(doc(db('ana'), 'ranking/ana'), rank({ private: true })));
+    await assertFails(getDoc(doc(db('bia'), 'ranking/ana')));
+    await seed((s) => setDoc(doc(s, 'follows/bia_ana'), { followerId: 'bia', followeeId: 'ana', status: 'accepted' }));
+    await assertSucceeds(getDoc(doc(db('bia'), 'ranking/ana')));
+    await assertFails(getDocs(query(collection(db('bia'), 'ranking'))));
+    await assertSucceeds(getDocs(everyone('bia')));
+  });
+  test('a lista geral, a conta da posição e quem ainda não entrou', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'ranking/ana'), rank());
+      await setDoc(doc(s, 'ranking/caio'), rank({ days: 30, record: 30 }));
+      await setDoc(doc(s, 'ranking/davi'), rank({ days: 40, record: 40, until: Timestamp.fromMillis(Date.now() - DAY) }));
+    });
+    const found = await assertSucceeds(getDocs(everyone('bia', orderBy('days', 'desc'), orderBy('record', 'desc'), orderBy('until', 'desc'))));
+    if (found.docs.map((d) => d.id).join() !== 'caio,ana') throw new Error(found.docs.map((d) => d.id).join());
+    const ahead = await assertSucceeds(getCountFromServer(everyone('bia', where('days', '>', 12))));
+    if (ahead.data().count !== 1) throw new Error(String(ahead.data().count));
+    await assertSucceeds(getDoc(doc(db('bia'), 'ranking/bia')));
+    await assertSucceeds(getDoc(doc(db('bia'), 'ranking/zeca')));
+    await assertFails(getDocs(query(collection(db(null), 'ranking'), where('private', '==', false))));
   });
 });
 

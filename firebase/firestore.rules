@@ -149,6 +149,33 @@ service cloud.firestore {
       allow delete: if isUser(resource.data.followerId) || isUser(resource.data.followeeId);
     }
 
+    // ---------- Ranking ----------
+    // Só entra quem tocou em Entrar, e só com a sequência. Sem servidor, é o app quem escreve o próprio número: a regra segura o
+    // formato, a privacidade do perfil e a validade, para ninguém ficar na lista sem treinar.
+    match /ranking/{uid} {
+      function isPrivate() {
+        return exists(doc('users', uid)) && get(doc('users', uid)).data.get('privateAccount', false) == true;
+      }
+      function validRank(r) {
+        return r.keys().hasOnly(['name', 'days', 'record', 'modality', 'private', 'until', 'at'])
+          && r.name is string && r.name.size() > 0 && r.name.size() <= 60
+          && r.days is int && r.days > 0 && r.days <= 5000
+          && r.record is int && r.record >= r.days && r.record <= 5000
+          && r.modality in ['run', 'gym', 'crossfit', 'home', 'sport']
+          && r.private == isPrivate()
+          && r.until is timestamp && r.until <= request.time + duration.value(3, 'd')
+          && r.at == request.time;
+      }
+      allow get: if isUser(uid)
+        || (signedIn()
+            && !blockedEitherWay(request.auth.uid, uid)
+            && (resource == null || resource.data.private == false || followsAccepted(request.auth.uid, uid)));
+      // Pessoas bloqueadas são filtradas no app nas listas.
+      allow list: if signedIn() && resource.data.private == false;
+      allow create, update: if isUser(uid) && validRank(request.resource.data);
+      allow delete: if isUser(uid);
+    }
+
     // ---------- Posts ----------
     match /posts/{postId} {
       function post() {

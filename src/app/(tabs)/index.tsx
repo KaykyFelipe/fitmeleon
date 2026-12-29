@@ -4,7 +4,6 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 
-import { BarTouch } from '@/components/apple-bar';
 import { DarkMural } from '@/components/feed/dark-mural';
 import { FeedPage } from '@/components/feed/feed-page';
 import { Sweep } from '@/components/feed/sweep';
@@ -18,6 +17,7 @@ import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
+import { useMe } from '@/profile/me';
 import { fonts, themed, useTheme } from '@/theme';
 
 const EMPTY: Record<HomeTab, { title: string; text: string }> = {
@@ -37,6 +37,7 @@ export default function HomeScreen() {
   const compact = useHomeCompact();
   useLogoOnScreen(useIsFocused() && !compact);
   const { user } = useAuth();
+  const me = useMe(user?.uid);
   const [feed, refresh] = useFeed(user?.uid);
   const now = useNow(60_000);
   const fresh = useJustPosted();
@@ -76,6 +77,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.screen}>
       <HomeHeader
+        me={me}
         active={tab}
         onChange={(next) => {
           pages.go(HOME_TABS.indexOf(next));
@@ -101,8 +103,6 @@ export default function HomeScreen() {
           ))}
         </Animated.View>
       </GestureDetector>
-      {/* Tocar na barra recolhida abre tudo de novo, mesmo que o iPhone não troque de aba. */}
-      <BarTouch onBarTouch={resetScroll} />
       {lit && !reduce && <Sweep color={postTone(lit.type, lit.attachment, theme)} onEnd={calm} />}
     </View>
   );

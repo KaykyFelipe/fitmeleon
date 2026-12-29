@@ -38,9 +38,9 @@ const FAB_SIZE = 56;
 export const FAB_GAP = 14;
 /** O alto da barra da Apple no iOS 26, contado do pé da tela. */
 const LIQUID_TOP = 83;
-/** O centro do círculo em que ela se recolhe, contado do pé e do lado da tela. */
+/** Com ela fora da tela, o centro do Novo post fica a esta distância do pé e do lado. */
 const LIQUID_DOT = 52;
-/** Quanto o botão desce para ficar na linha do Início, centro com centro. */
+/** Quanto o botão desce: para a linha do Início recolhido ou, no iPhone com iOS 26, para o lugar que a barra deixou. */
 const FAB_DROP = LIQUID ? LIQUID_TOP + FAB_GAP + FAB_SIZE / 2 - LIQUID_DOT : FAB_GAP + (TAB_BAR_HEIGHT + FAB_SIZE) / 2;
 /** Folga entre a barra e o treino minimizado. */
 export const LIVE_GAP = 10;
