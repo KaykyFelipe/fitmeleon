@@ -17,6 +17,7 @@ import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
+import { useMe } from '@/profile/me';
 import { fonts, themed, useTheme } from '@/theme';
 
 const EMPTY: Record<HomeTab, { title: string; text: string }> = {
@@ -36,6 +37,7 @@ export default function HomeScreen() {
   const compact = useHomeCompact();
   useLogoOnScreen(useIsFocused() && !compact);
   const { user } = useAuth();
+  const me = useMe(user?.uid);
   const [feed, refresh] = useFeed(user?.uid);
   const now = useNow(60_000);
   const fresh = useJustPosted();
@@ -75,6 +77,7 @@ export default function HomeScreen() {
   return (
     <View style={styles.screen}>
       <HomeHeader
+        me={me}
         active={tab}
         onChange={(next) => {
           pages.go(HOME_TABS.indexOf(next));
