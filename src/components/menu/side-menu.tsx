@@ -42,17 +42,19 @@ function useClosing(width: number, reduce: boolean) {
 /** A foto no caminho entre o canto do Início e o alto do menu, com o aro girando. */
 function FlyingFace({ name, url, away }: { name: string; url: string | null; /** O cabeçalho está recolhido: ela vem de fora da tela. */ away: boolean }) {
   const { top } = useSafeAreaInsets();
+  // As contas de lugar são feitas aqui: dentro da animação, uma função comum faz o app fechar no celular.
   const start = away ? -MENU_FACE : homeFaceTop(top);
+  const end = menuFaceTop(top);
   const place = useAnimatedStyle(() => {
     const p = menuAt.get();
     const go = (a: number, b: number) => a + (b - a) * p;
     return {
       opacity: p > 0 ? 1 : 0,
       transform: [
-        { translateX: go(HOME_FACE_LEFT, MENU_FACE_LEFT) }, { translateY: go(start, menuFaceTop(top)) }, { scale: go(HOME_FACE / MENU_FACE, 1) },
+        { translateX: go(HOME_FACE_LEFT, MENU_FACE_LEFT) }, { translateY: go(start, end) }, { scale: go(HOME_FACE / MENU_FACE, 1) },
       ],
     };
-  }, [start, top]);
+  }, [start, end]);
   const turn = useAnimatedStyle(() => ({ transform: [{ rotate: `${menuAt.get() * 180}deg` }] }));
   const still = useAnimatedStyle(() => ({ transform: [{ rotate: `${-menuAt.get() * 180}deg` }] }));
   return (
