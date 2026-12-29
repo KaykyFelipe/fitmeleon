@@ -20,7 +20,7 @@ import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
 import { unblock, useBlocks } from '@/feed/data';
-import { useAuth } from '@/lib/auth';
+import { hasPassword, useAuth } from '@/lib/auth';
 import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -106,6 +106,11 @@ export default function ConfiguracoesScreen() {
                 }
               />
             ))}
+          </Group>
+        )}
+        {user && (
+          <Group title="Conta">
+            <Row lead={<Tile icon="lock" color={colors.action} />} label={hasPassword(user) ? 'Trocar senha' : 'Criar senha'} onPress={() => router.push('/senha')} />
           </Group>
         )}
         <Group title="Sobre o app">

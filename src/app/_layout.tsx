@@ -60,6 +60,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="prova-saude" />
         <Stack.Screen name="editar-perfil" />
         <Stack.Screen name="configuracoes" />
+        <Stack.Screen name="senha" />
         <Stack.Screen name="registrar-treino" />
         {/* Sobe de baixo e desce para a barra em cima das abas. Quem fecha é a seta: o gesto de voltar do iPhone é para o lado. */}
         <Stack.Screen name="treino-ao-vivo" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
@@ -88,6 +89,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="boas-vindas" />
         <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="entrar" options={{ animation: 'fade' }} />
+        <Stack.Screen name="recuperar-senha" />
       </Stack.Protected>
       {/* Textos legais: abertos para todos, com ou sem conta. */}
       <Stack.Screen name="termos" />

@@ -20,7 +20,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
-| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
+| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
 O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
@@ -28,6 +28,10 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 ## 2. Mapa do app
 
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
+
+- **Recuperar a conta:** em Entrar, **Esqueci minha senha** leva o e-mail já digitado para a tela Recupere sua conta, que manda um link. A página do link é a do Firebase, em português, e é nela que a senha nova é criada. O app responde sempre "Se houver uma conta com…", para ninguém descobrir quem usa o Fitmeleon. Dá para pedir outro link depois de 60 segundos.
+- **Trocar a senha:** em Configurações, na seção **Conta**. Pede a senha atual, a nova e a nova de novo. Os outros aparelhos saem da conta. Quem não lembra a atual recebe o link. Para quem só entra com o Google, a linha se chama **Criar senha** e também usa o link. A conta e os treinos continuam os mesmos.
+- **Mesmo e-mail nos dois jeitos:** é uma conta só. Se a pessoa criou com senha e depois entra com o Google sem nunca ter confirmado o e-mail, o Firebase apaga a senha, por segurança, e fica só o Google. Aí vale o Criar senha.
 
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
 
@@ -149,7 +153,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias, Pessoas bloqueadas (se houver), Conta (a senha), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
