@@ -14,13 +14,15 @@ import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { useCard } from './card';
 import { modalityLabel } from './modality-picker';
 import { WhenSeen } from './seen';
+import { toneOf } from '@/workouts/more-sports';
 
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 export function StreakCard({ activities, now }: { activities: Activity[]; now: Date }) {
-  const { colors, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const card = useCard();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -87,10 +89,10 @@ export function StreakCard({ activities, now }: { activities: Activity[]; now: D
                     <Animated.View
                       entering={reduce ? undefined : ZoomIn.delay(i * 22).duration(220)}
                       accessible={c.modality !== null || c.today}
-                      accessibilityLabel={`Dia ${c.day}${c.today ? ', hoje' : ''}: ${c.modality ? modalityLabel(c.modality) : 'sem treino'}`}
+                      accessibilityLabel={`Dia ${c.day}${c.today ? ', hoje' : ''}: ${c.modality ? modalityLabel(c.modality, c.sport) : 'sem treino'}`}
                       style={[
                         styles.day,
-                        c.future ? styles.future : { backgroundColor: c.modality ? modalities[c.modality].color : colors.divider },
+                        c.future ? styles.future : { backgroundColor: c.modality ? toneOf({ modality: c.modality, sport: c.sport }, theme) : colors.divider },
                         c.today && styles.today,
                       ]}
                     />

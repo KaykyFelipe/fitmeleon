@@ -165,16 +165,28 @@ service cloud.firestore {
           && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
       }
 
+      // Futebol, natação e os outros esportes: qual foi, os números e as escolhas. O esforço fica com a pessoa.
+      function validSport(s) {
+        return s.keys().hasOnly(['id', 'nums', 'picks'])
+          && s.id is string && s.id.size() <= 20
+          && s.nums is map && s.nums.keys().hasOnly(['us', 'them', 's1us', 's1them', 's2us', 's2them', 's3us', 's3them', 'goals', 'assists', 'points',
+            'rounds', 'roundS', 'restS', 'bouts', 'ippon', 'wazaari', 'yuko', 'pool', 'laps', 'meters', 'spm', 'waves', 'waveDm', 'tricks', 'newTricks'])
+          && s.nums.size() <= 12
+          && s.picks is map && s.picks.keys().hasOnly(['kind', 'training', 'position', 'surface', 'style', 'place', 'board', 'focus'])
+          && s.picks.size() <= 3 && s.picks.values().join('').size() <= 60;
+      }
+
       // A cópia do treino só leva estes campos. Batimento, peso e calorias não entram nem por engano.
       // O percurso chega sem os 200 metros de cada ponta: quem corta é o app, e a regra só limita os trechos.
       function validAttachment(a) {
         return a == null || (a is map && a.keys().hasOnly(
-          ['modality', 'title', 'durationS', 'kind', 'distanceM', 'splits', 'route', 'volumeKg', 'sets', 'exercises', 'moves', 'rounds', 'wod'])
-          && a.route is list && a.route.size() <= 20);
+          ['modality', 'title', 'durationS', 'kind', 'distanceM', 'splits', 'route', 'volumeKg', 'sets', 'exercises', 'moves', 'rounds', 'wod', 'sport'])
+          && a.route is list && a.route.size() <= 20
+          && (!('sport' in a) || validSport(a.sport)));
       }
 
       function validContent(data) {
-        return data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'progress']
+        return data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress']
           && data.visibility in ['public', 'followers']
           && data.text is string && data.text.size() <= 2000
           && (data.place == null || (data.place is string && data.place.size() <= 100))

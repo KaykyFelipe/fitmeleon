@@ -1,7 +1,7 @@
 import { Skia, TileMode, vec, FillType, type SkPicture } from '@shopify/react-native-skia';
 
 import { EAR } from '@/components/neon/folder';
-import { mix, MODALITY_COLORS, type WorkoutModality } from '@/theme';
+import { mix, MODALITY_COLORS, SPORT_COLORS, type WorkoutModality } from '@/theme';
 import type { Side } from '@/workouts/muscles';
 import { createBrush, inkOf, pathOf, type Block, type Brush, type Ink } from './brush';
 import { parts, type ShareContent, type ShareModel } from './content';
@@ -40,9 +40,11 @@ const TRACE: Record<WorkoutModality, Trace> = {
   run: { paths: ['M-20 104C10 104 6 66 34 64S66 92 84 74S70 22 104 14S134 26 146 8'], box: [-26, 2, 178, 108] },
   crossfit: { paths: ['M37 47C22 30 27 8 46 8H74C93 8 98 30 83 47C97 55 104 69 104 84C104 99 97 111 86 120H34C23 111 16 99 16 84C16 69 23 55 37 47Z', 'M48 42C41 32 43 22 51 22H69C77 22 79 32 72 42C64 39 56 39 48 42Z'], box: [10, 2, 100, 124] },
   home: { paths: ['M4 62L60 14L116 62M20 52V118H100V52M48 118V84H72V118'], box: [0, 6, 120, 118] },
+  // Um cronômetro: serve para a quadra, a água, o tatame e a sala.
+  sport: { paths: ['M112 68A50 50 0 1 1 12 68A50 50 0 1 1 112 68Z', 'M62 68V38M50 6H74M62 6V18M100 24L108 32'], box: [8, 2, 108, 120] },
 };
 /** Largura do traço no modelo Limpo e a grossura dele, nas medidas do traço. */
-const TRACE_SIZE: Record<WorkoutModality, [number, number]> = { gym: [330, 5], run: [360, 6], crossfit: [210, 6], home: [230, 6] };
+const TRACE_SIZE: Record<WorkoutModality, [number, number]> = { gym: [330, 5], run: [360, 6], crossfit: [210, 6], home: [230, 6], sport: [220, 6] };
 const HOUSE = ['M4 62L60 14L116 62', 'M20 58V150H100V58'];
 /** O esporte, grande e apagado, no fundo do Cartão: o mesmo da pasta das fichas. */
 const MARK: Record<WorkoutModality, { d: string; width: number }[]> = {
@@ -50,7 +52,10 @@ const MARK: Record<WorkoutModality, { d: string; width: number }[]> = {
   run: [{ d: TRACE.run.paths[0], width: 11 }],
   crossfit: [{ d: 'M36 52C16 6 104 6 84 52', width: 13 }, { d: 'M79 82A19 19 0 1 1 41 82A19 19 0 1 1 79 82Z', width: 38 }],
   home: [{ d: 'M4 62L60 14L116 62M20 56V118H100V56M48 118V84H72V118', width: 11 }],
+  sport: [{ d: 'M112 68A50 50 0 1 1 12 68A50 50 0 1 1 112 68Z', width: 12 }, { d: 'M62 68V38M50 6H74M62 6V18', width: 10 }],
 };
+/** A orelha da pasta. A dos outros esportes é a coroa do cronômetro. */
+const EARS: Record<WorkoutModality, string> = { ...EAR, sport: 'M34 24V15H40V9H28V0H66V9H54V15H60V24Z' };
 
 const BIG = { face: 'title', line: 0.95, track: -0.03 } as const;
 const LABEL = { face: 'bodySemiBold' } as const;
@@ -284,7 +289,7 @@ function neonFigure({ brush, content, kit, color }: Job, middle: number): { heig
     return { height: 754, gap: 56 };
   }
   const { paths, box } = TRACE[modality];
-  const w = { run: 620, gym: 620, crossfit: 560, home: 480 }[modality];
+  const w = { run: 620, gym: 620, crossfit: 560, home: 480, sport: 420 }[modality];
   const scale = w / box[2];
   brush.at(middle - w / 2 - box[0] * scale, -box[1] * scale, scale, () => brush.tube(paths.map(pathOf), color, modality === 'gym' ? 3 : 3.8));
   const height = box[3] * scale;
@@ -355,9 +360,9 @@ function card({ brush, content, color }: Job): Size {
   const inner = W - side * 2;
   const { numbers, modality } = content;
 
-  const ear = Skia.PathBuilder.Make().addPath(pathOf(EAR[modality])).setFillType(FillType.EvenOdd).build();
+  const ear = Skia.PathBuilder.Make().addPath(pathOf(EARS[modality])).setFillType(FillType.EvenOdd).build();
   const paper = brush.box(0, 0, W, H, 52);
-  const wanted = { run: 98, gym: 122, crossfit: 166, home: 122 }[modality];
+  const wanted = { run: 98, gym: 122, crossfit: 166, home: 122, sport: 122 }[modality];
   const gap = numbers.length < 3 ? 90 : 36;
   const columns = (size: number) =>
     numbers.map((n) => {
@@ -423,8 +428,8 @@ function frame(job: Job): Size {
   );
   brush.logo('neon', middle - 310, -brush.logoHeight('neon', 620) / 2, 620, { shadow: true });
   centered(title, middle, h - title.height / 2);
-  const size = { run: 112, gym: 128, crossfit: 168, home: 128 }[content.modality];
-  const space = { run: 46, gym: 84, crossfit: 110, home: 84 }[content.modality];
+  const size = { run: 112, gym: 128, crossfit: 168, home: 128, sport: 128 }[content.modality];
+  const space = { run: 46, gym: 84, crossfit: 110, home: 84, sport: 84 }[content.modality];
   // Só a altura importa aqui: a linha fica apoiada na base da moldura.
   numbersRow(job, middle, h - 100 - size * 1.45, w - 120, size, space);
   return { width: w, height: h };
@@ -438,7 +443,7 @@ export const sidesOf = (modality: WorkoutModality, muscles: number): Side[] => (
 export function drawModel(model: ShareModel, content: ShareContent, ink: Ink, kit: Kit): Drawn {
   const recorder = Skia.PictureRecorder();
   const canvas = recorder.beginRecording(Skia.XYWHRect(-FRAME.width, -FRAME.height, FRAME.width * 3, FRAME.height * 3));
-  const color = MODALITY_COLORS.dark[content.modality];
+  const color = content.sport ? SPORT_COLORS.dark[content.sport] : MODALITY_COLORS.dark[content.modality];
   const { width, height } = MODELS[model]({ brush: createBrush(canvas, kit), content, kit, color, ink });
   const picture = recorder.finishRecordingAsPicture();
   const bleed = model === 'neon' || model === 'frame' ? BLEED * 1.5 : BLEED;

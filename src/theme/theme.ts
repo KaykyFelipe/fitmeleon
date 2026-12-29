@@ -3,7 +3,8 @@ import { useSyncExternalStore } from 'react';
 import { Appearance, AppState, StyleSheet } from 'react-native';
 
 import { mix, PALETTES, type Colors } from './colors';
-import { MODALITIES, MODALITY_COLORS, type PostType } from './modalities';
+import type { SportId } from '@/workouts/more-sports';
+import { MODALITIES, MODALITY_COLORS, SPORT_COLORS, type PostType } from './modalities';
 
 /** O que a pessoa escolheu em Configurações. `system` segue o celular e é o padrão. */
 export type Appearances = 'system' | 'light' | 'dark';
@@ -13,6 +14,8 @@ export type Theme = {
   colors: Colors;
   /** Os tipos de post com a cor do modo atual. */
   modalities: Record<PostType, { label: string; prompt: string; color: string }>;
+  /** A cor de cada um dos outros esportes. */
+  sports: Record<SportId, string>;
   /** Destaca uma cor do fundo, para texto: clareia no escuro, escurece no claro. */
   lift: (color: string, amount: number) => string;
   /** Miolo do tubo aceso. */
@@ -30,6 +33,7 @@ function make(name: 'dark' | 'light'): Theme {
     dark,
     colors: PALETTES[name],
     modalities,
+    sports: SPORT_COLORS[name],
     lift: (color, amount) => (dark ? mix(color, '#ffffff', amount) : mix(color, '#000000', amount * 0.4)),
     core: (color) => mix(color, '#ffffff', dark ? 0.86 : 0.5),
     shadow: (alpha) => (dark ? `rgba(0, 0, 0, ${alpha})` : `rgba(24, 32, 44, ${Math.round(alpha * 32) / 100})`),

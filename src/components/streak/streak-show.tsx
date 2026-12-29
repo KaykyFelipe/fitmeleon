@@ -147,7 +147,7 @@ export function StreakShow({ activities, now, spark, onLeave, onMonth }: Props) 
         </Text>
       </Animated.View>
 
-      <Stage clock={clock} place={place} full={full} modality={week[target ?? latest]?.modality ?? null} lights={target !== null} out={days === 0} />
+      <Stage clock={clock} place={place} full={full} day={week[target ?? latest] ?? null} lights={target !== null} out={days === 0} />
 
       {done && days > 0 && !reduce && (
         <Pressable

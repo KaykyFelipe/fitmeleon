@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { AT_REST, CYCLE, moveAt, moveFrames, type MoveKind } from './move-time.ts';
+import { AT_REST, CYCLE, moveAt, moveFrames, paceAt, type MoveKind } from './move-time.ts';
 
 const KINDS: MoveKind[] = [{}, { long: true }, { down: true }];
 const STEPS = 14_000;
@@ -54,4 +54,8 @@ test('a linha do tempo do Android tem os mesmos quadros, na mesma hora', () => {
   // Em círculo, uma volta inteira: do último quadro ele emenda no primeiro.
   const run = read(moveFrames(24, { turns: 16 }));
   assert.deepEqual([run[0], run.at(-1), run.length], [0, 23, 53]);
+});
+
+test('o gesto de esporte segue o próprio ritmo e não passa do fim', () => {
+  assert.deepEqual([0, 0.3, 0.6, 0.99, 1].map((p) => paceAt(p, '0012')), [0, 0, 1, 2, 2]);
 });

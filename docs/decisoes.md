@@ -213,11 +213,16 @@
 | 28/12/2026 | Quem esquece a senha recupera a conta por um link no e-mail, em Entrar. Em Configurações, dá para trocar a senha, e quem só entra com o Google cria a primeira pelo mesmo link. O app não diz se um e-mail tem conta. | Cliente pediu a recuperação e a troca |
 | 28/12/2026 | Entrar com o Google e com a Apple chega ao celular agora, e não mais na etapa 6. O Google entra primeiro no Android. No iPhone, os dois ficam prontos no código e aparecem quando houver conta paga da Apple. | Cliente pediu; a ordem é uma proposta apresentada junto |
 | 28/12/2026 | A foto do post aparece sempre inteira, sem corte, como nas redes sociais. Antes, a de Stories era cortada para caber em 4:5. | Cliente |
+| 29/12/2026 | Treinos volta a ter outros esportes, de outro jeito: os quatro cartões ficam, e um botão **Mais esportes** embaixo abre 17, só com o básico de cada um, sem ficha, GPS, cronômetro ou gráfico próprio. | Cliente |
+| 29/12/2026 | Toda escolha usa a roda que gira para cima e para baixo, e ela só aparece ao tocar no que se quer mudar. | Cliente |
+| 29/12/2026 | Cada esporte tem a própria cor e o próprio boneco, com o gesto dele. | Cliente |
+| 29/12/2026 | A lista dos 17 esportes e o que cada um pergunta, a partir das regras de cada esporte. "Como foi" fica só com a pessoa e não vai para o post. | Proposta do desenvolvimento |
+| 29/12/2026 | Os outros esportes não entram na conta de músculos nem em O que treinar. Contam na sequência, no perfil e no tempo da Evolução. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
-| Quem revisa o catálogo de exercícios, os movimentos do manequim e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
+| Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |

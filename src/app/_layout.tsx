@@ -62,6 +62,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="configuracoes" />
         <Stack.Screen name="senha" />
         <Stack.Screen name="registrar-treino" />
+        <Stack.Screen name="mais-esportes" />
+        <Stack.Screen name="esporte/[id]" />
         {/* Sobe de baixo e desce para a barra em cima das abas. Quem fecha é a seta: o gesto de voltar do iPhone é para o lado. */}
         <Stack.Screen name="treino-ao-vivo" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="corrida" options={{ animation: 'fade', gestureEnabled: false }} />

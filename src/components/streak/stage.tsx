@@ -4,11 +4,13 @@ import { StyleSheet } from 'react-native';
 import { Easing, useDerivedValue, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
-import { SHOW, useTheme, type WorkoutModality } from '@/theme';
+import { SHOW, useTheme } from '@/theme';
 import { fireShape } from './fire';
 import { flight } from './coin';
 import { back, both, lerp, out, part, shake, there } from './pace';
 import { FLAME, HEART, type Place } from './place';
+import type { DayCell } from '@/profile/stats';
+import { toneOf } from '@/workouts/more-sports';
 
 /** As folhas do ícone do app, nas medidas de assets/images/icon.png. O apoio dele é o meio da borda de baixo. */
 const LEFT = 'M325 292 A176 176 0 0 1 501 467 V608 A176 174 0 0 1 325 435 Z';
@@ -232,8 +234,8 @@ type Props = {
   place: Place;
   /** Com `full`, a cena inteira. Sem isso, a chama nasce já no lugar. */
   full: boolean;
-  /** Tipo do treino que acendeu o dia. */
-  modality: WorkoutModality | null;
+  /** O dia que o treino acendeu. */
+  day: DayCell | null;
   /** Uma brasa da chama acende o dia. */
   lights: boolean;
   /** Nenhum dia seguido: a chama fica apagada. */
@@ -241,11 +243,12 @@ type Props = {
 };
 
 /** O que se desenha por cima da tela: a faísca, o camaleão, o fogo, a chama e a brasa. Só imagem. */
-export function Stage({ clock, place, full, modality, lights, out: cold }: Props) {
-  const { colors, modalities, dark, lift } = useTheme();
+export function Stage({ clock, place, full, day, lights, out: cold }: Props) {
+  const theme = useTheme();
+  const { colors, dark, lift } = theme;
   const reduce = useReduceMotion();
   const { width, height, hero, ball } = place;
-  const prey = modality ? modalities[modality].color : colors.action;
+  const prey = day?.modality ? toneOf({ modality: day.modality, sport: day.sport }, theme) : colors.action;
   const hidden = colors.glass;
 
   // O balanço da chama e as brasas não param enquanto a tela está aberta.
@@ -384,7 +387,7 @@ export function Stage({ clock, place, full, modality, lights, out: cold }: Props
   });
   const middle = useDerivedValue(() => ({ x: heart.get().x, y: heart.get().y }));
   const glow = useDerivedValue(() => part(clock.get(), SHOW.settle - 160, SHOW.settle + 240) * (0.86 + sway.get() * 0.14));
-  const paints = [modalities.run.color, modalities.gym.color, modalities.crossfit.color, modalities.home.color, '#ffd35c', FIRE];
+  const paints = [theme.modalities.run.color, theme.modalities.gym.color, theme.modalities.crossfit.color, theme.modalities.home.color, '#ffd35c', FIRE];
 
   return (
     <Canvas style={styles.canvas} pointerEvents="none" aria-hidden>

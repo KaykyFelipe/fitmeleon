@@ -7,8 +7,9 @@ export type Pair = [body: number, lit: number];
  * `sheets`: as folhas de quadros, que se alternam: com duas, a primeira tem os pares e a segunda os ímpares.
  * `first`: a primeira pose, nítida, para esperar as folhas. `still`: a imagem parada e pequena das listas.
  * `loop`: anda em círculo, com esse tanto de quadros ao todo, e dá `turns` voltas em uma volta do relógio. `down`: começa descendo, como o agachamento.
+ * `pace`: nos gestos de esporte, o quadro de cada passo da volta.
  */
-export type MoveArt = { sheets: Pair[]; first: Pair; still: Pair; loop?: number; turns?: number; down?: true };
+export type MoveArt = { sheets: Pair[]; first: Pair; still: Pair; loop?: number; turns?: number; down?: true; pace?: string };
 
 /** Passos de cada folha, da primeira pose à última. */
 export const STEPS = 15;

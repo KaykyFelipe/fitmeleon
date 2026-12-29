@@ -6,7 +6,7 @@ import { firebase } from '@/lib/firebase';
 import { list, num, remote, text, type Loaded, type Remote } from '@/profile/data';
 import { DEMO_PLANS, useDemo } from '@/profile/demo';
 import { WOD_FORMATS, type Activity } from '@/profile/types';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality } from '@/theme';
 import { start } from './live';
 import { openLiveSession, putLiveSession } from './live-store';
 import { clampMinutes } from './cardio';
@@ -106,7 +106,7 @@ export async function copyToPlan(uid: string, name: string, exercises: PlanExerc
 export const deletePlan = (uid: string, id: string) => withTimeout(deleteDoc(doc(plans(uid), id)));
 
 /** Treino começado e não salvo que ocupa o lugar de um novo. `planId` diz de qual ficha ele é. */
-export async function openWorkout(uid: string, modality: WorkoutModality): Promise<{ planId: string | null } | null> {
+export async function openWorkout(uid: string, modality: PlanModality): Promise<{ planId: string | null } | null> {
   if (modality === 'run') return null;
   // Lista montada e nunca começada pode dar lugar à ficha; treino com o relógio andando, só se a pessoa confirmar.
   const live = modality === 'gym' ? await openLiveSession(uid) : null;
@@ -122,7 +122,7 @@ export async function beginPlan(uid: string, plan: Plan, history: Activity[]) {
 }
 
 /** Onde se faz ou se registra um treino daquele tipo. */
-export const workoutScreen = (modality: WorkoutModality) =>
+export const workoutScreen = (modality: PlanModality) =>
   modality === 'gym' ? ('/treino-ao-vivo' as const) : ({ pathname: '/registrar-treino', params: { tipo: modality } } as const);
 
 export type PlanDraft = Pick<Plan, 'id' | 'name' | 'exercises' | 'format' | 'rounds'>;

@@ -3,7 +3,7 @@ import { doc, getDoc, setDoc, Timestamp } from 'firebase/firestore';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { firebase } from '@/lib/firebase';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality } from '@/theme';
 import { latest, toChoice, type SportChoice } from './sports';
 
 /**
@@ -12,7 +12,7 @@ import { latest, toChoice, type SportChoice } from './sports';
  * `choice` fica no banco, para valer em qualquer aparelho, e no aparelho, para vir na hora e sem internet; `null` é quem
  * ainda não escolheu nenhum.
  */
-type State = { uid: string | undefined; choice: SportChoice | null; open: WorkoutModality | null };
+type State = { uid: string | undefined; choice: SportChoice | null; open: PlanModality | null };
 
 let state: State = { uid: undefined, choice: null, open: null };
 const listeners = new Set<() => void>();
@@ -71,7 +71,7 @@ export function useSportSync(uid: string | undefined) {
 }
 
 /** Abre a tela do tipo e lembra dele. */
-export function chooseSport(sport: WorkoutModality) {
+export function chooseSport(sport: PlanModality) {
   const choice = { sport, at: Date.now() };
   show({ ...state, choice, open: sport });
   writeLocal(state.uid, choice);
@@ -87,7 +87,7 @@ const subscribe = (l: () => void) => {
 };
 
 /** O último tipo escolhido. */
-export const useSport = (): WorkoutModality | null => useSyncExternalStore(subscribe, () => state.choice?.sport ?? null, () => null);
+export const useSport = (): PlanModality | null => useSyncExternalStore(subscribe, () => state.choice?.sport ?? null, () => null);
 
 /** O tipo na tela da aba Treinos; `null` é a página com todos. */
-export const useOpenSport = (): WorkoutModality | null => useSyncExternalStore(subscribe, () => state.open, () => null);
+export const useOpenSport = (): PlanModality | null => useSyncExternalStore(subscribe, () => state.open, () => null);

@@ -16,7 +16,7 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { isDemo } from '@/profile/demo';
 import type { Activity } from '@/profile/types';
-import { fonts, GLIDE, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, GLIDE, SHUT, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { savePlanOrder } from '@/workouts/plan-store';
 import { planMeta, planSize, reordered, type Plan } from '@/workouts/plans';
 import { erasePlan, PlanMenu, savePlanChange } from './plan-menu';
@@ -38,7 +38,7 @@ const ROOM = BIN + 8;
 const FLICK = 500;
 
 /** O que o botão da pasta da frente faz. A de corrida é um roteiro: só abre a ficha. */
-const ACTION: Record<WorkoutModality, { icon: IconName; label: string }> = {
+const ACTION: Record<PlanModality, { icon: IconName; label: string }> = {
   gym: { icon: 'play', label: 'Iniciar' },
   crossfit: { icon: 'check-bold', label: 'Registrar' },
   home: { icon: 'check-bold', label: 'Registrar' },
@@ -382,7 +382,7 @@ export function FolderStack({ plans, history, now, width, uid, sorting, onSortin
 }
 
 /** Lugar da primeira ficha, para quem ainda não tem nenhuma. */
-export function FirstFolder({ modality, width, onCreate }: { modality: WorkoutModality; width: number; onCreate: () => void }) {
+export function FirstFolder({ modality, width, onCreate }: { modality: PlanModality; width: number; onCreate: () => void }) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   return (

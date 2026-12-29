@@ -18,7 +18,7 @@ export type Paint = {
 };
 
 /** Quanto já deixa a cor cheia. São medidas de desenho, não uma meta de treino. */
-const FULL: Record<WorkoutModality, number> = { gym: 12, run: 12_000, crossfit: 2, home: 2 };
+const FULL: Record<WorkoutModality, number> = { gym: 12, run: 12_000, crossfit: 2, home: 2, sport: 2 };
 const HELPER = 0.5;
 const RUN: [Muscle, number][] = [['quads', 1], ['calves', 1], ['hamstrings', 1], ['glutes', HELPER]];
 /** Três quilômetros de bicicleta contam como um a pé, e quem mais empurra o pedal são as coxas e os glúteos. */

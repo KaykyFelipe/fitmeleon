@@ -14,8 +14,8 @@ import { Tap } from '@/components/tap';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { StillContext } from '@/lib/motion';
 import { DEMO_PLANS } from '@/profile/demo';
-import { MODALITY_ORDER } from '@/profile/stats';
-import { fonts, MIN_TOUCH, themed, useTheme, type WorkoutModality } from '@/theme';
+import { SPORTS } from '@/workouts/sports';
+import { fonts, MIN_TOUCH, themed, useTheme, type PlanModality } from '@/theme';
 import { planSize } from '@/workouts/plans';
 
 /** Desenhos de exemplo. Nas telas, o traço vem sempre de um dado da pessoa. */
@@ -46,7 +46,7 @@ function Option({ label, value, onChange }: { label: string; value: boolean; onC
   );
 }
 
-function FolderDemo({ modality, lit, width }: { modality: WorkoutModality; lit: boolean; width: number }) {
+function FolderDemo({ modality, lit, width }: { modality: PlanModality; lit: boolean; width: number }) {
   const plan = DEMO_PLANS.filter((p) => p.modality === modality)[2];
   return <Folder name={plan.name} meta={planSize(plan)} modality={modality} width={width} height={250} side={0} nameSize={30} ghost={!lit} />;
 }
@@ -60,7 +60,7 @@ export default function VitrineScreen() {
   const width = Math.min(useWindowDimensions().width, 560) - 32;
   const [on, setOn] = useState(true);
   const [still, setStill] = useState(false);
-  const [modality, setModality] = useState<WorkoutModality>('gym');
+  const [modality, setModality] = useState<PlanModality>('gym');
   const [round, setRound] = useState(0);
   const { color } = modalities[modality];
 
@@ -71,7 +71,7 @@ export default function VitrineScreen() {
       <ScreenHeader title="Vitrine" />
       <View style={styles.controls}>
         <View style={styles.colors}>
-          {MODALITY_ORDER.map((m) => (
+          {SPORTS.map((m) => (
             <Tap
               key={m}
               onPress={() => setModality(m)}

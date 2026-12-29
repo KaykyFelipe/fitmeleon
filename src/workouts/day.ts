@@ -1,5 +1,5 @@
 import type { Activity } from '@/profile/types';
-import type { WorkoutModality } from '@/theme';
+import type { PlanModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays, formatHours } from '../profile/stats.ts';
 import { formatNumber } from '../lib/format.ts';
@@ -26,7 +26,7 @@ export const onDay = (activities: Activity[], day: Date) => activities.filter((a
 
 type Kind = 'calories' | 'load' | 'time' | 'distance' | 'pace' | 'ride' | 'speed' | 'reps' | 'rounds';
 
-const KINDS: Record<WorkoutModality, [Kind, Kind, Kind]> = {
+const KINDS: Record<PlanModality, [Kind, Kind, Kind]> = {
   gym: ['calories', 'load', 'time'],
   run: ['calories', 'distance', 'pace'],
   crossfit: ['calories', 'time', 'reps'],
@@ -110,7 +110,7 @@ export type Disc = {
 export const BEST_OF = 30;
 
 /** Os três círculos de um dia. A lista já vem só com os treinos daquele tipo. */
-export function dayDiscs(activities: Activity[], modality: WorkoutModality, day: Date): Disc[] {
+export function dayDiscs(activities: Activity[], modality: PlanModality, day: Date): Disc[] {
   const byDay = Array.from({ length: BEST_OF }, (_, i) => onDay(activities, addDays(day, -i)));
   const riding = byDay[0].length > 0 && byDay[0].every(isRide);
   return (riding ? RIDING : KINDS[modality]).map((kind) => {

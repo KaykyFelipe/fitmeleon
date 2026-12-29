@@ -205,6 +205,17 @@ describe('posts', () => {
     const create = (id, change) => setDoc(doc(db('ana'), `posts/${id}`), { ...ok, ...change });
     await assertSucceeds(create('p1', { attachment, media: [photo('ana', 'p1'), photo('ana', 'p1')], place: 'Parque' }));
     await assertFails(create('p2', { attachment: { ...attachment, avgHeartRate: 150 } }));
+    const game = { ...attachment, modality: 'sport', kind: null, distanceM: null, splits: [], route: [], sport: { id: 'futebol', nums: { us: 5, them: 3, goals: 2 }, picks: { kind: 'Society' } } };
+    const played = (sport) => ({ type: 'sport', attachment: { ...game, sport: { ...game.sport, ...sport } } });
+    await assertSucceeds(create('g1', played({})));
+    await assertSucceeds(create('g2', played({ id: 'natacao', nums: { pool: 25, laps: 60 }, picks: { style: 'Livre' } })));
+    await assertSucceeds(create('g3', played({ id: 'ioga', nums: {}, picks: {} })));
+    await assertFails(create('g4', played({ effort: 3 })));
+    await assertFails(create('g5', played({ nums: { peso: 80 } })));
+    await assertFails(create('g6', played({ picks: { kind: 'x'.repeat(61) } })));
+    await assertFails(create('g7', played({ picks: { recado: 'oi' } })));
+    await assertFails(create('g8', played({ id: 7 })));
+    await assertFails(create('g9', played({ nums: 'muitos' })));
     await assertFails(create('p3', { attachment: { ...attachment, route: Array(21).fill('_p~iF~ps|U') } }));
     await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(create('p5', { media: [photo('bia', 'p5')] }));

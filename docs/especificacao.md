@@ -36,7 +36,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 - **Botão só onde funciona:** sem a configuração no `.env`, ou num app instalado antes desta versão, o botão não aparece. Desistir no meio não mostra erro.
 - **Mesmo e-mail nos dois jeitos:** é uma conta só. Se a pessoa criou com senha e depois entra com o Google sem nunca ter confirmado o e-mail, o Firebase apaga a senha, por segurança, e fica só o Google. Aí vale o Criar senha.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
 
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o Health Connect (o que o app pode ler).
@@ -172,12 +172,43 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro cabem na tela sem rolar; só em telas muito baixas a página rola.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro e o botão Mais esportes cabem na tela sem rolar; só em telas muito baixas a página rola.
 
 - **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
 - **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão Treinos e o voltar do Android. A tela do tipo não tem botão no canto para isso. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
 - **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
+
+**Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento.
+
+Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
+
+- **Escolher:** nada fica aberto. Tocar no número ou em uma linha sobe uma folha só com aquilo, com a roda que gira para cima e para baixo, e **Pronto** confirma. Fechar a folha não muda nada.
+- **O que não foi escolhido** aparece como "Escolher" e não é salvo. Já vêm preenchidos só o tempo, a piscina de 25 metros e, nas lutas com rounds, a duração do round e do descanso. O registro novo repete as escolhas e o tempo do último daquele esporte, nunca o resultado.
+- **Contas do app:** a natação multiplica o tamanho da piscina pelas piscinas nadadas. O remo mostra o ritmo por 500 metros. No caratê, os pontos só aparecem quando o treino é kumite.
+- **Salvar** guarda o treino com o nome do esporte, terminado agora, e volta para Treinos. **Postar** também salva, e abre o Novo post com o treino anexado. O treino conta na sequência, no perfil, no calendário, na Evolução e no gráfico da semana.
+- **Como foi** é a sensação de esforço, em cinco níveis. Entra na conta de calorias, que precisa do peso, e fica só com a pessoa: não vai para o post nem para a imagem.
+
+| Esporte | Número grande | Lista |
+|---|---|---|
+| Futebol | Placar | Tipo, meus gols, assistências |
+| Vôlei | Sets, até 3 | Tipo |
+| Basquete | Placar | Tipo, meus pontos |
+| Handebol | Placar | Posição, meus gols |
+| Tênis | Os games de cada um dos três sets | Jogo, piso |
+| Tênis de mesa | Sets, até 4 | Jogo |
+| Badminton | Sets, até 2 | Jogo |
+| Muay thai e boxe | Rounds | Tempo de cada round, descanso, treino |
+| Judô | Lutas | Treino, ippon, waza-ari, yuko |
+| Caratê | Tempo ou, no kumite, pontos | Treino |
+| Natação | Metros | Estilo, tamanho da piscina, piscinas nadadas |
+| Surfe | Ondas | Altura, prancha |
+| Remo | Metros | Onde, remadas por minuto, ritmo |
+| Ioga | Tempo | Estilo, foco |
+| Skate | Manobras | Novas, onde |
+| Dança | Tempo | Estilo, tipo |
+
+Todos têm também o tempo e "Como foi".
 
 **Dia.** Só o nome do dia, no centro, entre duas setas: Hoje, Ontem, Anteontem e, antes disso, 19/12. O toque no nome abre o calendário do mês, com semana de segunda a domingo e pontos na cor dos treinos de cada dia. Não passa de hoje.
 
@@ -208,6 +239,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 | Corrida | Quadríceps, posterior da coxa e panturrilhas; glúteos contam metade | 12 km a pé |
 | Pedalada | Quadríceps e glúteos; posterior da coxa e panturrilhas contam metade | 36 km |
 | Crossfit e Casa | Uma vez por treino, pelos movimentos informados | 2 treinos |
+| Outros esportes | Não pintam o corpo | |
 
 - Os valores de cor cheia são medidas do desenho, não uma meta nem uma recomendação de treino.
 - Exercício com nome fora do catálogo não pinta o corpo, mas conta no resto.
@@ -332,7 +364,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Salvar e compartilhar:** salva e abre Compartilhar treino. O botão some com o teclado aberto.
 
 ### Compartilhar treino
-A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro esportes, na cor de cada um.
+A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro tipos e para os outros esportes, na cor de cada um.
 
 - **Onde abre:** no treino aberto e no fim da corrida, em Compartilhar, ao lado de Postar; e em Salvar e compartilhar, no fim do treino ao vivo e no registro. Depois de salvar, voltar leva para Treinos.
 - **Sem fundo:** imagem PNG transparente, só com o treino. O quadriculado da tela mostra o que é transparente e não sai na imagem.
@@ -427,6 +459,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Musculação | Volume, tempo, séries | toneladas |
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
+| Esportes | Vezes, tempo, quantos esportes diferentes | minutos |
 
 Volume é a soma de repetições × carga de todas as séries, com as do drop-set.
 
@@ -495,6 +528,7 @@ O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde 
 | Corrida | `#3d8bff` | `#1a69dc` |
 | Crossfit | `#ff5140` | `#d6301f` |
 | Musculação | `#a071ff` | `#7440ee` |
+| Esportes, quando estão juntos | `#c3cbd6` | `#4b5560` |
 | Dieta e refeição | `#ff9d2e` | `#b35700` |
 | Progresso | `#ffffff` | `#101214` |
 | Fundo | `#0b0c0d` | `#ffffff` |
@@ -508,6 +542,8 @@ O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde 
 | Contorno de controle desligado | `#6b727b` | `#818993` |
 
 No claro, as cores das modalidades são mais fechadas, para o texto colorido continuar legível no branco. A lista completa está em `src/theme/colors.ts`.
+
+Cada um dos 17 esportes de Mais esportes tem a própria cor, diferente das outras e das quatro principais, nos dois modos. Elas ficam em `src/theme/modalities.ts`. Como são muitas, a cor nunca aparece sozinha: o nome ou o ícone vai sempre junto.
 
 - **Fontes:** Space Grotesk em títulos e números, Inter no resto. Caveat Brush, à mão, só no onboarding, nos carimbos de conquista e na contagem de Iniciar treino. A Fitmeleon Traço foi feita para o login e não entra nas telas do v4.
 - **Logo:** sempre o mesmo desenho e as mesmas cores. No escuro, em neon; no claro, o brilho lavaria as letras, e elas vêm cheias. O ícone do app é o rosto em neon no meio de um halter, com anilhas brancas acesas dos dois lados, nas distâncias da logo verde, e a pele preenchida, para continuar legível pequeno. O ícone, a imagem de abertura e a de `assets/brand/fitmeleon-halter.png` saem todos de `ferramentas/marca/icones.mjs`.
@@ -595,7 +631,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
 | `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
-| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, `elevationM`, a soma das subidas, `altitudeM`, a elevação média, `splits`, os segundos de cada quilômetro completo, e `met`, o gasto médio da gravação, sem o peso), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `cardio` (só na musculação e só se houve: aparelho, segundos, metros ou nada, e `at`, quantas linhas de `sets` vieram antes), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
+| `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, `elevationM`, a soma das subidas, `altitudeM`, a elevação média, `splits`, os segundos de cada quilômetro completo, e `met`, o gasto médio da gravação, sem o peso), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `cardio` (só na musculação e só se houve: aparelho, segundos, metros ou nada, e `at`, quantas linhas de `sets` vieram antes), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, `sport` nos outros esportes (`id`, `nums`, os números, `picks`, as escolhas, e `effort`, o esforço), id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
 | `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série, e `minutes` no cardio), formato do WOD, rounds, `orderedAt` (quando a pessoa arrumou a pilha), datas | o dono | o dono |
 | `users/{uid}/meals/{id}` | tipo, horário, kcal, proteína, carbo, gordura | o dono | o dono |
@@ -609,7 +645,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso nem calorias; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
 | `posts/{id}/comments/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |

@@ -8,15 +8,16 @@ import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
 import { MODALITY_ORDER } from '@/profile/stats';
 import { fonts, MIN_TOUCH, MODALITIES, themed, useTheme, type WorkoutModality } from '@/theme';
+import { MORE_SPORTS, type SportId } from '@/workouts/more-sports';
 
 const MENU_RADIUS = 16;
 
-/** Fora dos posts, "Treino" aparece como Musculação, para não confundir com as outras modalidades. */
-export const modalityLabel = (m: WorkoutModality) => (m === 'gym' ? 'Musculação' : MODALITIES[m].label);
+/** Fora dos posts, "Treino" aparece como Musculação, para não confundir com as outras modalidades. Um dos outros esportes vai com o próprio nome. */
+export const modalityLabel = (m: WorkoutModality, sport?: { id: SportId }) => (sport ? MORE_SPORTS[sport.id].label : m === 'gym' ? 'Musculação' : MODALITIES[m].label);
 
 type Props = { value: WorkoutModality; onChange: (m: WorkoutModality) => void };
 
-/** Pílula com a modalidade do card Esta semana; o toque abre as quatro opções logo abaixo. */
+/** Pílula com a modalidade do card Esta semana; o toque abre as opções logo abaixo. */
 export function ModalityPicker({ value, onChange }: Props) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();

@@ -1,4 +1,5 @@
 import type { WorkoutModality } from '@/theme';
+import type { SportData } from '@/workouts/more-sports';
 // Caminho com extensão: os testes rodam no Node.
 import { countSeries } from '../workouts/combos.ts';
 import { footMeters } from '../workouts/run-kinds.ts';
@@ -11,7 +12,7 @@ import type { Activity } from './types';
  */
 
 export const WEEKS = 12;
-export const MODALITY_ORDER: WorkoutModality[] = ['run', 'gym', 'crossfit', 'home'];
+export const MODALITY_ORDER: WorkoutModality[] = ['run', 'gym', 'crossfit', 'home', 'sport'];
 
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const startOfDay = (d: Date) => addDays(d, 0);
@@ -66,6 +67,12 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
         time,
         { label: 'Calorias', value: integer(total(week, (a) => a.calories ?? 0)) },
       ];
+    case 'sport':
+      return [
+        { label: 'Vezes', value: integer(week.length) },
+        time,
+        { label: 'Esportes', value: integer(new Set(week.map((a) => a.sport?.id)).size) },
+      ];
   }
 }
 
@@ -74,6 +81,7 @@ export const CHART: Record<WorkoutModality, { unit: string; measure: (list: Acti
   gym: { unit: 't', measure: (l) => total(l, volumeKg) / 1000 },
   crossfit: { unit: 'WODs', measure: (l) => l.length },
   home: { unit: 'min', measure: (l) => total(l, (a) => a.durationS) / 60 },
+  sport: { unit: 'min', measure: (l) => total(l, (a) => a.durationS) / 60 },
 };
 
 export type ChartData = {
@@ -140,15 +148,15 @@ export function streak(activities: Activity[], now: Date): Streak {
   return { days: countBack(startOfDay(now)), record };
 }
 
-/** Modalidade do último treino de hoje: é ela que dá a cor do dia ao app. */
-export function todayModality(activities: Activity[], now: Date): WorkoutModality | null {
+/** O último treino de hoje: é ele que dá a cor do dia ao app. */
+export function lastToday(activities: Activity[], now: Date): Activity | null {
   const today = dayKey(now);
   let last: Activity | null = null;
   for (const a of activities) if (dayKey(a.startAt) === today && (!last || a.startAt > last.startAt)) last = a;
-  return last?.modality ?? null;
+  return last;
 }
 
-export type DayCell = { day: number; modality: WorkoutModality | null; today: boolean; future: boolean };
+export type DayCell = { day: number; modality: WorkoutModality | null; /** Nos outros esportes, qual foi: dá a cor e o nome. */ sport?: SportData; today: boolean; future: boolean };
 
 /** Quantos dias seguidos pedirem, a partir de `first`. Com dois treinos no dia, vale o mais longo. */
 function dayCells(activities: Activity[], first: Date, count: number, now: Date): DayCell[] {
@@ -162,7 +170,8 @@ function dayCells(activities: Activity[], first: Date, count: number, now: Date)
   return Array.from({ length: count }, (_, i) => {
     const date = addDays(first, i);
     const key = dayKey(date);
-    return { day: date.getDate(), modality: longest.get(key)?.modality ?? null, today: key === today, future: key > today };
+    const best = longest.get(key);
+    return { day: date.getDate(), modality: best?.modality ?? null, ...(best?.sport && { sport: best.sport }), today: key === today, future: key > today };
   });
 }
 

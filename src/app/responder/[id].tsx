@@ -16,7 +16,7 @@ import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
 import { wholePhotos } from '@/feed/photo-size';
-import { MAX_COMMENT, numbersOf, timeAgo } from '@/feed/post';
+import { MAX_COMMENT, numbersOf, postTone, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useNow } from '@/lib/now';
@@ -31,7 +31,8 @@ const PHOTO_HEIGHT = 110;
 
 /** Responder a um post ou, com `c`, a um comentário dele: ele em cima, a resposta embaixo, ligados pelo fio, e o teclado já aberto. */
 export default function ReplyScreen() {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift } = theme;
   const styles = useStyles();
   const card = useCard();
   const { id, c, texto } = useLocalSearchParams<{ id: string; c?: string; texto?: string }>();
@@ -68,7 +69,7 @@ export default function ReplyScreen() {
   const to = c && comments.status === 'ready' ? (comments.value.find((x) => x.id === c) ?? null) : null;
   const loading = post.status === 'loading' || (Boolean(c) && comments.status === 'loading');
   const target = found && (c ? to : found);
-  const color = found ? modalities[found.type].color : colors.action;
+  const color = found ? postTone(found.type, found.attachment, theme) : colors.action;
   const light = lift(color, 0.18);
   const sizes = wholePhotos(found?.photos ?? [], room, PHOTO_HEIGHT, PHOTOS_GAP);
   const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);

@@ -2,8 +2,11 @@ import type { Activity } from '@/profile/types';
 import type { WorkoutModality } from '@/theme';
 // Caminhos com extensão: os testes rodam no Node.
 import { addDays, MODALITY_ORDER, MONTHS, startOfWeek } from '../profile/stats.ts';
+import { SPORT_IDS, type SportId } from './more-sports.ts';
 
 /** A aba Atividades separada por data (docs/especificacao.md, seção 4). Lógica pura, no fuso do aparelho. */
+
+type Slice = { modality: WorkoutModality; sport?: { id: SportId }; count: number };
 
 export type DateGroup = {
   key: string;
@@ -12,8 +15,8 @@ export type DateGroup = {
   month: boolean;
   activities: Activity[];
   durationS: number;
-  /** Quantos treinos de cada tipo, na ordem do app. */
-  mix: { modality: WorkoutModality; count: number }[];
+  /** Quantos treinos de cada tipo, na ordem do app. Os outros esportes vão um a um. */
+  mix: Slice[];
 };
 
 function placeOf(at: Date, now: Date): Pick<DateGroup, 'key' | 'title' | 'month'> {
@@ -39,7 +42,10 @@ export function byDate(activities: Activity[], now: Date): DateGroup[] {
   }
   return [...groups.values()].map((g) => ({
     ...g,
-    mix: MODALITY_ORDER.map((modality) => ({ modality, count: g.activities.filter((a) => a.modality === modality).length })).filter((m) => m.count > 0),
+    mix: [
+      ...MODALITY_ORDER.filter((m) => m !== 'sport').map((modality): Slice => ({ modality, count: g.activities.filter((a) => a.modality === modality).length })),
+      ...SPORT_IDS.map((id): Slice => ({ modality: 'sport', sport: { id }, count: g.activities.filter((a) => a.sport?.id === id).length })),
+    ].filter((m) => m.count > 0),
   }));
 }
 

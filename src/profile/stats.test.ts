@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { chartData, formatHours, monthGrid, niceTop, startOfWeek, streak, todayModality, weekNumbers } from './stats.ts';
+import { chartData, formatHours, lastToday, monthGrid, niceTop, startOfWeek, streak, weekNumbers } from './stats.ts';
 import type { Activity } from './types.ts';
 
 // Terça-feira.
@@ -96,10 +96,10 @@ test('tempo', () => {
 });
 
 test('a cor do dia vem do último treino de hoje', () => {
-  assert.equal(todayModality([], now), null);
-  assert.equal(todayModality([at(1)], now), null);
+  assert.equal(lastToday([], now), null);
+  assert.equal(lastToday([at(1)], now), null);
   const early = at(0, { modality: 'gym' });
   const late = at(0, { modality: 'home', startAt: new Date(2026, 11, 22, 12) });
-  assert.equal(todayModality([early, late], now), 'home');
-  assert.equal(todayModality([late, early], now), 'home');
+  assert.equal(lastToday([early, late], now)?.modality, 'home');
+  assert.equal(lastToday([late, early], now)?.modality, 'home');
 });

@@ -31,7 +31,7 @@ import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
 import { addDays } from '@/profile/stats';
-import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { dayDiscs, onDay } from '@/workouts/day';
 import { useRunning } from '@/workouts/live-store';
 import { beginPlan, openWorkout, useMyPlans, workoutScreen } from '@/workouts/plan-store';
@@ -52,7 +52,7 @@ const SLACK = 14;
 const READY_MS = 900;
 
 /** Treinar sem partir de uma ficha. A Corrida tem o próprio botão, Iniciar treino, embaixo das fichas. */
-const FREE: Record<Exclude<WorkoutModality, 'run'>, { icon: IconName; title: string }> = {
+const FREE: Record<Exclude<PlanModality, 'run'>, { icon: IconName; title: string }> = {
   gym: { icon: 'play', title: 'Treinar sem ficha' },
   crossfit: { icon: 'check-bold', title: 'Registrar um WOD' },
   home: { icon: 'check-bold', title: 'Registrar um treino' },
@@ -121,7 +121,7 @@ function gone(done?: boolean) {
 }
 
 type AreaProps = {
-  sport: WorkoutModality;
+  sport: PlanModality;
   /** Quanto a tela já foi puxada para a direita. */
   pull: SharedValue<number>;
   /** Começou a puxar: a página dos tipos precisa estar por baixo. */
@@ -342,7 +342,7 @@ export default function TreinosScreen() {
   const styles = useStyles();
   const reduce = useReduceMotion();
   const sport = useOpenSport();
-  const [bloom, setBloom] = useState<{ sport: WorkoutModality; from: Rect } | null>(null);
+  const [bloom, setBloom] = useState<{ sport: PlanModality; from: Rect } | null>(null);
   const picked = bloom?.sport;
   const start = useCallback(() => picked && chooseSport(picked), [picked]);
   const end = useCallback(() => setBloom(null), []);
@@ -368,7 +368,7 @@ export default function TreinosScreen() {
     const k = Math.min(1, pull.get() / width);
     return { display: pull.get() > 0 ? 'flex' : 'none', opacity: 0.35 + 0.65 * k, transform: [{ translateX: (k - 1) * width * 0.24 }] };
   }, [sport, width]);
-  const pick = (next: WorkoutModality, from: Rect) => {
+  const pick = (next: PlanModality, from: Rect) => {
     if (reduce) chooseSport(next);
     else if (!bloom) setBloom({ sport: next, from });
   };

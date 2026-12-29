@@ -1,10 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
-import { fonts, mix, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, mix, useTheme, type PlanModality } from '@/theme';
 
 /** A orelha tem a forma do esporte: halter, relevo do percurso, alça de kettlebell ou telhado. */
-export const EAR: Record<WorkoutModality, string> = {
+export const EAR: Record<PlanModality, string> = {
   gym: 'M0 26V10Q0 7 3 7H6Q9 7 9 10V26ZM11 26V3Q11 0 14 0H21Q24 0 24 3V26ZM24 9H70V15H24ZM70 26V3Q70 0 73 0H80Q83 0 83 3V26ZM85 26V10Q85 7 88 7H91Q94 7 94 10V26Z',
   run: 'M-6 24C10 24 14 5 28 5C40 5 42 15 52 12C61 9 60 0 72 0C86 0 84 24 100 24Z',
   crossfit: 'M12 24C0 5 12 0 24 0H68C80 0 92 5 80 24ZM30 24C25 12 29 9 34 9H58C63 9 67 12 62 24Z',
@@ -20,7 +20,7 @@ const FACE = [0, 0.3, 0.52, 0.62, 0.68, 0.73, 0.77];
 const BACK = [0.16, 0.38, 0.62, 0.7, 0.75, 0.79, 0.82];
 
 /** O esporte, grande e apagado, na frente da pasta e nos cartões da aba Treinos. */
-export function Mark({ modality, size }: { modality: WorkoutModality; size: number }) {
+export function Mark({ modality, size }: { modality: PlanModality; size: number }) {
   const { colors } = useTheme();
   const line = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   // O percurso passa dos 120 do desenho. A folga em volta evita um corte reto nele e não muda o lugar que a marca ocupa.
@@ -60,7 +60,7 @@ type Props = {
   meta?: string;
   /** "5 exercícios", ao lado do nome, nas pastas de trás. */
   note?: string;
-  modality: WorkoutModality;
+  modality: PlanModality;
   width: number;
   height: number;
   /** Lugar na pilha: 0 é a da frente, com a cor cheia, papéis e marca do esporte. */

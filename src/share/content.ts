@@ -4,6 +4,7 @@ import { drawing, numbersOf, type Attachment } from '../feed/post.ts';
 import { formatPace } from '../lib/format.ts';
 import { kg, pace } from '../workouts/describe.ts';
 import { exerciseText } from '../workouts/plans.ts';
+import { mainNumber, MORE_SPORTS, sportLines, type SportId } from '../workouts/more-sports.ts';
 import { kmh, kmhText, RUN_KINDS } from '../workouts/run-kinds.ts';
 import { kmText } from '../workouts/run.ts';
 
@@ -28,6 +29,8 @@ export const INKED: ReadonlySet<ShareModel> = new Set<ShareModel>(['list', 'clea
 
 export type ShareContent = {
   modality: WorkoutModality;
+  /** Nos outros esportes, qual foi: dá a cor. */
+  sport: SportId | null;
   title: string;
   /** Até três, do mais importante ao menos. */
   numbers: { value: string; label: string }[];
@@ -44,7 +47,7 @@ export type ShareContent = {
 };
 
 const MAX_ROWS = 9;
-const NAMES: Record<Exclude<WorkoutModality, 'run'>, string> = { gym: 'Treino', crossfit: 'Crossfit', home: 'Treino em casa' };
+const NAMES: Record<Exclude<WorkoutModality, 'run'>, string> = { gym: 'Treino', crossfit: 'Crossfit', home: 'Treino em casa', sport: 'Esporte' };
 
 /** "46min 54s", "1h 02min". */
 export function longTime(seconds: number): string {
@@ -81,6 +84,11 @@ function linesOf(a: Attachment): Line[] {
       return only([a.wod?.result ? ['Resultado', a.wod.result] : time, a.wod !== null && ['WOD', a.wod.format], a.wod !== null && ['Nível', a.wod.rx ? 'RX' : 'Adaptado']]);
     case 'home':
       return only([a.moves.length > 0 && ['Exercícios', String(a.moves.length)], !!a.rounds && ['Rounds', String(a.rounds)], time]);
+    case 'sport': {
+      const main = a.sport && mainNumber(a.sport);
+      const rest = a.sport ? sportLines(a.sport, a.durationS).filter(([, value]) => value !== main?.value) : [];
+      return only([!!main && [main.label.charAt(0).toUpperCase() + main.label.slice(1), main.value], time, rest[0] ?? false]);
+    }
   }
 }
 
@@ -116,7 +124,8 @@ export function shareContent(a: Attachment): ShareContent {
   const shown = rows.length > MAX_ROWS ? rows.slice(0, MAX_ROWS - 1) : rows;
   return {
     modality: a.modality,
-    title: a.title.trim() || (a.modality === 'run' ? RUN_KINDS[a.kind ?? 'run'].label : NAMES[a.modality]),
+    sport: a.sport?.id ?? null,
+    title: a.title.trim() || (a.modality === 'run' ? RUN_KINDS[a.kind ?? 'run'].label : a.sport ? MORE_SPORTS[a.sport.id].label : NAMES[a.modality]),
     numbers,
     lines: linesOf(a),
     summary: summaryOf(numbers),

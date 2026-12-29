@@ -20,19 +20,22 @@ import { fonts, themed, useTheme, type WorkoutModality } from '@/theme';
 import { activityLine, relativeDay } from '@/workouts/describe';
 import { deleteWorkout } from '@/workouts/save';
 import { kindOf, RUN_KINDS, type RunKind } from '@/workouts/run-kinds';
+import { MORE_SPORTS, toneOf, type SportId } from '@/workouts/more-sports';
 
-export const MODALITY_ICON: Record<WorkoutModality, IconName> = { run: 'run', gym: 'dumbbell', crossfit: 'weight-lifter', home: 'home-variant' };
+export const MODALITY_ICON: Record<WorkoutModality, IconName> = { run: 'run', gym: 'dumbbell', crossfit: 'weight-lifter', home: 'home-variant', sport: 'whistle' };
+/** O ícone de um treino: o do esporte dele ou, nos quatro principais, o do tipo. */
+export const iconOf = (m: WorkoutModality, sport?: { id: SportId }): IconName => (sport ? MORE_SPORTS[sport.id].icon : MODALITY_ICON[m]);
 
-/** Na área de Corrida, a atividade tem o nome do tipo dela: Caminhada, Pedalada… */
-export const activityLabel = (a: Activity) => (a.run ? RUN_KINDS[kindOf(a)].label : modalityLabel(a.modality));
+/** A atividade tem o nome do que foi feito: Caminhada, Pedalada, Futebol… */
+export const activityLabel = (a: Activity) => (a.run ? RUN_KINDS[kindOf(a)].label : modalityLabel(a.modality, a.sport));
 
-export function ModalityIcon({ modality, kind, size = 52 }: { modality: WorkoutModality; kind?: RunKind; size?: number }) {
-  const { modalities } = useTheme();
+export function ModalityIcon({ modality, kind, sport, size = 52 }: { modality: WorkoutModality; kind?: RunKind; sport?: { id: SportId }; size?: number }) {
+  const theme = useTheme();
   const styles = useStyles();
-  const { color } = modalities[modality];
+  const color = toneOf({ modality, sport }, theme);
   return (
     <View style={[styles.icon, { width: size, height: size, borderRadius: size * 0.27, backgroundColor: `${color}26` }]}>
-      <MaterialCommunityIcons name={kind ? RUN_KINDS[kind].icon : MODALITY_ICON[modality]} size={size * 0.5} color={color} />
+      <MaterialCommunityIcons name={kind ? RUN_KINDS[kind].icon : iconOf(modality, sport)} size={size * 0.5} color={color} />
     </View>
   );
 }
@@ -75,7 +78,7 @@ export function ActivityRow({ activity, now, index, dated = true }: { activity: 
   const open = () => router.push({ pathname: '/atividade/[id]', params: { id: activity.id } });
   const content = (
     <View style={styles.row}>
-      <ModalityIcon modality={activity.modality} kind={activity.run?.kind} />
+      <ModalityIcon modality={activity.modality} kind={activity.run?.kind} sport={activity.sport} />
       <View style={styles.text}>
         <Text style={styles.title} numberOfLines={1}>
           {activity.title || activityLabel(activity)}

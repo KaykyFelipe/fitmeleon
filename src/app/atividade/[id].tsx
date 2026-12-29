@@ -32,6 +32,7 @@ import { recordsOf } from '@/workouts/records';
 import { isRide, kindOf } from '@/workouts/run-kinds';
 import { deleteWorkout } from '@/workouts/save';
 import { kcalText, useBurned } from '@/workouts/use-burned';
+import { EFFORTS, mainNumber, setsOf, sportLines, toneOf } from '@/workouts/more-sports';
 
 function numbers(a: Activity): { label: string; value: string }[] {
   const list = [{ label: 'Tempo', value: formatHours(a.durationS) }];
@@ -49,11 +50,20 @@ function numbers(a: Activity): { label: string; value: string }[] {
     list.push({ label: a.wod.format, value: a.wod.rx ? 'RX' : 'Adaptado' });
   }
   if (a.rounds) list.push({ label: 'Rounds', value: String(a.rounds) });
+  if (a.sport) {
+    const lines = sportLines(a.sport, a.durationS).map(([label, value]) => ({ label, value }));
+    const first = setsOf(a.sport.nums).length || (mainNumber(a.sport) ? 1 : 0);
+    // O resultado, que no tênis são os sets, vem antes do tempo; as escolhas, depois.
+    list.unshift(...lines.slice(0, first));
+    list.push(...lines.slice(first));
+    if (a.sport.effort !== null) list.push({ label: 'Como foi', value: EFFORTS[a.sport.effort] });
+  }
   return list;
 }
 
 export default function AtividadeScreen() {
-  const { colors, lift, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors, lift } = theme;
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
@@ -83,7 +93,7 @@ export default function AtividadeScreen() {
     );
   }
 
-  const { color } = modalities[activity.modality];
+  const color = toneOf(activity, theme);
   const light = lift(color, 0.25);
   const posting = postAction(activity);
   const exercises = partsOf(activity);
@@ -112,7 +122,7 @@ export default function AtividadeScreen() {
       <ScreenHeader title={activityLabel(activity)} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}>
         <View style={styles.top}>
-          <ModalityIcon modality={activity.modality} kind={activity.run?.kind} size={60} />
+          <ModalityIcon modality={activity.modality} kind={activity.run?.kind} sport={activity.sport} size={60} />
           <View style={styles.flex}>
             <Text style={styles.title} accessibilityRole="header">
               {activity.title || activityLabel(activity)}

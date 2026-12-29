@@ -14,12 +14,12 @@ import { HiddenLogo } from '@/components/hidden-logo';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { besides, PHOTO_GAP } from '@/feed/photo-size';
-import { labelOf, timeAgo, type Post } from '@/feed/post';
+import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useFace } from '@/profile/faces';
-import { fonts, GLIDE, MIN_TOUCH, MODALITIES, MODALITY_COLORS, SNAP, TIME } from '@/theme';
+import { fonts, GLIDE, MIN_TOUCH, MODALITIES, SNAP, THEMES, TIME } from '@/theme';
 import { count } from '@/workouts/describe';
 import type { Spot } from '@/components/hold/drop';
 import { Bubble, ShareUp } from './icons';
@@ -217,7 +217,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const back = useAnimatedStyle(() => ({ opacity: Math.min(1, open.get()) * (1 - Math.min(0.6, Math.hypot(drag.get().x, drag.get().y) / 400)) }));
   const controls = useAnimatedStyle(() => ({ opacity: Math.min(1, open.get()) * bars.get() * (1 - Math.min(1, Math.hypot(drag.get().x, drag.get().y) / 90)) }));
 
-  const color = MODALITY_COLORS.dark[post.type];
+  const color = postTone(post.type, post.attachment, THEMES.dark);
   const touchable = { pointerEvents: shown ? 'auto' : 'none' } as const;
   return (
     <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (spot ? setSpot(null) : leave())}>

@@ -6,7 +6,7 @@ def setup(M,t,g,m):
         for o in g.o.values(): o.visible_shadow=False
 def frame(M,m,g,rig,er=[],ts=[i/15 for i in range(16)]):
     """Enquadra corpo e aparelho em todos os quadros; devolve também quanto o corpo ocupa."""
-    if 'ciclo' in M: ts=[i/8 for i in range(8)]
+    if 'ciclo' in M: n_=M.get('fino',8); ts=[i/n_ for i in range(n_)]
     B=[];G=[]
     for t in ts:
         setup(M,t,g,m); bpy.context.view_layer.update(); er.append((m.err['l'],m.err['r'],round(m.tw['l'])))

@@ -15,6 +15,7 @@ import { streak, weekGrid } from '@/profile/stats';
 import type { Activity } from '@/profile/types';
 import { fonts, mix, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
+import { toneOf } from '@/workouts/more-sports';
 
 const HEIGHT = 118;
 const FEET = 10;
@@ -94,7 +95,8 @@ export function StepsCard({ steps, color, onPress }: { steps: Steps; color: stri
 
 /** A chama, os dias seguidos e a semana em sete pontos, cada um na cor do treino. Conta todos os tipos. */
 export function StreakMini({ activities, now }: { activities: Activity[]; now: Date }) {
-  const { colors, modalities } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useStyles();
   const reduce = useReduceMotion();
   const { days } = streak(activities, now);
@@ -125,7 +127,7 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
               {week.map((d, i) => (
                 <Animated.View
                   key={i} entering={reduce ? undefined : FadeInDown.duration(220).delay(250 + i * 45)}
-                  style={[styles.dot, { backgroundColor: d.modality ? modalities[d.modality].color : mix(FIRE, colors.card, d.future ? 0.72 : 0.5) }, d.today && styles.today]}
+                  style={[styles.dot, { backgroundColor: d.modality ? toneOf({ modality: d.modality, sport: d.sport }, theme) : mix(FIRE, colors.card, d.future ? 0.72 : 0.5) }, d.today && styles.today]}
                 />
               ))}
             </View>

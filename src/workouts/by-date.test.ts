@@ -34,3 +34,9 @@ test('os meses começam fechados, menos quando só há meses', () => {
   assert.deepEqual(openAtFirst(byDate([at(2026, 10, 1), at(2026, 9, 1)], NOW)), ['2026-9']);
   assert.deepEqual(openAtFirst([]), []);
 });
+
+test('cada esporte conta separado no dia', () => {
+  const play = (h: number, id: 'futebol' | 'judo'): Activity => ({ ...at(2026, 12, 17, h, 'sport'), sport: { id, nums: {}, picks: {}, effort: null } });
+  const [today] = byDate([play(7, 'futebol'), play(9, 'judo'), play(18, 'futebol')], NOW);
+  assert.deepEqual(today.mix.map((m) => m.count).sort(), [1, 2]);
+});

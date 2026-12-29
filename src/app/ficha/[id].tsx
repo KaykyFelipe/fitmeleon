@@ -18,7 +18,7 @@ import { RowMenu } from '@/components/workouts/plan/exercise-rows';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { useMyActivities } from '@/profile/data';
-import { fonts, MIN_TOUCH, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, MIN_TOUCH, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { sameName, variantsOf } from '@/workouts/catalog';
 import { DO_WITH } from '@/workouts/choose';
 import { comboText } from '@/workouts/describe';
@@ -27,7 +27,7 @@ import { beginPlan, openWorkout, savePlan, useMyPlans, workoutScreen } from '@/w
 import { exerciseText, ofSport, planMeta, swapExercise, type Plan, type PlanExercise } from '@/workouts/plans';
 
 /** Título da lista e botão, no jeito de cada treino. A ficha de corrida é um roteiro, sem botão. */
-const WORDS: Record<WorkoutModality, { list: string; begin: string | null }> = {
+const WORDS: Record<PlanModality, { list: string; begin: string | null }> = {
   gym: { list: 'Exercícios', begin: 'Iniciar treino' },
   crossfit: { list: 'Movimentos', begin: 'Registrar WOD' },
   home: { list: 'Exercícios', begin: 'Registrar treino' },

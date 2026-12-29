@@ -10,7 +10,7 @@ import { Holdable, type Carry } from '@/components/hold/holdable';
 import { HoldMenu, useMenu, type Done, type Opened } from '@/components/hold/menu';
 import { Tap } from '@/components/tap';
 import { useReduceMotion } from '@/lib/motion';
-import { fonts, themed, TIME, useTheme, type WorkoutModality } from '@/theme';
+import { fonts, themed, TIME, useTheme, type PlanModality } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
 import { blocksOf, comboName } from '@/workouts/combos';
 import { count } from '@/workouts/describe';
@@ -19,7 +19,7 @@ import { SwipeRow } from '../swipe-row';
 import { Thumb } from '../thumb';
 
 /** "4 séries de 10", "45 repetições", "6 × 400 m" */
-export function amount(modality: WorkoutModality, e: PlanExercise): string {
+export function amount(modality: PlanModality, e: PlanExercise): string {
   if (e.minutes !== undefined) return exerciseText(modality, e);
   if (modality === 'gym') return `${count(e.sets, 'série', 'séries')} de ${e.reps}`;
   if (modality === 'run') return `${e.sets > 1 ? `${e.sets} × ` : ''}${distance(e.meters ?? 0)}`;
@@ -32,7 +32,7 @@ export function RowMenu({ options, label, onOpen, onLeave, onClosed, ...opened }
   return <HoldMenu {...opened} menu={menu} options={options.map((o) => ({ ...o, onPress: () => menu.close(o.onPress) }))} open={{ label, onPress: onOpen }} />;
 }
 
-type RowProps = { modality: WorkoutModality; exercise: PlanExercise; letter: string | null; color: string; /** Deixa o lugar do risco de arrastar, que fica por cima. */ grip?: boolean };
+type RowProps = { modality: PlanModality; exercise: PlanExercise; letter: string | null; color: string; /** Deixa o lugar do risco de arrastar, que fica por cima. */ grip?: boolean };
 
 /** Um exercício da ficha: o desenho, o nome, o equipamento e quanto fazer. */
 function Row({ modality, exercise: e, letter, color, grip = false }: RowProps) {
@@ -102,7 +102,7 @@ function Grip({ carry, label }: { carry: Carry; label: string }) {
 }
 
 type Props = {
-  modality: WorkoutModality;
+  modality: PlanModality;
   exercises: PlanExercise[];
   color: string;
   drag: SharedValue<number>;

@@ -1,4 +1,5 @@
 import type { WorkoutModality } from '@/theme';
+import type { SportData } from '@/workouts/more-sports';
 import type { RunKind } from '@/workouts/run-kinds';
 
 /** Uma série de um exercício. `record`: carga maior que todas as anteriores da pessoa nesse exercício. */
@@ -41,6 +42,8 @@ export type Activity = {
   calories: number | null;
   /** `kind`: corrida, caminhada, pedalada…; sem ele, é corrida. `elevationM`: quanto subiu, somado. `altitudeM`: altura média do caminho, acima do nível do mar. `splits`: segundos de cada quilômetro completo, só nas gravadas pelo app. `met`: gasto médio (MET), somado trecho a trecho na gravação; não depende do peso. */
   run: { kind?: RunKind; distanceM: number; elevationM: number | null; altitudeM?: number | null; splits?: number[]; met?: number } | null;
+  /** Só nos outros esportes: qual foi, os números e as escolhas. */
+  sport?: SportData;
   sets: WorkoutSet[];
   /** Só na musculação, quando teve. */
   cardio?: Cardio[];

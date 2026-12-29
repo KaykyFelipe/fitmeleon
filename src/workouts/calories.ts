@@ -6,6 +6,7 @@ import { caloriesDuring } from '../lib/steps/daily.ts';
 import { inOrder } from '../lib/format.ts';
 import { cardioSeconds } from './cardio.ts';
 import { findExercise } from './catalog.ts';
+import { sportMet } from './more-sports.ts';
 import { kindOf, kmh, type RunKind } from './run-kinds.ts';
 
 /**
@@ -51,6 +52,7 @@ function metOf(a: Activity): number {
   if (a.modality === 'gym') return GYM;
   if (a.modality === 'crossfit') return WOD;
   if (a.modality === 'home') return HOME;
+  if (a.sport) return sportMet(a.sport);
   // Gravada pelo app: a conta já foi feita trecho a trecho.
   if (a.run?.met) return a.run.met;
   const kind = kindOf(a);

@@ -20,7 +20,7 @@ import { ChangeChip } from './change-chip';
 import { Measure } from './measure';
 import { SportCard } from './sport-card';
 
-const LABEL: Record<WorkoutModality, string> = { gym: 'Carga levantada', run: 'Distância', crossfit: 'WODs feitos', home: 'Tempo de treino em casa' };
+const LABEL: Record<WorkoutModality, string> = { gym: 'Carga levantada', run: 'Distância', crossfit: 'WODs feitos', home: 'Tempo de treino em casa', sport: 'Tempo de esporte' };
 
 /** Sem o ano: as colunas são todas do período escolhido. */
 const day = (d: Date) => shortDate(d, d);
