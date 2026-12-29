@@ -33,7 +33,7 @@ jobs:
           ENV_DO_APP: ${{ secrets.ENV_DO_APP }}
         run: |
           # Só as variáveis públicas, que já vão dentro de qualquer app instalado. O resto do .env fica de fora.
-          printf '%s\n' "$ENV_DO_APP" | tr -d '\r' | grep -E '^EXPO_PUBLIC_(FIREBASE_[A-Z_]+|MAPBOX_TOKEN)=.+' > .env || true
+          printf '%s\n' "$ENV_DO_APP" | tr -d '\r' | grep -E '^EXPO_PUBLIC_(FIREBASE_[A-Z_]+|MAPBOX_TOKEN|GOOGLE_[A-Z_]+|APPLE_LOGIN)=.+' > .env || true
           faltando=0
           for nome in API_KEY AUTH_DOMAIN PROJECT_ID STORAGE_BUCKET MESSAGING_SENDER_ID APP_ID; do
             if ! grep -q "^EXPO_PUBLIC_FIREBASE_$nome=" .env; then

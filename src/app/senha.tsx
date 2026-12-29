@@ -1,4 +1,3 @@
-import { FirebaseError } from 'firebase/app';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
@@ -9,13 +8,13 @@ import { Cta, TextButton } from '@/components/onboarding/controls';
 import { LinkSent, usePasswordLink } from '@/components/password-link';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { notify } from '@/components/toast';
-import { authMessage, MIN_PASSWORD, passwordProblem } from '@/lib/account';
+import { authMessage, codeOf, MIN_PASSWORD, passwordProblem } from '@/lib/account';
 import { hasPassword, useAuth } from '@/lib/auth';
 import { fonts, themed } from '@/theme';
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/configuracoes'));
 
-/** Trocar a senha sabendo a atual, ou pelo link no e-mail. Quem só entra com o Google cria a primeira pelo link. */
+/** Trocar a senha sabendo a atual, ou pelo link no e-mail. Quem só entra com o Google ou a Apple cria a primeira pelo link. */
 export default function SenhaScreen() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
@@ -40,7 +39,7 @@ export default function SenhaScreen() {
       notify('Senha trocada');
       leave();
     } catch (e) {
-      setError(authMessage(e instanceof FirebaseError ? e.code : undefined, 'trocar'));
+      setError(authMessage(codeOf(e), 'trocar'));
     } finally {
       setBusy(false);
     }

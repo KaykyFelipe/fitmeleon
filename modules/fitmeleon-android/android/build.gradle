@@ -13,3 +13,11 @@ android {
     versionName "1.0.0"
   }
 }
+
+dependencies {
+  // Entrar com o Google. A do meio leva a janela aos celulares anteriores ao Android 14.
+  implementation 'androidx.credentials:credentials:1.6.0'
+  implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
+  // A 1.2.1 foi feita com o Kotlin 2.4, que o do Expo 58 (2.2) não lê.
+  implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.0'
+}

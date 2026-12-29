@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { authMessage, isCancelled, looksLikeEmail, passwordProblem, resendWait, RESEND_MS } from './account.ts';
+import { authMessage, codeOf, isCancelled, looksLikeEmail, passwordProblem, resendWait, RESEND_MS } from './account.ts';
 
 test('e-mail: aceita um endereço comum, com espaços em volta', () => {
   assert.equal(looksLikeEmail(' pessoa@exemplo.com.br '), true);
@@ -38,6 +38,23 @@ test('mensagem: credencial errada fala de e-mail e senha ao entrar, e da senha a
 test('mensagem: um erro que o app não conhece ainda diz o que fazer', () => {
   assert.equal(authMessage('auth/algo-novo', 'entrar'), 'Não deu certo. Tente de novo.');
   assert.equal(authMessage(undefined, 'trocar'), 'Não deu certo. Tente de novo.');
+});
+
+test('mensagem: com o botão do Google na tela, a senha errada lembra dele', () => {
+  assert.match(authMessage('auth/invalid-credential', 'entrar', 'o Google'), /já entrou com o Google/);
+  assert.match(authMessage('auth/invalid-credential', 'entrar', 'o Google ou a Apple'), /já entrou com o Google ou a Apple/);
+  assert.doesNotMatch(authMessage('auth/invalid-credential', 'trocar', 'o Google'), /Google/);
+});
+
+test('mensagem: Google sem conta no celular diz o que fazer', () => {
+  assert.match(authMessage('google/sem-conta', 'entrar'), /conta Google/);
+});
+
+test('código do erro: acha em qualquer erro e não inventa', () => {
+  assert.equal(codeOf(Object.assign(new Error('x'), { code: 'auth/invalid-email' })), 'auth/invalid-email');
+  assert.equal(codeOf(new Error('x')), undefined);
+  assert.equal(codeOf(null), undefined);
+  assert.equal(codeOf({ code: 7 }), undefined);
 });
 
 test('desistir do login não é erro', () => {

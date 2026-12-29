@@ -24,6 +24,8 @@ const MESSAGES: Record<string, string> = {
   'auth/weak-password': `A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`,
   'auth/network-request-failed': 'Sem internet. Tente de novo.',
   'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.',
+  'google/sem-conta': 'Não achei uma conta Google neste celular. Adicione uma nos Ajustes do celular ou entre com e-mail e senha.',
+  'google/configuracao': 'O login com o Google ainda não está liberado para esta versão do app. Entre com e-mail e senha.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups e tente de novo.',
   'auth/user-disabled': 'Esta conta está suspensa. Fale com a gente pelo contato dos Termos de Uso.',
   'auth/user-token-expired': 'Sua sessão terminou. Entre de novo.',
@@ -32,12 +34,19 @@ const MESSAGES: Record<string, string> = {
 /** O Firebase responde com um destes, conforme a proteção contra descobrir e-mails esteja ligada ou não. */
 const WRONG_PASSWORD = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found'];
 
-export function authMessage(code: string | undefined, step: AccountStep): string {
-  if (code && WRONG_PASSWORD.includes(code)) return step === 'trocar' ? 'A senha atual não está certa.' : 'E-mail ou senha incorretos.';
+/** `others` são os botões sem senha que estão na tela ("o Google"): quem os usou antes pode não ter senha nenhuma. */
+export function authMessage(code: string | undefined, step: AccountStep, others?: string): string {
+  if (code && WRONG_PASSWORD.includes(code)) {
+    if (step === 'trocar') return 'A senha atual não está certa.';
+    return others ? `E-mail ou senha incorretos. Se você já entrou com ${others}, use o mesmo botão.` : 'E-mail ou senha incorretos.';
+  }
   return (code && MESSAGES[code]) || 'Não deu certo. Tente de novo.';
 }
 
-/** A pessoa desistiu do login: não é erro. */
+/** O código do erro, venha ele do Firebase, da Apple ou do celular. */
+export const codeOf = (e: unknown) => (typeof e === 'object' && e !== null && 'code' in e && typeof e.code === 'string' ? e.code : undefined);
+
+/** A pessoa fechou a janela do Google no navegador: não é erro. */
 export const isCancelled = (code: string | undefined) => code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request';
 
 /** Segundos até poder pedir outro e-mail. */

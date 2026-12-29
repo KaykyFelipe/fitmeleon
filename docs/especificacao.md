@@ -20,7 +20,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde e Health Connect | Garmin direto, envio de treino para o relógio |
-| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, e Google no navegador | Google e Apple no celular, na etapa 6. Montar treino e dieta a partir das respostas |
+| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, Google no Android e no navegador, Google e Apple no iPhone | Montar treino e dieta a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
 O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
@@ -30,7 +30,10 @@ O personal de verdade é só uma ideia por enquanto. O modelo de dados não depe
 Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) ou Já tenho conta (Entrar) → Aceite dos termos → abas.
 
 - **Recuperar a conta:** em Entrar, **Esqueci minha senha** leva o e-mail já digitado para a tela Recupere sua conta, que manda um link. A página do link é a do Firebase, em português, e é nela que a senha nova é criada. O app responde sempre "Se houver uma conta com…", para ninguém descobrir quem usa o Fitmeleon. Dá para pedir outro link depois de 60 segundos.
-- **Trocar a senha:** em Configurações, na seção **Conta**. Pede a senha atual, a nova e a nova de novo. Os outros aparelhos saem da conta. Quem não lembra a atual recebe o link. Para quem só entra com o Google, a linha se chama **Criar senha** e também usa o link. A conta e os treinos continuam os mesmos.
+- **Trocar a senha:** em Configurações, na seção **Conta**. Pede a senha atual, a nova e a nova de novo. Os outros aparelhos saem da conta. Quem não lembra a atual recebe o link. Para quem só entra com o Google ou a Apple, a linha se chama **Criar senha** e também usa o link. A conta e os treinos continuam os mesmos.
+- **Continuar com o Google:** no Android, abre a janela de contas do próprio celular. No iPhone, a página do Google numa janela segura do sistema. O app não vê a senha do Google.
+- **Continuar com a Apple:** só no iPhone, com o rosto ou a digital. O app pede só o e-mail, e a pessoa pode escondê-lo. Para entrar depois em um Android, ela cria uma senha em Configurações.
+- **Botão só onde funciona:** sem a configuração no `.env`, ou num app instalado antes desta versão, o botão não aparece. Desistir no meio não mostra erro.
 - **Mesmo e-mail nos dois jeitos:** é uma conta só. Se a pessoa criou com senha e depois entra com o Google sem nunca ter confirmado o e-mail, o Firebase apaga a senha, por segurança, e fica só o Google. Aí vale o Criar senha.
 
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos: **Musculação, Corrida, Crossfit e Casa**. Explorar é a terceira aba do topo do Início.
@@ -687,11 +690,11 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não usar dado de saúde em anúncios | Apple 5.1.3 e Google | Nenhuma ferramenta de anúncio recebe esses dados |
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Pedir só o que uma tela usa |
-| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Incluir Entrar com a Apple quando o login voltar |
+| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Excluir a conta, quando existir, precisa também avisar a Apple (revogar o acesso) |
 | Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
-**Aceite dos termos:** depois de criar a conta, por e-mail ou Google, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
+**Aceite dos termos:** depois de criar a conta, por e-mail, Google ou Apple, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
 
 **Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
@@ -722,7 +725,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.
 5. **Explorar e segurança.** Busca, sugestões, denúncia, bloqueio, exclusão de conta, consentimentos e avisos.
    - Pronto quando: todas as linhas da tabela de Privacidade e lojas estão atendidas.
-6. **Login e teste fechado.** Incluir Google e Apple no celular e distribuir para os primeiros testadores.
+6. **Login e teste fechado.** Ligar o Entrar com a Apple, com a conta paga, e distribuir para os primeiros testadores.
    - Pronto quando: 12 pessoas usaram o app por 14 dias e os erros graves foram corrigidos.
 
 Depois da versão 1: Garmin direto, desafios, plano semanal, Premium e, se fizer sentido, o personal.
