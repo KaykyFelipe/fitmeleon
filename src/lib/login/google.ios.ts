@@ -16,11 +16,11 @@ export const google: Login = {
     const [state, verifier] = await Promise.all([secretOfTheTime(), secretOfTheTime()]);
     const page = googlePage({ clientId: CLIENT, state: state.secret, challenge: urlSafe(await verifier.hash('base64')) });
     const back = await openAuthSessionAsync(page, redirectOf(CLIENT));
-    if (back.type !== 'success') return;
+    if (back.type !== 'success') return null;
     let token: string | undefined;
     try {
       const code = codeFrom(back.url, state.secret);
-      if (code === null) return;
+      if (code === null) return null;
       const answer = await fetch('https://oauth2.googleapis.com/token', {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -31,6 +31,6 @@ export const google: Login = {
       throw new LoginError('google/falhou', e);
     }
     if (!token) throw new LoginError('google/falhou');
-    await signInWithCredential(auth, GoogleAuthProvider.credential(token));
+    return signInWithCredential(auth, GoogleAuthProvider.credential(token));
   },
 };

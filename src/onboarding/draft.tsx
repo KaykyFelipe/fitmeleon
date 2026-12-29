@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { EMPTY_ANSWERS, FIRST_STEP, type Answers, type StepId } from './flow';
+import { EMPTY_ANSWERS, FIRST_STEP, restore, type Answers, type StepId } from './flow';
 
 const KEY = 'fitmeleon.onboarding';
 
@@ -38,8 +38,9 @@ export function DraftProvider({ children }: { children: ReactNode }) {
       .then((saved) => {
         if (!saved) return;
         const parsed = JSON.parse(saved) as Draft;
-        // Completa campos novos que uma versão antiga do app não tinha.
-        setDraft({ finished: parsed.finished === true, step: parsed.step ?? FIRST_STEP, owner: parsed.owner ?? null, answers: { ...EMPTY_ANSWERS, ...parsed.answers } });
+        // Quem parou na antiga tela de permissão continua na pergunta que vinha depois dela.
+        const step = (parsed.step as string) === 'corpo-aceite' ? 'biotipo' : (parsed.step ?? FIRST_STEP);
+        setDraft({ finished: parsed.finished === true, step, owner: parsed.owner ?? null, answers: restore(parsed.answers) });
       })
       .catch(() => {})
       .finally(() => setLoaded(true));

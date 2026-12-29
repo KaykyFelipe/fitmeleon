@@ -20,12 +20,14 @@ type Props = {
   color?: string;
   /** Chamado logo antes de falar com o servidor. */
   onSubmit: () => void;
+  /** Entrou com o Google ou a Apple, e não havia conta: ela acabou de nascer. */
+  onNew?: () => void;
   /** Esqueceu a senha: recebe o e-mail já digitado. Sem isso, o botão não aparece. */
   onForgot?: (email: string) => void;
 };
 
 /** E-mail e senha, mais Google e, no iPhone, Apple. Usado em "Entrar" e no fim do onboarding. */
-export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
+export function AccountForm({ mode, color: given, onSubmit, onNew, onForgot }: Props) {
   const { colors } = useTheme();
   const color = given ?? colors.action;
   const styles = useStyles();
@@ -51,6 +53,11 @@ export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
     }
   };
   const submit = () => run(() => (creating ? signUp(email, password) : signIn(email, password)));
+
+  const enter = (which: keyof typeof logins) =>
+    run(async () => {
+      if (await signInWith(which)) onNew?.();
+    });
 
   return (
     <View style={styles.form}>
@@ -80,12 +87,12 @@ export function AccountForm({ mode, color: given, onSubmit, onForgot }: Props) {
         <Reveal index={6} style={styles.form}>
           <Text style={styles.or}>ou</Text>
           {apple.ready && (
-            <OtherButton label="Continuar com a Apple" disabled={busy} onPress={() => run(() => signInWith('apple'))}>
+            <OtherButton label="Continuar com a Apple" disabled={busy} onPress={() => enter('apple')}>
               <MaterialCommunityIcons name="apple" size={24} color={colors.text} />
             </OtherButton>
           )}
           {google.ready && (
-            <OtherButton label="Continuar com o Google" disabled={busy} onPress={() => run(() => signInWith('google'))}>
+            <OtherButton label="Continuar com o Google" disabled={busy} onPress={() => enter('google')}>
               <GoogleMark size={20} />
             </OtherButton>
           )}

@@ -1,15 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Text, View } from 'react-native';
+import { Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { Pressable } from '@/components/pressable';
 import { useReduceMotion } from '@/lib/motion';
-import { toggle, type Muscle } from '@/onboarding/flow';
-import { ACTIVITIES, DURATIONS, LEVELS, MODALITY_OPTIONS, MUSCLES, PLACES, WEEK } from '@/onboarding/options';
+import { durationIndex, DURATIONS, durationText, toggle, type Muscle } from '@/onboarding/flow';
+import { ACTIVITIES, LEVELS, MODALITY_OPTIONS, MUSCLES, PLACES, WEEK } from '@/onboarding/options';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { MuscleFigure } from '../art';
 import { Chip, ChipRow, OptionCard, Segmented } from '../controls';
+import { Wheel, WHEEL_HEIGHT, WHEEL_ROW } from '../dials';
 import { DrawnStroke } from '../handwriting';
 import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
@@ -126,12 +127,14 @@ export function MusclesStep() {
 
 export function RoutineStep() {
   const { colors } = useTheme();
+  /** Celular baixo: a roda perde a linha de cada ponta, para caber sem rolar. */
+  const hidden = useWindowDimensions().height < 760 ? WHEEL_ROW : 0;
   const styles = useStyles();
   const { answers, set, color } = useStep();
   const count = answers.days.length;
-  const cta = count === 0 ? 'Continuar' : `${count} ${count === 1 ? 'dia' : 'dias'}, ${answers.minutes} min`;
+  const cta = count === 0 ? 'Continuar' : `${count} ${count === 1 ? 'dia' : 'dias'}, ${durationText(answers.minutes)}`;
   return (
-    <Step eyebrow="Pense numa semana normal" title="Em quais dias dá para treinar?" cta={cta}>
+    <Step eyebrow="Pense numa semana normal" title="Em quais dias dá para treinar?" cta={cta} scroll={false}>
       <Reveal index={2}>
         <View style={styles.week}>
           {WEEK.map((d, i) => {
@@ -164,12 +167,13 @@ export function RoutineStep() {
         </View>
       </Reveal>
       <Reveal index={3}>
-        <Text style={styles.subtitle}>Por quantos minutos?</Text>
-        <Segmented
-          options={DURATIONS.map((m) => ({ value: String(m), label: String(m) }))}
-          value={String(answers.minutes)}
-          onChange={(v) => set({ minutes: Number(v) })}
-        />
+        <Text style={styles.subtitle}>Por quanto tempo?</Text>
+        <View style={[styles.window, { height: WHEEL_HEIGHT - hidden * 2 }]}>
+          <View style={[styles.wheel, { top: -hidden }]}>
+            <View style={styles.wheelBand} />
+            <Wheel label="Tempo de treino" items={DURATIONS.map(durationText)} index={durationIndex(answers.minutes)} onChange={(i) => set({ minutes: DURATIONS[i] })} />
+          </View>
+        </View>
       </Reveal>
     </Step>
   );
@@ -214,6 +218,12 @@ const useStyles = themed(({ colors }) => ({
   gridCell: { width: '47%' },
   modality: { height: 140, borderRadius: 24, borderWidth: 1.5, padding: 18, justifyContent: 'space-between' },
   modalityLabel: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text },
+  window: { overflow: 'hidden', width: 220, alignSelf: 'center' },
+  wheel: { flexDirection: 'row', height: WHEEL_HEIGHT },
+  wheelBand: {
+    position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: 14, pointerEvents: 'none',
+    backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder,
+  },
   subtitle: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text, textAlign: 'center', marginBottom: 14, marginTop: 8 },
   week: { flexDirection: 'row', justifyContent: 'space-between', gap: 4 },
   day: { flex: 1, alignItems: 'center', gap: 8 },

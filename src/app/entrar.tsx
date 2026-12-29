@@ -10,8 +10,10 @@ import { Glow } from '@/components/onboarding/glow';
 import { TailUnderline, WriteOn } from '@/components/onboarding/handwriting';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Pressable } from '@/components/pressable';
+import { notify } from '@/components/toast';
 import { rememberEmail } from '@/lib/typed-email';
 import { useDraft } from '@/onboarding/draft';
+import { FIRST_STEP } from '@/onboarding/flow';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 /** Para quem já tem conta. */
@@ -20,7 +22,12 @@ export default function EntrarScreen() {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { unfinish } = useDraft();
+  const { unfinish, goTo } = useDraft();
+  /** O Google ou a Apple não achou conta: o cadastro começa do início, com a pessoa já conectada. */
+  const join = () => {
+    goTo(FIRST_STEP);
+    notify('Você ainda não tem conta. Vamos criar a sua.');
+  };
 
   return (
     <View style={styles.screen}>
@@ -47,7 +54,7 @@ export default function EntrarScreen() {
             <TailUnderline delay={700} width={150} />
           </View>
           <AccountForm
-            mode="entrar" onSubmit={unfinish}
+            mode="entrar" onSubmit={unfinish} onNew={join}
             onForgot={(email) => {
               rememberEmail(email);
               router.push('/recuperar-senha');

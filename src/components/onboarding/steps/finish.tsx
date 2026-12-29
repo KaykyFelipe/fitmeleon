@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { AccountForm } from '@/components/account-form';
+import { useAuth } from '@/lib/auth';
 import { askNotifications, canNotify } from '@/lib/notifications';
 import { FIRST, SOURCE } from '@/lib/steps/device';
 import { ask, stepSources } from '@/lib/steps/store';
@@ -155,9 +156,14 @@ export function AccountStep() {
   const styles = useStyles();
   const { answers, color } = useStep();
   const { finish } = useDraft();
+  const { user } = useAuth();
   const mine = MODALITY_OPTIONS.filter((m) => answers.modalities.includes(m.value));
+  /** Entrou com o Google ou a Apple antes do cadastro: a conta já existe. */
+  const connected = user !== null;
   return (
-    <Step eyebrow={`Tudo pronto, ${firstName(answers.name)}`} title="Agora é só criar sua conta">
+    <Step
+      eyebrow={`Tudo pronto, ${firstName(answers.name)}`} title={connected ? 'Sua conta está conectada' : 'Agora é só criar sua conta'}
+      cta={connected ? 'Concluir' : undefined} onCta={finish}>
       <Reveal index={2} pop style={styles.center}>
         <Chameleon size={92} color={color} look={{ x: 0, y: 0.8 }} />
         <View style={styles.dots}>
@@ -167,7 +173,7 @@ export function AccountStep() {
         </View>
       </Reveal>
       <WriteOn text="suas respostas vão junto" size={22} color={colors.textSecondary} delay={700} />
-      <AccountForm mode="criar" color={color} onSubmit={finish} />
+      {connected ? <Text style={styles.email}>{user.email}</Text> : <AccountForm mode="criar" color={color} onSubmit={finish} />}
       <Text style={styles.small}>Na próxima tela você lê e aceita os Termos de Uso e a Política de Privacidade.</Text>
     </Step>
   );
@@ -176,6 +182,7 @@ export function AccountStep() {
 const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   center: { alignItems: 'center', gap: 12 },
+  email: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text, textAlign: 'center' },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 19, color: colors.textSecondary, textAlign: 'center' },
   phone: {
     alignSelf: 'center', width: '100%', maxWidth: 340, height: 230, padding: 14, paddingTop: 26, gap: 24, borderTopLeftRadius: 40, borderTopRightRadius: 40,
