@@ -23,7 +23,7 @@ export type UserProfile = {
   createdAt: Timestamp;
 };
 
-export type ActivitySource = 'manual' | 'apple_health' | 'health_connect';
+export type ActivitySource = 'manual' | 'apple_health' | 'health_connect' | 'hevy';
 
 export type RunSplit = { distanceM: number; durationS: number };
 

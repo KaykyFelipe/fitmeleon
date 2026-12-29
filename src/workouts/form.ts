@@ -112,7 +112,7 @@ export function bestLoads(activities: Activity[]): Map<string, number> {
 }
 
 /** Só a série mais pesada de cada exercício pode ser recorde. A primeira vez no exercício não conta. */
-function markRecords(sets: Omit<WorkoutSet, 'record'>[], before: Map<string, number>): WorkoutSet[] {
+export function markRecords(sets: Omit<WorkoutSet, 'record'>[], before: Map<string, number>): WorkoutSet[] {
   const beaten = new Map(before);
   const winner = new Map<string, number>();
   sets.forEach((s, i) => {
