@@ -38,6 +38,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
 
+- **Menu lateral**, pela foto no canto do Início ou deslizando para a direita → Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações.
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
@@ -74,8 +75,8 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 ## 3. Telas
 
 ### Início
-- **Topo:** logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
-- **Trocar de página:** tocar no nome ou deslizar para os lados. As três páginas ficam lado a lado e andam com o dedo, e a barrinha verde acompanha. Passando de um terço da tela, ou com um gesto rápido, a troca vale; antes disso, volta. Na primeira e na última, a página resiste. Cada uma guarda onde a pessoa parou.
+- **Topo:** a foto da pessoa à esquerda, que abre o menu lateral, logo em neon no centro, notificações com ponto verde à direita e, embaixo, as abas Para você, Seguindo e Explorar em Space Grotesk. O ícone de mensagens fica oculto até existir mensagem direta (**Proposta**).
+- **Trocar de página:** tocar no nome ou deslizar para os lados. As três páginas ficam lado a lado e andam com o dedo, e a barrinha verde acompanha. Passando de um terço da tela, ou com um gesto rápido, a troca vale; antes disso, volta. Na última, a página resiste; na primeira, puxar para a direita abre o menu lateral. Cada uma guarda onde a pessoa parou.
 - **Ao rolar para baixo:** o topo sobe e some inteiro. Na barra, Treinos, Dieta, Evolução e Perfil deslizam para o lado e somem, e a cápsula se recolhe em volta do Início, no canto esquerdo. O botão de Novo post desce para a mesma linha, no canto direito. Os dois continuam funcionando. No iPhone com iOS 26 ou superior, a barra inteira sai pela parte de baixo da tela, e o Novo post desce para o lugar que ela deixou.
 - **Ao rolar para cima:** tudo volta junto, mesmo no meio do feed, sem mudar a posição da página nem a aba escolhida. No iPhone, quem manda a barra sair e voltar é o app, na mesma conta do topo e do Novo post: se cada um decidisse por si, o botão poderia parar em cima da aba Perfil. No topo, a navegação está sempre inteira. Recolher pede 24 pontos de rolagem e voltar pede 16; o efeito elástico não conta. Só o Início se recolhe.
 - **Tocar em Início com o Início aberto** volta ao topo do feed. Já no topo, busca posts novos.
@@ -111,6 +112,23 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | Progresso | Fotos de antes e depois, período | Nenhuma |
 
 O resultado de crossfit no protótipo mostra "3º lugar no box". Isso depende de Clubes e sai da versão 1.
+
+### Menu lateral
+O desenho está em `docs/desenhos/menu-lateral.html`.
+- **Abrir:** tocar na foto do canto do Início ou deslizar da esquerda para a direita em Para você. Em Seguindo e Explorar, o mesmo gesto volta de aba. O Início inteiro, com a barra, vai para a direita, e a foto voa do canto até o alto do menu.
+- **Fechar:** deslizar de volta, tocar no pedaço do Início que sobra ou o voltar do Android.
+- **No alto:** foto, nome, que abre o Perfil, e os sete dias da semana, cada um na cor do treino feito.
+- **Itens:** Ranking, Sequência, com o número de dias, Conexões, Exercícios, Suporte, que abre um e-mail, e Configurações. A cauda do camaleão, em neon, passa por eles e termina enrolada. Tocar num item acende o círculo e pinta a cauda da cor dele. Em tela baixa os itens se aproximam, e o enrolado só aparece se couber.
+
+### Ranking
+O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias seguidos de treino.
+- **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
+- **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
+- **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
+- **Entrar e sair:** ninguém aparece sem tocar em Entrar no Ranking. O texto acima do botão diz o que os outros verão. Sair apaga na hora.
+- **Validade:** quem não treina some sozinho quando a sequência acaba, no fim do dia seguinte ao último treino, mesmo sem abrir o app.
+- **Empate:** fica na frente quem tem o maior recorde. Pessoas bloqueadas não aparecem.
+- **Fotos:** por enquanto, só a da própria pessoa; nas outras, a inicial do nome.
 
 ### Explorar
 O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em alta perto de você e Quem combina com você. **Proposta:** a versão 1 entrega busca de pessoas, posts em alta e sugestões de quem seguir. Os desafios ficam para a etapa seguinte.
@@ -418,6 +436,13 @@ Aberta em "Registrar peso", na Evolução.
 - **Registro:** um por dia, de hoje até 6 dias atrás, digitando ou na régua, de 0,1 em 0,1, na unidade escolhida no onboarding. A régua começa no último peso. Aceita de 35 a 250 kg.
 - **Seus registros:** cada um com a diferença para o anterior. Tocar corrige, mesmo os antigos; a lixeira pede confirmação e apaga. O peso informado ao criar a conta é o primeiro da lista e também pode ser apagado.
 
+### Conexões
+O desenho está em `docs/desenhos/conexoes.html`. Cabos de neon ligam cada fonte à logo; o cabo acende quando ela está ligada, e uma luz corre por ele.
+- **Cartão do celular:** no iPhone, Apple Saúde, com Passos e Calorias; sem acesso nesta instalação, o contador do iPhone. No Android, de qualquer marca, o contador de passos.
+- **Hevy:** a folha ensina a exportar, e a pessoa escolhe o arquivo de treinos (CSV). Antes de gravar, o app mostra quantos treinos achou, o período e quantos exercícios reconheceu; para os outros, dá para escolher um parecido ou manter o nome. O arquivo é lido no aparelho e não é guardado.
+- **Importar de novo** só traz os treinos que faltam. **Apagar importados** tira todos os que vieram do Hevy.
+- **Strava e Garmin:** Em breve (seção 7).
+
 ### Conexões de saúde
 **Passos e calorias: pronto.** Conectar abre a tela de verdade do celular, sem nenhuma tela do Fitmeleon antes: a do Apple Saúde no iPhone e a do contador de passos no Android. Dá para conectar pelo cadastro, pelo cartão Passos, pelo cartão do Perfil, pelas Configurações e, no iPhone, pelo mostrador de Calorias. O resultado vem em um aviso curto no alto.
 
@@ -498,6 +523,7 @@ Volume é a soma de repetições × carga de todas as séries, com as do drop-se
 
 ### Atividades importadas
 - Nada importado é publicado sozinho. A pessoa sempre toca em Postar.
+- Os treinos do Hevy contam no histórico, nos recordes e na sequência, como os registrados no app.
 - Dois registros da mesma modalidade com horários sobrepostos são a mesma atividade. Fica o que tem percurso e mais dados.
 
 ### Medalhas
@@ -590,7 +616,8 @@ As telas e as animações são as mesmas do iPhone. Por baixo, o Android tem um 
 | Momento | Comportamento |
 |---|---|
 | Trocar de página no Início | Acompanha o dedo e assenta com mola, sem passar do lugar. No toque, 320 ms |
-| Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. Virar no meio do caminho continua de onde está |
+| Início recolhe e volta | Topo, cápsula e botão de Novo post se movem juntos em 320 ms. No iPhone com iOS 26 ou superior, a barra sai e volta com a animação do sistema, na mesma hora. Virar no meio do caminho continua de onde está |
+| Menu lateral | Vai com o dedo e assenta com mola. A cauda se desenha e os itens entram um depois do outro, conforme ele abre |
 | Novo post nas outras abas | Some e volta no lugar em 180 ms, sem mola |
 | Página dos tipos de treino | Os cartões entram um depois do outro, e os manequins repetem o movimento enquanto a página está à vista |
 | Entrar em um tipo | O cartão tocado cresce até tomar a tela e a cor se desfaz, em 320 ms. Ele começa a crescer na hora do toque; se a tela do tipo demorar a montar, a cor cobre a espera |
@@ -651,6 +678,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
+| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Só existe para quem entrou | quem usa o app; conta privada, só quem ela aceitou | o dono |
 | `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
@@ -676,6 +704,8 @@ O Apple Saúde entra na versão 1. O Health Connect e o Garmin direto ficam para
 |---|---|---|
 | Apple Saúde | Treinos, percurso, batimentos, passos, energia, peso, sono | O percurso pode chegar depois do treino, então o app precisa atualizar o mapa mais tarde |
 | Health Connect, depois | Os mesmos grupos, incluindo o que o Samsung Health envia. No Android 14 ou mais novo, conta também os passos do aparelho | Só 30 dias de histórico, a menos que a pessoa dê uma permissão extra |
+| Hevy | Treinos de musculação, com séries, cargas, bi-set, drop-set e cardio | Só pelo arquivo que a própria pessoa exporta. Peso em libras vira quilo |
+| Strava, depois | Corridas e pedaladas | Só pode mostrar os dados para a própria pessoa: não vão para o feed nem para o Ranking. Pede assinatura e servidor |
 | Garmin, versão 1 | Treino e batimentos, pela saúde do celular | O Garmin não envia o percurso ao Apple Saúde. A corrida entra sem mapa |
 | Garmin, depois | Atividade completa, e o treino do dia enviado ao relógio | Exige cadastro como empresa |
 
