@@ -17,8 +17,9 @@ export type Ranked = Rank & { id: string; name: string };
 
 const RECENT_DAYS = 14;
 
-/** `null` quando não há sequência para mostrar. */
-export function rankOf(activities: Activity[], now: Date): Rank | null {
+/** `null` quando não há sequência para mostrar. Todo mundo entra no Ranking sozinho, então o que veio de um app de saúde fica fora da conta. */
+export function rankOf(all: Activity[], now: Date): Rank | null {
+  const activities = all.filter((a) => !a.fromHealth);
   const { days, record } = streak(activities, now);
   if (days === 0) return null;
   const today = addDays(now, 0);

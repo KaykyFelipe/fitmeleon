@@ -248,7 +248,8 @@
 | 29/12/2026 | No iPhone com iOS 26 ou superior, a barra da Apple não encolhe quando o app manda. Por isso, uma barra de vidro do app aparece no mesmo lugar só durante o movimento e enquanto a página desce. Com a barra inteira, continua a da Apple. | Proposta do desenvolvimento |
 | 29/12/2026 | O menu lateral usa cores mais vivas no modo claro, em que pareciam apagadas. O desenho dos botões continua o mesmo: círculo com contorno e ícone na cor. Botão com degradê e brilho, e botão chapado em forma de folha, foram recusados. | Cliente |
 | 29/12/2026 | O convite para entrar sai da tela do Ranking. | Cliente |
-| 29/12/2026 | Aparecer no Ranking vira uma chave em Configurações, desligada no começo: mostrar o nome e a sequência para os outros precisa da autorização da pessoa. | Proposta do desenvolvimento |
+| 29/12/2026 | Todo mundo entra no Ranking sozinho, e quem não quiser desliga em Configurações. Substitui o Entrar no Ranking. O cliente foi avisado do risco com a LGPD: o nome aparece sem a pessoa ter autorizado antes. | Cliente |
+| 29/12/2026 | Para reduzir esse risco: um aviso na primeira vez, com o caminho para sair; a saída vale em qualquer celular; e treino vindo de um app de saúde não conta para o Ranking. A Política de Privacidade ainda não cita o Ranking. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -1,9 +1,12 @@
 import {
-  collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, where, type DocumentData,
+  collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, where, writeBatch,
+  type DocumentData,
 } from 'firebase/firestore';
+import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { useAuthor } from '@/feed/author';
+import { notify } from '@/components/toast';
+import { NOBODY, useAuthor } from '@/feed/author';
 import { useBlocks } from '@/feed/data';
 import { firebase } from '@/lib/firebase';
 import { useNow } from '@/lib/now';
@@ -61,30 +64,104 @@ function usePublished(uid: string | undefined, turn = 0): DocumentData | null | 
   return state && state.uid === uid ? state.data : undefined;
 }
 
-/** Quem entrou no Ranking não precisa voltar a ele: cada treino, troca de nome ou de privacidade atualiza o que os outros veem. */
+const answers = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'onboarding');
+
+/** `hidden`: se a pessoa saiu do Ranking; `null` para quem nunca entrou nem saiu. Mora nas respostas privadas dela, e vale em qualquer celular. */
+type Choice = { hidden: boolean | null; named: boolean };
+
+/** `undefined` enquanto o servidor não confirma: a cópia do aparelho pode não saber que ela saiu em outro celular. */
+function useChoice(uid: string | undefined): Choice | undefined {
+  const demo = useDemo();
+  const [state, setState] = useState<{ uid: string; choice: Choice } | null>(null);
+  useEffect(() => {
+    if (!uid || demo) return;
+    return onSnapshot(
+      answers(uid),
+      { includeMetadataChanges: true },
+      (snap) => {
+        const hidden = snap.data()?.rankingHidden;
+        if (snap.metadata.fromCache && hidden !== true) return;
+        setState({ uid, choice: { hidden: typeof hidden === 'boolean' ? hidden : null, named: text(snap.data()?.name).trim() !== '' } });
+      },
+      () => {},
+    );
+  }, [demo, uid]);
+  return state && state.uid === uid ? state.choice : undefined;
+}
+
+/** Quem acabou de pedir para sair: o que apagou pode chegar antes da escolha, e nesse meio-tempo nada pode ser publicado de novo. */
+const gone = new Set<string>();
+
+/** Sai do Ranking: a escolha e o que estava publicado mudam juntos. */
+async function leaveRanking(uid: string) {
+  const batch = writeBatch(firebase().db);
+  batch.set(answers(uid), { rankingHidden: true }, { merge: true });
+  batch.delete(mineDoc(uid));
+  gone.add(uid);
+  await withTimeout(batch.commit()).catch((e) => {
+    gone.delete(uid);
+    throw e;
+  });
+}
+
+/** Se a pessoa aparece no Ranking, e a chave que liga e desliga isso. Sem sequência, ela só aparece quando tiver uma. */
+export function useRankMember(uid: string | undefined) {
+  const demo = useDemo();
+  const choice = useChoice(uid);
+  return {
+    /** `undefined` enquanto carrega. */
+    joined: demo ? true : choice && choice.hidden !== true,
+    // Quem publica é `useRankSync`, que está sempre ligado.
+    join: async () => {
+      if (!uid || demo) return;
+      gone.delete(uid);
+      await withTimeout(setDoc(answers(uid), { rankingHidden: false }, { merge: true }));
+    },
+    leave: async () => {
+      if (uid && !demo) await leaveRanking(uid);
+    },
+  };
+}
+
+/** Todo mundo com uma sequência entra no Ranking, menos quem saiu. Cada treino, troca de nome ou de privacidade atualiza o que os outros veem. */
 export function useRankSync(uid: string | undefined) {
   const demo = useDemo();
   const mine = useMine(uid);
+  const choice = useChoice(uid);
   const shown = usePublished(uid);
   const sent = useRef('');
   useEffect(() => {
-    if (!uid || demo || !mine || !shown) return;
-    const { rank } = mine;
-    const gone = shown.private !== mine.private || shown.name !== mine.name;
-    const moved =
-      rank &&
-      (shown.days !== rank.days || shown.record !== rank.record || shown.modality !== rank.modality || shown.until?.toMillis?.() !== rank.until.getTime());
-    if (!moved && !gone) return;
-    // Sem sequência, o que está lá já venceu e não aparece: só muda quem pode ver.
-    if (!rank) {
-      if (shown.private !== mine.private) void deleteDoc(mineDoc(uid)).catch(() => {});
+    if (!uid || demo || !mine || !choice || shown === undefined) return;
+    if (choice.hidden) {
+      sent.current = '';
+      if (shown) void deleteDoc(mineDoc(uid)).catch(() => {});
       return;
     }
+    if (gone.has(uid)) return;
+    // O nome do cadastro chega depois: sem esperar, ela entraria como "Alguém".
+    if (mine.name === NOBODY && choice.named) return;
+    const { rank } = mine;
+    // Sem sequência, o que está lá já venceu e não aparece: só muda quem pode ver.
+    if (!rank) {
+      if (shown && shown.private !== mine.private) void deleteDoc(mineDoc(uid)).catch(() => {});
+      return;
+    }
+    const same =
+      shown && shown.private === mine.private && shown.name === mine.name && shown.days === rank.days && shown.record === rank.record &&
+      shown.modality === rank.modality && shown.until?.toMillis?.() === rank.until.getTime();
+    if (same) return;
     const key = JSON.stringify([uid, mine]);
     if (sent.current === key) return;
     sent.current = key;
-    void publish(uid, mine)?.catch(() => {});
-  }, [demo, mine, shown, uid]);
+    void publish(uid, mine)
+      ?.then(() => {
+        // Na primeira vez, ela fica sabendo que apareceu e onde desligar.
+        if (choice.hidden !== null || gone.has(uid)) return;
+        notify('Você está no Ranking', { action: { label: 'Mudar', onPress: () => router.push('/configuracoes') } });
+        return setDoc(answers(uid), { rankingHidden: false }, { merge: true });
+      })
+      .catch(() => {});
+  }, [choice, demo, mine, shown, uid]);
 }
 
 async function readEveryone(): Promise<Ranked[]> {
@@ -126,26 +203,6 @@ export type Board = {
   leave: () => Promise<void>;
   again: () => void;
 };
-
-/** Se a pessoa aparece no Ranking, e a chave que liga e desliga isso. */
-export function useRankMember(uid: string | undefined) {
-  const demo = useDemo();
-  const mine = useMine(uid);
-  const [turn, setTurn] = useState(0);
-  const shown = usePublished(uid, turn);
-  return {
-    joined: demo ? true : shown === undefined ? undefined : shown !== null,
-    /** Sem sequência não há o que mostrar. `undefined` enquanto carrega. */
-    days: mine ? (mine.rank?.days ?? 0) : undefined,
-    join: async () => {
-      if (uid && mine?.rank) await withTimeout(Promise.resolve(publish(uid, mine)).then(() => {}));
-      setTurn((n) => n + 1);
-    },
-    leave: async () => {
-      if (uid && !demo) await withTimeout(deleteDoc(mineDoc(uid)));
-    },
-  };
-}
 
 export function useRanking(uid: string | undefined, circle: Circle): Board {
   const demo = useDemo();
@@ -202,7 +259,7 @@ export function useRanking(uid: string | undefined, circle: Circle): Board {
     joined: demo ? true : shown === undefined ? undefined : shown !== null,
     place: far && far.key === key ? far.place : null,
     leave: async () => {
-      if (uid) await withTimeout(deleteDoc(mineDoc(uid)));
+      if (uid) await leaveRanking(uid);
     },
     again,
   };

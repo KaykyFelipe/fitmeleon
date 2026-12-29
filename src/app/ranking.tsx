@@ -45,7 +45,7 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
   );
 }
 
-/** Quem está há mais dias seguidos treinando. Só aparece quem ligou isso em Configurações. */
+/** Quem está há mais dias seguidos treinando. Todo mundo aparece, menos quem saiu ou desligou isso em Configurações. */
 export default function Ranking() {
   const { colors, modalities } = useTheme();
   const styles = useStyles();

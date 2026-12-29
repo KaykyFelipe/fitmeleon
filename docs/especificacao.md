@@ -125,7 +125,7 @@ O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias 
 - **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
-- **Entrar e sair:** ninguém aparece sem ligar **Aparecer no Ranking**, em Configurações → Privacidade, que começa desligado. Ao ligar, uma pergunta diz o que os outros verão. Desligar, ou tocar em Sair do Ranking, apaga na hora. A tela do Ranking não convida a entrar.
+- **Entrar e sair:** todo mundo com uma sequência entra sozinho. Na primeira vez, um aviso diz "Você está no Ranking", com o botão Mudar. A chave **Aparecer no Ranking**, em Configurações → Privacidade, começa ligada. Desligar, ou tocar em Sair do Ranking, apaga na hora, e a pessoa não volta sozinha, nem em outro celular. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
 - **Validade:** quem não treina some sozinho quando a sequência acaba, no fim do dia seguinte ao último treino, mesmo sem abrir o app.
 - **Empate:** fica na frente quem tem o maior recorde. Pessoas bloqueadas não aparecem.
 - **Fotos:** por enquanto, só a da própria pessoa; nas outras, a inicial do nome.
@@ -189,7 +189,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta ou comenta sem ter perfil aparece com o primeiro nome, e a folha "Quem pode ver?" avisa.
+**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -671,14 +671,14 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
-| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes | o dono | o dono |
+| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Só existe para quem entrou | quem usa o app; conta privada, só quem ela aceitou | o dono |
+| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |
 | `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |

@@ -27,6 +27,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
   return {
     id,
     modality,
+    ...((d.source === 'apple_health' || d.source === 'health_connect') && { fromHealth: true }),
     title: text(d.title),
     startAt,
     durationS: num(d.durationS) ?? 0,
