@@ -1,14 +1,7 @@
 import type { Point } from '@/lib/geo';
 import type { HealthPart } from '@/lib/steps/types';
 
-export type HealthSource = 'apple_health' | 'health_connect';
-
-/**
- * - `data`: percurso lido.
- * - `none`: a corrida não tem percurso (ex.: Garmin pelo Apple Saúde, esteira).
- * - `consent_required`: Android, percurso gravado por outro app; a pessoa precisa autorizar.
- */
-export type RouteStatus = 'data' | 'none' | 'consent_required';
+export type HealthSource = 'apple_health';
 
 /** Corrida lida da saúde do celular, antes de virar atividade no Firestore. */
 export type ImportedRun = {
@@ -21,8 +14,8 @@ export type ImportedRun = {
   durationS: number;
   distanceM: number | null;
   calories: number | null;
+  /** Vazio quando a corrida não tem percurso (ex.: Garmin pelo Apple Saúde, esteira). */
   route: Point[];
-  routeStatus: RouteStatus;
 };
 
 /** Treino gravado por um relógio ou outro app, só com o que a conta das calorias do dia usa. */
@@ -32,14 +25,13 @@ export type HealthWorkout = { startAt: Date; durationS: number; calories: number
 export type HealthNeed = HealthPart | 'workouts';
 
 /** `no_access`: o iPhone tem o Apple Saúde, mas este app foi instalado com uma assinatura que não pode ler nada dele. */
-export type HealthAvailability = 'available' | 'unavailable' | 'needs_update' | 'no_access';
+export type HealthAvailability = 'available' | 'unavailable' | 'no_access';
 
 export interface HealthService {
   readonly source: HealthSource | null;
   availability(): Promise<HealthAvailability>;
   /**
-   * Abre a tela de permissão do próprio Apple Saúde ou Health Connect e devolve o que a pessoa liberou.
-   * No iPhone não dá para saber: volta tudo o que foi pedido.
+   * Abre a tela de permissão do próprio Apple Saúde. A Apple não diz o que a pessoa liberou: volta tudo o que foi pedido.
    * Falha quando o app foi instalado sem acesso ao Apple Saúde.
    */
   requestAccess(needs: HealthNeed[]): Promise<HealthNeed[]>;
@@ -51,6 +43,4 @@ export interface HealthService {
   open(): Promise<void>;
   /** Corridas dos últimos `days` dias, da mais nova para a mais antiga. */
   readRecentRuns(days: number): Promise<ImportedRun[]>;
-  /** Android: abre a autorização do percurso de uma corrida gravada por outro app. */
-  requestRoute(run: ImportedRun): Promise<Point[]>;
 }

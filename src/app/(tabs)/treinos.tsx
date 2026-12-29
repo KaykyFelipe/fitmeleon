@@ -27,6 +27,7 @@ import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
 import { withCalories } from '@/lib/steps/daily';
+import { HEALTH_APP } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
 import { demoSteps, useDemo } from '@/profile/demo';
@@ -246,7 +247,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
                 modality={sport}
                 width={width}
                 onOpen={last && (() => router.push({ pathname: '/atividade/[id]', params: { id: last.id } }))}
-                onConnect={link === null ? () => void connect() : undefined}
+                onConnect={HEALTH_APP && link === null ? () => void connect() : undefined}
               />
             </View>
 

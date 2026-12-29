@@ -1,15 +1,15 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Platform, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { noAccessText } from '@/components/health/no-access';
 import { RouteOverview } from '@/components/map/run-map';
 import { Pressable } from '@/components/pressable';
 import { ScreenHeader } from '@/components/profile/screen-header';
-import { notify } from '@/components/toast';
 import { formatDate, formatDistance, formatDuration, formatPace } from '@/lib/format';
 import { health, type ImportedRun } from '@/lib/health';
+import { SOURCE } from '@/lib/steps/device';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 type State =
@@ -22,11 +22,10 @@ type State =
   | { kind: 'loaded'; runs: ImportedRun[] };
 
 const DAYS = 30;
-const SOURCE_NAME = Platform.OS === 'ios' ? 'Apple Saúde' : 'Health Connect';
 
 /**
- * Prova da saúde (etapa 1): lê as corridas recentes do celular com o percurso.
- * Pronto quando uma corrida real aparece com mapa num iPhone e num Android.
+ * Prova da saúde (etapa 1): lê as corridas recentes do Apple Saúde com o percurso.
+ * Pronto quando uma corrida real aparece com mapa num iPhone.
  * Nada é salvo no Firebase nem publicado: a tela só lê e mostra.
  */
 export default function ProvaSaudeScreen() {
@@ -44,13 +43,9 @@ export default function ProvaSaudeScreen() {
           kind: 'unavailable',
           message:
             Platform.OS === 'web'
-              ? 'A saúde do celular não existe no navegador. Abra o app de desenvolvimento num iPhone ou Android.'
-              : `O ${SOURCE_NAME} não está disponível neste aparelho.`,
+              ? 'A saúde do celular não existe no navegador. Abra o app de desenvolvimento num iPhone.'
+              : 'As corridas com percurso só chegam pelo iPhone.',
         });
-        return;
-      }
-      if (availability === 'needs_update') {
-        setState({ kind: 'unavailable', message: 'Atualize o Health Connect pela Play Store e tente de novo.' });
         return;
       }
       if (availability === 'no_access') return setState({ kind: 'no_access' });
@@ -58,26 +53,6 @@ export default function ProvaSaudeScreen() {
       setState({ kind: 'loaded', runs: await health.readRecentRuns(DAYS) });
     } catch (e) {
       setState({ kind: /entitlement/i.test(String(e)) ? 'no_access' : 'error' });
-    }
-  };
-
-  const showRoute = async (run: ImportedRun) => {
-    try {
-      const route = await health.requestRoute(run);
-      setState((prev) =>
-        prev.kind !== 'loaded'
-          ? prev
-          : {
-              kind: 'loaded',
-              runs: prev.runs.map((r) =>
-                r.externalId === run.externalId
-                  ? { ...r, route, routeStatus: route.length > 1 ? 'data' : 'none' }
-                  : r,
-              ),
-            },
-      );
-    } catch {
-      notify('Não deu para ler o percurso. Tente de novo', { bad: true });
     }
   };
 
@@ -93,7 +68,7 @@ export default function ProvaSaudeScreen() {
         {(state.kind === 'idle' || state.kind === 'error' || state.kind === 'unavailable') && (
           <Pressable style={styles.primary} onPress={connect} accessibilityRole="button">
             <Text style={styles.primaryText}>
-              {state.kind === 'idle' ? `Conectar ao ${SOURCE_NAME}` : 'Tentar de novo'}
+              {state.kind === 'idle' ? `Conectar ao ${SOURCE}` : 'Tentar de novo'}
             </Text>
           </Pressable>
         )}
@@ -101,10 +76,10 @@ export default function ProvaSaudeScreen() {
         {state.kind === 'loading' && <ActivityIndicator color={colors.action} style={styles.loading} />}
 
         {state.kind === 'unavailable' && <Notice icon="cellphone-off" text={state.message} />}
-        {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Não deu para ler o ${SOURCE_NAME} agora. Tente de novo em instantes.`} />}
+        {state.kind === 'error' && <Notice icon="alert-circle-outline" text={`Não deu para ler o ${SOURCE} agora. Tente de novo em instantes.`} />}
         {state.kind === 'no_access' && (
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Esta instalação não lê o {SOURCE_NAME}</Text>
+            <Text style={styles.cardTitle}>Esta instalação não lê o {SOURCE}</Text>
             {noAccessText(false).map((text) => (
               <Text key={text} style={styles.secondary}>
                 {text}
@@ -117,25 +92,18 @@ export default function ProvaSaudeScreen() {
           <View style={styles.card}>
             <Text style={styles.cardTitle}>Nenhum dado recebido</Text>
             <Text style={styles.secondary}>
-              {Platform.OS === 'ios'
-                ? 'Não chegou nenhuma corrida. A Apple não avisa o app quando a leitura é negada: confira em Saúde → Compartilhamento → Apps → Fitmeleon se a leitura de treinos e percursos está ligada.'
-                : 'Não chegou nenhuma corrida dos últimos 30 dias. Confira as permissões do Fitmeleon no Health Connect.'}
+              Não chegou nenhuma corrida. A Apple não avisa o app quando a leitura é negada: confira em Saúde → Compartilhamento → Apps → Fitmeleon se a leitura de treinos e percursos está ligada.
             </Text>
             <Pressable
               style={styles.secondaryButton}
               accessibilityRole="button"
-              onPress={() =>
-                Platform.OS === 'ios'
-                  ? Linking.openURL('x-apple-health://')
-                  : import('react-native-health-connect').then((hc) => hc.openHealthConnectSettings())
-              }>
-              <Text style={styles.secondaryButtonText}>Abrir o {SOURCE_NAME}</Text>
+              onPress={() => void health.open().catch(() => {})}>
+              <Text style={styles.secondaryButtonText}>Abrir o {SOURCE}</Text>
             </Pressable>
           </View>
         )}
 
-        {state.kind === 'loaded' &&
-          state.runs.map((run) => <RunCard key={run.externalId} run={run} onShowRoute={() => showRoute(run)} />)}
+        {state.kind === 'loaded' && state.runs.map((run) => <RunCard key={run.externalId} run={run} />)}
 
         {state.kind === 'loaded' && state.runs.length > 0 && (
           <Pressable style={styles.secondaryButton} onPress={connect} accessibilityRole="button">
@@ -147,7 +115,7 @@ export default function ProvaSaudeScreen() {
   );
 }
 
-function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => void }) {
+function RunCard({ run }: { run: ImportedRun }) {
   const { modalities } = useTheme();
   const styles = useStyles();
   return (
@@ -164,18 +132,13 @@ function RunCard({ run, onShowRoute }: { run: ImportedRun; onShowRoute: () => vo
         <Stat label="Tempo" value={formatDuration(run.durationS)} />
       </View>
 
-      {run.routeStatus === 'data' && (
+      {run.route.length > 0 ? (
         <View style={styles.route}>
           <RouteOverview segments={[run.route]} color={modalities.run.color} label="Mapa do percurso" />
         </View>
+      ) : (
+        <Text style={styles.secondary}>Esta corrida chegou sem percurso.</Text>
       )}
-      {run.routeStatus === 'consent_required' && (
-        <Pressable style={styles.routeButton} onPress={onShowRoute} accessibilityRole="button">
-          <MaterialCommunityIcons name="map-marker-path" size={20} color={modalities.run.color} />
-          <Text style={styles.routeButtonText}>Mostrar percurso</Text>
-        </Pressable>
-      )}
-      {run.routeStatus === 'none' && <Text style={styles.secondary}>Esta corrida chegou sem percurso.</Text>}
     </View>
   );
 }
@@ -233,17 +196,6 @@ const useStyles = themed(({ colors, modalities }) => ({
   statValue: { fontFamily: fonts.number, fontSize: 20, color: colors.text },
   statLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
   route: { height: 200 },
-  routeButton: {
-    minHeight: MIN_TOUCH,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.cardBorder,
-  },
-  routeButtonText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: modalities.run.color },
   secondaryButton: {
     minHeight: MIN_TOUCH,
     borderRadius: MIN_TOUCH / 2,

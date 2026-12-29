@@ -42,7 +42,7 @@ export type Answers = {
   restrictions: string[];
   allergies: string[];
   notifications: boolean;
-  /** O que a pessoa liberou na tela do Apple Saúde ou do Health Connect. Nada é lido antes de a conta existir. */
+  /** O que a pessoa liberou na tela do Apple Saúde ou na do contador do celular. Nada é lido antes de a conta existir. */
   health: Asked | null;
 };
 

@@ -7,15 +7,10 @@ import { grantHealth, withdrawHealth, type HealthGrant } from '@/lib/consent';
 import { health, type HealthWorkout } from '@/lib/health';
 import { addDays } from '@/profile/stats';
 import { dayRange, phoneKeeps } from './daily';
-import { FIRST } from './device';
+import { FIRST, HEALTH_APP } from './device';
+import { phoneOnly, toLink, type HealthLink } from './link';
 import { phone } from './phone';
 import type { Asked, HealthPart, StepSource } from './types';
-
-/**
- * O que está ligado neste aparelho, para esta conta. Os números são lidos na hora e nunca saem do celular; no banco fica só o consentimento.
- * As calorias vêm sempre do Apple Saúde ou do Health Connect: o contador do aparelho não tem nenhuma.
- */
-export type HealthLink = { steps: StepSource | null; calories: boolean; consentId: string | null };
 
 type State = { uid: string | undefined; link: HealthLink | null | undefined };
 let state: State = { uid: undefined, link: undefined };
@@ -26,23 +21,16 @@ const show = (next: State) => {
 };
 
 const key = (uid: string | undefined) => `fitmeleon.passos.${uid ?? 'aparelho'}`;
-const toLink = (text: string | null): HealthLink | null => {
-  try {
-    const saved = JSON.parse(text ?? 'null');
-    const steps = saved?.steps === 'health' || saved?.steps === 'phone' ? saved.steps : null;
-    const calories = saved?.calories === true;
-    return steps || calories ? { steps, calories, consentId: typeof saved.consentId === 'string' ? saved.consentId : null } : null;
-  } catch {
-    return null;
-  }
-};
 
 async function load(uid: string | undefined) {
   if (state.uid === uid && state.link !== undefined) return;
   show({ uid, link: undefined });
-  const link = toLink(await AsyncStorage.getItem(key(uid)).catch(() => null));
+  const saved = toLink(await AsyncStorage.getItem(key(uid)).catch(() => null));
   if (state.uid !== uid || state.link !== undefined) return;
-  show({ uid, link });
+  const link = saved && !HEALTH_APP ? phoneOnly(saved) : saved;
+  // O app deixou de ler uma fonte que estava ligada: a autorização dela é encerrada, e o cartão volta a convidar.
+  if (saved && link && link !== saved) narrow(uid, saved, link);
+  else show({ uid, link });
   if (link?.steps === 'phone') phone.count().catch(() => {});
 }
 
@@ -70,7 +58,7 @@ export async function stepSources() {
   return { health: can, phone: counts };
 }
 
-/** Abre a tela do próprio celular: a do Apple Saúde, a do Health Connect ou a permissão do contador. Nada é lido aqui. `null`: nenhuma serve neste aparelho. */
+/** Abre a tela do próprio celular: a do Apple Saúde ou a permissão do contador. Nada é lido aqui. `null`: nenhuma serve neste aparelho. */
 export async function ask(parts: HealthPart[], sources = FIRST): Promise<Asked | null> {
   const can = await stepSources();
   for (const source of sources) {
@@ -123,11 +111,14 @@ export async function connect(uid: string | undefined, parts: HealthPart[], sour
   return { outcome: 'on', source };
 }
 
-/** Para de ler na hora e registra a retirada. O que continua ligado ganha um registro novo, que sobe quando houver internet. */
+/** Para de ler na hora e registra a retirada. */
 export function disconnect(uid: string | undefined, part: HealthPart) {
   const before = linkOf(uid);
-  if (!before) return;
-  const next = part === 'steps' ? { ...before, steps: null } : { ...before, calories: false };
+  if (before) narrow(uid, before, part === 'steps' ? { ...before, steps: null } : { ...before, calories: false });
+}
+
+/** O que continua ligado ganha um registro novo, que sobe quando houver internet. */
+function narrow(uid: string | undefined, before: HealthLink, next: HealthLink) {
   if (!next.steps && !next.calories) return change(uid, before, null);
   const grant = uid ? grantHealth(uid, grantOf(next)) : null;
   grant?.saved.catch(() => {});
@@ -182,7 +173,7 @@ export function useDaySteps(link: HealthLink | null | undefined, day: Date): num
   return read && read.source === source && read.at === at ? read.steps : undefined;
 }
 
-/** Quanto para trás ler: o dia mais antigo que a aba costuma mostrar e os 30 com que ele é comparado. O Health Connect só entrega 30. */
+/** Quanto para trás ler: o dia mais antigo que a aba costuma mostrar e os 30 com que ele é comparado. */
 const WORKOUT_DAYS = 60;
 const NONE: HealthWorkout[] = [];
 
