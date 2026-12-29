@@ -231,6 +231,8 @@
 | 29/12/2026 | Menu lateral aprovado em desenho e **ainda não feito no app**: a foto no canto do Início abre a cauda do camaleão em neon, com Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações. Também abre deslizando da esquerda para a direita. O desenho está em `docs/desenhos/menu-lateral.html`. | Cliente |
 | 29/12/2026 | Tela Conexões aprovada em desenho e **ainda não feita no app**: cabos de neon ligam cada fonte à logo. O cartão de cima muda com o celular: Apple Saúde no iPhone, Samsung Health no Samsung e o contador de passos nos demais. Embaixo, Strava, Garmin Connect e importar do Hevy. O desenho está em `docs/desenhos/conexoes.html`. | Cliente |
 | 29/12/2026 | Conexões, limites a respeitar: o Strava só deixa mostrar os dados dele para a própria pessoa, então esses treinos não vão para o feed nem para o Ranking; o Garmin depende de aprovação como empresa; o Hevy entra pelo arquivo exportado; o Samsung Health continua chegando pelo Health Connect. Começar pelo cartão do celular e pelo Hevy. | Proposta do desenvolvimento |
+| 29/12/2026 | Ranking por sequência, em desenho e **ainda não feito no app**: pódio de anilhas com os três primeiros, o camaleão em cima do primeiro e, do quarto em diante, só posição, foto, nome e número. O desenho está em `docs/desenhos/ranking.html`. | Cliente |
+| 29/12/2026 | Ranking, regras: abas Seguindo e Geral; no empate, fica na frente quem tem o maior recorde; as anilhas mostram as cores dos últimos treinos, e a altura vem da colocação. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
