@@ -6,7 +6,7 @@ import {
 } from 'firebase/firestore';
 
 import { badgeOf, PLANS, type Badge, type Plan } from '../src/profile/badge.ts';
-import { CYCLES, daysAgo, startOfDay, weeks, type Cycle } from './contas.ts';
+import { CYCLES, daysAgo, groupReports, startOfDay, weeks, type Cycle } from './contas.ts';
 
 export let auth: Auth;
 let db: Firestore;
@@ -83,20 +83,32 @@ export function readOverview(now: Date) {
 }
 
 export type Subscription = { plan: Plan; cycle: Cycle; startedAt: Date | null; until: Date | null };
-export type Person = { id: string; name: string; username: string; photo: string | null; badge: Badge | null; since: Date | null; subscription: Subscription | null; firstAt: Date | null; lastAt: Date | null; device: string };
+/** `until` nulo: sem prazo. */
+export type Suspension = { until: Date | null; again: boolean; reason: string; at: Date | null };
+export type Person = { id: string; name: string; username: string; photo: string | null; badge: Badge | null; since: Date | null; subscription: Subscription | null; suspension: Suspension | null; firstAt: Date | null; lastAt: Date | null; device: string };
 
 const toSubscription = (d: DocumentData): Subscription => ({ plan: d.plan === 'pro' ? 'pro' : 'plus', cycle: d.cycle in CYCLES ? d.cycle : 'custom', startedAt: date(d.startedAt), until: date(d.until) });
 export const isActive = (s: Subscription, now: Date) => !s.until || s.until > now;
+
+/** No banco, "sem prazo" é uma data que não chega. */
+const NEVER = Timestamp.fromDate(new Date(Date.UTC(9999, 0, 1)));
+function toSuspension(d: DocumentData | undefined): Suspension | null {
+  const until = date(d?.until);
+  if (!d || !until || until <= new Date()) return null;
+  return { until: until.getFullYear() > 9000 ? null : until, again: d.again === true, reason: text(d.reason), at: date(d.at) };
+}
 
 const OUR_FILES = 'https://firebasestorage.googleapis.com/';
 const SYSTEMS: Record<string, string> = { ios: 'iPhone', android: 'Android', web: 'Navegador' };
 
 async function toPerson(id: string, d: DocumentData | undefined, plan?: DocumentData): Promise<Person> {
-  const [sub, use] = await Promise.all([plan ?? getDoc(doc(db, 'subscriptions', id)).then((s) => s.data()), getDoc(doc(db, 'usage', id)).then((s) => s.data())]);
+  const read = (path: string) => getDoc(doc(db, path, id)).then((s) => s.data());
+  // Sem as regras novas, ninguém está suspenso, e o resto da ficha abre.
+  const [sub, use, ban] = await Promise.all([plan ?? read('subscriptions'), read('usage'), read('suspensions').catch(() => undefined)]);
   const photo = text(d?.photoUrl);
   return {
     id, name: text(d?.name) || 'Sem perfil', username: text(d?.username), photo: photo.startsWith(OUR_FILES) ? photo : null, badge: badgeOf(d, Date.now()), since: date(d?.createdAt),
-    subscription: sub ? toSubscription(sub) : null, firstAt: date(use?.firstAt), lastAt: date(use?.lastAt),
+    subscription: sub ? toSubscription(sub) : null, suspension: toSuspension(ban), firstAt: date(use?.firstAt), lastAt: date(use?.lastAt),
     device: use ? [SYSTEMS[text(use.platform)], text(use.version)].filter(Boolean).join(', versão ') : '',
   };
 }
@@ -110,6 +122,69 @@ export async function readSubscribers(): Promise<Person[]> {
     found.forEach((d) => names.set(d.id, d.data()));
   }
   return Promise.all(subs.map((s) => toPerson(s.id, names.get(s.id), s.data())));
+}
+
+/** Pelo código da conta, tenha ela perfil ou não. */
+const readPerson = async (id: string) => toPerson(id, (await getDoc(doc(db, 'users', id))).data());
+
+export type Report = { id: string; postId: string; commentId: string; authorId: string; reporterId: string; reason: string; at: Date | null; outcome: '' | 'kept' | 'suspended' };
+const reports = () => collection(db, 'reports');
+const toReport = (id: string, d: DocumentData): Report => ({
+  id, postId: text(d.postId), commentId: text(d.commentId), authorId: text(d.authorId), reporterId: text(d.reporterId), reason: text(d.reason) || 'Sem motivo', at: date(d.createdAt),
+  outcome: d.status !== 'closed' ? '' : d.outcome === 'suspended' ? 'suspended' : 'kept',
+});
+
+/** O que foi denunciado, como está agora. */
+export type Content = { authorId: string; text: string; type: string; place: string; at: Date | null; followersOnly: boolean; media: { url: string; video: string }[] };
+/** Uma denúncia ou várias do mesmo post. `content` nulo: a pessoa já apagou. */
+export type Case = { reports: Report[]; content: Content | null; author: Person };
+
+const TYPES: Record<string, string> = { free: 'Post', meal: 'Refeição', gym: 'Musculação', run: 'Corrida', crossfit: 'Crossfit', home: 'Treino em casa', sport: 'Esporte', progress: 'Progresso' };
+const ours = (v: unknown) => (text(v).startsWith(OUR_FILES) ? text(v) : '');
+
+async function readContent({ postId, commentId }: Report): Promise<Content | null> {
+  const post = doc(db, 'posts', postId);
+  const d = (await getDoc(commentId ? doc(post, 'comments', commentId) : post)).data();
+  if (!d) return null;
+  const media = Array.isArray(d.media) ? (d.media as DocumentData[]) : [];
+  return {
+    authorId: text(d.authorId), text: text(d.text), type: commentId ? 'Comentário' : (TYPES[text(d.type)] ?? 'Post'), place: text(d.place), at: date(d.createdAt), followersOnly: d.visibility === 'followers',
+    media: media.map((m) => ({ url: ours(m.url), video: ours(m.video?.url) })).filter((m) => m.url),
+  };
+}
+
+export async function readCases(open: boolean): Promise<Case[]> {
+  // As fechadas vêm das 300 mais novas: juntar a situação com a ordem pediria um índice.
+  const found = await getDocs(open ? query(reports(), where('status', '==', 'open'), limit(300)) : query(reports(), orderBy('createdAt', 'desc'), limit(300)));
+  const groups = groupReports(found.docs.map((d) => toReport(d.id, d.data())).filter((r) => r.postId && (open || r.outcome)));
+  const people = new Map<string, Promise<Person>>();
+  const person = (id: string) => people.get(id) ?? people.set(id, readPerson(id)).get(id)!;
+  return Promise.all(
+    groups.slice(0, 60).map(async (list) => {
+      const content = await readContent(list[0]);
+      return { reports: list, content, author: await person(content?.authorId || list[0].authorId) };
+    }),
+  );
+}
+
+/** Quem denunciou, e o que já houve com a conta denunciada. */
+export async function readCase(c: Case) {
+  const [reporters, against, past] = await Promise.all([
+    Promise.all([...new Set(c.reports.map((r) => r.reporterId))].slice(0, 30).map(readPerson)),
+    getDocs(query(reports(), where('authorId', '==', c.author.id), limit(300))),
+    getDocs(query(collection(db, 'panelLog'), where('target', '==', c.author.id), limit(50))),
+  ]);
+  return {
+    reporters: new Map(reporters.map((p) => [p.id, p])),
+    received: against.size,
+    past: past.docs.map((d) => toEntry(d.data())).sort((a, b) => (b.at?.getTime() ?? 0) - (a.at?.getTime() ?? 0)),
+  };
+}
+
+export async function readSuspended(): Promise<Person[]> {
+  const found = await getDocs(query(collection(db, 'suspensions'), where('until', '>', Timestamp.now()), limit(200)));
+  const all = await Promise.all(found.docs.map((d) => readPerson(d.id).then((p) => (p.name === 'Sem perfil' ? { ...p, name: text(d.data().name) || p.name } : p))));
+  return all.sort((a, b) => (b.suspension?.at?.getTime() ?? 0) - (a.suspension?.at?.getTime() ?? 0));
 }
 
 export type Group = 'recent' | 'plan' | 'owner';
@@ -127,7 +202,7 @@ export async function readPeople(group: Group, search: string, most = 40): Promi
 }
 
 export type Who = { uid: string; name: string };
-const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads', target: { id: string; name: string } | null, detail: string) =>
+const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads' | 'suspend' | 'restore' | 'report', target: { id: string; name: string } | null, detail: string) =>
   batch.set(doc(collection(db, 'panelLog')), { by: by.uid, byName: by.name.slice(0, 80), at: serverTimestamp(), action, target: target?.id ?? null, targetName: (target?.name ?? '').slice(0, 80), detail });
 
 const br = (d: Date) => d.toLocaleDateString('pt-BR');
@@ -150,6 +225,45 @@ export async function removePlan(by: Who, to: Person) {
   await batch.commit();
 }
 
+const close = (batch: WriteBatch, by: Who, list: Report[], outcome: 'kept' | 'suspended') =>
+  list.filter((r) => !r.outcome).forEach((r) => batch.update(doc(db, 'reports', r.id), { status: 'closed', outcome, closedBy: by.uid, closedAt: serverTimestamp() }));
+
+/** As marcas de aparelho e de e-mail são da suspensão de antes: o app da pessoa refaz as que ainda valerem. */
+async function dropMarks(batch: WriteBatch, uid: string) {
+  (await getDocs(query(collection(db, 'suspendedMarks'), where('uid', '==', uid), limit(20)))).forEach((d) => batch.delete(d.ref));
+}
+
+/** A suspensão, a cópia no perfil, a saída do Ranking, as denúncias dela e o registro entram juntos, ou nada entra. */
+export async function suspend(by: Who, to: Person, { until, again, reason }: Pick<Suspension, 'until' | 'again' | 'reason'>) {
+  const batch = writeBatch(db);
+  const end = until ? Timestamp.fromDate(until) : NEVER;
+  const [profile, open] = await Promise.all([getDoc(doc(db, 'users', to.id)), getDocs(query(reports(), where('authorId', '==', to.id), limit(300))), dropMarks(batch, to.id)]);
+  batch.set(doc(db, 'suspensions', to.id), { until: end, again, reason, name: to.name.slice(0, 80), by: by.uid, at: serverTimestamp() });
+  if (profile.exists()) batch.update(profile.ref, { suspendedUntil: end });
+  batch.delete(doc(db, 'ranking', to.id));
+  close(batch, by, open.docs.map((d) => toReport(d.id, d.data())), 'suspended');
+  note(batch, by, 'suspend', to, `Suspensa ${until ? `até ${br(until)}` : 'sem prazo'}, ${again ? 'pode' : 'não pode'} criar outra conta. ${reason}`.slice(0, 200));
+  await batch.commit();
+}
+
+export async function restore(by: Who, to: Person) {
+  const batch = writeBatch(db);
+  await dropMarks(batch, to.id);
+  batch.delete(doc(db, 'suspensions', to.id));
+  const profile = await getDoc(doc(db, 'users', to.id));
+  if (profile.exists()) batch.update(profile.ref, { suspendedUntil: deleteField() });
+  note(batch, by, 'restore', to, 'Conta reativada');
+  await batch.commit();
+}
+
+/** Nada de errado: as denúncias daquele post fecham, e a conta segue como está. */
+export async function dismiss(by: Who, c: Case) {
+  const batch = writeBatch(db);
+  close(batch, by, c.reports, 'kept');
+  note(batch, by, 'report', c.author, `Denúncia arquivada: ${c.reports[0].reason}`);
+  await batch.commit();
+}
+
 export async function saveDownloads(by: Who, ios: number, android: number) {
   const batch = writeBatch(db);
   batch.set(doc(db, 'panel', 'downloads'), { ios, android, by: by.uid, at: serverTimestamp() });
@@ -157,8 +271,9 @@ export async function saveDownloads(by: Who, ios: number, android: number) {
   await batch.commit();
 }
 
+const toEntry = (d: DocumentData): Entry => ({ byName: text(d.byName), at: date(d.at), targetName: text(d.targetName), detail: text(d.detail) });
 export type Entry = { byName: string; at: Date | null; targetName: string; detail: string };
 export async function readLog(): Promise<Entry[]> {
   const found = await getDocs(query(collection(db, 'panelLog'), orderBy('at', 'desc'), limit(100)));
-  return found.docs.map((d) => ({ byName: text(d.data().byName), at: date(d.data().at), targetName: text(d.data().targetName), detail: text(d.data().detail) }));
+  return found.docs.map((d) => toEntry(d.data()));
 }

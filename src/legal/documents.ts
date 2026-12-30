@@ -3,7 +3,7 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-30';
+export const LEGAL_VERSION = '2026-12-30b';
 export const LEGAL_DATE = '30 de dezembro de 2026';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
@@ -113,6 +113,8 @@ export const PRIVACY: LegalDocument = {
         'Saúde: passos, treinos, percursos, distância e calorias do Apple Saúde, no iPhone, e os passos do contador do próprio celular, só se você conectar.',
         'Uso do app: o primeiro e o último dia em que você abriu, se foi no iPhone ou no Android e a versão do app.',
         'Plano: se você tem o Fitmeleon Plus ou o Fitmeleon PRO, desde quando e até quando.',
+        'Denúncias: o post ou comentário denunciado, quem o publicou, quem denunciou, o motivo e o que foi decidido.',
+        'Suspensão, só se a sua conta for suspensa: o motivo, o prazo e se você pode criar outra conta. Se não puder, guardamos também um código feito a partir do seu e-mail e outro que identifica o seu aparelho. Contas que não foram suspensas não têm esses códigos.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
       ],
     },
@@ -123,6 +125,7 @@ export const PRIVACY: LegalDocument = {
         'Para saber quantas pessoas usam o app e cuidar dos planos.',
         'Para montar o Ranking, que compara as sequências de treino de quem usa o app.',
         'Para proteger o app e as pessoas contra fraude e abuso e para cumprir obrigações da lei.',
+        'Para analisar denúncias, suspender contas que descumprem os Termos de Uso e impedir que quem não pode criar outra conta volte com o mesmo e-mail ou o mesmo aparelho.',
         'Não vendemos seus dados e não usamos dados de saúde em anúncios.',
       ],
     },
@@ -143,6 +146,8 @@ export const PRIVACY: LegalDocument = {
         'Para sair do Ranking, desligue Aparecer no Ranking, em Configurações. Seus dados saem dele na hora, e você não volta a menos que ligue de novo.',
         'Se você ainda não salvou um perfil, no Ranking, nos posts e nos comentários aparece o primeiro nome que você informou no cadastro.',
         'Quem administra o Fitmeleon vê, em um painel fechado, o uso do app e o plano de cada conta. Dados de saúde e do corpo não aparecem nele. O selo ao lado do nome, que mostra quem tem um plano, aparece para quem tem conta no app.',
+        'Quando um post ou comentário é denunciado, quem administra o Fitmeleon pode ver esse conteúdo, mesmo que ele seja só para seguidores, e também quem denunciou e o motivo. O app não mostra à pessoa denunciada quem fez a denúncia.',
+        'Se a sua conta for suspensa, só você e quem administra o Fitmeleon veem o motivo. Seus posts, seus comentários e seu lugar no Ranking deixam de aparecer para as outras pessoas durante a suspensão.',
         'Fotos e vídeos de posts podem ser abertos por qualquer pessoa com conta que tenha o link direto do arquivo.',
         'O percurso inteiro das suas atividades só aparece para você. Em atividades publicadas, o mapa esconde o começo e o fim.',
       ],
@@ -159,6 +164,7 @@ export const PRIVACY: LegalDocument = {
       title: '7. Por quanto tempo',
       paragraphs: [
         'Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, apagamos os dados, menos os que a lei mandar guardar. Os dados do corpo saem com a conta ou quando você retira a autorização.',
+        `Os registros de denúncias e de suspensão podem continuar guardados depois que a conta é excluída, para a segurança do app. Os códigos do e-mail e do aparelho valem enquanto durar a suspensão e são apagados se a conta for reativada. Você pode pedir a revisão da suspensão ou a remoção desses registros pelo ${CONTACT}.`,
       ],
     },
     {

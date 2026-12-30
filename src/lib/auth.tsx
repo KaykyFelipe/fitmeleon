@@ -13,11 +13,12 @@ import {
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import { eraseAccount } from '@/profile/erase';
-import { codeOf } from './account';
+import { codeOf, HELD } from './account';
 import { watchTerms, type TermsStatus } from './consent';
 import { firebase, isFirebaseConfigured } from './firebase';
 import { apple } from './login/apple';
 import { google } from './login/google';
+import { isDeviceHeld, isHeld, watchSuspension, type Suspension } from './suspension';
 
 type AuthState = {
   /** Ainda descobrindo se há sessão salva. */
@@ -27,6 +28,8 @@ type AuthState = {
   terms: TermsStatus;
   /** Tem conta, mas ainda não fez o cadastro: entrou com o Google ou a Apple sem ter conta, ou parou no meio. */
   newcomer: boolean;
+  /** Suspensa pelos donos do app: só a tela do aviso abre. */
+  suspension: Suspension | null;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (email: string, password: string) => Promise<void>;
   /** Com o Google ou a Apple. Quem desiste no meio não recebe erro. Diz se a conta nasceu agora. */
@@ -55,6 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [termsOf, setTermsOf] = useState<{ uid: string; status: TermsStatus; newcomer: boolean } | null>(null);
   /** Os consentimentos saem um instante antes da conta: sem isto, a tela de aceite apareceria no meio. */
   const [erasing, setErasing] = useState(false);
+  const [suspended, setSuspended] = useState<{ uid: string; value: Suspension | null } | null>(null);
   const uid = user?.uid;
 
   useEffect(() => {
@@ -70,6 +74,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return watchTerms(uid, (status, newcomer) => setTermsOf({ uid, status, newcomer }));
   }, [uid]);
 
+  useEffect(() => {
+    if (!user) return;
+    return watchSuspension(user, (value) => setSuspended({ uid: user.uid, value }));
+  }, [user]);
+
   // O aceite de uma conta nunca vale para outra.
   const mine = termsOf?.uid === uid ? termsOf : null;
   const value: AuthState = {
@@ -77,15 +86,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     terms: erasing ? 'accepted' : (mine?.status ?? 'loading'),
     newcomer: !erasing && mine !== null && mine.newcomer && mine.status !== 'accepted',
+    suspension: suspended?.uid === uid ? (suspended?.value ?? null) : null,
     signIn: async (email, password) => {
       await signInWithEmailAndPassword(firebase().auth, email.trim(), password);
     },
     signUp: async (email, password) => {
-      await createUserWithEmailAndPassword(firebase().auth, email.trim(), password);
+      if (await isDeviceHeld()) throw held();
+      await refuseHeld((await createUserWithEmailAndPassword(firebase().auth, email.trim(), password)).user);
     },
     signInWith: async (which) => {
       const entered = await logins[which].signIn(firebase().auth);
-      return entered !== null && getAdditionalUserInfo(entered)?.isNewUser === true;
+      const born = entered !== null && getAdditionalUserInfo(entered)?.isNewUser === true;
+      if (born) await refuseHeld(entered.user);
+      return born;
     },
     sendPasswordLink: async (email) => {
       try {
@@ -124,6 +137,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+const held = () => Object.assign(new Error('Conta suspensa neste aparelho.'), { code: HELD });
+/** Quem foi suspenso sem poder criar outra: a conta que acabou de nascer sai na hora. As que já existiam no aparelho entram normalmente. */
+async function refuseHeld(user: User) {
+  if (!(await isHeld(user))) return;
+  await user.delete().catch(() => firebaseSignOut(firebase().auth));
+  throw held();
 }
 
 /** A conta tem senha, ou só entra com o Google ou a Apple? */

@@ -7,7 +7,8 @@ import { GoogleMark } from '@/components/google-mark';
 import { Cta } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Pressable } from '@/components/pressable';
-import { authMessage, codeOf, MIN_PASSWORD } from '@/lib/account';
+import { notify } from '@/components/toast';
+import { authMessage, codeOf, HELD, MIN_PASSWORD } from '@/lib/account';
 import { logins, useAuth } from '@/lib/auth';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
@@ -47,7 +48,10 @@ export function AccountForm({ mode, color: given, onSubmit, onNew, onForgot }: P
     try {
       await action();
     } catch (e) {
-      setError(authMessage(codeOf(e), 'entrar', creating ? undefined : OTHERS));
+      const message = authMessage(codeOf(e), 'entrar', creating ? undefined : OTHERS);
+      setError(message);
+      // A conta chegou a nascer e a tela já mudou: o aviso aparece por cima.
+      if (codeOf(e) === HELD) notify(message);
     } finally {
       setBusy(false);
     }

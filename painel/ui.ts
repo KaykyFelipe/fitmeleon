@@ -30,6 +30,7 @@ function drawing(attrs: Record<string, string>, paths: Record<string, string>[])
 const ICONS = {
   home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   people: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.4-3.6 3-5.5 6.5-5.5s6.1 1.9 6.5 5.5M16 4.4a3.5 3.5 0 0 1 0 6.2M18 14.8c2 .7 3.2 2.5 3.5 5.2',
+  flag: 'M5 21V4.5M5 5c4.5-2.5 9.5 2.5 14 0v9.5c-4.5 2.5-9.5-2.5-14 0',
   plans: 'M12 3.5 14.6 9l6 .8-4.4 4.1 1.1 5.9L12 17l-5.3 2.8 1.1-5.9L3.4 9.8l6-.8z',
   log: 'M12 7.5V12l3 2M12 20.5a8.5 8.5 0 1 0-8.2-6.2M3.5 19v-4.8h4.8',
   search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
@@ -68,5 +69,6 @@ export function say(message: string) {
 
 export const n = (v: number) => v.toLocaleString('pt-BR');
 export const day = (d: Date | null) => (d ? d.toLocaleDateString('pt-BR') : '');
+export const dayTime = (d: Date | null) => (d ? d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 export const short = (d: Date) => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 export const codeOf = (e: unknown) => String((e as { code?: unknown } | null)?.code ?? '');

@@ -18,6 +18,7 @@ import { demo, useDemoFeed } from './demo';
 import { knowLikes, type Liked } from './likes';
 import { deleteMedia, uploadMedia, type LocalMedia } from './photos';
 import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Clip, type Comment, type Photo, type Post } from './post';
+import { useSuspended } from './suspended';
 
 const MAX_POSTS = 40;
 const MAX_MINE = 20;
@@ -101,8 +102,9 @@ const likedPost = (p: Post): Liked => ({ postId: p.id, likes: p.likes });
 
 export type Blocked = { id: string; name: string };
 
-/** Quem a pessoa bloqueou e quem a bloqueou: os dois lados somem. `mine` são os que ela pode desbloquear. */
+/** Quem a pessoa bloqueou, quem a bloqueou e quem está suspenso: todos somem. `mine` são os que ela pode desbloquear. */
 export function useBlocks(uid: string | undefined): { hidden: Set<string>; mine: Blocked[]; ready: boolean } {
+  const suspended = useSuspended(isDemo() ? undefined : uid);
   const [mine, setMine] = useState<{ uid: string; list: Blocked[] } | null>(null);
   const [others, setOthers] = useState<{ uid: string; list: string[] } | null>(null);
   useEffect(() => {
@@ -124,8 +126,8 @@ export function useBlocks(uid: string | undefined): { hidden: Set<string>; mine:
   return useMemo(() => {
     const ready = mine?.uid === uid && others?.uid === uid;
     const list = mine && ready ? mine.list : [];
-    return { hidden: new Set([...list.map((b) => b.id), ...(others && ready ? others.list : [])]), mine: list, ready };
-  }, [mine, others, uid]);
+    return { hidden: new Set([...list.map((b) => b.id), ...(others && ready ? others.list : []), ...[...suspended].filter((id) => id !== uid)]), mine: list, ready };
+  }, [mine, others, suspended, uid]);
 }
 
 /** Sem resposta do servidor até aqui, a busca conta como falha. */

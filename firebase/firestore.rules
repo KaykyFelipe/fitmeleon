@@ -14,6 +14,12 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    // Conta suspensa pelos donos: só lê o que é dela, e apaga. Nada novo entra.
+    function active() {
+      return signedIn()
+        && !(exists(doc('suspensions', request.auth.uid)) && get(doc('suspensions', request.auth.uid)).data.until > request.time);
+    }
+
     function doc(coll, id) {
       return /databases/$(database)/documents/$(coll)/$(id);
     }
@@ -26,6 +32,14 @@ service cloud.firestore {
         && request.auth.token.firebase.sign_in_provider == 'google.com'
         && request.time.toMillis() < (request.auth.token.auth_time + 43200) * 1000
         && exists(doc('owners', request.auth.uid));
+    }
+
+    function emailMark() {
+      return 'e_' + hashing.sha256(request.auth.token.get('email', '').lower()).toHexString().lower();
+    }
+    function emailHeld() {
+      let mark = doc('suspendedMarks', emailMark());
+      return exists(mark) && get(mark).data.uid != request.auth.uid && get(mark).data.until > request.time;
     }
 
     function changedOnly(fields) {
@@ -45,8 +59,7 @@ service cloud.firestore {
       return signedIn()
         && !blockedEitherWay(request.auth.uid, post.authorId)
         && (post.authorId == request.auth.uid
-            || post.visibility == 'public'
-            || followsAccepted(request.auth.uid, post.authorId));
+            || (active() && (post.visibility == 'public' || followsAccepted(request.auth.uid, post.authorId))));
     }
 
     function canSeeProfileDetails(uid) {
@@ -59,21 +72,24 @@ service cloud.firestore {
 
     // ---------- Perfis ----------
     match /users/{uid} {
-      allow read: if signedIn();
-      allow create: if isUser(uid)
+      allow read: if isUser(uid) || active();
+      allow create: if isUser(uid) && active()
         && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
         && request.resource.data.privateAccount is bool
-        && !request.resource.data.keys().hasAny(['vip', 'owner', 'plan', 'planUntil'])
+        && !request.resource.data.keys().hasAny(['vip', 'owner', 'plan', 'planUntil', 'suspendedUntil'])
         && validBio()
         && holdsName(request.resource.data.get('username', null));
       // Contadores e data de criação são do servidor; o selo e o plano, do painel dos donos. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
-      allow update: if isUser(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip', 'owner', 'plan', 'planUntil'])
+      allow update: if isUser(uid) && active()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip', 'owner', 'plan', 'planUntil', 'suspendedUntil'])
         && validBio()
         && (request.resource.data.get('username', null) == resource.data.get('username', null)
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
       // Os donos só mexem no selo, e ele nunca diz outra coisa: o de dono, só em quem está em `owners`; plano, igual ao de `subscriptions`.
       allow update: if isOwner() && changedOnly(['owner', 'plan', 'planUntil', 'vip']) && sealIsTrue();
+      // A cópia pública da suspensão, para os outros esconderem a conta: igual ao que está em `suspensions`.
+      allow update: if isOwner() && changedOnly(['suspendedUntil'])
+        && request.resource.data.get('suspendedUntil', null) == (existsAfter(doc('suspensions', uid)) ? getAfter(doc('suspensions', uid)).data.until : null);
       // O app acerta o próprio selo de dono ao abrir: só pode dizer o que a lista de donos diz.
       allow update: if isUser(uid) && changedOnly(['owner']) && request.resource.data.get('owner', false) == exists(doc('owners', uid));
       // Excluir a conta: o perfil só sai junto com o @.
@@ -151,7 +167,8 @@ service cloud.firestore {
       // Consentimentos: o dono cria e só pode registrar a retirada. Só saem com a conta, depois de o perfil e as respostas já terem saído.
       match /consents/{consentId} {
         allow read: if isUser(uid);
-        allow create: if isUser(uid) && request.resource.data.withdrawnAt == null;
+        // Sem o aceite, uma conta nova não abre: é aqui que o e-mail de quem não pode criar outra é barrado.
+        allow create: if isUser(uid) && request.resource.data.withdrawnAt == null && !emailHeld();
         allow update: if isUser(uid) && changedOnly(['withdrawnAt']) && resource.data.withdrawnAt == null;
         allow delete: if isUser(uid)
           && !exists(doc('users', uid))
@@ -192,7 +209,7 @@ service cloud.firestore {
       allow get: if true;
       allow list, update: if false;
       // Nasce e some junto com o que está no perfil: cada pessoa tem um só.
-      allow create: if signedIn()
+      allow create: if active()
         && request.resource.data.keys().hasOnly(['uid', 'at'])
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.at == request.time
@@ -205,7 +222,7 @@ service cloud.firestore {
     // id do documento: {seguidor}_{seguido}
     match /follows/{followId} {
       allow read: if signedIn();
-      allow create: if signedIn()
+      allow create: if active()
         && request.resource.data.followerId == request.auth.uid
         && followId == request.auth.uid + '_' + request.resource.data.followeeId
         && request.resource.data.followeeId != request.auth.uid
@@ -243,8 +260,9 @@ service cloud.firestore {
             && (resource == null || resource.data.private == false || followsAccepted(request.auth.uid, uid)));
       // Pessoas bloqueadas são filtradas no app nas listas.
       allow list: if signedIn() && resource.data.private == false;
-      allow create, update: if isUser(uid) && validRank(request.resource.data);
-      allow delete: if isUser(uid);
+      allow create, update: if isUser(uid) && active() && validRank(request.resource.data);
+      // Suspender tira a pessoa do Ranking.
+      allow delete: if isUser(uid) || (isOwner() && existsAfter(doc('suspensions', uid)));
     }
 
     // ---------- Posts ----------
@@ -347,13 +365,14 @@ service cloud.firestore {
               || (request.resource.data.commentCount == resource.data.commentCount - 1 && exists(comment) && !existsAfter(comment)));
       }
 
-      allow get: if canSeePost(resource.data);
+      // Os donos abrem um post pelo endereço, para conferir uma denúncia. A lista, não.
+      allow get: if canSeePost(resource.data) || isOwner();
       // Listas (Para você, perfil) só trazem posts públicos ou os da própria pessoa.
       // Posts "Só seguidores" chegam pela linha do tempo (users/{uid}/feed) e são lidos com get.
       // Pessoas bloqueadas são filtradas no app nas listas.
       allow list: if signedIn()
-        && (resource.data.visibility == 'public' || resource.data.authorId == request.auth.uid);
-      allow create: if signedIn()
+        && (resource.data.authorId == request.auth.uid || (resource.data.visibility == 'public' && active()));
+      allow create: if active()
         && request.resource.data.keys().hasOnly(['authorId', 'author', 'type', 'text', 'place', 'visibility', 'attachment', 'media',
           'likeCount', 'commentCount', 'lastComment', 'createdAt'])
         && request.resource.data.authorId == request.auth.uid
@@ -367,7 +386,7 @@ service cloud.firestore {
         && request.resource.data.lastComment == null
         && request.resource.data.createdAt == request.time;
       allow update: if signedIn()
-        && ((isUser(resource.data.authorId)
+        && ((isUser(resource.data.authorId) && active()
               && changedOnly(['text', 'place', 'visibility', 'media'])
               && validContent(request.resource.data))
             || ((canSeePost(resource.data) || removes('likeCount') || removes('commentCount')) && (countsLike() || countsComment())));
@@ -417,8 +436,9 @@ service cloud.firestore {
                   && exists(reply) && !existsAfter(reply) && get(reply).data.parentId == commentId));
         }
 
-        allow read: if canSeePost(post());
-        allow create: if signedIn()
+        allow get: if canSeePost(post()) || isOwner();
+        allow list: if canSeePost(post());
+        allow create: if active()
           && request.resource.data.keys().hasOnly(['authorId', 'name', 'text', 'createdAt', 'parentId', 'likeCount', 'replyCount', 'lastReply'])
           && request.resource.data.authorId == request.auth.uid
           && request.resource.data.name is string
@@ -516,6 +536,36 @@ service cloud.firestore {
       allow create, update: if isOwner() && exists(doc('users', uid)) && validPlan(request.resource.data);
       allow delete: if isOwner() || (isUser(uid) && !exists(doc('users', uid)));
     }
+    // Suspensões. Só os donos põem e tiram, e nunca em outro dono. A pessoa lê a dela, com o motivo.
+    match /suspensions/{uid} {
+      allow get: if isUser(uid) || isOwner();
+      allow list: if isOwner();
+      allow create, update: if isOwner() && !exists(doc('owners', uid))
+        && request.resource.data.keys().hasOnly(['until', 'again', 'reason', 'name', 'by', 'at'])
+        && request.resource.data.until is timestamp && request.resource.data.until > request.time
+        && request.resource.data.again is bool
+        && request.resource.data.reason is string && request.resource.data.reason.size() > 0 && request.resource.data.reason.size() <= 300
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if isOwner();
+    }
+    // Quem não pode criar outra conta deixa aqui a marca do aparelho (`d_`) e a do e-mail (`e_`), embaralhadas. Só a própria pessoa
+    // suspensa escreve, e a marca vale o mesmo tempo da suspensão.
+    match /suspendedMarks/{key} {
+      function mine() {
+        return get(doc('suspensions', request.auth.uid)).data;
+      }
+      allow get: if key.matches('^d_[0-9a-f]{64}$') || (signedIn() && key == emailMark()) || isOwner();
+      allow list, delete: if isOwner();
+      allow create, update: if signedIn() && !active()
+        && mine().again == false
+        && (key.matches('^d_[0-9a-f]{64}$') || key == emailMark())
+        && request.resource.data.keys().hasOnly(['uid', 'until', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.until == mine().until
+        && request.resource.data.at == request.time;
+    }
     // O que cada dono fez no painel. Escrito uma vez, não muda nem sai.
     match /panelLog/{entry} {
       allow read: if isOwner();
@@ -523,7 +573,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['by', 'byName', 'at', 'action', 'target', 'targetName', 'detail'])
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time
-        && request.resource.data.action in ['plan', 'remove', 'downloads']
+        && request.resource.data.action in ['plan', 'remove', 'downloads', 'suspend', 'restore', 'report']
         && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
         && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
         && request.resource.data.detail is string && request.resource.data.detail.size() <= 200;
@@ -561,11 +611,31 @@ service cloud.firestore {
       allow delete: if isUser(resource.data.blockerId);
     }
     match /reports/{reportId} {
+      // Quem denuncia não pode apontar a pessoa errada: vale quem escreveu.
+      function written() {
+        let r = request.resource.data;
+        return r.get('commentId', null) == null
+          ? get(doc('posts', r.postId)).data
+          : get(/databases/$(database)/documents/posts/$(r.postId)/comments/$(r.commentId)).data;
+      }
+      allow get: if false;
       allow list: if isOwner();
-      allow create: if signedIn()
+      allow create: if active()
+        && request.resource.data.keys().hasOnly(['postId', 'authorId', 'commentId', 'reporterId', 'reason', 'status', 'createdAt'])
         && request.resource.data.reporterId == request.auth.uid
-        && request.resource.data.status == 'open';
-      allow get, update, delete: if false;
+        && request.resource.data.status == 'open'
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 100
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.postId is string
+        && request.resource.data.authorId == written().authorId;
+      // Os donos só fecham: dizem o que decidiram, e o que foi denunciado não muda.
+      allow update: if isOwner()
+        && changedOnly(['status', 'outcome', 'closedBy', 'closedAt'])
+        && request.resource.data.status == 'closed'
+        && request.resource.data.outcome in ['kept', 'suspended']
+        && request.resource.data.closedBy == request.auth.uid
+        && request.resource.data.closedAt == request.time;
+      allow delete: if false;
     }
   }
 }

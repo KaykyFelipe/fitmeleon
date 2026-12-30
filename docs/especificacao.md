@@ -225,7 +225,15 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 
 **Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
 
-**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem quatro partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Planos** (quem tem Plus e PRO, e os vencidos) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
+**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem cinco partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Denúncias** (abertas, resolvidas e contas suspensas), **Planos** (quem tem Plus e PRO, e os vencidos) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
+
+**Denúncias:** as do mesmo post ou comentário aparecem juntas. Cada uma abre com o que foi publicado (texto, fotos e vídeos, local e hora), quem denunciou e por quê, e o que já houve com a conta. O dono arquiva ou suspende. O que a pessoa já apagou não dá mais para ver.
+
+**Suspensão:** por 7 dias, 30 dias, até uma data ou sem prazo, com um motivo que a pessoa lê. Também sai da ficha em Pessoas. Donos não podem ser suspensos.
+- **Na conta suspensa,** o app só mostra o aviso, com o prazo e o motivo, e as opções Pedir revisão, Sair e Excluir minha conta. As regras do banco recusam ler os outros e publicar.
+- **Para os outros,** os posts, comentários e o lugar no Ranking somem. Ao reativar, os posts voltam.
+- **Pode criar outra conta:** só aquela conta fica fechada.
+- **Não pode criar outra:** o app da pessoa deixa uma marca do e-mail e do aparelho, embaralhadas, e a conta nova é recusada enquanto durar. Só quem foi suspenso é marcado. O e-mail é barrado também nas regras; o aparelho, só no app. Outro celular com outro e-mail ainda passa: sem documento ou telefone confirmado, não há como impedir.
 
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 
@@ -730,10 +738,12 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
 | `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
-| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | os donos, no painel | quem denuncia cria |
+| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | os donos, no painel | quem denuncia cria; os donos fecham |
 | `owners/{uid}` | quem é dono do app | cada um só o próprio | ninguém: só pelo console do Firebase |
 | `usage/{uid}` | primeira e última vez no app, sistema e versão, uma marca por dia | a pessoa e os donos | a pessoa |
 | `subscriptions/{uid}` | plano, tempo, começo, fim (vazio no vitalício) e quem deu | a pessoa e os donos | os donos |
+| `suspensions/{uid}` | até quando, se pode criar outra conta, motivo e quem suspendeu | a pessoa e os donos | os donos |
+| `suspendedMarks/{marca}` | e-mail e aparelho de quem não pode criar outra conta, embaralhados | o próprio aparelho ou e-mail, e os donos | o app de quem foi suspenso; os donos apagam |
 | `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
 | `panel/downloads` | downloads copiados das lojas | os donos | os donos |
 
