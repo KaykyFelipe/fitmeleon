@@ -26,12 +26,16 @@ type Props = {
   /** O post que acabou de ser publicado. */
   fresh: string | null;
   refresh: () => Promise<boolean>;
+  /** Entra no meio da lista, depois do terceiro post. */
+  between?: ReactElement;
   /** O que aparece sem posts. `visit` muda a cada vez que a página é atualizada. */
   empty: (visit: number) => ReactElement;
 };
 
+const BETWEEN = 2;
+
 /** Uma das páginas do Início: a lista de posts, com o puxar para atualizar só dela. */
-export function FeedPage({ active, posts, uid, now, fresh, refresh, empty }: Props) {
+export function FeedPage({ active, posts, uid, now, fresh, refresh, between, empty }: Props) {
   const styles = useStyles();
   const top = useHomeHeaderHeight();
   const bottom = useTabBarSpace();
@@ -70,9 +74,10 @@ export function FeedPage({ active, posts, uid, now, fresh, refresh, empty }: Pro
       ref={list}
       data={posts}
       keyExtractor={(p) => p.id}
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <Animated.View entering={item.id === fresh && !reduce ? FadeInDown.duration(TIME.swap).delay(200) : undefined}>
           <PostCard post={item} uid={uid} now={new Date(Math.max(now, item.at.getTime()))} />
+          {index === Math.min(BETWEEN, posts.length - 1) && between}
         </Animated.View>
       )}
       ListHeaderComponent={ClearEdge}

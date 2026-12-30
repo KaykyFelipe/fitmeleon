@@ -13,6 +13,7 @@ import { StreakCard } from '@/components/profile/streak-card';
 import { WeekCard } from '@/components/profile/week-card';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { ActivityList } from '@/components/workouts/activity-list';
+import { useFollowerCount, useFollows } from '@/feed/follows';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, useMyProfile, useOnboardingName } from '@/profile/data';
@@ -54,6 +55,10 @@ export default function PerfilScreen() {
     }, [signal]),
   );
 
+  const follows = useFollows(user?.uid);
+  const following = follows ? [...follows.values()].filter((s) => s === 'accepted').length : null;
+  const followers = useFollowerCount(user?.uid);
+
   const saved = profile.status === 'ready' ? profile.value : undefined;
   const waiting = isFirebaseConfigured && (profile.status === 'loading' || activities.status === 'loading');
 
@@ -82,7 +87,7 @@ export default function PerfilScreen() {
           <>
             <ProfileHeader
               name={saved?.name || onboardingName}
-              profile={saved}
+              profile={saved && !demo ? { ...saved, followers: followers ?? saved.followers, following: following ?? saved.following } : saved}
               activityCount={activities.status === 'ready' ? activities.value.length : null}
             />
             <View style={styles.tabs}>

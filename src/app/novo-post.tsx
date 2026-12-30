@@ -44,7 +44,7 @@ import { toneOf } from '@/workouts/more-sports';
 const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity', 'transform'] as string[], transitionDuration: TIME.swap };
 const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string }> = {
   public: { label: 'Todos', icon: 'earth', hint: 'Quem tem conta no Fitmeleon' },
-  followers: { label: 'Só seguidores', icon: 'account-multiple-outline', hint: 'Seguir pessoas ainda não existe: por enquanto, só você vê' },
+  followers: { label: 'Só seguidores', icon: 'account-multiple-outline', hint: 'Por enquanto, só você vê' },
 };
 const SIDE = 16;
 const GAP = 12;

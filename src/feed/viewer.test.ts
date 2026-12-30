@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { jumpOf, jumpTo, keepIn, nextRate, placeOf, rateText, turnedScale, zoomAt } from './viewer.ts';
+import { jumpOf, jumpTo, keepIn, miniOf, nextRate, placeOf, rateText, turnedScale, zoomAt } from './viewer.ts';
 
 const SCREEN = { width: 393, height: 852 };
 const [TOP, FOOT, LAST] = [59, 152, 94];
@@ -50,6 +50,17 @@ test('o vídeo deitado ocupa a tela no comprido, sem passar dela', () => {
   const scale = turnedScale(p, SCREEN);
   assert.ok(p.width * scale <= SCREEN.height + 0.01 && p.height * scale <= SCREEN.width + 0.01);
   near(Math.max((p.width * scale) / SCREEN.height, (p.height * scale) / SCREEN.width), 1);
+});
+
+test('com os comentários abertos, a foto inteira cabe entre a hora e a folha', () => {
+  const edge = SCREEN.height * 0.34;
+  for (const ratio of [9 / 19.5, 9 / 16, 1, 16 / 9]) {
+    const p = place(ratio);
+    const { y, scale } = miniOf(p, TOP, edge);
+    const middle = p.y + p.height / 2 + y;
+    assert.ok(middle - (p.height * scale) / 2 >= TOP + 9.9 && middle + (p.height * scale) / 2 <= edge - 9.9, `${ratio}`);
+    assert.ok(scale <= 1);
+  }
 });
 
 test('dois toques: esquerda volta 10 segundos, direita avança, o meio não anda', () => {

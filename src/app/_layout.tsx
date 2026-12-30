@@ -82,6 +82,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="compartilhar/[id]" />
         <Stack.Screen name="exercicios" />
         <Stack.Screen name="conexoes" />
+        <Stack.Screen name="notificacoes" />
         {/* Deslizar para os lados troca de aba: voltar é só a partir da borda, e não da tela inteira, como no iOS 26. */}
         <Stack.Screen name="ranking" options={{ fullScreenGestureEnabled: false }} />
         <Stack.Screen name="exercicio/[id]" />

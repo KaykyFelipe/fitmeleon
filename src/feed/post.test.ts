@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, conversation, drawing, goesInPost, lastToPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, conversation, drawing, goesInPost, lastToPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, stampOf, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -162,4 +162,8 @@ test('outro esporte no post: o resultado e as escolhas vão, o esforço não', (
   assert.deepEqual(attachmentOf(a).sport, { id: 'futebol', nums: { us: 3, them: 2 }, picks: { kind: 'Society' } });
   assert.ok(!JSON.stringify(attachmentOf(a)).includes('effort'));
   assert.equal(attachmentOf(activity({})).sport, undefined);
+});
+
+test('o post aberto diz a hora e o dia em que saiu', () => {
+  assert.equal(stampOf(new Date(2026, 11, 3, 9, 5)), '09:05 · 03/12/2026');
 });

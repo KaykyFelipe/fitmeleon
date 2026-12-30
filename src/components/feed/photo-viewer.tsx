@@ -1,9 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,23 +15,29 @@ import { ClosedGlass } from '@/components/glass';
 import { HiddenLogo } from '@/components/hidden-logo';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { useLike } from '@/feed/likes';
-import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
-import { jumpOf, jumpTo, keepIn, placeOf, turnedScale, zoomAt } from '@/feed/viewer';
+import { removeComment } from '@/feed/data';
+import { labelOf, postTone, timeAgo, type Comment, type Post } from '@/feed/post';
+import { jumpOf, jumpTo, keepIn, miniOf, placeOf, TALK_EDGE, turnedScale, zoomAt } from '@/feed/viewer';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { seekTo } from '@/media/player';
+import { isDemo } from '@/profile/demo';
 import { useFace } from '@/profile/faces';
-import { fonts, GLIDE, MIN_TOUCH, MODALITIES, SNAP, THEMES, TIME } from '@/theme';
+import { fonts, GLIDE, MIN_TOUCH, MODALITIES, SHUT, SNAP, THEMES, TIME } from '@/theme';
 import { count } from '@/workouts/describe';
 import type { Spot } from '@/components/hold/drop';
 import { Bubble, ShareUp } from './icons';
 import type { Frame } from '@/components/hold/lift';
-import { CLIP_BAR, ClipBar } from './clip-bar';
+import { CLIP_BAR, ClipBar, ClipDots } from './clip-bar';
+import { FollowButton } from './follow-button';
 import { JumpMark } from './jump-mark';
 import { LikeChameleon } from './like-chameleon';
 import { POST_ICON } from './post-head';
+import { PostMenu } from './post-menu';
+import { PostTalk } from './post-talk';
 import { workoutIcon } from './workout-chip';
 
 /** Quanto puxar a foto para ela voltar ao post, e quanto empurrar para o lado para trocar de foto. */
@@ -69,14 +76,15 @@ type Props = {
   /** A pessoa passou para a outra foto: é ela que fecha de volta no post. */
   onTurn: (index: number) => void;
   onClosed: () => void;
-  onReply: () => void;
+  /** Abre a tela de resposta, ao post ou a um comentário, com o que já foi escrito. */
+  onReply: (commentId?: string, text?: string) => void;
   /** Sem ele, o post não sai do app: é só para seguidores. */
   onShare?: () => void;
   /** As opções do post, abertas no ponto tocado. `leave` fecha a foto e só então faz o resto. */
   menu?: (spot: Spot, close: () => void, leave: (then: () => void) => void) => ReactNode;
 };
 
-/** A foto na tela inteira, com preto em volta. Voltar e opções em cima, comentar e curtir embaixo; no vídeo, também quem postou e a barra dele. Um toque esconde tudo, puxar devolve ao post. */
+/** A foto na tela inteira, com preto em volta. Voltar e opções em cima, comentar e curtir embaixo; no vídeo, também quem postou e a barra dele. Um toque esconde tudo, puxar devolve ao post. Comentar encolhe a foto e abre o post embaixo dela. */
 export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTurn, onClosed, onReply, onShare, menu }: Props) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
@@ -85,7 +93,9 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const [foot, setFoot] = useState<number | null>(null);
   const [drawn, setDrawn] = useState(false);
   const [shown, setShown] = useState(true);
-  const [spot, setSpot] = useState<Spot | null>(null);
+  const [spot, setSpot] = useState<(Spot & { comment?: Comment }) | null>(null);
+  /** O post embaixo da foto. `write`: já com o teclado. */
+  const [talk, setTalk] = useState<{ write: boolean; open: boolean } | null>(null);
   const [taps, setTaps] = useState(0);
   const [jump, setJump] = useState<{ by: number; at: number; id: number } | null>(null);
   const [lying, setLying] = useState(false);
@@ -109,6 +119,11 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const start = useSharedValue({ zoom: 1, x: 0, y: 0, held: { x: 0, y: 0 } });
   /** 1 com o dedo na barra do vídeo. */
   const held = useSharedValue(0);
+  /** A pessoa quer o vídeo tocando. */
+  const wants = useSharedValue(true);
+  /** 1 com o post aberto embaixo, e 1 com o teclado dele. */
+  const up = useSharedValue(0);
+  const typing = useSharedValue(0);
   /** 1 com o vídeo deitado. */
   const turn = useSharedValue(0);
   const axis = useSharedValue<'' | 'x' | 'y'>('');
@@ -150,6 +165,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     zoom.set(withTiming(1, { duration: TIME.fade }));
     shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
     turn.set(withTiming(0, { duration: TIME.fade }));
+    up.set(withTiming(0, { duration: TIME.fade }));
     open.set(withTiming(0, { duration: TIME.fade }, () => scheduleOnRN(finish)));
   };
   const show = (next: boolean) => {
@@ -163,7 +179,23 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
     turn.set(reduce ? (next ? 1 : 0) : withSpring(next ? 1 : 0, SNAP));
   };
-  const flip = () => (lying ? lay(false) : show(!shown));
+  const talking = talk?.open === true;
+  const discuss = (write: boolean) => {
+    show(false);
+    setTalk({ write, open: true });
+    zoom.set(withTiming(1, { duration: TIME.fade }));
+    shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
+    typing.set(0);
+    up.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SHUT));
+  };
+  /** A folha desce, e a foto volta a crescer. */
+  const hush = () => {
+    setTalk((t) => t && { ...t, open: false });
+    show(true);
+    const gone = () => setTalk((t) => (t?.open ? t : null));
+    up.set(withTiming(0, { duration: TIME.swap }, (ended) => ended && scheduleOnRN(gone)));
+  };
+  const flip = () => (talking ? hush() : lying ? lay(false) : show(!shown));
   const hop = (by: number) => {
     if (!clip) return;
     const at = jumpTo(player.currentTime, by, player.duration > 0 ? player.duration : clip.durationS);
@@ -186,7 +218,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const video = clip !== undefined;
   const pull = Gesture.Pan()
     .maxPointers(1)
-    .enabled(!lying)
+    .enabled(!lying && !talk)
     .onStart((e) => {
       axis.set('');
       hold({ x: e.x, y: e.y });
@@ -218,7 +250,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
       else drag.set(withSpring({ x: 0, y: 0 }, GLIDE));
     });
   const pinch = Gesture.Pinch()
-    .enabled(!lying)
+    .enabled(!lying && !talk)
     .onStart((e) => hold({ x: e.focalX, y: e.focalY }))
     .onUpdate((e) => {
       const from = start.get();
@@ -234,6 +266,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     });
   const twice = Gesture.Tap()
     .numberOfTaps(2)
+    .enabled(!talk)
     .maxDelay(220)
     .onEnd((e) => {
       // Deitado, a esquerda do vídeo fica no alto.
@@ -262,7 +295,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   // Entre um botão e outro, o toque é da foto.
   const touchable = shown ? styles.through : styles.off;
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (spot ? setSpot(null) : leave())}>
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (spot ? setSpot(null) : talking ? hush() : leave())}>
       <StatusBar style="light" hidden={lying} />
       <ClosedGlass>
         <GestureHandlerRootView style={styles.fill} accessibilityViewIsModal>
@@ -271,7 +304,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {/* Só as vizinhas ficam prontas: dez fotos grandes de uma vez pesam. */}
               {post.photos.map((p, i) => (Math.abs(i - index) > 1 ? null : (
-                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift, turn }} />
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift, turn, up, typing }} top={insets.top} />
               )))}
             </View>
           </GestureDetector>
@@ -324,6 +357,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                           </Text>
                         </View>
                       </View>
+                      <FollowButton id={post.authorId} name={post.name} uid={uid} dark small />
                     </View>
                     {post.text !== '' && (
                       <Text style={styles.text} numberOfLines={3}>
@@ -334,7 +368,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                 )}
                 <View style={[styles.actions, styles.through]}>
                   <View style={styles.wide}>
-                    <Tap style={styles.pill} onPress={() => leave(onReply)} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
+                    <Tap style={styles.pill} onPress={() => discuss(false)} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
                       <Bubble size={20} color={INK} />
                       {post.comments > 0 && <Text style={styles.number}>{formatNumber(post.comments)}</Text>}
                     </Tap>
@@ -350,7 +384,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                       accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
                       accessibilityState={{ selected: on }}>
                       <LikeChameleon on={on} taps={taps} size={25} ink={INK} paper={BUTTON} />
-                      {post.likes > 0 && <Text style={styles.number}>{formatNumber(post.likes)}</Text>}
+                      <Text style={styles.number}>{formatNumber(post.likes)}</Text>
                     </Tap>
                   </View>
                   {onShare && (
@@ -361,9 +395,9 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                 </View>
               </Animated.View>
               {clip ? (
-                <ClipBar key={clip.url} player={player} seconds={clip.durationS} held={held} jump={jump} onTurn={current.to.width > current.to.height * LYING ? () => lay(true) : undefined} />
+                <ClipBar key={clip.url} player={player} seconds={clip.durationS} held={held} wants={wants} jump={jump} onTurn={current.to.width > current.to.height * LYING ? () => lay(true) : undefined} />
               ) : (
-                <Tap style={styles.write} onPress={() => leave(onReply)} accessibilityLabel="Escrever um comentário">
+                <Tap style={styles.write} onPress={() => discuss(Platform.OS !== 'android')} accessibilityLabel="Escrever um comentário">
                   <Text style={styles.hint} maxFontSizeMultiplier={1.3}>
                     Escreva um comentário
                   </Text>
@@ -371,11 +405,38 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
               )}
             </Animated.View>
           </View>
-          {spot && menu?.(spot, () => setSpot(null), leave)}
+          {talk && clip && <ClipDots key={clip.url} player={player} wants={wants} up={up} typing={typing} />}
+          {talk && (
+            <PostTalk
+              post={post}
+              uid={uid}
+              now={now}
+              up={up}
+              typing={typing}
+              write={talk.write}
+              onClose={hush}
+              onReply={(id, text) => leave(() => onReply(id, text))}
+              onConversation={(c) => leave(() => router.push({ pathname: '/post/[id]', params: { id: post.id, c } }))}
+              onShare={onShare}
+              onMenu={menu && ((e, comment) => setSpot({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, comment }))}
+            />
+          )}
+          {spot && !spot.comment && menu?.(spot, () => setSpot(null), leave)}
+          {spot?.comment && <CommentMenu spot={spot} comment={spot.comment} post={post} uid={uid} onClosed={() => setSpot(null)} />}
           <HiddenLogo over />
         </GestureHandlerRootView>
       </ClosedGlass>
     </Modal>
+  );
+}
+
+/** As opções de um comentário, na mesma janela da foto. */
+function CommentMenu({ spot, comment, post, uid, onClosed }: { spot: Spot; comment: Comment; post: Post; uid: string | undefined; onClosed: () => void }) {
+  const me = isDemo() ? 'eu' : uid;
+  const mine = comment.authorId === me;
+  const erase = () => void removeComment(post.id, comment).catch(() => notify('Não deu para excluir. Tente de novo em instantes.', { bad: true }));
+  return (
+    <PostMenu inside spot={spot} target={{ postId: post.id, commentId: comment.id, authorId: comment.authorId, name: comment.name }} uid={uid ?? ''} mine={mine} canDelete={mine || post.authorId === me} onLeave={() => {}} onClosed={onClosed} onDelete={erase} />
   );
 }
 
@@ -396,9 +457,13 @@ type PictureProps = {
   zoom: SharedValue<number>;
   shift: SharedValue<Spot>;
   turn: SharedValue<number>;
+  up: SharedValue<number>;
+  typing: SharedValue<number>;
+  /** A altura da hora do celular. */
+  top: number;
 };
 
-function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift, turn }: PictureProps) {
+function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift, turn, up, typing, top }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
@@ -418,15 +483,17 @@ function Picture({ url, label, player, i, active, place, radius, onDrawn, open, 
     const { x, y } = active ? drag.get() : { x: 0, y: 0 };
     const z = active ? zoom.get() : 1;
     const lie = active ? turn.get() : 0;
+    const k = active ? up.get() : 0;
+    const small = miniOf(to, top, window.height * between(TALK_EDGE.calm, TALK_EDGE.typing, typing.get()));
     return {
       // A vizinha espera fora da tela, e só existe com a foto já aberta.
-      opacity: active ? (reduce ? t : 1) : t > 0.95 ? 1 : 0,
+      opacity: active ? (reduce ? t : 1) : t > 0.95 && up.get() === 0 ? 1 : 0,
       borderRadius: Math.max(0, between(radius, 0, reduce ? 1 : t)),
       transform: [
         { translateX: (i - page.get()) * (window.width + GAP) + x + (active ? shift.get().x : 0) },
-        { translateY: y + (active ? shift.get().y : 0) + lie * (window.height / 2 - to.y - to.height / 2) },
+        { translateY: y + (active ? shift.get().y : 0) + lie * (window.height / 2 - to.y - to.height / 2) + k * small.y },
         { rotate: `${90 * lie}deg` },
-        { scale: z * (1 - Math.min(0.25, Math.hypot(x, y) / 1200)) * between(1, turnedScale(to, window), lie) },
+        { scale: z * (1 - Math.min(0.25, Math.hypot(x, y) / 1200)) * between(1, turnedScale(to, window), lie) * between(1, small.scale, k) },
       ],
     };
   });

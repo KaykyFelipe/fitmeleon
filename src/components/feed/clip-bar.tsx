@@ -2,13 +2,13 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEvent, useEventListener } from 'expo';
 import type { VideoPlayer } from 'expo-video';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { Tap } from '@/components/tap';
-import { JUMP_S, jumpTo, nextRate, rateText } from '@/feed/viewer';
+import { JUMP_S, jumpTo, nextRate, rateText, TALK_EDGE } from '@/feed/viewer';
 import { mute, seekTo, setRate } from '@/media/player';
 import { clock } from '@/media/trim';
 import { fonts, MIN_TOUCH, TIME } from '@/theme';
@@ -26,6 +26,8 @@ type Props = {
   seconds: number;
   /** 1 com o dedo na barra: o resto da tela some. */
   held: SharedValue<number>;
+  /** A pessoa quer o vídeo tocando. Só os botões de pausa mudam isso. */
+  wants: SharedValue<boolean>;
   /** Dois toques no lado do vídeo levaram para este segundo. */
   jump: { at: number } | null;
   /** Só no vídeo deitado: vira para ocupar a tela. */
@@ -33,14 +35,12 @@ type Props = {
 };
 
 /** Tocar, andar pelo vídeo, velocidade e som. Fica embaixo de tudo, como no X. */
-export function ClipBar({ player, seconds, held, jump, onTurn }: Props) {
+export function ClipBar({ player, seconds, held, wants, jump, onTurn }: Props) {
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const { muted } = useEvent(player, 'mutedChange', { muted: player.muted });
   const { playbackRate } = useEvent(player, 'playbackRateChange', { playbackRate: player.playbackRate });
   const [time, setTime] = useState(0);
   const [failed, setFailed] = useState(false);
-  /** A pessoa quer o vídeo tocando. Só o botão de pausa muda isso. */
-  const wants = useSharedValue(true);
   const done = useSharedValue(0);
   const wide = useSharedValue(1);
   const last = useSharedValue(0);
@@ -167,7 +167,34 @@ export function ClipBar({ player, seconds, held, jump, onTurn }: Props) {
   );
 }
 
+/** Com o post aberto embaixo, sobram o som e a pausa, ao lado do vídeo encolhido. */
+export function ClipDots({ player, wants, up, typing }: Pick<Props, 'player' | 'wants'> & { up: SharedValue<number>; typing: SharedValue<number> }) {
+  const { height } = useWindowDimensions();
+  const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
+  const { muted } = useEvent(player, 'mutedChange', { muted: player.muted });
+  const place = useAnimatedStyle(() => ({ opacity: up.get(), top: height * (TALK_EDGE.calm + (TALK_EDGE.typing - TALK_EDGE.calm) * typing.get()) - MIN_TOUCH - 12 }));
+  return (
+    <Animated.View style={[styles.dots, place]}>
+      <Tap style={styles.dot} onPress={() => mute(player, !muted)} accessibilityLabel={muted ? 'Ligar o som' : 'Tirar o som'}>
+        <MaterialCommunityIcons name={muted ? 'volume-off' : 'volume-high'} size={20} color="#ffffff" />
+      </Tap>
+      <Tap
+        style={styles.dot}
+        onPress={() => {
+          wants.set(!isPlaying);
+          if (isPlaying) player.pause();
+          else player.play();
+        }}
+        accessibilityLabel={isPlaying ? 'Pausar o vídeo' : 'Tocar o vídeo'}>
+        <MaterialCommunityIcons name={isPlaying ? 'pause' : 'play'} size={23} color="#ffffff" />
+      </Tap>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
+  dots: { position: 'absolute', right: 12, flexDirection: 'row', gap: 8 },
+  dot: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: '#1b1c1f' },
   row: { flexDirection: 'row', alignItems: 'center', height: MIN_TOUCH, paddingHorizontal: 6 },
   button: { width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   rate: { width: 56 },

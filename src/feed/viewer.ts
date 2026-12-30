@@ -60,3 +60,13 @@ export const jumpTo = (time: number, by: number, duration: number) => Math.max(0
 const RATES = [1, 1.25, 1.5, 2];
 export const nextRate = (rate: number) => RATES[(RATES.indexOf(rate) + 1) % RATES.length];
 export const rateText = (rate: number) => `${String(rate).replace('.', ',')}x`;
+
+/** Folga em volta da foto encolhida. */
+const AIR = 10;
+/** Com os comentários abertos, a foto encolhe para caber entre a hora e a folha, que começa em `edge`. Diz quanto ela sobe e o tamanho. */
+export function miniOf(place: Place, top: number, edge: number): { y: number; scale: number } {
+  'worklet';
+  return { y: (top + edge) / 2 - place.y - place.height / 2, scale: Math.min(1, Math.max(0.05, (edge - top - AIR * 2) / place.height)) };
+}
+/** Onde a folha dos comentários começa, em partes da tela: parada e com o teclado aberto. */
+export const TALK_EDGE = { calm: 0.34, typing: 0.23 };

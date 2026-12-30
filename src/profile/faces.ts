@@ -2,14 +2,22 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { firebase, isFirebaseConfigured } from '@/lib/firebase';
-import { DEMO_VIPS, isDemo } from './demo';
+import { DEMO_NAMES, DEMO_VIPS, isDemo } from './demo';
 import { toPhotoUrl } from './data';
 
 /**
- * A foto e o selo de VIP de cada pessoa, lidos do perfil dela uma vez e guardados na memória para o feed e os comentários. O post não leva
- * nenhum dos dois: o que muda no perfil muda em todos os lugares de uma vez.
+ * A foto, o selo de VIP e o que mais as listas mostram de cada pessoa, lidos do perfil dela uma vez e guardados na memória. O post não leva
+ * a foto nem o selo: o que muda no perfil muda em todos os lugares de uma vez.
  */
-const faces = new Map<string, { url: string | null; vip: boolean; at: number }>();
+type Known = {
+  url: string | null;
+  vip: boolean;
+  /** Conta privada. `null` em quem ainda não tem perfil salvo. */
+  closed: boolean | null;
+  name: string;
+  bio: string;
+};
+const faces = new Map<string, Known & { at: number }>();
 const reading = new Set<string>();
 const listeners = new Set<() => void>();
 /** Depois disso, pergunta de novo. */
@@ -20,10 +28,10 @@ const listen = (l: () => void) => {
   return () => void listeners.delete(l);
 };
 
-function learn(id: string, url: string | null, vip = faces.get(id)?.vip ?? false) {
+function learn(id: string, next: Known) {
   const old = faces.get(id);
-  faces.set(id, { url, vip, at: Date.now() });
-  if (!old || old.url !== url || old.vip !== vip) listeners.forEach((l) => l());
+  faces.set(id, { ...next, at: Date.now() });
+  if (!old || (Object.keys(next) as (keyof Known)[]).some((k) => old[k] !== next[k])) listeners.forEach((l) => l());
 }
 
 async function read(id: string) {
@@ -32,7 +40,13 @@ async function read(id: string) {
   reading.add(id);
   try {
     const found = (await getDoc(doc(firebase().db, 'users', id))).data();
-    learn(id, toPhotoUrl(found?.photoUrl), found?.vip === true);
+    learn(id, {
+      url: toPhotoUrl(found?.photoUrl),
+      vip: found?.vip === true,
+      closed: found ? found.privateAccount === true : null,
+      name: typeof found?.name === 'string' ? found.name : '',
+      bio: typeof found?.bio === 'string' ? found.bio : '',
+    });
   } catch {
     // Sem internet, fica a inicial; a próxima vez que a pessoa aparecer, tenta de novo.
   } finally {
@@ -40,21 +54,36 @@ async function read(id: string) {
   }
 }
 
-/** Endereço da foto, ou `null` para mostrar a inicial. */
-export function useFace(id: string | undefined): string | null {
+function useKnown<K extends keyof Known>(id: string | undefined, what: K): Known[K] | undefined {
   useEffect(() => {
     if (id && isFirebaseConfigured && !isDemo()) void read(id);
   }, [id]);
-  return useSyncExternalStore(listen, () => (id ? (faces.get(id)?.url ?? null) : null), () => null);
+  return useSyncExternalStore(listen, () => (id ? faces.get(id)?.[what] : undefined), () => undefined);
 }
+
+/** Endereço da foto, ou `null` para mostrar a inicial. */
+export const useFace = (id: string | undefined): string | null => useKnown(id, 'url') ?? null;
 
 /** Se a pessoa é VIP. */
 export function useVip(id: string | undefined): boolean {
-  useEffect(() => {
-    if (id && isFirebaseConfigured && !isDemo()) void read(id);
-  }, [id]);
-  return useSyncExternalStore(listen, () => Boolean(id && (isDemo() ? DEMO_VIPS.includes(id) : faces.get(id)?.vip)), () => false);
+  const vip = useKnown(id, 'vip');
+  return isDemo() ? Boolean(id && DEMO_VIPS.includes(id)) : vip === true;
 }
 
+/** Se a conta é privada: `undefined` enquanto não se sabe, `null` em quem ainda não tem perfil. */
+export function useClosed(id: string | undefined): boolean | null | undefined {
+  const closed = useKnown(id, 'closed');
+  return isDemo() ? id === 'demo-theo' : closed;
+}
+
+export function useName(id: string): string {
+  const name = useKnown(id, 'name');
+  return (isDemo() ? DEMO_NAMES[id] : name) ?? '';
+}
+export const useBio = (id: string): string => useKnown(id, 'bio') ?? '';
+
 /** A própria foto, assim que ela é salva. */
-export const setFace = (id: string, url: string | null) => learn(id, url);
+export function setFace(id: string, url: string | null) {
+  const old = faces.get(id);
+  learn(id, { vip: false, closed: false, name: '', bio: '', ...old, url });
+}

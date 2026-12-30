@@ -288,6 +288,11 @@
 | 30/12/2026 | A foto aberta fica com preto em volta, como no X, sem cobrir a hora nem o campo de comentar. Quem postou e o texto saem da foto aberta e continuam no vídeo. | Cliente pediu a borda; tirar o nome e o texto segue as imagens que ele mandou |
 | 30/12/2026 | O vídeo aberto toca na hora e ganha velocidade, pulo de 10 segundos para cada lado e zoom. | Cliente |
 | 30/12/2026 | O pulo é com dois toques, como no X: um toque só continua escondendo os botões. O vídeo deitado pode virar para ocupar a tela. O vídeo em janela flutuante, que o X também tem, fica de fora. | Proposta do desenvolvimento |
+| 30/12/2026 | Comentar na foto ou no vídeo aberto encolhe a imagem e abre o post embaixo, com a legenda, os botões e os comentários. Tocar de novo em comentar abre a tela de resposta. | Cliente, a partir do vídeo do X |
+| 30/12/2026 | O camaleão mostra sempre o número de curtidas, também em zero. | Cliente |
+| 30/12/2026 | A pessoa pode seguir outras: no menu ao segurar o post, a foto ou o vídeo, no post aberto, no vídeo aberto, nos comentários e em Quem seguir, no meio do feed. A aba Seguindo passa a funcionar. Substitui a foto aberta sem Seguir. | Cliente pediu o botão no menu e em outros lugares como no X; os lugares são proposta do desenvolvimento |
+| 30/12/2026 | Seguir uma conta privada vira um pedido, que a pessoa aceita ou recusa nas Notificações, abertas pelo sino. | Proposta do desenvolvimento, pela regra de conta privada que já existia |
+| 30/12/2026 | A tela do post fica como a do X: quem postou em uma linha, a legenda embaixo, na largura toda e um pouco menor, e a mídia de margem a margem. O Seguir fica na ponta da linha de quem postou, pequeno. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

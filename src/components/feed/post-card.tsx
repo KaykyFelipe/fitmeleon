@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useRef, useState, type ComponentRef, type RefObject } from 'react';
+import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref, type RefObject } from 'react';
 import { Platform, Share, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Pressable } from '@/components/pressable';
@@ -22,6 +22,7 @@ import { Bubble, ShareUp } from './icons';
 import type { Frame } from '@/components/hold/lift';
 import { LikeChameleon } from './like-chameleon';
 import { PhotoViewer } from './photo-viewer';
+import { OpenPost } from './open-post';
 import { PostHead } from './post-head';
 import { PostMedia, RADIUS } from './post-media';
 import { PostMenu } from './post-menu';
@@ -32,6 +33,7 @@ import { WorkoutSheet } from './workout-sheet';
 
 const GAP = 10;
 /** A fileira de fotos corre de uma borda à outra do post. */
+const OPEN_BLEED = { left: GAP, right: GAP };
 const BLEED = { left: AVATAR + GAP * 2, right: GAP };
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
@@ -39,8 +41,10 @@ type Props = {
   post: Post;
   uid: string | undefined;
   now: Date;
-  /** Na tela do post: o texto é maior e tocar nele não abre nada. */
+  /** Na tela do post: legenda e mídia na largura toda, e tocar nele não abre nada. */
   open?: boolean;
+  /** Abre as opções do post pelo "…" do topo da tela. */
+  handle?: Ref<PostHandle>;
   /** Continua no comentário de baixo: a linha liga os dois, e não há divisão entre eles. */
   linked?: boolean;
   /** Na tela do post, comentar é no campo dela. */
@@ -49,7 +53,7 @@ type Props = {
 };
 
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
-export function PostCard({ post, uid, now, open = false, linked = false, onReply, onDeleted }: Props) {
+export function PostCard({ post, uid, now, open = false, linked = false, handle, onReply, onDeleted }: Props) {
   const theme = useTheme();
   const { modalities } = theme;
   const { type, attachment } = post;
@@ -113,7 +117,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
         }}
         preview={(width) => (
           <>
-            <PostBody {...look} mediaWidth={width - AVATAR - GAP * 3} linked={post.comments > 0} last />
+            <PostBody {...look} mediaWidth={width - (open ? GAP * 2 : AVATAR + GAP * 3)} linked={post.comments > 0} last />
             {post.comments > 0 && <Replies post={post} uid={uid} now={now} />}
           </>
         )}
@@ -133,7 +137,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
               onReady={() => setPhoto({ ...photo, ready: true })}
               onTurn={(index) => setPhoto({ ...photo, index })}
               onClosed={() => setPhoto(null)}
-              onReply={reply}
+              onReply={(c, texto) => openOnce({ pathname: '/responder/[id]', params: { id: post.id, ...(c && { c }), ...(texto && { texto }) } })}
               onShare={share}
               menu={
                 uid || isDemo()
@@ -146,6 +150,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
         {({ menu, tapped }) => (
           <PostBody
             {...look}
+            handle={handle}
             linked={linked}
             media={media}
             onMenu={menu}
@@ -172,7 +177,10 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
   );
 }
 
+export type PostHandle = { menu: (e: GestureResponderEvent) => void };
+
 type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
+  handle?: Ref<PostHandle>;
   /** Sem divisão embaixo: é o cartão levantado. */
   last?: boolean;
   /** Largura da foto ou do mapa, quando já se sabe. */
@@ -191,7 +199,7 @@ type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
 };
 
 /** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
-function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, onMoved, away, onWorkout }: BodyProps) {
+function PostBody({ post, uid, now, open = false, linked = false, last = false, handle, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, onMoved, away, onWorkout }: BodyProps) {
   const theme = useTheme();
   const { colors, lift, modalities } = theme;
   const styles = useStyles();
@@ -205,7 +213,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
   const route = attachment?.route ?? [];
   const words = (
     <>
-      {post.text !== '' && <Text style={[styles.text, open && styles.large]}>{post.text}</Text>}
+      {post.text !== '' && <Text style={[styles.text]}>{post.text}</Text>}
       {post.place && (
         <View style={styles.place}>
           <MaterialCommunityIcons name="map-marker-outline" size={15} color={colors.textSecondary} />
@@ -216,6 +224,18 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
       )}
     </>
   );
+
+  useImperativeHandle(handle, () => ({ menu: (e) => onMenu?.(e) }), [onMenu]);
+
+  if (open) {
+    return (
+      <View style={[styles.open, !last && styles.end]}>
+        <OpenPost {...{ post, uid, onReply, onShare, onWorkout }}>
+          {photos.length > 0 || route.length > 0 ? <PostMedia box={media} route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} onMoved={onMoved} away={away} bleed={OPEN_BLEED} /> : null}
+        </OpenPost>
+      </View>
+    );
+  }
 
   // O post inteiro abre ao toque. Para o leitor de tela, quem abre é o texto: um botão só esconderia os de dentro.
   return (
@@ -255,7 +275,7 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
             accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
             accessibilityState={{ selected: on }}>
             <LikeChameleon on={on} taps={taps} size={23} />
-            {post.likes > 0 && <Text style={[styles.actionText, on && styles.lit]}>{formatNumber(post.likes)}</Text>}
+            <Text style={[styles.actionText, on && styles.lit]}>{formatNumber(post.likes)}</Text>
           </Tap>
           <Tap
             style={styles.action}
@@ -290,6 +310,7 @@ const useStyles = themed(({ colors }) => ({
   row: {
     flexDirection: 'row', gap: GAP, paddingHorizontal: GAP, paddingTop: 12, paddingBottom: 1, width: '100%', maxWidth: 560, alignSelf: 'center',
   },
+  open: { paddingHorizontal: GAP, paddingTop: 12, paddingBottom: 3, width: '100%', maxWidth: 560, alignSelf: 'center' },
   end: { borderBottomWidth: 1, borderBottomColor: colors.rowLine },
   link: { flex: 1, width: 2, borderRadius: 1, marginTop: 7, marginBottom: -7, backgroundColor: colors.thread },
   pressed: { backgroundColor: colors.pressed },
@@ -300,7 +321,6 @@ const useStyles = themed(({ colors }) => ({
   place: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 3, marginLeft: -2 },
   placeText: { flexShrink: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.textSecondary },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
-  large: { fontSize: 18, lineHeight: 25 },
   media: { marginTop: 10 },
   /** Sem texto, a fileira começa embaixo da foto de quem postou, e não passa por cima dela. */
   clear: { marginTop: AVATAR - 13 },
