@@ -1,8 +1,11 @@
 """Os 17 esportes. Tempo em segundos; medidas em metros, em (esquerda ou fora, frente, cima)."""
 import look,gear
 from esporte import *
+def acende(n):
+    """A peça recebe a cor do esporte, como um músculo aceso."""
+    nt=gear.MATS[n].node_tree; a=nt.nodes.new('ShaderNodeOutputAOV'); a.aov_name='lit'; a.inputs['Color'].default_value=(1,0,0,1)
 def materiais():
-    gear.MATS['branco']=look.mk('branco',(.80,.81,.84),.45); gear.MATS['couro']=look.mk('couro',(.34,.35,.38),.6); gear.MATS['uke']=look.mk('uke',(.115,.12,.135),.55); gear.MATS['short']=look.mk('short',(.012,.013,.016),.8); gear.MATS['luva']=look.mk('luva',(.13,.135,.15),.34)
+    gear.MATS['branco']=look.mk('branco',(.80,.81,.84),.45); gear.MATS['couro']=look.mk('couro',(.34,.35,.38),.6); gear.MATS['uke']=look.mk('uke',(.115,.12,.135),.55); gear.MATS['gi']=look.mk('gi',(.43,.44,.465),.9); gear.MATS['gola']=look.mk('gola',(.60,.61,.64),.85); gear.MATS['gi2']=look.mk('gi2',(.12,.128,.15),.9); gear.MATS['gola2']=look.mk('gola2',(.17,.18,.205),.85); gear.MATS['faixa2']=look.mk('faixa2',(.42,.43,.46),.7); gear.MATS['faixa']=look.mk('faixa',(.36,.37,.40),.7); acende('faixa'); gear.MATS['short']=look.mk('short',(.012,.013,.016),.8); gear.MATS['luva']=look.mk('luva',(.13,.135,.15),.34)
 def via(t,*k):
     """Ponto que passa por (instante, x, frente, cima)."""
     return tuple(curva(t,[(a[0],a[i]) for a in k]) for i in(1,2,3))
@@ -302,57 +305,121 @@ es('remo',2.8,[
  (2.55,dict(hip=(.18,.435),lean=26,chest=30,look=8,l=rm(.96,.80),r=rm(.96,.80))),
 ],['back','quads','biceps','hamstrings','glutes'],gr_remo,-62,8)
 
-# ---- dança: samba no pé. Um pé vai atrás na ponta, o outro marca no lugar, o primeiro fecha; o quadril cai para o lado do apoio
+# ---- dança: samba no pé. Um pé vai atrás na ponta, o da frente recebe o peso, o de trás volta; o quadril cai para o lado do apoio
+def passo(s,f,pitch=0,h=0,out=11,jo=0):
+    """Pé que nunca sai da direção dele: calcanhar levantado gira na ponta, `h` é a altura no ar. Os dois pés ficam assim o ciclo inteiro."""
+    return dict(at=(s,f+.135*(1-Cs(pitch)),F+.135*S(pitch)+h),pitch=pitch,out=out,rot=0,nx=0,jo=jo,cola=1)
 def samba():
-    K=[]; D=1.1667; bA=lambda:B((.62,.42,-.62),(-.30,.80,.55),pron=35,**SOLTA); bB=lambda:B((.70,-.55,-.50),(.55,.10,-.45),pron=35,**SOLTA)
-    def lado(t0,a,b,s): # a: pé que vai atrás; s: 1 quando ele é o direito
-        la,lb=('L','R') if a=='L' else ('R','L'); q=dict(cab=0,face=0,look=-2,hr=0)
-        fr,tr=('l','r') if a=='R' else ('r','l')
-        return [(t0,{**q,'hip':(-.03,.955),'side':-s*.035,'lean':4,'chest':-2,'hr':-s*6,'tomba':s*8,'hy':-s*14,'torce':s*16,la:C(.10,-.20,18,40),lb:C(.09,.12,10,16),fr:bA(),tr:bB()}),
-                (t0+.145*D/1.1667*1.0,{**q,'hip':(.0,.945),'side':s*.03,'lean':5,'hr':s*5,'tomba':-s*6,'hy':-s*4,'torce':s*6,la:A(-4,48,4,38),lb:C(.09,.08,10,6),fr:bA(),tr:bB()}),
-                (t0+.30,{**q,'hip':(.0,.965),'side':-s*.035,'lean':4,'hr':-s*7,'tomba':s*9,'hy':s*6,'torce':-s*4,la:C(.09,.08,10,18),lb:A(14,40,3,34),fr:B((.70,.0,-.70),(.20,.72,.10),pron=35,**SOLTA),tr:B((.70,.0,-.70),(.20,.72,.10),pron=35,**SOLTA)})]
-    return D,lado(0,'R','L',1)+lado(D/2,'L','R',-1)
+    D=1.4; h=D/2; K=[]
+    # o pé que começa indo para trás: (fração da meia volta, frente, calcanhar, altura); na outra meia volta ele é o de apoio, na frente
+    tras=[(0,-.20,36,0),(.30,-.19,40,0),(.62,-.04,24,.055),(.85,.085,4,.015)]; frente=[(0,.10,0,0),(.30,.095,10,0),(.62,.10,0,0),(.85,.07,14,0)]
+    quad=[(.040,7,0,.925),(-.012,-1,.018,.940),(.034,6,.022,.930),(.004,0,.0,.945)] # peso, queda do quadril, para a frente, altura
+    mao=[lambda pr:B((.52,.40,-.70),(-.12,.90,.42),pron=pr,**SOLTA),lambda pr:B((.60,-.38,-.72),(.42,.30,-.62),pron=pr,**SOLTA)]; meio=B((.60,.06,-.80),(.18,.84,-.05),pron=35,**SOLTA)
+    for v,s in((0,1),(1,-1)): # s=1: apoio no pé esquerdo, o direito vai atrás
+        a,t=('L','R') if s>0 else ('R','L'); ma,mt=('l','r') if s>0 else ('r','l')
+        for (u,ft,pt,ht),(_,ff,pf,hf),(dx,hr,hf_,alt) in zip(tras,frente,quad):
+            k=dict(cab=0,face=0,look=-2,lean=5,chest=0,hip=(hf_-.03,alt),side=s*dx,hr=s*hr,tomba=-s*hr*1.15,hy=-s*(10-14*u),torce=s*(13-18*u)); k[a]=passo(.105,ff,pf,hf); k[t]=passo(.10,ft,pt,ht,14)
+            k[mt],k[ma]=(mao[0](35),mao[1](35)) if u<.5 else (meio,meio) if u<.7 else (mao[1](35),mao[0](35)) if u>.9 else (B((.62,-.16,-.78),(.32,.62,-.36),pron=35,**SOLTA),B((.56,.24,-.76),(.04,.92,.18),pron=35,**SOLTA)); K.append((v*h+u*h,k))
+    return D,K
 es('danca',*samba(),['quads','calves','glutes','abs'],None,28,6)
 
-# ---- judô: uchi-komi de seoi-nage. Puxa, entra com o pé direito, vira de costas com os joelhos dobrados e carrega o parceiro
-DJ=.75 # distância até o parceiro, que olha para cá
-def do_parceiro(s,f,u): return (-s,DJ-f,u) # do lugar dele (esquerda dele, frente dele) para o daqui
-PA=[(0,(.17,.40,1.22)),(.50,(.17,.27,1.34)),(.88,(.15,.12,1.36)),(1.05,(.15,-.02,1.32)),(1.20,(.11,-.10,1.24)),(1.75,(.10,-.17,1.05)),(2.15,(.10,-.17,1.05)),(2.36,(.17,-.02,1.20)),(2.62,(.17,.22,1.32)),(2.95,(.17,.34,1.26))] # punho direito dele
-LA=[(0,(-.075,.525,1.35)),(.50,(-.075,.455,1.42)),(.88,(-.02,.40,1.40)),(1.05,(.16,.33,1.36)),(1.20,(.10,.11,1.26)),(1.75,(.085,.02,1.12)),(2.15,(.085,.02,1.12)),(2.36,(.19,.22,1.34)),(2.62,(.04,.40,1.40)),(2.95,(-.07,.50,1.38))] # a lapela, na mão direita de quem entra
-UK=Gesto(3.5,[(T,dict(k,cab=0,face=0,side=0,L=C(.16,.0,14,pi),R=C(.16,.0,14,pi),r=M((-w[0]*-1*-1 if 0 else w[0],DJ-w[1],w[2]),(.6,-.2,-1),pron=40,**SOLTA),l=le)) for (T,w),k,pi,le in zip(PA,
- [dict(hip=(.03,1.05),lean=4,chest=6,look=2),dict(hip=(.12,1.055),lean=12,chest=16,look=4),dict(hip=(.14,1.06),lean=20,chest=26,look=10),dict(hip=(.145,1.055),lean=28,chest=36,look=18),dict(hip=(.15,1.05),lean=38,chest=46,look=30),dict(hip=(.17,1.09),lean=54,chest=64,look=48),dict(hip=(.17,1.09),lean=54,chest=64,look=48),dict(hip=(.15,1.05),lean=34,chest=42,look=24),dict(hip=(.14,1.05),lean=18,chest=22,look=8),dict(hip=(.05,1.05),lean=6,chest=8,look=2)],
- [0,16,20,25,30,46,46,24,16,2],
- [M((.20,.36,1.24),(.6,-.2,-1),pron=40,**SOLTA)]*2+[B((.45,.70,-.40),(.10,.90,-.10),pron=40,**SOLTA)]*2+[B((.60,.35,-.70),(.20,.80,-.45),pron=30,**SOLTA)]*4+[B((.45,.70,-.40),(.10,.90,-.10),pron=40,**SOLTA)]+[M((.20,.36,1.24),(.6,-.2,-1),pron=40,**SOLTA)])])
-def tira(g,pts,m='pad',r=.013): g.tube([Vector(p) for p in pts],r,m)
+# ---- judô: ippon seoi nage. Os instantes vêm de um vídeo do Special Judo Fitness Test, em que o arremesso é repetido: pegada, entrada de costas
+# com o braço por baixo da axila, parceiro carregado no ombro, giro inteiro por cima, queda de costas e a manga ainda na mão
+DJ=.80 # distância até o parceiro, que olha para cá
+G4=Matrix.Translation(P(0,DJ,0))@Matrix.Rotation(math.pi,4,'Z')
+la=lambda v:(-v[0],DJ-v[1],v[2]) # do lugar de um (esquerda, frente, cima) para o do outro
+MEIO=B((.4,.5,-.8),(-.1,.9,.2),**PUNHO); JD=3.5; FIM=(2.85,3.40) # neste trecho, a cena do fim se desfaz na do começo
+pz=lambda x,f,p=0,o=12,h=0,l=1:passo(x*l,f,p,h,o) # x: para a esquerda de quem joga; l=-1 no pé direito
+D_=-1
+QUEM=Gesto(JD,[(t,dict(k,l=MEIO,r=MEIO)) for t,k in [ # quem joga
+ (0,dict(hip=(-.02,.985),side=0,lean=7,chest=8,look=3,cab=0,face=0,hy=0,hr=0,tomba=0,torce=0,shrug=0,L=pz(.15,.06),R=pz(-.17,-.04,4,16,0,D_))),
+ (.20,dict(hip=(.05,.975),lean=5,chest=4,L=pz(.15,.06),R=pz(-.10,.16,12,10,.05,D_))),
+ (.40,dict(hip=(.23,.93),side=.05,lean=6,chest=8,look=6,hy=44,torce=6,face=36,L=pz(.14,.10,26,34),R=pz(.10,.47,4,-34,0,D_))),
+ (.62,dict(hip=(.41,.84),side=.02,lean=10,chest=14,look=8,hy=128,torce=4,face=120,L=pz(-.08,.34,18,112,.04),R=pz(.13,.49,16,-120,0,D_))),
+ (.82,dict(hip=(.455,.775),side=0,lean=20,chest=26,look=14,hy=180,torce=0,face=180,L=pz(-.19,.43,0,190),R=pz(.19,.45,0,-170,0,D_))),
+ (1.02,dict(hip=(.44,.80),lean=36,chest=46,look=30)),
+ (1.20,dict(hip=(.47,.89),lean=66,chest=82,look=62)),
+ (1.38,dict(hip=(.50,.93),lean=84,chest=108,look=96,torce=6)),
+ (1.56,dict(hip=(.50,.92),lean=86,chest=112,look=98,torce=10)),
+ (1.74,dict(hip=(.48,.88),lean=70,chest=94,look=70,torce=8)),
+ (1.98,dict(hip=(.45,.90),lean=46,chest=62,look=42,torce=4)),
+ (2.40,dict(hip=(.44,.92),lean=38,chest=50,look=36,torce=2)),
+ (3.0,dict(hip=(.44,.92),lean=37,chest=49,look=36,torce=2)),
+]])
+UK=Gesto(JD,[(t,dict(k,l=MEIO,r=MEIO)) for t,k in [ # o parceiro, no lugar dele. `lean` é o giro do corpo inteiro: 90 deitado no ombro, 180 de ponta-cabeça, 270 de costas no chão
+ (0,dict(hip=(-.02,1.0),side=0,lean=5,chest=6,look=2,cab=0,face=0,hy=0,hr=0,tomba=0,torce=0,L=C(.17,-.02,16),R=C(.15,.05,12))),
+ (.40,dict(hip=(.03,1.01),lean=9,chest=12,look=4)),
+ (.62,dict(hip=(.06,1.02),lean=16,chest=22,look=12,L=C(.17,-.02,16,14),R=C(.15,.05,12,14))),
+ (.82,dict(hip=(.09,1.03),lean=26,chest=38,look=30,L=C(.17,-.02,16,30),R=C(.15,.05,12,30))),
+ (1.02,dict(hip=(.12,1.08),lean=44,chest=62,look=56,L=C(.17,.0,16,52),R=C(.15,.07,12,52))),
+ (1.20,dict(hip=(.22,1.19),lean=78,chest=106,look=110,L=A(-26,46,8,40),R=A(-14,56,6,40))),
+ (1.38,dict(hip=(.52,1.23),lean=126,chest=156,look=164,L=A(-84,52,14,40),R=A(-66,64,12,40))),
+ (1.56,dict(hip=(.98,1.04),lean=182,chest=202,look=218,L=A(-178,26,24,40),R=A(-158,38,20,40))),
+ (1.70,dict(hip=(1.32,.68),lean=230,chest=238,look=258,L=A(-216,34,20,36),R=A(-196,48,16,36))),
+ (1.82,dict(hip=(1.50,.21),lean=264,chest=260,look=288,L=A(-228,58,16,24),R=A(-212,76,12,24))),
+ (1.96,dict(hip=(1.54,.165),lean=270,chest=266,look=296,L=A(-220,92,16,26),R=A(-212,108,12,28))),
+ (2.40,dict(hip=(1.54,.165),lean=270,chest=266,look=296,L=A(-214,112,14,30),R=A(-210,118,12,30))),
+ (3.0,dict(hip=(1.54,.165),lean=270,chest=266,look=292)),
+]])
+OJ=Osso()
+S3=lambda v:np.array([v[0],-v[1],v[2]],float) # (esquerda, frente, cima) ↔ eixos do desenho
+def no(osso,v): # ponto preso a um osso, contado em (esquerda, frente, cima) a partir dele
+    return S3(OJ.X[osso]+OJ.R[osso]@S3(v))
+def chaves(T,K,g):
+    """Anda de um alvo ao outro: `K` é (instante, nome) e `g[nome]` diz onde ele está agora."""
+    i=max([j for j,(t,_) in enumerate(K) if t<=T] or [0]); a=np.array(g[K[i][1]],float)
+    if i+1==len(K): return a
+    u=VZ((T-K[i][0])/(K[i+1][0]-K[i][0])); return a+(np.array(g[K[i+1][1]],float)-a)*u
+def leva(f,p,n,alvo,polo,pron,folga=.985):
+    """Mão fechada no alvo; o cotovelo aponta para `polo`, contado no tronco. Longe demais, ela para no caminho."""
+    x=1 if n=='l' else -1; q=n; R=OJ.R['spine_03']; w=S3(R@S3((polo[0]*x,polo[1],polo[2]))); om=S3(OJ.X['upperarm_'+q]); d=np.array(alvo,float)-om; L=.555*folga; D=np.linalg.norm(d); a=om+d*min(1,L/D)
+    r=f.alcanca(p,M((a[0]*x,a[1],a[2]),(w[0]*x,w[1],w[2]),para=(0,.5,1),pron=pron,**PUNHO),n); return r
+def solto_(ua,fa,x,pron=35):
+    """Braço livre, com direções contadas no tronco (fora, frente, cima)."""
+    R=OJ.R['spine_03']; g=lambda v:(lambda w:(w[0]*x,w[1],w[2]))(S3(R@S3((v[0]*x,v[1],v[2])))); return B(g(n1(ua)),g(n1(fa)),g(dobra(ua)),pron,**SOLTA)
+_dj={}
+def dupla_judo(t):
+    """As pegadas saem do corpo do outro em cada quadro. O braço direito do parceiro passa por cima do ombro de quem joga e fica preso até o fim."""
+    k=round((t%1)*1e5)
+    if k in _dj: return _dj[k]
+    T=(t%1)*JD; T=0. if T>=FIM[1] else min(T,FIM[0]); p,u=QUEM.base(T),UK.base(T); v0={**p,'hand':MEIO,'hand2':MEIO}; w0={**u,'hand':MEIO,'hand2':MEIO}
+    OJ.solve(v0); gola_q=no('spine_03',(.075,.075,.075)); peito=no('spine_03',(.06,.30,.02)); ombro_d=no('spine_03',(-.21,.02,.27)); alto=no('spine_03',(.02,.36,-.06))
+    # mão direita do parceiro: gola, por cima do ombro até a frente do peito e, no chão, puxada para cima
+    OJ.solve(w0); omb=np.array(la(S3(OJ.X['upperarm_r'])),float); puxa=omb+(alto-omb)*.8
+    al=chaves(T,[(0,'gola'),(.30,'gola'),(.72,'peito'),(1.45,'peito'),(1.85,'puxa')],dict(gola=gola_q,peito=peito,puxa=puxa)); u['hand2']=leva(UK,w0,'r',la(al),(.7,-.1,-.7) if T<.5 else (.8,.2,-.3),35); w0={**w0,'hand2':u['hand2']}
+    OJ.solve(w0); cot,mao,ombu=[np.array(la(S3(z)),float) for z in(OJ.elbow['r'],OJ.X['hand_r'],OJ.X['upperarm_r'])]; gola_u=np.array(la(no('spine_03',(.075,.075,.075))),float); ante=mao+(cot-mao)*.22
+    OJ.solve(v0); Rq=OJ.R['spine_03']; fr=lambda v:S3(Rq@S3(v))
+    # quem joga: a esquerda não larga a manga; a direita solta a gola, entra por baixo da axila e prende o braço
+    p['hand']=leva(QUEM,v0,'l',ante+fr((.0,-.03,-.055)),(.8,-.3,-.5),45)
+    p['hand2']=leva(QUEM,v0,'r',chaves(T,[(0,'gola'),(.26,'gola'),(.70,'prende'),(1.45,'prende'),(1.90,'manga')],dict(gola=gola_u,prende=ombu+(cot-ombu)*.55+fr((-.06,.05,.06)),manga=mao+(cot-mao)*.55+fr((-.03,-.02,-.05)))),(.8,-.1,-.6) if T<.5 else (.35,.75,-.75),35)
+    OJ.solve({**p}); me=np.array(la(S3(OJ.elbow['r'])),float)
+    # a mão esquerda do parceiro larga a manga, balança e bate no tatame
+    OJ.solve(w0); a=leva(UK,w0,'l',me+np.array((.02,.05,-.04)),(.7,-.2,-.7),45); OJ.solve(w0)
+    K=[(0,None),(.34,None),(.72,((.62,.55,-.45),(.05,.95,.10))),(1.10,((.80,.45,-.10),(.45,.80,.05))),(1.42,((.85,.45,.10),(.75,.55,.30))),(1.70,((.92,.25,-.10),(.90,.35,.05))),(1.84,((.86,.02,-.50),(.88,.02,-.46))),(3.5,((.86,.0,-.50),(.88,.03,-.46)))]
+    i=max(j for j,(z,_) in enumerate(K) if z<=T); q=VZ((T-K[i][0])/(K[min(i+1,len(K)-1)][0]-K[i][0]) if i+1<len(K) else 0); A_=a if K[i][1] is None else solto_(*K[i][1],1); B_=A_ if i+1==len(K) else a if K[i+1][1] is None else solto_(*K[i+1][1],1)
+    mis=lambda c:tuple(n1(np.array(A_[c])*(1-q)+np.array(B_[c])*q)); m_=lambda c:A_.get(c,0)*(1-q)+B_.get(c,0)*q; u['hand']=dict(ua=mis('ua'),fa=mis('fa'),para=mis('para'),pron=m_('pron'),bend=0,desv=0,**(PUNHO if (A_ is a and q<.35) else SOLTA)); _dj[k]=(p,u); return p,u
 def gr_judo(g,m,t):
     from man import Man
-    import bpy
-    if not hasattr(gr_judo,'u'):
-        u=gr_judo.u=Man(); u.ob.data.materials.append(gear.MATS['uke']); u.ob.name='parceiro'; u.ob.data.materials.append(gear.MATS['short'])
-        for f in u.ob.data.polygons: # o short dele
-            x,_,z=f.center
-            if .03<z<.31 and abs(x)<.33: f.material_index=len(u.ob.data.materials)-1
-    u=gr_judo.u; u.solve(UK(t)); G4=Matrix.Translation(P(0,DJ,0))@Matrix.Rotation(math.pi,4,'Z'); u.ob.matrix_world=G4; u.arm.matrix_world=G4; u.ob.hide_render=False
-    w=lambda v:G4@Vector(v); faixa(g,m)
-    class Q: pass
-    q=Q(); R3=np.array(G4.to_3x3()); q.R={'spine_01':R3@u.R['spine_01']}; q.X={'spine_01':np.array(w(u.X['spine_01']))}; faixa(g,q)
-    # a lapela dele sai do pescoço, passa pela mão que segura e entra na faixa
-    c=Matrix(u.R['spine_03'].tolist()); o=Vector(u.X['spine_03']); nk=[w(o+c@Vector(v)) for v in((.075,-.020,.225),(.085,-.085,.150))]; b=Matrix(u.R['spine_01'].tolist()); pe=w(Vector(u.X['spine_01'])+b@Vector((.02,-.205,.07))); mao=Vector(m.grip['r'])
-    tira(g,[nk[0],nk[1],mao,mao.lerp(pe,.5)+Vector((0,.01,0)),pe])
-    nk=[w(o+c@Vector(v)) for v in((-.075,-.020,.225),(-.085,-.095,.140),(-.045,-.150,.0))]; tira(g,nk+[w(Vector(u.X['spine_01'])+b@Vector((-.02,-.205,.07)))])
-    for v in('head','spine_03','foot_l','foot_r','pelvis'): g.ball(w(u.X[v])+Vector((0,-.09 if v=='pelvis' else 0,(.21 if v=='head' else 0))),.0002,'uke') # só marcam o espaço dele no enquadramento
-def jt(T,k,d=(0,0,0)): return dict(k)
-pj=lambda i,dx=(0,0,0),po=(.6,-.2,-1):M(tuple(a+b for a,b in zip(PA[i][1],dx)),po,pron=60,**PUNHO)
-lj=lambda i,dx=(0,0,0),po=(.6,-.2,-1):M((-LA[i][1][0]-dx[0],LA[i][1][1]+dx[1],LA[i][1][2]+dx[2]),po,pron=40,**PUNHO)
-es('judo',3.5,[
- (0,dict(hip=(-.02,.96),side=0,lean=8,chest=8,look=2,cab=0,face=0,hy=0,torce=0,L=C(.15,.05,16),R=C(.17,.0,18),l=pj(0,(.02,-.07,.0)),r=lj(0,(0,-.08,-.02)))),
- (.50,dict(hip=(-.05,.94),lean=0,chest=-2,look=0,hy=8,torce=-6,L=C(.15,.05,16),R=C(.17,.0,10,24),l=pj(1,(.02,-.07,.02),(.8,-.3,-.4)),r=lj(1,(0,-.08,-.01),(.7,-.2,-.7)))),
- (.88,dict(hip=(.10,.86),side=.04,lean=8,chest=8,look=4,hy=76,torce=-14,face=50,L=C(.12,.06,60,30),R=C(-.13,.36,-70),l=pj(2,(.0,-.07,.03),(.9,-.2,.1)),r=lj(2,(0,-.07,-.03),(.3,-.3,-1)))),
- (1.05,dict(hip=(.24,.80),side=.02,lean=16,chest=18,look=10,hy=130,torce=-6,face=110,L=C(.0,.20,130,26),R=C(-.15,.37,-125,12),l=pj(3,(-.0,-.06,.02),(.3,-.2,-.6)),r=lj(3,(0,-.05,-.03),(.6,-.2,-.9)))),
- (1.20,dict(hip=(.33,.76),side=.0,lean=24,chest=26,look=14,hy=180,torce=0,face=180,L=C(-.15,.36,192),R=C(-.16,.38,-168),l=pj(4,(-.05,-.05,.0),(-.9,-.1,-.3)),r=lj(4,(0,-.03,-.06),(-.7,-.5,-.8)))),
- (1.75,dict(hip=(.35,.90),lean=54,chest=58,look=34,hy=186,torce=8,l=pj(5,(-.05,-.05,-.02),(-.9,-.1,-.2)),r=lj(5,(0,-.03,-.06),(-.7,-.5,-.8)))),
- (2.15,dict(hip=(.35,.90))),
- (2.36,dict(hip=(.24,.82),side=.02,lean=18,chest=18,look=8,hy=132,torce=-6,face=120,L=C(.02,.16,130,24),R=C(-.15,.38,-120,8),l=pj(7,(.0,-.06,.02),(.8,-.2,-.2)),r=lj(7,(0,-.06,-.03),(.6,-.2,-.9)))),
- (2.62,dict(hip=(.09,.88),side=.03,lean=8,chest=8,look=4,hy=66,torce=-8,face=40,L=C(.13,.05,46,8),R=C(-.08,.34,-60,14),l=pj(8,(.0,-.07,.03),(.9,-.2,-.2)),r=lj(8,(0,-.07,-.03),(.4,-.3,-1)))),
- (2.95,dict(hip=(-.02,.95),side=0,lean=8,chest=8,look=2,hy=4,torce=0,face=0,L=C(.15,.05,16),R=C(.17,.0,18),l=pj(9,(.02,-.07,.0)),r=lj(9,(0,-.08,-.02)))),
-],['back','quads','forearms','glutes'],gr_judo,72,7)
+    import bpy,quimono
+    G=gr_judo
+    if not hasattr(G,'u'):
+        MT=gear.MATS; G.vz=quimono.vazio(); G.gi=[quimono.veste(m,MT['gi'],MT['gola'],MT['faixa'])]
+        u=G.u=Man(); u.ob.name='parceiro'; u.ob.data.materials.append(MT['uke']); G.gi.append(quimono.veste(u,MT['gi2'],MT['gola2'],MT['faixa2'])); quimono.tapa(u.ob,u.tapa,G.vz)
+    u=G.u; u.solve(dupla_judo(t)[1])
+    for o in(u.ob,u.arm,G.gi[1]): o.matrix_world=G4
+    mostra(m,True)
+    for w,o,mt in((m,G.gi[0],'faixa'),(u,G.gi[1],'faixa2')): # o nó e as pontas da faixa caem pela frente
+        Z=G4 if w is u else Matrix.Identity(4); R=Matrix(w.R['spine_01'].tolist()); k=Vector(w.X['spine_01'])+R@(Vector(o['no'])-Vector(w.head['spine_01'])); fr=(R@Vector((0,-1,0))); g.ball(Z@k,.026,mt,(1.25,.7,.9),(Z.to_3x3()@R))
+        for s in(-1,1): a=k+R@Vector((s*.040,-.012,-.040)); b=Vector((a.x+s*.03,a.y+fr.y*.02,a.z-.17)); g.tube([Z@k,Z@a,Z@((a+b)/2+fr*.012),Z@b],.014,mt)
+    g.ball(G4@(Vector(u.X['head'])+Matrix(u.R['head'].tolist())@Vector((0,.02,.24))),.0002,'uke')
+    for q in 'lr': g.ball(G4@Vector(u.X['ball_'+q]+(u.X['ball_'+q]-u.X['foot_'+q])*.62),.0002,'uke')
+    for v in('head','spine_03','foot_l','foot_r','pelvis','calf_l','calf_r','hand_l','hand_r'): g.ball(G4@Vector(u.X[v])+Vector((0,0,-.06 if 'foot' in v else 0)),.0002,'uke') # só marcam o espaço dele no enquadramento
+def mostra(m,sim):
+    """Veste ou despe os dois: os outros esportes usam o mesmo corpo, sem quimono."""
+    import bpy,quimono; G=gr_judo
+    if not hasattr(G,'u'): return
+    for o in(G.u.ob,*G.gi): o.hide_render=not sim
+    for o in(m.ob,bpy.data.objects.get('pronto')):
+        if o and bool(o.get('vestido'))!=sim: quimono.tapa(o,m.tapa if sim else None,G.vz); o['vestido']=sim
+es('judo',JD,[(t,dict(k)) for t,k in QUEM.K],['back','glutes','hamstrings'],gr_judo,72,8)
+moves.M['judo'].update(pose=lambda t:dupla_judo(t)[0],fino=60); E['judo']['fim']=FIM

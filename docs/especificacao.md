@@ -13,7 +13,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Área | Entra na versão 1 | Fica para depois |
 |---|---|---|
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
-| Publicar | Seis tipos de post, com texto, foto ou vídeo e local; editar a foto e o vídeo antes de postar | Música no vídeo, gravar vídeo dentro do app |
+| Publicar | Post normal e sete tipos com assunto (treinos, refeição e progresso), com texto, foto ou vídeo e local; editar a foto e o vídeo antes de postar | Música no vídeo, gravar vídeo dentro do app |
 | Compartilhar treino | Imagem do treino em oito modelos, sem fundo ou em cima da própria foto, para postar em qualquer rede | Tamanho 4:5 do feed do Instagram, envio direto para os Stories |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
@@ -39,7 +39,7 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
 
 - **Menu lateral**, pela foto no canto do Início ou deslizando para a direita → Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações.
-- **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (seis tipos, publica e volta ao feed) e post aberto, com comentários.
+- **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (normal ou de um tipo, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
@@ -86,7 +86,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Todo post tem:** menu "…" e, juntos à esquerda, curtir com número, comentar com número e compartilhar. Com treino, o botão **Ver treino** fica à direita, na mesma linha, e os números aparecem ao abrir.
 - **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira. O feed, o post aberto e as respostas mostram sempre o mesmo estado, e o post já aparece com a curtida certa.
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
-- **A foto ocupa a largura do post** e aparece inteira. Só a muito alta (9:16, print do celular) fica em um quadrado no feed, com o meio dela; tocar abre inteira. No Novo post, ao segurar e na tela de resposta, toda foto aparece inteira. Duas fotos ficam lado a lado, na mesma altura, sem corte.
+- **Toda foto do feed tem o mesmo formato, 4:5,** na largura do post: câmera da frente, de trás, galeria e capa de vídeo. Aparece o pedaço que a pessoa escolheu ao postar; sem escolha, o meio. Tocar abre a foto inteira. Duas fotos ficam lado a lado, cada uma em 4:5. No Novo post, ao segurar e na tela de resposta, o quadro é o mesmo.
 - **O vídeo** mostra a capa com o botão de tocar e a duração, e nada toca sozinho no feed. Tocar abre na tela inteira, já tocando e com som, com pausa, barra para andar no vídeo, tempo e som. Ele recomeça quando acaba.
 - **Tocar na foto** abre a foto na tela inteira, com fundo preto nos dois modos. Em cima, voltar e o menu "…". Embaixo, quem postou, o texto, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**, que abre a tela de resposta. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam. Com duas fotos, arrastar para o lado troca.
 - **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
@@ -105,6 +105,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
+| Normal | Texto, até 2 fotos ou vídeos e local. Sem o nome do tipo | Nenhuma |
 | Refeição | Até 2 fotos, refeição do dia | Ver macros: kcal, proteína, carbo e gordura |
 | Corrida | Título, distância, ritmo, tempo, mapa de ruas com o percurso em azul, local, até 2 fotos (com foto, o mapa fica só dentro de Ver treino) | Ver treino: mapa e tempo de cada quilômetro |
 | Treino | Até 2 fotos lado a lado, duração, séries, volume, exercícios | Ver treino, com Usar: vira uma ficha de Musculação, sem as cargas |
@@ -135,12 +136,12 @@ O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias 
 O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em alta perto de você e Quem combina com você. **Proposta:** a versão 1 entrega busca de pessoas, posts em alta e sugestões de quem seguir. Os desafios ficam para a etapa seguinte.
 
 ### Novo post
-1. O botão de Novo post abre a tela, que sobe de baixo. Não há menu antes: a cor se escolhe dentro dela.
+1. O botão de Novo post pergunta **Deseja postar sobre o seu último treino?**, com o nome e a hora dele, quando há um treino terminado nas últimas 24 horas e ainda não publicado. **Sim** abre a tela já com o treino. **Não** abre o post normal. Tocar fora desiste. Sem treino recente, não há pergunta: abre direto o post normal. O botão Postar de um treino também não pergunta.
 2. As proporções são as do X (Twitter): "x" e Postar pequenos e no alto, texto ao lado da foto com o fio de neon, e uma só linha de botões em cima do teclado. O seletor de quem pode ver fica acima do texto.
-3. Seis bolas dão a cor do post: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
-4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
+3. Oito bolas dão a cor do post: Normal, Refeição, Treino, Corrida, Crossfit, Casa, Esportes e Progresso. O **post normal**, em rosa, é sobre qualquer assunto: não leva treino, e no feed aparece só com o nome e o tempo, sem o tipo. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
+4. Se os treinos ainda estão carregando no toque do botão, a tela abre sem perguntar e, quando eles chegam, traz o último das últimas 24 horas já anexado, com o "x" para tirar.
 5. O treino do tipo escolhido, das últimas 24 horas e ainda não publicado, já entra no post, e é ele que dá o botão **Ver treino** a quem vê. Ocupa uma linha, à vista, com "x" para tirar e **Ver** para abrir. Tirado, vira uma sugestão, e tocar nela põe de volta. Quem vem do botão Postar de um treino encontra aquele, de qualquer dia. O Postar espera a lista de treinos chegar, para nenhum ficar de fora. Na corrida, a chave para postar sem o mapa fica dentro dele.
-6. A foto aparece inteira, com até metade da altura da tela. Com o teclado aberto, ela diminui para o post inteiro caber. O local é escrito pela pessoa. São até 2 fotos ou vídeos e 500 letras. Tocar na foto ou no vídeo abre o editor.
+6. Ao escolher ou tirar uma foto, abre **Ajustar**: o quadro do feed fica parado e a pessoa arrasta a foto por baixo dele, para cima e para baixo. A foto deitada se arrasta para os lados. O que fica de fora aparece apagado. Com duas fotos, uma de cada vez. A foto que já é 4:5 pula esse passo, e o botão Ajustar da foto volta a ele. No Novo post, a foto aparece como vai sair no feed, com até metade da altura da tela. Com o teclado aberto, ela diminui para o post inteiro caber. O local é escrito pela pessoa. São até 2 fotos ou vídeos e 500 letras. Tocar na foto ou no vídeo abre o editor.
 7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
 8. Fechar com texto ou foto pede confirmação.
 9. Se o post não sair, o aviso diz se foi a internet ou se o servidor recusou.
@@ -214,7 +215,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro e o botão Mais esportes cabem na tela sem rolar; só em telas muito baixas a página rola.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento: supino reto, corrida, kettlebell swing e flexão. Os quatro e o botão Mais esportes cabem na tela sem rolar; só em telas muito baixas a página rola.
 
 - **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
@@ -223,7 +224,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento. Na tela do esporte, o manequim faz o gesto inteiro, com 48 a 96 quadros por volta, conforme a duração dele.
 
-Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
+Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. No Judô são dois, de quimono, no golpe ippon seoi nage, e a faixa de quem joga leva a cor do esporte. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
 
 - **Escolher:** nada fica aberto. Tocar no número ou em uma linha sobe uma folha só com aquilo, com a roda que gira para cima e para baixo, e **Pronto** confirma. Fechar a folha não muda nada.
 - **O que não foi escolhido** aparece como "Escolher" e não é salvo. Já vêm preenchidos só o tempo, a piscina de 25 metros e, nas lutas com rounds, a duração do round e do descanso. O registro novo repete as escolhas e o tempo do último daquele esporte, nunca o resultado.
@@ -585,6 +586,7 @@ O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde 
 | Esportes, quando estão juntos | `#c3cbd6` | `#4b5560` |
 | Dieta e refeição | `#ff9d2e` | `#b35700` |
 | Progresso | `#ffffff` | `#101214` |
+| Post normal | `#ff7ac8` | `#bf2a84` |
 | Fundo | `#0b0c0d` | `#ffffff` |
 | Cartão | `#16181a` | `#f4f5f7` |
 | Borda do cartão | `#2a2d30` | `#dce0e5` |
@@ -702,7 +704,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
 | `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |
-| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos e vídeos (o vídeo vai junto da foto que é a capa dele), curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos e vídeos (o vídeo vai junto da foto que é a capa dele; `focus`, de 0 a 1, diz qual pedaço da foto aparece no feed, e sem ele é o meio), curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
 | `posts/{id}/comments/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
@@ -821,7 +823,7 @@ Cada etapa termina com algo que funciona no celular. A ordem coloca o maior risc
    - Pronto quando: uma corrida real aparece com mapa num iPhone e num Android.
 2. **Perfil e atividades.** Perfil, lista de atividades, importação e registro manual de séries, WOD, casa e refeição.
    - Pronto quando: um treino registrado aparece na lista sem duplicar.
-3. **Feed e Novo post.** Seis tipos de post, fotos, curtir, comentar, seguir e as abas Para você e Seguindo.
+3. **Feed e Novo post.** Post normal e com assunto, fotos, curtir, comentar, seguir e as abas Para você e Seguindo.
    - Pronto quando: duas contas conseguem postar, seguir uma à outra e comentar.
 4. **Resumo e medalhas.** Esta semana, gráfico de 12 semanas, sequência com chama e as 12 medalhas 3D.
    - Pronto quando: correr 5 km libera Língua Rápida e o gráfico bate com as atividades.

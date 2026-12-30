@@ -16,6 +16,7 @@ import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
 import { knowLikes, type Liked } from './likes';
+import { focusOf } from './photo-size';
 import { deleteMedia, uploadMedia, type LocalMedia } from './photos';
 import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Clip, type Comment, type Photo, type Post } from './post';
 
@@ -60,6 +61,11 @@ function toClip(v: DocumentData | null | undefined): { video?: Clip } {
   return url.startsWith(OUR_FILES) ? { video: { url, path: text(v?.path), durationS: num(v?.durationS) ?? 0 } } : {};
 }
 
+const toFocus = (v: unknown): { focus?: number } => {
+  const focus = num(v);
+  return focus === null ? {} : { focus: Math.max(0, Math.min(1, focus)) };
+};
+
 export function toPost(snap: DocumentSnapshot): Post | null {
   // Post recém-escrito ainda não tem a hora do servidor: vale a do aparelho.
   const d = snap.data({ serverTimestamps: 'estimate' });
@@ -76,7 +82,7 @@ export function toPost(snap: DocumentSnapshot): Post | null {
     visibility: d.visibility === 'public' ? 'public' : 'followers',
     attachment: toAttachment(d.attachment),
     photos: list(d.media)
-      .map((m) => ({ url: text(m.url), path: text(m.path), width: num(m.width) ?? 1, height: num(m.height) ?? 1, ...toClip(m.video) }))
+      .map((m) => ({ url: text(m.url), path: text(m.path), width: num(m.width) ?? 1, height: num(m.height) ?? 1, ...toFocus(m.focus), ...toClip(m.video) }))
       .filter((m) => m.url.startsWith(OUR_FILES)),
     likes: Math.max(0, num(d.likeCount) ?? 0),
     comments: Math.max(0, num(d.commentCount) ?? 0),
@@ -274,7 +280,7 @@ export class PhotoError extends Error {}
 /** O post e a marca de "já publicado" no treino entram juntos ou não entram. */
 export async function publish(uid: string, { id, name, activityId, photos, ...content }: Draft, onStep?: (text: string) => void) {
   if (isDemo()) {
-    demo.add({ ...content, id, name, authorId: 'eu', photos: photos.map((p) => ({ url: p.uri, path: '', width: p.width, height: p.height, ...(p.video && { video: { url: p.video.uri, path: '', durationS: Math.round(p.video.edit.end - p.video.edit.start) } }) })), likes: 0, comments: 0, at: new Date() });
+    demo.add({ ...content, id, name, authorId: 'eu', photos: photos.map((p) => ({ url: p.uri, path: '', width: p.width, height: p.height, ...focusOf(p), ...(p.video && { video: { url: p.video.uri, path: '', durationS: Math.round(p.video.edit.end - p.video.edit.start) } }) })), likes: 0, comments: 0, at: new Date() });
     return;
   }
   let media: Photo[] = [];

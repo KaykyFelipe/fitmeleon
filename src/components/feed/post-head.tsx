@@ -8,9 +8,9 @@ import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { fonts, type PostType, themed, useTheme } from '@/theme';
 import { workoutIcon } from './workout-chip';
 
-export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, meal: 'silverware-fork-knife', progress: 'trending-up' };
+export const POST_ICON: Record<PostType, IconName> = { ...MODALITY_ICON, free: 'pencil', meal: 'silverware-fork-knife', progress: 'trending-up' };
 
-/** "Caio · Corrida · 36 min": quem, o que fez e há quanto tempo, em uma linha. */
+/** "Caio · Corrida · 36 min": quem, o que fez e há quanto tempo, em uma linha. O post normal só diz quem e quando. */
 export function PostHead({ post, now }: { post: Post; now: Date }) {
   const theme = useTheme();
   const { colors, lift, modalities } = theme;
@@ -23,9 +23,9 @@ export function PostHead({ post, now }: { post: Post; now: Date }) {
         {post.name}
       </Text>
       <VipSeal id={post.authorId} />
-      <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />
+      {type !== 'free' && <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />}
       <Text style={[styles.kind, { color: light }]} numberOfLines={1}>
-        {labelOf(type, modalities, attachment)}
+        {type !== 'free' && labelOf(type, modalities, attachment)}
         <Text style={styles.time}> · {timeAgo(post.at, now)}</Text>
       </Text>
       {post.visibility === 'followers' && <MaterialCommunityIcons name="account-multiple-outline" size={15} color={colors.textSecondary} accessibilityLabel="Só seguidores" />}

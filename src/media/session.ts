@@ -10,3 +10,13 @@ export function editMedia(media: LocalMedia, onDone: Session['onDone']) {
   openOnce('/editar-midia');
 }
 export const currentSession = () => current;
+
+/** O pedaço de cada foto que aparece no feed, na ordem em que elas vieram. */
+export type Framing = { media: LocalMedia[]; first: number; onDone: (focus: (number | undefined)[]) => void };
+let framing: Framing | null = null;
+
+export function frameMedia(media: LocalMedia[], first: number, onDone: Framing['onDone']) {
+  framing = { media, first, onDone };
+  openOnce('/ajustar-foto');
+}
+export const currentFraming = () => framing;

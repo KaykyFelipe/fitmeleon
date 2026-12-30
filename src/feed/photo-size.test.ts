@@ -2,69 +2,69 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { feedPhotos, besides, wholePhotos } from './photo-size.ts';
+import { besides, coverOf, FEED_RATIO, feedPhotos, focusOf, positionOf, spareSide } from './photo-size.ts';
 
 const STORY = { width: 900, height: 1600 };
-const SCREEN = { width: 720, height: 1600 };
-const WIDE = { width: 1600, height: 400 };
+const FRONT = { width: 1200, height: 1600 };
+const WIDE = { width: 1600, height: 900 };
+const EXACT = { width: 1080, height: 1350 };
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `${a} não é ${b}`);
-const whole = (size: { width: number; height: number }, photo: { width: number; height: number }) => near(size.width / size.height, photo.width / photo.height);
 
-test('a foto dos Stories aparece inteira, na largura toda', () => {
-  const [size] = wholePhotos([STORY], 290, 546, 3);
-  near(size.width, 290);
-  whole(size, STORY);
+test('toda foto sozinha tem o mesmo quadro 4:5, na largura do post', () => {
+  const [size] = feedPhotos(1, 300, 600, 3);
+  near(size.width, 300);
+  near(size.height, 375);
 });
 
-test('a comprida demais fica mais estreita, em vez de ser cortada', () => {
-  const [size] = wholePhotos([SCREEN], 290, 546, 3);
-  near(size.height, 546);
-  assert.ok(size.width < 290);
-  whole(size, SCREEN);
+test('duas fotos dividem a largura, cada uma em 4:5', () => {
+  const [a, b] = feedPhotos(2, 303, 600, 3);
+  assert.deepEqual(a, b);
+  near(a.width, 150);
+  near(a.width / a.height, FEED_RATIO);
 });
 
-test('a panorâmica aparece inteira, baixinha', () => {
-  const [size] = wholePhotos([WIDE], 290, 546, 3);
-  near(size.width, 290);
-  whole(size, WIDE);
+test('em tela baixa, o quadro para na altura máxima sem mudar de formato', () => {
+  const [size] = feedPhotos(1, 560, 280, 3);
+  near(size.height, 280);
+  near(size.width / size.height, FEED_RATIO);
+  assert.deepEqual(feedPhotos(0, 300, 600, 3), []);
 });
 
-test('duas fotos ficam lado a lado, na mesma altura e inteiras', () => {
-  const pair = [STORY, WIDE];
-  const sizes = wholePhotos(pair, 290, 546, 3);
-  near(sizes[0].height, sizes[1].height);
-  near(sizes[0].width + 3 + sizes[1].width, 290);
-  sizes.forEach((s, i) => whole(s, pair[i]));
+test('a foto em pé sobra para cima e para baixo; a deitada, para os lados', () => {
+  assert.equal(spareSide(STORY), 'y');
+  assert.equal(spareSide(FRONT), 'y');
+  assert.equal(spareSide(WIDE), 'x');
+  assert.equal(spareSide(EXACT), null);
+  assert.equal(spareSide({ width: 0, height: 0 }), null);
 });
 
-test('duas compridas param na altura máxima', () => {
-  const sizes = wholePhotos([SCREEN, SCREEN], 290, 170, 8);
-  sizes.forEach((s) => near(s.height, 170));
-});
-
-test('foto sem medida guardada ganha um quadro de retrato', () => {
-  const [size] = wholePhotos([{ width: 0, height: 0 }], 290, 546, 3);
-  near(size.width / size.height, 0.8);
-});
-
-test('a foto tocada diz onde está a do lado, mesmo com larguras diferentes', () => {
-  const pair = [STORY, WIDE];
-  const [a, b] = wholePhotos(pair, 290, 546, 3);
-  const first = { x: 60, y: 200, ...a };
-  const second = { x: 60 + a.width + 3, y: 200, ...b };
-  for (const [from, i] of [[first, 0], [second, 1]] as const) {
-    const [left, right] = besides(from, pair, i, 3);
-    near(left.x, first.x);
-    near(left.width, first.width);
-    near(right.x, second.x);
-    near(right.width, second.width);
-    near(right.height, from.height);
+test('a foto cobre o quadro inteiro, sem esticar', () => {
+  const frame = { width: 320, height: 400 };
+  for (const photo of [STORY, FRONT, WIDE, EXACT]) {
+    const size = coverOf(photo, frame);
+    assert.ok(size.width >= frame.width - 0.01 && size.height >= frame.height - 0.01);
+    near(size.width / size.height, photo.width / photo.height);
   }
 });
 
-test('no feed, a foto 9:16 vira um quadrado na largura toda, e as outras continuam inteiras', () => {
-  assert.deepEqual(feedPhotos([{ width: 1080, height: 1920 }], 300, 600, 3), [{ width: 300, height: 300 }]);
-  assert.deepEqual(feedPhotos([{ width: 1200, height: 1600 }], 300, 600, 3), [{ width: 300, height: 400 }]);
-  const pair = [{ width: 1080, height: 1920 }, { width: 1080, height: 1920 }];
-  assert.deepEqual(feedPhotos(pair, 300, 600, 3), wholePhotos(pair, 300, 600, 3));
+test('o ajuste vale para o lado que sobra, e sem ajuste aparece o meio', () => {
+  assert.deepEqual(positionOf({ ...STORY, focus: 0.123 }), { left: '50%', top: '12.3%' });
+  assert.deepEqual(positionOf({ ...WIDE, focus: 1 }), { left: '100%', top: '50%' });
+  assert.deepEqual(positionOf(FRONT), { left: '50%', top: '50%' });
+});
+
+test('só vai para o post o ajuste que muda alguma coisa', () => {
+  assert.deepEqual(focusOf(STORY), {});
+  assert.deepEqual(focusOf({ ...STORY, focus: 0.5 }), {});
+  assert.deepEqual(focusOf({ ...EXACT, focus: 0.2 }), {});
+  assert.deepEqual(focusOf({ ...STORY, focus: 0.12345 }), { focus: 0.123 });
+  assert.deepEqual(focusOf({ ...STORY, focus: -0.2 }), { focus: 0 });
+});
+
+test('a foto tocada diz onde está a do lado', () => {
+  const [a] = feedPhotos(2, 303, 600, 3);
+  const second = { x: 60 + a.width + 3, y: 200, ...a };
+  const [left, right] = besides(second, 2, 1, 3);
+  near(left.x, 60);
+  assert.deepEqual(right, second);
 });

@@ -15,7 +15,7 @@ import { useFeed } from '@/feed/data';
 import { setJustPosted, useJustPosted } from '@/feed/just-posted';
 import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
-import { openOnce } from '@/lib/leave';
+import { useNewPost } from '@/feed/new-post';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { useMe } from '@/profile/me';
@@ -42,6 +42,7 @@ export default function HomeScreen() {
   const [feed, refresh] = useFeed(user?.uid);
   const now = useNow(60_000);
   const fresh = useJustPosted();
+  const { start, question } = useNewPost();
 
   const pages = usePages(HOME_TABS.length, (index) => setTab(HOME_TABS[index]), { menu: true });
   // Cada página guarda onde parou: a nova chega com o cabeçalho e a barra inteiros.
@@ -70,7 +71,7 @@ export default function HomeScreen() {
     if (forYou && feed.status === 'error') return <Text style={styles.message}>Não deu para carregar os posts. Confira a internet.</Text>;
     return (
       <View style={styles.empty}>
-        <DarkMural key={visit} {...EMPTY[page]} awake={page === tab} onLight={forYou ? () => openOnce('/novo-post') : undefined} />
+        <DarkMural key={visit} {...EMPTY[page]} awake={page === tab} onLight={forYou ? start : undefined} />
       </View>
     );
   };
@@ -104,6 +105,7 @@ export default function HomeScreen() {
           ))}
         </Animated.View>
       </GestureDetector>
+      {question}
       {lit && !reduce && <Sweep color={postTone(lit.type, lit.attachment, theme)} onEnd={calm} />}
     </View>
   );

@@ -2,6 +2,8 @@ import type { SportId } from '@/workouts/more-sports';
 
 /** Tipos de post e modalidades (docs/especificacao.md, seções 3 e 5). A cor muda com o modo: peça a `useTheme().modalities`. */
 export const MODALITIES = {
+  /** O post normal: não fala de treino nem de comida, e o feed não mostra o tipo. */
+  free: { label: 'Post', prompt: 'O que você quer contar?' },
   meal: { label: 'Refeição', prompt: 'O que tem no prato hoje?' },
   gym: { label: 'Treino', prompt: 'Como foi o treino?' },
   run: { label: 'Corrida', prompt: 'Como foi a corrida?' },
@@ -15,8 +17,8 @@ export type PostType = keyof typeof MODALITIES;
 
 /** No claro, cada cor é a mesma, mais funda: a de neon não se lê como texto em fundo branco. */
 export const MODALITY_COLORS: Record<'dark' | 'light', Record<PostType, string>> = {
-  dark: { meal: '#ff9d2e', gym: '#a071ff', run: '#3d8bff', crossfit: '#ff5140', home: '#3ecb74', sport: '#c3cbd6', progress: '#ffffff' },
-  light: { meal: '#b35700', gym: '#7440ee', run: '#1a69dc', crossfit: '#d6301f', home: '#12803d', sport: '#4b5560', progress: '#101214' },
+  dark: { free: '#ff7ac8', meal: '#ff9d2e', gym: '#a071ff', run: '#3d8bff', crossfit: '#ff5140', home: '#3ecb74', sport: '#c3cbd6', progress: '#ffffff' },
+  light: { free: '#bf2a84', meal: '#b35700', gym: '#7440ee', run: '#1a69dc', crossfit: '#d6301f', home: '#12803d', sport: '#4b5560', progress: '#101214' },
 };
 
 /** Cada um dos outros esportes tem a sua cor. Foram medidas em pares, também contra as quatro de cima, para nenhuma se passar por outra. */
@@ -33,10 +35,10 @@ export const SPORT_COLORS: Record<'dark' | 'light', Record<SportId, string>> = {
   },
 };
 
-/** Modalidades de treino (a refeição e o progresso não são treino). */
+/** Modalidades de treino (o post normal, a refeição e o progresso não são treino). */
 export type WorkoutModality = 'run' | 'gym' | 'crossfit' | 'home' | 'sport';
 /** As que têm fichas e tela própria na aba Treinos. Os outros esportes são só um registro. */
 export type PlanModality = Exclude<WorkoutModality, 'sport'>;
 
 /** Ordem das opções no menu do +. */
-export const POST_TYPE_ORDER: PostType[] = ['meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress'];
+export const POST_TYPE_ORDER: PostType[] = ['free', 'meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress'];

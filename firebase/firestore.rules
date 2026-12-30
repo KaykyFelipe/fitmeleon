@@ -243,7 +243,9 @@ service cloud.firestore {
           && clip.durationS is int && clip.durationS > 0 && clip.durationS <= 60;
       }
       function ownPhoto(photo) {
-        return photo.keys().hasOnly(['url', 'path', 'width', 'height', 'video'])
+        return photo.keys().hasOnly(['url', 'path', 'width', 'height', 'focus', 'video'])
+          // O pedaço da foto que aparece no feed.
+          && (!('focus' in photo) || (photo.focus is number && photo.focus >= 0 && photo.focus <= 1))
           && (!('video' in photo) || ownClip(photo.video))
           && photo.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
           && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
@@ -270,7 +272,9 @@ service cloud.firestore {
       }
 
       function validContent(data) {
-        return data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress']
+        return data.type in ['free', 'meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress']
+          // O post normal não fala de treino.
+          && (data.type != 'free' || data.attachment == null)
           && data.visibility in ['public', 'followers']
           && data.text is string && data.text.size() <= 2000
           && (data.place == null || (data.place is string && data.place.size() <= 100))

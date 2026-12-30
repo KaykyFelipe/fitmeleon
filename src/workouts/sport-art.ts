@@ -26,9 +26,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     still: [require('@/assets/sports/futebol-still.webp'), require('@/assets/sports/futebol-still-lit.webp')],
     loop: 80,
     turns: 5,
-    box: [0.008, 0.138, 0.977, 0.84],
-    stillBox: [0.237, 0.167, 0.385, 0.81],
-    pace: '001111222334445555666778899:;<=>>??@@AABBCCDEFFGHIJKLMOPQRSTUVVWWXXYYZZ[\\\\]^^__``aabbcccddeeefffggghhiijjkllmmnnooppqqqrrsssttuuvvwwxyyz{{{||||||}}}}}}}~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f000',
+    box: [0.005, 0.133, 0.98, 0.847],
+    stillBox: [0.238, 0.163, 0.387, 0.813],
+    pace: '001111222333444555666777899:;<=>>??@@AABBCCDEFFGHIJKLMNPQRSTUVVWWXXXYZZ[[\\]^^__``aabbcccddeeefffggghhiijjkllmmnoopppqqqrrsssttuuvvwwxyyz{{{|||||}}}}}}}~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f000',
   }),
   volei: () => ({
     sheets: [
@@ -43,7 +43,7 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     loop: 80,
     turns: 5,
     box: [0.228, 0.017, 0.543, 0.97],
-    stillBox: [0.263, 0.047, 0.46, 0.77],
+    stillBox: [0.268, 0.047, 0.455, 0.775],
     pace: '00111122334455666789:;=>?@AABCCDEFGHIJJKKLMMNOOPPQQQRRSSTTUVWXYZ[\\]]^__``aabbcddeeffgghikmoqstttuuuuvvvvvwwwwwwxxxxxxyyyyyyzzzzzz{{{{{{|||||||}}}}}}}~~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f0000',
   }),
   basquete: () => ({
@@ -59,7 +59,7 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     loop: 80,
     turns: 5,
     box: [0.305, 0.015, 0.39, 0.972],
-    stillBox: [0.337, 0.088, 0.225, 0.875],
+    stillBox: [0.337, 0.088, 0.225, 0.878],
     pace: '0001111122222333344578:<=>>???@@AABDFHJLMMNOOPPQQRRSSTVWY[^_`aabbcccdddddeeeffffgghhiijjkkllmmmnnooppqqrrrsssstttuuvvvwwxxxxxyyyyyzzzzz{{{{{{||||||}}}}}}~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f000',
   }),
   handebol: () => ({
@@ -74,9 +74,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     still: [require('@/assets/sports/handebol-still.webp'), require('@/assets/sports/handebol-still-lit.webp')],
     loop: 80,
     turns: 5,
-    box: [0.138, 0.008, 0.748, 0.98],
-    stillBox: [0.252, 0.088, 0.577, 0.813],
-    pace: '0001111222344556677889:;;<==>>??@@AABBBCCCDDDEEEFFFGGHHIJKLMMNOPPQRRSSTTTUUUVVWXXYYZZZ[[\\]]^____````aaaabbbccehknqstuuuvvvvwwwwxxxyyzz{{{{|||||||}}}}}}}~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f000',
+    box: [0.14, 0.008, 0.745, 0.98],
+    stillBox: [0.252, 0.088, 0.577, 0.815],
+    pace: '0001111223344556778899:;;<==>>?@@AAABBBCCCDDDEEEFFFGGHIIJKLMMNOPPQRRSSTTTUUVVVWXXYYZZZ[[\\]]^___`````aaaabbbccehknqstuuuvvvvwwwwxxxyyzz{{{{|||||||}}}}}}~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f000',
   }),
   tenis: () => ({
     sheets: [
@@ -122,8 +122,8 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     loop: 80,
     turns: 5,
     box: [0.138, 0.01, 0.738, 0.977],
-    stillBox: [0.327, 0.045, 0.318, 0.873],
-    pace: '00111223344566778899::;;;;<<<===>>>???@@AAABBCCDDEEFFGGHIJKLMNOPQRTTUVWWXXYZ[^behlnnooopppqqqrrrrssstttuuuuvvvwwwxxxxyyyyyzzzzzz{{{{{{{||||||||}}}}}}}~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f000',
+    stillBox: [0.315, 0.045, 0.33, 0.902],
+    pace: '00111223344566778899:::;;;<<<===>>>??@@@AAABBCCDDEEFFGGHIJKLMNOPQRTTUVWWXXYZ[^behlnnooopppqqqrrrrssstttuuuuvvvwwwxxxxyyyyyzzzzzz{{{{{{{||||||||}}}}}}}~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f000',
   }),
   'muay-thai': () => ({
     sheets: [
@@ -137,8 +137,8 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     still: [require('@/assets/sports/muay-thai-still.webp'), require('@/assets/sports/muay-thai-still-lit.webp')],
     loop: 80,
     turns: 5,
-    box: [0.067, 0.013, 0.83, 0.973],
-    stillBox: [0.247, 0.035, 0.637, 0.943],
+    box: [0.062, 0.013, 0.842, 0.973],
+    stillBox: [0.247, 0.035, 0.645, 0.943],
     pace: '00011111112222233334455666778889::;=>?@BCDEGHJKMNPQRSTTUUUVWXYZ\\]_`bcdefghijklmnopqqrrssssttttuuuuvvvvwwwwwxxxxxxyyyyyyyzzzzzzz{{{{{{{||||||||}}}}}}}~~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f0000',
   }),
   boxe: () => ({
@@ -168,9 +168,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     still: [require('@/assets/sports/judo-still.webp'), require('@/assets/sports/judo-still-lit.webp')],
     loop: 80,
     turns: 4,
-    box: [0.195, 0.03, 0.603, 0.957],
-    stillBox: [0.202, 0.18, 0.548, 0.798],
-    pace: '000011111122222333334444445555666777899::;;<<==>??@@ABBCDEFGHIJKLMNNOPQQRRRSSSTTTTTUUUUVVVVVWWWWWXXXXXXXXYYYYYYYYYZZZZZZZZZ[[[[[[\\\\]]^_`acdeghiijkllmnnooppqqrrsssttuvvwwxyyzz{{{||||||}}}}}}}~~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f0000',
+    box: [0.025, 0.172, 0.955, 0.668],
+    stillBox: [0.295, 0.217, 0.495, 0.605],
+    pace: '00111122233344455667788899:;<=>@ABCDDEFFGGHIIJJJKKKLLLMMNNNOOPPQQQRRSSSTTUUUVVWWXYZ[[\\]^^____````aaabbbcccdddeefffggghhhhiiiiiijjjjjjkkkkkkkllllllllmmmmmmmmmnnnnnnnnnoooooopppqqrrrsssttuuuvvwwwxxyyyzzz{{||~\u007f\u007f00',
   }),
   carate: () => ({
     sheets: [
@@ -277,9 +277,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     first: [require('@/assets/sports/danca-first.webp'), require('@/assets/sports/danca-first-lit.webp')],
     still: [require('@/assets/sports/danca-still.webp'), require('@/assets/sports/danca-still-lit.webp')],
     loop: 48,
-    turns: 12,
-    box: [0.11, 0.013, 0.78, 0.987],
-    stillBox: [0.243, 0.017, 0.615, 0.962],
-    pace: '0112334556679:;<=>>??@AABCCDEFFGGGHHIIJKKLMMNNOQRSTUVVWWXYYZ[[\\]^^___0',
+    turns: 10,
+    box: [0.167, 0.013, 0.667, 0.973],
+    stillBox: [0.187, 0.013, 0.518, 0.972],
+    pace: '001112223333444566789:;;<<=>>??@@AABCDEFGHHHIIIJJJKKKKLLLMNNOPQRSSTTUVVWWXXYYZ[\\]^_0',
   }),
 };
