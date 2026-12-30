@@ -266,6 +266,11 @@
 | 30/12/2026 | Editar perfil fica pequeno, só com foto, nome, @, bio e Conta privada, ligados pela cauda do camaleão. O formulário grande foi recusado. | Cliente |
 | 30/12/2026 | Nascimento, gênero, altura, peso, objetivo, experiência e modalidades saem do Editar perfil e vão para Meus dados, nas Configurações. | Cliente |
 | 30/12/2026 | A bio fica maior e cresce a cada Enter, com limite de 300 letras e 8 linhas. No Perfil aparecem três linhas e "ver mais". | Cliente pediu o campo que cresce e um limite; os números são proposta do desenvolvimento |
+| 30/12/2026 | O post aceita vídeo, com edição de trecho, capa, corte e som. | Cliente |
+| 30/12/2026 | O vídeo tem até 30 segundos e não toca sozinho no feed. | Proposta do desenvolvimento, para gastar menos internet e armazenamento |
+| 30/12/2026 | No feed, a foto 9:16 aparece em um quadrado, e tocar abre ela inteira. As outras continuam inteiras. | Cliente |
+| 30/12/2026 | A foto pode ser cortada, escrita e desenhada antes de postar, sempre com volta à original. | Cliente |
+| 30/12/2026 | Música do Spotify no vídeo fica de fora: os termos dele não deixam juntar a música a um vídeo, e música comercial pede licença. No lugar, dá para tirar o som. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

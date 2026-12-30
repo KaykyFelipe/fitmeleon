@@ -24,6 +24,7 @@ import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
 import { unblock, useBlocks } from '@/feed/data';
 import { hasPassword, useAuth } from '@/lib/auth';
+import { afterWindow } from '@/lib/leave';
 import { useMyProfile, useOnboardingName } from '@/profile/data';
 import { setDemo, useDemo } from '@/profile/demo';
 import { useBodyAllowed } from '@/profile/weight-store';
@@ -171,7 +172,7 @@ export default function ConfiguracoesScreen() {
             label="Sair da conta" danger
             onPress={() => {
               setLeaving(false);
-              void signOut();
+              afterWindow(() => void signOut());
             }}
           />
         </Dialog>

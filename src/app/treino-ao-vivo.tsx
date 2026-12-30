@@ -12,6 +12,7 @@ import { Summary } from '@/components/workouts/live/summary';
 import { UpdatePlan } from '@/components/workouts/live/update-plan';
 import { ExercisePicker } from '@/components/workouts/picker/picker';
 import { useAuth } from '@/lib/auth';
+import { afterWindow } from '@/lib/leave';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
 import { celebrate } from '@/profile/streak-show';
@@ -126,7 +127,7 @@ export default function TreinoAoVivoScreen() {
   const discard = async () => {
     setPopup(null);
     await clear();
-    leave();
+    afterWindow(leave);
   };
 
   const swapping = picking?.instead === undefined ? undefined : session.items[picking.instead];

@@ -13,7 +13,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Área | Entra na versão 1 | Fica para depois |
 |---|---|---|
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
-| Publicar | Seis tipos de post, com texto, foto ou vídeo e local | Edição de vídeo |
+| Publicar | Seis tipos de post, com texto, foto ou vídeo e local; editar a foto e o vídeo antes de postar | Música no vídeo, gravar vídeo dentro do app |
 | Compartilhar treino | Imagem do treino em oito modelos, sem fundo ou em cima da própria foto, para postar em qualquer rede | Tamanho 4:5 do feed do Instagram, envio direto para os Stories |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
@@ -86,7 +86,8 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Todo post tem:** menu "…" e, juntos à esquerda, curtir com número, comentar com número e compartilhar. Com treino, o botão **Ver treino** fica à direita, na mesma linha, e os números aparecem ao abrir.
 - **Curtir:** um camaleão no lugar do coração. Ao toque, ele estica a língua, pega uma cor, pula e se pinta da cabeça ao rabo com as cores das modalidades. Tocar de novo tira. O feed, o post aberto e as respostas mostram sempre o mesmo estado, e o post já aparece com a curtida certa.
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
-- **A foto aparece sempre inteira,** no feed, no Novo post, ao segurar e na tela de resposta. Ela ocupa a largura do post, até 70% da altura da tela. A mais comprida que isso fica mais estreita, nunca cortada. Duas fotos ficam lado a lado, na mesma altura.
+- **A foto ocupa a largura do post** e aparece inteira. Só a muito alta (9:16, print do celular) fica em um quadrado no feed, com o meio dela; tocar abre inteira. No Novo post, ao segurar e na tela de resposta, toda foto aparece inteira. Duas fotos ficam lado a lado, na mesma altura, sem corte.
+- **O vídeo** mostra a capa com o botão de tocar e a duração, e nada toca sozinho no feed. Tocar abre na tela inteira, já tocando e com som, com pausa, barra para andar no vídeo, tempo e som. Ele recomeça quando acaba.
 - **Tocar na foto** abre a foto na tela inteira, com fundo preto nos dois modos. Em cima, voltar e o menu "…". Embaixo, quem postou, o texto, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**, que abre a tela de resposta. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam. Com duas fotos, arrastar para o lado troca.
 - **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
 - **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o manequim de cada um. Na corrida, o mapa vem primeiro, depois os números e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. Com cardio, os números são carga, tempo e cardio, no lugar das séries, e o aparelho mostra os minutos. A foto do post fica limpa, sem nada por cima.
@@ -139,7 +140,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 3. Seis bolas dão a cor do post: Refeição, Treino, Corrida, Crossfit, Casa e Progresso. Ficam na linha de baixo, ao lado de galeria, câmera e local. A escolhida cresce e ganha um anel branco, e o nome dela aparece ao lado do seletor de quem pode ver. A tela inteira muda para essa cor, como um camaleão: a luz do alto, o aro, o fio, o cursor e o botão Postar.
 4. A tela já abre na cor do último treino das últimas 24 horas ainda não publicado. Sem ele, na do tipo que a pessoa mais usa em Treinos.
 5. O treino do tipo escolhido, das últimas 24 horas e ainda não publicado, já entra no post, e é ele que dá o botão **Ver treino** a quem vê. Ocupa uma linha, à vista, com "x" para tirar e **Ver** para abrir. Tirado, vira uma sugestão, e tocar nela põe de volta. Quem vem do botão Postar de um treino encontra aquele, de qualquer dia. O Postar espera a lista de treinos chegar, para nenhum ficar de fora. Na corrida, a chave para postar sem o mapa fica dentro dele.
-6. A foto aparece inteira, com até metade da altura da tela. Com o teclado aberto, ela diminui para o post inteiro caber. O local é escrito pela pessoa. São até 2 fotos e 500 letras.
+6. A foto aparece inteira, com até metade da altura da tela. Com o teclado aberto, ela diminui para o post inteiro caber. O local é escrito pela pessoa. São até 2 fotos ou vídeos e 500 letras. Tocar na foto ou no vídeo abre o editor.
 7. Ao postar, uma linha de luz desce a tela uma vez e o post aparece no topo do feed.
 8. Fechar com texto ou foto pede confirmação.
 9. Se o post não sair, o aviso diz se foi a internet ou se o servidor recusou.
@@ -148,9 +149,19 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Fotos:** o app refaz cada imagem antes de subir, com até 1.600 pontos no lado maior. A nova nasce sem os dados da câmera, inclusive o lugar onde a foto foi tirada. O seletor é o do sistema, e o app não pede acesso à galeria.
 
+**Vídeos:** até 30 segundos. O mais comprido abre direto no editor, para a pessoa escolher o trecho. Ao postar, o celular faz um arquivo novo só com o que foi escolhido, em MP4 com até 1.280 pontos no lado maior e sem o lugar da gravação, e a tela mostra a porcentagem. O arquivo da galeria não muda.
+
+**Editar a foto:**
+- **Cortar:** Livre, Original, 1:1, 4:5, 9:16 e 16:9, puxando os cantos, arrastando e ampliando com dois dedos. Dá para girar 90° e endireitar na régua.
+- **Texto:** seis letras e nove cores. Um dedo arrasta, dois mudam o tamanho e giram, tocar de novo edita e a lixeira apaga.
+- **Desenho:** caneta em quatro grossuras e borracha.
+- **Nada se perde:** a foto original fica guardada até o post sair. A ferramenta de cortar tem **Voltar ao original**, o editor tem Desfazer e **Voltar à original**, e reabrir uma foto já salva continua de onde parou.
+
+**Editar o vídeo:** o trecho, pela faixa de quadros com duas alças; a capa, um quadro do vídeo ou uma foto da galeria; o corte da imagem, nos mesmos formatos; e o som, ligado ou não. Também tem **Voltar ao original**. Sair de um editor com mudança por salvar pede confirmação.
+
 **Estado atual (24/12/2026):** o feed Para você, o Novo post, o curtir, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
 - **Seguir pessoas:** Seguindo e Explorar esperam por isso. Até lá, um post "Só seguidores" só aparece para quem o escreveu.
-- **Vídeo e antes e depois do Progresso.**
+- **Antes e depois do Progresso.**
 - **Ver macros:** chega quando a Dieta registrar refeições.
 - **Avisos** de curtida e comentário.
 - **Ordem do Para você:** por enquanto, do mais novo ao mais antigo.
@@ -691,7 +702,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
 | `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |
-| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos, curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
+| `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos e vídeos (o vídeo vai junto da foto que é a capa dele), curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
 | `posts/{id}/comments/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
@@ -745,6 +756,8 @@ Garmin Connect: depois da versão 1
 | Animações | Reanimated e Gesture Handler | O Início que se recolhe e o gráfico que se desenha |
 | Neon | `@shopify/react-native-skia` nos tubos; sombra nativa em cartões e pastas | O brilho é desfocado pela placa de vídeo. A sombra nativa é mais leve onde a forma é um retângulo |
 | Imagem do treino | Desenho no Skia; `expo-media-library` para salvar na galeria, `expo-sharing` para abrir a lista de apps e `expo-file-system` para o arquivo temporário | A prévia e a imagem saem do mesmo desenho. Tudo é feito no aparelho |
+| Vídeo | `expo-video` para tocar e tirar os quadros; `modules/video-export`, do projeto, para cortar e diminuir (AVFoundation no iPhone, Media3 no Android) | Tudo é feito no aparelho, sem servidor e sem serviço pago |
+| Editor de foto | Skia: a prévia e a imagem final saem do mesmo desenho | A mesma peça do Compartilhar treino |
 | Vibração | `expo-haptics` | Toque com resposta, nos dois sistemas |
 | Sons | `expo-audio` | Só para tocar os sons do app, sem pedir o microfone. Os arquivos saem de `ferramentas/sons/gerar.py` |
 | Liquid Glass | `expo-glass-effect` e `expo-blur` | Nativo no iOS 26 ou superior. Nos outros, desfoque com a cor do modo. Uma peça só, `src/components/glass.tsx` |

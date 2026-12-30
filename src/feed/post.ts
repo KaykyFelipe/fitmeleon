@@ -14,7 +14,9 @@ import { formatNumber } from '../lib/format.ts';
 /** O que é um post e o que um treino leva para dentro dele (docs/especificacao.md, seções 3 e 6). Lógica pura. */
 
 export type Visibility = 'public' | 'followers';
-export type Photo = { url: string; path: string; width: number; height: number };
+/** Foto de um post. No vídeo, ela é a capa: um app antigo mostra a capa no lugar dele. */
+export type Photo = { url: string; path: string; width: number; height: number; video?: Clip };
+export type Clip = { url: string; path: string; durationS: number };
 
 /**
  * Cópia do treino que vai junto do post. Peso, batimento e calorias ficam de fora, e as regras do banco

@@ -16,8 +16,8 @@ import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
 import { knowLikes, type Liked } from './likes';
-import { deletePhotos, uploadPhotos, type LocalPhoto } from './photos';
-import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Comment, type Photo, type Post } from './post';
+import { deleteMedia, uploadMedia, type LocalMedia } from './photos';
+import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Clip, type Comment, type Photo, type Post } from './post';
 
 const MAX_POSTS = 40;
 const MAX_MINE = 20;
@@ -54,6 +54,12 @@ function toAttachment(d: DocumentData | null | undefined): Attachment | null {
   };
 }
 
+/** O vídeo só passa se estiver no nosso armazenamento, como a foto. */
+function toClip(v: DocumentData | null | undefined): { video?: Clip } {
+  const url = text(v?.url);
+  return url.startsWith(OUR_FILES) ? { video: { url, path: text(v?.path), durationS: num(v?.durationS) ?? 0 } } : {};
+}
+
 export function toPost(snap: DocumentSnapshot): Post | null {
   // Post recém-escrito ainda não tem a hora do servidor: vale a do aparelho.
   const d = snap.data({ serverTimestamps: 'estimate' });
@@ -70,7 +76,7 @@ export function toPost(snap: DocumentSnapshot): Post | null {
     visibility: d.visibility === 'public' ? 'public' : 'followers',
     attachment: toAttachment(d.attachment),
     photos: list(d.media)
-      .map((m) => ({ url: text(m.url), path: text(m.path), width: num(m.width) ?? 1, height: num(m.height) ?? 1 }))
+      .map((m) => ({ url: text(m.url), path: text(m.path), width: num(m.width) ?? 1, height: num(m.height) ?? 1, ...toClip(m.video) }))
       .filter((m) => m.url.startsWith(OUR_FILES)),
     likes: Math.max(0, num(d.likeCount) ?? 0),
     comments: Math.max(0, num(d.commentCount) ?? 0),
@@ -260,22 +266,22 @@ export function useComments(id: string, uid: string | undefined): Remote<Comment
 
 export const newPostId = () => (isDemo() ? `demo-${Date.now()}` : doc(posts()).id);
 
-type Draft = Pick<Post, 'id' | 'name' | 'type' | 'text' | 'place' | 'visibility' | 'attachment'> & { activityId: string | null; photos: LocalPhoto[] };
+type Draft = Pick<Post, 'id' | 'name' | 'type' | 'text' | 'place' | 'visibility' | 'attachment'> & { activityId: string | null; photos: LocalMedia[] };
 
 /** Separa a foto que não subiu, para a tela oferecer postar sem ela, do post que não gravou. */
 export class PhotoError extends Error {}
 
 /** O post e a marca de "já publicado" no treino entram juntos ou não entram. */
-export async function publish(uid: string, { id, name, activityId, photos, ...content }: Draft) {
+export async function publish(uid: string, { id, name, activityId, photos, ...content }: Draft, onStep?: (text: string) => void) {
   if (isDemo()) {
-    demo.add({ ...content, id, name, authorId: 'eu', photos: photos.map((p) => ({ url: p.uri, path: '', width: p.width, height: p.height })), likes: 0, comments: 0, at: new Date() });
+    demo.add({ ...content, id, name, authorId: 'eu', photos: photos.map((p) => ({ url: p.uri, path: '', width: p.width, height: p.height, ...(p.video && { video: { url: p.video.uri, path: '', durationS: Math.round(p.video.edit.end - p.video.edit.start) } }) })), likes: 0, comments: 0, at: new Date() });
     return;
   }
   let media: Photo[] = [];
   try {
-    media = await uploadPhotos(uid, id, photos);
-  } catch {
-    throw new PhotoError();
+    media = await uploadMedia(uid, id, photos, onStep);
+  } catch (cause) {
+    throw new PhotoError('as fotos ou o vídeo não subiram', { cause });
   }
   const batch = writeBatch(firebase().db);
   batch.set(postDoc(id), {
@@ -299,7 +305,7 @@ export async function deletePost(uid: string, post: Post) {
   workouts.docs.forEach((d) => batch.update(d.ref, { postId: null }));
   batch.delete(postDoc(post.id));
   await withTimeout(batch.commit());
-  await deletePhotos(post.photos);
+  await deleteMedia(post.photos);
 }
 
 /** Responde ao post ou, com `parentId`, a um comentário dele. O post conta a conversa inteira; o comentário, só as respostas a ele. */

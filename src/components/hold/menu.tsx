@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState, type ReactNode } from 'react';
-import { Modal, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Modal, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,14 +7,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { HiddenLogo } from '@/components/hidden-logo';
 import { Pressable } from '@/components/pressable';
+import { afterWindow } from '@/lib/leave';
 import { TIME } from '@/theme';
 import { Drop, menuSize, placeMenu, Shade, type Box, type Option, type Spot, type Top } from './drop';
 import { Lift, type Lifted } from './lift';
 
 const EDGE = 12;
-
-/** Espera a janela que acabou de fechar sair de verdade: enquanto ela sai, o iPhone ignora a que tenta abrir. */
-export const afterWindow = (run: () => void) => setTimeout(run, Platform.OS === 'ios' ? 90 : 0);
 
 /** O que quem segurou recebe para abrir o menu. */
 export type Opened = {

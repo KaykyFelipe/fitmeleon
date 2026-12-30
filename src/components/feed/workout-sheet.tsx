@@ -15,6 +15,7 @@ import { RecordsCard } from '@/components/workouts/records-card';
 import { SplitsCard } from '@/components/workouts/run/splits-card';
 import { musclesOf, numbersOf, type Attachment } from '@/feed/post';
 import { decodePolyline } from '@/lib/geo';
+import { afterWindow } from '@/lib/leave';
 import { useReduceMotion } from '@/lib/motion';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { findExercise } from '@/workouts/catalog';
@@ -195,7 +196,7 @@ export function WorkoutSheet({ attachment, color, copy, own, children, onClose }
                 color={light}
                 onWeight={() => {
                   onClose();
-                  router.push('/peso');
+                  afterWindow(() => router.push('/peso'));
                 }}
               />
             )}

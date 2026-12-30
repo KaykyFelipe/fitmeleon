@@ -1,4 +1,4 @@
-import { router, useIsFocused } from 'expo-router';
+import { useIsFocused } from 'expo-router';
 import { useCallback, useEffect, useEffectEvent, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -15,6 +15,7 @@ import { useFeed } from '@/feed/data';
 import { setJustPosted, useJustPosted } from '@/feed/just-posted';
 import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
+import { openOnce } from '@/lib/leave';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { useMe } from '@/profile/me';
@@ -69,7 +70,7 @@ export default function HomeScreen() {
     if (forYou && feed.status === 'error') return <Text style={styles.message}>Não deu para carregar os posts. Confira a internet.</Text>;
     return (
       <View style={styles.empty}>
-        <DarkMural key={visit} {...EMPTY[page]} awake={page === tab} onLight={forYou ? () => router.push('/novo-post') : undefined} />
+        <DarkMural key={visit} {...EMPTY[page]} awake={page === tab} onLight={forYou ? () => openOnce('/novo-post') : undefined} />
       </View>
     );
   };

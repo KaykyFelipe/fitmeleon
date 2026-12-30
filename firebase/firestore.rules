@@ -235,8 +235,16 @@ service cloud.firestore {
       }
 
       // Só fotos guardadas no Storage do projeto: um endereço de fora veria quem abre o feed.
+      // O vídeo vai junto da capa dele.
+      function ownClip(clip) {
+        return clip is map && clip.keys().hasOnly(['url', 'path', 'durationS'])
+          && clip.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
+          && clip.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*')
+          && clip.durationS is int && clip.durationS > 0 && clip.durationS <= 60;
+      }
       function ownPhoto(photo) {
-        return photo.keys().hasOnly(['url', 'path', 'width', 'height'])
+        return photo.keys().hasOnly(['url', 'path', 'width', 'height', 'video'])
+          && (!('video' in photo) || ownClip(photo.video))
           && photo.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
           && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
       }

@@ -10,6 +10,7 @@ import { useLike } from '@/feed/likes';
 import { labelOf, postTone, shareText, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
+import { openOnce } from '@/lib/leave';
 import { isDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
@@ -93,7 +94,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
       : undefined;
 
   const target = { postId: post.id, authorId: post.authorId, name: post.name };
-  const reply = onReply ?? (() => router.push({ pathname: '/responder/[id]', params: { id: post.id } }));
+  const reply = onReply ?? (() => openOnce({ pathname: '/responder/[id]', params: { id: post.id } }));
   // O que é só para seguidores não sai do app pela mão de outra pessoa.
   const share = canShare && (mine || post.visibility === 'public') ? () => void Share.share({ message: shareText(post, labelOf(type, modalities, attachment)) }).catch(() => {}) : undefined;
   const look = { post, uid, now, open };

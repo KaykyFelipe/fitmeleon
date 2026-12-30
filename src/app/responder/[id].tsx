@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -20,6 +20,7 @@ import { wholePhotos } from '@/feed/photo-size';
 import { MAX_COMMENT, numbersOf, postTone, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
+import { afterWindow, useClose } from '@/lib/leave';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
@@ -55,9 +56,14 @@ export default function ReplyScreen() {
   const [leaving, setLeaving] = useState(false);
 
   const body = text.trim();
-  const dirty = body !== '' && state !== 'queued';
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  // Enquanto envia, o que a pessoa escreveu já está salvo: sair não pergunta nada.
+  const dirty = body !== '' && state === 'idle';
+  const { close, gone } = useClose();
   const leave = () => (dirty ? setLeaving(true) : close());
+  const discard = () => {
+    setLeaving(false);
+    afterWindow(close);
+  };
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (dirty) setLeaving(true);
@@ -89,6 +95,7 @@ export default function ReplyScreen() {
       // Sem internet, o Firestore guarda a resposta e manda depois: tentar de novo publicaria duas.
       const late = error instanceof Error && error.message === 'tempo esgotado';
       const code = (error as { code?: unknown } | null)?.code;
+      if (gone.current) return notify(late ? 'Sem internet. A resposta sai sozinha quando ela voltar.' : 'A resposta não saiu. Tente de novo em instantes.', { bad: true });
       setState(late ? 'queued' : 'idle');
       setMessage(
         late
@@ -200,7 +207,7 @@ export default function ReplyScreen() {
       {leaving && (
         <Dialog title="Sair sem responder?" text="O que você escreveu se perde." onClose={() => setLeaving(false)}>
           <Cta label="Continuar escrevendo" color={color} onPress={() => setLeaving(false)} />
-          <DialogOption label="Sair" danger onPress={close} />
+          <DialogOption label="Sair" danger onPress={discard} />
         </Dialog>
       )}
     </KeyboardAvoidingView>

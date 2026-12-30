@@ -16,18 +16,22 @@ import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls
 import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
+import { Pressable } from '@/components/pressable';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
 import { rememberAudience, useAudience } from '@/feed/audience';
 import { useAuthor } from '@/feed/author';
 import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
-import { pickPhotos, takePhoto, type LocalPhoto } from '@/feed/photos';
+import { pickMedia, takePhoto, type LocalMedia } from '@/feed/photos';
 import { wholePhotos } from '@/feed/photo-size';
 import { attachmentOf, goesInPost, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
+import { afterWindow, useClose } from '@/lib/leave';
 import { useReduceMotion } from '@/lib/motion';
+import { editMedia } from '@/media/session';
+import { clock, MAX_VIDEO_S } from '@/media/trim';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { relativeDay } from '@/workouts/describe';
 import { useMyActivities } from '@/profile/data';
@@ -43,7 +47,7 @@ const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string
   public: { label: 'Todos', icon: 'earth', hint: 'Quem tem conta no Fitmeleon' },
   followers: { label: 'Só seguidores', icon: 'account-multiple-outline', hint: 'Seguir pessoas ainda não existe: por enquanto, só você vê' },
 };
-const clock = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
+const hour = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 const SIDE = 16;
 const GAP = 12;
 const PHOTOS_GAP = 8;
@@ -99,7 +103,7 @@ export default function NovoPostScreen() {
   // No celular o campo cresce sozinho; no navegador, não.
   const [tall, setTall] = useState(0);
   const [place, setPlace] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<LocalPhoto[]>([]);
+  const [photos, setPhotos] = useState<LocalMedia[]>([]);
   // O treino entra sozinho, à vista e com um "x". Aqui ficam os que a pessoa tirou.
   const [removed, setRemoved] = useState<string[]>([]);
   const [seeing, setSeeing] = useState(false);
@@ -107,6 +111,8 @@ export default function NovoPostScreen() {
   const [asking, setAsking] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [state, setState] = useState<'idle' | 'photos' | 'posting' | 'queued'>('idle');
+  /** O que o vídeo está fazendo enquanto o post sai. */
+  const [step, setStep] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; photos?: boolean } | null>(null);
 
   const done = useMemo(() => (activities.status === 'ready' ? activities.value : []), [activities]);
@@ -131,8 +137,12 @@ export default function NovoPostScreen() {
   const canPost = (body !== '' || photos.length > 0 || attachment !== null) && !busy && !searching && author.ready && remembered !== undefined;
   const dirty = body !== '' || photos.length > 0;
 
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+  const { close } = useClose();
   const leave = () => (dirty && state !== 'queued' ? setLeaving(true) : close());
+  const discard = () => {
+    setLeaving(false);
+    afterWindow(close);
+  };
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
       if (!dirty || state === 'queued') return false;
@@ -142,22 +152,30 @@ export default function NovoPostScreen() {
     return () => back.remove();
   }, [dirty, state]);
 
+  const edit = (media: LocalMedia) => {
+    Keyboard.dismiss();
+    editMedia(media, (next) => setPhotos((all) => all.map((m) => (m === media ? next : m))));
+  };
   const add = async (from: 'gallery' | 'camera') => {
     if (busy || photos.length >= MAX_PHOTOS) return;
     setMessage(null);
     setState('photos');
     try {
-      const found = from === 'gallery' ? await pickPhotos(MAX_PHOTOS - photos.length) : await takePhoto();
-      if (found) setPhotos((all) => [...all, ...found].slice(0, MAX_PHOTOS));
-      else setMessage({ text: 'O Fitmeleon está sem acesso à câmera. Libere nos Ajustes do celular ou escolha uma foto da galeria.' });
+      const found = from === 'gallery' ? await pickMedia(MAX_PHOTOS - photos.length) : await takePhoto();
+      if (found) {
+        setPhotos((all) => [...all, ...found].slice(0, MAX_PHOTOS));
+        // Vídeo comprido precisa de um trecho: o editor já abre para a pessoa escolher.
+        const long = found.find((m) => m.video && m.video.duration > MAX_VIDEO_S + 0.5);
+        if (long) edit(long);
+      } else setMessage({ text: 'O Fitmeleon está sem acesso à câmera. Libere nos Ajustes do celular ou escolha uma foto da galeria.' });
     } catch {
-      setMessage({ text: 'Não deu para abrir essa foto. Tente outra.' });
+      setMessage({ text: 'Não deu para abrir esse arquivo. Tente outro.' });
     } finally {
       setState('idle');
     }
   };
 
-  const post = async (visibility: Visibility, pictures: LocalPhoto[]) => {
+  const post = async (visibility: Visibility, pictures: LocalMedia[]) => {
     setMessage(null);
     if (!uid && !demo) {
       setMessage({ text: 'Entre na sua conta para postar.' });
@@ -166,10 +184,11 @@ export default function NovoPostScreen() {
     const postId = id ?? newPostId();
     setId(postId);
     setState('posting');
+    setStep(null);
     try {
       await publish(uid ?? '', {
         id: postId, name: author.name, type, text: body, place: place?.trim() || null, visibility, attachment: attachment && !withMap ? { ...attachment, route: [] } : attachment, activityId: workout?.id ?? null, photos: pictures,
-      });
+      }, setStep);
       rememberAudience(uid, visibility);
       haptic.success();
       setJustPosted(postId);
@@ -180,7 +199,7 @@ export default function NovoPostScreen() {
       setState(late ? 'queued' : 'idle');
       setMessage(
         error instanceof PhotoError
-          ? { text: 'As fotos não subiram. Tente de novo ou poste sem elas.', photos: true }
+          ? { text: pictures.some((m) => m.video) ? 'O vídeo não subiu. Tente de novo ou poste sem ele.' : 'As fotos não subiram. Tente de novo ou poste sem elas.', photos: true }
           : {
               text: late
                 ? 'Sem internet. O post sai sozinho quando ela voltar, se o app continuar aberto.'
@@ -196,7 +215,7 @@ export default function NovoPostScreen() {
     Keyboard.dismiss();
     setSeeing(true);
   };
-  const when = (at: Date) => `${relativeDay(at, new Date(opened)).toLowerCase()}, ${clock(at)}`;
+  const when = (at: Date) => `${relativeDay(at, new Date(opened)).toLowerCase()}, ${hour(at)}`;
 
   // A foto se ajusta para o post inteiro caber acima do teclado.
   const tallest = typing ? 170 : Math.max(280, window.height / 2);
@@ -292,9 +311,15 @@ export default function NovoPostScreen() {
             <View style={styles.photos}>
               {photos.map((p, i) => (
                 <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, sizes[i]]}>
-                  <Image source={p.uri} style={StyleSheet.absoluteFill} contentFit="cover" accessibilityLabel={`Foto ${i + 1}`} />
-                  <Tap style={styles.drop} onPress={() => setPhotos(photos.filter((x) => x !== p))} accessibilityLabel={`Tirar a foto ${i + 1}`}>
-                    <MaterialCommunityIcons name="close" size={18} color={colors.text} />
+                  <Pressable style={StyleSheet.absoluteFill} onPress={() => edit(p)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Editar ${p.video ? 'o vídeo' : 'a foto'} ${i + 1}`}>
+                    <Image source={p.uri} style={styles.flex} contentFit="cover" />
+                  </Pressable>
+                  <View style={styles.pen}>
+                    <MaterialCommunityIcons name="pencil" size={14} color="#ffffff" />
+                    {(p.video || sizes[i].width > 110) && <Text style={styles.penText}>{p.video ? clock(p.video.edit.end - p.video.edit.start) : 'Editar'}</Text>}
+                  </View>
+                  <Tap style={styles.drop} onPress={() => setPhotos(photos.filter((x) => x !== p))} accessibilityLabel={`Tirar ${p.video ? 'o vídeo' : 'a foto'} ${i + 1}`}>
+                    <MaterialCommunityIcons name="close" size={18} color="#ffffff" />
                   </Tap>
                 </Animated.View>
               ))}
@@ -304,18 +329,23 @@ export default function NovoPostScreen() {
       </ScrollView>
 
       <View style={styles.foot}>
+        {state === 'posting' && step && (
+          <View style={styles.message} accessibilityLiveRegion="polite">
+            <Text style={card.text}>{step}</Text>
+          </View>
+        )}
         {message && (
           <View style={styles.message} accessibilityLiveRegion="polite">
             <Text style={card.text}>{message.text}</Text>
             {message.photos && (body !== '' || attachment !== null) && (
               <Tap style={styles.messageAction} onPress={() => post(audience, [])}>
-                <Text style={[styles.messageText, { color: light }]}>Postar sem fotos</Text>
+                <Text style={[styles.messageText, { color: light }]}>{photos.some((m) => m.video) ? 'Postar sem o vídeo' : 'Postar sem fotos'}</Text>
               </Tap>
             )}
           </View>
         )}
         <View style={[styles.tools, { paddingBottom: typing ? 4 : Math.max(insets.bottom, 4) }]}>
-          <Tap style={styles.tool} onPress={() => add('gallery')} disabled={photos.length >= MAX_PHOTOS} accessibilityLabel="Escolher fotos">
+          <Tap style={styles.tool} onPress={() => add('gallery')} disabled={photos.length >= MAX_PHOTOS} accessibilityLabel="Escolher fotos ou vídeos">
             <MaterialCommunityIcons name="image-outline" size={24} color={photos.length >= MAX_PHOTOS ? colors.glassStrong : color} />
           </Tap>
           {Platform.OS !== 'web' && (
@@ -375,7 +405,7 @@ export default function NovoPostScreen() {
       {leaving && (
         <Dialog title="Sair sem postar?" text="O que você escreveu e as fotos se perdem." onClose={() => setLeaving(false)}>
           <Cta label="Continuar escrevendo" color={color} onPress={() => setLeaving(false)} />
-          <DialogOption label="Sair" danger onPress={close} />
+          <DialogOption label="Sair" danger onPress={discard} />
         </Dialog>
       )}
     </KeyboardAvoidingView>
@@ -412,6 +442,8 @@ const useStyles = themed(({ colors }) => ({
   photos: { flexDirection: 'row', gap: PHOTOS_GAP },
   photo: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.card },
   drop: { alignSelf: 'flex-end', margin: 6, width: MIN_TOUCH - 8, height: MIN_TOUCH - 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.7)' },
+  pen: { position: 'absolute', left: 6, bottom: 6, height: 26, paddingHorizontal: 9, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(11, 12, 13, 0.7)', pointerEvents: 'none' },
+  penText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, color: '#ffffff', fontVariant: ['tabular-nums'] },
   foot: { ...column },
   message: { paddingHorizontal: SIDE, paddingVertical: 8, gap: 2 },
   messageAction: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },

@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
+import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -25,6 +26,7 @@ import { count } from '@/workouts/describe';
 import type { Spot } from '@/components/hold/drop';
 import { Bubble, ShareUp } from './icons';
 import type { Frame } from '@/components/hold/lift';
+import { ClipBar } from './clip-bar';
 import { LikeChameleon } from './like-chameleon';
 import { POST_ICON } from './post-head';
 import { workoutIcon } from './workout-chip';
@@ -85,6 +87,13 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const face = useFace(post.authorId);
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
 
+  /** O vídeo da foto que está na tela. Ele toca enquanto ela está aberta. */
+  const clip = post.photos[index].video;
+  const player = useVideoPlayer(clip?.url ?? null, (p) => {
+    p.loop = true;
+    p.timeUpdateEventInterval = 0.2;
+  });
+
   const open = useSharedValue(0);
   const leaving = useSharedValue(false);
   const bars = useSharedValue(1);
@@ -129,6 +138,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const leave = (then?: () => void) => {
     if (leaving.get()) return;
     leaving.set(true);
+    if (clip) player.pause();
     const finish = () => {
       onClosed();
       if (then) setTimeout(then, 60);
@@ -229,7 +239,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
           <GestureDetector gesture={touch}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {post.photos.map((p, i) => (
-                <Picture key={p.url} url={p.url} label={many ? `Foto ${i + 1} de ${places.length}` : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
               ))}
             </View>
           </GestureDetector>
@@ -258,6 +268,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
 
           <View style={[styles.foot, touchable]} onLayout={(e) => setFoot(e.nativeEvent.layout.height)} aria-hidden={!shown}>
             <Animated.View style={[styles.stack, { paddingBottom: Math.max(insets.bottom, 14) }, current.covered && styles.over, controls]}>
+              {clip && <ClipBar key={clip.url} player={player} seconds={clip.durationS} />}
               <View style={styles.who}>
                 <View style={[styles.face, { borderColor: color }]} aria-hidden>
                   <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
@@ -327,6 +338,8 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
 type PictureProps = {
   url: string;
   label: string;
+  /** Só no vídeo que está na tela. */
+  player: VideoPlayer | null;
   i: number;
   /** É a que está na tela. */
   active: boolean;
@@ -340,7 +353,7 @@ type PictureProps = {
   shift: SharedValue<Spot>;
 };
 
-function Picture({ url, label, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
+function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
@@ -374,6 +387,7 @@ function Picture({ url, label, i, active, place, radius, onDrawn, open, page, dr
     <Animated.View style={[styles.picture, spot, style]} accessible accessibilityRole="image" accessibilityLabel={label} aria-hidden={!active}>
       {/* O toque fica com a tela: no navegador, a imagem se deixaria arrastar como arquivo. */}
       <Image source={url} style={styles.still} contentFit="cover" cachePolicy="memory-disk" onDisplay={onDrawn} />
+      {player && <VideoView player={player} style={[StyleSheet.absoluteFill, styles.clip]} contentFit="cover" nativeControls={false} surfaceType="textureView" />}
     </Animated.View>
   );
 }
@@ -383,6 +397,7 @@ const styles = StyleSheet.create({
   back: { backgroundColor: '#000000' },
   picture: { position: 'absolute', overflow: 'hidden' },
   still: { flex: 1, pointerEvents: 'none' },
+  clip: { width: '100%', height: '100%', pointerEvents: 'none' },
   head: { position: 'absolute', left: 12, right: 12 },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(27, 28, 31, 0.78)' },

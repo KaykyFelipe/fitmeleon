@@ -6,7 +6,7 @@ import { useSharedValue } from 'react-native-reanimated';
 import { Capsule } from '@/components/capsule';
 import { BehindGlass, newTarget } from '@/components/glass';
 import type { Option } from '@/components/hold/drop';
-import { afterWindow } from '@/components/hold/menu';
+import { afterWindow } from '@/lib/leave';
 import { Chip, TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { ScreenHeader } from '@/components/profile/screen-header';
