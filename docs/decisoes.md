@@ -304,6 +304,7 @@
 | 30/12/2026 | Os dois planos usam o selo azul que já existia para VIP. | Proposta do desenvolvimento |
 | 30/12/2026 | Um painel fechado, só para os dois donos, mostra o uso do app, os planos e os downloads. | Cliente |
 | 30/12/2026 | O painel fica no Firebase Hosting, sem servidor, e entra só com o Google. As regras do banco conferem cada leitura. Ele não mostra dados de saúde. | Proposta do desenvolvimento |
+| 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
