@@ -218,7 +218,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Dourado**, do amarelo ao laranja: só os donos do aplicativo.
 - **Azul:** quem tem o Fitmeleon Plus ou o Fitmeleon PRO em dia. Quando o plano vence, some sozinho.
 
-Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar um selo. Quem liga e desliga é o painel dos donos. O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O dourado segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
+
+Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plus" ou "Fitmeleon PRO". O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
 
 **Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
 

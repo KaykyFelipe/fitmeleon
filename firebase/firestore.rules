@@ -74,6 +74,8 @@ service cloud.firestore {
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
       // Os donos só mexem no selo, e ele nunca diz outra coisa: dourado, só em quem está em `owners`; plano, igual ao de `subscriptions`.
       allow update: if isOwner() && changedOnly(['owner', 'plan', 'planUntil', 'vip']) && sealIsTrue();
+      // O app acerta o próprio selo dourado ao abrir: só pode dizer o que a lista de donos diz.
+      allow update: if isUser(uid) && changedOnly(['owner']) && request.resource.data.get('owner', false) == exists(doc('owners', uid));
       // Excluir a conta: o perfil só sai junto com o @.
       allow delete: if isUser(uid) && freesName(resource.data.get('username', null));
 
