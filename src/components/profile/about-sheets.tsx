@@ -135,7 +135,7 @@ export function HeightSheet({ uid, value, onChange, onClose }: { uid: string; va
         </View>
       ) : (
         <View style={styles.options}>
-          <Text style={styles.text}>Altura e peso são dados sensíveis. Você autoriza o Fitmeleon a guardar os seus? Eles nunca aparecem para outras pessoas, e dá para apagar em Configurações.</Text>
+          <Text style={styles.text}>Altura e peso são dados sensíveis. Você autoriza o Fitmeleon a guardar os seus? Eles nunca aparecem para outras pessoas, e saem do app se você excluir a conta.</Text>
           {state === 'error' && (
             <Text style={styles.error} accessibilityRole="alert">
               Não deu para salvar a autorização. Confira a internet e tente de novo.

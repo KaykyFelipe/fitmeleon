@@ -1,30 +1,36 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { jumpOf, jumpTo, keepIn, miniOf, nextRate, placeOf, rateText, turnedScale, zoomAt } from './viewer.ts';
+import { bareOf, jumpOf, jumpTo, keepIn, miniOf, nextRate, placeOf, rateText, turnedScale, zoomAt } from './viewer.ts';
 
 const SCREEN = { width: 393, height: 852 };
 const [TOP, FOOT, LAST] = [59, 152, 94];
 const place = (ratio: number) => placeOf(ratio, SCREEN, TOP, FOOT, LAST);
 const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 0.01, `veio ${a}, e não ${b}`);
 
-test('nenhuma foto cobre a hora nem a última linha, e sobra preto em volta', () => {
-  for (const ratio of [0.3, 9 / 19.5, 9 / 16, 0.8, 1, 16 / 9, 4]) {
+const RATIOS = [0.3, 9 / 19.5, 9 / 16, 0.8, 1, 16 / 9, 4];
+
+test('toda foto ocupa a largura, sem preto dos lados, e não cobre a hora nem a última linha', () => {
+  for (const ratio of RATIOS) {
     const p = place(ratio);
-    near(p.width / p.height, ratio);
-    assert.ok(p.y >= TOP && p.x >= 0);
-    // A 9:16 pode passar um fio da linha para ocupar a largura toda.
+    assert.deepEqual([p.x, p.width], [0, SCREEN.width]);
+    assert.ok(p.y >= TOP);
+    // A que quase cabe pode passar um fio da linha, para ficar inteira.
     assert.ok(p.y + p.height <= SCREEN.height - LAST + 21, `${ratio}: vai até ${p.y + p.height}`);
   }
 });
 
-test('a 9:16 ocupa a largura toda, logo abaixo da hora; o print do celular ganha preto dos lados também', () => {
-  near(place(9 / 16).width, 393);
+test('a 9:16 fica inteira; só a mais comprida é cortada, e aparece inteira sem os botões', () => {
+  near(place(9 / 16).height, (SCREEN.width * 16) / 9);
   near(place(9 / 16).y, TOP);
-  assert.ok(place(9 / 19.5).width < 330);
   // A que cabe acima dos botões fica no meio desse espaço.
   const square = place(1);
   near(square.y - TOP, SCREEN.height - FOOT - square.y - square.height);
+  for (const ratio of RATIOS) near(SCREEN.width / bareOf(place(ratio), ratio, SCREEN).height, ratio);
+  const print = bareOf(place(9 / 19.5), 9 / 19.5, SCREEN);
+  assert.ok(place(9 / 19.5).height < print.height);
+  near(print.y + print.height / 2, SCREEN.height / 2);
+  assert.deepEqual(bareOf(place(1), 1, SCREEN), place(1));
 });
 
 test('ampliar mantém o ponto tocado embaixo do dedo', () => {

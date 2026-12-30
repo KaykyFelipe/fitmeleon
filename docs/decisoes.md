@@ -293,6 +293,11 @@
 | 30/12/2026 | A pessoa pode seguir outras: no menu ao segurar o post, a foto ou o vídeo, no post aberto, no vídeo aberto, nos comentários e em Quem seguir, no meio do feed. A aba Seguindo passa a funcionar. Substitui a foto aberta sem Seguir. | Cliente pediu o botão no menu e em outros lugares como no X; os lugares são proposta do desenvolvimento |
 | 30/12/2026 | Seguir uma conta privada vira um pedido, que a pessoa aceita ou recusa nas Notificações, abertas pelo sino. | Proposta do desenvolvimento, pela regra de conta privada que já existia |
 | 30/12/2026 | A tela do post fica como a do X: quem postou em uma linha, a legenda embaixo, na largura toda e um pouco menor, e a mídia de margem a margem. O Seguir fica na ponta da linha de quem postou, pequeno. | Cliente |
+| 30/12/2026 | A foto aberta ocupa sempre a largura, com preto só em cima e embaixo, nunca dos lados. Substitui o preto em volta dos prints do celular. | Cliente |
+| 30/12/2026 | A foto mais comprida que o espaço perde um pouco do alto e do pé, e aparece inteira ao esconder os botões. | Proposta do desenvolvimento, para não perder nada da foto |
+| 30/12/2026 | A foto aberta só fecha ao deslizar de cima para baixo. A pinça mexe só no zoom. | Cliente |
+| 30/12/2026 | No Perfil, seguidores e seguindo abrem uma tela com as duas listas, e atividades abre a aba Atividades. | Cliente |
+| 30/12/2026 | O botão Apagar dados do corpo sai das Configurações: esses dados saem só com a exclusão da conta. Substitui a retirada da autorização no app, de 29/12/2026. | Cliente. Um advogado deve confirmar: a LGPD pede um jeito fácil de retirar o consentimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
