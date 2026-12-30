@@ -46,6 +46,8 @@ export const DEMO_PROFILE: Profile = {
 
 /** Quem tem o selo nos dados de exemplo. No Ranking de exemplo, o id é o próprio nome. */
 export const DEMO_VIPS = ['eu', 'demo-bia', 'Bia'];
+/** Como se chamam as pessoas inventadas do feed. */
+export const DEMO_NAMES: Record<string, string> = { 'demo-caio': 'Caio', 'demo-bia': 'Bia', 'demo-lu': 'Lu', 'demo-theo': 'Théo', 'demo-nina': 'Nina', 'demo-rafa': 'Rafa' };
 
 const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala', sport: 'Futebol' };
 const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];

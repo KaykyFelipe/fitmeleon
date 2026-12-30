@@ -175,10 +175,10 @@ test('números: lista, post e imagem mostram os minutos', () => {
 test('calorias: cada parte com o gasto dela', () => {
   const base = { ...everything(), durationS: 3600 };
   const machine = (exercise: string, distanceM: number | null = null) => estimate({ ...base, cardio: [{ exercise, durationS: 1800, distanceM, at: 0 }] }, 80);
-  assert.equal(estimate({ ...base, cardio: undefined }, 80), 280);
-  // Metade do tempo na musculação (140) e metade no aparelho.
-  assert.equal(machine('Simulador de escadas'), 510);
-  assert.equal(machine('Elíptico'), 340);
+  assert.equal(estimate({ ...base, cardio: undefined }, 80), 200);
+  // Metade do tempo na musculação (100) e metade no aparelho.
+  assert.equal(machine('Simulador de escadas'), 430);
+  assert.equal(machine('Elíptico'), 260);
   assert.ok(machine('Esteira', 5000) > machine('Esteira', 2500));
   assert.ok(machine('Esteira') < machine('Esteira', 5000));
 });

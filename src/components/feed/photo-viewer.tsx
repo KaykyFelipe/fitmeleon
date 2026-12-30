@@ -1,9 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
+import { router } from 'expo-router';
 import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Modal, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
+import { Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,20 +15,29 @@ import { ClosedGlass } from '@/components/glass';
 import { HiddenLogo } from '@/components/hidden-logo';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { useLike } from '@/feed/likes';
-import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
+import { removeComment } from '@/feed/data';
+import { labelOf, postTone, timeAgo, type Comment, type Post } from '@/feed/post';
+import { jumpOf, jumpTo, keepIn, miniOf, placeOf, TALK_EDGE, turnedScale, zoomAt } from '@/feed/viewer';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
+import { seekTo } from '@/media/player';
+import { isDemo } from '@/profile/demo';
 import { useFace } from '@/profile/faces';
-import { fonts, GLIDE, MIN_TOUCH, MODALITIES, SNAP, THEMES, TIME } from '@/theme';
+import { fonts, GLIDE, MIN_TOUCH, MODALITIES, SHUT, SNAP, THEMES, TIME } from '@/theme';
 import { count } from '@/workouts/describe';
 import type { Spot } from '@/components/hold/drop';
 import { Bubble, ShareUp } from './icons';
 import type { Frame } from '@/components/hold/lift';
-import { ClipBar } from './clip-bar';
+import { CLIP_BAR, ClipBar, ClipDots } from './clip-bar';
+import { FollowButton } from './follow-button';
+import { JumpMark } from './jump-mark';
 import { LikeChameleon } from './like-chameleon';
 import { POST_ICON } from './post-head';
+import { PostMenu } from './post-menu';
+import { PostTalk } from './post-talk';
 import { workoutIcon } from './workout-chip';
 
 /** Quanto puxar a foto para ela voltar ao post, e quanto empurrar para o lado para trocar de foto. */
@@ -37,19 +47,20 @@ const TURN = 60;
 const GAP = 16;
 const ZOOM = 2.5;
 const MAX_ZOOM = 4;
+/** O campo de comentar e o espaço entre as linhas. */
+const FIELD = 46;
+const LINE = 14;
+/** Mais largo que isso, o vídeo ganha o botão de deitar. */
+const LYING = 1.2;
 /** O fundo é preto nos dois modos, então as cores são sempre as do escuro. */
 const INK = '#ffffff';
 const SOFT = '#a4a9ae';
 const BUTTON = '#1b1c1f';
 
-/** As duas ficam fora das animações: escritas dentro delas, o otimizador do React as tira de lá e o app fecha no celular. */
+/** Fica fora das animações: escrita dentro delas, o otimizador do React a tira de lá e o app fecha no celular. */
 function between(a: number, b: number, t: number) {
   'worklet';
   return a + (b - a) * t;
-}
-function limit(value: number, most: number) {
-  'worklet';
-  return Math.max(-most, Math.min(most, value));
 }
 
 type Props = {
@@ -65,14 +76,15 @@ type Props = {
   /** A pessoa passou para a outra foto: é ela que fecha de volta no post. */
   onTurn: (index: number) => void;
   onClosed: () => void;
-  onReply: () => void;
+  /** Abre a tela de resposta, ao post ou a um comentário, com o que já foi escrito. */
+  onReply: (commentId?: string, text?: string) => void;
   /** Sem ele, o post não sai do app: é só para seguidores. */
   onShare?: () => void;
   /** As opções do post, abertas no ponto tocado. `leave` fecha a foto e só então faz o resto. */
   menu?: (spot: Spot, close: () => void, leave: (then: () => void) => void) => ReactNode;
 };
 
-/** A foto na tela inteira. Voltar e opções em cima; quem postou, comentar e curtir embaixo. Um toque esconde tudo, puxar devolve ao post. */
+/** A foto na tela inteira, com preto em volta. Voltar e opções em cima, comentar e curtir embaixo; no vídeo, também quem postou e a barra dele. Um toque esconde tudo, puxar devolve ao post. Comentar encolhe a foto e abre o post embaixo dela. */
 export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTurn, onClosed, onReply, onShare, menu }: Props) {
   const reduce = useReduceMotion();
   const insets = useSafeAreaInsets();
@@ -81,8 +93,12 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const [foot, setFoot] = useState<number | null>(null);
   const [drawn, setDrawn] = useState(false);
   const [shown, setShown] = useState(true);
-  const [spot, setSpot] = useState<Spot | null>(null);
+  const [spot, setSpot] = useState<(Spot & { comment?: Comment }) | null>(null);
+  /** O post embaixo da foto. `write`: já com o teclado. */
+  const [talk, setTalk] = useState<{ write: boolean; open: boolean } | null>(null);
   const [taps, setTaps] = useState(0);
+  const [jump, setJump] = useState<{ by: number; at: number; id: number } | null>(null);
+  const [lying, setLying] = useState(false);
   const face = useFace(post.authorId);
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
 
@@ -100,20 +116,24 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const drag = useSharedValue<Spot>({ x: 0, y: 0 });
   const zoom = useSharedValue(1);
   const shift = useSharedValue<Spot>({ x: 0, y: 0 });
-  const start = useSharedValue({ zoom: 1, x: 0, y: 0 });
+  const start = useSharedValue({ zoom: 1, x: 0, y: 0, held: { x: 0, y: 0 } });
+  /** 1 com o dedo na barra do vídeo. */
+  const held = useSharedValue(0);
+  /** A pessoa quer o vídeo tocando. */
+  const wants = useSharedValue(true);
+  /** 1 com o post aberto embaixo, e 1 com o teclado dele. */
+  const up = useSharedValue(0);
+  const typing = useSharedValue(0);
+  /** 1 com o vídeo deitado. */
+  const turn = useSharedValue(0);
   const axis = useSharedValue<'' | 'x' | 'y'>('');
 
-  // A foto fica no espaço livre acima dos botões. A comprida demais usa a tela toda, e eles passam por cima dela.
+  // A foto fica no espaço livre acima dos botões. A comprida passa por trás deles, mas nunca da hora nem da última linha.
+  const base = Math.max(insets.bottom, 14);
   const places = post.photos.map((p) => {
     const ratio = p.width > 0 && p.height > 0 ? p.width / p.height : from.width / from.height;
-    const width = Math.min(window.width, window.height * ratio);
-    const height = width / ratio;
-    const free = window.height - insets.top - (foot ?? 0);
-    return {
-      from,
-      to: { x: (window.width - width) / 2, y: height <= free ? insets.top + (free - height) / 2 : (window.height - height) / 2, width, height },
-      covered: height > free,
-    };
+    const to = placeOf(ratio, window, insets.top, foot ?? 0, base + (p.video ? CLIP_BAR : FIELD + LINE));
+    return { from, to, covered: to.y + to.height > window.height - (foot ?? 0) + 1 };
   });
   const many = places.length > 1;
   const current = places[index];
@@ -144,38 +164,64 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     drag.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
     zoom.set(withTiming(1, { duration: TIME.fade }));
     shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
+    turn.set(withTiming(0, { duration: TIME.fade }));
+    up.set(withTiming(0, { duration: TIME.fade }));
     open.set(withTiming(0, { duration: TIME.fade }, () => scheduleOnRN(finish)));
   };
   const show = (next: boolean) => {
     bars.set(withTiming(next ? 1 : 0, { duration: TIME.fade }));
     setShown(next);
   };
-  const flip = () => show(!shown);
+  const lay = (next: boolean) => {
+    setLying(next);
+    show(!next);
+    zoom.set(withTiming(1, { duration: TIME.fade }));
+    shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
+    turn.set(reduce ? (next ? 1 : 0) : withSpring(next ? 1 : 0, SNAP));
+  };
+  const talking = talk?.open === true;
+  const discuss = (write: boolean) => {
+    show(false);
+    setTalk({ write, open: true });
+    zoom.set(withTiming(1, { duration: TIME.fade }));
+    shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
+    typing.set(0);
+    up.set(reduce ? withTiming(1, { duration: TIME.fade }) : withSpring(1, SHUT));
+  };
+  /** A folha desce, e a foto volta a crescer. */
+  const hush = () => {
+    setTalk((t) => t && { ...t, open: false });
+    show(true);
+    const gone = () => setTalk((t) => (t?.open ? t : null));
+    up.set(withTiming(0, { duration: TIME.swap }, (ended) => ended && scheduleOnRN(gone)));
+  };
+  const flip = () => (talking ? hush() : lying ? lay(false) : show(!shown));
+  const hop = (by: number) => {
+    if (!clip) return;
+    const at = jumpTo(player.currentTime, by, player.duration > 0 ? player.duration : clip.durationS);
+    seekTo(player, at);
+    haptic.tap();
+    setJump({ by, at, id: (jump?.id ?? 0) + 1 });
+  };
 
-  const hold = () => {
+  const hold = (at: Spot) => {
     'worklet';
-    start.set({ zoom: zoom.get(), ...shift.get() });
+    start.set({ zoom: zoom.get(), ...shift.get(), held: at });
   };
   /** Solta a foto ampliada sem deixar a borda dela entrar na tela. */
   const rest = () => {
     'worklet';
     const z = Math.max(1, zoom.get());
     zoom.set(withSpring(z, GLIDE));
-    shift.set(
-      withSpring(
-        {
-          x: limit(shift.get().x, Math.max(0, (current.to.width * z - window.width) / 2)),
-          y: limit(shift.get().y, Math.max(0, (current.to.height * z - window.height) / 2)),
-        },
-        GLIDE,
-      ),
-    );
+    shift.set(withSpring(keepIn(current.to, shift.get(), z, window), GLIDE));
   };
+  const video = clip !== undefined;
   const pull = Gesture.Pan()
     .maxPointers(1)
-    .onStart(() => {
+    .enabled(!lying && !talk)
+    .onStart((e) => {
       axis.set('');
-      hold();
+      hold({ x: e.x, y: e.y });
     })
     .onUpdate((e) => {
       if (zoom.get() > 1) {
@@ -204,21 +250,37 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
       else drag.set(withSpring({ x: 0, y: 0 }, GLIDE));
     });
   const pinch = Gesture.Pinch()
-    .onStart(hold)
-    .onUpdate((e) => zoom.set(Math.max(0.8, Math.min(MAX_ZOOM, start.get().zoom * e.scale))))
+    .enabled(!lying && !talk)
+    .onStart((e) => hold({ x: e.focalX, y: e.focalY }))
+    .onUpdate((e) => {
+      const from = start.get();
+      const next = Math.max(0.6, Math.min(MAX_ZOOM, from.zoom * e.scale));
+      zoom.set(next);
+      shift.set(zoomAt(current.to, from, from.zoom, next, from.held, { x: e.focalX, y: e.focalY }));
+    })
     .onEnd(() => {
+      const near = zoom.get() > 1;
       rest();
-      // Ampliada, a foto passaria por trás dos botões.
-      scheduleOnRN(show, zoom.get() <= 1);
+      // Ampliada, a foto passaria por trás dos botões. O vídeo fica com os dele.
+      if (!video) scheduleOnRN(show, !near);
     });
   const twice = Gesture.Tap()
     .numberOfTaps(2)
+    .enabled(!talk)
     .maxDelay(220)
-    .onEnd(() => {
+    .onEnd((e) => {
+      // Deitado, a esquerda do vídeo fica no alto.
+      const by = video ? jumpOf(lying ? e.y / window.height : e.x / window.width) : 0;
+      if (by !== 0) {
+        scheduleOnRN(hop, by);
+        return;
+      }
+      if (lying) return;
       const near = zoom.get() > 1;
+      const finger = { x: e.x, y: e.y };
       zoom.set(withSpring(near ? 1 : ZOOM, GLIDE));
-      shift.set(withSpring({ x: 0, y: 0 }, GLIDE));
-      scheduleOnRN(show, near);
+      shift.set(withSpring(near ? { x: 0, y: 0 } : keepIn(current.to, zoomAt(current.to, { x: 0, y: 0 }, 1, ZOOM, finger, finger), ZOOM, window), GLIDE));
+      if (!video) scheduleOnRN(show, near);
     });
   const once = Gesture.Tap().onEnd(() => scheduleOnRN(flip));
   const touch = Gesture.Race(Gesture.Simultaneous(pinch, pull), Gesture.Exclusive(twice, once));
@@ -226,11 +288,15 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const back = useAnimatedStyle(() => ({ opacity: Math.min(1, open.get()) * (1 - Math.min(0.6, Math.hypot(drag.get().x, drag.get().y) / 400)) }));
   const controls = useAnimatedStyle(() => ({ opacity: Math.min(1, open.get()) * bars.get() * (1 - Math.min(1, Math.hypot(drag.get().x, drag.get().y) / 90)) }));
 
+  // Com o dedo na barra do vídeo, só ela e a imagem ficam.
+  const aside = useAnimatedStyle(() => ({ opacity: 1 - held.get() }));
+
   const color = postTone(post.type, post.attachment, THEMES.dark);
-  const touchable = { pointerEvents: shown ? 'auto' : 'none' } as const;
+  // Entre um botão e outro, o toque é da foto.
+  const touchable = shown ? styles.through : styles.off;
   return (
-    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (spot ? setSpot(null) : leave())}>
-      <StatusBar style="light" />
+    <Modal visible transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={() => (spot ? setSpot(null) : talking ? hush() : leave())}>
+      <StatusBar style="light" hidden={lying} />
       <ClosedGlass>
         <GestureHandlerRootView style={styles.fill} accessibilityViewIsModal>
           <Animated.View style={[StyleSheet.absoluteFill, styles.back, back]} />
@@ -238,13 +304,15 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {/* Só as vizinhas ficam prontas: dez fotos grandes de uma vez pesam. */}
               {post.photos.map((p, i) => (Math.abs(i - index) > 1 ? null : (
-                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift, turn, up, typing }} top={insets.top} />
               )))}
             </View>
           </GestureDetector>
 
+          {jump && <JumpMark key={jump.id} by={jump.by} middle={lying ? (jump.by > 0 ? window.height * 0.85 : window.height * 0.15) : current.to.y + current.to.height / 2} />}
+
           <View style={[styles.head, { top: insets.top + 4 }, touchable]} aria-hidden={!shown}>
-            <Animated.View style={[styles.row, controls]}>
+            <Animated.View style={[styles.row, styles.through, controls]}>
               <Tap style={styles.round} onPress={() => leave()} accessibilityLabel="Voltar">
                 <MaterialCommunityIcons name="chevron-left" size={28} color={INK} />
               </Tap>
@@ -266,72 +334,109 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
           </View>
 
           <View style={[styles.foot, touchable]} onLayout={(e) => setFoot(e.nativeEvent.layout.height)} aria-hidden={!shown}>
-            <Animated.View style={[styles.stack, { paddingBottom: Math.max(insets.bottom, 14) }, current.covered && styles.over, controls]}>
-              {clip && <ClipBar key={clip.url} player={player} seconds={clip.durationS} />}
-              <View style={styles.who}>
-                <View style={[styles.face, { borderColor: color }]} aria-hidden>
-                  <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
-                </View>
-                <View style={styles.names}>
-                  <View style={styles.kind}>
-                    <Text style={styles.name} numberOfLines={1}>
-                      {post.name}
-                    </Text>
-                    <VipSeal id={post.authorId} />
-                  </View>
-                  <View style={styles.kind}>
-                    {post.type !== 'free' && <MaterialCommunityIcons name={post.attachment ? workoutIcon(post.attachment) : POST_ICON[post.type]} size={14} color={color} />}
-                    <Text style={styles.small} numberOfLines={1}>
-                      {post.type !== 'free' && `${labelOf(post.type, MODALITIES, post.attachment)} · `}
-                      {timeAgo(post.at, now)}
-                    </Text>
-                  </View>
-                </View>
-              </View>
-              {post.text !== '' && (
-                <Text style={styles.text} numberOfLines={3}>
-                  {post.text}
-                </Text>
-              )}
-              <View style={styles.actions}>
-                <View style={styles.wide}>
-                  <Tap style={styles.pill} onPress={() => leave(onReply)} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
-                    <Bubble size={20} color={INK} />
-                    {post.comments > 0 && <Text style={styles.number}>{formatNumber(post.comments)}</Text>}
-                  </Tap>
-                </View>
-                <View style={styles.wide}>
-                  <Tap
-                    style={styles.pill}
-                    onPress={() => {
-                      if (!on) haptic.success();
-                      setTaps(taps + 1);
-                      toggle();
-                    }}
-                    accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
-                    accessibilityState={{ selected: on }}>
-                    <LikeChameleon on={on} taps={taps} size={25} ink={INK} paper={BUTTON} />
-                    {post.likes > 0 && <Text style={styles.number}>{formatNumber(post.likes)}</Text>}
-                  </Tap>
-                </View>
-                {onShare && (
-                  <Tap style={[styles.pill, styles.square]} onPress={onShare} accessibilityLabel="Compartilhar">
-                    <ShareUp size={20} color={INK} />
-                  </Tap>
+            <Animated.View style={[styles.through, { paddingBottom: base }, controls]}>
+              <Animated.View style={[styles.stack, styles.through, video && current.covered && styles.over, aside]}>
+                {video && (
+                  <>
+                    <View style={styles.who}>
+                      <View style={[styles.face, { borderColor: color }]} aria-hidden>
+                        <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
+                      </View>
+                      <View style={styles.names}>
+                        <View style={styles.kind}>
+                          <Text style={styles.name} numberOfLines={1}>
+                            {post.name}
+                          </Text>
+                          <VipSeal id={post.authorId} />
+                        </View>
+                        <View style={styles.kind}>
+                          {post.type !== 'free' && <MaterialCommunityIcons name={post.attachment ? workoutIcon(post.attachment) : POST_ICON[post.type]} size={14} color={color} />}
+                          <Text style={styles.small} numberOfLines={1}>
+                            {post.type !== 'free' && `${labelOf(post.type, MODALITIES, post.attachment)} · `}
+                            {timeAgo(post.at, now)}
+                          </Text>
+                        </View>
+                      </View>
+                      <FollowButton id={post.authorId} name={post.name} uid={uid} dark small />
+                    </View>
+                    {post.text !== '' && (
+                      <Text style={styles.text} numberOfLines={3}>
+                        {post.text}
+                      </Text>
+                    )}
+                  </>
                 )}
-              </View>
-              <Tap style={styles.write} onPress={() => leave(onReply)} accessibilityLabel="Escrever um comentário">
-                <Text style={styles.hint} maxFontSizeMultiplier={1.3}>
-                  Escreva um comentário
-                </Text>
-              </Tap>
+                <View style={[styles.actions, styles.through]}>
+                  <View style={styles.wide}>
+                    <Tap style={styles.pill} onPress={() => discuss(false)} accessibilityLabel={`Comentar. ${count(post.comments, 'comentário', 'comentários')}`}>
+                      <Bubble size={20} color={INK} />
+                      {post.comments > 0 && <Text style={styles.number}>{formatNumber(post.comments)}</Text>}
+                    </Tap>
+                  </View>
+                  <View style={styles.wide}>
+                    <Tap
+                      style={styles.pill}
+                      onPress={() => {
+                        if (!on) haptic.success();
+                        setTaps(taps + 1);
+                        toggle();
+                      }}
+                      accessibilityLabel={`${on ? 'Descurtir' : 'Curtir'}. ${count(post.likes, 'curtida', 'curtidas')}`}
+                      accessibilityState={{ selected: on }}>
+                      <LikeChameleon on={on} taps={taps} size={25} ink={INK} paper={BUTTON} />
+                      <Text style={styles.number}>{formatNumber(post.likes)}</Text>
+                    </Tap>
+                  </View>
+                  {onShare && (
+                    <Tap style={[styles.pill, styles.square]} onPress={onShare} accessibilityLabel="Compartilhar">
+                      <ShareUp size={20} color={INK} />
+                    </Tap>
+                  )}
+                </View>
+              </Animated.View>
+              {clip ? (
+                <ClipBar key={clip.url} player={player} seconds={clip.durationS} held={held} wants={wants} jump={jump} onTurn={current.to.width > current.to.height * LYING ? () => lay(true) : undefined} />
+              ) : (
+                <Tap style={styles.write} onPress={() => discuss(Platform.OS !== 'android')} accessibilityLabel="Escrever um comentário">
+                  <Text style={styles.hint} maxFontSizeMultiplier={1.3}>
+                    Escreva um comentário
+                  </Text>
+                </Tap>
+              )}
             </Animated.View>
           </View>
-          {spot && menu?.(spot, () => setSpot(null), leave)}
+          {talk && clip && <ClipDots key={clip.url} player={player} wants={wants} up={up} typing={typing} />}
+          {talk && (
+            <PostTalk
+              post={post}
+              uid={uid}
+              now={now}
+              up={up}
+              typing={typing}
+              write={talk.write}
+              onClose={hush}
+              onReply={(id, text) => leave(() => onReply(id, text))}
+              onConversation={(c) => leave(() => router.push({ pathname: '/post/[id]', params: { id: post.id, c } }))}
+              onShare={onShare}
+              onMenu={menu && ((e, comment) => setSpot({ x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, comment }))}
+            />
+          )}
+          {spot && !spot.comment && menu?.(spot, () => setSpot(null), leave)}
+          {spot?.comment && <CommentMenu spot={spot} comment={spot.comment} post={post} uid={uid} onClosed={() => setSpot(null)} />}
           <HiddenLogo over />
         </GestureHandlerRootView>
       </ClosedGlass>
     </Modal>
+  );
+}
+
+/** As opções de um comentário, na mesma janela da foto. */
+function CommentMenu({ spot, comment, post, uid, onClosed }: { spot: Spot; comment: Comment; post: Post; uid: string | undefined; onClosed: () => void }) {
+  const me = isDemo() ? 'eu' : uid;
+  const mine = comment.authorId === me;
+  const erase = () => void removeComment(post.id, comment).catch(() => notify('Não deu para excluir. Tente de novo em instantes.', { bad: true }));
+  return (
+    <PostMenu inside spot={spot} target={{ postId: post.id, commentId: comment.id, authorId: comment.authorId, name: comment.name }} uid={uid ?? ''} mine={mine} canDelete={mine || post.authorId === me} onLeave={() => {}} onClosed={onClosed} onDelete={erase} />
   );
 }
 
@@ -351,9 +456,14 @@ type PictureProps = {
   drag: SharedValue<Spot>;
   zoom: SharedValue<number>;
   shift: SharedValue<Spot>;
+  turn: SharedValue<number>;
+  up: SharedValue<number>;
+  typing: SharedValue<number>;
+  /** A altura da hora do celular. */
+  top: number;
 };
 
-function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
+function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift, turn, up, typing, top }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
@@ -372,14 +482,18 @@ function Picture({ url, label, player, i, active, place, radius, onDrawn, open, 
     const t = open.get();
     const { x, y } = active ? drag.get() : { x: 0, y: 0 };
     const z = active ? zoom.get() : 1;
+    const lie = active ? turn.get() : 0;
+    const k = active ? up.get() : 0;
+    const small = miniOf(to, top, window.height * between(TALK_EDGE.calm, TALK_EDGE.typing, typing.get()));
     return {
       // A vizinha espera fora da tela, e só existe com a foto já aberta.
-      opacity: active ? (reduce ? t : 1) : t > 0.95 ? 1 : 0,
+      opacity: active ? (reduce ? t : 1) : t > 0.95 && up.get() === 0 ? 1 : 0,
       borderRadius: Math.max(0, between(radius, 0, reduce ? 1 : t)),
       transform: [
         { translateX: (i - page.get()) * (window.width + GAP) + x + (active ? shift.get().x : 0) },
-        { translateY: y + (active ? shift.get().y : 0) },
-        { scale: z * (1 - Math.min(0.25, Math.hypot(x, y) / 1200)) },
+        { translateY: y + (active ? shift.get().y : 0) + lie * (window.height / 2 - to.y - to.height / 2) + k * small.y },
+        { rotate: `${90 * lie}deg` },
+        { scale: z * (1 - Math.min(0.25, Math.hypot(x, y) / 1200)) * between(1, turnedScale(to, window), lie) * between(1, small.scale, k) },
       ],
     };
   });
@@ -403,8 +517,10 @@ const styles = StyleSheet.create({
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(27, 28, 31, 0.78)' },
   page: { height: 30, borderRadius: 15, paddingHorizontal: 13, justifyContent: 'center', backgroundColor: 'rgba(27, 28, 31, 0.78)' },
   pageText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: INK, fontVariant: ['tabular-nums'] },
+  through: { pointerEvents: 'box-none' },
+  off: { pointerEvents: 'none' },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  stack: { paddingTop: 14, paddingHorizontal: 16, gap: 14 },
+  stack: { paddingTop: LINE, paddingHorizontal: 16, gap: LINE },
   over: { backgroundColor: 'rgba(0, 0, 0, 0.6)', boxShadow: '0 -14px 30px 14px rgba(0, 0, 0, 0.6)' },
   who: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   face: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: BUTTON },
@@ -418,6 +534,6 @@ const styles = StyleSheet.create({
   pill: { height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: BUTTON },
   square: { width: MIN_TOUCH },
   number: { fontFamily: fonts.bodyMedium, fontSize: 15, color: INK, fontVariant: ['tabular-nums'] },
-  write: { minHeight: 50, borderRadius: 25, justifyContent: 'center', paddingHorizontal: 22, backgroundColor: '#242629' },
+  write: { minHeight: FIELD, marginTop: LINE, marginHorizontal: 16, borderRadius: FIELD / 2, justifyContent: 'center', paddingHorizontal: 22, backgroundColor: '#242629' },
   hint: { fontFamily: fonts.body, fontSize: 16, color: SOFT },
 });

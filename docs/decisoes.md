@@ -282,6 +282,17 @@
 | 30/12/2026 | O passo de ajustar a foto sai. No feed, a foto aparece inteira, nas proporções medidas no X: até 1,25 da largura do post, e o vídeo até 1,5. A ferramenta de cortar continua. Substitui o formato único 4:5. | Cliente |
 | 30/12/2026 | O post aceita até 10 fotos, em uma fileira que corre para o lado, como no X. Antes, eram duas. Vídeos continuam no máximo dois por post. | Cliente; o limite de vídeos é proposta do desenvolvimento, pelo tempo de preparo e de envio |
 | 30/12/2026 | Foto em pé aparece sempre inteira. Só o vídeo em pé é cortado, e pouco. Fotos de formatos diferentes ficam na mesma altura, cada uma com a própria proporção. | Cliente; o limite de 16% no vídeo é proposta do desenvolvimento |
+| 30/12/2026 | A conta de calorias fica mais precisa e passa a avaliar também o ritmo médio. Uma caminhada de 260 m tinha dado 33 kcal. | Cliente |
+| 30/12/2026 | A conta mostra só o que o treino gastou a mais, sem o repouso, em todas as modalidades, como o relógio. Tempo parado na gravação não soma calorias. Substitui o gasto de ficar em pé. | Proposta do desenvolvimento |
+| 30/12/2026 | Altura, sexo e idade não entram na conta: eles mudam o gasto em repouso, que saiu dela. A subida também fica de fora, porque a altura do GPS erra demais. | Proposta do desenvolvimento |
+| 30/12/2026 | A foto aberta fica com preto em volta, como no X, sem cobrir a hora nem o campo de comentar. Quem postou e o texto saem da foto aberta e continuam no vídeo. | Cliente pediu a borda; tirar o nome e o texto segue as imagens que ele mandou |
+| 30/12/2026 | O vídeo aberto toca na hora e ganha velocidade, pulo de 10 segundos para cada lado e zoom. | Cliente |
+| 30/12/2026 | O pulo é com dois toques, como no X: um toque só continua escondendo os botões. O vídeo deitado pode virar para ocupar a tela. O vídeo em janela flutuante, que o X também tem, fica de fora. | Proposta do desenvolvimento |
+| 30/12/2026 | Comentar na foto ou no vídeo aberto encolhe a imagem e abre o post embaixo, com a legenda, os botões e os comentários. Tocar de novo em comentar abre a tela de resposta. | Cliente, a partir do vídeo do X |
+| 30/12/2026 | O camaleão mostra sempre o número de curtidas, também em zero. | Cliente |
+| 30/12/2026 | A pessoa pode seguir outras: no menu ao segurar o post, a foto ou o vídeo, no post aberto, no vídeo aberto, nos comentários e em Quem seguir, no meio do feed. A aba Seguindo passa a funcionar. Substitui a foto aberta sem Seguir. | Cliente pediu o botão no menu e em outros lugares como no X; os lugares são proposta do desenvolvimento |
+| 30/12/2026 | Seguir uma conta privada vira um pedido, que a pessoa aceita ou recusa nas Notificações, abertas pelo sino. | Proposta do desenvolvimento, pela regra de conta privada que já existia |
+| 30/12/2026 | A tela do post fica como a do X: quem postou em uma linha, a legenda embaixo, na largura toda e um pouco menor, e a mídia de margem a margem. O Seguir fica na ponta da linha de quem postou, pequeno. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

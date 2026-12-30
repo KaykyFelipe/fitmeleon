@@ -40,8 +40,8 @@ export type Activity = {
   startAt: Date;
   durationS: number;
   calories: number | null;
-  /** `kind`: corrida, caminhada, pedalada…; sem ele, é corrida. `elevationM`: quanto subiu, somado. `altitudeM`: altura média do caminho, acima do nível do mar. `splits`: segundos de cada quilômetro completo, só nas gravadas pelo app. `met`: gasto médio (MET), somado trecho a trecho na gravação; não depende do peso. */
-  run: { kind?: RunKind; distanceM: number; elevationM: number | null; altitudeM?: number | null; splits?: number[]; met?: number } | null;
+  /** `kind`: corrida, caminhada, pedalada…; sem ele, é corrida. `elevationM`: quanto subiu, somado. `altitudeM`: altura média do caminho, acima do nível do mar. `splits`: segundos de cada quilômetro completo, só nas gravadas pelo app. `active`: gasto médio sem o repouso (MET), somado trecho a trecho na gravação; não depende do peso. `met`: o mesmo com o repouso e o tempo em pé, só nas gravadas até 30/12/2026. */
+  run: { kind?: RunKind; distanceM: number; elevationM: number | null; altitudeM?: number | null; splits?: number[]; active?: number; met?: number } | null;
   /** Só nos outros esportes: qual foi, os números e as escolhas. */
   sport?: SportData;
   sets: WorkoutSet[];

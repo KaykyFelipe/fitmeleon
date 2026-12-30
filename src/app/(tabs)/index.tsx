@@ -1,5 +1,5 @@
 import { useIsFocused } from 'expo-router';
-import { useCallback, useEffect, useEffectEvent, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
@@ -9,11 +9,13 @@ import { FeedPage } from '@/components/feed/feed-page';
 import { Sweep } from '@/components/feed/sweep';
 import { PagesSwipe } from '@/components/feed/swipe';
 import { usePages } from '@/components/feed/use-pages';
+import { WhoToFollow } from '@/components/feed/who-to-follow';
 import { useLogoOnScreen } from '@/components/hidden-logo';
 import { resetScroll, useHomeCompact } from '@/components/hide-on-scroll';
 import { HOME_TABS, HomeHeader, type HomeTab } from '@/components/home-header';
 import { useFeed } from '@/feed/data';
 import { setJustPosted, useJustPosted } from '@/feed/just-posted';
+import { useFollowers, useFollows } from '@/feed/follows';
 import { postTone, type Post } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { useNewPost } from '@/feed/new-post';
@@ -24,7 +26,7 @@ import { fonts, themed, useTheme } from '@/theme';
 
 const EMPTY: Record<HomeTab, { title: string; text: string }> = {
   'Para você': { title: 'Este mural está apagado', text: 'Treinou, correu ou comeu bem?\nO primeiro post acende a luz.' },
-  Seguindo: { title: 'Ninguém aceso por aqui', text: 'Quando der para seguir pessoas, os posts delas acendem este mural.' },
+  Seguindo: { title: 'Ninguém aceso por aqui', text: 'Os posts de quem você segue acendem este mural.' },
   Explorar: { title: 'Ainda no escuro', text: 'Aqui vão ficar a busca de pessoas, os posts em alta e quem combina com você.' },
 };
 const NONE: Post[] = [];
@@ -50,6 +52,10 @@ export default function HomeScreen() {
   useEffect(resetScroll, [tab]);
 
   const posts = feed.status === 'ready' ? feed.value : NONE;
+  const follows = useFollows(user?.uid);
+  const followed = useMemo(() => (follows ? posts.filter((p) => follows.get(p.authorId) === 'accepted') : NONE), [follows, posts]);
+  const followers = useFollowers(user?.uid);
+  const asked = followers.status === 'ready' && followers.value.some((f) => f.status === 'pending');
   const lit = fresh ? posts.find((p) => p.id === fresh) : undefined;
   const calm = useCallback(() => setJustPosted(null), []);
   // Um post novo aparece no Para você, esteja a pessoa em que página estiver.
@@ -68,11 +74,13 @@ export default function HomeScreen() {
 
   const empty = (page: HomeTab, visit: number) => {
     const forYou = page === 'Para você';
-    if (forYou && feed.status === 'loading') return <ActivityIndicator color={colors.action} style={styles.loading} />;
-    if (forYou && feed.status === 'error') return <Text style={styles.message}>Não deu para carregar os posts. Confira a internet.</Text>;
+    const live = page !== 'Explorar';
+    if (live && feed.status === 'loading') return <ActivityIndicator color={colors.action} style={styles.loading} />;
+    if (live && feed.status === 'error') return <Text style={styles.message}>Não deu para carregar os posts. Confira a internet.</Text>;
     return (
       <View style={styles.empty}>
         <DarkMural key={visit} {...EMPTY[page]} awake={page === tab} onLight={forYou ? start : undefined} />
+        {page === 'Seguindo' && <WhoToFollow posts={posts} uid={user?.uid} />}
       </View>
     );
   };
@@ -88,6 +96,7 @@ export default function HomeScreen() {
         }}
         position={pages.position}
         hidden={compact}
+        hasNotifications={asked}
       />
       <PagesSwipe value={pages.gesture}>
       <GestureDetector gesture={pages.gesture} touchAction="pan-y">
@@ -96,11 +105,12 @@ export default function HomeScreen() {
             <View key={page} style={{ width: pages.width }}>
               <FeedPage
                 active={page === tab}
-                posts={page === 'Para você' ? posts : NONE}
+                posts={page === 'Para você' ? posts : page === 'Seguindo' ? followed : NONE}
                 uid={user?.uid}
                 now={now}
                 fresh={page === 'Para você' ? fresh : null}
                 refresh={refresh}
+                between={page === 'Para você' ? <WhoToFollow posts={posts} uid={user?.uid} /> : undefined}
                 empty={(visit) => empty(page, visit)}
               />
             </View>

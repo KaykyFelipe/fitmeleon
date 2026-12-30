@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -56,7 +57,7 @@ export function HomeHeader({ me, active, onChange, position, hidden, hasNotifica
             </Animated.View>
           </Pressable>
           <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
-          <Pressable style={styles.bell} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel="Notificações">
+          <Pressable style={styles.bell} onPress={() => router.push('/notificacoes')} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel={hasNotifications ? 'Notificações. Há pedidos para seguir você' : 'Notificações'}>
             <MaterialCommunityIcons name="bell-outline" size={24} color={colors.text} />
             {hasNotifications && <View style={styles.dot} />}
           </Pressable>

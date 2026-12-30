@@ -39,6 +39,7 @@ function toActivity(id: string, d: DocumentData): Activity | null {
           elevationM: num(d.run.elevationM),
           altitudeM: num(d.run.altitudeM),
           splits: Array.isArray(d.run.splits) ? (d.run.splits as unknown[]).map(num).filter((s): s is number => s !== null && s > 0) : [],
+          ...(num(d.run.active) && { active: num(d.run.active) as number }),
           ...(num(d.run.met) && { met: num(d.run.met) as number }),
         }
       : null,

@@ -31,6 +31,11 @@ test('o mesmo treino gravado por dois apps conta uma vez', () => {
   assert.equal(caloriesDuring(lift, twice), 300);
 });
 
+test('de uma gravação bem mais longa que o treino, entra só a parte dele', () => {
+  const short = { startAt: at(18, 20), durationS: 360 };
+  assert.equal(caloriesDuring(short, [{ startAt: at(18), durationS: 3600, calories: 300 }]), 30);
+});
+
 test('a caminhada até a academia e o treino da manhã ficam de fora', () => {
   assert.equal(caloriesDuring(lift, [{ startAt: at(17, 30), durationS: 2400, calories: 120 }]), null);
   assert.equal(caloriesDuring(lift, [{ startAt: at(7), durationS: 3600, calories: 400 }]), null);

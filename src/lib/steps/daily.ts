@@ -19,7 +19,7 @@ type Span = { start: number; end: number };
 const span = (startAt: Date, durationS: number): Span => ({ start: startAt.getTime(), end: startAt.getTime() + durationS * 1000 });
 const shared = (a: Span, b: Span) => Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start));
 
-/** Calorias que o relógio ou outro app gravou durante um treino. O mesmo treino gravado por dois apps conta uma vez só. */
+/** Calorias que o relógio ou outro app gravou durante um treino. O mesmo treino gravado por dois apps conta uma vez só, e de uma gravação bem mais longa que o treino entra só a parte dele. */
 export function caloriesDuring(activity: Pick<Activity, 'startAt' | 'durationS'>, workouts: HealthWorkout[]): number | null {
   const own = span(activity.startAt, activity.durationS);
   const taken: Span[] = [];
@@ -32,7 +32,8 @@ export function caloriesDuring(activity: Pick<Activity, 'startAt' | 'durationS'>
   for (const { at, calories } of found) {
     if (taken.some((t) => shared(t, at) > 0.2 * Math.min(t.end - t.start, at.end - at.start))) continue;
     taken.push(at);
-    sum += calories;
+    const part = shared(at, own) / (at.end - at.start);
+    sum += part < 0.5 ? calories * part : calories;
   }
   return taken.length > 0 ? Math.round(sum) : null;
 }

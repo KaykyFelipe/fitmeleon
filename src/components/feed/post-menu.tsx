@@ -8,6 +8,7 @@ import { Cta } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { SheetBody } from '@/components/sheet';
 import { block, report, REPORT_REASONS } from '@/feed/data';
+import { useFollow } from '@/feed/follows';
 import { themed, useTheme } from '@/theme';
 
 /** Do que a pessoa abriu o menu: um post ou um comentário. */
@@ -27,7 +28,7 @@ type Props = Opened & Done & {
 
 type Step = 'menu' | 'delete' | 'report' | 'reported' | 'block' | 'blocked';
 
-/** As opções de um post ou comentário: excluir o que é seu; denunciar e bloquear o que é dos outros. */
+/** As opções de um post ou comentário: excluir o que é seu; seguir, denunciar e bloquear o que é dos outros. */
 export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, inside = false, onLeave, onClosed, onOpen, onDelete }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
@@ -38,9 +39,10 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
   const [failed, setFailed] = useState(false);
   const what = target.commentId ? 'comentário' : 'post';
   const { close, done } = menu;
+  const follow = useFollow({ id: target.authorId, name: target.name }, uid);
 
   /** Denunciar e bloquear seguem em uma folha, na mesma janela. */
-  const follow = (next: Step) => {
+  const go = (next: Step) => {
     menu.follow();
     setStep(next);
   };
@@ -60,12 +62,21 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
   };
 
   const options: Option[] = [
+    ...(follow
+      ? [
+          {
+            label: { none: `Seguir ${target.name}`, pending: 'Cancelar pedido', accepted: `Deixar de seguir ${target.name}` }[follow.state],
+            icon: follow.state === 'none' ? 'account-plus-outline' : 'account-minus-outline',
+            onPress: () => close(() => void follow.press(true)),
+          } as const,
+        ]
+      : []),
     ...(canDelete ? [{ label: `Excluir ${what}`, icon: 'trash-can-outline', danger: true, onPress: () => setStep('delete') } as const] : []),
     ...(mine
       ? []
       : ([
-          { label: 'Denunciar', icon: 'flag-outline', onPress: () => follow('report') },
-          { label: `Bloquear ${target.name}`, icon: 'account-cancel-outline', danger: !canDelete, onPress: () => follow('block') },
+          { label: 'Denunciar', icon: 'flag-outline', onPress: () => go('report') },
+          { label: `Bloquear ${target.name}`, icon: 'account-cancel-outline', danger: !canDelete, onPress: () => go('block') },
         ] as const)),
   ];
   const sheet = step !== 'menu' && step !== 'delete' && (
