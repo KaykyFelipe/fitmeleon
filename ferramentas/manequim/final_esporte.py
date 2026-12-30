@@ -1,7 +1,7 @@
 """Quadros finais dos esportes: final_esporte.py nome1,nome2. Guarda em out/esp-<nome>/ os 32 quadros, o quadro parado e o ritmo."""
 import sys,os,json; sys.path.insert(0,'.')
 from frame import *; import moves,gear,esporte,gestos; from PIL import Image; from bake import Baked
-PARADO=dict(futebol=.915,volei=.93,basquete=.97,handebol=.80,tenis=1.0,badminton=.99,boxe=.74,judo=1.45,carate=.8,natacao=.47,surfe=1.3,remo=.86,ioga=3.,skate=.80,danca=.5); PARADO['tenis-de-mesa']=.80; PARADO['muay-thai']=.92
+PARADO=dict(futebol=.915,volei=.93,basquete=.97,handebol=.80,tenis=1.0,badminton=.99,boxe=.74,judo=1.66,carate=.8,natacao=.47,surfe=1.3,remo=.86,ioga=3.,skate=.80,danca=.60); PARADO['tenis-de-mesa']=.80; PARADO['muay-thai']=.92
 clear(); m=Man(); sc=studio(int(os.environ.get('RES','600')),8); gestos.materiais(); sc.render.threads_mode='FIXED'; sc.render.threads=1; m.ob.data.materials.append(gear.MATS['body']); rig=Rig(); SAMPLES[0]=int(os.environ.get('SPP','10')); BK=Baked(m)
 for nm in sys.argv[1].split(','):
     d=f'out/esp-{nm}'; os.makedirs(d,exist_ok=True); M=moves.M[nm]; e=esporte.E[nm]; g=gear.Gear(); m.ob.hide_render=False
@@ -12,5 +12,5 @@ for nm in sys.argv[1].split(','):
         if all(map(os.path.exists,f)): continue
         setup(M,t,g,m); BK.pose(); rig.aim(M['az'],M['el'],*((c0,sp0) if i==99 else (ctr,span))); dupla(*f)
     for o in g.o.values(): bpy.data.objects.remove(o)
-    if hasattr(gestos.gr_judo,'u'): gestos.gr_judo.u.ob.hide_render=True
+    gestos.mostra(m,False)
     open(f'{d}/ok','w').write(f'{span} {fr}'); print('PRONTO',nm,round(span,2),flush=True)

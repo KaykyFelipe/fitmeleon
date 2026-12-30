@@ -215,7 +215,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
 
-**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento. Os quatro e o botão Mais esportes cabem na tela sem rolar; só em telas muito baixas a página rola.
+**A página dos tipos.** Tocar em Treinos abre sempre esta página, vindo de outra aba ou de dentro de um tipo. Ela mostra a data de hoje, a pergunta "Qual é o treino?" e quatro cartões, cada um na cor do tipo, com o manequim fazendo o movimento: supino reto, corrida, kettlebell swing e flexão. Os quatro e o botão Mais esportes cabem na tela sem rolar; só em telas muito baixas a página rola.
 
 - **O maior, em cima:** o tipo mais treinado nos últimos 30 dias. No empate, ou sem treino, o último aberto. Os outros ficam sempre na mesma ordem: Musculação, Corrida, Crossfit e Casa.
 - **A linha de baixo do nome:** "Treino aberto", se houver um começado e não terminado; "Hoje: 8,2 km" ou "Hoje: Costas e bíceps", se já treinou; a próxima ficha; há quantos dias foi o último treino; ou um convite para o primeiro. Enquanto carrega ou sem internet, fica vazia.
@@ -224,7 +224,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 
 **Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento. Na tela do esporte, o manequim faz o gesto inteiro, com 48 a 96 quadros por volta, conforme a duração dele.
 
-Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
+Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. No Judô são dois, de quimono, e a faixa de quem joga leva a cor do esporte. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
 
 - **Escolher:** nada fica aberto. Tocar no número ou em uma linha sobe uma folha só com aquilo, com a roda que gira para cima e para baixo, e **Pronto** confirma. Fechar a folha não muda nada.
 - **O que não foi escolhido** aparece como "Escolher" e não é salvo. Já vêm preenchidos só o tempo, a piscina de 25 metros e, nas lutas com rounds, a duração do round e do descanso. O registro novo repete as escolhas e o tempo do último daquele esporte, nunca o resultado.

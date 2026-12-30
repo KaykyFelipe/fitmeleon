@@ -73,8 +73,8 @@ def encaixa(p,r,n,hn,pal):
     return dict(r,pron=float(best[1]),bend=float(best[2]),desv=float(best[3]),nota=best[0])
 RAIO=dict(bas=.12,han=.095)
 class Gesto:
-    def __init__(self,D,K,bola=None,raio=.12,cabo=30,chao=True):
-        self.D=D; self.chao=chao; self.bola=bola; self.raio=raio; self.cabo=cabo; self.K=preenche([(t,dict(p)) for t,p in K]); self.T=[t for t,_ in K]; ks=[p for _,p in self.K]
+    def __init__(self,D,K,bola=None,raio=.12,cabo=30,chao=True,canela=False):
+        self.D=D; self.chao=chao; self.canela=canela; self.bola=bola; self.raio=raio; self.cabo=cabo; self.K=preenche([(t,dict(p)) for t,p in K]); self.T=[t for t,_ in K]; ks=[p for _,p in self.K]
         self.corpo={k:[p.get(k,0) for p in ks] for k in ('hip',)+NUM if any(k in p for p in ks)}
         if 'chest' not in self.corpo: self.corpo['chest']=self.corpo['lean']
         if 'look' not in self.corpo: self.corpo['look']=[c*.5 for c in self.corpo['chest']]
@@ -114,6 +114,7 @@ class Gesto:
             return r
         l={k:suave(t,self.T,[w[1].get(k,0) for w in W],self.D) for k in('th','k','ab','pf','rot','toe')}; at,co,ca,fr=perna_ar(p,l,x)
         if self.chao: # ponta e calcanhar acima do chão: o joelho dobra o que faltar
+            if self.canela: fr=n1(fr-ca*(fr@ca)) # o pé se mede pela canela: pela coxa, com o joelho dobrado, a ponta sobe e a sola aparece. Esporte novo usa `canela=True`; os antigos foram desenhados sem ela
             c,s=Cs(l['pf']),S(l['pf']); fd=fr*c+ca*s; up=-ca*c+fr*s; to=Cs(l['toe']); baixo=min((at+fd*.135-up*.075)[2],(at+fd*(.135+.055*to)-up*(.072+.055*S(l['toe'])))[2],(at-fd*.05-up*.075)[2]); at=at+np.array([0,0,max(0,.004-baixo)])
             return dict(at=(at[0]*x,at[1],at[2]),pitch=-math.degrees(math.asin(max(-1,min(1,fd[2])))),out=math.degrees(math.atan2(fd[0]*x,fd[1])),up=(up[0],-up[1],up[2]),toe=l['toe'],pole=(fr[0]*x,fr[1],fr[2]))
         return dict(at=(at[0]*x,at[1],at[2]),free=l['pf'],toe=l['toe'],pole=(fr[0]*x,fr[1],fr[2]))

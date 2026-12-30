@@ -44,7 +44,7 @@ const SAMPLES = ['futebol', 'natacao', 'muay-thai'] as const;
  */
 type Drawing = { id: string; size: number; bottom: number; right: number; clear: number };
 const DRAWINGS: Record<PlanModality, Drawing> = {
-  gym: { id: 'remada-curvada', size: 0.92, bottom: 0, right: -14, clear: 0.76 },
+  gym: { id: 'supino-reto', size: 0.95, bottom: 0.01, right: -8, clear: 0.94 },
   run: { id: 'corrida', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
   crossfit: { id: 'kettlebell-swing', size: 0.98, bottom: 0, right: 4, clear: 0.72 },
   home: { id: 'flexao', size: 1.3, bottom: -0.16, right: 4, clear: 0.98 },

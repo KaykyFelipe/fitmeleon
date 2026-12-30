@@ -168,9 +168,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     still: [require('@/assets/sports/judo-still.webp'), require('@/assets/sports/judo-still-lit.webp')],
     loop: 80,
     turns: 4,
-    box: [0.195, 0.03, 0.603, 0.957],
-    stillBox: [0.202, 0.18, 0.548, 0.798],
-    pace: '000011111122222333334444445555666777899::;;<<==>??@@ABBCDEFGHIJKLMNNOPQQRRRSSSTTTTTUUUUVVVVVWWWWWXXXXXXXXYYYYYYYYYZZZZZZZZZ[[[[[[\\\\]]^_`acdeghiijkllmnnooppqqrrsssttuvvwwxyyzz{{{||||||}}}}}}}~~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f0000',
+    box: [0.0, 0.013, 0.987, 0.975],
+    stillBox: [0.003, 0.143, 0.97, 0.84],
+    pace: '000111122223344455667788999::;;<<<===>>??@ABCDEFGHIJKKLLMMNNOOPQQRSTTUVWWXYZZ[\\\\]^^_```aaaaabbbbbcccccccdddddddeeeeeeffffgggghhhiiijjjjkkklllmmmnnoopppqqqrrrssttuuvvwwwxxyyyzz{{{||||}}}}}}}~~~~~~~~\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f\u007f0000',
   }),
   carate: () => ({
     sheets: [
@@ -277,9 +277,9 @@ export const SPORT_ART: Record<SportId, () => SportArt> = {
     first: [require('@/assets/sports/danca-first.webp'), require('@/assets/sports/danca-first-lit.webp')],
     still: [require('@/assets/sports/danca-still.webp'), require('@/assets/sports/danca-still-lit.webp')],
     loop: 48,
-    turns: 12,
-    box: [0.11, 0.013, 0.78, 0.987],
-    stillBox: [0.243, 0.017, 0.615, 0.962],
-    pace: '0112334556679:;<=>>??@AABCCDEFFGGGHHIIJKKLMMNNOQRSTUVVWWXYYZ[[\\]^^___0',
+    turns: 10,
+    box: [0.167, 0.013, 0.667, 0.973],
+    stillBox: [0.187, 0.013, 0.518, 0.972],
+    pace: '001112223333444566789:;;<<=>>??@@AABCDEFGHHHIIIJJJKKKKLLLMNNOPQRSSTTUVVWWXXYYZ[\\]^_0',
   }),
 };

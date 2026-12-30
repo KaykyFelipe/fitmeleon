@@ -52,6 +52,10 @@ bash ferramentas/manequim/gerar.sh esportes judo,natacao
 
 Cada esporte leva de cinco a dez minutos. Antes, olhe com `v/bin/python filme_esporte.py saida.png judo 12` e procure encontrões com `v/bin/python colide_esporte.py judo`.
 
+No judô, os dois lutadores usam quimono (`quimono.py`). Ele nasce do próprio corpo, um pouco maior, e dobra com os mesmos ossos. A faixa recebe a cor do esporte, como um músculo aceso, e as pegadas na gola e na manga são refeitas a cada quadro.
+
+Em gesto novo com a perna no ar, passe `canela=True`: o pé se mede pela canela. Sem isso, com o joelho dobrado, a ponta do pé sobe e a sola aparece. Para o pé que sai pouco do chão, como na dança, use `passo`, que nunca perde a direção.
+
 ## Os arquivos
 
 | Arquivo | O que faz |
@@ -72,6 +76,7 @@ Cada esporte leva de cinco a dez minutos. Antes, olhe com `v/bin/python filme_es
 | `colide.py` | Procura o que atravessa o corpo, o chão ou o aparelho |
 | `saltos.py` | Mede o movimento: cotovelo ou joelho que pula de um quadro para o outro e antebraços que se cruzam |
 | `esporte.py`, `gestos.py` | Os gestos dos esportes: as contas que ligam os instantes e as poses de cada um |
+| `quimono.py` | O quimono do judô: calça, paletó, gola, abas e faixa |
 | `filme_esporte.py`, `colide_esporte.py` | A prévia e a conferência dos gestos |
 | `final_esporte.py`, `pack_esporte.py` | Desenham os quadros dos esportes, juntam em folhas e escrevem o índice |
 | `final.py`, `body.py`, `equip.py` | Desenham os quadros em `out/` |

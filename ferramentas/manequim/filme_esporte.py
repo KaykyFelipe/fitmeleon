@@ -9,5 +9,6 @@ for nm in ids:
     else: ts=esporte.instantes(M['pose'],D,n)[0]
     for i,t in enumerate(ts):
         setup(M,t,g,m); BK.pose(); rig.aim(M['az']+float(os.environ.get('GIRO','0')),M['el'],ctr,span); shot(P_); q=Image.open(P_).convert('RGBA'); c=Image.new('RGBA',q.size,(24,24,30,255)); c.alpha_composite(q); x,y=i%CO*S,i//CO*(S+12); W.paste(c.convert('RGB'),(x,y)); d.text((x+4,y+S-2),f'{t*D:.2f}s',fill=(255,210,90))
+    gestos.mostra(m,False)
     [bpy.data.objects.remove(o) for o in g.o.values()]; W.save(f'{out}/{nm}{os.environ.get("SUF","")}.png'); print(nm,round(span,2),flush=True)
 os.remove(P_)
