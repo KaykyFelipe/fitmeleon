@@ -225,9 +225,11 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 
 **Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
 
-**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem seis partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Denúncias** (abertas, resolvidas e contas suspensas), **Planos** (quem tem Plus e PRO, e os vencidos), **Monitoramento** (o banco, os serviços e os alertas) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
+**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem sete partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Denúncias** (abertas, resolvidas e contas suspensas), **Planos** (quem tem Plus e PRO, e os vencidos), **IA** (modelo, esforço e limites), **Monitoramento** (o banco, os serviços e os alertas) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
 **Monitoramento:** ao abrir, testa na hora o banco, a entrada nas contas e os arquivos. Com a conta do Google que tem acesso ao projeto, mostra também o espaço do banco contra a cota grátis de 1 GB, com a previsão de quando enche, as leituras por dia, o uso em 24 horas, os erros, os acessos recusados e o tamanho das fotos e dos vídeos.
+
+**Configurações da IA:** a IA ainda não existe no app, e falta o servidor dela. O painel já guarda as escolhas dos donos, e o servidor vai ler de `panel/ai`: quem pode usar (desligada ou só os donos), o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). Começa desligada. Abrir para os assinantes só vira uma escolha depois de atualizar a Política de Privacidade. A chave da API nunca fica no painel, no app nem no banco.
 
 **Alertas por e-mail:** ficam no Google Cloud, sem servidor nosso, e valem com o painel fechado. São seis: banco fora do ar, erros no banco, banco enchendo (80% da cota), uso perto da cota do dia (80%), muitos acessos recusados e fotos e vídeos acima de 10 GB. Os donos escolhem os e-mails no painel, e eles não ficam no banco nem no repositório.
 
@@ -750,6 +752,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `suspendedMarks/{marca}` | e-mail e aparelho de quem não pode criar outra conta, embaralhados | o próprio aparelho ou e-mail, e os donos | o app de quem foi suspenso; os donos apagam |
 | `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
 | `panel/downloads` | downloads copiados das lojas | os donos | os donos |
+| `panel/ai` | escolhas da IA: quem usa, modelo, esforço, fotos por plano e teto de gasto | os donos | os donos |
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.

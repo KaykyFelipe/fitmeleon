@@ -573,7 +573,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['by', 'byName', 'at', 'action', 'target', 'targetName', 'detail'])
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time
-        && request.resource.data.action in ['plan', 'remove', 'downloads', 'suspend', 'restore', 'report', 'alerts']
+        && request.resource.data.action in ['plan', 'remove', 'downloads', 'suspend', 'restore', 'report', 'alerts', 'ai']
         && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
         && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
         && request.resource.data.detail is string && request.resource.data.detail.size() <= 200;
@@ -586,6 +586,24 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['ios', 'android', 'by', 'at'])
         && request.resource.data.ios is int && request.resource.data.ios >= 0
         && request.resource.data.android is int && request.resource.data.android >= 0
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+
+    // As escolhas da IA. O servidor dela lê daqui; o app não lê nem escreve.
+    match /panel/ai {
+      function validJob(j) {
+        return j is map && j.keys().hasOnly(['model', 'effort']) && j.keys().hasAll(['model', 'effort'])
+          && j.model in ['haiku', 'sonnet', 'opus'] && j.effort in ['low', 'medium', 'high', 'xhigh', 'max'];
+      }
+      function upTo(v, most) { return v is int && v >= 0 && v <= most; }
+      allow read: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['access', 'photo', 'diet', 'training', 'photosPlus', 'photosPro', 'cap', 'by', 'at'])
+        && request.resource.data.access in ['off', 'owners']
+        && validJob(request.resource.data.photo) && validJob(request.resource.data.diet) && validJob(request.resource.data.training)
+        && upTo(request.resource.data.photosPlus, 500) && upTo(request.resource.data.photosPro, 500) && upTo(request.resource.data.cap, 1000)
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time;
       allow delete: if false;

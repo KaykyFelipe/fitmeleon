@@ -314,6 +314,10 @@
 | 30/12/2026 | No menu do post e do comentário, Seguir, Deixar de seguir e Bloquear aparecem sem o nome da pessoa. | Cliente |
 | 30/12/2026 | O painel tem a aba Monitoramento, que mostra se o banco está enchendo e se tudo funciona, e manda alertas por e-mail. | Cliente |
 | 30/12/2026 | Os números e os alertas vêm do Cloud Monitoring do Google, sem servidor. A autorização é pedida à parte, só na aba, e os limites de cada alerta são os da especificação. | Proposta do desenvolvimento |
+| 30/12/2026 | O painel tem a aba IA, para escolher o modelo e o esforço. | Cliente |
+| 30/12/2026 | A IA do app vai usar a API da Claude, em um contêiner à parte na VPS. A conta da CLI fica só para programar: a Anthropic não permite usar a assinatura para atender as pessoas de um app. | Proposta do desenvolvimento |
+| 30/12/2026 | 20 fotos de prato por mês no Plus e 40 no PRO. | Cliente |
+| 30/12/2026 | A IA começa desligada, com teto de US$ 5 por mês, Haiku na foto e Sonnet na dieta e no treino. | Proposta do desenvolvimento |
 | 30/12/2026 | Tocar no selo explica o que ele é. O de dono diz "Criador do Fitmeleon". | Cliente |
 | 30/12/2026 | O selo de dono aparece no app sem o dono precisar abrir o painel. | Cliente |
 | 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |
