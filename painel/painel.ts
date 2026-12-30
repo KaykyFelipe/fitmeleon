@@ -2,11 +2,11 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type 
 
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, isActive, isOwner, open, readLog, readOverview, readPeople, readSubscribers, removePlan, saveDownloads, setPlan, ownerSeals,
-  type Downloads, type Entry, type Group, type Overview, type Person, type Who,
+  auth, dismiss, isActive, isOwner, open, ownerSeals, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, restore, saveDownloads,
+  setPlan, suspend, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
-import { CYCLES, topOf, untilOf, type Cycle } from './contas.ts';
-import { codeOf, day, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
+import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
+import { codeOf, day, dayTime, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
 
 /** Sem mexer no painel por este tempo, ele sai da conta. */
 const IDLE_MS = 15 * 60_000;
@@ -135,7 +135,7 @@ async function home() {
         panel('Downloads', link(d ? 'Atualizar' : 'Preencher', () => downloads(d)),
           h('div', { class: 'par' }, h('div', {}, h('strong', {}, d ? n(d.ios) : '–'), h('span', {}, 'App Store')), h('div', {}, h('strong', {}, d ? n(d.android) : '–'), h('span', {}, 'Google Play'))),
           h('p', { class: 'nota' }, d ? `Digitado em ${day(d.at)}` : 'Copie das lojas quando o app for publicado.')),
-        panel('Conteúdo', null, h('div', { class: 'par' }, h('div', {}, h('strong', {}, value(o.posts)), h('span', {}, 'Posts em 7 dias')), h('div', {}, h('strong', {}, value(o.reports)), h('span', {}, 'Denúncias abertas')))))),
+        panel('Conteúdo', link('Ver denúncias', () => void go('Denúncias')), h('div', { class: 'par' }, h('div', {}, h('strong', {}, value(o.posts)), h('span', {}, 'Posts em 7 dias')), h('div', {}, h('strong', {}, value(o.reports)), h('span', {}, 'Denúncias abertas')))))),
   ];
 }
 
@@ -153,7 +153,7 @@ async function people() {
     });
     if (!found || mine !== turn) return;
     const none = input.value.trim() ? 'Ninguém com esse nome ou @.' : 'Ninguém neste grupo.';
-    list.replaceChildren(...(found.length === 0 ? [empty(none)] : found.map((p) => row(p, planText(p) || (p.lastAt ? `usou em ${day(p.lastAt)}` : `desde ${day(p.since)}`)))));
+    list.replaceChildren(...(found.length === 0 ? [empty(none)] : found.map((p) => row(p, (p.suspension && 'Suspensa') || planText(p) || (p.lastAt ? `usou em ${day(p.lastAt)}` : `desde ${day(p.since)}`)))));
   };
   let wait = 0;
   const input = h('input', { type: 'search', placeholder: 'Nome ou @', 'aria-label': 'Buscar pessoa', autocomplete: 'off', input: () => {
@@ -171,6 +171,116 @@ async function people() {
   return [
     h('div', { class: 'busca' }, icon('search'), input), chips, h('section', { class: 'parte junta' }, list), h('p', { class: 'nota' }, 'Só aparece quem já salvou o perfil no app.'),
   ];
+}
+
+// ---------- Denúncias ----------
+
+const many = (c: number, one: string, more: string) => `${n(c)} ${c === 1 ? one : more}`;
+const reasonsOf = (c: Case) => [...new Set(c.reports.map((r) => r.reason))].join(', ');
+
+async function reported() {
+  const TABS = { open: 'Abertas', closed: 'Resolvidas', suspended: 'Contas suspensas' };
+  let tab: keyof typeof TABS = 'open';
+  let turn = 0;
+  const list = h('div', { class: 'lista' });
+  const card = (c: Case) => {
+    const photo = c.content?.media[0]?.url;
+    const outcome = c.reports[0].outcome;
+    return h('button', { class: 'pessoa caso', click: () => void caseSheet(c), 'aria-label': `Abrir a denúncia contra ${c.author.name}` },
+      face(c.author.name, c.author.photo),
+      h('span', { class: 'quem' }, nameLine(c.author), h('span', { class: 'motivo' }, reasonsOf(c)), h('small', {}, c.content ? `${c.content.type}: ${c.content.text || 'sem texto'}` : 'Já foi apagado')),
+      photo && h('img', { class: 'mini', src: photo, alt: '', loading: 'lazy' }),
+      h('span', { class: 'ponta' }, outcome ? h('b', {}, outcome === 'suspended' ? 'Suspensa' : 'Arquivada') : c.reports.length > 1 && h('b', {}, many(c.reports.length, 'denúncia', 'denúncias')), h('small', {}, day(c.reports[0].at))));
+  };
+  const load = async () => {
+    const mine = ++turn;
+    const rows = await (tab === 'suspended'
+      ? readSuspended().then((all) => all.map((p) => row(p, p.suspension!.until ? `até ${day(p.suspension!.until)}` : 'sem prazo')))
+      : readCases(tab === 'open').then((all) => all.map(card))
+    ).catch((e) => [empty(wrong(e))]);
+    if (mine === turn) list.replaceChildren(...(rows.length ? rows : [empty({ open: 'Nenhuma denúncia aberta.', closed: 'Nenhuma resolvida ainda.', suspended: 'Nenhuma conta suspensa.' }[tab])]));
+  };
+  const chips = h('div', { class: 'fichas', role: 'group', 'aria-label': 'Mostrar' }, ...(Object.entries(TABS) as [keyof typeof TABS, string][]).map(([id, label]) =>
+    h('button', { 'aria-pressed': String(id === tab), click: (e) => {
+      tab = id;
+      chips.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+      list.replaceChildren(empty('Carregando'));
+      void load();
+    } }, label)));
+  await load();
+  return [chips, h('section', { class: 'parte junta' }, list)];
+}
+
+/** A denúncia inteira: o que foi publicado, quem denunciou e o que já houve com a conta. */
+async function caseSheet(c: Case) {
+  const more = await readCase(c).catch((e) => {
+    say(wrong(e) || 'Não deu para abrir.');
+    return null;
+  });
+  if (!more) return;
+  const { content, author } = c;
+  dialog(`Denúncia contra ${author.name}`, true, (work) => [
+    h('div', { class: 'cabeca' }, h('div', {}, h('h2', {}, many(c.reports.length, 'denúncia', 'denúncias')), h('small', {}, reasonsOf(c)))),
+    h('section', { class: 'publicado' },
+      row(author, content?.at ? dayTime(content.at) : null),
+      content
+        ? h('p', { class: 'texto' }, content.text || 'Sem texto')
+        : h('p', { class: 'nota' }, 'A pessoa já apagou o que foi denunciado.'),
+      content && content.media.length > 0 && h('div', { class: 'midias' }, ...content.media.map((m) => h('a', { href: m.video || m.url, target: '_blank', rel: 'noreferrer', class: m.video ? 'video' : undefined, 'aria-label': m.video ? 'Abrir o vídeo' : 'Abrir a foto' }, h('img', { src: m.url, alt: '' })))),
+      content && h('small', {}, [content.type, content.place, content.followersOnly && 'Só seguidores'].filter(Boolean).join(' · '))),
+    h('section', {}, h('h3', {}, 'Quem denunciou'), h('ul', { class: 'linhas' }, ...c.reports.map((r) => {
+      const who = more.reporters.get(r.reporterId);
+      return h('li', {}, h('div', {}, h('b', {}, who?.name ?? 'Conta'), who?.username && h('small', {}, `@${who.username}`), h('span', {}, r.reason)), h('time', {}, dayTime(r.at)));
+    }))),
+    h('section', {}, h('h3', {}, 'Sobre a conta'), h('dl', {}, fact('No app desde', day(author.since)), fact('Último uso', day(author.lastAt)), fact('Denúncias recebidas', n(more.received)), fact('Situação', stateOf(author))),
+      more.past.length > 0 && h('ul', { class: 'linhas' }, ...more.past.map((e) => h('li', {}, h('div', {}, h('span', {}, e.detail), h('small', {}, `por ${e.byName}`)), h('time', {}, day(e.at)))))),
+    h('div', { class: 'acoes' },
+      author.badge !== 'owner' && h('button', { class: 'forte vermelho', click: () => suspendSheet(author, c.reports[0].reason) }, author.suspension ? 'Mudar a suspensão' : 'Suspender a conta'),
+      !c.reports[0].outcome && h('button', { click: () => work(async () => {
+        await dismiss(me(), c);
+        say('Denúncia arquivada');
+      }) }, 'Arquivar, está tudo certo')),
+  ]);
+}
+
+const stateOf = (p: Person) => (p.suspension ? `Suspensa ${p.suspension.until ? `até ${day(p.suspension.until)}` : 'sem prazo'}` : 'Ativa');
+
+/** Por quanto tempo, se pode criar outra conta e o motivo, que a pessoa lê no app. */
+function suspendSheet(p: Person, reason = '') {
+  const had = p.suspension;
+  const pickers = { term: options<Term>('Por quanto tempo', 'prazo', TERMS, had ? (had.until ? 'custom' : 'never') : 'week'), again: options('Conta nova', 'outra', { yes: 'Pode criar outra', no: 'Não pode criar outra' }, had?.again === false ? 'no' : 'yes') };
+  const date = dateField();
+  if (had?.until) date.input.value = isoDay(had.until);
+  const why = h('textarea', { name: 'motivo', maxlength: '300', rows: '3', required: true });
+  why.value = had?.reason || reason;
+  const end = h('p', { class: 'nota' });
+  dialog(`Suspender ${p.name}`, false, (work) => {
+    const form = h('form', { submit: (e) => {
+      e.preventDefault();
+      const { until, again } = chosen();
+      work(async () => {
+        if (until === undefined) return 'Escolha uma data a partir de amanhã.';
+        if (!why.value.trim()) return 'Escreva o motivo.';
+        await suspend(me(), p, { until, again, reason: why.value.trim() });
+        say(`A conta de ${p.name} foi suspensa`);
+      });
+    } }, pickers.term, date.row, pickers.again, h('label', { class: 'campo' }, 'Motivo, que a pessoa vai ler', why), end, h('button', { class: 'forte vermelho' }, had ? 'Salvar' : 'Suspender a conta'));
+    function chosen() {
+      const data = new FormData(form);
+      const term = data.get('prazo') as Term;
+      return { term, again: data.get('outra') === 'yes', until: termEnd(term, new Date(), date.input.value) };
+    }
+    const refresh = () => {
+      const { term, again } = chosen();
+      date.row.hidden = term !== 'custom';
+      end.textContent = again
+        ? 'A conta não abre, e os posts dela somem para os outros.'
+        : 'A conta não abre, e os posts dela somem para os outros. O e-mail e o celular dela não criam outra enquanto durar.';
+    };
+    form.addEventListener('input', refresh);
+    refresh();
+    return [h('h2', {}, `Suspender ${p.name}`), form];
+  });
 }
 
 // ---------- Planos ----------
@@ -225,7 +335,8 @@ function dialog(title: string, side: boolean, build: (work: (job: () => Promise<
     error.hidden = !bad;
     error.textContent = bad ?? '';
     if (bad) return;
-    box.close();
+    // Uma janela pode ter aberto a outra: com a mudança feita, todas mostrariam o que já não vale.
+    document.querySelectorAll('dialog').forEach((d) => d.close());
     void go();
   };
   box.append(h('div', { class: 'dentro' }, h('button', { class: 'fechar', type: 'button', 'aria-label': 'Fechar', click: () => box.close() }, icon('close')), ...build((job) => void work(job)).filter((c): c is HTMLElement => c instanceof Node), error));
@@ -253,14 +364,18 @@ function downloads(now: Downloads | null) {
 
 const fact = (label: string, v: string) => h('div', {}, h('dt', {}, label), h('dd', {}, v || '–'));
 
-/** A ficha da pessoa: quem é, o uso e o plano. */
+const options = <T extends string>(title: string, name: string, all: Record<T, string>, first: T) =>
+  h('fieldset', {}, h('legend', {}, title), ...(Object.entries(all) as [T, string][]).map(([v, label]) => h('label', { class: 'opcao' }, h('input', { type: 'radio', name, value: v, checked: v === first }), h('span', {}, label))));
+const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function dateField() {
+  const input = h('input', { type: 'date', name: 'dia', min: isoDay(new Date(Date.now() + 86_400_000)) });
+  return { input, row: h('label', { class: 'campo' }, 'Vale até', input) };
+}
+
+/** A ficha da pessoa: quem é, o uso, o plano e a suspensão. */
 function sheet(p: Person) {
   const had = p.subscription;
-  const choose = <T extends string>(title: string, name: string, options: Record<T, string>, first: T) =>
-    h('fieldset', {}, h('legend', {}, title), ...(Object.entries(options) as [T, string][]).map(([v, label]) => h('label', { class: 'opcao' }, h('input', { type: 'radio', name, value: v, checked: v === first }), h('span', {}, label))));
-  const next = new Date(Date.now() + 86_400_000);
-  const date = h('input', { type: 'date', name: 'dia', min: `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}` });
-  const when = h('label', { class: 'campo' }, 'Vale até', date);
+  const when = dateField();
   const end = h('p', { class: 'nota' });
   dialog(p.name, true, (work) => {
     const form = h('form', { submit: (e) => {
@@ -272,7 +387,7 @@ function sheet(p: Person) {
         say(`${p.name} agora tem o ${PLANS[plan]}`);
       });
     } },
-    choose<Plan>('Plano', 'plano', { plus: 'Plus', pro: 'PRO' }, had?.plan ?? 'plus'), choose<Cycle>('Tempo', 'tempo', CYCLES, had?.cycle ?? 'month'), when, end,
+    options<Plan>('Plano', 'plano', { plus: 'Plus', pro: 'PRO' }, had?.plan ?? 'plus'), options<Cycle>('Tempo', 'tempo', CYCLES, had?.cycle ?? 'month'), when.row, end,
     h('button', { class: 'forte' }, had ? 'Salvar plano' : 'Dar plano'),
     (had || p.badge === 'vip') && h('button', { type: 'button', class: 'perigo', click: () => work(async () => {
       await removePlan(me(), p);
@@ -285,22 +400,29 @@ function sheet(p: Person) {
     }
     const refresh = () => {
       const { cycle, until } = chosen();
-      when.hidden = cycle !== 'custom';
+      when.row.hidden = cycle !== 'custom';
       end.textContent = until ? `A partir de hoje, até ${day(until)}.` : until === null ? 'Para sempre, até alguém tirar.' : '';
     };
     form.addEventListener('input', refresh);
     refresh();
     return [
       h('div', { class: 'cabeca' }, face(p.name, p.photo, true), h('div', {}, h('h2', {}, nameLine(p)), h('small', {}, p.username ? `@${p.username}` : 'Sem @'))),
-      h('dl', {}, fact('No app desde', day(p.since)), fact('Último uso', day(p.lastAt)), fact('Celular', p.device), fact('Plano', planText(p) || 'Nenhum')),
+      h('dl', {}, fact('No app desde', day(p.since)), fact('Último uso', day(p.lastAt)), fact('Celular', p.device), fact('Plano', planText(p) || 'Nenhum'), p.suspension && fact('Situação', stateOf(p)), p.suspension && fact('Conta nova', p.suspension.again ? 'Pode criar' : 'Não pode criar')),
+      p.suspension && h('p', { class: 'nota' }, `Motivo: ${p.suspension.reason}`),
       form,
+      p.badge !== 'owner' && h('div', { class: 'acoes risco' },
+        p.suspension && h('button', { click: () => work(async () => {
+          await restore(me(), p);
+          say(`${p.name} pode usar o app de novo`);
+        }) }, 'Reativar a conta'),
+        h('button', { class: 'perigo', click: () => suspendSheet(p) }, p.suspension ? 'Mudar a suspensão' : 'Suspender a conta')),
     ];
   });
 }
 
 // ---------- Moldura ----------
 
-const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Planos: { icon: 'plans', show: plans }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
+const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Denúncias: { icon: 'flag', show: reported }, Planos: { icon: 'plans', show: plans }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
 type Page = keyof typeof PAGES;
 let page: Page = 'Início';
 let visit = 0;

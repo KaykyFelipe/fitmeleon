@@ -21,6 +21,26 @@ export function untilOf(cycle: Cycle, now: Date, day = ''): Date | null | undefi
   return end > now ? end : undefined;
 }
 
+/** Por quanto tempo uma conta fica suspensa. */
+export type Term = 'week' | 'month' | 'custom' | 'never';
+export const TERMS: Record<Term, string> = { week: '7 dias', month: '30 dias', custom: 'Até uma data', never: 'Sem prazo' };
+/** `null` é sem prazo; `undefined`, uma data que falta ou já passou. */
+export function termEnd(term: Term, now: Date, day = ''): Date | null | undefined {
+  if (term === 'never') return null;
+  return term === 'custom' ? untilOf('custom', now, day) : new Date(now.getTime() + (term === 'week' ? 7 : 30) * DAY);
+}
+
+/** As denúncias do mesmo post ou comentário viram uma só, com a mais nova na frente. */
+export function groupReports<T extends { postId: string; commentId: string; at: Date | null }>(all: T[]): T[][] {
+  const groups = new Map<string, T[]>();
+  const newest = (r: T) => r.at?.getTime() ?? 0;
+  for (const r of [...all].sort((a, b) => newest(b) - newest(a))) {
+    const key = `${r.postId}/${r.commentId}`;
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return [...groups.values()];
+}
+
 const DAY = 86_400_000;
 export const startOfDay = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate());
 export const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * DAY);

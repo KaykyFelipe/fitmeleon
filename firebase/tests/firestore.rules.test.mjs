@@ -1,4 +1,5 @@
 // Testes das regras do Firestore. Rode com: npm run test:rules
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
@@ -533,8 +534,21 @@ describe('posts', () => {
     await assertFails(getDocs(query(collection(db('caio'), 'blocks'), where('blockedId', '==', 'ana'))));
     await assertFails(deleteDoc(doc(db('ana'), 'blocks/bia_ana')));
     await assertSucceeds(deleteDoc(doc(db('bia'), 'blocks/bia_ana')));
-    await assertSucceeds(setDoc(doc(db('bia'), 'reports/r1'), { reporterId: 'bia', postId: 'p1', status: 'open' }));
-    await assertFails(setDoc(doc(db('bia'), 'reports/r2'), { reporterId: 'caio', postId: 'p1', status: 'open' }));
+  });
+  test('denúncia: em nome próprio, contra quem escreveu, e ninguém do app lê', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'posts/d1'), post('ana', 'public'));
+      await setDoc(doc(s, 'posts/d1/comments/c1'), { authorId: 'caio', name: 'Caio', text: 'oi' });
+    });
+    const sent = (change = {}) => ({ postId: 'd1', authorId: 'ana', commentId: null, reporterId: 'bia', reason: 'Propaganda ou golpe', status: 'open', createdAt: serverTimestamp(), ...change });
+    const as = db('bia');
+    await assertSucceeds(setDoc(doc(as, 'reports/r1'), sent()));
+    await assertSucceeds(setDoc(doc(as, 'reports/r2'), sent({ commentId: 'c1', authorId: 'caio' })));
+    await assertFails(setDoc(doc(as, 'reports/r3'), sent({ reporterId: 'caio' })));
+    await assertFails(setDoc(doc(as, 'reports/r4'), sent({ authorId: 'caio' })));
+    await assertFails(setDoc(doc(as, 'reports/r5'), sent({ status: 'closed' })));
+    await assertFails(getDoc(doc(as, 'reports/r1')));
+    await assertFails(updateDoc(doc(as, 'reports/r1'), { status: 'closed' }));
   });
 });
 
@@ -738,6 +752,122 @@ describe('painel dos donos', () => {
     await assertFails(getDoc(doc(db('ana'), 'panel/downloads')));
     await assertSucceeds(getCountFromServer(query(collection(owner(), 'reports'), where('status', '==', 'open'))));
     await assertFails(getCountFromServer(collection(db('ana'), 'reports')));
+  });
+
+  // ---------- Suspensão ----------
+  const NEVER = Timestamp.fromDate(new Date(Date.UTC(9999, 0, 1)));
+  const ban = (change = {}) => ({ until: NEVER, again: false, reason: 'Golpe', name: 'Ana', by: 'dona', at: serverTimestamp(), ...change });
+  /** Como o painel faz: a suspensão, a cópia no perfil e a saída do Ranking entram juntas. */
+  const suspend = (as, uid = 'ana', data = ban(), copy = data.until) => {
+    const batch = writeBatch(as);
+    batch.set(doc(as, `suspensions/${uid}`), data);
+    batch.update(doc(as, `users/${uid}`), { suspendedUntil: copy });
+    batch.delete(doc(as, `ranking/${uid}`));
+    return batch.commit();
+  };
+  const hash = (text) => createHash('sha256').update(text).digest('hex');
+  const ana = () => env.authenticatedContext('ana', { email: 'ana@exemplo.com' }).firestore();
+
+  test('só um dono suspende e reativa, e nunca outro dono', async () => {
+    await seed((s) => setDoc(doc(s, 'owners/dono'), { name: 'Dono' }));
+    await seed((s) => setDoc(doc(s, 'users/dono'), profile()));
+    await assertFails(suspend(db('bia')));
+    await assertFails(suspend(owner(), 'dono'));
+    await assertFails(suspend(owner(), 'ana', ban({ until: Timestamp.fromMillis(Date.now() - 1000) })));
+    await assertFails(suspend(owner(), 'ana', ban({ reason: '' })));
+    await assertFails(suspend(owner(), 'ana', ban(), Timestamp.fromMillis(Date.now() + 1000)));
+    await assertFails(updateDoc(doc(owner(), 'users/ana'), { suspendedUntil: NEVER }));
+    await assertSucceeds(suspend(owner()));
+    await assertSucceeds(getDoc(doc(ana(), 'suspensions/ana')));
+    await assertFails(getDoc(doc(db('bia'), 'suspensions/ana')));
+    await assertFails(deleteDoc(doc(ana(), 'suspensions/ana')));
+    await assertFails(updateDoc(doc(ana(), 'users/ana'), { suspendedUntil: deleteField() }));
+    const as = owner();
+    const batch = writeBatch(as);
+    batch.delete(doc(as, 'suspensions/ana'));
+    batch.update(doc(as, 'users/ana'), { suspendedUntil: deleteField() });
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(updateDoc(doc(ana(), 'users/ana'), { bio: 'voltei' }));
+  });
+
+  test('conta suspensa não lê os outros nem publica nada, mas lê e apaga o que é dela', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'posts/da-bia'), { ...post('bia', 'public'), createdAt: Timestamp.now() });
+      await setDoc(doc(s, 'posts/da-ana'), { ...post('ana', 'public'), createdAt: Timestamp.now() });
+      await setDoc(doc(s, 'posts/da-bia/comments/velho'), { authorId: 'ana', name: 'ana', text: 'oi', createdAt: Timestamp.now() });
+      await updateDoc(doc(s, 'posts/da-bia'), { commentCount: 1, lastComment: 'velho' });
+      await setDoc(doc(s, 'follows/ana_bia'), { followerId: 'ana', followeeId: 'bia', status: 'accepted' });
+    });
+    const publico = (as) => getDocs(query(collection(as, 'posts'), where('visibility', '==', 'public'), orderBy('createdAt', 'desc')));
+    await assertSucceeds(publico(ana()));
+    await assertSucceeds(suspend(owner()));
+    const as = ana();
+    await assertFails(publico(as));
+    await assertFails(getDoc(doc(as, 'posts/da-bia')));
+    await assertFails(getDoc(doc(as, 'users/bia')));
+    await assertFails(setDoc(doc(as, 'posts/novo'), { ...post('ana', 'public'), createdAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as, 'posts/da-ana'), { text: 'mudei' }));
+    await assertFails(comment('ana', 'da-ana', 'c9'));
+    await assertFails(like('ana', 'da-bia'));
+    await assertFails(setDoc(doc(as, 'follows/ana_dona'), { followerId: 'ana', followeeId: 'dona', status: 'accepted' }));
+    await assertFails(updateDoc(doc(as, 'users/ana'), { bio: 'oi' }));
+    await assertSucceeds(getDoc(doc(as, 'users/ana')));
+    await assertSucceeds(getDocs(query(collection(as, 'posts'), where('authorId', '==', 'ana'), orderBy('createdAt', 'desc'))));
+    // Excluir a conta continua possível.
+    await assertSucceeds(uncomment('ana', 'da-bia', 'velho'));
+    await assertSucceeds(deleteDoc(doc(as, 'posts/da-ana')));
+    await assertSucceeds(deleteDoc(doc(as, 'follows/ana_bia')));
+    await assertSucceeds(deleteDoc(doc(as, 'users/ana')));
+  });
+
+  test('o prazo que vence libera a conta sozinho', async () => {
+    await seed((s) => setDoc(doc(s, 'suspensions/ana'), { ...ban(), at: Timestamp.now(), until: Timestamp.fromMillis(Date.now() - 1000) }));
+    await assertSucceeds(updateDoc(doc(ana(), 'users/ana'), { bio: 'oi' }));
+  });
+
+  test('sem poder criar outra: a pessoa suspensa marca o aparelho e o e-mail, e uma conta nova com ele não passa do aceite', async () => {
+    const device = `d_${hash('aparelho')}`;
+    const email = `e_${hash('ana@exemplo.com')}`;
+    const mark = (change = {}) => ({ uid: 'ana', until: NEVER, at: serverTimestamp(), ...change });
+    await assertFails(setDoc(doc(ana(), `suspendedMarks/${device}`), mark()));
+    await assertSucceeds(suspend(owner()));
+    await assertSucceeds(setDoc(doc(ana(), `suspendedMarks/${device}`), mark()));
+    await assertSucceeds(setDoc(doc(ana(), `suspendedMarks/${email}`), mark()));
+    await assertFails(setDoc(doc(ana(), `suspendedMarks/e_${hash('bia@exemplo.com')}`), mark()));
+    await assertFails(setDoc(doc(db('bia'), `suspendedMarks/d_${hash('outro')}`), mark({ uid: 'bia' })));
+    await assertFails(setDoc(doc(ana(), `suspendedMarks/d_${hash('outro')}`), mark({ until: Timestamp.fromMillis(Date.now() + 1000) })));
+    // Quem vai criar uma conta pergunta pelo próprio aparelho. Pelo e-mail dos outros, ninguém pergunta.
+    await assertSucceeds(getDoc(doc(db(null), `suspendedMarks/${device}`)));
+    await assertFails(getDoc(doc(db('bia'), `suspendedMarks/${email}`)));
+    await assertFails(getDocs(collection(db('bia'), 'suspendedMarks')));
+    const again = env.authenticatedContext('ana2', { email: 'Ana@exemplo.com' }).firestore();
+    const terms = { purpose: 'termos', textVersion: '1', grantedAt: serverTimestamp(), withdrawnAt: null };
+    await assertSucceeds(getDoc(doc(again, `suspendedMarks/${email}`)));
+    await assertFails(setDoc(doc(again, 'users/ana2/consents/termos_1'), terms));
+    await assertSucceeds(getDocs(query(collection(owner(), 'suspendedMarks'), where('uid', '==', 'ana'))));
+    await assertSucceeds(deleteDoc(doc(owner(), `suspendedMarks/${email}`)));
+    await assertSucceeds(setDoc(doc(again, 'users/ana2/consents/termos_1'), terms));
+  });
+
+  test('podendo criar outra, nenhuma marca é aceita', async () => {
+    await assertSucceeds(suspend(owner(), 'ana', ban({ again: true })));
+    await assertFails(setDoc(doc(ana(), `suspendedMarks/d_${hash('aparelho')}`), { uid: 'ana', until: NEVER, at: serverTimestamp() }));
+  });
+
+  test('os donos abrem o que foi denunciado e fecham a denúncia, sem mudar o que ela diz', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'posts/fechado'), post('ana', 'followers'));
+      await setDoc(doc(s, 'posts/fechado/comments/c1'), { authorId: 'ana', name: 'ana', text: 'oi' });
+      await setDoc(doc(s, 'reports/r1'), { postId: 'fechado', authorId: 'ana', commentId: null, reporterId: 'bia', reason: 'Outro motivo', status: 'open', createdAt: Timestamp.now() });
+    });
+    await assertSucceeds(getDoc(doc(owner(), 'posts/fechado')));
+    await assertSucceeds(getDoc(doc(owner(), 'posts/fechado/comments/c1')));
+    await assertFails(getDocs(collection(owner(), 'posts/fechado/comments')));
+    await assertFails(getDocs(query(collection(owner(), 'posts'), where('visibility', '==', 'followers'))));
+    const closed = { status: 'closed', outcome: 'kept', closedBy: 'dona', closedAt: serverTimestamp() };
+    await assertFails(updateDoc(doc(owner(), 'reports/r1'), { ...closed, reason: 'Outra coisa' }));
+    await assertFails(updateDoc(doc(db('bia'), 'reports/r1'), closed));
+    await assertSucceeds(updateDoc(doc(owner(), 'reports/r1'), closed));
   });
 
   test('com a conta excluída, a pessoa apaga o próprio plano', async () => {

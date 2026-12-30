@@ -34,7 +34,7 @@ const navigation = ({ dark, colors }: Theme) => {
 
 function RootNavigator({ onReady }: { onReady: () => void }) {
   const { colors } = useTheme();
-  const { user, loading, terms, newcomer } = useAuth();
+  const { user, loading, terms, newcomer, suspension } = useAuth();
   const { loaded, finished } = useDraft();
   const [fontsLoaded] = useFonts(fontAssets);
   useSaveOnboarding();
@@ -48,7 +48,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
     if (ready) onReady();
   }, [ready, onReady]);
 
-  const inside = user && terms === 'accepted' && !(newcomer && !finished) ? user.uid : undefined;
+  const inside = user && !suspension && terms === 'accepted' && !(newcomer && !finished) ? user.uid : undefined;
   useDailyMark(inside);
   useAccountSync(inside);
 
@@ -59,12 +59,14 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
   // Entrou com o Google ou a Apple sem ter conta: faz o cadastro já conectada, e só depois aceita os termos.
   const joining = newcomer && !finished;
   const mustAccept = Boolean(user) && terms !== 'accepted' && !joining;
+  const open = signedIn && !mustAccept && !joining;
+  const banned = signedIn && suspension !== null;
   // Sem um destino explícito, o Expo Router pode cair nos textos legais, que ficam sempre liberados.
-  const entry = !signedIn ? 'boas-vindas' : joining ? 'onboarding' : mustAccept ? 'aceite' : '(tabs)';
+  const entry = !signedIn ? 'boas-vindas' : banned ? 'suspensa' : joining ? 'onboarding' : mustAccept ? 'aceite' : '(tabs)';
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-      <Stack.Protected guard={signedIn && !mustAccept && !joining} redirectTo={entry}>
+      <Stack.Protected guard={open && !banned} redirectTo={entry}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="prova-saude" />
         <Stack.Screen name="editar-perfil" />
@@ -101,10 +103,15 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="post/[id]" />
         <Stack.Screen name="vitrine" />
       </Stack.Protected>
-      <Stack.Protected guard={mustAccept} redirectTo={entry}>
+      <Stack.Protected guard={banned} redirectTo={entry}>
+        <Stack.Screen name="suspensa" options={{ animation: 'fade', gestureEnabled: false }} />
+        {/* A mesma tela de Excluir conta: quem foi suspenso continua podendo sair com tudo o que é seu. */}
+        <Stack.Screen name="excluir-suspensa" />
+      </Stack.Protected>
+      <Stack.Protected guard={mustAccept && !banned} redirectTo={entry}>
         <Stack.Screen name="aceite" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn || joining} redirectTo={entry}>
+      <Stack.Protected guard={!signedIn || (joining && !banned)} redirectTo={entry}>
         <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo={entry}>

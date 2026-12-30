@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { addMonths, topOf, untilOf, weeks } from './contas.ts';
+import { addMonths, topOf, untilOf, weeks, groupReports, termEnd } from './contas.ts';
 
 const NOW = new Date(2026, 11, 30, 15, 0);
 
@@ -28,4 +28,19 @@ test('as semanas começam na segunda e se encostam', () => {
 
 test('o alto do gráfico cobre o maior número e divide ao meio', () => {
   assert.deepEqual([0, 3, 5, 12, 47, 100, 950].map(topOf), [4, 4, 6, 20, 60, 100, 1000]);
+});
+
+test('a suspensão dura 7 ou 30 dias, até o fim de uma data, ou não tem prazo', () => {
+  const now = new Date(2026, 11, 30, 15);
+  assert.deepEqual(termEnd('week', now), new Date(2027, 0, 6, 15));
+  assert.deepEqual(termEnd('month', now), new Date(2027, 0, 29, 15));
+  assert.equal(termEnd('never', now), null);
+  assert.equal(termEnd('custom', now, '2026-12-29'), undefined);
+  assert.deepEqual(termEnd('custom', now, '2027-01-02'), new Date(2027, 0, 2, 23, 59, 59));
+});
+
+test('denúncias do mesmo post ficam juntas, e a do comentário dele não se mistura', () => {
+  const r = (id: string, postId: string, commentId: string, h: number) => ({ id, postId, commentId, at: new Date(2026, 0, 1, h) });
+  const groups = groupReports([r('a', 'p', '', 1), r('b', 'p', 'c', 2), r('c', 'p', '', 5), r('d', 'q', '', 3)]);
+  assert.deepEqual(groups.map((g) => g.map((x) => x.id)), [['c', 'a'], ['d'], ['b']]);
 });

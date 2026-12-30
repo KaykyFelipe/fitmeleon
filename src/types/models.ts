@@ -20,6 +20,8 @@ export type UserProfile = {
   owner?: boolean;
   plan?: 'plus' | 'pro';
   planUntil?: Timestamp | null;
+  /** Cópia pública da suspensão: a conta some para os outros até lá. */
+  suspendedUntil?: Timestamp;
   vip?: boolean;
   privateAccount: boolean;
   /** Escolha feita no primeiro post; null até lá. */

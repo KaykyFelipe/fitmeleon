@@ -306,6 +306,9 @@
 | 30/12/2026 | O painel fica no Firebase Hosting, sem servidor, e entra só com o Google. As regras do banco conferem cada leitura. Ele não mostra dados de saúde. | Proposta do desenvolvimento |
 | 30/12/2026 | Calorias pela foto do prato: 20 fotos por mês no Fitmeleon Plus e 40 no PRO. Ainda não existe no app; o resto da lista de vantagens está em discussão. | Cliente |
 | 30/12/2026 | Cores dos selos: donos em preto, PRO em laranja e Plus em azul. Sem a etiqueta "PRO" ao lado. | Cliente; o contorno dourado no preto, para aparecer no modo escuro, é proposta do desenvolvimento |
+| 30/12/2026 | O painel tem a aba Denúncias, com as informações completas e a opção de suspender a conta, deixando ou não a pessoa criar outra. | Cliente |
+| 30/12/2026 | A suspensão pode ter prazo, mostra o motivo no app e deixa pedir revisão e excluir a conta. Os donos passam a ler o post ou comentário denunciado, mesmo o "Só seguidores". | Proposta do desenvolvimento |
+| 30/12/2026 | Quem não pode criar outra conta é barrado pelo e-mail e pelo aparelho, marcados só depois da suspensão. | Proposta do desenvolvimento: marcar o aparelho de todo mundo guardaria dados de quem não fez nada |
 | 30/12/2026 | Tocar no selo explica o que ele é. O de dono diz "Criador do Fitmeleon". | Cliente |
 | 30/12/2026 | O selo de dono aparece no app sem o dono precisar abrir o painel. | Cliente |
 | 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |

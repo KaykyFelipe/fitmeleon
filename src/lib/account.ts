@@ -1,6 +1,8 @@
 /** Regras e mensagens da conta: entrar, recuperar e trocar a senha. Só contas e textos, para dar para testar sem o app. */
 
 export const MIN_PASSWORD = 6;
+/** Suspensa sem poder criar outra conta. */
+export const HELD = 'app/suspensa';
 /** Tempo entre um e-mail de recuperação e o próximo. */
 export const RESEND_MS = 60_000;
 
@@ -27,6 +29,7 @@ const MESSAGES: Record<string, string> = {
   'google/sem-conta': 'Não achei uma conta Google neste celular. Adicione uma nos Ajustes do celular ou entre com e-mail e senha.',
   'google/configuracao': 'O login com o Google ainda não está liberado para esta versão do app. Entre com e-mail e senha.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups e tente de novo.',
+  [HELD]: 'Uma conta usada neste celular ou com este e-mail foi suspensa e não pode criar outra.',
   'auth/user-disabled': 'Esta conta está suspensa. Fale com a gente pelo contato dos Termos de Uso.',
   'auth/requires-recent-login': 'Por segurança, saia da conta, entre de novo e volte aqui.',
   'auth/user-mismatch': 'Essa é outra conta. Escolha a que você usa no Fitmeleon.',

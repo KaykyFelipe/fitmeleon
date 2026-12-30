@@ -20,11 +20,19 @@ Se a conta do app usa e-mail e senha com um endereço do Gmail, entrar com o Goo
 
 Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pessoa abrir o app ou o outro dono abrir o painel.
 
+## Denúncias e suspensão
+
+- Abra a denúncia para ver o que foi publicado, quem denunciou e o histórico da conta. **Arquivar** fecha sem punir.
+- **Suspender a conta** pede o prazo, se a pessoa pode criar outra e o motivo, que ela lê no app. Vale na hora, mesmo com o app dela aberto. Para desfazer, abra a pessoa em **Contas suspensas** e toque em **Reativar a conta**.
+- **Não pode criar outra** barra o mesmo e-mail e o mesmo celular. A marca do celular é feita quando a pessoa abre o app já suspensa. Quem usar outro celular e outro e-mail ainda consegue entrar: suspenda de novo.
+- A tela de aviso existe a partir da versão do app que traz a suspensão. Nas versões antigas, as regras já impedem publicar, mas a pessoa só vê erros.
+
 ## O que protege
 
 - **A lista de donos só muda pelo console do Firebase.** Nem o painel nem o app escrevem nela.
 - **Quem decide é o banco**, e não a tela (`firebase/firestore.rules`, `isOwner`): a conta precisa estar na lista, ter entrado com o Google e há menos de 12 horas. Copiar o endereço ou o código do painel não abre nada.
 - A sessão acaba ao fechar a aba ou depois de 15 minutos parada.
+- Dos posts "Só seguidores", os donos só abrem o que tem o endereço em mãos, como o de uma denúncia. Não há lista deles.
 - O painel **não lê** senha, e-mail, peso, dados do corpo, treinos nem respostas do cadastro. As regras recusam, também para os donos.
 - Toda mudança de plano fica em **Registro**, com quem fez e quando, e não pode ser apagada pelo painel.
 
