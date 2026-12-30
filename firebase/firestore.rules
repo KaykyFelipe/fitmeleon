@@ -235,20 +235,45 @@ service cloud.firestore {
       }
 
       // Só fotos guardadas no Storage do projeto: um endereço de fora veria quem abre o feed.
-      // O vídeo vai junto da capa dele.
-      function ownClip(clip) {
+      // O vídeo vai junto da capa dele. O endereço e o caminho são conferidos juntos, separados por um espaço:
+      // o Firestore avalia no máximo 1.000 expressões por gravação, e são até dez fotos.
+      function mine() {
+        return '^https://firebasestorage[.]googleapis[.]com/[^ ]* users/' + request.auth.uid + '/posts/' + postId + '/.*';
+      }
+      function ownClip(clip, place) {
         return clip is map && clip.keys().hasOnly(['url', 'path', 'durationS'])
-          && clip.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
-          && clip.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*')
+          && (clip.url + ' ' + clip.path).matches(place)
           && clip.durationS is int && clip.durationS > 0 && clip.durationS <= 60;
       }
-      function ownPhoto(photo) {
-        return photo.keys().hasOnly(['url', 'path', 'width', 'height', 'focus', 'video'])
-          // Só a versão do app que tinha o Ajustar manda este campo. O app não usa mais.
-          && (!('focus' in photo) || (photo.focus is number && photo.focus >= 0 && photo.focus <= 1))
-          && (!('video' in photo) || ownClip(photo.video))
-          && photo.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')
-          && photo.path.matches('^users/' + request.auth.uid + '/posts/' + postId + '/.*');
+      // As regras não sabem percorrer uma lista: cada lugar é conferido pelo número.
+      function ownPhoto(photo, fields, place) {
+        return photo.keys().hasOnly(fields)
+          && (photo.url + ' ' + photo.path).matches(place)
+          && (!('video' in photo) || ownClip(photo.video, place));
+      }
+      // Em escada: a conta para na última foto, e as que não existem não gastam nada.
+      function validMedia(media) {
+        let n = media.size();
+        let fields = ['url', 'path', 'width', 'height', 'video'];
+        let place = mine();
+        return n == 0 || (n <= 2 && firstTwo(media, n, place)) || (n <= 10
+          && ownPhoto(media[0], fields, place) && ownPhoto(media[1], fields, place) && ownPhoto(media[2], fields, place)
+          && (n == 3 || (ownPhoto(media[3], fields, place)
+          && (n == 4 || (ownPhoto(media[4], fields, place)
+          && (n == 5 || (ownPhoto(media[5], fields, place)
+          && (n == 6 || (ownPhoto(media[6], fields, place)
+          && (n == 7 || (ownPhoto(media[7], fields, place)
+          && (n == 8 || (ownPhoto(media[8], fields, place)
+          && (n == 9 || ownPhoto(media[9], fields, place)))))))))))))));
+      }
+      // `focus`: só a versão do app que tinha o Ajustar manda este campo, e ela só aceita duas fotos.
+      function firstTwo(media, n, place) {
+        let fields = ['url', 'path', 'width', 'height', 'focus', 'video'];
+        return ownPhoto(media[0], fields, place) && validFocus(media[0])
+          && (n == 1 || (ownPhoto(media[1], fields, place) && validFocus(media[1])));
+      }
+      function validFocus(photo) {
+        return !('focus' in photo) || (photo.focus is number && photo.focus >= 0 && photo.focus <= 1);
       }
 
       // Futebol, natação e os outros esportes: qual foi, os números e as escolhas. O esforço fica com a pessoa.
@@ -278,9 +303,7 @@ service cloud.firestore {
           && data.visibility in ['public', 'followers']
           && data.text is string && data.text.size() <= 2000
           && (data.place == null || (data.place is string && data.place.size() <= 100))
-          && data.media is list && data.media.size() <= 2
-          && (data.media.size() < 1 || ownPhoto(data.media[0]))
-          && (data.media.size() < 2 || ownPhoto(data.media[1]))
+          && data.media is list && validMedia(data.media)
           && validAttachment(data.attachment);
       }
 

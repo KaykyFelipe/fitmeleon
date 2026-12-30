@@ -72,7 +72,9 @@ export type Comment = {
 export const MAX_TEXT = 500;
 export const MAX_COMMENT = 500;
 export const MAX_PLACE = 60;
-export const MAX_PHOTOS = 2;
+export const MAX_PHOTOS = 10;
+/** Cada vídeo é preparado no celular antes de subir: mais que isto demoraria demais. */
+export const MAX_VIDEOS = 2;
 export const DAY_MS = 86_400_000;
 /** O mural mostra a última semana. */
 export const FEED_DAYS = 7;

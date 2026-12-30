@@ -31,6 +31,8 @@ import { workoutIcon } from './workout-chip';
 import { WorkoutSheet } from './workout-sheet';
 
 const GAP = 10;
+/** A fileira de fotos corre de uma borda à outra do post. */
+const BLEED = { left: AVATAR + GAP * 2, right: GAP };
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
 type Props = {
@@ -152,6 +154,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, onReply
             onReply={reply}
             onShare={share}
             away={photo?.ready ? photo.index : undefined}
+            onMoved={(from) => setPhoto((p) => (p && (Math.abs(p.from.x - from.x) > 1 || Math.abs(p.from.y - from.y) > 1 || p.from.width !== from.width) ? { ...p, from } : p))}
             onPhoto={(index, from) => setPhoto({ index, from, ready: false })}
             onWorkout={() => setSeeing(true)}
           />
@@ -181,13 +184,14 @@ type BodyProps = Pick<Props, 'post' | 'uid' | 'now' | 'open' | 'linked'> & {
   onReply?: () => void;
   onShare?: () => void;
   onPhoto?: (index: number, from: Frame) => void;
+  onMoved?: (at: Frame) => void;
   /** A foto que está aberta na tela inteira. */
   away?: number;
   onWorkout?: () => void;
 };
 
 /** O desenho do post. A lista e o cartão levantado mostram o mesmo. */
-function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, away, onWorkout }: BodyProps) {
+function PostBody({ post, uid, now, open = false, linked = false, last = false, media, mediaWidth, tapped = (run) => run, onMenu, onOpen, onReply, onShare, onPhoto, onMoved, away, onWorkout }: BodyProps) {
   const theme = useTheme();
   const { colors, lift, modalities } = theme;
   const styles = useStyles();
@@ -235,8 +239,8 @@ function PostBody({ post, uid, now, open = false, linked = false, last = false, 
           words
         )}
         {(photos.length > 0 || route.length > 0) && (
-          <View style={styles.media}>
-            <PostMedia box={media} route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} away={away} />
+          <View style={[styles.media, photos.length > 2 && post.text === '' && !post.place && styles.clear]}>
+            <PostMedia box={media} route={route} photos={photos} color={color} width={mediaWidth} tapped={tapped} onPhoto={onPhoto} onMoved={onMoved} away={away} bleed={BLEED} />
           </View>
         )}
         <View style={styles.actions}>
@@ -298,6 +302,8 @@ const useStyles = themed(({ colors }) => ({
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
   large: { fontSize: 18, lineHeight: 25 },
   media: { marginTop: 10 },
+  /** Sem texto, a fileira começa embaixo da foto de quem postou, e não passa por cima dela. */
+  clear: { marginTop: AVATAR - 13 },
   actions: { flexDirection: 'row', alignItems: 'center', marginLeft: -7, gap: 6 },
   action: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 42, paddingHorizontal: 7 },
   actionText: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, fontVariant: ['tabular-nums'] },

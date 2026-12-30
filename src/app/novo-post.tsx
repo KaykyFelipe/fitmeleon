@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, BackHandler, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,8 +26,8 @@ import { momentOf } from '@/feed/new-post';
 import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
 import { pickMedia, takePhoto, type LocalMedia } from '@/feed/photos';
-import { feedPhotos, wholePhotos } from '@/feed/photo-size';
-import { attachmentOf, goesInPost, labelOf, lastToPost, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
+import { feedPhotos, rowPhotos, wholePhotos } from '@/feed/photo-size';
+import { attachmentOf, goesInPost, labelOf, lastToPost, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, MAX_VIDEOS, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { afterWindow, useClose } from '@/lib/leave';
@@ -101,6 +101,9 @@ export default function NovoPostScreen() {
   const [tall, setTall] = useState(0);
   const [place, setPlace] = useState<string | null>(null);
   const [photos, setPhotos] = useState<LocalMedia[]>([]);
+  const strip = useRef<ComponentRef<typeof ScrollView>>(null);
+  /** Quantas fotos a fileira já mostrou. */
+  const shown = useRef(0);
   // O treino entra sozinho, à vista e com um "x". Aqui ficam os que a pessoa tirou.
   const [removed, setRemoved] = useState<string[]>([]);
   const [seeing, setSeeing] = useState(false);
@@ -159,9 +162,12 @@ export default function NovoPostScreen() {
     try {
       const found = from === 'gallery' ? await pickMedia(MAX_PHOTOS - photos.length) : await takePhoto();
       if (found) {
-        setPhotos((all) => [...all, ...found].slice(0, MAX_PHOTOS));
+        let videos = photos.filter((m) => m.video).length;
+        const fit = found.filter((m) => !m.video || (videos += 1) <= MAX_VIDEOS);
+        setPhotos((all) => [...all, ...fit].slice(0, MAX_PHOTOS));
+        if (fit.length < found.length) setMessage({ text: `Cabem até ${MAX_VIDEOS} vídeos por post. Os outros ficaram de fora.` });
         // Vídeo comprido precisa de um trecho: o editor já abre para a pessoa escolher.
-        const long = found.find((m) => m.video && m.video.duration > MAX_VIDEO_S + 0.5);
+        const long = fit.find((m) => m.video && m.video.duration > MAX_VIDEO_S + 0.5);
         if (long) edit(long);
       } else setMessage({ text: 'O Fitmeleon está sem acesso à câmera. Libere nos Ajustes do celular ou escolha uma foto da galeria.' });
     } catch {
@@ -217,7 +223,7 @@ export default function NovoPostScreen() {
 
   // A foto aparece como vai sair no feed. Com o teclado aberto, ela diminui para o post inteiro caber.
   const room = width - SIDE * 2 - FACE - GAP;
-  const sizes = typing ? wholePhotos(photos, room, 170, PHOTOS_GAP) : feedPhotos(photos, room, PHOTOS_GAP);
+  const sizes = !typing ? feedPhotos(photos, room, PHOTOS_GAP) : photos.length > 2 ? rowPhotos(photos, room, 170) : wholePhotos(photos, room, 170, PHOTOS_GAP);
   const { icon, label: who } = AUDIENCE[audience];
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
@@ -305,7 +311,15 @@ export default function NovoPostScreen() {
             )
           )}
           {photos.length > 0 && (
-            <View style={styles.photos}>
+            // Uma ou duas cabem na coluna. De três em diante, a fileira corre de uma borda à outra, como no feed.
+            <ScrollView
+              ref={strip} horizontal scrollEnabled={photos.length > 2} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" overScrollMode="never"
+              style={styles.strip} contentContainerStyle={styles.photos}
+              onContentSizeChange={() => {
+                // A foto que acabou de entrar aparece; tirar uma não mexe na fileira.
+                if (photos.length > shown.current && shown.current > 0) strip.current?.scrollToEnd({ animated: !reduce });
+                shown.current = photos.length;
+              }}>
               {photos.map((p, i) => (
                 <Animated.View key={p.uri} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={[styles.photo, sizes[i]]}>
                   <Pressable style={StyleSheet.absoluteFill} onPress={() => edit(p)} disabled={busy} accessibilityRole="button" accessibilityLabel={`Editar ${p.video ? 'o vídeo' : 'a foto'} ${i + 1}`}>
@@ -320,7 +334,7 @@ export default function NovoPostScreen() {
                   </Tap>
                 </Animated.View>
               ))}
-            </View>
+            </ScrollView>
           )}
         </View>
       </ScrollView>
@@ -436,7 +450,8 @@ const useStyles = themed(({ colors }) => ({
   when: { flexShrink: 0, fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },
   mapRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   safe: { flex: 1, fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
-  photos: { flexDirection: 'row', gap: PHOTOS_GAP },
+  strip: { flexGrow: 0, marginLeft: -(SIDE + FACE + GAP), marginRight: -SIDE },
+  photos: { gap: PHOTOS_GAP, paddingLeft: SIDE + FACE + GAP, paddingRight: SIDE },
   photo: { borderRadius: 18, overflow: 'hidden', backgroundColor: colors.card },
   drop: { alignSelf: 'flex-end', margin: 6, width: MIN_TOUCH - 8, height: MIN_TOUCH - 8, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(11, 12, 13, 0.7)' },
   pen: { position: 'absolute', left: 6, bottom: 6, height: 26, paddingHorizontal: 9, borderRadius: 13, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: 'rgba(11, 12, 13, 0.7)', pointerEvents: 'none' },

@@ -363,7 +363,21 @@ describe('posts', () => {
     await assertFails(create('v2', { media: [{ ...photo('ana', 'v2'), video: clip }] }));
     for (const wrong of [{ url: 'https://outro.site/a.mp4' }, { path: 'users/bia/posts/v3/0.mp4' }, { durationS: 600 }, { extra: 1 }])
       await assertFails(create('v3', { media: [{ ...photo('ana', 'v3'), video: { ...clip, path: 'users/ana/posts/v3/0.mp4', ...wrong } }] }));
-    await assertFails(create('p6', { media: [photo('ana', 'p6'), photo('ana', 'p6'), photo('ana', 'p6')] }));
+    // O post mais pesado que o app manda: dez fotos, dois vídeos e o treino.
+    const ten = (id) => Array.from({ length: 10 }, () => photo('ana', id));
+    const clipOf = (id) => ({ ...clip, path: `users/ana/posts/${id}/0.mp4` });
+    await assertSucceeds(create('p6', { ...played({}), place: 'Parque', media: ten('p6').map((p, i) => (i < 2 ? { ...p, video: clipOf('p6') } : p)) }));
+    await assertSucceeds(updateDoc(doc(db('ana'), 'posts/p6'), { text: 'editado' }));
+    // Folga: o Firestore recusa a gravação que passa de 1.000 expressões, e um campo novo na regra pode chegar lá.
+    await assertSucceeds(create('p10', { ...played({}), media: ten('p10').map((p, i) => (i < 5 ? { ...p, video: clipOf('p10') } : p)) }));
+    for (let n = 0; n <= 10; n += 1) {
+      await assertSucceeds(create(`q${n}`, { media: ten(`q${n}`).slice(0, n) }));
+      if (n > 0) await assertFails(create('p9', { media: [...ten('p9').slice(1, n), photo('bia', 'p9')] }));
+    }
+    await assertFails(create('p9', { media: ten('p9').map((p, k) => (k === 9 ? { ...p, url: `https://outro.site/ ${p.url}` } : p)) }));
+    await assertFails(create('p9', { media: ten('p9').map((p, k) => (k === 7 ? { ...p, lat: 1 } : p)) }));
+    await assertFails(create('p9', { media: [...ten('p9'), photo('ana', 'p9')] }));
+    for (const i of [2, 5, 9]) await assertFails(create('p9', { media: ten('p9').map((p, k) => (k === i ? photo('bia', 'p9') : p)) }));
     await assertFails(create('p7', { author: { name: '' } }));
     await assertFails(create('p8', { peso: 80 }));
     await assertFails(updateDoc(doc(db('ana'), 'posts/p1'), { media: [{ ...photo('ana', 'p1'), url: 'https://outro.site/a.jpg' }] }));

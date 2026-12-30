@@ -15,7 +15,6 @@ import { HiddenLogo } from '@/components/hidden-logo';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
-import { besides, PHOTO_GAP } from '@/feed/photo-size';
 import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -57,7 +56,7 @@ type Props = {
   post: Post;
   uid: string | undefined;
   now: Date;
-  /** A foto tocada, onde ela estava na tela e o canto dela. */
+  /** A foto que está na tela, o lugar dela no post e o canto. */
   index: number;
   from: Frame;
   radius: number;
@@ -105,14 +104,13 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const axis = useSharedValue<'' | 'x' | 'y'>('');
 
   // A foto fica no espaço livre acima dos botões. A comprida demais usa a tela toda, e eles passam por cima dela.
-  const thumbs = besides(from, post.photos, first, PHOTO_GAP);
-  const places = post.photos.map((p, i) => {
+  const places = post.photos.map((p) => {
     const ratio = p.width > 0 && p.height > 0 ? p.width / p.height : from.width / from.height;
     const width = Math.min(window.width, window.height * ratio);
     const height = width / ratio;
     const free = window.height - insets.top - (foot ?? 0);
     return {
-      from: thumbs[i],
+      from,
       to: { x: (window.width - width) / 2, y: height <= free ? insets.top + (free - height) / 2 : (window.height - height) / 2, width, height },
       covered: height > free,
     };
@@ -238,9 +236,10 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
           <Animated.View style={[StyleSheet.absoluteFill, styles.back, back]} />
           <GestureDetector gesture={touch}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
-              {post.photos.map((p, i) => (
-                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
-              ))}
+              {/* Só as vizinhas ficam prontas: dez fotos grandes de uma vez pesam. */}
+              {post.photos.map((p, i) => (Math.abs(i - index) > 1 ? null : (
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
+              )))}
             </View>
           </GestureDetector>
 
