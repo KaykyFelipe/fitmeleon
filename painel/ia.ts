@@ -1,18 +1,15 @@
 export const MODELS = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' } as const;
 export const EFFORTS = { low: 'Baixo', medium: 'Médio', high: 'Alto', xhigh: 'Muito alto', max: 'Máximo' } as const;
-/** Quem pode usar. Abrir para os assinantes depende da Política de Privacidade: por isso ainda não é uma escolha. */
-export const ACCESS = { off: 'Desligada', owners: 'Só os donos' } as const;
 export const JOBS = { photo: 'Foto do prato', diet: 'Dieta', training: 'Treino' } as const;
 export type Model = keyof typeof MODELS;
 export type Effort = keyof typeof EFFORTS;
-export type Access = keyof typeof ACCESS;
 export type Job = keyof typeof JOBS;
 export const JOB_IDS = Object.keys(JOBS) as Job[];
 
-/** `cap` é o teto de gasto do mês, em dólares inteiros. As fotos são por pessoa, por mês. */
-export type Settings = Record<Job, { model: Model; effort: Effort }> & { access: Access; photosPlus: number; photosPro: number; cap: number };
+/** `cap` é o teto de gasto do mês, em dólares inteiros; com zero, a IA para. As fotos são por pessoa, por mês. */
+export type Settings = Record<Job, { model: Model; effort: Effort }> & { photosFree: number; photosPlus: number; photosPro: number; cap: number };
 export const FIRST: Settings = {
-  access: 'off', photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'medium' }, training: { model: 'sonnet', effort: 'medium' }, photosPlus: 20, photosPro: 40, cap: 5,
+  photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'medium' }, training: { model: 'sonnet', effort: 'medium' }, photosFree: 5, photosPlus: 20, photosPro: 40, cap: 5,
 };
 /** Os mesmos limites das regras do banco. */
 export const MOST = { photos: 500, cap: 1000 };
@@ -27,8 +24,8 @@ export function settingsOf(d: Record<string, unknown> | undefined): Settings {
     return { model: pick(MODELS, saved.model, FIRST[id].model), effort: pick(EFFORTS, saved.effort, FIRST[id].effort) };
   };
   return {
-    access: pick(ACCESS, d?.access, 'off'), photo: job('photo'), diet: job('diet'), training: job('training'),
-    photosPlus: whole(d?.photosPlus, MOST.photos, FIRST.photosPlus), photosPro: whole(d?.photosPro, MOST.photos, FIRST.photosPro), cap: whole(d?.cap, MOST.cap, FIRST.cap),
+    photo: job('photo'), diet: job('diet'), training: job('training'),
+    photosFree: whole(d?.photosFree, MOST.photos, FIRST.photosFree), photosPlus: whole(d?.photosPlus, MOST.photos, FIRST.photosPlus), photosPro: whole(d?.photosPro, MOST.photos, FIRST.photosPro), cap: whole(d?.cap, MOST.cap, FIRST.cap),
   };
 }
 
@@ -44,8 +41,8 @@ export const dollars = (v: number) => `US$ ${v.toLocaleString('pt-BR', Number.is
 /** O que mudou, para o Registro. Vazio: nada mudou. */
 export function changes(from: Settings, to: Settings) {
   return [
-    from.access !== to.access && ACCESS[to.access],
     ...JOB_IDS.map((id) => (from[id].model !== to[id].model || from[id].effort !== to[id].effort) && `${JOBS[id]}: ${MODELS[to[id].model]}, esforço ${EFFORTS[to[id].effort].toLowerCase()}`),
+    from.photosFree !== to.photosFree && `Grátis: ${to.photosFree} fotos`,
     from.photosPlus !== to.photosPlus && `Plus: ${to.photosPlus} fotos`,
     from.photosPro !== to.photosPro && `PRO: ${to.photosPro} fotos`,
     from.cap !== to.cap && `Teto: ${dollars(to.cap)}`,

@@ -6,7 +6,7 @@ import {
   setPlan, suspend, testServices, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
-import { ACCESS, changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, type Access, type Effort, type Job, type Model, type Settings } from './ia.ts';
+import { changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, type Effort, type Job, type Model, type Settings } from './ia.ts';
 import { ALARM_IDS, ALARMS, byDay, daysToFill, FREE, NEAR, sizeText, spanText, total, unitOf, type Point } from './limites.ts';
 import { addEmail, canWrite, CloudError, connect, connected, DAYS, disconnect, project, readAlerts, readNumbers, removeEmail, sendTest, sweepTest, type Alerts, type CloudFault, type Numbers } from './nuvem.ts';
 import { codeOf, day, dayTime, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
@@ -473,17 +473,16 @@ async function ai() {
       say(codeOf(error) === 'permission-denied' ? 'O banco recusou. Publique as regras e entre de novo.' : 'Não deu para salvar. Confira a internet.');
     });
   } },
-  panel('Quem pode usar', null, options<Access>('', 'acesso', ACCESS, saved.access)),
   panel('Modelo e esforço', null,
     h('div', { class: 'funcoes' }, ...JOB_IDS.map((id) => h('div', { class: 'funcao' }, h('div', {}, h('b', {}, JOBS[id]), costs[id]),
       choice<Model>(`${id}-modelo`, `Modelo: ${JOBS[id]}`, MODELS, saved[id].model), choice<Effort>(`${id}-esforco`, `Esforço: ${JOBS[id]}`, EFFORTS, saved[id].effort)))),
     h('p', { class: 'nota' }, 'Custo estimado no esforço médio. Um esforço maior custa mais.')),
-  panel('Limites', null, h('div', { class: 'limites' }, amount('plus', 'Fotos por mês no Plus', saved.photosPlus, MOST.photos), amount('pro', 'Fotos por mês no PRO', saved.photosPro, MOST.photos), amount('teto', 'Teto de gasto por mês, em US$', saved.cap, MOST.cap))),
+  panel('Limites', null, h('div', { class: 'limites' }, amount('gratis', 'Fotos por mês no grátis', saved.photosFree, MOST.photos), amount('plus', 'Fotos por mês no Plus', saved.photosPlus, MOST.photos), amount('pro', 'Fotos por mês no PRO', saved.photosPro, MOST.photos), amount('teto', 'Teto de gasto por mês, em US$', saved.cap, MOST.cap))),
   save);
   function chosen(): Settings {
     const data = new FormData(form);
     const job = (id: Job) => ({ model: data.get(`${id}-modelo`) as Model, effort: data.get(`${id}-esforco`) as Effort });
-    return { access: data.get('acesso') as Access, photo: job('photo'), diet: job('diet'), training: job('training'), photosPlus: Number(data.get('plus')), photosPro: Number(data.get('pro')), cap: Number(data.get('teto')) };
+    return { photo: job('photo'), diet: job('diet'), training: job('training'), photosFree: Number(data.get('gratis')), photosPlus: Number(data.get('plus')), photosPro: Number(data.get('pro')), cap: Number(data.get('teto')) };
   }
   const refresh = () => {
     const now = chosen();
@@ -558,7 +557,7 @@ function downloads(now: Downloads | null) {
 const fact = (label: string, v: string) => h('div', {}, h('dt', {}, label), h('dd', {}, v || '–'));
 
 const options = <T extends string>(title: string, name: string, all: Record<T, string>, first: T) =>
-  h('fieldset', {}, title && h('legend', {}, title), ...(Object.entries(all) as [T, string][]).map(([v, label]) => h('label', { class: 'opcao' }, h('input', { type: 'radio', name, value: v, checked: v === first }), h('span', {}, label))));
+  h('fieldset', {}, h('legend', {}, title), ...(Object.entries(all) as [T, string][]).map(([v, label]) => h('label', { class: 'opcao' }, h('input', { type: 'radio', name, value: v, checked: v === first }), h('span', {}, label))));
 const isoDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function dateField() {
   const input = h('input', { type: 'date', name: 'dia', min: isoDay(new Date(Date.now() + 86_400_000)) });

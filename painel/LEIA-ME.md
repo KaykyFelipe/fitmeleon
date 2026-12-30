@@ -48,7 +48,7 @@ Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pes
 A aba guarda as escolhas, mas **a IA ainda não está no ar**: falta o servidor dela. Até lá, mudar algo aqui não gasta nada nem aparece no app.
 
 - **Modelo e esforço** são por função. O custo mostrado é uma estimativa no esforço médio, com a tabela de preços da Anthropic de 30/12/2026 (`ia.ts`).
-- **Teto de gasto:** quando o servidor existir, a IA para ao chegar nele. Coloque também um limite na conta da Anthropic.
+- **Teto de gasto:** quando o servidor existir, a IA para ao chegar nele. Para desligar tudo, ponha zero. Coloque também um limite na conta da Anthropic.
 - **A chave da API** não entra no painel. Ela vai ficar só no servidor.
 
 ## O que protege
