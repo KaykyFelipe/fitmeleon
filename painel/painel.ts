@@ -2,7 +2,7 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type 
 
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, isActive, isOwner, open, readLog, readOverview, readPeople, readSubscribers, removePlan, saveDownloads, setPlan, goldSeals,
+  auth, isActive, isOwner, open, readLog, readOverview, readPeople, readSubscribers, removePlan, saveDownloads, setPlan, ownerSeals,
   type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, topOf, untilOf, type Cycle } from './contas.ts';
@@ -360,7 +360,7 @@ async function start() {
     } catch {
       return door('Não deu para conferir o acesso. Confira a internet.');
     }
-    await goldSeals(user.uid).catch((e) => console.error('painel', codeOf(e)));
+    await ownerSeals(user.uid).catch((e) => console.error('painel', codeOf(e)));
     if (auth.currentUser?.uid !== user.uid) return;
     current = user;
     page = 'Início';

@@ -12,11 +12,11 @@ npx firebase deploy --only firestore:rules,hosting
 
 2. Abra o endereço que aparece em **Hosting URL** e toque em **Entrar com o Google**, com a conta que você usa no app. O painel diz que ela não tem acesso e mostra o **código** dela.
 3. No [console do Firebase](https://console.firebase.google.com), abra **Firestore Database** e crie a coleção `owners`. Dentro dela, um documento por dono: o **ID do documento** é o código do passo 2, e o campo é `name` (string), com o nome.
-4. Recarregue o painel e entre de novo. O selo dourado aparece ao abrir o app, para quem já salvou o perfil.
+4. Recarregue o painel e entre de novo. O selo preto de dono aparece ao abrir o app, para quem já salvou o perfil.
 
 Se a conta do app usa e-mail e senha com um endereço do Gmail, entrar com o Google no mesmo endereço leva à mesma conta.
 
-**Entre com a mesma conta do app**: é ela que leva o selo dourado. Se entrou com a errada, apague o documento dela em `owners` e entre com a certa; o selo sai da antiga sozinho.
+**Entre com a mesma conta do app**: é ela que leva o selo de dono. Se entrou com a errada, apague o documento dela em `owners` e entre com a certa; o selo sai da antiga sozinho.
 
 Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pessoa abrir o app ou o outro dono abrir o painel.
 

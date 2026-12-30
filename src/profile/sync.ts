@@ -9,7 +9,7 @@ import { followFace } from './faces';
 /** Quem volta para o app antes disso não pergunta de novo. */
 const AGAIN_MS = 60_000;
 
-/** Quem entrou na lista de donos ganha o selo dourado, e quem saiu perde. As regras só aceitam o que a lista diz. */
+/** Quem entrou na lista de donos ganha o selo de dono, e quem saiu perde. As regras só aceitam o que a lista diz. */
 async function matchOwner(uid: string) {
   const { db } = firebase();
   const mine = doc(db, 'users', uid);

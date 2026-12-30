@@ -18,34 +18,38 @@ const EDGE = (() => {
   return `M${at(-1, 9.6)} ${Array.from({ length: 12 }, (_, i) => `Q${at(i * 2, 12.9)} ${at(i * 2 + 1, 9.6)}`).join(' ')} Z`;
 })();
 
-/** Do amarelo claro ao laranja, na diagonal, como metal. */
-const GOLD = ['#ffd766', '#f7a21b', '#d9730a'] as const;
+type Look = { fill: readonly [string, string, string]; check: string; glow: string; edge?: string };
+/** Os donos levam preto com o contorno dourado, que o separa do fundo escuro; o PRO, laranja. O Plus é o azul do app, sem degradê. */
+const LOOK: Partial<Record<Badge, Look>> = {
+  owner: { fill: ['#3a3a3f', '#141416', '#000000'], check: '#ffc94d', glow: '#f2b53c', edge: '#f2b53c' },
+  pro: { fill: ['#ffb04a', '#ff7d1f', '#e5520c'], check: '#ffffff', glow: '#ff7d1f' },
+};
 
-function Drawing({ gold, size }: { gold: boolean; size: number }) {
+function Drawing({ badge, size }: { badge: Badge; size: number }) {
   const { modalities } = useTheme();
+  const look = LOOK[badge];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
-      {gold && (
+      {look && (
         <Defs>
-          <LinearGradient id="dourado" x1="0" y1="0" x2="1" y2="1">
-            {GOLD.map((c, i) => (
+          <LinearGradient id={`selo-${badge}`} x1="0" y1="0" x2="1" y2="1">
+            {look.fill.map((c, i) => (
               <Stop key={c} offset={i / 2} stopColor={c} />
             ))}
           </LinearGradient>
         </Defs>
       )}
-      <Path d={EDGE} fill={gold ? 'url(#dourado)' : modalities.run.color} />
-      <Path d="M7.7 12.4 L10.7 15.3 L16.4 9.2" stroke={gold ? '#3a1c00' : '#ffffff'} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <Path d={EDGE} fill={look ? `url(#selo-${badge})` : modalities.run.color} stroke={look?.edge ?? 'none'} strokeWidth={1.5} strokeLinejoin="round" />
+      <Path d="M7.7 12.4 L10.7 15.3 L16.4 9.2" stroke={look?.check ?? '#ffffff'} strokeWidth={2.3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </Svg>
   );
 }
 
-/** Dourado para os donos do app, azul para quem tem um plano. Tocar explica o que ele quer dizer. */
+/** Preto para os donos do app, laranja para o PRO e azul para o Plus. Tocar explica o que ele quer dizer. */
 export function Seal({ badge, size = 17 }: { badge: Badge; size?: number }) {
   const { modalities } = useTheme();
   const styles = useStyles();
   const [open, setOpen] = useState(false);
-  const gold = badge === 'owner';
   return (
     <>
       <Pressable
@@ -55,14 +59,14 @@ export function Seal({ badge, size = 17 }: { badge: Badge; size?: number }) {
           setOpen(true);
         }}
         accessibilityRole="button" accessibilityLabel={BADGE_NAME[badge]} accessibilityHint="Explica o selo">
-        <Drawing gold={gold} size={size} />
+        <Drawing badge={badge} size={size} />
       </Pressable>
       {open && (
         <Sheet
-          visible title={BADGE_NAME[badge]} color={gold ? GOLD[1] : modalities.run.color} onClose={() => setOpen(false)}
+          visible title={BADGE_NAME[badge]} color={LOOK[badge]?.glow ?? modalities.run.color} onClose={() => setOpen(false)}
           header={
             <View style={styles.about}>
-              <Drawing gold={gold} size={76} />
+              <Drawing badge={badge} size={76} />
               <Text style={styles.title} accessibilityRole="header">
                 {BADGE_NAME[badge]}
               </Text>

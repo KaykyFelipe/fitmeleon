@@ -40,13 +40,14 @@ const ICONS = {
 export type Icon = keyof typeof ICONS;
 export const icon = (name: Icon) => drawing({ class: 'icone', 'aria-hidden': 'true' }, [{ d: ICONS[name] }]);
 
+const LOOK: Partial<Record<Badge, { fill: string; check: string; edge?: string }>> = { owner: { fill: '#141416', check: '#ffc94d', edge: '#f2b53c' }, pro: { fill: '#ff7d1f', check: '#fff' } };
 /** O mesmo selo do app, em cor chapada. */
 export function seal(badge: Badge) {
   const at = (i: number, r: number) => `${(12 + Math.cos((i * Math.PI) / 12 - Math.PI / 2) * r).toFixed(2)} ${(12 + Math.sin((i * Math.PI) / 12 - Math.PI / 2) * r).toFixed(2)}`;
-  const gold = badge === 'owner';
+  const look = LOOK[badge] ?? { fill: '#3d8bff', check: '#fff' };
   return drawing({ class: 'selo', role: 'img', 'aria-label': BADGE_NAME[badge] }, [
-    { d: `M${at(-1, 9.6)} ${Array.from({ length: 12 }, (_, i) => `Q${at(i * 2, 12.9)} ${at(i * 2 + 1, 9.6)}`).join(' ')} Z`, fill: gold ? '#f7a21b' : '#3d8bff' },
-    { d: 'M7.7 12.4 L10.7 15.3 L16.4 9.2', stroke: gold ? '#3a1c00' : '#fff', 'stroke-width': '2.3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' },
+    { d: `M${at(-1, 9.6)} ${Array.from({ length: 12 }, (_, i) => `Q${at(i * 2, 12.9)} ${at(i * 2 + 1, 9.6)}`).join(' ')} Z`, fill: look.fill, stroke: look.edge ?? 'none', 'stroke-width': '1.5' },
+    { d: 'M7.7 12.4 L10.7 15.3 L16.4 9.2', stroke: look.check, 'stroke-width': '2.3', 'stroke-linecap': 'round', 'stroke-linejoin': 'round', fill: 'none' },
   ]);
 }
 

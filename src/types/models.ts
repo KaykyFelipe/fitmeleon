@@ -16,7 +16,7 @@ export type UserProfile = {
   photoUrl: string | null;
   /** Fuso IANA, ex.: "America/Sao_Paulo". Usado para calcular semana e sequência. */
   timeZone: string;
-  /** Selos: o app só lê. `owner` é o dourado dos donos; `plan`, com `planUntil` (nulo no vitalício), e o antigo `vip` são o azul. */
+  /** Selos: o app só lê. `owner` é o preto dos donos; `plan`, com `planUntil` (nulo no vitalício), é o azul do Plus ou o laranja do PRO; o antigo `vip` é azul. */
   owner?: boolean;
   plan?: 'plus' | 'pro';
   planUntil?: Timestamp | null;

@@ -299,14 +299,15 @@
 | 30/12/2026 | No Perfil, seguidores e seguindo abrem uma tela com as duas listas, e atividades abre a aba Atividades. | Cliente |
 | 30/12/2026 | O botão Apagar dados do corpo sai das Configurações: esses dados saem só com a exclusão da conta. Substitui a retirada da autorização no app, de 29/12/2026. | Cliente. Um advogado deve confirmar: a LGPD pede um jeito fácil de retirar o consentimento |
 | 30/12/2026 | Os Termos, a Política e a página da LGPD dizem que os dados do corpo saem ao excluir a conta ou por pedido no e-mail. Passam a citar também a marca de uso, os planos e o painel. | Cliente aprovou a troca do botão; as outras linhas são proposta do desenvolvimento, porque o painel usa dados novos. Falta um advogado |
-| 30/12/2026 | Os donos do app têm um selo dourado, só deles. | Cliente |
+| 30/12/2026 | Os donos do app têm um selo dourado, só deles. | Cliente. A cor mudou no mesmo dia, veja abaixo |
 | 30/12/2026 | Os planos são Fitmeleon Plus e Fitmeleon PRO, mensais e anuais. Um dono pode dar um plano a alguém pelo tempo que quiser, até vitalício. | Cliente |
-| 30/12/2026 | Os dois planos usam o selo azul que já existia para VIP. | Proposta do desenvolvimento |
+| 30/12/2026 | Os dois planos usam o selo azul que já existia para VIP. | Proposta do desenvolvimento. Substituída no mesmo dia, veja abaixo |
 | 30/12/2026 | Um painel fechado, só para os dois donos, mostra o uso do app, os planos e os downloads. | Cliente |
 | 30/12/2026 | O painel fica no Firebase Hosting, sem servidor, e entra só com o Google. As regras do banco conferem cada leitura. Ele não mostra dados de saúde. | Proposta do desenvolvimento |
 | 30/12/2026 | Calorias pela foto do prato: 20 fotos por mês no Fitmeleon Plus e 40 no PRO. Ainda não existe no app; o resto da lista de vantagens está em discussão. | Cliente |
-| 30/12/2026 | Tocar no selo explica o que ele é. O dourado diz "Criador do Fitmeleon". | Cliente |
-| 30/12/2026 | O selo dourado aparece no app sem o dono precisar abrir o painel. | Cliente |
+| 30/12/2026 | Cores dos selos: donos em preto, PRO em laranja e Plus em azul. Sem a etiqueta "PRO" ao lado. | Cliente; o contorno dourado no preto, para aparecer no modo escuro, é proposta do desenvolvimento |
+| 30/12/2026 | Tocar no selo explica o que ele é. O de dono diz "Criador do Fitmeleon". | Cliente |
+| 30/12/2026 | O selo de dono aparece no app sem o dono precisar abrir o painel. | Cliente |
 | 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |
 
 ## Ainda em aberto

@@ -35,8 +35,8 @@ export async function isOwner(uid: string) {
   return (await getDoc(doc(db, 'owners', uid))).exists();
 }
 
-/** Põe o selo dourado no perfil de quem entrou e tira de quem deixou a lista. */
-export async function goldSeals(uid: string) {
+/** Põe o selo de dono no perfil de quem entrou e tira de quem deixou a lista. */
+export async function ownerSeals(uid: string) {
   const mine = doc(db, 'users', uid);
   const me = await getDoc(mine);
   if (me.exists() && me.data().owner !== true) await writeBatch(db).update(mine, { owner: true }).commit();

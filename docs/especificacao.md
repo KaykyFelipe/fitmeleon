@@ -215,10 +215,11 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
 **Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
-- **Dourado**, do amarelo ao laranja: só os donos do aplicativo.
-- **Azul:** quem tem o Fitmeleon Plus ou o Fitmeleon PRO em dia. Quando o plano vence, some sozinho.
+- **Preto, com o contorno dourado:** só os donos do aplicativo.
+- **Laranja:** quem tem o Fitmeleon PRO em dia.
+- **Azul:** quem tem o Fitmeleon Plus em dia. Quando o plano vence, o selo some sozinho.
 
-Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O dourado segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
+Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O preto segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
 
 Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plus" ou "Fitmeleon PRO". O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
 
