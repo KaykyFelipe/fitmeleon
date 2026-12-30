@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collectionGroup, deleteDoc, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
+import { collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
 
@@ -606,5 +606,133 @@ describe('seguir', () => {
   test('não dá para seguir em nome de outra pessoa', async () => {
     await seed((s) => setDoc(doc(s, 'users/ana'), profile(false)));
     await assertFails(setDoc(doc(db('caio'), 'follows/bia_ana'), { followerId: 'bia', followeeId: 'ana', status: 'accepted' }));
+  });
+});
+
+describe('painel dos donos', () => {
+  const now = () => Math.floor(Date.now() / 1000);
+  const token = (change = {}) => ({ email: 'dono@exemplo.com', email_verified: true, auth_time: now() - 60, firebase: { sign_in_provider: 'google.com' }, ...change });
+  const owner = (change, uid = 'dona') => env.authenticatedContext(uid, token(change)).firestore();
+  const plan = (change = {}) => ({ plan: 'pro', cycle: 'lifetime', source: 'owner', startedAt: serverTimestamp(), until: null, by: 'dona', at: serverTimestamp(), ...change });
+  /** Como o painel faz: o plano e o selo entram juntos. */
+  const give = (as, to, sub = plan(), seal = { plan: sub.plan, planUntil: sub.until }) => {
+    const batch = writeBatch(as);
+    batch.set(doc(as, `subscriptions/${to}`), sub);
+    batch.update(doc(as, `users/${to}`), seal);
+    return batch.commit();
+  };
+  beforeEach(() =>
+    seed(async (s) => {
+      await setDoc(doc(s, 'owners/dona'), { name: 'Dona' });
+      for (const id of ['dona', 'ana', 'bia']) await setDoc(doc(s, `users/${id}`), profile());
+      await setDoc(doc(s, 'usage/ana'), { firstAt: Timestamp.now(), lastAt: Timestamp.now(), platform: 'ios', version: '1.0.0' });
+      await setDoc(doc(s, 'users/ana/private/body'), { weightKg: 70 });
+      await setDoc(doc(s, 'users/ana/weights/2026-12-30'), { weightKg: 70 });
+    }));
+
+  test('ninguém entra na lista de donos pelo app, nem descobre quem está nela', async () => {
+    await assertFails(setDoc(doc(db('ana'), 'owners/ana'), { name: 'Ana' }));
+    await assertFails(setDoc(doc(owner(), 'owners/ana'), { name: 'Ana' }));
+    await assertFails(getDoc(doc(db('ana'), 'owners/dona')));
+    await assertFails(getDocs(collection(owner(), 'owners')));
+    await assertSucceeds(getDoc(doc(db('ana'), 'owners/ana')));
+  });
+
+  test('só abre com o Google, com e-mail confirmado e há menos de 12 horas', async () => {
+    const people = (as) => getCountFromServer(collection(as, 'usage'));
+    await assertSucceeds(people(owner()));
+    await assertFails(people(db('ana')));
+    await assertFails(people(db(null)));
+    await assertFails(people(owner({}, 'ana')));
+    await assertFails(people(owner({ firebase: { sign_in_provider: 'password' } })));
+    await assertFails(people(owner({ email_verified: false })));
+    await assertFails(people(owner({ auth_time: now() - 13 * 3600 })));
+  });
+
+  test('nem os donos leem peso, dados do corpo, treinos ou consentimentos', async () => {
+    for (const path of ['users/ana/private/body', 'users/ana/private/onboarding', 'users/ana/weights/2026-12-30', 'users/ana/activities/a', 'users/ana/consents/c']) {
+      await assertFails(getDoc(doc(owner(), path)));
+    }
+  });
+
+  test('o dono dá, troca e tira um plano, e o selo acompanha', async () => {
+    const until = Timestamp.fromMillis(Date.now() + 30 * 86_400_000);
+    await assertSucceeds(give(owner(), 'ana'));
+    await assertSucceeds(give(owner(), 'ana', plan({ plan: 'plus', cycle: 'month', until })));
+    await assertSucceeds(getDoc(doc(db('ana'), 'subscriptions/ana')));
+    await assertFails(getDoc(doc(db('bia'), 'subscriptions/ana')));
+    const as = owner();
+    const batch = writeBatch(as);
+    batch.delete(doc(as, 'subscriptions/ana'));
+    batch.update(doc(as, 'users/ana'), { plan: deleteField(), planUntil: deleteField(), vip: deleteField() });
+    await assertSucceeds(batch.commit());
+  });
+
+  test('plano inválido, vencido ou com selo diferente é recusado', async () => {
+    await assertFails(give(owner(), 'ana', plan({ plan: 'ouro' })));
+    await assertFails(give(owner(), 'ana', plan({ cycle: 'month' })));
+    await assertFails(give(owner(), 'ana', plan({ cycle: 'month', until: Timestamp.fromMillis(Date.now() - 1000) })));
+    await assertFails(give(owner(), 'ana', plan({ by: 'outra' })));
+    await assertFails(give(owner(), 'ana', plan(), { plan: 'plus', planUntil: null }));
+    await assertFails(updateDoc(doc(owner(), 'users/ana'), { plan: 'pro', planUntil: null }));
+    await assertFails(updateDoc(doc(owner(), 'users/ana'), { name: 'Outra' }));
+    await assertFails(setDoc(doc(owner(), 'subscriptions/ninguem'), plan()));
+  });
+
+  test('ninguém se dá plano nem selo', async () => {
+    await assertFails(setDoc(doc(db('ana'), 'subscriptions/ana'), plan({ by: 'ana' })));
+    await assertFails(give(db('ana'), 'ana', plan({ by: 'ana' })));
+    for (const seal of [{ owner: true }, { plan: 'pro', planUntil: null }]) {
+      await assertFails(updateDoc(doc(db('ana'), 'users/ana'), seal));
+      await assertFails(setDoc(doc(db('caio'), 'users/caio'), { ...profile(), ...seal }));
+    }
+    await assertFails(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
+  });
+
+  test('o selo dourado só cabe em quem está na lista', async () => {
+    await assertSucceeds(updateDoc(doc(owner(), 'users/dona'), { owner: true }));
+    await assertFails(updateDoc(doc(owner(), 'users/ana'), { owner: true }));
+    await assertFails(updateDoc(doc(owner(), 'users/dona'), { owner: deleteField() }));
+    await seed((s) => updateDoc(doc(s, 'users/bia'), { owner: true }));
+    await assertSucceeds(updateDoc(doc(owner(), 'users/bia'), { owner: deleteField() }));
+  });
+
+  test('o selo azul antigo continua até um dono mexer, e ninguém ganha um novo', async () => {
+    await seed((s) => updateDoc(doc(s, 'users/ana'), { vip: true }));
+    await assertSucceeds(updateDoc(doc(owner(), 'users/ana'), { vip: deleteField() }));
+    await assertFails(updateDoc(doc(owner(), 'users/ana'), { vip: true }));
+  });
+
+  test('marca de uso: cada um a sua, com a hora do servidor', async () => {
+    const use = { lastAt: serverTimestamp(), platform: 'android', version: '1.0.0' };
+    await assertSucceeds(setDoc(doc(db('bia'), 'usage/bia'), { ...use, firstAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db('bia'), 'usage/bia'), use));
+    await assertFails(updateDoc(doc(db('bia'), 'usage/bia'), { ...use, firstAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db('bia'), 'usage/bia'), { ...use, lastAt: Timestamp.fromMillis(0) }));
+    await assertFails(updateDoc(doc(db('bia'), 'usage/bia'), { ...use, weightKg: 70 }));
+    await assertFails(updateDoc(doc(db('bia'), 'usage/ana'), use));
+    await assertFails(getDoc(doc(db('bia'), 'usage/ana')));
+  });
+
+  test('o registro do painel não muda nem some, e os downloads são só dos donos', async () => {
+    const entry = { by: 'dona', byName: 'Dona', at: serverTimestamp(), action: 'plan', target: 'ana', targetName: 'Ana', detail: 'PRO' };
+    await assertSucceeds(setDoc(doc(owner(), 'panelLog/a'), entry));
+    await assertFails(updateDoc(doc(owner(), 'panelLog/a'), { detail: 'x' }));
+    await assertFails(deleteDoc(doc(owner(), 'panelLog/a')));
+    await assertFails(setDoc(doc(owner(), 'panelLog/b'), { ...entry, by: 'outra' }));
+    await assertFails(getDoc(doc(db('ana'), 'panelLog/a')));
+    const total = { ios: 10, android: 4, by: 'dona', at: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(owner(), 'panel/downloads'), total));
+    await assertFails(setDoc(doc(owner(), 'panel/downloads'), { ...total, ios: -1 }));
+    await assertFails(getDoc(doc(db('ana'), 'panel/downloads')));
+    await assertSucceeds(getCountFromServer(query(collection(owner(), 'reports'), where('status', '==', 'open'))));
+    await assertFails(getCountFromServer(collection(db('ana'), 'reports')));
+  });
+
+  test('com a conta excluída, a pessoa apaga o próprio plano', async () => {
+    await assertSucceeds(give(owner(), 'ana'));
+    await assertFails(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'users/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
   });
 });

@@ -38,7 +38,7 @@ function BodyNotice() {
   const styles = useStyles();
   return (
     <Text style={styles.notice}>
-      Ao responder, você autoriza o app a guardar silhueta, altura, peso, metas e alergias. Só você vê, e pode retirar a autorização em Configurações.
+      Ao responder, você autoriza o app a guardar silhueta, altura, peso, metas e alergias. Só você vê. Eles saem com a conta, ou quando você pedir por e-mail.
     </Text>
   );
 }

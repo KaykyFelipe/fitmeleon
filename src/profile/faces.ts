@@ -2,16 +2,17 @@ import { doc, getDoc } from 'firebase/firestore';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { firebase, isFirebaseConfigured } from '@/lib/firebase';
-import { DEMO_NAMES, DEMO_VIPS, isDemo } from './demo';
+import { badgeOf, type Badge } from './badge';
+import { DEMO_BADGES, DEMO_NAMES, isDemo } from './demo';
 import { toPhotoUrl } from './data';
 
 /**
- * A foto, o selo de VIP e o que mais as listas mostram de cada pessoa, lidos do perfil dela uma vez e guardados na memória. O post não leva
+ * A foto, o selo e o que mais as listas mostram de cada pessoa, lidos do perfil dela uma vez e guardados na memória. O post não leva
  * a foto nem o selo: o que muda no perfil muda em todos os lugares de uma vez.
  */
 type Known = {
   url: string | null;
-  vip: boolean;
+  badge: Badge | null;
   /** Conta privada. `null` em quem ainda não tem perfil salvo. */
   closed: boolean | null;
   name: string;
@@ -42,7 +43,7 @@ async function read(id: string) {
     const found = (await getDoc(doc(firebase().db, 'users', id))).data();
     learn(id, {
       url: toPhotoUrl(found?.photoUrl),
-      vip: found?.vip === true,
+      badge: badgeOf(found, Date.now()),
       closed: found ? found.privateAccount === true : null,
       name: typeof found?.name === 'string' ? found.name : '',
       bio: typeof found?.bio === 'string' ? found.bio : '',
@@ -64,10 +65,10 @@ function useKnown<K extends keyof Known>(id: string | undefined, what: K): Known
 /** Endereço da foto, ou `null` para mostrar a inicial. */
 export const useFace = (id: string | undefined): string | null => useKnown(id, 'url') ?? null;
 
-/** Se a pessoa é VIP. */
-export function useVip(id: string | undefined): boolean {
-  const vip = useKnown(id, 'vip');
-  return isDemo() ? Boolean(id && DEMO_VIPS.includes(id)) : vip === true;
+/** O selo da pessoa. */
+export function useBadge(id: string | undefined): Badge | null {
+  const badge = useKnown(id, 'badge');
+  return (isDemo() ? DEMO_BADGES[id ?? ''] : badge) ?? null;
 }
 
 /** Se a conta é privada: `undefined` enquanto não se sabe, `null` em quem ainda não tem perfil. */
@@ -85,5 +86,5 @@ export const useBio = (id: string): string => useKnown(id, 'bio') ?? '';
 /** A própria foto, assim que ela é salva. */
 export function setFace(id: string, url: string | null) {
   const old = faces.get(id);
-  learn(id, { vip: false, closed: false, name: '', bio: '', ...old, url });
+  learn(id, { badge: null, closed: false, name: '', bio: '', ...old, url });
 }

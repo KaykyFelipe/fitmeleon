@@ -30,6 +30,8 @@ type Props = {
   /** `null`: a pessoa ainda não salvou o perfil. `undefined`: não deu para carregar. */
   profile: Profile | null | undefined;
   activityCount: number | null;
+  /** Abre a aba Atividades, embaixo. */
+  onActivities: () => void;
 };
 
 /** Desligado, o toque abre a tela de permissão do Apple Saúde ou a do contador do celular. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
@@ -59,14 +61,14 @@ function HealthCard() {
   );
 }
 
-export function ProfileHeader({ name, profile, activityCount }: Props) {
+export function ProfileHeader({ name, profile, activityCount, onActivities }: Props) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   const card = useCard();
   const counts = [
-    { label: activityCount === 1 ? 'atividade' : 'atividades', value: activityCount },
-    { label: profile?.followers === 1 ? 'seguidor' : 'seguidores', value: profile === undefined ? null : (profile?.followers ?? 0) },
-    { label: 'seguindo', value: profile === undefined ? null : (profile?.following ?? 0) },
+    { label: activityCount === 1 ? 'atividade' : 'atividades', value: activityCount, open: onActivities },
+    { label: profile?.followers === 1 ? 'seguidor' : 'seguidores', value: profile === undefined ? null : (profile?.followers ?? 0), open: () => router.push('/seguidores') },
+    { label: 'seguindo', value: profile === undefined ? null : (profile?.following ?? 0), open: () => router.push({ pathname: '/seguidores', params: { aba: 'Seguindo' } }) },
   ];
   const edit = () => router.push('/editar-perfil');
 
@@ -77,7 +79,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
           <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
             {name || 'Seu perfil'}
           </Text>
-          {profile?.vip && <Seal size={21} />}
+          {profile?.badge && <Seal badge={profile.badge} size={21} />}
         </View>
         <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
           <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />
@@ -92,9 +94,11 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         </Tap>
         <View style={styles.counts}>
           {counts.map((c) => (
-            <View key={c.label} style={styles.count} accessible>
-              <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>
-              <Text style={styles.countLabel}>{c.label}</Text>
+            <View key={c.label} style={styles.flex}>
+              <Tap style={styles.count} onPress={c.open} accessibilityLabel={`${c.value === null ? '' : `${formatNumber(c.value)} `}${c.label}`}>
+                <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>
+                <Text style={styles.countLabel}>{c.label}</Text>
+              </Tap>
             </View>
           ))}
         </View>
@@ -150,7 +154,7 @@ const useStyles = themed(({ colors }) => ({
   gear: { width: MIN_TOUCH, height: MIN_TOUCH, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   counts: { flex: 1, flexDirection: 'row' },
-  count: { flex: 1, alignItems: 'center' },
+  count: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   countValue: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
   countLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
   handle: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text, marginBottom: -8 },

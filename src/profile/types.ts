@@ -1,3 +1,4 @@
+import type { Badge } from './badge';
 import type { WorkoutModality } from '@/theme';
 import type { SportData } from '@/workouts/more-sports';
 import type { RunKind } from '@/workouts/run-kinds';
@@ -68,8 +69,8 @@ export type Profile = {
   bio: string;
   /** Endereço da foto no Firebase Storage. */
   photoUrl: string | null;
-  /** Tem o selo azul. Só o servidor muda. */
-  vip: boolean;
+  /** O selo ao lado do nome. Só o painel dos donos muda. */
+  badge: Badge | null;
   privateAccount: boolean;
   followers: number;
   following: number;

@@ -1,11 +1,10 @@
-import { collection, deleteDoc, doc, getDocsFromServer, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentData } from 'firebase/firestore';
+import { collection, deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch, type DocumentData } from 'firebase/firestore';
 import { useEffect, useMemo, useState } from 'react';
 
 import { LEGAL_VERSION } from '@/legal/documents';
 import { firebase } from '@/lib/firebase';
 import { dayId } from '@/workouts/form';
 import { withTimeout } from '@/workouts/save';
-import { withdrawal } from './body-data';
 import { num, remote, type Loaded, type Remote } from './data';
 import { demoWeights, useDemo } from './demo';
 import { mergeStart, type Weight, type WeightLog, type WeightUnit } from './weight';
@@ -80,7 +79,7 @@ export function allowBodyData(uid: string) {
   return withTimeout(batch.commit());
 }
 
-/** A pessoa autorizou os dados do corpo, no cadastro ou em Registrar peso, e não retirou? */
+/** A pessoa autorizou os dados do corpo, no cadastro ou em Registrar peso? */
 export function useBodyAllowed(uid: string | undefined): Remote<boolean> {
   const [state, setState] = useState<Loaded<boolean> | null>(null);
   useEffect(() => {
@@ -93,25 +92,6 @@ export function useBodyAllowed(uid: string | undefined): Remote<boolean> {
     );
   }, [uid]);
   return remote(state, uid);
-}
-
-/** Retira a autorização dos dados do corpo e apaga o que veio dela: as respostas do cadastro e todos os pesos. */
-export function withdrawBodyData(uid: string) {
-  const { db } = firebase();
-  const consents = collection(db, 'users', uid, 'consents');
-  const work = async () => {
-    // Direto do servidor: uma cópia velha no aparelho deixaria pesos para trás.
-    const [days, grants] = await Promise.all([getDocsFromServer(weights(uid)), getDocsFromServer(query(consents, where('purpose', '==', 'dados_corpo')))]);
-    const trips = withdrawal(days.docs.map((d) => d.id), grants.docs.map((d) => ({ id: d.id, withdrawnAt: d.data().withdrawnAt })));
-    for (const trip of trips) {
-      const batch = writeBatch(db);
-      for (const day of trip.days) batch.delete(doc(weights(uid), day));
-      for (const id of trip.grants) batch.update(doc(consents, id), { withdrawnAt: serverTimestamp() });
-      if (trip.last) batch.delete(body(uid));
-      await batch.commit();
-    }
-  };
-  return withTimeout(work());
 }
 
 /** O dia é o id: salvar de novo no mesmo dia troca o número, sem duplicar. */

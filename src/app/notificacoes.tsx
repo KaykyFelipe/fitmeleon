@@ -34,7 +34,7 @@ function Row({ who, uid }: { who: Follower; uid: string | undefined }) {
   if (who.status === 'accepted') {
     return (
       <PersonRow id={who.id} name={name} text="segue você">
-        <FollowButton id={who.id} name={name} uid={uid} />
+        <FollowButton id={who.id} name={name} uid={uid} back />
       </PersonRow>
     );
   }

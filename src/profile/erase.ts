@@ -10,7 +10,7 @@ import { deletePost, removeComment, toPost } from '@/feed/data';
 import { deleteFace } from '@/feed/photos';
 import { codeOf } from '@/lib/account';
 import { firebase } from '@/lib/firebase';
-import { text } from './data';
+import { notPublished, text } from './data';
 import { nameDoc } from './edit';
 import { silenceRanking } from './ranking';
 
@@ -105,9 +105,17 @@ async function removeData(uid: string) {
   const inside = await Promise.all(PRIVATE.map((name) => read(mine(name))));
   await removeAll(inside.flat().map((d) => d.ref));
 
+  // Sem as regras novas, a marca de uso também não existe: a recusa não pode travar a exclusão.
+  await deleteDoc(doc(db, 'usage', uid)).catch((e) => {
+    if (!notPublished(e)) throw e;
+  });
   const me = doc(db, 'users', uid);
   const username = text((await getDoc(me)).data()?.username);
   await removeAll([doc(db, 'ranking', uid), ...(username ? [nameDoc(username)] : []), me]);
+  // O plano só sai depois do perfil: com a conta em uso, só os donos mexem nele.
+  await deleteDoc(doc(db, 'subscriptions', uid)).catch((e) => {
+    if (!notPublished(e)) throw e;
+  });
   await removeAll((await read(mine('consents'))).map((d) => d.ref));
 }
 

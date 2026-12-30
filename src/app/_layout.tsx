@@ -13,6 +13,7 @@ import { Opening } from '@/components/opening/opening';
 import { Notices } from '@/components/toast';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
+import { useDailyMark } from '@/lib/usage';
 import { FORCE_MOTION, useReduceMotion } from '@/lib/motion';
 import { DraftProvider, useDraft } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
@@ -45,6 +46,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     if (ready) onReady();
   }, [ready, onReady]);
+
+  useDailyMark(user && terms === 'accepted' && !(newcomer && !finished) ? user.uid : undefined);
 
   if (!ready) return null;
 
@@ -83,6 +86,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="exercicios" />
         <Stack.Screen name="conexoes" />
         <Stack.Screen name="notificacoes" />
+        <Stack.Screen name="seguidores" />
         {/* Deslizar para os lados troca de aba: voltar é só a partir da borda, e não da tela inteira, como no iOS 26. */}
         <Stack.Screen name="ranking" options={{ fullScreenGestureEnabled: false }} />
         <Stack.Screen name="exercicio/[id]" />

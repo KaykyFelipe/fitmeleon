@@ -59,7 +59,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | E no prato? | Refeições; estilo, restrições e alergias |
 | Final | Lembretes, conexão de saúde, criar conta |
 
-- **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que dá para retirar a autorização em Configurações. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
+- **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que eles saem do app com a conta, se ela for excluída. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
 - **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
 - **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
 - **Google ou Apple sem conta:** em Entrar, quem ainda não tem conta cai no começo destas perguntas, já conectado, com um aviso. No fim, a última tela mostra o e-mail e só pede **Concluir**. Quem fecha o app no meio volta de onde parou, e voltar na primeira tela sai da conta.
@@ -88,7 +88,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Comentar** abre a tela de resposta, que sobe de baixo: o post em cima, ligado por um fio de neon à resposta embaixo, com o teclado já aberto e o botão **Responder** no alto. Sair com texto escrito pede confirmação.
 - **A foto aparece inteira no feed, nas proporções do X.** Quadrada ou deitada, ela ocupa a largura do post. Em pé, vai até 1,25 da largura do post: a 4:5 ainda ocupa a largura toda, e a mais alta (9:16, print do celular) fica mais estreita, encostada à esquerda. O vídeo sozinho vai até 1,5: em pé, ele perde um pouco em cima e embaixo, no máximo 16% da altura, e a 9:16 ocupa a largura toda. Duas fotos ficam lado a lado, na mesma altura, cada uma com a largura que a proporção dela pede e os próprios cantos. **De três a dez, elas formam uma fileira que corre para o lado,** de uma borda à outra do post, todas na mesma altura e cada uma com até 92% da largura da coluna, para a próxima aparecer na beirada. Deslizar em cima da fileira anda as fotos; fora dela, troca de aba ou abre o menu. Foto nenhuma é cortada, só a panorâmica dentro da fileira, que perde as pontas. Tocar abre na tela inteira. No Novo post e ao segurar, os tamanhos são os mesmos; na tela de resposta, a foto é uma miniatura inteira.
 - **O vídeo** mostra a capa com o botão de tocar e a duração, e nada toca sozinho no feed. Tocar abre na tela inteira, já tocando e com som. Embaixo de tudo ficam a barra, a pausa, quanto falta, a velocidade (1x, 1,25x, 1,5x e 2x) e o som. Dois toques no lado direito avançam 10 segundos, e no esquerdo voltam 10; no meio, ampliam. Com o dedo na barra, ela engrossa, a imagem acompanha e só o tempo ("0:07 / 0:13") fica na tela. O vídeo deitado ganha um botão que o vira para ocupar a tela no comprido, e um toque desfaz. Ele recomeça quando acaba.
-- **Tocar na foto** abre a foto inteira com preto em volta, nos dois modos: ela começa abaixo da hora e termina antes da última linha de botões, como no X. A 9:16 ocupa a largura toda; a mais comprida, como o print do celular, ganha preto também dos lados. Em cima, voltar e o menu "…". Embaixo, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**. No vídeo, no lugar do campo ficam os botões dele, e acima aparecem quem postou, com o Seguir ao lado, e o texto. Um toque esconde os botões e outro traz de volta. Puxar devolve a foto ao post. Dois toques ou dois dedos ampliam no ponto tocado, e a foto ampliada usa a tela toda. Com mais de uma foto, arrastar para o lado troca, e o alto diz qual é ("3 de 10"). Ao fechar, a foto volta ao lugar dela no post.
+- **Tocar na foto** abre a foto na largura toda, com preto só em cima e embaixo, nos dois modos: ela começa abaixo da hora e termina antes da última linha de botões. A mais comprida que esse espaço, como o print do celular, perde um pouco do alto e do pé, e aparece inteira ao esconder os botões. Em cima, voltar e o menu "…". Embaixo, comentar e curtir com número, compartilhar e o campo **Escreva um comentário**. No vídeo, no lugar do campo ficam os botões dele, e acima aparecem quem postou, com o Seguir ao lado, e o texto. Um toque esconde os botões e outro traz de volta. Só deslizar de cima para baixo fecha e devolve a foto ao post; a pinça mexe apenas no zoom. Dois toques ou dois dedos ampliam no ponto tocado, e a foto ampliada usa a tela toda. Com mais de uma foto, arrastar para o lado troca, e o alto diz qual é ("3 de 10"). Ao fechar, a foto volta ao lugar dela no post.
 - **Comentar na foto ou no vídeo aberto**, como no X: a imagem encolhe e sobe, e o post abre embaixo dela, com quem postou, o Seguir, a legenda, a hora, os botões e os comentários. O vídeo continua tocando, com o som e a pausa ao lado. Com o teclado aberto, a folha sobe mais um pouco. Tocar de novo em comentar abre a tela de resposta, com o post em cima. Puxar a folha para baixo, ou tocar na imagem, devolve a tela inteira. No Android, escrever é sempre na tela de resposta.
 - **Segurar o post** solta ele da lista: vira um cartão com as duas primeiras respostas dentro, e as opções chegam junto, logo embaixo. Puxar encolhe os dois juntos; puxar mais, ou tocar fora, devolve o post. Tocar no cartão abre o post. Quem ainda não soltou o dedo pode escorregar até uma opção e soltar nela. Segurar a foto ou o mapa solta só a foto ou o mapa. Vale também para comentários.
 - **Ver treino** abre uma folha na cor do tipo: números, corpo de frente e de costas com os músculos trabalhados pintados e a lista de exercícios, com o manequim de cada um. Na corrida, o mapa vem primeiro, depois os números e o tempo de cada quilômetro. Na musculação, o botão **Usar** copia o treino para as fichas. Com cardio, os números são carga, tempo e cardio, no lugar das séries, e o aparelho mostra os minutos. A foto do post fica limpa, sem nada por cima.
@@ -191,6 +191,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
+- **Números do cabeçalho:** atividades abre a aba Atividades, embaixo. Seguidores e seguindo abrem uma tela com as duas listas, lado a lado, para deixar de seguir, seguir de volta ou cancelar um pedido. Quem a pessoa deixa de seguir continua na lista até a tela fechar.
 - **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
 - **Atividades:** lista separada por data: Hoje, Ontem, Esta semana, Semana passada e, depois, mês a mês. Cada parte mostra quantos treinos teve, o tempo somado e uma barra dividida nas cores dos tipos de treino. Tocar no nome da parte abre ou fecha. Os meses começam fechados. Cada treino tem miniatura, título, tipo, data e números principais.
 - **Foto de perfil:** em Editar perfil, da galeria ou da câmera, enquadrada na tela do próprio celular. Sobe um quadrado de até 512 pontos, sem os dados da câmera e do lugar. Aparece no Perfil, nas Configurações, nos posts e nos comentários; sem foto, fica a inicial do nome. O post não guarda a foto: quem troca a sua troca em todos os lugares.
@@ -198,7 +199,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados**, a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
@@ -213,7 +214,15 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
-**Selo de VIP:** um selo azul com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking. Vem do campo `vip` do perfil: ligar ou desligar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar o selo. Enquanto não há venda do VIP, o dono do projeto liga à mão no console do Firebase (Firestore, `users/{uid}`, campo `vip` do tipo booleano, `true`).
+**Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
+- **Dourado**, do amarelo ao laranja: só os donos do aplicativo.
+- **Azul:** quem tem o Fitmeleon Plus ou o Fitmeleon PRO em dia. Quando o plano vence, some sozinho.
+
+Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar um selo. Quem liga e desliga é o painel dos donos. O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+
+**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
+
+**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Mostra ativos no dia, em 7 e em 30 dias, contas novas por semana, planos em dia, downloads, contas por sistema, posts e denúncias abertas. Dá, troca e tira planos, e guarda o registro de cada mudança. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 
@@ -694,7 +703,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
-| `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
+| `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts, selo e plano | todos (perfil público) | a própria pessoa; o selo e o plano, os donos do app |
 | `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, `elevationM`, a soma das subidas, `altitudeM`, a elevação média, `splits`, os segundos de cada quilômetro completo, e `active`, o gasto médio da gravação, sem o peso nem o repouso; `met` nas gravadas até 30/12/2026), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `cardio` (só na musculação e só se houve: aparelho, segundos, metros ou nada, e `at`, quantas linhas de `sets` vieram antes), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, `sport` nos outros esportes (`id`, `nums`, os números, `picks`, as escolhas, e `effort`, o esforço), id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
 | `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série, e `minutes` no cardio), formato do WOD, rounds, `orderedAt` (quando a pessoa arrumou a pilha), datas | o dono | o dono |
@@ -718,7 +727,12 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
 | `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
-| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | ninguém pelo app | quem denuncia cria |
+| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | os donos, no painel | quem denuncia cria |
+| `owners/{uid}` | quem é dono do app | cada um só o próprio | ninguém: só pelo console do Firebase |
+| `usage/{uid}` | primeira e última vez no app, sistema e versão, uma marca por dia | a pessoa e os donos | a pessoa |
+| `subscriptions/{uid}` | plano, tempo, começo, fim (vazio no vitalício) e quem deu | a pessoa e os donos | os donos |
+| `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
+| `panel/downloads` | downloads copiados das lojas | os donos | os donos |
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.
@@ -807,9 +821,11 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 
 **Dados do corpo:** o aviso de consentimento aparece no onboarding, junto da primeira pergunta do corpo e antes da resposta. A pessoa pode não informar sem perder o acesso ao app. Fica registrado em `consents` quando a conta é criada.
 
-**Retirar a autorização do corpo:** em Configurações, **Apagar dados do corpo** pergunta antes e então apaga `private/body` e todos os pesos e registra a retirada em `consents`. Os pesos saem primeiro e o documento do corpo por último: se a internet cair no meio, a linha continua lá e tocar de novo termina. A linha só aparece para quem autorizou, ou quando não dá para saber por falta de internet. Para voltar a registrar, a pessoa autoriza de novo em Registrar peso.
+**Retirar a autorização do corpo:** não há botão só para isso. Os dados do corpo saem ao excluir a conta, ou por pedido ao e-mail de contato, como diz a Política de Privacidade.
 
 **Remoção de dados:** os Termos de Uso, a Política de Privacidade e a página `/lgpd/` dizem para escrever para `fitmeleon.app@gmail.com`, pelo e-mail da conta. No app, tocar no endereço abre o e-mail do celular.
+
+**Senhas e criptografia:** a senha nunca passa pelo nosso banco. Ela fica no Firebase Authentication, que guarda só o resultado embaralhado dela (scrypt), sem volta; nem os donos conseguem ver. O Firestore e o Storage guardam tudo criptografado no disco, e a conexão com o app é sempre criptografada. Isso protege contra quem roubasse os discos ou escutasse a rede. Contra outra conta, quem protege são as regras de acesso. Quem tem acesso ao console do Firebase ainda lê os dados que não são senha.
 
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.

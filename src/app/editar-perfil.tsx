@@ -196,7 +196,7 @@ export default function EditarPerfilScreen() {
                   <Text style={styles.name} numberOfLines={1}>
                     {name || 'Seu nome'}
                   </Text>
-                  {saved?.vip && <Seal size={18} />}
+                  {saved?.badge && <Seal badge={saved.badge} size={18} />}
                 </View>
                 <View style={styles.actions}>
                   {choosing ? (

@@ -88,6 +88,7 @@ export default function PerfilScreen() {
             <ProfileHeader
               name={saved?.name || onboardingName}
               profile={saved && !demo ? { ...saved, followers: followers ?? saved.followers, following: following ?? saved.following } : saved}
+              onActivities={() => setTab('Atividades')}
               activityCount={activities.status === 'ready' ? activities.value.length : null}
             />
             <View style={styles.tabs}>

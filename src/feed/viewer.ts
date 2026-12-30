@@ -4,19 +4,25 @@ type Size = { width: number; height: number };
 export type Shift = { x: number; y: number };
 export type Place = Size & Shift;
 
-/** Falta pouco para a largura toda: ela ocupa a largura, sem um risco preto de cada lado. */
+/** Passa pouco do espaço: fica inteira, sem perder um fio do alto e do pé. */
 const NEARLY = 1.03;
 
 /**
- * Onde a foto fica: sempre inteira, abaixo da hora e acima da última linha de botões, com preto em volta.
+ * Onde a foto fica: na largura toda, abaixo da hora e acima da última linha de botões, com preto só em cima e embaixo.
+ * A comprida demais perde um pouco do alto e do pé, por igual; sem os botões, `bareOf` mostra ela inteira.
  * `foot`: altura de tudo o que há embaixo. `last`: só da última linha, que nenhuma foto cobre. A comprida passa por trás do que há entre as duas.
  */
 export function placeOf(ratio: number, screen: Size, top: number, foot: number, last: number): Place {
   const room = screen.height - top - last;
   const whole = screen.width / ratio;
   const height = whole <= room * NEARLY ? whole : room;
-  const width = height * ratio;
-  return { x: (screen.width - width) / 2, y: top + Math.max(0, (screen.height - top - foot - height) / 2), width, height };
+  return { x: 0, y: top + Math.max(0, (screen.height - top - foot - height) / 2), width: screen.width, height };
+}
+
+/** Com os botões escondidos, a foto cortada aparece inteira, na tela toda. As outras não saem do lugar. */
+export function bareOf(place: Place, ratio: number, screen: Size): Place {
+  const whole = screen.width / ratio;
+  return whole <= place.height + 1 ? place : { ...place, y: (screen.height - whole) / 2, height: whole };
 }
 
 /** Amplia de `from` para `to` com o ponto tocado parado embaixo do dedo. Se o dedo andou, a foto vai junto. */

@@ -293,11 +293,22 @@
 | 30/12/2026 | A pessoa pode seguir outras: no menu ao segurar o post, a foto ou o vídeo, no post aberto, no vídeo aberto, nos comentários e em Quem seguir, no meio do feed. A aba Seguindo passa a funcionar. Substitui a foto aberta sem Seguir. | Cliente pediu o botão no menu e em outros lugares como no X; os lugares são proposta do desenvolvimento |
 | 30/12/2026 | Seguir uma conta privada vira um pedido, que a pessoa aceita ou recusa nas Notificações, abertas pelo sino. | Proposta do desenvolvimento, pela regra de conta privada que já existia |
 | 30/12/2026 | A tela do post fica como a do X: quem postou em uma linha, a legenda embaixo, na largura toda e um pouco menor, e a mídia de margem a margem. O Seguir fica na ponta da linha de quem postou, pequeno. | Cliente |
+| 30/12/2026 | A foto aberta ocupa sempre a largura, com preto só em cima e embaixo, nunca dos lados. Substitui o preto em volta dos prints do celular. | Cliente |
+| 30/12/2026 | A foto mais comprida que o espaço perde um pouco do alto e do pé, e aparece inteira ao esconder os botões. | Proposta do desenvolvimento, para não perder nada da foto |
+| 30/12/2026 | A foto aberta só fecha ao deslizar de cima para baixo. A pinça mexe só no zoom. | Cliente |
+| 30/12/2026 | No Perfil, seguidores e seguindo abrem uma tela com as duas listas, e atividades abre a aba Atividades. | Cliente |
+| 30/12/2026 | O botão Apagar dados do corpo sai das Configurações: esses dados saem só com a exclusão da conta. Substitui a retirada da autorização no app, de 29/12/2026. | Cliente. Um advogado deve confirmar: a LGPD pede um jeito fácil de retirar o consentimento |
+| 30/12/2026 | Os Termos, a Política e a página da LGPD dizem que os dados do corpo saem ao excluir a conta ou por pedido no e-mail. Passam a citar também a marca de uso, os planos e o painel. | Cliente aprovou a troca do botão; as outras linhas são proposta do desenvolvimento, porque o painel usa dados novos. Falta um advogado |
+| 30/12/2026 | Os donos do app têm um selo dourado, só deles. | Cliente |
+| 30/12/2026 | Os planos são Fitmeleon Plus e Fitmeleon PRO, mensais e anuais. Um dono pode dar um plano a alguém pelo tempo que quiser, até vitalício. | Cliente |
+| 30/12/2026 | Os dois planos usam o selo azul que já existia para VIP. | Proposta do desenvolvimento |
+| 30/12/2026 | Um painel fechado, só para os dois donos, mostra o uso do app, os planos e os downloads. | Cliente |
+| 30/12/2026 | O painel fica no Firebase Hosting, sem servidor, e entra só com o Google. As regras do banco conferem cada leitura. Ele não mostra dados de saúde. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
-| Como a pessoa vira VIP? | Definir o que o VIP oferece e o preço. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o selo. |
+| O que o Fitmeleon Plus e o PRO liberam, e quanto custam? | Definir para criar a tela de assinatura. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o plano. |
 | Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |

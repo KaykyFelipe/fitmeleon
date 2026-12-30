@@ -112,7 +112,7 @@ export function SideMenu({ children }: { children: ReactNode }) {
       {wanted && (
         <GestureDetector gesture={overMenu} touchAction="pan-y">
           <View style={[styles.panel, { width, pointerEvents: open ? 'auto' : 'none' }]} aria-hidden={!open} onAccessibilityEscape={() => moveMenu(false, reduce)}>
-            <MenuPanel width={width} name={me.name} vip={me.vip} open={open} />
+            <MenuPanel width={width} name={me.name} badge={me.badge} open={open} />
           </View>
         </GestureDetector>
       )}

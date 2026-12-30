@@ -9,7 +9,7 @@ const LABEL: Record<FollowState, string> = { none: 'Seguir', pending: 'Pedido en
 const SAY: Record<FollowState, string> = { none: 'Seguir', pending: 'Cancelar o pedido para seguir', accepted: 'Deixar de seguir' };
 
 /** Seguir, deixar de seguir e, em conta privada, pedir. Não aparece para a própria pessoa. */
-export function FollowButton({ id, name, uid, dark = false, small = false }: { id: string; name: string; uid: string | undefined; /** Sobre o preto da foto aberta. */ dark?: boolean; /** Ao lado de quem postou. */ small?: boolean }) {
+export function FollowButton({ id, name, uid, dark = false, small = false, back = false }: { id: string; name: string; uid: string | undefined; /** Sobre o preto da foto aberta. */ dark?: boolean; /** Ao lado de quem postou. */ small?: boolean; /** A pessoa já segue quem está vendo. */ back?: boolean }) {
   const theme = useTheme();
   const { colors } = dark ? THEMES.dark : theme;
   const follow = useFollow({ id, name }, uid);
@@ -17,6 +17,7 @@ export function FollowButton({ id, name, uid, dark = false, small = false }: { i
   if (!follow) return null;
   const { state, press } = follow;
   const on = state !== 'none';
+  const again = back && state === 'none';
   return (
     <Tap
       hitSlop={small ? 9 : 7}
@@ -25,11 +26,11 @@ export function FollowButton({ id, name, uid, dark = false, small = false }: { i
         setBusy(true);
         void press().finally(() => setBusy(false));
       }}
-      accessibilityLabel={`${SAY[state]} ${name}`}
+      accessibilityLabel={`${again ? 'Seguir de volta' : SAY[state]} ${name}`}
       accessibilityState={{ selected: on, busy }}>
       <View style={[styles.button, small && styles.small, on ? { borderColor: colors.cardBorder } : { borderColor: colors.text, backgroundColor: colors.text }]}>
         <Text style={[styles.text, small && styles.smallText, { color: on ? colors.text : colors.background }]} maxFontSizeMultiplier={1.2}>
-          {LABEL[state]}
+          {again ? 'Seguir de volta' : LABEL[state]}
         </Text>
       </View>
     </Tap>

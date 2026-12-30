@@ -7,6 +7,7 @@ import { firebase } from '@/lib/firebase';
 import { toSport } from '@/workouts/more-sports';
 import { toKind } from '@/workouts/run-kinds';
 import { MODALITY_ORDER } from './stats';
+import { badgeOf } from './badge';
 import { DEMO_PROFILE, demoActivities, useDemo } from './demo';
 import { WOD_FORMATS, type Activity, type Profile } from './types';
 
@@ -79,7 +80,7 @@ const toProfile = (d: DocumentData): Profile => ({
   username: text(d.username) || null,
   bio: text(d.bio),
   photoUrl: toPhotoUrl(d.photoUrl),
-  vip: d.vip === true,
+  badge: badgeOf(d, Date.now()),
   privateAccount: d.privateAccount === true,
   followers: num(d.counts?.followers) ?? 0,
   following: num(d.counts?.following) ?? 0,

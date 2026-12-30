@@ -6,7 +6,7 @@ import { useVideoPlayer, VideoView, type VideoPlayer } from 'expo-video';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal, Platform, StyleSheet, Text, useWindowDimensions, View, type GestureResponderEvent } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
@@ -19,7 +19,7 @@ import { notify } from '@/components/toast';
 import { useLike } from '@/feed/likes';
 import { removeComment } from '@/feed/data';
 import { labelOf, postTone, timeAgo, type Comment, type Post } from '@/feed/post';
-import { jumpOf, jumpTo, keepIn, miniOf, placeOf, TALK_EDGE, turnedScale, zoomAt } from '@/feed/viewer';
+import { bareOf, jumpOf, jumpTo, keepIn, miniOf, placeOf, TALK_EDGE, turnedScale, zoomAt } from '@/feed/viewer';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
@@ -45,6 +45,10 @@ const LET_GO = 90;
 const TURN = 60;
 /** Espaço entre uma foto e outra. */
 const GAP = 16;
+/** Depois de uma pinça, por quanto tempo um toque novo ainda não arrasta a foto, em ms. */
+const AFTER_PINCH = 300;
+/** Daqui para cima a foto está ampliada. A mola que tira o zoom passa um fio de 1 antes de parar. */
+const NEAR = 1.01;
 const ZOOM = 2.5;
 const MAX_ZOOM = 4;
 /** O campo de comentar e o espaço entre as linhas. */
@@ -126,17 +130,25 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const typing = useSharedValue(0);
   /** 1 com o vídeo deitado. */
   const turn = useSharedValue(0);
-  const axis = useSharedValue<'' | 'x' | 'y'>('');
+  const axis = useSharedValue<'' | 'x' | 'y' | 'no'>('');
+  /** Houve dois dedos neste toque: é zoom, e até tirar o último dedo ele não fecha nem passa a foto. */
+  const two = useSharedValue(false);
+  /** 1 durante a pinça e logo depois dela: os dedos nunca saem juntos, e o que sobra não pode fechar a foto. */
+  const calm = useSharedValue(0);
+  /** 1 com os botões escondidos: a foto comprida aparece inteira. */
+  const grow = useSharedValue(0);
 
   // A foto fica no espaço livre acima dos botões. A comprida passa por trás deles, mas nunca da hora nem da última linha.
   const base = Math.max(insets.bottom, 14);
   const places = post.photos.map((p) => {
     const ratio = p.width > 0 && p.height > 0 ? p.width / p.height : from.width / from.height;
     const to = placeOf(ratio, window, insets.top, foot ?? 0, base + (p.video ? CLIP_BAR : FIELD + LINE));
-    return { from, to, covered: to.y + to.height > window.height - (foot ?? 0) + 1 };
+    return { from, to, bare: bareOf(to, ratio, window), covered: to.y + to.height > window.height - (foot ?? 0) + 1 };
   });
   const many = places.length > 1;
   const current = places[index];
+  /** Onde a foto está agora: sem os botões, a comprida cresce até aparecer inteira. */
+  const stage = shown || talk ? current.to : current.bare;
 
   // Se a foto demorar, ela abre assim mesmo e chega no caminho.
   useEffect(() => {
@@ -165,11 +177,13 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     zoom.set(withTiming(1, { duration: TIME.fade }));
     shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
     turn.set(withTiming(0, { duration: TIME.fade }));
+    grow.set(withTiming(0, { duration: TIME.fade }));
     up.set(withTiming(0, { duration: TIME.fade }));
     open.set(withTiming(0, { duration: TIME.fade }, () => scheduleOnRN(finish)));
   };
   const show = (next: boolean) => {
     bars.set(withTiming(next ? 1 : 0, { duration: TIME.fade }));
+    grow.set(withTiming(next ? 0 : 1, { duration: TIME.fade }));
     setShown(next);
   };
   const lay = (next: boolean) => {
@@ -182,6 +196,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const talking = talk?.open === true;
   const discuss = (write: boolean) => {
     show(false);
+    grow.set(withTiming(0, { duration: TIME.fade }));
     setTalk({ write, open: true });
     zoom.set(withTiming(1, { duration: TIME.fade }));
     shift.set(withTiming({ x: 0, y: 0 }, { duration: TIME.fade }));
@@ -213,53 +228,69 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
     'worklet';
     const z = Math.max(1, zoom.get());
     zoom.set(withSpring(z, GLIDE));
-    shift.set(withSpring(keepIn(current.to, shift.get(), z, window), GLIDE));
+    shift.set(withSpring(keepIn(stage, shift.get(), z, window), GLIDE));
+  };
+  /** O arrastar que virou zoom: a foto volta para o meio, sem fechar nem passar. */
+  const settle = () => {
+    'worklet';
+    drag.set(withSpring({ x: 0, y: 0 }, GLIDE));
+    page.set(withSpring(index, SNAP));
   };
   const video = clip !== undefined;
   const pull = Gesture.Pan()
     .maxPointers(1)
     .enabled(!lying && !talk)
+    .onTouchesDown((e) => two.set(e.numberOfTouches > 1 || calm.get() > 0))
     .onStart((e) => {
       axis.set('');
       hold({ x: e.x, y: e.y });
     })
     .onUpdate((e) => {
-      if (zoom.get() > 1) {
+      if (two.get()) return;
+      if (zoom.get() > NEAR) {
         shift.set({ x: start.get().x + e.translationX, y: start.get().y + e.translationY });
         return;
       }
       // O primeiro aviso chega sem movimento: ainda não dá para saber o lado.
       if (axis.get() === '' && Math.hypot(e.translationX, e.translationY) < 3) return;
-      if (axis.get() === '') axis.set(many && Math.abs(e.translationX) > Math.abs(e.translationY) ? 'x' : 'y');
-      if (axis.get() === 'y') drag.set({ x: e.translationX, y: e.translationY });
-      else {
+      // Só de cima para baixo a foto sai do lugar para fechar.
+      if (axis.get() === '') axis.set(Math.abs(e.translationX) > Math.abs(e.translationY) ? (many ? 'x' : 'no') : e.translationY > 0 ? 'y' : 'no');
+      if (axis.get() === 'y') drag.set({ x: e.translationX, y: Math.max(0, e.translationY) });
+      else if (axis.get() === 'x') {
         const to = index - e.translationX / (window.width + GAP);
         // Na primeira e na última, a foto resiste.
         const inside = Math.max(0, Math.min(places.length - 1, to));
         page.set(inside + (to - inside) * 0.3);
       }
     })
-    .onEnd((e) => {
-      if (zoom.get() > 1) rest();
+    .onEnd((e, done) => {
+      if (two.get() || !done) settle();
+      else if (zoom.get() > NEAR) rest();
       else if (axis.get() === 'x') {
         const step = e.translationX < -TURN || e.velocityX < -600 ? 1 : e.translationX > TURN || e.velocityX > 600 ? -1 : 0;
         const next = Math.max(0, Math.min(places.length - 1, index + step));
         page.set(withSpring(next, SNAP));
         if (next !== index) scheduleOnRN(onTurn, next);
-      } else if (Math.hypot(e.translationX, e.translationY) > LET_GO || Math.hypot(e.velocityX, e.velocityY) > 900) scheduleOnRN(leave);
+      } else if (axis.get() === 'y' && e.translationY > 0 && (e.translationY > LET_GO || e.velocityY > 900)) scheduleOnRN(leave);
       else drag.set(withSpring({ x: 0, y: 0 }, GLIDE));
     });
   const pinch = Gesture.Pinch()
     .enabled(!lying && !talk)
-    .onStart((e) => hold({ x: e.focalX, y: e.focalY }))
+    .onStart((e) => {
+      two.set(true);
+      calm.set(1);
+      settle();
+      hold({ x: e.focalX, y: e.focalY });
+    })
     .onUpdate((e) => {
       const from = start.get();
       const next = Math.max(0.6, Math.min(MAX_ZOOM, from.zoom * e.scale));
       zoom.set(next);
-      shift.set(zoomAt(current.to, from, from.zoom, next, from.held, { x: e.focalX, y: e.focalY }));
+      shift.set(zoomAt(stage, from, from.zoom, next, from.held, { x: e.focalX, y: e.focalY }));
     })
     .onEnd(() => {
-      const near = zoom.get() > 1;
+      calm.set(withDelay(AFTER_PINCH, withTiming(0, { duration: 0 })));
+      const near = zoom.get() > NEAR;
       rest();
       // Ampliada, a foto passaria por trás dos botões. O vídeo fica com os dele.
       if (!video) scheduleOnRN(show, !near);
@@ -276,10 +307,10 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
         return;
       }
       if (lying) return;
-      const near = zoom.get() > 1;
+      const near = zoom.get() > NEAR;
       const finger = { x: e.x, y: e.y };
       zoom.set(withSpring(near ? 1 : ZOOM, GLIDE));
-      shift.set(withSpring(near ? { x: 0, y: 0 } : keepIn(current.to, zoomAt(current.to, { x: 0, y: 0 }, 1, ZOOM, finger, finger), ZOOM, window), GLIDE));
+      shift.set(withSpring(near ? { x: 0, y: 0 } : keepIn(stage, zoomAt(stage, { x: 0, y: 0 }, 1, ZOOM, finger, finger), ZOOM, window), GLIDE));
       if (!video) scheduleOnRN(show, near);
     });
   const once = Gesture.Tap().onEnd(() => scheduleOnRN(flip));
@@ -304,7 +335,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {/* Só as vizinhas ficam prontas: dez fotos grandes de uma vez pesam. */}
               {post.photos.map((p, i) => (Math.abs(i - index) > 1 ? null : (
-                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift, turn, up, typing }} top={insets.top} />
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift, turn, up, typing, grow }} top={insets.top} />
               )))}
             </View>
           </GestureDetector>
@@ -448,7 +479,7 @@ type PictureProps = {
   i: number;
   /** É a que está na tela. */
   active: boolean;
-  place: { from: Frame; to: Frame };
+  place: { from: Frame; to: Frame; bare: Frame };
   radius: number;
   onDrawn: () => void;
   open: SharedValue<number>;
@@ -459,23 +490,25 @@ type PictureProps = {
   turn: SharedValue<number>;
   up: SharedValue<number>;
   typing: SharedValue<number>;
+  grow: SharedValue<number>;
   /** A altura da hora do celular. */
   top: number;
 };
 
-function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift, turn, up, typing, top }: PictureProps) {
+function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift, turn, up, typing, grow, top }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
-  const { from, to } = place;
+  const { from, to, bare } = place;
   // O lugar vai à parte e só muda ao abrir e fechar: junto do resto, arrastar e ampliar fariam o Android calcular a tela de novo a cada quadro.
   const spot = useAnimatedStyle(() => {
     // Sem movimento, a foto já aparece no lugar final e só clareia.
     const k = reduce ? 1 : open.get();
+    const g = grow.get();
     return {
       left: between(from.x, to.x, k),
-      top: between(from.y, to.y, k),
+      top: between(from.y, between(to.y, bare.y, g), k),
       width: between(from.width, to.width, k),
-      height: between(from.height, to.height, k),
+      height: between(from.height, between(to.height, bare.height, g), k),
     };
   });
   const style = useAnimatedStyle(() => {
