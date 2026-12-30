@@ -54,7 +54,9 @@ Cada esporte leva de cinco a dez minutos. Antes, olhe com `v/bin/python filme_es
 
 No judô, os dois lutadores usam quimono (`quimono.py`). Ele nasce do próprio corpo, um pouco maior, e dobra com os mesmos ossos. A faixa recebe a cor do esporte, como um músculo aceso, e as pegadas na gola e na manga são refeitas a cada quadro.
 
-Em gesto novo com a perna no ar, passe `canela=True`: o pé se mede pela canela. Sem isso, com o joelho dobrado, a ponta do pé sobe e a sola aparece. Para o pé que sai pouco do chão, como na dança, use `passo`, que nunca perde a direção.
+O golpe é o ippon seoi nage. Ele acaba com o parceiro no chão, então a volta não fecha sozinha: em `fim`, o último trecho se desfaz no começo.
+
+Com a perna no ar, a inclinação do pé (`pf`) se mede pela canela. Para o pé que sai pouco do chão, como na dança, use `passo`, que nunca perde a direção.
 
 ## Os arquivos
 

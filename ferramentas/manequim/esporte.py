@@ -73,8 +73,8 @@ def encaixa(p,r,n,hn,pal):
     return dict(r,pron=float(best[1]),bend=float(best[2]),desv=float(best[3]),nota=best[0])
 RAIO=dict(bas=.12,han=.095)
 class Gesto:
-    def __init__(self,D,K,bola=None,raio=.12,cabo=30,chao=True,canela=False):
-        self.D=D; self.chao=chao; self.canela=canela; self.bola=bola; self.raio=raio; self.cabo=cabo; self.K=preenche([(t,dict(p)) for t,p in K]); self.T=[t for t,_ in K]; ks=[p for _,p in self.K]
+    def __init__(self,D,K,bola=None,raio=.12,cabo=30,chao=True):
+        self.D=D; self.chao=chao; self.bola=bola; self.raio=raio; self.cabo=cabo; self.K=preenche([(t,dict(p)) for t,p in K]); self.T=[t for t,_ in K]; ks=[p for _,p in self.K]
         self.corpo={k:[p.get(k,0) for p in ks] for k in ('hip',)+NUM if any(k in p for p in ks)}
         if 'chest' not in self.corpo: self.corpo['chest']=self.corpo['lean']
         if 'look' not in self.corpo: self.corpo['look']=[c*.5 for c in self.corpo['chest']]
@@ -114,8 +114,8 @@ class Gesto:
             return r
         l={k:suave(t,self.T,[w[1].get(k,0) for w in W],self.D) for k in('th','k','ab','pf','rot','toe')}; at,co,ca,fr=perna_ar(p,l,x)
         if self.chao: # ponta e calcanhar acima do chão: o joelho dobra o que faltar
-            if self.canela: fr=n1(fr-ca*(fr@ca)) # o pé se mede pela canela: pela coxa, com o joelho dobrado, a ponta sobe e a sola aparece. Esporte novo usa `canela=True`; os antigos foram desenhados sem ela
-            c,s=Cs(l['pf']),S(l['pf']); fd=fr*c+ca*s; up=-ca*c+fr*s; to=Cs(l['toe']); baixo=min((at+fd*.135-up*.075)[2],(at+fd*(.135+.055*to)-up*(.072+.055*S(l['toe'])))[2],(at-fd*.05-up*.075)[2]); at=at+np.array([0,0,max(0,.004-baixo)])
+            fr=fr*Cs(l['k'])+co*S(l['k']) # o pé se mede pela canela: pela coxa, com o joelho dobrado, a ponta sobe e a sola aparece
+            c,s=Cs(l['pf']),S(l['pf']); fd=fr*c+ca*s; up=-ca*c+fr*s; to=Cs(l['toe']); baixo=min((at+fd*.135-up*.075)[2],(at+fd*(.135+.055*to)-up*(.072+.055*S(l['toe'])))[2],(at-fd*.05-up*.075)[2]); at=at+np.array([0,0,max(0,.004+.024*max(0,-fd[2])-baixo)])
             return dict(at=(at[0]*x,at[1],at[2]),pitch=-math.degrees(math.asin(max(-1,min(1,fd[2])))),out=math.degrees(math.atan2(fd[0]*x,fd[1])),up=(up[0],-up[1],up[2]),toe=l['toe'],pole=(fr[0]*x,fr[1],fr[2]))
         return dict(at=(at[0]*x,at[1],at[2]),free=l['pf'],toe=l['toe'],pole=(fr[0]*x,fr[1],fr[2]))
     def alcanca(self,p,m,n):
@@ -150,9 +150,9 @@ class Gesto:
         t=(t%1)*self.D; p=self.base(t); p['hand']=self.braco(p,t,'l'); p['hand2']=self.braco(p,t,'r'); return p
 def pontos(p):
     OS.solve(p); return np.array([OS.X[b] for b in('hand_l','hand_r','head','spine_03')]+[OS.elbow['l'],OS.elbow['r'],OS.knee['l'],OS.knee['r'],OS.ank['l'],OS.ank['r']])
-def instantes(f,D,Q,w=.72,N=140):
-    """Q instantes do ciclo: mais quadros onde o corpo anda rápido. Devolve os instantes (0 a 1) e o quadro de cada passo do relógio (60 por segundo)."""
-    X=[pontos(f(i/N)) for i in range(N)]; v=np.array([np.linalg.norm(X[(i+1)%N]-X[i],axis=1).max() for i in range(N)]); v=np.array([np.mean([v[(i+j)%N] for j in range(-2,3)]) for i in range(N)]); c=np.r_[0,np.cumsum(w*v/v.sum()+(1-w)/N)]
+def instantes(f,D,Q,w=.72,N=140,fim=None):
+    """Q instantes do ciclo: mais quadros onde o corpo anda rápido. `fim`: o trecho em que uma cena se desfaz na outra também leva quadros. Devolve os instantes (0 a 1) e o quadro de cada passo do relógio (60 por segundo)."""
+    X=[pontos(f(i/N)) for i in range(N)]; v=np.array([np.linalg.norm(X[(i+1)%N]-X[i],axis=1).max() for i in range(N)]); v=np.array([np.mean([v[(i+j)%N] for j in range(-2,3)]) for i in range(N)]); v=np.where([bool(fim) and fim[0]<=i*D/N<fim[1] for i in range(N)],v.mean()*1.1,v); c=np.r_[0,np.cumsum(w*v/v.sum()+(1-w)/N)]
     ts=[float(np.interp(k/Q,c,np.arange(N+1)/N)) for k in range(Q)]; n=round(D*60); meio=[(a+b)/2 for a,b in zip(ts,ts[1:]+[1.])]; return ts,[int(sum(m<=(i+.5)/n for m in meio))%Q for i in range(n)]
 
 # ---- bolas, raquetes e o resto
