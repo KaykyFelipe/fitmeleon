@@ -16,7 +16,7 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
-import { feedPhotos, positionOf } from '@/feed/photo-size';
+import { rowPhotos, wholePhotos } from '@/feed/photo-size';
 import { MAX_COMMENT, numbersOf, postTone, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
@@ -78,7 +78,8 @@ export default function ReplyScreen() {
   const target = found && (c ? to : found);
   const color = found ? postTone(found.type, found.attachment, theme) : colors.action;
   const light = lift(color, 0.18);
-  const sizes = feedPhotos(found?.photos.length ?? 0, room, PHOTO_HEIGHT, PHOTOS_GAP);
+  const photos = found?.photos ?? [];
+  const sizes = photos.length > 2 ? rowPhotos(photos, room, PHOTO_HEIGHT) : wholePhotos(photos, room, PHOTO_HEIGHT, PHOTOS_GAP);
   const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);
 
   const send = async () => {
@@ -158,12 +159,12 @@ export default function ReplyScreen() {
                 )}
               </View>
               {target.text !== '' && <Text style={styles.text}>{target.text}</Text>}
-              {!to && found.photos.length > 0 && (
-                <View style={styles.photos}>
-                  {found.photos.map((p, i) => (
-                    <Image key={p.url} source={p.url} style={[styles.photo, sizes[i]]} contentFit="cover" contentPosition={positionOf(p)} accessibilityLabel={`Foto ${i + 1} do post`} />
+              {!to && photos.length > 0 && (
+                <ScrollView horizontal scrollEnabled={photos.length > 2} showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" style={styles.strip} contentContainerStyle={styles.photos}>
+                  {photos.map((p, i) => (
+                    <Image key={p.url} source={p.url} style={[styles.photo, sizes[i]]} contentFit="cover" accessibilityLabel={`Foto ${i + 1} do post`} />
                   ))}
-                </View>
+                </ScrollView>
               )}
               {numbers !== '' && (
                 <Text style={styles.numbers} numberOfLines={1}>
@@ -235,7 +236,8 @@ const useStyles = themed(({ colors }) => ({
   name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: colors.text },
   time: { fontFamily: fonts.body, color: colors.textSecondary },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 21, color: colors.text, marginTop: 1 },
-  photos: { flexDirection: 'row', gap: PHOTOS_GAP, marginTop: 8 },
+  strip: { flexGrow: 0, marginTop: 8, marginRight: -SIDE },
+  photos: { gap: PHOTOS_GAP, paddingRight: SIDE },
   photo: { borderRadius: 12, backgroundColor: colors.card },
   numbers: { fontFamily: fonts.bodyMedium, fontSize: 13.5, lineHeight: 18, color: colors.soft, marginTop: 6 },
   to: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary, marginTop: 10 },

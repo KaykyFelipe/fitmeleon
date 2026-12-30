@@ -7,6 +7,7 @@ import Animated from 'react-native-reanimated';
 import { DarkMural } from '@/components/feed/dark-mural';
 import { FeedPage } from '@/components/feed/feed-page';
 import { Sweep } from '@/components/feed/sweep';
+import { PagesSwipe } from '@/components/feed/swipe';
 import { usePages } from '@/components/feed/use-pages';
 import { useLogoOnScreen } from '@/components/hidden-logo';
 import { resetScroll, useHomeCompact } from '@/components/hide-on-scroll';
@@ -88,6 +89,7 @@ export default function HomeScreen() {
         position={pages.position}
         hidden={compact}
       />
+      <PagesSwipe value={pages.gesture}>
       <GestureDetector gesture={pages.gesture} touchAction="pan-y">
         <Animated.View style={[styles.pages, { width: pages.width * HOME_TABS.length }, pages.slide]}>
           {HOME_TABS.map((page) => (
@@ -105,6 +107,7 @@ export default function HomeScreen() {
           ))}
         </Animated.View>
       </GestureDetector>
+      </PagesSwipe>
       {question}
       {lit && !reduce && <Sweep color={postTone(lit.type, lit.attachment, theme)} onEnd={calm} />}
     </View>

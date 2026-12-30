@@ -3,10 +3,10 @@ import * as ImagePicker from 'expo-image-picker';
 import { deleteObject, getDownloadURL, ref, uploadBytes, uploadBytesResumable, type StorageReference } from 'firebase/storage';
 
 import { firebase } from '@/lib/firebase';
+import { inTurn } from '@/lib/in-turn';
 import type { PhotoEdit } from '@/media/edit';
 import { exportVideo } from '@/media/export';
 import { drop } from '@/media/file';
-import { focusOf } from './photo-size';
 import type { Photo } from './post';
 import { openVideo, partFor, type LocalVideo } from './videos';
 
@@ -14,8 +14,6 @@ import { openVideo, partFor, type LocalVideo } from './videos';
 export type LocalPhoto = { uri: string; width: number; height: number };
 /** Foto ou vídeo do Novo post. `uri` é o que aparece: a foto pronta ou a capa do vídeo. */
 export type LocalMedia = LocalPhoto & {
-  /** O pedaço que aparece no feed: ver `Photo`. */
-  focus?: number;
   /** A foto sem nenhuma edição: é para ela que "Voltar à original" volta. */
   plain?: LocalPhoto;
   /** De onde o editor parte. Começa no arquivo da galeria e, no primeiro uso, vira uma cópia de trabalho. */
@@ -30,6 +28,9 @@ const WORK_SIDE = 2400;
 /** Foto do perfil: um quadrado que chega para a tela inteira de um aro. */
 const FACE_SIDE = 512;
 const RETRY_MS = 25_000;
+/** Quantas fotos o app abre, ou envia, ao mesmo tempo. */
+const AT_ONCE = 2;
+const SENDING = 3;
 
 /**
  * Refaz a imagem em JPEG, menor. O arquivo novo nasce sem os dados da câmera: hora, aparelho e, principalmente, o lugar
@@ -49,7 +50,7 @@ async function clean({ uri, width, height }: LocalPhoto, square = false, longest
 /** O seletor do próprio sistema: o app só recebe as fotos tocadas e não pede acesso à galeria. */
 export async function pickPhotos(room: number): Promise<LocalPhoto[]> {
   const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsMultipleSelection: room > 1, selectionLimit: room, exif: false, quality: 1 });
-  return result.canceled ? [] : Promise.all(result.assets.slice(0, room).map((a) => clean(a)));
+  return result.canceled ? [] : inTurn(result.assets.slice(0, room), AT_ONCE, (a) => clean(a));
 }
 
 async function photoOf(asset: ImagePicker.ImagePickerAsset): Promise<LocalMedia> {
@@ -64,7 +65,7 @@ async function videoOf(asset: ImagePicker.ImagePickerAsset): Promise<LocalMedia>
 /** Fotos e vídeos para o post, pelo seletor do sistema. */
 export async function pickMedia(room: number): Promise<LocalMedia[]> {
   const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images', 'videos'], allowsMultipleSelection: room > 1, selectionLimit: room, orderedSelection: true, exif: false, quality: 1 });
-  return result.canceled ? [] : Promise.all(result.assets.slice(0, room).map((a) => (a.type === 'video' ? videoOf(a) : photoOf(a))));
+  return result.canceled ? [] : inTurn(result.assets.slice(0, room), AT_ONCE, (a) => (a.type === 'video' ? videoOf(a) : photoOf(a)));
 }
 
 /** A cópia em que o editor trabalha. Ela já nasce sem os dados da câmera e com a foto em pé. */
@@ -113,14 +114,18 @@ export async function uploadMedia(uid: string, postId: string, media: LocalMedia
   storage.maxUploadRetryTime = RETRY_MS;
   storage.maxOperationRetryTime = RETRY_MS;
   const folder = `users/${uid}/posts/${postId}`;
-  const sent: Photo[] = await Promise.all(
-    media.map(async ({ uri, width, height, focus }, i) => {
-      const path = `${folder}/${i}.jpg`;
-      const file = ref(storage, path);
-      await uploadBytes(file, await readFile(uri), { contentType: 'image/jpeg' });
-      return { url: await getDownloadURL(file), path, width, height, ...focusOf({ width, height, focus }) };
-    }),
-  );
+  let up = 0;
+  const tell = () => media.length > 2 && onStep(`Enviando as fotos · ${up} de ${media.length}`);
+  tell();
+  const sent: Photo[] = await inTurn(media, SENDING, async ({ uri, width, height }, i) => {
+    const path = `${folder}/${i}.jpg`;
+    const file = ref(storage, path);
+    await uploadBytes(file, await readFile(uri), { contentType: 'image/jpeg' });
+    const url = await getDownloadURL(file);
+    up += 1;
+    tell();
+    return { url, path, width, height };
+  });
   // Um vídeo de cada vez: preparar dois juntos é o dobro de memória, e a porcentagem seria de qual?
   const many = media.filter((m) => m.video).length > 1;
   const percent = (done: number) => `${Math.round(Math.max(0, Math.min(1, done)) * 100)}%`;

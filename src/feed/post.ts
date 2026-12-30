@@ -15,8 +15,7 @@ import { formatNumber } from '../lib/format.ts';
 
 export type Visibility = 'public' | 'followers';
 /** Foto de um post. No vídeo, ela é a capa: um app antigo mostra a capa no lugar dele. */
-/** `focus`: o pedaço que aparece no feed, de 0 (o começo) a 1 (o fim). Sem ele, é o meio. */
-export type Photo = { url: string; path: string; width: number; height: number; focus?: number; video?: Clip };
+export type Photo = { url: string; path: string; width: number; height: number; video?: Clip };
 export type Clip = { url: string; path: string; durationS: number };
 
 /**
@@ -73,7 +72,9 @@ export type Comment = {
 export const MAX_TEXT = 500;
 export const MAX_COMMENT = 500;
 export const MAX_PLACE = 60;
-export const MAX_PHOTOS = 2;
+export const MAX_PHOTOS = 10;
+/** Cada vídeo é preparado no celular antes de subir: mais que isto demoraria demais. */
+export const MAX_VIDEOS = 2;
 export const DAY_MS = 86_400_000;
 /** O mural mostra a última semana. */
 export const FEED_DAYS = 7;

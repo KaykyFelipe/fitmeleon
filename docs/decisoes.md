@@ -279,6 +279,9 @@
 | 30/12/2026 | No Judô, o golpe passa a ser o ippon seoi nage, desenhado a partir do vídeo de uma pessoa fazendo o Special Judo Fitness Test. Substitui o o-soto-gari. | Cliente |
 | 30/12/2026 | Nos esportes em que a perna sai do chão, o pé acompanha a canela, como na Dança. | Cliente |
 | 30/12/2026 | Toda foto do feed tem o mesmo formato, 4:5, e quem posta arrasta a foto para escolher o pedaço que aparece. Tocar continua abrindo a foto inteira. Substitui a regra de a 9:16 virar um quadrado e as outras saírem inteiras. | Cliente; o 4:5 é proposta do desenvolvimento |
+| 30/12/2026 | O passo de ajustar a foto sai. No feed, a foto aparece inteira, nas proporções medidas no X: até 1,25 da largura do post, e o vídeo até 1,5. A ferramenta de cortar continua. Substitui o formato único 4:5. | Cliente |
+| 30/12/2026 | O post aceita até 10 fotos, em uma fileira que corre para o lado, como no X. Antes, eram duas. Vídeos continuam no máximo dois por post. | Cliente; o limite de vídeos é proposta do desenvolvimento, pelo tempo de preparo e de envio |
+| 30/12/2026 | Foto em pé aparece sempre inteira. Só o vídeo em pé é cortado, e pouco. Fotos de formatos diferentes ficam na mesma altura, cada uma com a própria proporção. | Cliente; o limite de 16% no vídeo é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
