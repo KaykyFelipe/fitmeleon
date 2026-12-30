@@ -8,7 +8,7 @@ import type { Size } from './crop';
 export type Frame = ImageSource | string;
 export type Still = Size & { uri: string; duration: number };
 
-const WAIT_MS = 15_000;
+const WAIT_MS = 30_000;
 const SIDE = 1600;
 
 /** O vídeo precisa estar aberto antes de dar os quadros. */

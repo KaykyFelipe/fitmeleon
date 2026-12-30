@@ -16,6 +16,7 @@ import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls
 import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
+import { notify } from '@/components/toast';
 import { Pressable } from '@/components/pressable';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
@@ -135,22 +136,23 @@ export default function NovoPostScreen() {
   // Postar antes de os treinos chegarem deixaria o de hoje de fora, sem ninguém notar. Sem internet, a espera acaba sozinha.
   const searching = uid !== undefined && activities.status === 'loading';
   const canPost = (body !== '' || photos.length > 0 || attachment !== null) && !busy && !searching && author.ready && remembered !== undefined;
-  const dirty = body !== '' || photos.length > 0;
+  // Enquanto o post sobe, sair não perde nada: ele continua, e um aviso conta o fim.
+  const dirty = (body !== '' || photos.length > 0) && state !== 'posting' && state !== 'queued';
 
-  const { close } = useClose();
-  const leave = () => (dirty && state !== 'queued' ? setLeaving(true) : close());
+  const { close, gone } = useClose();
+  const leave = () => (dirty ? setLeaving(true) : close());
   const discard = () => {
     setLeaving(false);
     afterWindow(close);
   };
   useEffect(() => {
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!dirty || state === 'queued') return false;
-      setLeaving(true);
+      if (dirty) setLeaving(true);
+      else close();
       return true;
     });
     return () => back.remove();
-  }, [dirty, state]);
+  }, [close, dirty]);
 
   const edit = (media: LocalMedia) => {
     Keyboard.dismiss();
@@ -192,10 +194,12 @@ export default function NovoPostScreen() {
       rememberAudience(uid, visibility);
       haptic.success();
       setJustPosted(postId);
-      router.dismissTo('/');
+      if (gone.current) notify('Post publicado', { color });
+      else router.dismissTo('/');
     } catch (error) {
       const code = (error as { code?: unknown } | null)?.code;
       const late = error instanceof Error && error.message === 'tempo esgotado';
+      if (gone.current) return notify(late ? 'Sem internet. O post sai sozinho quando ela voltar.' : 'O post não saiu. Tente de novo em instantes.', { bad: true });
       setState(late ? 'queued' : 'idle');
       setMessage(
         error instanceof PhotoError
@@ -329,9 +333,9 @@ export default function NovoPostScreen() {
       </ScrollView>
 
       <View style={styles.foot}>
-        {state === 'posting' && step && (
+        {(state === 'photos' || (state === 'posting' && step)) && (
           <View style={styles.message} accessibilityLiveRegion="polite">
-            <Text style={card.text}>{step}</Text>
+            <Text style={card.text}>{state === 'photos' ? 'Abrindo…' : step}</Text>
           </View>
         )}
         {message && (
