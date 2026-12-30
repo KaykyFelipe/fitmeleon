@@ -14,7 +14,9 @@ import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { BioText } from './bio-text';
 import { useCard } from './card';
+import { Seal } from './seal';
 
 /** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
@@ -71,9 +73,12 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.top}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
-          {name || 'Seu perfil'}
-        </Text>
+        <View style={styles.who}>
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+            {name || 'Seu perfil'}
+          </Text>
+          {profile?.vip && <Seal size={21} />}
+        </View>
         <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
           <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />
         </Pressable>
@@ -95,8 +100,17 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         </View>
       </View>
 
+      {profile?.username ? (
+        <Text style={styles.handle}>@{profile.username}</Text>
+      ) : (
+        profile && (
+          <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
+            <Text style={styles.bioLink}>Escolha seu nome de usuário</Text>
+          </Pressable>
+        )
+      )}
       {profile?.bio ? (
-        <Text style={styles.bio}>{profile.bio}</Text>
+        <BioText text={profile.bio} />
       ) : (
         profile !== undefined && (
           <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
@@ -116,7 +130,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
             style={[card.outline, styles.button]}
             onPress={() => {
               // Fechar a janela de compartilhar no navegador também cai no erro; não há o que avisar.
-              Share.share({ message: `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${name}.` : ''}` }).catch(() => {});
+              Share.share({ message: `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${profile?.username ? `@${profile.username}` : name}.` : ''}` }).catch(() => {});
             }}
             accessibilityRole="button">
             <Text style={card.outlineText}>Compartilhar perfil</Text>
@@ -131,14 +145,15 @@ const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   container: { gap: 14 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.text },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { flexShrink: 1, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.text },
   gear: { width: MIN_TOUCH, height: MIN_TOUCH, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   counts: { flex: 1, flexDirection: 'row' },
   count: { flex: 1, alignItems: 'center' },
   countValue: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
   countLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
-  bio: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
+  handle: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text, marginBottom: -8 },
   bioEmpty: { minHeight: MIN_TOUCH, justifyContent: 'center', marginVertical: -8 },
   bioLink: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.action },
   health: {

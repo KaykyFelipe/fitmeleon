@@ -251,10 +251,26 @@
 | 29/12/2026 | Todo mundo entra no Ranking sozinho, e quem não quiser desliga em Configurações. Substitui o Entrar no Ranking. O cliente foi avisado do risco com a LGPD: o nome aparece sem a pessoa ter autorizado antes. | Cliente |
 | 29/12/2026 | Para reduzir esse risco: um aviso na primeira vez, com o caminho para sair; a saída vale em qualquer celular; e treino vindo de um app de saúde não conta para o Ranking. | Proposta do desenvolvimento |
 | 29/12/2026 | A Política de Privacidade passa a explicar o Ranking: o que aparece, para quem, a entrada automática e como sair. Todos aceitam a versão nova ao abrir o app, e ninguém entra no Ranking antes disso. | Cliente |
+| 29/12/2026 | O volume de musculação aparece sempre em quilos, como "9.551 kg", e nunca em toneladas. | Cliente |
+| 29/12/2026 | Compartilhar treino usa a logo de neon nos oito modelos. No papel branco e no colorido, ela fica em uma faixa escura, para o brilho aparecer. | Cliente; a faixa é proposta do desenvolvimento |
+| 29/12/2026 | Compartilhar treino ganha a escolha de sair só com o ícone, no lugar do nome. | Cliente |
+| 29/12/2026 | No Ranking, deslizar troca entre Geral e Seguindo. Geral passa a ser a primeira aba. | Cliente; a ordem é proposta do desenvolvimento |
+| 29/12/2026 | Os bonecos dos 17 esportes ganham de 48 a 96 quadros por gesto, no lugar de 32, para o movimento não parecer travado. | Cliente pediu a fluidez; o número de quadros é proposta do desenvolvimento |
+| 29/12/2026 | Cada pessoa escolhe um nome de usuário (@) no cadastro, depois do nome e do sobrenome. O app avisa se está livre e não deixa continuar com um que já tem dono. Em Editar perfil dá para trocar. | Cliente |
+| 29/12/2026 | O perfil público passa a nascer no cadastro, com o @ e o primeiro nome, para a pessoa poder ser encontrada. O nome completo continua privado. | Proposta do desenvolvimento |
+| 29/12/2026 | Editar perfil ganha gênero, altura e peso. Os três são privados. | Cliente; a privacidade segue as regras do projeto |
+| 29/12/2026 | Editar perfil volta ao formulário simples de antes, com os campos novos no mesmo desenho. A lista em blocos cinza e a versão com o camaleão no @ foram recusadas. | Cliente |
+| 29/12/2026 | Excluir a conta passa a ser feito no app, no fim das Configurações, sem e-mail. Tudo sai na hora, inclusive o @. Sem servidor, é o próprio app que apaga, e por isso ele precisa ficar aberto até terminar. | Cliente; o modo de apagar é proposta do desenvolvimento |
+| 29/12/2026 | Editar perfil ganha também nascimento, objetivo, experiência e o que a pessoa treina. São respostas do cadastro que não dava para mudar; nenhum dado novo é coletado. | Cliente pediu mais informações; a escolha é proposta do desenvolvimento |
+| 29/12/2026 | Quem é VIP tem um selo azul de verificado ao lado do nome. Só o servidor ou o dono do projeto liga o selo. | Cliente; o modo de ligar é proposta do desenvolvimento |
+| 30/12/2026 | Editar perfil fica pequeno, só com foto, nome, @, bio e Conta privada, ligados pela cauda do camaleão. O formulário grande foi recusado. | Cliente |
+| 30/12/2026 | Nascimento, gênero, altura, peso, objetivo, experiência e modalidades saem do Editar perfil e vão para Meus dados, nas Configurações. | Cliente |
+| 30/12/2026 | A bio fica maior e cresce a cada Enter, com limite de 300 letras e 8 linhas. No Perfil aparecem três linhas e "ver mais". | Cliente pediu o campo que cresce e um limite; os números são proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
+| Como a pessoa vira VIP? | Definir o que o VIP oferece e o preço. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o selo. |
 | Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |

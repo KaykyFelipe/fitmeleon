@@ -13,6 +13,7 @@ import { Avatar } from '@/components/feed/avatar';
 import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { Seal } from '@/components/profile/seal';
 import { AppearancePicker } from '@/components/settings/appearance';
 import { ForgetBody } from '@/components/settings/forget-body';
 import { Group, Row, Tile } from '@/components/settings/group';
@@ -41,15 +42,24 @@ function Me() {
   const profile = useMyProfile(user?.uid);
   const first = useOnboardingName(user?.uid);
   const name = (profile.status === 'ready' && profile.value?.name) || first;
+  const username = profile.status === 'ready' ? profile.value?.username : null;
   return (
     <Tap style={styles.me} onPress={() => router.push('/editar-perfil')} accessibilityLabel={`${name || 'Seu perfil'}. Editar perfil`}>
       <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
         <Face name={name} url={profile.status === 'ready' ? profile.value?.photoUrl : null} size={AVATAR} ground={colors.card} />
       </ModalityRing>
       <View style={styles.words}>
-        <Text style={styles.name} numberOfLines={1}>
-          {name || 'Seu perfil'}
-        </Text>
+        <View style={styles.who}>
+          <Text style={styles.name} numberOfLines={1}>
+            {name || 'Seu perfil'}
+          </Text>
+          {profile.status === 'ready' && profile.value?.vip && <Seal size={19} />}
+        </View>
+        {username && (
+          <Text style={styles.handle} numberOfLines={1}>
+            @{username}
+          </Text>
+        )}
         <Text style={styles.mail} numberOfLines={1}>
           {user?.email ?? 'Sem conta'}
         </Text>
@@ -118,6 +128,7 @@ export default function ConfiguracoesScreen() {
         )}
         {user && (
           <Group title="Conta">
+            <Row lead={<Tile icon="clipboard-account" color={modalities.run.color} />} label="Meus dados" onPress={() => router.push('/meus-dados')} />
             <Row lead={<Tile icon="lock" color={colors.action} />} label={hasPassword(user) ? 'Trocar senha' : 'Criar senha'} onPress={() => router.push('/senha')} />
             {canForget && <Row lead={<Tile icon="human" color={colors.danger} />} label="Apagar dados do corpo" onPress={() => setForgetting(true)} />}
           </Group>
@@ -140,6 +151,11 @@ export default function ConfiguracoesScreen() {
           <Tap style={styles.leave} onPress={() => setLeaving(true)}>
             <MaterialCommunityIcons name="logout" size={20} color={colors.danger} />
             <Text style={styles.leaveText}>Sair da conta</Text>
+          </Tap>
+        )}
+        {user && (
+          <Tap style={styles.erase} onPress={() => router.push('/excluir-conta')}>
+            <Text style={styles.eraseText}>Excluir conta</Text>
           </Tap>
         )}
         <View style={styles.end} onLayout={(e) => look({ logo: e.nativeEvent.layout.y })} accessible accessibilityLabel={`Fitmeleon, versão ${Constants.expoConfig?.version ?? '1'}`}>
@@ -171,13 +187,17 @@ const useStyles = themed(({ colors }) => ({
   title: { fontFamily: fonts.titleMedium, fontSize: 17, letterSpacing: -0.2, color: colors.text, marginLeft: 6 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 6 },
   words: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  name: { flexShrink: 1, fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  handle: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
   mail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   pill: { minHeight: 36, borderRadius: 18, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   pillText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   leave: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: MIN_TOUCH + 8, borderRadius: 26, backgroundColor: `${colors.danger}1a` },
   leaveText: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.danger },
+  erase: { alignSelf: 'center', minHeight: MIN_TOUCH, paddingHorizontal: 20, marginTop: -14, justifyContent: 'center' },
+  eraseText: { fontFamily: fonts.bodyMedium, fontSize: 15, color: colors.danger },
   end: { alignItems: 'center', gap: 6 },
   logo: { width: 96, height: 96, marginVertical: -14 },
   version: { fontFamily: fonts.body, fontSize: 13, color: colors.textSecondary },

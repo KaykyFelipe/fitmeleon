@@ -62,7 +62,7 @@ export function longTime(seconds: number): string {
 
 /** Separa o número da unidade, que sai menor no desenho. */
 export function parts(value: string): [string, string] {
-  const found = /^(.*\d)( km| t| kg|min)$/.exec(value);
+  const found = /^(.*\d)( km| kg|min)$/.exec(value);
   return found ? [found[1], found[2]] : [value, ''];
 }
 

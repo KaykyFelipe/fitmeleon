@@ -10,12 +10,14 @@ export type Visibility = 'public' | 'followers';
 
 /** users/{uid} — perfil público. */
 export type UserProfile = {
-  username: string;
+  username: string | null;
   name: string;
   bio: string;
   photoUrl: string | null;
   /** Fuso IANA, ex.: "America/Sao_Paulo". Usado para calcular semana e sequência. */
   timeZone: string;
+  /** Selo azul. O app só lê. */
+  vip?: boolean;
   privateAccount: boolean;
   /** Escolha feita no primeiro post; null até lá. */
   defaultPostVisibility: Visibility | null;

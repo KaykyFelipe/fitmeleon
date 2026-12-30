@@ -14,8 +14,8 @@ const SLACK = 14;
 /** No navegador, a lista toma para si qualquer movimento de 10 pontos: o gesto precisa chegar antes. */
 const SIDE = Platform.OS === 'web' ? 8 : SLACK;
 
-/** Páginas lado a lado que andam com o dedo. `onLand` diz em qual elas pararam. Na primeira, puxar para a direita abre o menu lateral. */
-export function usePages(count: number, onLand: (index: number) => void) {
+/** Páginas lado a lado que andam com o dedo. `onLand` diz em qual elas pararam. Com `menu`, na primeira, puxar para a direita abre o menu lateral. */
+export function usePages(count: number, onLand: (index: number) => void, { menu: hasMenu = false } = {}) {
   const { width } = useWindowDimensions();
   const reduce = useReduceMotion();
   const side = menuWidth(width);
@@ -38,7 +38,7 @@ export function usePages(count: number, onLand: (index: number) => void) {
     .onUpdate((e) => {
       const dragged = e.translationX - slack.get();
       if (owner.get() === null && dragged !== 0) {
-        const menu = from.get() < 0.01 && dragged > 0;
+        const menu = hasMenu && from.get() < 0.01 && dragged > 0;
         owner.set(menu ? 'menu' : 'pages');
         if (menu) {
           position.set(0);

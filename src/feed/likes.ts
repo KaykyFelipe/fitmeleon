@@ -68,7 +68,7 @@ async function sync(uid: string, path: string, entry: Entry) {
       }
       const on = entry.shown;
       const batch = writeBatch(firebase().db);
-      if (on) batch.set(mark(uid, path), { createdAt: serverTimestamp() });
+      if (on) batch.set(mark(uid, path), { createdAt: serverTimestamp(), by: uid });
       else batch.delete(mark(uid, path));
       batch.update(doc(firebase().db, path), { likeCount: increment(on ? 1 : -1) });
       await batch.commit();

@@ -54,7 +54,7 @@ function toAttachment(d: DocumentData | null | undefined): Attachment | null {
   };
 }
 
-function toPost(snap: DocumentSnapshot): Post | null {
+export function toPost(snap: DocumentSnapshot): Post | null {
   // Post recém-escrito ainda não tem a hora do servidor: vale a do aparelho.
   const d = snap.data({ serverTimestamps: 'estimate' });
   const type = POST_TYPE_ORDER.find((t) => t === d?.type);

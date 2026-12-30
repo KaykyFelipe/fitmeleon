@@ -6,6 +6,7 @@ import Animated, { Easing, FadeIn, FadeInDown, useSharedValue, withDelay, withTi
 import { Face } from '@/components/face';
 import { Tail } from '@/components/neon';
 import { Chameleon } from '@/components/onboarding/chameleon';
+import { VipSeal } from '@/components/profile/seal';
 import { useReduceMotion } from '@/lib/motion';
 import { podiumTail } from '@/lib/tail';
 import type { Ranked } from '@/profile/rank';
@@ -65,9 +66,12 @@ export function Podium({ top, width, me }: Props) {
               <Face name={person.name} url={person.id === me.id ? me.url : null} size={size - 6} />
             </View>
             <View style={styles.words}>
-              <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.15}>
-                {person.name}
-              </Text>
+              <View style={styles.days}>
+                <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.15}>
+                  {person.name}
+                </Text>
+                <VipSeal id={person.id} size={16} />
+              </View>
               <View style={styles.days}>
                 <MaterialCommunityIcons name="fire" size={15} color={modalities.meal.color} />
                 <Text style={styles.count} numberOfLines={1} maxFontSizeMultiplier={1.15}>
@@ -98,7 +102,7 @@ const useStyles = themed(({ colors }) => ({
   pet: { marginBottom: -30 },
   ring: { borderWidth: 3, backgroundColor: colors.background },
   words: { height: WORDS, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
-  name: { fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },
+  name: { flexShrink: 1, fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },
   days: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   count: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 18, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
   place: { position: 'absolute', alignItems: 'center' },

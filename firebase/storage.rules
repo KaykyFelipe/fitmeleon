@@ -26,5 +26,10 @@ service firebase.storage {
             || (request.resource.contentType.matches('video/.*') && request.resource.size < 100 * 1024 * 1024));
       allow delete: if isUser(uid);
     }
+
+    // Para excluir a conta, a pessoa acha todos os próprios arquivos, mesmo os que sobraram de um post que não saiu.
+    match /users/{uid}/{path=**} {
+      allow list: if isUser(uid);
+    }
   }
 }

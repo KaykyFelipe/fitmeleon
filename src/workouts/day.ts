@@ -83,7 +83,7 @@ function write(kind: Kind, n: number): [value: string, unit: string] {
     case 'calories':
       return [integer(n), 'kcal'];
     case 'load':
-      return n >= 1000 ? [decimal(n / 1000), 't'] : [integer(n), 'kg'];
+      return [integer(n), 'kg'];
     case 'time':
       return n < 3600 ? [integer(n / 60), 'min'] : [formatHours(n), ''];
     case 'distance':

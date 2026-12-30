@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Pressable } from '@/components/pressable';
+import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { timeAgo, type Comment, type Post } from '@/feed/post';
@@ -53,8 +54,9 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
         <View style={styles.head}>
           <Text style={styles.name} numberOfLines={1}>
             {comment.name}
-            <Text style={styles.time}> · {timeAgo(comment.at, at)}</Text>
           </Text>
+          <VipSeal id={comment.authorId} />
+          <Text style={styles.time}> · {timeAgo(comment.at, at)}</Text>
           <View style={styles.flex} />
           <Tap style={styles.more} onPress={onMenu} accessibilityLabel={`Opções do comentário de ${comment.name}`}>
             <MaterialCommunityIcons name="dots-horizontal" size={21} color={colors.textSecondary} />
@@ -101,7 +103,7 @@ const useStyles = themed(({ colors }) => ({
   /** Desce até encostar na foto de quem respondeu, que começa 12 pontos abaixo. */
   link: { flex: 1, width: 2, borderRadius: 1, marginTop: 5, marginBottom: -8, backgroundColor: colors.thread },
   content: { flex: 1, minWidth: 0 },
-  head: { flexDirection: 'row', alignItems: 'center', height: 21 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 3, height: 21 },
   name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15.5, lineHeight: 21, color: colors.text },
   time: { fontFamily: fonts.body, color: colors.textSecondary },
   more: { width: MIN_TOUCH, height: MIN_TOUCH, marginVertical: -12, marginRight: -11, alignItems: 'center', justifyContent: 'center' },

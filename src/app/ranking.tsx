@@ -1,13 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Dialog, DialogOption } from '@/components/dialog';
 import { Face } from '@/components/face';
+import { usePages } from '@/components/feed/use-pages';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { VipSeal } from '@/components/profile/seal';
 import { daysText, Podium } from '@/components/ranking/podium';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { notify } from '@/components/toast';
@@ -19,12 +22,12 @@ import type { Ranked } from '@/profile/rank';
 import { useRanking, type Circle } from '@/profile/ranking';
 import { fonts, STAGGER, themed, useTheme } from '@/theme';
 
-const TABS = ['Seguindo', 'Geral'] as const;
+const TABS = ['Geral', 'Seguindo'] as const;
 const SIDE = 16;
 const MAX = 520;
 
 /** Do quarto lugar em diante: posição, foto, nome e o número de dias. */
-function Line({ place, person, url, mine, order = 0 }: { place: number | null; person: Pick<Ranked, 'name' | 'days'>; url: string | null; mine: boolean; order?: number }) {
+function Line({ place, person, url, mine, order = 0 }: { place: number | null; person: Pick<Ranked, 'name' | 'days'> & { id?: string }; url: string | null; mine: boolean; order?: number }) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   return (
@@ -35,9 +38,12 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
         {place ?? '–'}
       </Text>
       <Face name={person.name} url={url} size={40} />
-      <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-        {person.name}
-      </Text>
+      <View style={styles.who}>
+        <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          {person.name}
+        </Text>
+        <VipSeal id={person.id} />
+      </View>
       <Text style={[styles.days, mine && styles.green]} maxFontSizeMultiplier={1.3}>
         {person.days}
       </Text>
@@ -45,16 +51,14 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
   );
 }
 
-/** Quem está há mais dias seguidos treinando. Todo mundo aparece, menos quem saiu ou desligou isso em Configurações. */
-export default function Ranking() {
-  const { colors, modalities } = useTheme();
+/** Uma das abas: o pódio e, embaixo, os outros. As duas ficam prontas, para aparecerem inteiras enquanto o dedo desliza. */
+function Page({ circle, width, active }: { circle: Circle; width: number; active: boolean }) {
+  const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const width = Math.min(useWindowDimensions().width, MAX) - SIDE * 2;
   const { user } = useAuth();
   const demo = useDemo();
   const me = useMe(user?.uid);
-  const [circle, setCircle] = useState<Circle>('Geral');
   const { list, closed, mine, joined, place, leave, again } = useRanking(user?.uid, circle);
   const [leaving, setLeaving] = useState(false);
 
@@ -67,21 +71,7 @@ export default function Ranking() {
   };
 
   return (
-    <View style={styles.screen}>
-      <ScreenHeader
-        title="Ranking" fallback="/"
-        right={
-          <View style={styles.kind}>
-            <MaterialCommunityIcons name="fire" size={18} color={modalities.meal.color} />
-            <Text style={styles.kindText} maxFontSizeMultiplier={1.2}>
-              Sequência
-            </Text>
-          </View>
-        }
-      />
-      <View style={styles.tabs}>
-        <SlidingTabs tabs={TABS} active={circle} onChange={setCircle} />
-      </View>
+    <View style={{ width }} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 28 }]} showsVerticalScrollIndicator={false}>
         {list.status === 'loading' && <ActivityIndicator style={styles.wait} color={colors.action} />}
         {list.status === 'error' && (
@@ -97,8 +87,8 @@ export default function Ranking() {
         )}
         {people.length > 0 && (
           <>
-            <Podium key={circle} top={people} width={width} me={{ id, url: me.url }} />
-            <View key={`${circle} lista`} style={styles.list}>
+            <Podium top={people} width={Math.min(width, MAX) - SIDE * 2} me={{ id, url: me.url }} />
+            <View style={styles.list}>
               {people.slice(3).map((p, i) => (
                 <Line key={p.id} place={i + 4} person={p} url={p.id === id ? me.url : null} mine={p.id === id} order={i} />
               ))}
@@ -107,7 +97,7 @@ export default function Ranking() {
         )}
         {list.status === 'ready' && joined && !listed && circle === 'Geral' && mine && mine.days > 0 && (
           <View style={styles.far}>
-            <Line place={demo ? 312 : place} person={{ name: mine.name, days: mine.days }} url={me.url} mine order={6} />
+            <Line place={demo ? 312 : place} person={{ id, name: mine.name, days: mine.days }} url={me.url} mine order={6} />
           </View>
         )}
         {joined && !demo && <TextButton label="Sair do Ranking" onPress={() => setLeaving(true)} />}
@@ -122,11 +112,52 @@ export default function Ranking() {
   );
 }
 
+/** Quem está há mais dias seguidos treinando, em Geral e Seguindo, lado a lado. Todo mundo aparece, menos quem saiu ou desligou isso em Configurações. */
+export default function Ranking() {
+  const { modalities } = useTheme();
+  const styles = useStyles();
+  const [circle, setCircle] = useState<Circle>('Geral');
+  const pages = usePages(TABS.length, (index) => setCircle(TABS[index]));
+
+  return (
+    <View style={styles.screen}>
+      <ScreenHeader
+        title="Ranking" fallback="/"
+        right={
+          <View style={styles.kind}>
+            <MaterialCommunityIcons name="fire" size={18} color={modalities.meal.color} />
+            <Text style={styles.kindText} maxFontSizeMultiplier={1.2}>
+              Sequência
+            </Text>
+          </View>
+        }
+      />
+      <View style={styles.tabs}>
+        <SlidingTabs
+          tabs={TABS} active={circle} position={pages.position}
+          onChange={(next) => {
+            pages.go(TABS.indexOf(next));
+            setCircle(next);
+          }}
+        />
+      </View>
+      <GestureDetector gesture={pages.gesture} touchAction="pan-y">
+        <Animated.View style={[styles.pages, { width: pages.width * TABS.length }, pages.slide]}>
+          {TABS.map((tab) => (
+            <Page key={tab} circle={tab} width={pages.width} active={tab === circle} />
+          ))}
+        </Animated.View>
+      </GestureDetector>
+    </View>
+  );
+}
+
 const useStyles = themed(({ colors }) => ({
-  screen: { flex: 1, backgroundColor: colors.background },
+  screen: { flex: 1, overflow: 'hidden', backgroundColor: colors.background },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 12 },
   kindText: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   tabs: { width: '100%', maxWidth: MAX, alignSelf: 'center' },
+  pages: { flex: 1, flexDirection: 'row' },
   page: { width: '100%', maxWidth: MAX, alignSelf: 'center', paddingHorizontal: SIDE, paddingTop: 12 },
   wait: { marginTop: 120 },
   message: { alignItems: 'center', gap: 12, paddingVertical: 96 },
@@ -136,7 +167,8 @@ const useStyles = themed(({ colors }) => ({
   mine: { backgroundColor: `${colors.action}1f` },
   far: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line },
   place: { width: 34, fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 23, textAlign: 'center', color: colors.textSecondary, fontVariant: ['tabular-nums'] },
-  name: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
   days: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.text, fontVariant: ['tabular-nums'] },
   green: { color: colors.action },
 }));

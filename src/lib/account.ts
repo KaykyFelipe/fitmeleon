@@ -16,7 +16,7 @@ export function passwordProblem({ current, next, again }: { current: string; nex
 }
 
 /** Onde o erro apareceu: o mesmo código do Firebase quer dizer coisas diferentes em cada tela. */
-export type AccountStep = 'entrar' | 'recuperar' | 'trocar';
+export type AccountStep = 'entrar' | 'recuperar' | 'trocar' | 'excluir';
 
 const MESSAGES: Record<string, string> = {
   'auth/invalid-email': 'E-mail inválido.',
@@ -28,6 +28,8 @@ const MESSAGES: Record<string, string> = {
   'google/configuracao': 'O login com o Google ainda não está liberado para esta versão do app. Entre com e-mail e senha.',
   'auth/popup-blocked': 'O navegador bloqueou a janela do Google. Libere os pop-ups e tente de novo.',
   'auth/user-disabled': 'Esta conta está suspensa. Fale com a gente pelo contato dos Termos de Uso.',
+  'auth/requires-recent-login': 'Por segurança, saia da conta, entre de novo e volte aqui.',
+  'auth/user-mismatch': 'Essa é outra conta. Escolha a que você usa no Fitmeleon.',
   'auth/user-token-expired': 'Sua sessão terminou. Entre de novo.',
 };
 
@@ -38,6 +40,7 @@ const WRONG_PASSWORD = ['auth/invalid-credential', 'auth/wrong-password', 'auth/
 export function authMessage(code: string | undefined, step: AccountStep, others?: string): string {
   if (code && WRONG_PASSWORD.includes(code)) {
     if (step === 'trocar') return 'A senha atual não está certa.';
+    if (step === 'excluir') return 'A senha não está certa. Nada foi apagado.';
     return others ? `E-mail ou senha incorretos. Se você já entrou com ${others}, use o mesmo botão.` : 'E-mail ou senha incorretos.';
   }
   return (code && MESSAGES[code]) || 'Não deu certo. Tente de novo.';

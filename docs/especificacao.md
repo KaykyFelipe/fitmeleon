@@ -53,7 +53,7 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 
 | Parte | Telas |
 |---|---|
-| Quem é você? | Nome e sobrenome, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
+| Quem é você? | Nome e sobrenome, nome de usuário, nascimento, sexo, por onde chegou, sequência e medalhas, comunidade |
 | Aonde quer chegar? | Objetivo, silhueta (dá para pular), altura (dá para não informar), peso, meta, ritmo, projeção |
 | Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e tempo de treino, lugar, dia a dia |
 | E no prato? | Refeições; estilo, restrições e alergias |
@@ -122,7 +122,7 @@ O desenho está em `docs/desenhos/menu-lateral.html`.
 
 ### Ranking
 O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias seguidos de treino.
-- **Abas:** Seguindo e Geral. Abre em Geral. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
+- **Abas:** Geral e Seguindo, lado a lado. Deslizar para os lados ou tocar no nome troca de aba, e a barrinha acompanha o dedo. Abre em Geral. Nesta tela, o gesto de voltar do iPhone sai só da borda. Seguindo mostra quem a pessoa segue e ela mesma, e fica quase vazia até existir o botão de seguir.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
 - **Entrar e sair:** todo mundo com uma sequência entra sozinho. Na primeira vez, um aviso diz "Você está no Ranking", com o botão Mudar. A chave **Aparecer no Ranking**, em Configurações → Privacidade, começa ligada. Desligar, ou tocar em Sair do Ranking, apaga na hora, e a pessoa não volta sozinha, nem em outro celular. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
@@ -179,17 +179,26 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app e Sair da conta, que pergunta antes. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados**, a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
-- **Nome de usuário:** entra junto com seguir pessoas.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
 - **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
 
-**Nome público:** o nome do onboarding é privado. O perfil público só é criado quando a pessoa salva em Editar perfil, com o primeiro nome como sugestão. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
+**Nome de usuário (@):** um por pessoa, de 3 a 20 letras sem acento, números, ponto e _. No cadastro, vem logo depois do nome, já preenchido com um que está livre. Enquanto a pessoa digita, o app diz se está livre; se já tem dono, mostra três opções que estão, e não deixa continuar. Sem internet, ela segue, e a resposta vem ao salvar. Em Editar perfil dá para trocar, e o antigo fica livre na hora. Palavras que fariam alguém se passar pelo app, como "suporte", são reservadas.
+
+**Editar perfil:** só o que os outros veem e a Conta privada. A foto pequena fica no alto, com o nome e Trocar foto ao lado, e a cauda do camaleão desce dela ligando as linhas Nome, Usuário, Bio e Conta privada. Cada linha se edita ali mesmo, e Salvar fica no alto. Se o @ já tem dono, a linha avisa e mostra três livres. A bio cabe 300 letras e 8 linhas: o campo começa com três e cresce a cada Enter, empurrando o resto. No Perfil, a bio aparece com até três linhas e "ver mais".
+
+**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
+
+**Selo de VIP:** um selo azul com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking. Vem do campo `vip` do perfil: ligar ou desligar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar o selo. Enquanto não há venda do VIP, o dono do projeto liga à mão no console do Firebase (Firestore, `users/{uid}`, campo `vip` do tipo booleano, `true`).
+
+**Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
+
+**Nome público:** o nome completo do cadastro é privado. O perfil público nasce com o @ escolhido e o primeiro nome, e muda em Editar perfil. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -201,7 +210,7 @@ Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor 
 - **Entrar e voltar:** o cartão tocado cresce até virar a tela do tipo, que abre em Hoje. Para voltar, arrastar a tela da esquerda para a direita, de qualquer ponto dela, inclusive por cima das fichas: a tela segue o dedo, com a página já pronta por baixo, e volta sozinha depois de um terço da largura ou com um puxão rápido. Também voltam o botão Treinos e o voltar do Android. A tela do tipo não tem botão no canto para isso. Sair para uma ficha ou para um treino e voltar continua no mesmo tipo.
 - **Último tipo:** fica salvo no banco (`private/settings`) e no aparelho, e vale o mais novo. Serve para o desempate da página e para a cor inicial do Novo post.
 
-**Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento.
+**Mais esportes.** Embaixo dos quatro cartões, um botão abre os outros 17: Futebol, Vôlei, Basquete, Handebol, Tênis, Tênis de mesa, Badminton, Muay thai, Boxe, Judô, Caratê, Natação, Surfe, Remo, Ioga, Skate e Dança. São cartões em três colunas, com nome e manequim, que cabem na tela sem rolar em um celular comum. A lupa abre a busca pelo nome, que ignora acento. Na tela do esporte, o manequim faz o gesto inteiro, com 48 a 96 quadros por volta, conforme a duração dele.
 
 Cada esporte tem a própria cor e o próprio boneco, fazendo um gesto dele. A tela do esporte tem só o básico: o boneco no lugar onde se joga (quadra, ringue, tatame ou água), um número grande, uma lista curta e os botões **Salvar** e **Postar**. Não há ficha, cronômetro, GPS nem gráfico próprio.
 
@@ -405,6 +414,8 @@ A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde
 | Cartão | A ficha do app, inclinada |
 | Moldura | Contorno em neon em volta da foto, com os números embaixo |
 
+- **Nome ou Ícone:** nos oito modelos, a pessoa escolhe entre a logo escrita e só o ícone do app, o rosto no halter. Abre em Nome.
+- **Logo:** a de neon, em todos. No Resumo e no Cartão ela fica em uma faixa escura, embaixo.
 - **Letra branca ou preta:** botão "Aa", na Lista, no Limpo e nos Números. Os outros têm fundo ou cor próprios.
 - **Salvar** guarda na galeria. O app pede só para salvar, nunca para ver as fotos. **Compartilhar** abre a lista de apps do celular. Nada é postado sozinho.
 - **Sem percurso:** a corrida usa o desenho do esporte no lugar.
@@ -415,7 +426,7 @@ A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde
 - **Período:** botão no canto do alto, com 4 semanas, 12 semanas ou 12 meses e a data em que cada um começa. Muda a tela toda, menos O que treinar e a Evolução por exercício. Semanas de segunda a domingo e meses do calendário, sempre contando os atuais.
 - **Tempo de treino:** o total do período, em quantos dias, e quanto mudou sobre o período anterior. Enquanto não dá para comparar, mostra a média por semana, que conta a partir do primeiro treino da pessoa.
 - **Doze colunas:** semanas ou meses, empilhados por esporte, em horas. Em 4 semanas, as oito primeiras são de antes do período e ficam apagadas. De baixo para cima: Musculação, Crossfit, Corrida e Casa, para o roxo e o azul não se encostarem. Tocar numa coluna mostra o tempo dela e de cada esporte; tocar de novo volta ao total.
-- **Cartão por esporte:** a medida dele (toneladas, quilômetros, WODs ou minutos), quanto mudou e o caminho das 12 colunas. Tocar mostra só ele no número e no gráfico; "Ver todos" volta. Só aparece o esporte treinado no período ou no anterior. Quem só pedala vê os quilômetros da bicicleta; para quem também corre ou caminha, a pedalada fica fora da soma.
+- **Cartão por esporte:** a medida dele (quilos, quilômetros, WODs ou minutos), quanto mudou e o caminho das 12 colunas. Tocar mostra só ele no número e no gráfico; "Ver todos" volta. Só aparece o esporte treinado no período ou no anterior. Quem só pedala vê os quilômetros da bicicleta; para quem também corre ou caminha, a pedalada fica fora da soma.
 - **Comparação:** o período anterior para no mesmo dia da semana (ou do ano) que hoje, para a semana pela metade não ser comparada com uma inteira. Só aparece quando o histórico cobre os dois períodos; antes disso, a tela diz quanto falta. Distância e carga aparecem em porcentagem; o resto, e o que sairia de quase nada, em diferença. Sem verde nem vermelho: treinar menos pode ser o plano.
 - **Recordes:** maior carga de cada exercício (ou repetições, sem carga), a mais longa de cada tipo (corrida, caminhada, pedalada, trilha e corrida em trilha) e WOD marcado como recorde, se batidos no período. Mostra o ganho sobre a marca de antes. A primeira vez não conta. A conta é feita na hora, como na página do exercício.
 - **Músculos:** em quantas séries de musculação cada músculo trabalhou no período, como principal ou ajudando, no corpo e em barras. Diz também quais ficaram sem série. Tocar num músculo leva aos exercícios dele. É um retrato do que foi feito, não uma recomendação.
@@ -487,7 +498,7 @@ A semana vai de segunda a domingo, no fuso da pessoa. O gráfico tem 12 pontos, 
 | Modalidade | Três números | Medida do gráfico |
 |---|---|---|
 | Corrida | Distância a pé, tempo, elevação | km a pé |
-| Musculação | Volume, tempo, séries | toneladas |
+| Musculação | Volume, tempo, séries | quilos |
 | Crossfit | WODs, tempo, recordes | WODs |
 | Casa | Treinos, tempo, calorias | minutos |
 | Esportes | Vezes, tempo, quantos esportes diferentes | minutos |
@@ -671,6 +682,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/stats/current` | sequência, dias seguidos, recorde, totais das 12 semanas | o dono e quem pode ver o perfil | só o servidor |
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
+| `usernames/{nome}` | de quem é o @ (`uid`) e desde quando. O id é o próprio @, e por isso não há dois iguais | qualquer um, um de cada vez, para o cadastro saber se está livre | o dono, junto com o perfil |
 | `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
@@ -763,7 +775,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Não usar dado de saúde em anúncios | Apple 5.1.3 e Google | Nenhuma ferramenta de anúncio recebe esses dados |
 | Não publicar dado de saúde sem consentimento | Google | Importar nunca publica |
 | Justificar cada dado do Health Connect | Google | Não se aplica à primeira versão, que não pede nenhum. Se ele voltar, pedir só o que uma tela usa |
-| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Excluir a conta, quando existir, precisa também avisar a Apple (revogar o acesso) |
+| Outro login que proteja o e-mail, se houver Google | Apple 4.8 | Entrar com a Apple está pronto no código. No iPhone publicado, os dois botões aparecem juntos ou nenhum aparece. Antes de ligar o da Apple, Excluir conta precisa também avisar a Apple (revogar o acesso) |
 | Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 

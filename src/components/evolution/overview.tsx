@@ -72,7 +72,7 @@ export function Overview({ activities, period }: { activities: Activity[]; perio
         <Text style={styles.label}>{label}</Text>
         <View style={styles.hero}>
           {touched || modality ? (
-            <Measure text={value} unitSize={20} style={styles.value} />
+            <Measure text={value} unitSize={20} style={[styles.value, value.length > 7 && styles.long]} />
           ) : (
             // Conta em minutos: em horas, o número inteiro pularia de uma em uma.
             <CountUp to={Math.round(data.total * 60)} format={(n) => data.format(n / 60)} style={styles.value} />
@@ -141,6 +141,8 @@ const useStyles = themed(({ colors }) => ({
   /** Cabe o número com e sem unidade: trocar de esporte não empurra o gráfico. */
   hero: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 70 },
   value: { flexShrink: 1, fontFamily: fonts.title, fontSize: 54, lineHeight: 60, letterSpacing: -1.5, color: colors.text },
+  /** "39.600 kg", ao lado da mudança, em um celular estreito. */
+  long: { fontSize: 40 },
   side: { flexShrink: 1, minWidth: 96, gap: 3 },
   small: { fontFamily: fonts.bodyMedium, fontSize: 12, lineHeight: 16, color: colors.textSecondary },
   chart: { marginTop: 6 },

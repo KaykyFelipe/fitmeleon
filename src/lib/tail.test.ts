@@ -15,6 +15,15 @@ test('sem espaço para enrolar, ela para no último item', () => {
   assert.ok(menuTail(56, 126, [206, 279], 0).endsWith('56 279'));
 });
 
+test('a cauda pequena balança menos e se enrola logo abaixo do último item', () => {
+  const d = menuTail(52, 71, [111, 157], 17, { sway: 11, drop: 12 });
+  const all = spots(d);
+  for (let i = 0; i < all.length; i += 2) {
+    assert.ok(all[i] >= 40.9 && all[i] <= 86.1, `x ${all[i]}`);
+    assert.ok(all[i + 1] <= 157 + 12 + 34.1, `y ${all[i + 1]}`);
+  }
+});
+
 test('o enrolado do menu não sai pela esquerda da linha', () => {
   const d = menuTail(56, 126, [206], 58);
   const curl = spots(d.slice(d.lastIndexOf('C')).split('L').slice(1).join(' '));

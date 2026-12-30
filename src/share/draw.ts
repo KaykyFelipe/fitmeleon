@@ -1,11 +1,11 @@
-import { Skia, TileMode, vec, FillType, type SkPicture } from '@shopify/react-native-skia';
+import { ClipOp, Skia, TileMode, vec, FillType, type SkPicture } from '@shopify/react-native-skia';
 
 import { EAR } from '@/components/neon/folder';
 import { mix, MODALITY_COLORS, SPORT_COLORS, type WorkoutModality } from '@/theme';
 import type { Side } from '@/workouts/muscles';
 import { createBrush, inkOf, pathOf, type Block, type Brush, type Ink } from './brush';
 import { parts, type ShareContent, type ShareModel } from './content';
-import type { Kit } from './kit';
+import type { Kit, Mark } from './kit';
 
 /**
  * Os oito modelos de Compartilhar treino. O mesmo desenho aparece na tela e sai na imagem: nada depende da foto de trás.
@@ -30,6 +30,9 @@ type Size = { width: number; height: number };
 type Job = { brush: Brush; content: ShareContent; kit: Kit; color: string; ink: Ink };
 
 const BLEED = 60;
+/** Em papel branco ou colorido, a logo de neon fica em uma faixa escura, embaixo: o brilho dela só aparece no escuro. */
+const NIGHT = '#0b0c0d';
+const FOOT = 142;
 /** Distância até a base do quadro. O Instagram cobre o que fica mais embaixo com os botões dele. */
 const BOTTOM: Record<Exclude<ShareModel, 'frame'>, number> = { list: 360, clean: 350, band: 360, summary: 350, neon: 330, numbers: 340, card: 360 };
 
@@ -70,6 +73,16 @@ function routeDots(shape: string[]) {
   return { start: points(shape[0])[0], end: last[last.length - 1] };
 }
 
+/** A faixa da logo, no pé do papel. Passa um ponto da borda, para a cor dele não aparecer em volta. */
+function foot({ canvas, box, fill, mark, logo, logoHeight }: Brush, width: number, height: number, radius: number) {
+  canvas.save();
+  canvas.clipRect(Skia.XYWHRect(-2, height - FOOT, width + 4, FOOT + 4), ClipOp.Intersect, true);
+  canvas.drawRRect(box(-1, -1, width + 2, height + 2, radius + 1), fill(NIGHT));
+  canvas.restore();
+  const size = mark === 'icon' ? 490 : 560;
+  logo((width - size) / 2, height - (FOOT + logoHeight(size)) / 2, size);
+}
+
 /** Os números lado a lado, com o nome embaixo. Encolhem juntos para caber em `room`. */
 function numbersRow({ brush, content }: Job, middle: number, y: number, room: number, size: number, gap: number): number {
   const { numbers } = content;
@@ -96,8 +109,8 @@ function list({ brush, content, ink }: Job): Size {
   const width = 540;
   const color = inkOf(ink);
   const shadow = ink === 'white';
-  brush.logo(ink, 0, 0, width, { shadow });
-  let y = brush.logoHeight(ink, width) + 16;
+  brush.logo(0, 0, width, { shadow, light: !shadow });
+  let y = brush.logoHeight(width) + 16;
   // Resultado de WOD escrito por extenso pede mais largura que a logo, até o limite do quadro.
   const room = 760;
   for (const [name, value] of content.lines) {
@@ -156,8 +169,8 @@ function clean({ brush, content, ink }: Job): Size {
     y += height;
   }
   y += 66;
-  brush.logo(ink, middle - 310, y, 620, { shadow });
-  return { width, height: y + brush.logoHeight(ink, 620) };
+  brush.logo(middle - 310, y, 620, { shadow, light: !shadow });
+  return { width, height: y + brush.logoHeight(620) };
 }
 
 function band({ brush, content, color }: Job): Size {
@@ -167,7 +180,7 @@ function band({ brush, content, color }: Job): Size {
   const logo = 460;
   const { numbers } = content;
   const top = 42;
-  const head = brush.logoHeight('white', logo);
+  const head = brush.logoHeight(logo);
   const wanted = numbers.length < 3 ? 120 : 104;
   const gap = numbers.length < 3 ? 120 : 44;
   const columns = (size: number) =>
@@ -182,8 +195,8 @@ function band({ brush, content, color }: Job): Size {
   const height = numbers.length > 0 ? rowTop + shown[0].value.height + 14 + shown[0].label.height + 44 : top * 2 + head;
 
   brush.canvas.drawRRect(brush.box(0, 0, width, height, 44), brush.fill('#0b0c0d', 0.78));
-  brush.logo('white', side, top, logo);
-  const name = brush.fitted(content.title, { ...LABEL, size: 36, color: '#ffffff' }, inner - logo - 38 - 36, 0.86);
+  brush.logo(side, top, logo, { left: true });
+  const name = brush.fitted(content.title, { ...LABEL, size: 36, color: '#ffffff' }, inner - brush.logoWidth(logo) - 38 - 36, 0.86);
   const right = width - side - name.width;
   name.paint(right, top + (head - name.height) / 2);
   brush.canvas.drawCircle(right - 28, top + head / 2, 10, brush.fill(color));
@@ -242,14 +255,14 @@ function summary({ brush, content, color }: Job): Size {
     jobs.push(() => rest.paint(side, restY));
     y = restY + rest.height;
   }
-  const logoY = y + 40;
-  const height = logoY + brush.logoHeight('black', 500) + 46;
+  const footY = y + 34;
+  const height = footY + FOOT;
 
   const paper = brush.box(0, 0, width, height, 40);
   brush.at(0, 18, 1, () => brush.canvas.drawRRect(paper, brush.blurred(brush.fill('#000000', 0.32), 25)));
   brush.canvas.drawRRect(paper, brush.fill('#ffffff'));
   for (const job of jobs) job();
-  brush.logo('black', side, logoY, 500);
+  foot(brush, width, height, 40);
   return { width, height };
 }
 
@@ -318,8 +331,8 @@ function neon(job: Job): Size {
     }
   } else y += numbersRow(job, middle, y, width, 112, content.modality === 'run' ? 62 : 80);
   y += 56;
-  brush.logo('neon', middle - 350, y, 700, { shadow: true });
-  return { width, height: y + brush.logoHeight('neon', 700) };
+  brush.logo(middle - 350, y, 700, { shadow: true });
+  return { width, height: y + brush.logoHeight(700) };
 }
 
 function numbers({ brush, content, color, ink }: Job): Size {
@@ -343,8 +356,8 @@ function numbers({ brush, content, color, ink }: Job): Size {
   });
   if (y > top) brush.tube([pathOf(`M7 ${top + 8}V${y - 8}`)], color, 13);
   y += 64;
-  brush.logo(ink, 0, y, 640, { shadow });
-  return { width, height: y + brush.logoHeight(ink, 640) };
+  brush.logo(0, y, 640, { shadow, light: !shadow, left: true });
+  return { width, height: y + brush.logoHeight(640) };
 }
 
 function card({ brush, content, color }: Job): Size {
@@ -396,6 +409,7 @@ function card({ brush, content, color }: Job): Size {
     });
     canvas.restore();
   });
+  foot(brush, W, H, 52);
   brush.fitted(content.title, { ...LABEL, size: 46, color: dark }, inner, 0.8).paint(side, 46);
   const spread = numbers.length < 3 ? gap : (inner - total(shown)) / (numbers.length - 1);
   let x = side;
@@ -404,7 +418,6 @@ function card({ brush, content, color }: Job): Size {
     c.label.paint(x, 150 + c.value.height + 12);
     x += c.width + spread;
   }
-  brush.logo('black', side, H - 52 - brush.logoHeight('black', 590), 590, { only: dark });
   canvas.restore();
   return { width, height };
 }
@@ -415,7 +428,7 @@ function frame(job: Job): Size {
   const h = 1290;
   const r = 90;
   const middle = w / 2;
-  const open = 345;
+  const open = brush.mark === 'icon' ? 158 : 345;
   const title = brush.fitted(content.title, { ...LABEL, size: 48, color: '#ffffff', shadow: true }, 660, 0.8);
   const gap = Math.max(180, title.width / 2 + 56);
   brush.tube(
@@ -426,7 +439,7 @@ function frame(job: Job): Size {
     color,
     15,
   );
-  brush.logo('neon', middle - 310, -brush.logoHeight('neon', 620) / 2, 620, { shadow: true });
+  brush.logo(middle - 310, -brush.logoHeight(620) / 2, 620, { shadow: true });
   centered(title, middle, h - title.height / 2);
   const size = { run: 112, gym: 128, crossfit: 168, home: 128, sport: 128 }[content.modality];
   const space = { run: 46, gym: 84, crossfit: 110, home: 84, sport: 84 }[content.modality];
@@ -440,11 +453,11 @@ const MODELS: Record<ShareModel, (job: Job) => Size> = { list, clean, band, summ
 /** De que lado o manequim aparece no modelo Neon. Sem músculo conhecido, entra o traço do esporte. */
 export const sidesOf = (modality: WorkoutModality, muscles: number): Side[] => (muscles === 0 ? [] : modality === 'gym' ? ['front', 'back'] : modality === 'home' ? ['front'] : []);
 
-export function drawModel(model: ShareModel, content: ShareContent, ink: Ink, kit: Kit): Drawn {
+export function drawModel(model: ShareModel, content: ShareContent, ink: Ink, kit: Kit, mark: Mark): Drawn {
   const recorder = Skia.PictureRecorder();
   const canvas = recorder.beginRecording(Skia.XYWHRect(-FRAME.width, -FRAME.height, FRAME.width * 3, FRAME.height * 3));
   const color = content.sport ? SPORT_COLORS.dark[content.sport] : MODALITY_COLORS.dark[content.modality];
-  const { width, height } = MODELS[model]({ brush: createBrush(canvas, kit), content, kit, color, ink });
+  const { width, height } = MODELS[model]({ brush: createBrush(canvas, kit, mark), content, kit, color, ink });
   const picture = recorder.finishRecordingAsPicture();
   const bleed = model === 'neon' || model === 'frame' ? BLEED * 1.5 : BLEED;
   return {

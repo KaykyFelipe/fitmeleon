@@ -92,6 +92,13 @@ function useChoice(uid: string | undefined): Choice | undefined {
 /** Quem acabou de pedir para sair: o que apagou pode chegar antes da escolha, e nesse meio-tempo nada pode ser publicado de novo. */
 const gone = new Set<string>();
 
+/** Enquanto a conta é excluída, nada volta para o Ranking. Devolve como desfazer, se a exclusão falhar. */
+export function silenceRanking(uid: string): () => void {
+  if (gone.has(uid)) return () => {};
+  gone.add(uid);
+  return () => void gone.delete(uid);
+}
+
 /** Sai do Ranking: a escolha e o que estava publicado mudam juntos. */
 async function leaveRanking(uid: string) {
   const batch = writeBatch(firebase().db);

@@ -51,7 +51,7 @@ test('barras: tempo de todas em horas, ou a medida da modalidade', () => {
   assert.equal(km.top, 30);
   // 23 dias são pouco mais de três semanas: a semana que corre não conta inteira.
   assert.equal(Math.round(km.perWeek * 100) / 100, 7.61);
-  assert.equal(barsOf(list, period, 'gym').format(1), '1 t');
+  assert.equal(barsOf(list, period, 'gym').format(9551), '9.551 kg');
   // Quem começou há 14 dias divide por duas semanas; quem começou hoje, por uma.
   assert.equal(barsOf([run(0, 8), run(13, 12)], period, 'run').perWeek, 10);
   assert.equal(barsOf([run(0, 8)], period, 'run').perWeek, 8);

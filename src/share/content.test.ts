@@ -72,7 +72,7 @@ test('Resumo: linha de números e uma linha por quilômetro', () => {
 
 test('Resumo dos outros esportes', () => {
   const gym = of({ modality: 'gym', volumeKg: 8460, sets: 18, durationS: 3720, exercises: [{ name: 'Remada curvada', sets: 4, reps: 10 }] });
-  assert.equal(gym.summary, '8,5 t · 1h02 · 18 séries');
+  assert.equal(gym.summary, '8.460 kg · 1h02 · 18 séries');
   assert.deepEqual(gym.rows, [['Remada curvada', '4 × 10']]);
   const wod = of({ modality: 'crossfit', wod: { format: 'For Time', result: '8:42', rx: true }, moves: ['45 Thruster 40 kg', 'Corrida'] });
   assert.equal(wod.summary, '8:42 · For Time RX');

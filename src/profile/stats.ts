@@ -51,7 +51,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
       ];
     case 'gym':
       return [
-        { label: 'Volume', value: `${decimal(total(week, volumeKg) / 1000)} t` },
+        { label: 'Volume', value: `${integer(total(week, volumeKg))} kg` },
         time,
         { label: 'Séries', value: integer(total(week, (a) => countSeries(a.sets))) },
       ];
@@ -78,7 +78,7 @@ export function weekNumbers(activities: Activity[], modality: WorkoutModality, n
 
 export const CHART: Record<WorkoutModality, { unit: string; measure: (list: Activity[]) => number }> = {
   run: { unit: 'km', measure: (l) => total(l, footMeters) / 1000 },
-  gym: { unit: 't', measure: (l) => total(l, volumeKg) / 1000 },
+  gym: { unit: 'kg', measure: (l) => total(l, volumeKg) },
   crossfit: { unit: 'WODs', measure: (l) => l.length },
   home: { unit: 'min', measure: (l) => total(l, (a) => a.durationS) / 60 },
   sport: { unit: 'min', measure: (l) => total(l, (a) => a.durationS) / 60 },

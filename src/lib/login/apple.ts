@@ -6,4 +6,7 @@ export const apple: Login = {
   signIn: async () => {
     throw new LoginError('apple/falhou');
   },
+  prove: async () => {
+    throw new LoginError('apple/falhou');
+  },
 };

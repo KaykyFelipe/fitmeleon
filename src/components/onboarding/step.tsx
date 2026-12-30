@@ -32,6 +32,8 @@ type Props = {
   children?: ReactNode;
   /** Texto do botão principal. Sem ele, a tela desenha o próprio rodapé. */
   cta?: string;
+  /** Falta alguma coisa que só esta tela sabe, como a resposta do servidor. */
+  waiting?: boolean;
   onCta?: () => void;
   skip?: { label: string; onPress: () => void };
   footer?: ReactNode;
@@ -40,7 +42,7 @@ type Props = {
 };
 
 /** Moldura de toda pergunta: frase curta, título, conteúdo em cascata e botão embaixo. */
-export function Step({ eyebrow, title, underline = false, children, cta, onCta, skip, footer, scroll = true }: Props) {
+export function Step({ eyebrow, title, underline = false, children, cta, waiting = false, onCta, skip, footer, scroll = true }: Props) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { next, color, canContinue } = useStep();
@@ -74,7 +76,7 @@ export function Step({ eyebrow, title, underline = false, children, cta, onCta, 
       </ScrollView>
       <Reveal index={5} style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         {footer}
-        {cta && <Cta label={cta} color={color} disabled={!canContinue} onPress={onCta ?? (() => next())} />}
+        {cta && <Cta label={cta} color={color} disabled={!canContinue || waiting} onPress={onCta ?? (() => next())} />}
         {skip && <TextButton label={skip.label} onPress={skip.onPress} />}
       </Reveal>
     </KeyboardAvoidingView>

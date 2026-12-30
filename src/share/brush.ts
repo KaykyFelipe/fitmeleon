@@ -5,7 +5,7 @@ import {
 
 import { mix } from '@/theme';
 import { FLESH } from '@/components/workouts/body-map';
-import type { BodyArt, Face, Kit, Logo } from './kit';
+import type { BodyArt, Face, Kit, Mark } from './kit';
 
 /** As ferramentas de desenho dos modelos. As medidas são de um quadro de 1080 de largura. */
 
@@ -32,9 +32,18 @@ const SHADOWS = [
   { y: 1, sigma: 1.5, alpha: 0.6 },
 ];
 
+/**
+ * O desenho de cada marca, sem o brilho, e quanto ele passa em volta: a imagem tem os dois. `x` e `y`: onde o desenho começa na imagem.
+ * `part`: o ícone é alto, e ocupa só esta parte da largura que o nome teria.
+ */
+const MARKS: Record<Mark, { x: number; y: number; width: number; height: number; sheet: [number, number]; part: number }> = {
+  name: { x: 30, y: 30, width: 2000, height: 273, sheet: [2060, 333], part: 1 },
+  icon: { x: 24, y: 91, width: 288, height: 160, sheet: [336, 336], part: 0.36 },
+};
+
 export const inkOf = (ink: Ink) => HEX[ink];
 
-export function createBrush(canvas: SkCanvas, kit: Kit) {
+export function createBrush(canvas: SkCanvas, kit: Kit, mark: Mark) {
   const fontsBySize = new Map<string, SkFont>();
   const fontOf = (face: Face, size: number) => {
     const key = `${face}/${size}`;
@@ -146,14 +155,17 @@ export function createBrush(canvas: SkCanvas, kit: Kit) {
   const picture = (source: SkImage, x: number, y: number, width: number, height: number, paint: SkPaint) =>
     canvas.drawImageRectOptions(source, Skia.XYWHRect(0, 0, source.width(), source.height()), Skia.XYWHRect(x, y, width, height), FilterMode.Linear, MipmapMode.Linear, paint);
 
-  const logoHeight = (name: Logo, width: number) => (width * kit.logos[name].height()) / kit.logos[name].width();
-  /** `only` pinta a logo inteira de uma cor. */
-  function logo(name: Logo, x: number, y: number, width: number, { shadow = false, only }: { shadow?: boolean; only?: string } = {}) {
+  const drawing = MARKS[mark];
+  const logoWidth = (width: number) => width * drawing.part;
+  const logoHeight = (width: number) => (logoWidth(width) * drawing.height) / drawing.width;
+  /** A marca de neon. `width` é a do nome escrito; o ícone fica no meio dela ou, com `left`, no começo. `shadow`: escurece em volta, para ler em cima de qualquer foto. `light`: vai em cima do claro. */
+  function logo(x: number, y: number, width: number, { shadow = false, left = false, light = false }: { shadow?: boolean; left?: boolean; light?: boolean } = {}) {
     const paint = Skia.Paint();
     paint.setAntiAlias(true);
-    if (shadow) paint.setImageFilter(Skia.ImageFilter.MakeDropShadow(0, 2, 4, 4, Skia.Color('rgba(0, 0, 0, 0.6)'), null));
-    if (only) paint.setColorFilter(Skia.ColorFilter.MakeBlend(Skia.Color(only), BlendMode.SrcIn));
-    picture(kit.logos[name], x, y, width, logoHeight(name, width), paint);
+    if (shadow) paint.setImageFilter(Skia.ImageFilter.MakeDropShadow(0, 2, 5, 5, Skia.Color('rgba(0, 0, 0, 0.6)'), null));
+    const scale = logoWidth(width) / drawing.width;
+    const start = left ? x : x + (width - logoWidth(width)) / 2;
+    picture(kit.logos[light && mark === 'icon' ? 'iconOnLight' : mark], start - drawing.x * scale, y - drawing.y * scale, drawing.sheet[0] * scale, drawing.sheet[1] * scale, paint);
   }
 
   /** Tubo de neon: sombra, halo largo, halo curto, vidro na cor e miolo quase branco. */
@@ -203,7 +215,7 @@ export function createBrush(canvas: SkCanvas, kit: Kit) {
     canvas.restore();
   };
 
-  return { canvas, text, fitted, figure, sizeFor, at, logo, logoHeight, tube, trace, body, box, clipped, fill, stroke, blurred };
+  return { canvas, text, fitted, figure, sizeFor, at, mark, logo, logoWidth, logoHeight, tube, trace, body, box, clipped, fill, stroke, blurred };
 }
 export type Brush = ReturnType<typeof createBrush>;
 

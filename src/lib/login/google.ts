@@ -1,4 +1,4 @@
-import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
+import { GoogleAuthProvider, reauthenticateWithPopup, signInWithPopup } from 'firebase/auth';
 
 import { codeOf, isCancelled } from '@/lib/account';
 import type { Login } from './types';
@@ -15,6 +15,15 @@ export const google: Login = {
     } catch (e) {
       if (!isCancelled(codeOf(e))) throw e;
       return null;
+    }
+  },
+  prove: async (user) => {
+    try {
+      await reauthenticateWithPopup(user, new GoogleAuthProvider());
+      return true;
+    } catch (e) {
+      if (!isCancelled(codeOf(e))) throw e;
+      return false;
     }
   },
 };

@@ -7,14 +7,17 @@ import type { Muscle, Side } from '@/workouts/muscles';
 /** As fontes, as logos e o manequim que o desenho usa. */
 
 export type Face = 'title' | 'titleMedium' | 'bodySemiBold' | 'bodyMedium';
-export type Logo = 'white' | 'black' | 'neon';
+/** Como a marca aparece: o nome escrito ou só o ícone. */
+export type Mark = 'name' | 'icon';
 export type BodyArt = { shape: SkImage; relief: SkImage; lit: { image: SkImage; level: number }[] };
-export type Kit = { faces: Record<Face, SkTypeface>; logos: Record<Logo, SkImage>; body: Partial<Record<Side, BodyArt>> };
+export type Kit = { faces: Record<Face, SkTypeface>; logos: Record<Mark | 'iconOnLight', SkImage>; body: Partial<Record<Side, BodyArt>> };
 
-const LOGOS: Record<Logo, number> = {
-  white: require('@/assets/brand/fitmeleon-logotipo-branco.png'),
-  black: require('@/assets/brand/fitmeleon-logotipo.png'),
-  neon: require('@/assets/brand/fitmeleon-logotipo-neon.png'),
+/** As de neon: a do alto do Início e a do ícone do app. */
+const LOGOS: Record<Mark | 'iconOnLight', number> = {
+  name: require('@/assets/brand/fitmeleon-logotipo-neon.png'),
+  icon: require('@/assets/brand/fitmeleon-halter.png'),
+  // As anilhas brancas sumiriam no claro.
+  iconOnLight: require('@/assets/brand/fitmeleon-halter-claro.png'),
 };
 
 const must = <T>(value: T | null): T => {
@@ -27,10 +30,10 @@ const face = async (name: Face) => must(await loadData(fontAssets[fonts[name]], 
 let base: Promise<Pick<Kit, 'faces' | 'logos'>> | null = null;
 
 async function loadBase() {
-  const [title, titleMedium, bodySemiBold, bodyMedium, white, black, neon] = await Promise.all([
-    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGOS.white), image(LOGOS.black), image(LOGOS.neon),
+  const [title, titleMedium, bodySemiBold, bodyMedium, name, icon, iconOnLight] = await Promise.all([
+    face('title'), face('titleMedium'), face('bodySemiBold'), face('bodyMedium'), image(LOGOS.name), image(LOGOS.icon), image(LOGOS.iconOnLight),
   ]);
-  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logos: { white, black, neon } };
+  return { faces: { title, titleMedium, bodySemiBold, bodyMedium }, logos: { name, icon, iconOnLight } };
 }
 
 async function loadBody(side: Side, muscles: Map<Muscle, number>): Promise<BodyArt> {

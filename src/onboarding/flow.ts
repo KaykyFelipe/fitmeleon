@@ -2,8 +2,9 @@
 
 import type { Asked } from '@/lib/steps/types';
 import { formatNumber } from '../lib/format.ts';
+import { usernameProblem } from '../profile/username.ts';
 
-export type Sex = 'masculino' | 'feminino' | 'nao_dizer';
+export type Sex = 'masculino' | 'feminino' | 'outro' | 'nao_dizer';
 export type Goal = 'perder' | 'ganhar' | 'recomposicao' | 'manter' | 'nao_sei';
 export type Modality = 'gym' | 'run' | 'crossfit' | 'home';
 export type Level = 'iniciante' | 'intermediario' | 'avancado';
@@ -12,6 +13,8 @@ export type BirthDate = { day: number; month: number; year: number };
 
 export type Answers = {
   name: string;
+  /** O @, sem o @. */
+  username: string;
   birth: BirthDate;
   sex: Sex | null;
   source: string | null;
@@ -48,6 +51,7 @@ export type Answers = {
 
 export const EMPTY_ANSWERS: Answers = {
   name: '',
+  username: '',
   birth: { day: 15, month: 6, year: 2000 },
   sex: null,
   source: null,
@@ -76,7 +80,7 @@ export const EMPTY_ANSWERS: Answers = {
 };
 
 const ALL_STEPS = [
-  'cap-comeco', 'nome', 'aniversario', 'sexo', 'origem', 'sequencia', 'comunidade',
+  'cap-comeco', 'nome', 'usuario', 'aniversario', 'sexo', 'origem', 'sequencia', 'comunidade',
   'cap-objetivo', 'objetivo', 'biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao',
   'cap-treino', 'modalidades', 'experiencia', 'musculos', 'rotina', 'local', 'dia-a-dia',
   'cap-prato', 'refeicoes', 'alimentacao',
@@ -219,6 +223,7 @@ export function toggle<T>(list: T[], item: T, max = Infinity): T[] {
 export function canContinue(step: StepId, a: Answers, today: Date): boolean {
   switch (step) {
     case 'nome': return isFullName(a.name);
+    case 'usuario': return usernameProblem(a.username) === null;
     case 'aniversario': return ageOn(a.birth, today) >= MIN_AGE;
     case 'sexo': return a.sex !== null;
     case 'origem': return a.source !== null;

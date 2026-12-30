@@ -17,19 +17,19 @@ function curl([cx, cy]: Spot, radius: number, start: number, turns: number): str
   return d;
 }
 
-/** Desce balançando de item em item e se enrola embaixo. Sem `radius`, para no último item. */
-export function menuTail(x: number, from: number, items: number[], radius: number): string {
+/** Desce balançando de item em item e se enrola embaixo. Sem `radius`, para no último item. `drop`: quanto desce antes de enrolar; `turns`: quantas voltas dá. */
+export function menuTail(x: number, from: number, items: number[], radius: number, { sway = 17, drop = 60, turns = 2.35 } = {}): string {
   let d = `M${x} ${from}`;
   let y = from;
   items.forEach((to, i) => {
-    const side = x + (i % 2 ? -17 : 17);
+    const side = x + (i % 2 ? -sway : sway);
     const third = (to - y) / 3;
     d += `C${side} ${n(y + third)} ${side} ${n(to - third)} ${x} ${n(to)}`;
     y = to;
   });
   if (radius <= 0) return d;
-  const center: Spot = [x + radius, y + 60 + radius];
-  return `${d}L${x} ${n(center[1])}${curl(center, radius, Math.PI, -2.35)}`;
+  const center: Spot = [x + radius, y + drop + radius];
+  return `${d}L${x} ${n(center[1])}${curl(center, radius, Math.PI, -turns)}`;
 }
 
 /** Linha com os cantos redondos. */

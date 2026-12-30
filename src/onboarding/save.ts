@@ -1,4 +1,5 @@
 import { collection, doc, serverTimestamp, writeBatch } from 'firebase/firestore';
+import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { LEGAL_VERSION } from '@/legal/documents';
@@ -6,8 +7,10 @@ import { useAuth } from '@/lib/auth';
 import { healthConsent } from '@/lib/consent';
 import { firebase } from '@/lib/firebase';
 import { adopt, grantFor } from '@/lib/steps/store';
+import { notify } from '@/components/toast';
+import { claimUsername } from '@/profile/edit';
 import { useDraft } from './draft';
-import { answersToSave, type Answers } from './flow';
+import { answersToSave, firstName, type Answers } from './flow';
 
 /** Grava tudo junto: ou vão as respostas e os consentimentos, ou nada. Devolve o registro do consentimento de saúde, se houve. */
 async function saveOnboarding(uid: string, answers: Answers): Promise<string | null> {
@@ -44,6 +47,11 @@ export function useSaveOnboarding() {
     saveOnboarding(uid, answers)
       .then((consentId) => {
         clear();
+        // Separado das respostas: um @ que outra pessoa pegou no meio do caminho não pode segurar o cadastro.
+        if (answers.username)
+          claimUsername(uid, answers.username, firstName(answers.name)).catch(() =>
+            notify(`Não deu para ficar com @${answers.username}`, { action: { label: 'Escolher', onPress: () => router.push('/editar-perfil') } }),
+          );
         // A pessoa já liberou a leitura na tela do celular. Com o consentimento gravado, ela começa.
         if (consentId && answers.health) adopt(uid, answers.health, consentId);
       })

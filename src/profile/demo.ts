@@ -35,12 +35,17 @@ export function useDemo(): boolean {
 
 export const DEMO_PROFILE: Profile = {
   name: 'Diego',
+  username: 'diego.treina',
   bio: 'Corrida, musculação e crossfit. Treinando para a primeira meia maratona.',
   photoUrl: null,
+  vip: true,
   privateAccount: false,
   followers: 1284,
   following: 312,
 };
+
+/** Quem tem o selo nos dados de exemplo. No Ranking de exemplo, o id é o próprio nome. */
+export const DEMO_VIPS = ['eu', 'demo-bia', 'Bia'];
 
 const TITLES: Record<WorkoutModality, string> = { run: 'Volta no lago do Ibira', gym: 'Costas e bíceps', crossfit: 'WOD 21-15-9', home: '5 rounds na sala', sport: 'Futebol' };
 const EXERCISES = ['Puxada na frente', 'Remada curvada', 'Remada baixa', 'Rosca direta'];

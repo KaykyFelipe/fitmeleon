@@ -14,7 +14,8 @@ const HEIGHT = 132;
 const TOP = 14;
 const BOTTOM = 8;
 const LEFT = 8;
-const AXIS = 58;
+/** O espaço dos números do eixo. Cresce para "10.000 kg" caber. */
+const axisFor = (text: string) => Math.max(58, Math.ceil(text.length * 6.2) + 14);
 
 type Props = { data: ChartData; color: string; label: string; duration: number };
 
@@ -38,7 +39,8 @@ export function WeekChart({ data, color, label, duration }: Props) {
     return { opacity: p, transform: [{ scale: 0.4 + p * 0.6 }] };
   });
 
-  const plot = width - LEFT - AXIS;
+  const axis = axisFor(`${formatNumber(data.top)} ${data.unit}`);
+  const plot = width - LEFT - axis;
   const base = HEIGHT - BOTTOM;
   const y = (v: number) => base - (v / data.top) * (base - TOP);
   const points = data.values.map((v, i) => ({ x: LEFT + (i * plot) / (data.values.length - 1), y: y(v) }));
@@ -57,7 +59,7 @@ export function WeekChart({ data, color, label, duration }: Props) {
               ))}
             </Svg>
             {levels.map((v) => (
-              <Text key={v} style={[styles.axis, { top: y(v) - 8 }]}>
+              <Text key={v} style={[styles.axis, { top: y(v) - 8, width: axis - 12 }]} numberOfLines={1}>
                 {formatNumber(v)} {data.unit}
               </Text>
             ))}
@@ -97,7 +99,7 @@ export function WeekChart({ data, color, label, duration }: Props) {
 
 const useStyles = themed(({ colors }) => ({
   reveal: { position: 'absolute', left: 0, top: 0, height: HEIGHT, overflow: 'hidden' },
-  axis: { position: 'absolute', right: 0, width: AXIS - 12, fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.textSecondary },
+  axis: { position: 'absolute', right: 0, fontFamily: fonts.body, fontSize: 11, lineHeight: 16, color: colors.textSecondary },
   halo: { position: 'absolute', width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 11, height: 11, borderRadius: 6 },
   months: { height: 20 },

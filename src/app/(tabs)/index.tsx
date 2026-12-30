@@ -42,7 +42,7 @@ export default function HomeScreen() {
   const now = useNow(60_000);
   const fresh = useJustPosted();
 
-  const pages = usePages(HOME_TABS.length, (index) => setTab(HOME_TABS[index]));
+  const pages = usePages(HOME_TABS.length, (index) => setTab(HOME_TABS[index]), { menu: true });
   // Cada página guarda onde parou: a nova chega com o cabeçalho e a barra inteiros.
   useEffect(resetScroll, [tab]);
 

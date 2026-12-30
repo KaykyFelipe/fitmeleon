@@ -44,13 +44,13 @@ Para refazer um que já existe, passe o `id` dele. `corpo` refaz o corpo da esco
 
 O gesto de cada um dos 17 esportes de "Mais esportes" fica em `gestos.py`. Ele é escrito em instantes: em que segundo o corpo está em cada pose, onde está a bola e qual pé apoia. O programa liga um instante ao outro sem parar no meio. A volta termina na mesma pose do começo.
 
-São 32 quadros por gesto, mais juntos onde o corpo anda rápido. O ritmo vai junto, em `pace`, no índice `src/workouts/sport-art.ts`.
+São de 48 a 96 quadros por gesto, conforme a duração dele (`quantos`, em `esporte.py`), mais juntos onde o corpo anda rápido. O ritmo vai junto, em `pace`, no índice `src/workouts/sport-art.ts`.
 
 ```bash
 bash ferramentas/manequim/gerar.sh esportes judo,natacao
 ```
 
-Cada esporte leva de dois a três minutos. Antes, olhe com `v/bin/python filme_esporte.py saida.png judo 12` e procure encontrões com `v/bin/python colide_esporte.py judo`.
+Cada esporte leva de cinco a dez minutos. Antes, olhe com `v/bin/python filme_esporte.py saida.png judo 12` e procure encontrões com `v/bin/python colide_esporte.py judo`.
 
 ## Os arquivos
 

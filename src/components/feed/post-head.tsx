@@ -2,6 +2,7 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Text, View } from 'react-native';
 
 import type { IconName } from '@/components/onboarding/controls';
+import { VipSeal } from '@/components/profile/seal';
 import { MODALITY_ICON } from '@/components/workouts/activity-row';
 import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { fonts, type PostType, themed, useTheme } from '@/theme';
@@ -21,6 +22,7 @@ export function PostHead({ post, now }: { post: Post; now: Date }) {
       <Text style={styles.name} numberOfLines={1}>
         {post.name}
       </Text>
+      <VipSeal id={post.authorId} />
       <MaterialCommunityIcons name={attachment ? workoutIcon(attachment) : POST_ICON[type]} size={15} color={light} />
       <Text style={[styles.kind, { color: light }]} numberOfLines={1}>
         {labelOf(type, modalities, attachment)}

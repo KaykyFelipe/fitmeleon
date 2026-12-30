@@ -161,9 +161,7 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
         // Só cabem três: com cardio, os minutos dele entram no lugar das séries.
         const cardio = a.exercises.reduce((sum, e) => sum + (e.minutes ?? 0), 0);
         return [
-          a.volumeKg >= 1000
-            ? { value: `${formatNumber(a.volumeKg / 1000, 1)} t`, label: 'carga' }
-            : a.volumeKg > 0 && { value: kg(a.volumeKg), label: 'carga' },
+          a.volumeKg > 0 && { value: kg(a.volumeKg), label: 'carga' },
           time,
           cardio > 0 ? { value: formatHours(cardio * 60), label: 'cardio' } : a.sets > 0 && { value: String(a.sets), label: a.sets === 1 ? 'série' : 'séries' },
         ];

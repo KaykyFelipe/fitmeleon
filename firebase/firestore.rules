@@ -52,11 +52,30 @@ service cloud.firestore {
       allow read: if signedIn();
       allow create: if isUser(uid)
         && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
-        && request.resource.data.privateAccount is bool;
-      // Contadores e data de criação são do servidor.
+        && request.resource.data.privateAccount is bool
+        && !('vip' in request.resource.data)
+        && validBio()
+        && holdsName(request.resource.data.get('username', null));
+      // Contadores, data de criação e o selo de VIP são do servidor. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
       allow update: if isUser(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt']);
-      allow delete: if false; // a exclusão de conta é feita pelo servidor
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip'])
+        && validBio()
+        && (request.resource.data.get('username', null) == resource.data.get('username', null)
+            || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
+      // Excluir a conta: o perfil só sai junto com o @.
+      allow delete: if isUser(uid) && freesName(resource.data.get('username', null));
+
+      function validBio() {
+        let bio = request.resource.data.get('bio', '');
+        return bio is string && bio.size() <= 300;
+      }
+      function holdsName(name) {
+        return name == null
+          || (existsAfter(doc('usernames', name)) && getAfter(doc('usernames', name)).data.uid == uid);
+      }
+      function freesName(name) {
+        return name == null || !existsAfter(doc('usernames', name));
+      }
 
       // Atividades, percurso completo, refeições e conexões de saúde: só o dono.
       match /activities/{activityId} {
@@ -107,12 +126,15 @@ service cloud.firestore {
                   && request.resource.data.sportAt is timestamp));
       }
 
-      // Consentimentos: o dono cria e só pode registrar a retirada; nada é apagado.
+      // Consentimentos: o dono cria e só pode registrar a retirada. Só saem com a conta, depois de o perfil e as respostas já terem saído.
       match /consents/{consentId} {
         allow read: if isUser(uid);
         allow create: if isUser(uid) && request.resource.data.withdrawnAt == null;
         allow update: if isUser(uid) && changedOnly(['withdrawnAt']) && resource.data.withdrawnAt == null;
-        allow delete: if false;
+        allow delete: if isUser(uid)
+          && !exists(doc('users', uid))
+          && !exists(/databases/$(database)/documents/users/$(uid)/private/onboarding)
+          && !exists(/databases/$(database)/documents/users/$(uid)/private/body);
       }
 
       // Calculados pelo servidor.
@@ -128,6 +150,33 @@ service cloud.firestore {
         allow read: if isUser(uid);
         allow write: if false;
       }
+    }
+
+    // ---------- @ de cada pessoa ----------
+    // O id é o próprio @: dois documentos não podem ter o mesmo id, e por isso ninguém repete o de outra pessoa.
+    // Quem ainda não tem conta também consulta um de cada vez, para escolher o seu no cadastro. A lista inteira ninguém lê.
+    match /usernames/{name} {
+      function validName() {
+        return name.size() >= 3 && name.size() <= 20
+          && name.matches('^[a-z0-9][a-z0-9._]*[a-z0-9_]$')
+          && !name.matches('.*[.][.].*')
+          && !name.matches('.*fitmeleon.*')
+          && !(name in ['admin', 'administrador', 'ajuda', 'oficial', 'suporte', 'support', 'equipe', 'seguranca', 'moderador']);
+      }
+      function inProfile() {
+        return existsAfter(doc('users', request.auth.uid))
+          && getAfter(doc('users', request.auth.uid)).data.get('username', null) == name;
+      }
+      allow get: if true;
+      allow list, update: if false;
+      // Nasce e some junto com o que está no perfil: cada pessoa tem um só.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.at == request.time
+        && validName()
+        && inProfile();
+      allow delete: if isUser(resource.data.uid) && !inProfile();
     }
 
     // ---------- Seguir ----------
@@ -230,6 +279,10 @@ service cloud.firestore {
           && ((request.resource.data.likeCount == resource.data.likeCount + 1 && !exists(like) && existsAfter(like))
               || (request.resource.data.likeCount == resource.data.likeCount - 1 && exists(like) && !existsAfter(like)));
       }
+      // Quem perdeu o acesso ao post ainda pode tirar dele a própria curtida e o próprio comentário.
+      function removes(field) {
+        return request.resource.data[field] < resource.data[field];
+      }
       function countsComment() {
         let comment = /databases/$(database)/documents/posts/$(postId)/comments/$(request.resource.data.lastComment);
         return changedOnly(['commentCount', 'lastComment'])
@@ -260,18 +313,21 @@ service cloud.firestore {
         && ((isUser(resource.data.authorId)
               && changedOnly(['text', 'place', 'visibility', 'media'])
               && validContent(request.resource.data))
-            || (canSeePost(resource.data) && (countsLike() || countsComment())));
+            || ((canSeePost(resource.data) || removes('likeCount') || removes('commentCount')) && (countsLike() || countsComment())));
       allow delete: if isUser(resource.data.authorId);
 
       match /likes/{likerId} {
         allow read: if canSeePost(post());
         allow create: if isUser(likerId)
-          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.keys().hasOnly(['createdAt', 'by'])
+          && request.resource.data.get('by', likerId) == likerId
           && request.resource.data.createdAt == request.time
           && canSeePost(post())
           && postAfter().likeCount == post().likeCount + 1;
         // Ao apagar o post, quem escreveu apaga junto o que está dentro dele.
-        allow delete: if (isUser(likerId) && postAfter().likeCount == post().likeCount - 1)
+        // A que sobrou de um post que já não existe, a própria pessoa tira.
+        allow delete: if (isUser(likerId) && !existsAfter(doc('posts', postId)))
+          || (isUser(likerId) && postAfter().likeCount == post().likeCount - 1)
           || (isUser(post().authorId) && !existsAfter(doc('posts', postId)));
       }
 
@@ -323,7 +379,11 @@ service cloud.firestore {
           && postAfter().lastComment == commentId
           && (request.resource.data.get('parentId', null) == null || parentCounts(request.resource.data.parentId, 1));
         // Ninguém muda o texto de um comentário: só os contadores, junto com a curtida ou a resposta que eles contam.
-        allow update: if canSeePost(post()) && (countsLike() || countsReply());
+        // Diminuir vale também para quem perdeu o acesso ao post: é a pessoa tirando o que é dela.
+        allow update: if (countOf(request.resource.data, 'likeCount') < countOf(resource.data, 'likeCount')
+              || countOf(request.resource.data, 'replyCount') < countOf(resource.data, 'replyCount')
+              || canSeePost(post()))
+          && (countsLike() || countsReply());
         allow delete: if (isUser(resource.data.authorId) || isUser(post().authorId))
           && (!existsAfter(doc('posts', postId))
               || (postAfter().commentCount == post().commentCount - 1 && postAfter().lastComment == commentId
@@ -340,16 +400,26 @@ service cloud.firestore {
           }
           allow read: if canSeePost(post());
           allow create: if isUser(likerId)
-            && request.resource.data.keys().hasOnly(['createdAt'])
+            && request.resource.data.keys().hasOnly(['createdAt', 'by'])
+            && request.resource.data.get('by', likerId) == likerId
             && request.resource.data.createdAt == request.time
             && canSeePost(post())
             && commentAfter().likeCount == countOf(comment(), 'likeCount') + 1;
           // Ao apagar o post ou o comentário, quem apaga leva junto as curtidas dele.
-          allow delete: if (isUser(post().authorId) && !existsAfter(doc('posts', postId)))
+          allow delete: if (isUser(likerId) && !existsAfter(commentPath(commentId)))
+            || (isUser(post().authorId) && !existsAfter(doc('posts', postId)))
             || ((isUser(post().authorId) || isUser(comment().authorId)) && !existsAfter(commentPath(commentId)))
             || (isUser(likerId) && commentAfter().likeCount == countOf(comment(), 'likeCount') - 1);
         }
       }
+    }
+
+    // Os próprios comentários e curtidas, em qualquer post: é como a exclusão da conta acha tudo o que a pessoa deixou.
+    match /{path=**}/comments/{commentId} {
+      allow read: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+    match /{path=**}/likes/{likerId} {
+      allow read: if signedIn() && resource.data.by == request.auth.uid;
     }
 
     // ---------- Catálogos fixos ----------
