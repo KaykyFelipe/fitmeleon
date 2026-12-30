@@ -2,10 +2,12 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type 
 
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, dismiss, isActive, isOwner, open, ownerSeals, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, restore, saveDownloads,
-  setPlan, suspend, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
+  auth, dismiss, isActive, isOwner, open, ownerSeals, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveDownloads,
+  setPlan, suspend, testServices, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
+import { ALARM_IDS, ALARMS, byDay, daysToFill, FREE, NEAR, sizeText, spanText, total, unitOf, type Point } from './limites.ts';
+import { addEmail, canWrite, CloudError, connect, connected, DAYS, disconnect, project, readAlerts, readNumbers, removeEmail, sendTest, sweepTest, type Alerts, type CloudFault, type Numbers } from './nuvem.ts';
 import { codeOf, day, dayTime, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
 
 /** Sem mexer no painel por este tempo, ele sai da conta. */
@@ -68,16 +70,19 @@ function row(p: Person, right: Child = null) {
     right && h('span', { class: 'ponta' }, right));
 }
 
-function chart(data: NonNullable<Overview['arrivals']>) {
+type Bar = { count: number; span: string; tick: string };
+const byWeek = (all: NonNullable<Overview['arrivals']>): Bar[] => all.map((w) => ({ count: w.count, span: `${short(w.from)} a ${short(new Date(w.to.getTime() - 1))}`, tick: short(w.from) }));
+
+/** `label` escreve o número da dica, quando a barra está em outra unidade. */
+function chart(data: Bar[], label: (v: number) => string = n) {
   const top = topOf(Math.max(...data.map((w) => w.count)));
   const tip = h('div', { class: 'dica', hidden: true });
-  const span = (w: { from: Date; to: Date }) => `${short(w.from)} a ${short(new Date(w.to.getTime() - 1))}`;
   const box = h('div', { class: 'grafico' });
   const bars = data.map((w) => {
     const fill = h('i');
     fill.style.height = `${(w.count / top) * 100}%`;
     const show = () => {
-      tip.replaceChildren(h('b', {}, n(w.count)), ` · ${span(w)}`);
+      tip.replaceChildren(h('b', {}, label(w.count)), ` · ${w.span}`);
       tip.hidden = false;
       const [b, all] = [fill.getBoundingClientRect(), box.getBoundingClientRect()];
       const half = tip.offsetWidth / 2;
@@ -85,22 +90,27 @@ function chart(data: NonNullable<Overview['arrivals']>) {
       tip.style.top = `${b.top - all.top - 8}px`;
     };
     const hide = () => (tip.hidden = true);
-    return h('button', { class: 'barra', type: 'button', 'aria-label': `${span(w)}: ${n(w.count)}`, mouseenter: show, mouseleave: hide, focus: show, blur: hide }, fill);
+    return h('button', { class: 'barra', type: 'button', 'aria-label': `${w.span}: ${label(w.count)}`, mouseenter: show, mouseleave: hide, focus: show, blur: hide }, fill);
   });
   box.append(
     h('div', { class: 'eixo', 'aria-hidden': 'true' }, h('span', {}, n(top)), h('span', {}, n(top / 2)), h('span', {}, '0')),
     h('div', { class: 'barras' }, ...bars),
-    h('div', { class: 'datas', 'aria-hidden': 'true' }, ...data.map((w) => h('span', {}, short(w.from)))),
+    h('div', { class: 'datas', 'aria-hidden': 'true' }, ...data.map((w) => h('span', {}, w.tick))),
     tip,
   );
   return box;
 }
 
+/** Com cota, chegar perto do fim é aviso; sem ela, é só a parte de um total. */
+function track(v: number | null, all: number | null, quota: boolean) {
+  const fill = h('i', { class: quota && v && all && v >= all * NEAR ? 'cheio' : undefined });
+  fill.style.width = `${v && all ? Math.min(100, (v / all) * 100) : 0}%`;
+  return h('div', { class: 'trilho', 'aria-hidden': 'true' }, fill);
+}
+
 /** Quantos de um total, com a barra. */
-function meter(label: string, v: number | null, total: number | null) {
-  const fill = h('i');
-  fill.style.width = `${v && total ? Math.min(100, (v / total) * 100) : 0}%`;
-  return h('div', { class: 'medida' }, h('span', {}, label), h('b', {}, value(v)), h('div', { class: 'trilho', 'aria-hidden': 'true' }, fill));
+function meter(label: string, v: number | null, all: number | null, quota = '') {
+  return h('div', { class: 'medida' }, h('span', {}, label), h('b', {}, quota || value(v)), track(v, all, quota !== ''));
 }
 
 // ---------- Início ----------
@@ -123,7 +133,7 @@ async function home() {
       h('div', { class: 'coluna larga' },
         panel('Contas', h('span', { class: 'nota' }, 'últimas 12 semanas'),
           h('div', { class: 'destaque' }, h('strong', {}, value(o.profiles)), h('span', {}, fresh === null ? '' : `${n(fresh)} ${fresh === 1 ? 'nova' : 'novas'} no período`)),
-          o.arrivals ? chart(o.arrivals) : empty('Não carregou.')),
+          o.arrivals ? chart(byWeek(o.arrivals)) : empty('Não carregou.')),
         panel('Chegaram por último', link('Ver todas', () => void go('Pessoas')), o.newest?.length ? h('div', { class: 'lista' }, ...o.newest.map((p) => row(p, day(p.since)))) : empty(o.newest ? 'Ninguém ainda.' : 'Não carregou.'))),
       h('div', { class: 'coluna' },
         panel('Quem está usando', null,
@@ -302,6 +312,143 @@ async function plans() {
   ];
 }
 
+// ---------- Monitoramento ----------
+
+const CLOUD: Record<CloudFault, string> = {
+  expired: 'A autorização do Google venceu. Conecte de novo.',
+  scope: 'Faltou marcar a permissão de monitoramento na janela do Google. Conecte de novo e marque a caixa.',
+  off: 'O monitoramento está desligado neste projeto do Google. Ligue uma vez, espere um minuto e conecte de novo.',
+  denied: 'Esta conta do Google não tem acesso ao projeto. Conecte com a conta que criou o projeto no Firebase.',
+  other: 'O Google não respondeu como devia. Tente de novo.',
+};
+const cloudWrong = (e: unknown) => {
+  console.error('nuvem', e);
+  return CLOUD[e instanceof CloudError ? e.code : 'other'];
+};
+const share = (v: number, of: number) => `${n(v)} de ${n(of)}`;
+
+async function link2cloud(access: 'read' | 'write') {
+  try {
+    await connect(access);
+    return true;
+  } catch (e) {
+    if (!/popup-closed|cancelled-popup/.test(codeOf(e))) say(/popup-blocked/.test(codeOf(e)) ? 'O navegador bloqueou a janela do Google. Libere e tente de novo.' : cloudWrong(e));
+    return false;
+  }
+}
+
+async function monitor() {
+  const now = new Date();
+  const [services, cloud] = await Promise.all([testServices(), connected() ? readCloud(now) : null]);
+  const numbers = cloud && !('fault' in cloud) ? cloud.numbers : null;
+  const alerts = cloud && !('fault' in cloud) ? cloud.alerts : null;
+  const down = services.filter((s) => !s.ok);
+  const used = numbers?.stored.at(-1)?.value ?? null;
+  const lately = (points: Point[] | null | undefined) => (points ? total(points.filter((p) => p.to.getTime() > now.getTime() - 86_400_000)) : null);
+  const day24 = { reads: lately(numbers?.reads), writes: lately(numbers?.writes), deletes: lately(numbers?.deletes), errors: lately(numbers?.errors), denied: lately(numbers?.denied) };
+
+  const open = alerts?.history.filter((a) => a.to === null) ?? [];
+  const bad = [...down.map((s) => `${s.name} sem resposta`), ...open.filter((a) => a.serious).map((a) => a.title)];
+  const watch = [
+    ...open.filter((a) => !a.serious).map((a) => a.title),
+    used !== null && used >= FREE.stored * NEAR && ALARMS.full.title,
+    (['reads', 'writes', 'deletes'] as const).some((k) => (day24[k] ?? 0) >= FREE[k] * NEAR) && ALARMS.usage.title,
+    (day24.errors ?? 0) > 0 && many(day24.errors!, 'pedido com erro em 24 horas', 'pedidos com erro em 24 horas'),
+  ].filter((t) => t !== false);
+  const state = bad.length ? 'mal' : watch.length ? 'atencao' : 'bem';
+  const all = [...new Set([...bad, ...watch])];
+
+  return [
+    h('div', { class: `estado ${state}`, role: 'status' }, icon(state === 'bem' ? 'check' : 'alert'), h('div', {}, h('h2', {}, state === 'bem' ? (numbers ? 'Tudo funcionando' : 'Os serviços estão respondendo') : state === 'mal' ? 'Algo está com problema' : 'Funcionando, com atenção'), all.length > 0 && h('p', {}, all.join(' · '))), h('small', {}, `às ${now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`)),
+    h('div', { class: 'grade' },
+      h('div', { class: 'coluna larga' }, ...(numbers ? numberPanels(numbers, now, used) : [cloudDoor(cloud && 'fault' in cloud ? cloud.fault : null)]), alerts && alertPanel(alerts)),
+      h('div', { class: 'coluna' },
+        panel('Agora', null, h('ul', { class: 'linhas' }, ...services.map((s) => h('li', {}, h('div', { class: s.ok ? 'sinal' : 'sinal mal' }, icon(s.ok ? 'check' : 'alert'), s.name), h('time', {}, s.ok ? `${n(s.ms)} ms` : 'Sem resposta'))))),
+        numbers && panel('Uso em 24 horas', h('span', { class: 'nota' }, 'da cota grátis'),
+          ...([['Leituras', 'reads'], ['Gravações', 'writes'], ['Exclusões', 'deletes']] as const).map(([label, k]) => { const v = day24[k]; return meter(label, v, FREE[k], v === null ? '–' : share(v, FREE[k])); })),
+        numbers && panel('Saúde do banco', h('span', { class: 'nota' }, '24 horas'),
+          h('dl', {}, fact('Pedidos com erro', value(day24.errors)), fact('Acessos recusados', value(day24.denied)), fact('Resposta do banco', numbers.latency?.length ? `${n(Math.round(numbers.latency.at(-1)!.value * 1000))} ms` : ''), fact('Fotos e vídeos', numbers.files?.length ? sizeText(numbers.files.at(-1)!.value) : ''))))),
+  ];
+}
+
+async function readCloud(now: Date): Promise<{ numbers: Numbers; alerts: Alerts } | { fault: CloudFault }> {
+  try {
+    if (canWrite()) await sweepTest(now);
+    const [numbers, alerts] = await Promise.all([readNumbers(now), readAlerts()]);
+    return { numbers, alerts };
+  } catch (e) {
+    console.error('nuvem', e);
+    const fault = e instanceof CloudError ? e.code : 'other';
+    // Com outra conta ou com a permissão marcada, a próxima tentativa pode passar.
+    if (fault !== 'other') disconnect();
+    return { fault };
+  }
+}
+
+/** Antes de conectar, ou quando a conexão não serve. */
+function cloudDoor(fault: CloudFault | null) {
+  const enter = h('button', { class: 'forte', click: async () => {
+    enter.disabled = true;
+    if (fault === 'other' || (await link2cloud('read'))) void go();
+    enter.disabled = false;
+  } }, fault === 'other' ? 'Tentar de novo' : 'Conectar com o Google');
+  return panel('Números do banco', null, h('div', { class: 'convite' },
+    h('p', {}, fault ? CLOUD[fault] : 'O espaço usado, os acessos, os erros e os alertas ficam no Google. Conecte com a conta que criou o projeto no Firebase.'),
+    h('div', {}, fault === 'off' && h('a', { class: 'botao', href: `https://console.cloud.google.com/apis/library/monitoring.googleapis.com?project=${encodeURIComponent(project())}`, target: '_blank', rel: 'noreferrer' }, 'Ligar no Google'), enter)));
+}
+
+function numberPanels(numbers: Numbers, now: Date, used: number | null) {
+  const sizes = byDay(numbers.stored, now, DAYS, 'last');
+  const unit = unitOf(Math.max(1, ...sizes.map((d) => d.count)));
+  const bars = (days: { from: Date; count: number }[], size = 1): Bar[] => days.map((d, i) => ({ count: d.count / size, span: short(d.from), tick: i % 2 ? '' : short(d.from) }));
+  const fill = daysToFill(numbers.stored, FREE.stored);
+  return [
+    panel('Espaço do banco', h('span', { class: 'nota' }, `últimos ${DAYS} dias`),
+      used === null
+        ? empty('O Google ainda não mediu. Volte em alguns minutos.')
+        : h('div', { class: 'medidas' },
+            h('div', { class: 'destaque' }, h('strong', {}, sizeText(used)), h('span', {}, `${(used / FREE.stored).toLocaleString('pt-BR', { style: 'percent', maximumFractionDigits: 1 })} da cota grátis de 1 GB`)),
+            track(used, FREE.stored, true),
+            chart(bars(sizes, unit.size), (v) => sizeText(v * unit.size)),
+            h('p', { class: 'nota' }, `Em ${unit.name}. ${used >= FREE.stored ? 'A cota grátis acabou.' : fill === null ? 'Sem crescimento que dê para medir.' : `No ritmo destes dias, enche a cota em ${spanText(fill)}.`} No plano grátis do Firebase, o banco para de gravar ao encher. No pago, o que passar é cobrado.`))),
+    panel('Leituras por dia', h('span', { class: 'nota' }, `cota grátis: ${n(FREE.reads)}`), numbers.reads ? chart(bars(byDay(numbers.reads, now, DAYS, 'sum'))) : empty('Não carregou.')),
+  ];
+}
+
+const DOING = 'Mexendo nos alertas. Pode levar alguns segundos.';
+/** Quem recebe, o que avisa e o que já avisou. Mudar pede uma autorização maior, na hora. */
+function alertPanel(alerts: Alerts) {
+  const live = alerts.people.length > 0;
+  const change = (done: string, detail: string, job: () => Promise<void>) => async (e: Event) => {
+    e.preventDefault();
+    if (!canWrite() && !(await link2cloud('write'))) return;
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('button')];
+    buttons.forEach((b) => (b.disabled = true));
+    say(DOING);
+    try {
+      await job();
+      say(done);
+      await noteAlerts(me(), detail).catch((x) => console.error('painel', codeOf(x)));
+    } catch (x) {
+      say(cloudWrong(x));
+    }
+    void go();
+  };
+  const input = h('input', { type: 'email', required: true, autocomplete: 'email', maxlength: '120', 'aria-label': 'E-mail que recebe os alertas', placeholder: live ? 'Outro e-mail' : 'Seu e-mail' });
+  if (!alerts.people.some((p) => p.email === current?.email)) input.value = current?.email ?? '';
+  const add = h('form', { class: 'junto', submit: (e) => void change('Alertas ligados para este e-mail', 'E-mail incluído nos alertas', () => addEmail(input.value.trim()))(e) }, input, h('button', { class: live ? undefined : 'forte' }, live ? 'Incluir' : 'Ligar'));
+  const missing = live && alerts.on.length < ALARM_IDS.length;
+  const box: HTMLElement = panel('Alertas por e-mail', live && h('span', { class: 'conta' }, 'Ligados'),
+    live && h('ul', { class: 'linhas pessoas' }, ...alerts.people.map((p) => h('li', {}, h('div', { class: 'email' }, p.email, p.waiting && h('span', {}, 'O Google pede para confirmar este e-mail')), h('button', { class: 'liso', 'aria-label': `Tirar ${p.email}`, click: (e) => void change('E-mail retirado', 'E-mail retirado dos alertas', () => removeEmail(p.id))(e) }, 'Tirar')))),
+    add,
+    h('ul', { class: 'avisos' }, ...ALARM_IDS.map((id) => h('li', {}, h('b', {}, ALARMS[id].title), h('span', {}, ALARMS[id].about)))),
+    missing && h('button', { class: 'forte', click: (e) => void change('Alertas completos', 'Alertas refeitos', () => addEmail(alerts.people[0].email))(e) }, 'Completar os alertas'),
+    live && h('button', { disabled: alerts.testing, click: (e) => void change('Pedido. Chega em até 10 minutos; veja também o spam.', 'E-mail de teste dos alertas', sendTest)(e) }, alerts.testing ? 'Teste pedido' : 'Enviar um e-mail de teste'),
+    alerts.history.length > 0 && h('div', {}, h('h3', {}, 'Últimos avisos'), h('ul', { class: 'linhas' }, ...alerts.history.map((a) => h('li', {}, h('div', {}, a.title, a.to === null && h('span', {}, 'Ainda aberto')), h('time', {}, dayTime(a.from)))))));
+  box.classList.add('alertas');
+  return box;
+}
+
 // ---------- Registro ----------
 
 async function log() {
@@ -422,7 +569,7 @@ function sheet(p: Person) {
 
 // ---------- Moldura ----------
 
-const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Denúncias: { icon: 'flag', show: reported }, Planos: { icon: 'plans', show: plans }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
+const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Denúncias: { icon: 'flag', show: reported }, Planos: { icon: 'plans', show: plans }, Monitoramento: { icon: 'pulse', show: monitor }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
 type Page = keyof typeof PAGES;
 let page: Page = 'Início';
 let visit = 0;
@@ -472,6 +619,7 @@ async function start() {
     current = null;
     if (!user) {
       clearTimeout(idle);
+      disconnect();
       door(reason);
       reason = '';
       return;

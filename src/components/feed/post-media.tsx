@@ -2,7 +2,7 @@ import { useState, type ComponentRef, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { RoutePhoto } from '@/components/map/route-photo';
-import { feedPhotos, PHOTO_GAP } from '@/feed/photo-size';
+import { feedPhotos, PHOTO_GAP, snugPhotos } from '@/feed/photo-size';
 import { mix, useTheme } from '@/theme';
 import type { Frame } from '@/components/hold/lift';
 import { PhotoRow } from './photo-row';
@@ -16,6 +16,8 @@ type Props = {
   color: string;
   /** Largura já conhecida: a cópia levantada da lista nasce pronta. */
   width?: number;
+  /** `width` é a do próprio quadro, e não a da coluna: segurar a foto levanta só ela. */
+  snug?: boolean;
   tapped?: Tapped;
   /** Abre a foto tocada na tela inteira, saindo de onde ela está. */
   onPhoto?: (index: number, from: Frame) => void;
@@ -32,11 +34,11 @@ const NONE = { left: 0, right: 0 };
 export const RADIUS = 15;
 
 /** O quadro do post: a foto, a capa do vídeo ou o mapa do percurso. */
-export function PostMedia({ box, route, photos, color, width: known = 0, tapped, onPhoto, away = null, onMoved, bleed = NONE }: Props) {
+export function PostMedia({ box, route, photos, color, width: known = 0, snug = false, tapped, onPhoto, away = null, onMoved, bleed = NONE }: Props) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(known);
   if (photos.length === 0 && route.length === 0) return null;
-  const sizes = width > 0 ? feedPhotos(photos, width, PHOTO_GAP) : [];
+  const sizes = width > 0 ? (snug ? snugPhotos : feedPhotos)(photos, width, PHOTO_GAP) : [];
   const height = sizes[0]?.height ?? Math.round(width / MAP_RATIO);
   if (photos.length > 2) {
     return (

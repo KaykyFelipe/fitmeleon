@@ -23,6 +23,13 @@ export function wholePhotos(photos: Size[], room: number, tallest: number, gap: 
 export const feedPhotos = (photos: (Size & { video?: unknown })[], room: number, gap: number): Size[] =>
   photos.length > 2 ? rowPhotos(photos, room, room * TALLEST) : photos.length === 1 && photos[0].video ? [videoFrame(photos[0], room)] : wholePhotos(photos, room, room * TALLEST, gap);
 
+/** As mesmas fotos em um quadro que já tem a largura delas, como o cartão que se levanta da lista: elas o enchem, sem estreitar outra vez. */
+export function snugPhotos(photos: (Size & { video?: unknown })[], width: number, gap: number): Size[] {
+  const sizes = feedPhotos(photos, width, gap);
+  const grow = (width - gap * (sizes.length - 1)) / sum(sizes.map((s) => s.width));
+  return sizes.map((s) => ({ width: s.width * grow, height: s.height * grow }));
+}
+
 function videoFrame(video: Size, room: number): Size {
   const ratio = ratioOf(video);
   const shown = Math.max(ratio, Math.min(1 / TALLEST_VIDEO, ratio / VIDEO_KEEPS));

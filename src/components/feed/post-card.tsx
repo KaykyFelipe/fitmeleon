@@ -113,7 +113,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, handle,
         media={{
           box: media,
           radius: RADIUS,
-          preview: (width) => <PostMedia route={attachment?.route ?? []} photos={post.photos} color={color} width={width} />,
+          preview: (width) => <PostMedia route={attachment?.route ?? []} photos={post.photos} color={color} width={width} snug />,
         }}
         preview={(width) => (
           <>

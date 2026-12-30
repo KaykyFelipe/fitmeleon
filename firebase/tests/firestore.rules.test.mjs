@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { PROBE } from '../../painel/limites.ts';
 import { collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
@@ -742,6 +743,9 @@ describe('painel dos donos', () => {
   test('o registro do painel não muda nem some, e os downloads são só dos donos', async () => {
     const entry = { by: 'dona', byName: 'Dona', at: serverTimestamp(), action: 'plan', target: 'ana', targetName: 'Ana', detail: 'PRO' };
     await assertSucceeds(setDoc(doc(owner(), 'panelLog/a'), entry));
+    await assertSucceeds(setDoc(doc(owner(), 'panelLog/alertas'), { ...entry, action: 'alerts', target: null, targetName: 'Alertas' }));
+    // A checagem do Monitoramento procura este documento sem conta nenhuma: tem de ouvir "não encontrado", e não "recusado".
+    await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), PROBE)));
     await assertFails(updateDoc(doc(owner(), 'panelLog/a'), { detail: 'x' }));
     await assertFails(deleteDoc(doc(owner(), 'panelLog/a')));
     await assertFails(setDoc(doc(owner(), 'panelLog/b'), { ...entry, by: 'outra' }));

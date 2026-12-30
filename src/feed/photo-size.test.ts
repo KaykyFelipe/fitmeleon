@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { feedPhotos, rowPhotos, rowStop, wholePhotos } from './photo-size.ts';
+import { feedPhotos, rowPhotos, rowStop, snugPhotos, wholePhotos } from './photo-size.ts';
 
 const STORY = { width: 900, height: 1600 };
 const SCREEN = { width: 720, height: 1600 };
@@ -111,4 +111,15 @@ test('a fileira anda até a foto pedida e para no fim', () => {
   assert.equal(rowStop(sizes, 0, 3, 300), 0);
   assert.equal(rowStop(sizes, 2, 3, 300), 406);
   assert.equal(rowStop(sizes, 4, 3, 300), 712);
+});
+
+test('levantada da lista, a foto enche o quadro que já tinha', () => {
+  for (const photos of [[SCREEN], [STORY], [WIDE], [SCREEN, STORY], [{ ...SCREEN, video: {} }]]) {
+    const inFeed = feedPhotos(photos, 300, 4);
+    const width = inFeed.reduce((all, s) => all + s.width, 4 * (inFeed.length - 1));
+    snugPhotos(photos, width, 4).forEach((s, i) => {
+      near(s.width, inFeed[i].width);
+      near(s.height, inFeed[i].height);
+    });
+  }
 });
