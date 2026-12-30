@@ -8,7 +8,7 @@ test('sem nada salvo, valem as escolhas iniciais', () => {
 });
 
 test('o que estiver errado no banco volta para a escolha inicial', () => {
-  const read = settingsOf({ photosFree: '9', photo: { model: 'toString', effort: 'high' }, diet: null, photosPlus: -1, photosPro: 60, cap: 2.5 });
+  const read = settingsOf({ photo: { model: 'toString', effort: 'high' }, diet: null, photosPlus: -1, photosPro: 60, cap: 2.5 });
   assert.deepEqual(read, { ...FIRST, photo: { model: 'haiku', effort: 'high' }, photosPro: 60 });
 });
 
@@ -19,8 +19,8 @@ test('o custo de mil pedidos segue a tabela de preços', () => {
 
 test('o Registro diz só o que mudou e cabe no limite do banco', () => {
   assert.equal(changes(FIRST, FIRST), '');
-  assert.equal(changes(FIRST, { ...FIRST, photosFree: 3, cap: 10 }), 'Grátis: 3 fotos. Teto: US$ 10');
+  assert.equal(changes(FIRST, { ...FIRST, photosPlus: 30, cap: 10 }), 'Plus: 30 fotos. Teto: US$ 10');
   const job = { model: 'sonnet', effort: 'xhigh' } as const;
-  const all: Settings = { photosFree: 498, photo: job, diet: job, training: job, photosPlus: 500, photosPro: 499, cap: 1000 };
+  const all: Settings = { photo: job, diet: job, training: job, photosPlus: 500, photosPro: 499, cap: 1000 };
   assert.ok(changes(FIRST, all).length <= 200, String(changes(FIRST, all).length));
 });

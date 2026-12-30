@@ -760,13 +760,13 @@ describe('painel dos donos', () => {
 
   test('as escolhas da IA são só dos donos e aceitam só o que existe', async () => {
     const job = { model: 'haiku', effort: 'medium' };
-    const ai = (change = {}) => ({ photo: job, diet: job, training: job, photosFree: 5, photosPlus: 20, photosPro: 40, cap: 5, by: 'dona', at: serverTimestamp(), ...change });
+    const ai = (change = {}) => ({ photo: job, diet: job, training: job, photosPlus: 20, photosPro: 40, cap: 5, by: 'dona', at: serverTimestamp(), ...change });
     const save = (as, data) => setDoc(doc(as, 'panel/ai'), data);
     await assertSucceeds(save(owner(), ai()));
     await assertSucceeds(save(owner(), ai({ cap: 0, photosPlus: 500 })));
     await assertSucceeds(getDoc(doc(owner(), 'panel/ai')));
     await assertSucceeds(setDoc(doc(owner(), 'panelLog/ia'), { by: 'dona', byName: 'Dona', at: serverTimestamp(), action: 'ai', target: null, targetName: 'IA', detail: 'Teto: US$ 5' }));
-    for (const bad of [{ access: 'owners' }, { photosFree: 501 }, { photo: { ...job, model: 'outro' } }, { diet: { model: 'opus' } }, { training: { ...job, key: 'x' } }, { cap: 1001 }, { cap: -1 }, { photosPro: 1.5 }, { by: 'ana' }, { key: 'segredo' }]) {
+    for (const bad of [{ access: 'owners' }, { photosFree: 5 }, { photo: { ...job, model: 'outro' } }, { diet: { model: 'opus' } }, { training: { ...job, key: 'x' } }, { cap: 1001 }, { cap: -1 }, { photosPro: 1.5 }, { by: 'ana' }, { key: 'segredo' }]) {
       await assertFails(save(owner(), ai(bad)));
     }
     await assertFails(save(db('ana'), ai({ by: 'ana' })));

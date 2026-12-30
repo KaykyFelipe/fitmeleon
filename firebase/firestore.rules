@@ -600,9 +600,9 @@ service cloud.firestore {
       function upTo(v, most) { return v is int && v >= 0 && v <= most; }
       allow read: if isOwner();
       allow create, update: if isOwner()
-        && request.resource.data.keys().hasOnly(['photo', 'diet', 'training', 'photosFree', 'photosPlus', 'photosPro', 'cap', 'by', 'at'])
+        && request.resource.data.keys().hasOnly(['photo', 'diet', 'training', 'photosPlus', 'photosPro', 'cap', 'by', 'at'])
         && validJob(request.resource.data.photo) && validJob(request.resource.data.diet) && validJob(request.resource.data.training)
-        && upTo(request.resource.data.photosFree, 500) && upTo(request.resource.data.photosPlus, 500) && upTo(request.resource.data.photosPro, 500) && upTo(request.resource.data.cap, 1000)
+        && upTo(request.resource.data.photosPlus, 500) && upTo(request.resource.data.photosPro, 500) && upTo(request.resource.data.cap, 1000)
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time;
       allow delete: if false;
