@@ -65,7 +65,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
     ...(follow
       ? [
           {
-            label: { none: `Seguir ${target.name}`, pending: 'Cancelar pedido', accepted: `Deixar de seguir ${target.name}` }[follow.state],
+            label: { none: 'Seguir', pending: 'Cancelar pedido', accepted: 'Deixar de seguir' }[follow.state],
             icon: follow.state === 'none' ? 'account-plus-outline' : 'account-minus-outline',
             onPress: () => close(() => void follow.press(true)),
           } as const,
@@ -76,7 +76,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
       ? []
       : ([
           { label: 'Denunciar', icon: 'flag-outline', onPress: () => go('report') },
-          { label: `Bloquear ${target.name}`, icon: 'account-cancel-outline', danger: !canDelete, onPress: () => go('block') },
+          { label: 'Bloquear', icon: 'account-cancel-outline', danger: !canDelete, onPress: () => go('block') },
         ] as const)),
   ];
   const sheet = step !== 'menu' && step !== 'delete' && (
@@ -94,7 +94,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
         {step === 'reported' && (
           <>
             <Text style={card.text}>Obrigado por avisar. A equipe vai olhar. {target.name} não fica sabendo quem denunciou.</Text>
-            <DialogOption label={`Bloquear ${target.name}`} danger onPress={() => setStep('block')} />
+            <DialogOption label="Bloquear" danger onPress={() => setStep('block')} />
             <Cta label="Fechar" onPress={done} />
           </>
         )}

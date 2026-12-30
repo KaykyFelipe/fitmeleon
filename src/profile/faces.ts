@@ -82,6 +82,16 @@ export function useBadge(id: string | undefined): Badge | null {
   return (isDemo() ? DEMO_BADGES[id ?? ''] : badge) ?? null;
 }
 
+/** Destas pessoas, as que têm perfil salvo. Enquanto não se sabe, a pessoa conta. */
+export function useSaved(ids: string[]): string[] {
+  const all = ids.join(' ');
+  useEffect(() => {
+    if (all && isFirebaseConfigured && !isDemo()) all.split(' ').forEach((id) => void read(id));
+  }, [all]);
+  const missing = useSyncExternalStore(listen, () => all.split(' ').filter((id) => faces.get(id)?.closed === null).join(' '), () => '');
+  return ids.filter((id) => !missing.split(' ').includes(id));
+}
+
 /** Se a conta é privada: `undefined` enquanto não se sabe, `null` em quem ainda não tem perfil. */
 export function useClosed(id: string | undefined): boolean | null | undefined {
   const closed = useKnown(id, 'closed');
