@@ -3,8 +3,8 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-29.3';
-export const LEGAL_DATE = '29 de dezembro de 2026';
+export const LEGAL_VERSION = '2026-12-30';
+export const LEGAL_DATE = '30 de dezembro de 2026';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
 export const CONTACT = 'fitmeleon.app@gmail.com';
@@ -71,7 +71,7 @@ export const TERMS: LegalDocument = {
       paragraphs: [
         `Você pode deixar de usar o app quando quiser. Para remover seus dados ou excluir a conta inteira, escreva para ${CONTACT}, pelo e-mail que você usa para entrar no app, e diga o que quer remover. Podemos fazer uma pergunta para confirmar que é você.`,
         'Excluir a conta apaga perfil, treinos, percursos, peso, posts, fotos, comentários e curtidas, menos o que a lei mandar guardar. Não dá para desfazer.',
-        'Os dados do corpo você mesmo apaga, sem precisar escrever: em Configurações, toque em Apagar dados do corpo.',
+        `Os dados do corpo (silhueta, altura, peso, metas e alergias) saem quando você exclui a conta, em Configurações, ou quando você pede para ${CONTACT}, sem precisar excluir a conta.`,
       ],
     },
     {
@@ -111,6 +111,8 @@ export const PRIVACY: LegalDocument = {
         'Ranking: sua sequência de dias treinando, seu recorde e o tipo de treino que você mais faz, calculados a partir dos treinos que você registra ou importa de um arquivo. Treinos vindos do Apple Saúde não entram na conta.',
         'Localização, só quando você grava uma corrida, caminhada, pedalada ou trilha: o GPS mostra a força do sinal quando você abre a tela de gravar. Depois que você começa, ele grava o percurso, a distância e o tempo até você terminar, também com a tela apagada. Você pode recusar e usar o resto do app.',
         'Saúde: passos, treinos, percursos, distância e calorias do Apple Saúde, no iPhone, e os passos do contador do próprio celular, só se você conectar.',
+        'Uso do app: o primeiro e o último dia em que você abriu, se foi no iPhone ou no Android e a versão do app.',
+        'Plano: se você tem o Fitmeleon Plus ou o Fitmeleon PRO, desde quando e até quando.',
         'Dados técnicos: endereço IP, tipo de aparelho e registros de acesso, usados para segurança e funcionamento.',
       ],
     },
@@ -118,6 +120,7 @@ export const PRIVACY: LegalDocument = {
       title: '3. Para que usamos',
       paragraphs: [
         'Para criar e manter sua conta, mostrar suas atividades e seu conteúdo e fazer o app funcionar, conforme os Termos de Uso.',
+        'Para saber quantas pessoas usam o app e cuidar dos planos.',
         'Para montar o Ranking, que compara as sequências de treino de quem usa o app.',
         'Para proteger o app e as pessoas contra fraude e abuso e para cumprir obrigações da lei.',
         'Não vendemos seus dados e não usamos dados de saúde em anúncios.',
@@ -127,7 +130,7 @@ export const PRIVACY: LegalDocument = {
       title: '4. Dados de saúde e do corpo',
       paragraphs: [
         'Dados de saúde e do corpo são sensíveis. Aceitar esta política não autoriza o uso deles. No cadastro, um aviso junto das perguntas sobre o seu corpo diz que responder autoriza o app a guardar silhueta, altura, peso, metas e alergias. Para ler a saúde do celular, o app pede a permissão quando você escolhe conectar. Você pode não informar ou recusar e continuar usando o app.',
-        'Você pode retirar cada autorização quando quiser, em Configurações. Apagar dados do corpo retira a autorização e apaga da sua conta silhueta, altura, peso, metas e alergias. Desligar as chaves de passos e, no iPhone, a de calorias faz o app parar de ler esses números.',
+        `Você pode retirar cada autorização quando quiser. A dos dados do corpo, escrevendo para ${CONTACT}, pelo e-mail da sua conta: apagamos silhueta, altura, peso, metas e alergias, e você continua usando o app. Excluir a conta também apaga tudo isso. Em Configurações, desligar as chaves de passos e, no iPhone, a de calorias faz o app parar de ler esses números.`,
         'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app. A exceção é o primeiro nome, que pode aparecer para outras pessoas como explica a seção 5.',
         'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
       ],
@@ -139,6 +142,7 @@ export const PRIVACY: LegalDocument = {
         'Ranking: quando você tem uma sequência de treinos, você entra nele automaticamente. Quem tem conta no app vê seu nome, sua sequência, seu recorde e o tipo de treino que você mais faz. Com a conta privada, só vê quem você aceitou como seguidor. Peso, passos, sono e batimentos nunca aparecem.',
         'Para sair do Ranking, desligue Aparecer no Ranking, em Configurações. Seus dados saem dele na hora, e você não volta a menos que ligue de novo.',
         'Se você ainda não salvou um perfil, no Ranking, nos posts e nos comentários aparece o primeiro nome que você informou no cadastro.',
+        'Quem administra o Fitmeleon vê, em um painel fechado, o uso do app e o plano de cada conta. Dados de saúde e do corpo não aparecem nele. O selo ao lado do nome, que mostra quem tem um plano, aparece para quem tem conta no app.',
         'Fotos e vídeos de posts podem ser abertos por qualquer pessoa com conta que tenha o link direto do arquivo.',
         'O percurso inteiro das suas atividades só aparece para você. Em atividades publicadas, o mapa esconde o começo e o fim.',
       ],
@@ -154,7 +158,7 @@ export const PRIVACY: LegalDocument = {
     {
       title: '7. Por quanto tempo',
       paragraphs: [
-        'Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, apagamos os dados, menos os que a lei mandar guardar. Os dados do corpo saem na hora em que você retira a autorização.',
+        'Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, apagamos os dados, menos os que a lei mandar guardar. Os dados do corpo saem com a conta ou quando você retira a autorização.',
       ],
     },
     {
