@@ -15,7 +15,7 @@ import { HiddenLogo } from '@/components/hidden-logo';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
-import { besides, PHOTO_GAP, positionOf } from '@/feed/photo-size';
+import { besides, PHOTO_GAP } from '@/feed/photo-size';
 import { labelOf, postTone, timeAgo, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -105,7 +105,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   const axis = useSharedValue<'' | 'x' | 'y'>('');
 
   // A foto fica no espaço livre acima dos botões. A comprida demais usa a tela toda, e eles passam por cima dela.
-  const thumbs = besides(from, post.photos.length, first, PHOTO_GAP);
+  const thumbs = besides(from, post.photos, first, PHOTO_GAP);
   const places = post.photos.map((p, i) => {
     const ratio = p.width > 0 && p.height > 0 ? p.width / p.height : from.width / from.height;
     const width = Math.min(window.width, window.height * ratio);
@@ -239,7 +239,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
           <GestureDetector gesture={touch}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               {post.photos.map((p, i) => (
-                <Picture key={p.url} url={p.url} position={positionOf(p)} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
+                <Picture key={p.url} url={p.url} player={i === index && p.video ? player : null} label={many ? `${p.video ? 'Vídeo' : 'Foto'} ${i + 1} de ${places.length}` : p.video ? 'Vídeo do post' : 'Foto do post'} i={i} active={i === index} place={places[i]} radius={many ? 0 : radius} onDrawn={() => i === first && setDrawn(true)} {...{ open, page, drag, zoom, shift }} />
               ))}
             </View>
           </GestureDetector>
@@ -338,8 +338,6 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
 
 type PictureProps = {
   url: string;
-  /** O pedaço que aparece no post: a foto cresce a partir dele. */
-  position: ReturnType<typeof positionOf>;
   label: string;
   /** Só no vídeo que está na tela. */
   player: VideoPlayer | null;
@@ -356,7 +354,7 @@ type PictureProps = {
   shift: SharedValue<Spot>;
 };
 
-function Picture({ url, position, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
+function Picture({ url, label, player, i, active, place, radius, onDrawn, open, page, drag, zoom, shift }: PictureProps) {
   const reduce = useReduceMotion();
   const window = useWindowDimensions();
   const { from, to } = place;
@@ -386,17 +384,11 @@ function Picture({ url, position, label, player, i, active, place, radius, onDra
       ],
     };
   });
-  // O vídeo só sabe mostrar o meio. No caminho até o post, quem aparece é a capa, no pedaço escolhido.
-  const clip = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, open.get() * 4 - 3)) }));
   return (
     <Animated.View style={[styles.picture, spot, style]} accessible accessibilityRole="image" accessibilityLabel={label} aria-hidden={!active}>
       {/* O toque fica com a tela: no navegador, a imagem se deixaria arrastar como arquivo. */}
-      <Image source={url} style={styles.still} contentFit="cover" contentPosition={position} cachePolicy="memory-disk" onDisplay={onDrawn} />
-      {player && (
-        <Animated.View style={[StyleSheet.absoluteFill, clip]}>
-          <VideoView player={player} style={styles.clip} contentFit="cover" nativeControls={false} surfaceType="textureView" />
-        </Animated.View>
-      )}
+      <Image source={url} style={styles.still} contentFit="cover" cachePolicy="memory-disk" onDisplay={onDrawn} />
+      {player && <VideoView player={player} style={[StyleSheet.absoluteFill, styles.clip]} contentFit="cover" nativeControls={false} surfaceType="textureView" />}
     </Animated.View>
   );
 }

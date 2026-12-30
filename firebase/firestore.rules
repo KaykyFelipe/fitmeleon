@@ -244,7 +244,7 @@ service cloud.firestore {
       }
       function ownPhoto(photo) {
         return photo.keys().hasOnly(['url', 'path', 'width', 'height', 'focus', 'video'])
-          // O pedaço da foto que aparece no feed.
+          // Só a versão do app que tinha o Ajustar manda este campo. O app não usa mais.
           && (!('focus' in photo) || (photo.focus is number && photo.focus >= 0 && photo.focus <= 1))
           && (!('video' in photo) || ownClip(photo.video))
           && photo.url.matches('^https://firebasestorage[.]googleapis[.]com/.*')

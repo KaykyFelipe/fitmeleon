@@ -16,7 +16,7 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
 import { addComment, useComments, usePost } from '@/feed/data';
-import { feedPhotos, positionOf } from '@/feed/photo-size';
+import { wholePhotos } from '@/feed/photo-size';
 import { MAX_COMMENT, numbersOf, postTone, timeAgo } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
@@ -78,7 +78,7 @@ export default function ReplyScreen() {
   const target = found && (c ? to : found);
   const color = found ? postTone(found.type, found.attachment, theme) : colors.action;
   const light = lift(color, 0.18);
-  const sizes = feedPhotos(found?.photos.length ?? 0, room, PHOTO_HEIGHT, PHOTOS_GAP);
+  const sizes = wholePhotos(found?.photos ?? [], room, PHOTO_HEIGHT, PHOTOS_GAP);
   const ready = body !== '' && state === 'idle' && author.ready && target !== null && (Boolean(uid) || demo);
 
   const send = async () => {
@@ -161,7 +161,7 @@ export default function ReplyScreen() {
               {!to && found.photos.length > 0 && (
                 <View style={styles.photos}>
                   {found.photos.map((p, i) => (
-                    <Image key={p.url} source={p.url} style={[styles.photo, sizes[i]]} contentFit="cover" contentPosition={positionOf(p)} accessibilityLabel={`Foto ${i + 1} do post`} />
+                    <Image key={p.url} source={p.url} style={[styles.photo, sizes[i]]} contentFit="cover" accessibilityLabel={`Foto ${i + 1} do post`} />
                   ))}
                 </View>
               )}

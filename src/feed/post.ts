@@ -15,8 +15,7 @@ import { formatNumber } from '../lib/format.ts';
 
 export type Visibility = 'public' | 'followers';
 /** Foto de um post. No vídeo, ela é a capa: um app antigo mostra a capa no lugar dele. */
-/** `focus`: o pedaço que aparece no feed, de 0 (o começo) a 1 (o fim). Sem ele, é o meio. */
-export type Photo = { url: string; path: string; width: number; height: number; focus?: number; video?: Clip };
+export type Photo = { url: string; path: string; width: number; height: number; video?: Clip };
 export type Clip = { url: string; path: string; durationS: number };
 
 /**

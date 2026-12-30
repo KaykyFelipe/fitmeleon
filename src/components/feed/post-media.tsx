@@ -1,19 +1,19 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'expo-image';
 import { useRef, useState, type ComponentRef, type RefObject } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { RoutePhoto } from '@/components/map/route-photo';
 import { Pressable } from '@/components/pressable';
-import { feedPhotos, PHOTO_GAP, positionOf, TALLEST } from '@/feed/photo-size';
+import { feedPhotos, PHOTO_GAP } from '@/feed/photo-size';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { clock } from '@/media/trim';
 import { fonts, mix, TIME, useTheme } from '@/theme';
 import type { Frame } from '@/components/hold/lift';
 
-type Picture = { url: string; width: number; height: number; focus?: number; video?: { durationS: number } };
+type Picture = { url: string; width: number; height: number; video?: { durationS: number } };
 type Tapped = (run?: () => void) => (() => void) | undefined;
 type Props = {
   /** O quadro na tela: ele pode ser mais estreito que o post. */
@@ -37,9 +37,8 @@ export const RADIUS = 15;
 export function PostMedia({ box, route, photos, color, width: known = 0, tapped, onPhoto, away = null }: Props) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(known);
-  const tallest = useWindowDimensions().height * TALLEST;
   if (photos.length === 0 && route.length === 0) return null;
-  const sizes = width > 0 ? feedPhotos(photos.length, width, tallest, PHOTO_GAP) : [];
+  const sizes = width > 0 ? feedPhotos(photos, width, PHOTO_GAP) : [];
   const height = sizes[0]?.height ?? Math.round(width / MAP_RATIO);
   // Foto estreita, quadro estreito: segurar, apertar e os cantos redondos seguem a foto, e não a coluna.
   const wide = sizes.length > 0 ? sizes.reduce((all, s) => all + s.width, PHOTO_GAP * (sizes.length - 1)) : '100%';
@@ -50,7 +49,7 @@ export function PostMedia({ box, route, photos, color, width: known = 0, tapped,
       <View ref={box} style={[styles.frame, { backgroundColor: ground, width: wide, height: height || 180 }]} collapsable={false}>
         {photos.length > 0
           ? photos.map((p, i) => (
-              <Thumb key={p.url} url={p.url} position={positionOf(p)} width={sizes[i]?.width} still={known > 0} away={away === i} tapped={tapped} seconds={p.video?.durationS} label={`${p.video ? 'Vídeo' : 'Foto'}${photos.length > 1 ? ` ${i + 1}` : ''} do post`} onOpen={(from) => onPhoto?.(i, from)} />
+              <Thumb key={p.url} url={p.url} width={sizes[i]?.width} still={known > 0} away={away === i} tapped={tapped} seconds={p.video?.durationS} label={`${p.video ? 'Vídeo' : 'Foto'}${photos.length > 1 ? ` ${i + 1}` : ''} do post`} onOpen={(from) => onPhoto?.(i, from)} />
             ))
           : width > 0 && <RoutePhoto still={known > 0} route={route} color={color} width={width} height={height} />}
       </View>
@@ -60,8 +59,6 @@ export function PostMedia({ box, route, photos, color, width: known = 0, tapped,
 
 type ThumbProps = {
   url: string;
-  /** O pedaço da foto que a pessoa escolheu mostrar. */
-  position: ReturnType<typeof positionOf>;
   /** Antes de saber a largura do post, elas dividem o quadro. */
   width: number | undefined;
   label: string;
@@ -76,7 +73,7 @@ type ThumbProps = {
 };
 
 /** Uma foto do post. Tocar abre ela, e não o post. Quem cuida de segurar é `Held`. */
-function Thumb({ url, position, width, label, seconds, still, away, tapped = (run) => run, onOpen }: ThumbProps) {
+function Thumb({ url, width, label, seconds, still, away, tapped = (run) => run, onOpen }: ThumbProps) {
   const reduce = useReduceMotion();
   const box = useRef<ComponentRef<typeof View>>(null);
   const press = useSharedValue(0);
@@ -98,7 +95,7 @@ function Thumb({ url, position, width, label, seconds, still, away, tapped = (ru
         accessibilityLabel={label}
         accessibilityHint={seconds === undefined ? 'Abre a foto na tela inteira' : 'Toca o vídeo na tela inteira'}>
         <Animated.View style={[styles.fill, sink, away && styles.away]}>
-          <Image source={url} style={styles.fill} contentFit="cover" contentPosition={position} transition={still ? 0 : 200} cachePolicy="memory-disk" />
+          <Image source={url} style={styles.fill} contentFit="cover" transition={still ? 0 : 200} cachePolicy="memory-disk" />
           {seconds !== undefined && (
             <View style={styles.video}>
               <View style={styles.play}>
