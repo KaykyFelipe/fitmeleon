@@ -774,6 +774,33 @@ describe('painel dos donos', () => {
     await assertFails(deleteDoc(doc(owner(), 'panel/ai')));
   });
 
+  test('a VPS só lê a escolha da CLI e só escreve o próprio sinal, enquanto for a conta ligada', async () => {
+    const link = (uid) => ({ uid, by: 'dona', at: serverTimestamp() });
+    const choice = (change = {}) => ({ model: 'opus', effort: 'high', by: 'dona', at: serverTimestamp(), ...change });
+    const state = (change = {}) => ({ by: 'vps', at: serverTimestamp(), cli: { on: true, version: '2.1.0', model: 'opus', effort: 'high', ...change } });
+    const beat = (as, data) => setDoc(doc(as, 'panel/bridgeState'), data);
+    await assertFails(getDoc(doc(db('vps'), 'panel/cli')));
+    await assertFails(setDoc(doc(db('vps'), 'panel/bridge'), { ...link('vps'), by: 'vps' }));
+    await assertSucceeds(setDoc(doc(owner(), 'panel/bridge'), link('vps')));
+    await assertSucceeds(setDoc(doc(owner(), 'panel/cli'), choice()));
+    await assertFails(setDoc(doc(owner(), 'panel/cli'), choice({ effort: 'max' })));
+    await assertFails(setDoc(doc(owner(), 'panel/cli'), choice({ apiKeyHelper: 'sh' })));
+    await assertSucceeds(getDoc(doc(db('vps'), 'panel/cli')));
+    await assertSucceeds(beat(db('vps'), state()));
+    await assertFails(beat(db('vps'), state({ version: 'x'.repeat(41) })));
+    await assertFails(beat(db('vps'), { ...state(), extra: 1 }));
+    await assertFails(beat(db('ana'), { ...state(), by: 'ana' }));
+    await assertFails(setDoc(doc(db('vps'), 'panel/cli'), choice({ by: 'vps' })));
+    for (const path of ['panel/bridge', 'panel/ai', 'panel/downloads', 'panel/bridgeState', 'subscriptions/ana', 'users/ana/private/onboarding']) await assertFails(getDoc(doc(db('vps'), path)));
+    await assertSucceeds(getDoc(doc(owner(), 'panel/bridgeState')));
+    // Ligar outra conta corta a antiga na hora.
+    await assertSucceeds(setDoc(doc(owner(), 'panel/bridge'), link('nova')));
+    await assertFails(getDoc(doc(db('vps'), 'panel/cli')));
+    await assertFails(beat(db('vps'), state()));
+    await assertSucceeds(deleteDoc(doc(owner(), 'panel/bridge')));
+    await assertFails(getDoc(doc(db('nova'), 'panel/cli')));
+  });
+
   // ---------- Suspensão ----------
   const NEVER = Timestamp.fromDate(new Date(Date.UTC(9999, 0, 1)));
   const ban = (change = {}) => ({ until: NEVER, again: false, reason: 'Golpe', name: 'Ana', by: 'dona', at: serverTimestamp(), ...change });

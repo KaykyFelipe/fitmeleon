@@ -231,6 +231,8 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 
 **Configurações da IA:** a IA ainda não existe no app, e falta o servidor dela. O painel já guarda as escolhas dos donos, e o servidor vai ler de `panel/ai`: o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). A IA é para quem tem Plus ou PRO; o plano grátis não tem. Ao chegar no teto ela para, e teto zero desliga. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave da API nunca fica no painel, no app nem no banco.
 
+**Claude CLI na VPS:** na mesma aba, o painel mostra se a VPS e a Claude CLI estão ligadas e a versão dela, e escolhe o modelo e o esforço. É a ferramenta com que os donos programam, e não a IA do aplicativo: a assinatura dela não pode atender as pessoas do app. Quem leva a escolha é a ponte, um contêiner na VPS com acesso só a isso. Como ligar e o que protege: `ponte/LEIA-ME.md`.
+
 **Alertas por e-mail:** ficam no Google Cloud, sem servidor nosso, e valem com o painel fechado. São seis: banco fora do ar, erros no banco, banco enchendo (80% da cota), uso perto da cota do dia (80%), muitos acessos recusados e fotos e vídeos acima de 10 GB. Os donos escolhem os e-mails no painel, e eles não ficam no banco nem no repositório.
 
 **Denúncias:** as do mesmo post ou comentário aparecem juntas. Cada uma abre com o que foi publicado (texto, fotos e vídeos, local e hora), quem denunciou e por quê, e o que já houve com a conta. O dono arquiva ou suspende. O que a pessoa já apagou não dá mais para ver.
@@ -753,6 +755,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
 | `panel/downloads` | downloads copiados das lojas | os donos | os donos |
 | `panel/ai` | escolhas da IA: modelo, esforço, fotos por plano e teto de gasto | os donos | os donos |
+| `panel/bridge` | qual conta é a da VPS | os donos | os donos |
+| `panel/cli` | modelo e esforço da Claude CLI | os donos e a VPS | os donos |
+| `panel/bridgeState` | último sinal da VPS: se a CLI está ligada, a versão e o que ela está usando | os donos | a VPS |
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.

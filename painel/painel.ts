@@ -1,9 +1,10 @@
 import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 
+import { alive, CLI_EFFORTS, CLI_MODELS, type CliEffort, type CliModel } from '../ponte/cli.ts';
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, dismiss, isActive, isOwner, open, ownerSeals, readAi, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveAi, saveDownloads,
-  setPlan, suspend, testServices, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
+  auth, dismiss, isActive, isOwner, linkBridge, open, ownerSeals, readAi, readBridge, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveAi, saveCli, saveDownloads,
+  setPlan, suspend, testServices, unlinkBridge, type Bridge, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
 import { changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, type Effort, type Job, type Model, type Settings } from './ia.ts';
@@ -452,28 +453,97 @@ function alertPanel(alerts: Alerts) {
 
 // ---------- IA ----------
 
+const choice = <T extends string>(name: string, label: string, all: Record<T, string>, now: T) =>
+  h('select', { name, 'aria-label': label }, ...(Object.entries(all) as [T, string][]).map(([v, text]) => h('option', { value: v, selected: v === now }, text)));
+
+/** Faz uma mudança a partir da página, com o botão parado. Não recarrega a página: o outro formulário pode ter algo por salvar. */
+async function act(button: HTMLButtonElement, done: string, job: () => Promise<unknown>) {
+  button.disabled = true;
+  try {
+    await job();
+    say(done);
+  } catch (e) {
+    console.error('painel', codeOf(e) || e);
+    button.disabled = false;
+    say(codeOf(e) === 'permission-denied' ? 'O banco recusou. Publique as regras e entre de novo.' : 'Não deu para salvar. Confira a internet.');
+  }
+}
+
+const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/KaykyFelipe/fitmeleon/main/ponte/instalar.sh | bash';
+const LOOK_MS = 5000;
+/** O código aparece só aqui. A janela espera a VPS dar o primeiro sinal e se fecha. */
+function linkSheet(code: string, linked: (b: Bridge) => void) {
+  const state = h('p', { class: 'nota', role: 'status' }, 'Esperando a VPS');
+  const copy = (label: string, v: string) => h('div', { class: 'copiar' }, h('span', {}, label), h('code', {}, v),
+    h('button', { type: 'button', 'aria-label': `Copiar: ${label}`, click: () => void navigator.clipboard.writeText(v).then(() => say('Copiado'), () => say('Selecione e copie à mão.')) }, 'Copiar'));
+  dialog('Conectar a VPS', false, () => [h('h2', {}, 'Conectar a VPS'), copy('1. No terminal da VPS, cole o comando', INSTALL), copy('2. Quando ele pedir, cole o código', code), h('p', { class: 'nota' }, 'O código só aparece agora. Não mande para ninguém.'), state]);
+  const look = async () => {
+    if (!state.isConnected || !current) return;
+    const seen = await readBridge().catch(() => null);
+    if (!state.isConnected) return;
+    if (!seen?.at) return void setTimeout(() => void look(), LOOK_MS);
+    document.querySelectorAll('dialog').forEach((d) => d.close());
+    say('VPS conectada');
+    linked(seen);
+  };
+  setTimeout(() => void look(), LOOK_MS);
+}
+
+function vps(first: Bridge) {
+  const box = h('div');
+  const show = (b: Bridge): void => box.replaceChildren(vpsPanel(b, show, async () => show(await readBridge())));
+  show(first);
+  return box;
+}
+
+function vpsPanel(b: Bridge, show: (b: Bridge) => void, again: () => Promise<void>) {
+  const up = alive(b.at, new Date());
+  const link = (label: string, strong: boolean) => h('button', { type: 'button', class: strong ? 'forte' : undefined, click: (e) => void act(e.currentTarget as HTMLButtonElement, '', async () => {
+    linkSheet(await linkBridge(me()), show);
+    await again();
+  }) }, label);
+  const sign = (ok: boolean, text: string) => h('p', { class: ok ? 'sinal' : 'sinal mal' }, icon(ok ? 'check' : 'alert'), text);
+  if (!b.linked) return panel('Claude CLI na VPS', null, h('div', { class: 'convite' }, h('p', {}, 'Conecte a VPS para ver se ela está ligada e escolher o modelo da CLI.'), h('div', {}, link('Conectar a VPS', true))));
+
+  const applied = (v: Bridge) => v.now.model === v.choice.model && v.now.effort === v.choice.effort;
+  const hint = h('small', {}, !up || applied(b) ? 'Só para vocês programarem' : 'Esperando a VPS aplicar');
+  const look = async () => {
+    if (!hint.isConnected || !current) return;
+    const seen = await readBridge().catch(() => null);
+    if (seen && applied(seen)) hint.textContent = 'Só para vocês programarem';
+    else setTimeout(() => void look(), LOOK_MS);
+  };
+  if (up && !applied(b)) setTimeout(() => void look(), LOOK_MS);
+  const save = h('button', { class: 'forte', disabled: true }, 'Salvar');
+  const chosen = () => ({ model: model.value as CliModel, effort: effort.value as CliEffort });
+  const model = choice<CliModel>('cli-modelo', 'Modelo da CLI', CLI_MODELS, b.choice.model);
+  const effort = choice<CliEffort>('cli-esforco', 'Esforço da CLI', CLI_EFFORTS, b.choice.effort);
+  const form = h('form', { input: () => (save.disabled = chosen().model === b.choice.model && chosen().effort === b.choice.effort), submit: (e) => {
+    e.preventDefault();
+    void act(save, 'Salvo. Vale nas próximas conversas da CLI.', () => saveCli(me(), chosen()).then(again));
+  } }, h('div', { class: 'funcao' }, h('div', {}, h('b', {}, 'Modelo e esforço'), hint), model, effort), save);
+  return panel('Claude CLI na VPS', null, h('div', { class: 'ligacao' },
+    h('div', { class: 'sinais' }, sign(up, up ? 'VPS conectada' : b.at ? `VPS sem sinal desde ${dayTime(b.at)}` : 'A VPS ainda não deu sinal'), up && sign(b.on, b.on ? `CLI ligada${b.version && `, versão ${b.version}`}` : 'CLI desligada')),
+    form,
+    h('div', { class: 'junto' }, link('Gerar outro código', false), h('button', { type: 'button', class: 'perigo', click: (e) => void act(e.currentTarget as HTMLButtonElement, 'VPS desligada do painel', () => unlinkBridge(me()).then(again)) }, 'Desconectar'))));
+}
+
 async function ai() {
-  const saved = await readAi();
-  const choice = <T extends string>(name: string, label: string, all: Record<T, string>, now: T) =>
-    h('select', { name, 'aria-label': label }, ...(Object.entries(all) as [T, string][]).map(([v, text]) => h('option', { value: v, selected: v === now }, text)));
+  const [first, link] = await Promise.all([readAi(), readBridge()]);
+  let saved = first;
   const amount = (name: string, label: string, v: number, most: number) =>
     h('label', { class: 'campo' }, label, h('input', { type: 'number', name, min: '0', max: String(most), step: '1', required: true, inputmode: 'numeric', value: String(v) }));
   const costs = Object.fromEntries(JOB_IDS.map((id) => [id, h('small')])) as Record<Job, HTMLElement>;
   const save = h('button', { class: 'forte' }, 'Salvar');
   const form = h('form', { class: 'ia', submit: (e) => {
     e.preventDefault();
-    const [to, by] = [chosen(), me()];
-    save.disabled = true;
-    saveAi(by, to, changes(saved, to)).then(() => {
-      say('Configurações da IA salvas');
-      if (page === 'IA') void go();
-    }, (error) => {
-      console.error('painel', codeOf(error) || error);
-      save.disabled = false;
-      say(codeOf(error) === 'permission-denied' ? 'O banco recusou. Publique as regras e entre de novo.' : 'Não deu para salvar. Confira a internet.');
-    });
+    const to = chosen();
+    void act(save, 'Configurações da IA salvas', async () => {
+      await saveAi(me(), to, changes(saved, to));
+      saved = to;
+    }).then(refresh);
   } },
-  panel('Modelo e esforço', null,
+  panel('IA do aplicativo', null,
     h('div', { class: 'funcoes' }, ...JOB_IDS.map((id) => h('div', { class: 'funcao' }, h('div', {}, h('b', {}, JOBS[id]), costs[id]),
       choice<Model>(`${id}-modelo`, `Modelo: ${JOBS[id]}`, MODELS, saved[id].model), choice<Effort>(`${id}-esforco`, `Esforço: ${JOBS[id]}`, EFFORTS, saved[id].effort)))),
     h('p', { class: 'nota' }, 'Custo estimado no esforço médio. Um esforço maior custa mais.')),
@@ -491,7 +561,7 @@ async function ai() {
   };
   form.addEventListener('input', refresh);
   refresh();
-  return [h('div', { class: 'estado atencao' }, icon('alert'), h('div', {}, h('h2', {}, 'A IA ainda não está no ar'), h('p', {}, 'Falta ligar o servidor dela. As escolhas ficam salvas até lá.'))), form];
+  return [h('div', { class: 'estado atencao' }, icon('alert'), h('div', {}, h('h2', {}, 'A IA do aplicativo ainda não está no ar'), h('p', {}, 'As escolhas ficam salvas até ela entrar.'))), form, vps(link)];
 }
 
 // ---------- Registro ----------
