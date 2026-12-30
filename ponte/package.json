@@ -1,0 +1,8 @@
+{
+  "name": "fitmeleon-ponte",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "firebase": "13.5.1"
+  }
+}

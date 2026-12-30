@@ -12,7 +12,7 @@
     },
     "allowImportingTsExtensions": true
   },
-  "exclude": ["node_modules", "painel"],
+  "exclude": ["node_modules", "painel", "ponte"],
   "include": [
     "**/*.ts",
     "**/*.tsx",

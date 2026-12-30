@@ -34,6 +34,11 @@ service cloud.firestore {
         && exists(doc('owners', request.auth.uid));
     }
 
+    // A VPS dos donos. A conta dela é criada pelo painel, e só a que está em `panel/bridge` vale: trocar ou tirar corta o acesso na hora.
+    function isBridge() {
+      return signedIn() && exists(doc('panel', 'bridge')) && get(doc('panel', 'bridge')).data.uid == request.auth.uid;
+    }
+
     function emailMark() {
       return 'e_' + hashing.sha256(request.auth.token.get('email', '').lower()).toHexString().lower();
     }
@@ -606,6 +611,39 @@ service cloud.firestore {
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time;
       allow delete: if false;
+    }
+
+    // A ligação com a VPS: qual conta é a dela, o que os donos escolheram para a Claude CLI e o último sinal que ela deu.
+    function validCli(c) {
+      return c.model in ['auto', 'haiku', 'sonnet', 'opus'] && c.effort in ['auto', 'low', 'medium', 'high', 'xhigh'];
+    }
+    match /panel/bridge {
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['uid', 'by', 'at'])
+        && request.resource.data.uid is string && request.resource.data.uid.size() > 0 && request.resource.data.uid.size() <= 128
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+    match /panel/cli {
+      allow read: if isOwner() || isBridge();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['model', 'effort', 'by', 'at'])
+        && validCli(request.resource.data)
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+    match /panel/bridgeState {
+      allow read, delete: if isOwner();
+      allow create, update: if isBridge()
+        && request.resource.data.keys().hasOnly(['by', 'at', 'cli'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.cli.keys().hasOnly(['on', 'version', 'model', 'effort'])
+        && request.resource.data.cli.on is bool
+        && request.resource.data.cli.version is string && request.resource.data.cli.version.size() <= 40
+        && validCli(request.resource.data.cli);
     }
 
     // ---------- Catálogos fixos ----------

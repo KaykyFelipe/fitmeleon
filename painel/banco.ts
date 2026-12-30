@@ -1,10 +1,11 @@
-import { initializeApp } from 'firebase/app';
-import { browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, initializeAuth, type Auth } from 'firebase/auth';
+import { deleteApp, initializeApp } from 'firebase/app';
+import { browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, createUserWithEmailAndPassword, initializeAuth, inMemoryPersistence, type Auth } from 'firebase/auth';
 import {
   collection, connectFirestoreEmulator, deleteField, doc, documentId, endAt, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, limit, orderBy, query, serverTimestamp,
   startAt, Timestamp, where, writeBatch, type DocumentData, type Firestore, type QueryConstraint, type WriteBatch,
 } from 'firebase/firestore';
 
+import { choiceOf, CLI_EFFORTS, CLI_MODELS, packPass, type CliChoice } from '../ponte/cli.ts';
 import { badgeOf, PLANS, type Badge, type Plan } from '../src/profile/badge.ts';
 import { settingsOf, type Settings } from './ia.ts';
 import { PROBE } from './limites.ts';
@@ -310,6 +311,57 @@ export async function saveAi(by: Who, to: Settings, detail: string) {
   const batch = writeBatch(db);
   batch.set(ai(), { ...to, by: by.uid, at: serverTimestamp() });
   note(batch, by, 'ai', { id: null, name: 'IA' }, detail);
+  await batch.commit();
+}
+
+const bridge = () => doc(db, 'panel', 'bridge');
+const VPS = { id: null, name: 'VPS' };
+/** `at` nulo: a VPS ligada agora ainda não deu sinal. `now` é o que a CLI está usando. */
+export type Bridge = { linked: boolean; at: Date | null; on: boolean; version: string; now: CliChoice; choice: CliChoice };
+export async function readBridge(): Promise<Bridge> {
+  const [link, state, choice] = (await Promise.all([bridge(), doc(db, 'panel', 'bridgeState'), doc(db, 'panel', 'cli')].map((d) => getDocFromServer(d)))).map((d) => d.data());
+  // O sinal de uma VPS que já foi trocada não conta.
+  const own = link && state?.by === link.uid ? state : undefined;
+  return { linked: link !== undefined, at: date(own?.at), on: own?.cli?.on === true, version: text(own?.cli?.version), now: choiceOf(own?.cli), choice: choiceOf(choice) };
+}
+
+const random = (bytes: number) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+/** Cria a conta da VPS, faz dela a única que vale e devolve o código para colar lá. A senha não fica guardada em lugar nenhum daqui. */
+export async function linkBridge(by: Who): Promise<string> {
+  const { apiKey, projectId } = auth.app.options;
+  const app = initializeApp(auth.app.options, 'ponte');
+  try {
+    const side = initializeAuth(app, { persistence: inMemoryPersistence });
+    if (location.hostname === 'localhost') connectAuthEmulator(side, 'http://localhost:9099', { disableWarnings: true });
+    const [email, password] = [`ponte-${random(6)}@ponte.fitmeleon.com`, `Vps-${random(24)}`];
+    const { user } = await createUserWithEmailAndPassword(side, email, password);
+    try {
+      const batch = writeBatch(db);
+      batch.set(bridge(), { uid: user.uid, by: by.uid, at: serverTimestamp() });
+      note(batch, by, 'ai', VPS, 'Código novo para ligar a VPS');
+      await batch.commit();
+    } catch (e) {
+      await user.delete().catch(() => {});
+      throw e;
+    }
+    return packPass({ apiKey: String(apiKey), projectId: String(projectId), email, password });
+  } finally {
+    await deleteApp(app);
+  }
+}
+
+export async function unlinkBridge(by: Who) {
+  const batch = writeBatch(db);
+  batch.delete(bridge());
+  batch.delete(doc(db, 'panel', 'bridgeState'));
+  note(batch, by, 'ai', VPS, 'VPS desligada do painel');
+  await batch.commit();
+}
+
+export async function saveCli(by: Who, to: CliChoice) {
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'panel', 'cli'), { ...to, by: by.uid, at: serverTimestamp() });
+  note(batch, by, 'ai', { id: null, name: 'Claude CLI' }, `Modelo ${CLI_MODELS[to.model]}, esforço ${CLI_EFFORTS[to.effort].toLowerCase()}`);
   await batch.commit();
 }
 

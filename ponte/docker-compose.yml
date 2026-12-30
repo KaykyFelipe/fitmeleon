@@ -1,0 +1,38 @@
+# A Claude CLI dos donos e a ponte com o painel. Na VPS, quem usa este arquivo é instalar.sh.
+name: fitmeleon-ponte
+x-comum: &comum
+  restart: unless-stopped
+  init: true
+  logging: { options: { max-size: 1m, max-file: "2" } }
+services:
+  cli:
+    <<: *comum
+    container_name: claude-cli
+    image: claude-cli
+    build:
+      context: ${CODIGO:-https://github.com/KaykyFelipe/fitmeleon.git#main:ponte}
+      dockerfile: cli.Dockerfile
+    volumes:
+      - login:/home/node/.claude
+      - ${PROJETO:-/opt/fitmeleon-cli}:/home/node/projeto
+      - ajustes:/etc/claude-code:ro
+      - estado:/home/node/estado
+  ponte:
+    <<: *comum
+    container_name: fitmeleon-ponte
+    image: fitmeleon-ponte
+    build:
+      context: ${CODIGO:-https://github.com/KaykyFelipe/fitmeleon.git#main:ponte}
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    volumes:
+      - ./codigo:/run/ponte/codigo:ro
+      - ajustes:/ajustes
+      - estado:/estado:ro
+volumes:
+  # O login da Claude já existe, de antes da ponte: atualizar ou remover estes contêineres não o apaga.
+  login: { name: claude-login, external: true }
+  ajustes:
+  estado:

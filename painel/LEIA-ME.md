@@ -49,6 +49,7 @@ A aba guarda as escolhas, mas **a IA ainda não está no ar**: falta o servidor 
 
 - **Modelo e esforço** são por função. O custo mostrado é uma estimativa no esforço médio, com a tabela de preços da Anthropic de 30/12/2026 (`ia.ts`).
 - **Teto de gasto:** quando o servidor existir, a IA para ao chegar nele. Para desligar tudo, ponha zero. Coloque também um limite na conta da Anthropic.
+- **Claude CLI na VPS** é a ferramenta com que vocês programam, à parte da IA do aplicativo. Para ligar, siga `ponte/LEIA-ME.md`.
 - **A chave da API** não entra no painel. Ela vai ficar só no servidor.
 
 ## O que protege

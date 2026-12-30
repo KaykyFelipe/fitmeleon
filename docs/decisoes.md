@@ -319,6 +319,8 @@
 | 30/12/2026 | 20 fotos de prato por mês no Plus e 40 no PRO. | Cliente |
 | 30/12/2026 | A IA é para qualquer pessoa com Plus ou PRO, sem a escolha de deixar desligada ou só para os donos. O plano grátis não tem acesso às fotos. | Cliente |
 | 30/12/2026 | A IA começa com teto de US$ 5 por mês, Haiku na foto e Sonnet na dieta e no treino. | Proposta do desenvolvimento |
+| 30/12/2026 | O painel identifica a Claude CLI da VPS e escolhe o modelo e o esforço dela. | Cliente |
+| 30/12/2026 | A ligação é uma ponte: um contêiner na VPS, com conta própria no Firebase, criada pelo painel. Ela não vê o login da Claude nem dados das pessoas, e nenhuma porta é aberta. | Proposta do desenvolvimento |
 | 30/12/2026 | Tocar no selo explica o que ele é. O de dono diz "Criador do Fitmeleon". | Cliente |
 | 30/12/2026 | O selo de dono aparece no app sem o dono precisar abrir o painel. | Cliente |
 | 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |
