@@ -10,6 +10,7 @@ import { Face } from '@/components/face';
 import { usePages } from '@/components/feed/use-pages';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { VipSeal } from '@/components/profile/seal';
 import { daysText, Podium } from '@/components/ranking/podium';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { notify } from '@/components/toast';
@@ -26,7 +27,7 @@ const SIDE = 16;
 const MAX = 520;
 
 /** Do quarto lugar em diante: posição, foto, nome e o número de dias. */
-function Line({ place, person, url, mine, order = 0 }: { place: number | null; person: Pick<Ranked, 'name' | 'days'>; url: string | null; mine: boolean; order?: number }) {
+function Line({ place, person, url, mine, order = 0 }: { place: number | null; person: Pick<Ranked, 'name' | 'days'> & { id?: string }; url: string | null; mine: boolean; order?: number }) {
   const styles = useStyles();
   const reduce = useReduceMotion();
   return (
@@ -37,9 +38,12 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
         {place ?? '–'}
       </Text>
       <Face name={person.name} url={url} size={40} />
-      <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-        {person.name}
-      </Text>
+      <View style={styles.who}>
+        <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+          {person.name}
+        </Text>
+        <VipSeal id={person.id} />
+      </View>
       <Text style={[styles.days, mine && styles.green]} maxFontSizeMultiplier={1.3}>
         {person.days}
       </Text>
@@ -93,7 +97,7 @@ function Page({ circle, width, active }: { circle: Circle; width: number; active
         )}
         {list.status === 'ready' && joined && !listed && circle === 'Geral' && mine && mine.days > 0 && (
           <View style={styles.far}>
-            <Line place={demo ? 312 : place} person={{ name: mine.name, days: mine.days }} url={me.url} mine order={6} />
+            <Line place={demo ? 312 : place} person={{ id, name: mine.name, days: mine.days }} url={me.url} mine order={6} />
           </View>
         )}
         {joined && !demo && <TextButton label="Sair do Ranking" onPress={() => setLeaving(true)} />}
@@ -163,7 +167,8 @@ const useStyles = themed(({ colors }) => ({
   mine: { backgroundColor: `${colors.action}1f` },
   far: { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderColor: colors.line },
   place: { width: 34, fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 23, textAlign: 'center', color: colors.textSecondary, fontVariant: ['tabular-nums'] },
-  name: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 5 },
+  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22, color: colors.text },
   days: { fontFamily: fonts.title, fontSize: 20, lineHeight: 26, color: colors.text, fontVariant: ['tabular-nums'] },
   green: { color: colors.action },
 }));

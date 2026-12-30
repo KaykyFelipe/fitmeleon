@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { Cta, OptionCard } from '@/components/onboarding/controls';
+import { Cta, OptionCard, type IconName } from '@/components/onboarding/controls';
 import { Sheet } from '@/components/sheet';
 import { Wheel } from '@/components/wheel';
-import type { Sex } from '@/onboarding/flow';
-import { SEXES } from '@/onboarding/options';
+import { ageOn, daysInMonth, MIN_AGE, toggle, type BirthDate, type Modality } from '@/onboarding/flow';
+import { MODALITY_OPTIONS } from '@/onboarding/options';
 import { allowBodyData, useBodyAllowed } from '@/profile/weight-store';
 import { fonts, themed, useTheme } from '@/theme';
 
-export function GenderSheet({ value, onChange, onClose }: { value: Sex | null; onChange: (v: Sex) => void; onClose: () => void }) {
+type Choice<T> = { value: T; label: string; icon: IconName; hint?: string };
+
+/** Uma escolha só: tocar já responde e fecha. */
+export function ChoiceSheet<T extends string>({ title, options, value, onChange, onClose }: { title: string; options: Choice<T>[]; value: T | null; onChange: (v: T) => void; onClose: () => void }) {
   const styles = useStyles();
   return (
-    <Sheet visible title="Gênero" onClose={onClose}>
+    <Sheet visible title={title} onClose={onClose}>
       <View accessibilityRole="radiogroup" style={styles.options}>
-        {SEXES.map((o) => (
+        {options.map((o) => (
           <OptionCard
             key={o.value} {...o} selected={o.value === value}
             onPress={() => {
@@ -23,6 +26,75 @@ export function GenderSheet({ value, onChange, onClose }: { value: Sex | null; o
             }}
           />
         ))}
+      </View>
+    </Sheet>
+  );
+}
+
+/** O que a pessoa treina: uma ou mais. */
+export function ModalitiesSheet({ value, onChange, onClose }: { value: Modality[]; onChange: (v: Modality[]) => void; onClose: () => void }) {
+  const styles = useStyles();
+  const [picked, setPicked] = useState(value);
+  return (
+    <Sheet visible title="O que você treina" onClose={onClose}>
+      <View style={styles.options}>
+        {MODALITY_OPTIONS.map((o) => (
+          <OptionCard key={o.value} {...o} multiple selected={picked.includes(o.value)} onPress={() => setPicked((l) => toggle(l, o.value))} />
+        ))}
+        <Cta
+          label="Pronto" disabled={picked.length === 0}
+          onPress={() => {
+            onChange(picked);
+            onClose();
+          }}
+        />
+      </View>
+    </Sheet>
+  );
+}
+
+const MONTHS = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const two = (n: number) => String(n).padStart(2, '0');
+export const birthText = (b: BirthDate | null) => (b ? `${two(b.day)}/${two(b.month)}/${b.year}` : null);
+
+export function BirthSheet({ value, onChange, onClose }: { value: BirthDate | null; onChange: (b: BirthDate) => void; onClose: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const [today] = useState(() => new Date());
+  const [birth, setBirth] = useState<BirthDate>(value ?? { day: 15, month: 6, year: 2000 });
+  const oldest = today.getFullYear() - 100;
+  // Ninguém com menos de 18 usa o app: a roda acaba no ano em que dá.
+  const years = Array.from({ length: 100 - MIN_AGE + 1 }, (_, i) => String(oldest + i));
+  const days = daysInMonth(birth.month, birth.year);
+  const adult = ageOn(birth, today) >= MIN_AGE;
+  // 31 de janeiro para fevereiro: o dia cai para o último do mês.
+  const change = (patch: Partial<BirthDate>) =>
+    setBirth((b) => {
+      const next = { ...b, ...patch };
+      return { ...next, day: Math.min(next.day, daysInMonth(next.month, next.year)) };
+    });
+  return (
+    <Sheet visible title="Nascimento" onClose={onClose}>
+      <View style={styles.options}>
+        <View style={styles.wheels}>
+          <View style={styles.flex}>
+            <Wheel key={days} labels={Array.from({ length: days }, (_, i) => two(i + 1))} start={birth.day - 1} onChange={(i) => change({ day: i + 1 })} color={colors.action} accessibilityLabel="Dia" />
+          </View>
+          <View style={styles.flex}>
+            <Wheel labels={MONTHS} start={birth.month - 1} onChange={(i) => change({ month: i + 1 })} color={colors.action} accessibilityLabel="Mês" />
+          </View>
+          <View style={styles.flex}>
+            <Wheel labels={years} start={Math.min(years.length - 1, Math.max(0, birth.year - oldest))} onChange={(i) => change({ year: oldest + i })} color={colors.action} accessibilityLabel="Ano" />
+          </View>
+        </View>
+        {!adult && <Text style={styles.error}>O Fitmeleon é para maiores de 18 anos.</Text>}
+        <Cta
+          label="Pronto" disabled={!adult}
+          onPress={() => {
+            onChange(birth);
+            onClose();
+          }}
+        />
       </View>
     </Sheet>
   );
@@ -78,6 +150,8 @@ export function HeightSheet({ uid, value, onChange, onClose }: { uid: string; va
 
 const useStyles = themed(({ colors }) => ({
   options: { gap: 10 },
+  flex: { flex: 1 },
+  wheels: { flexDirection: 'row', gap: 8 },
   wait: { marginVertical: 60 },
   text: { fontFamily: fonts.body, fontSize: 15, lineHeight: 22, color: colors.text, marginBottom: 6 },
   error: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, color: colors.alert },

@@ -259,12 +259,15 @@
 | 29/12/2026 | Cada pessoa escolhe um nome de usuário (@) no cadastro, depois do nome e do sobrenome. O app avisa se está livre e não deixa continuar com um que já tem dono. Em Editar perfil dá para trocar. | Cliente |
 | 29/12/2026 | O perfil público passa a nascer no cadastro, com o @ e o primeiro nome, para a pessoa poder ser encontrada. O nome completo continua privado. | Proposta do desenvolvimento |
 | 29/12/2026 | Editar perfil ganha gênero, altura e peso. Os três são privados. | Cliente; a privacidade segue as regras do projeto |
-| 29/12/2026 | Editar perfil redesenhado com a identidade do app: aro de cores, nome grande e o camaleão que muda de cor com a resposta do @. O formulário em lista, com fundo cinza, foi recusado. | Cliente |
+| 29/12/2026 | Editar perfil volta ao formulário simples de antes, com os campos novos no mesmo desenho. A lista em blocos cinza e a versão com o camaleão no @ foram recusadas. | Cliente |
 | 29/12/2026 | Excluir a conta passa a ser feito no app, no fim das Configurações, sem e-mail. Tudo sai na hora, inclusive o @. Sem servidor, é o próprio app que apaga, e por isso ele precisa ficar aberto até terminar. | Cliente; o modo de apagar é proposta do desenvolvimento |
+| 29/12/2026 | Editar perfil ganha também nascimento, objetivo, experiência e o que a pessoa treina. São respostas do cadastro que não dava para mudar; nenhum dado novo é coletado. | Cliente pediu mais informações; a escolha é proposta do desenvolvimento |
+| 29/12/2026 | Quem é VIP tem um selo azul de verificado ao lado do nome. Só o servidor ou o dono do projeto liga o selo. | Cliente; o modo de ligar é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
+| Como a pessoa vira VIP? | Definir o que o VIP oferece e o preço. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o selo. |
 | Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |

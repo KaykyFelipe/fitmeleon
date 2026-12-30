@@ -16,6 +16,8 @@ export type UserProfile = {
   photoUrl: string | null;
   /** Fuso IANA, ex.: "America/Sao_Paulo". Usado para calcular semana e sequência. */
   timeZone: string;
+  /** Selo azul. O app só lê. */
+  vip?: boolean;
   privateAccount: boolean;
   /** Escolha feita no primeiro post; null até lá. */
   defaultPostVisibility: Visibility | null;

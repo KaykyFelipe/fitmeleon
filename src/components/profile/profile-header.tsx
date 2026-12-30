@@ -15,6 +15,7 @@ import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { useCard } from './card';
+import { Seal } from './seal';
 
 /** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
 const RING = ['run', 'gym', 'crossfit', 'home'] as const;
@@ -71,9 +72,12 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
   return (
     <View style={styles.container}>
       <View style={styles.top}>
-        <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
-          {name || 'Seu perfil'}
-        </Text>
+        <View style={styles.who}>
+          <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
+            {name || 'Seu perfil'}
+          </Text>
+          {profile?.vip && <Seal size={21} />}
+        </View>
         <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
           <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />
         </Pressable>
@@ -140,7 +144,8 @@ const useStyles = themed(({ colors }) => ({
   flex: { flex: 1 },
   container: { gap: 14 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  title: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.text },
+  who: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { flexShrink: 1, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.text },
   gear: { width: MIN_TOUCH, height: MIN_TOUCH, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   counts: { flex: 1, flexDirection: 'row' },

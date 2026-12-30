@@ -68,6 +68,8 @@ export type Profile = {
   bio: string;
   /** Endereço da foto no Firebase Storage. */
   photoUrl: string | null;
+  /** Tem o selo azul. Só o servidor muda. */
+  vip: boolean;
   privateAccount: boolean;
   followers: number;
   following: number;

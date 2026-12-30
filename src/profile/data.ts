@@ -78,6 +78,7 @@ const toProfile = (d: DocumentData): Profile => ({
   username: text(d.username) || null,
   bio: text(d.bio),
   photoUrl: toPhotoUrl(d.photoUrl),
+  vip: d.vip === true,
   privateAccount: d.privateAccount === true,
   followers: num(d.counts?.followers) ?? 0,
   following: num(d.counts?.following) ?? 0,

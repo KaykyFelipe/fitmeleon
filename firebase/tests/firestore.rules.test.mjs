@@ -80,6 +80,14 @@ describe('perfis', () => {
     await assertFails(updateDoc(doc(db('ana'), 'users/ana'), { 'counts.followers': 999 }));
     await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana'), { bio: 'corredora' }));
   });
+  test('ninguém se dá o selo de VIP, nem ao criar o perfil nem depois; quem tem continua editando o resto', async () => {
+    await assertFails(setDoc(doc(db('ana'), 'users/ana'), { ...profile(), vip: true }));
+    await setDoc(doc(db('ana'), 'users/ana'), profile());
+    await assertFails(updateDoc(doc(db('ana'), 'users/ana'), { vip: true }));
+    await seed((s) => updateDoc(doc(s, 'users/ana'), { vip: true }));
+    await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana'), { bio: 'oi' }));
+    await assertFails(updateDoc(doc(db('bia'), 'users/ana'), { vip: false }));
+  });
   test('sem login não se lê nada', async () => {
     await seed((s) => setDoc(doc(s, 'users/ana'), profile()));
     await assertFails(getDoc(doc(db(null), 'users/ana')));

@@ -1,8 +1,8 @@
-import { doc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { doc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, type DocumentData } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
-import type { Sex } from '@/onboarding/flow';
+import type { BirthDate, Goal, Level, Modality, Sex } from '@/onboarding/flow';
 import { withTimeout } from '@/workouts/save';
 import { num, remote, text, type Loaded, type Remote } from './data';
 import type { Profile } from './types';
@@ -17,10 +17,12 @@ export class NameTaken extends Error {}
 
 export type ProfileEdit = Pick<Profile, 'name' | 'username' | 'bio' | 'photoUrl' | 'privateAccount'>;
 /** O que só a própria pessoa vê. */
-export type About = { sex: Sex | null; heightCm: number | null };
+export type About = Answers & { heightCm: number | null };
+/** Respostas do cadastro que dá para mudar depois. */
+type Answers = { sex: Sex | null; birth: BirthDate | null; goal: Goal | null; level: Level | null; modalities: Modality[] };
 
 /** Perfil, @ e dados privados entram juntos ou não entram. */
-export function saveProfile(uid: string, edit: ProfileEdit, about: Partial<About> = {}): Promise<void> {
+export function saveProfile(uid: string, edit: ProfileEdit, { heightCm, ...said }: Partial<About> = {}): Promise<void> {
   const { db } = firebase();
   const me = doc(db, 'users', uid);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -29,6 +31,8 @@ export function saveProfile(uid: string, edit: ProfileEdit, about: Partial<About
       const before = await tx.get(me);
       const old = text(before.data()?.username) || null;
       const { username } = edit;
+      // Mudou o objetivo: a meta de peso e o ritmo eram do antigo.
+      const target = said.goal ? (await tx.get(body(uid))).exists() : false;
       if (username && username !== old) {
         const held = await tx.get(nameDoc(username));
         if (held.exists() && held.data().uid !== uid) throw new NameTaken();
@@ -37,9 +41,9 @@ export function saveProfile(uid: string, edit: ProfileEdit, about: Partial<About
       if (old && old !== username) tx.delete(nameDoc(old));
       if (before.exists()) tx.update(me, { ...edit, timeZone });
       else tx.set(me, { ...edit, timeZone, defaultPostVisibility: null, counts: { activities: 0, followers: 0, following: 0 }, createdAt: serverTimestamp() });
-      if (about.sex) tx.set(answers(uid), { sex: about.sex }, { merge: true });
+      if (Object.keys(said).length > 0) tx.set(answers(uid), said, { merge: true });
       // Sem mexer em `updatedAt`: ele é o dia do primeiro peso.
-      if (about.heightCm) tx.update(body(uid), { heightCm: about.heightCm });
+      if (heightCm || target) tx.update(body(uid), { ...(heightCm && { heightCm }), ...(target && { targetKg: null, paceKg: null }) });
     }),
   );
 }
@@ -56,19 +60,30 @@ export async function claimUsername(uid: string, username: string, first: string
   });
 }
 
-/** Gênero e altura, de onde só o dono lê. */
+function toAnswers(d: DocumentData | undefined): Answers {
+  const b = d?.birth;
+  return {
+    sex: (text(d?.sex) || null) as Sex | null,
+    birth: num(b?.day) && num(b?.month) && num(b?.year) ? { day: b.day, month: b.month, year: b.year } : null,
+    goal: (text(d?.goal) || null) as Goal | null,
+    level: (text(d?.level) || null) as Level | null,
+    modalities: Array.isArray(d?.modalities) ? d.modalities : [],
+  };
+}
+
+/** Os dados pessoais, de onde só o dono lê. */
 export function useAbout(uid: string | undefined): Remote<About> {
-  const [sex, setSex] = useState<Loaded<Sex | null> | null>(null);
+  const [said, setSaid] = useState<Loaded<Answers> | null>(null);
   const [height, setHeight] = useState<Loaded<number | null> | null>(null);
   useEffect(() => {
     if (!uid) return;
     const stops = [
-      onSnapshot(answers(uid), (snap) => setSex({ uid, value: (text(snap.data()?.sex) || null) as Sex | null }), () => setSex({ uid, error: true })),
+      onSnapshot(answers(uid), (snap) => setSaid({ uid, value: toAnswers(snap.data()) }), () => setSaid({ uid, error: true })),
       onSnapshot(body(uid), (snap) => setHeight({ uid, value: num(snap.data()?.heightCm) }), () => setHeight({ uid, error: true })),
     ];
     return () => stops.forEach((stop) => stop());
   }, [uid]);
-  const [a, b] = [remote(sex, uid), remote(height, uid)];
+  const [a, b] = [remote(said, uid), remote(height, uid)];
   if (a.status !== 'ready') return a;
-  return b.status !== 'ready' ? b : { status: 'ready', value: { sex: a.value, heightCm: b.value } };
+  return b.status !== 'ready' ? b : { status: 'ready', value: { ...a.value, heightCm: b.value } };
 }

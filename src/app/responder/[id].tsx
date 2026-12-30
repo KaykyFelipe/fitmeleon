@@ -11,6 +11,7 @@ import { PostHead } from '@/components/feed/post-head';
 import { Wire } from '@/components/neon';
 import { Cta } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
+import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useAuthor } from '@/feed/author';
@@ -138,10 +139,13 @@ export default function ReplyScreen() {
             <View style={styles.post}>
               <View style={styles.line}>
                 {to ? (
-                  <Text style={styles.name} numberOfLines={1}>
-                    {to.name}
-                    <Text style={styles.time}> · {timeAgo(to.at, new Date(Math.max(now, to.at.getTime())))}</Text>
-                  </Text>
+                  <>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {to.name}
+                    </Text>
+                    <VipSeal id={to.authorId} />
+                    <Text style={styles.time}>· {timeAgo(to.at, new Date(Math.max(now, to.at.getTime())))}</Text>
+                  </>
                 ) : (
                   <PostHead post={found} now={new Date(Math.max(now, found.at.getTime()))} />
                 )}

@@ -13,6 +13,7 @@ import { Avatar } from '@/components/feed/avatar';
 import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { Seal } from '@/components/profile/seal';
 import { AppearancePicker } from '@/components/settings/appearance';
 import { ForgetBody } from '@/components/settings/forget-body';
 import { Group, Row, Tile } from '@/components/settings/group';
@@ -48,9 +49,12 @@ function Me() {
         <Face name={name} url={profile.status === 'ready' ? profile.value?.photoUrl : null} size={AVATAR} ground={colors.card} />
       </ModalityRing>
       <View style={styles.words}>
-        <Text style={styles.name} numberOfLines={1}>
-          {name || 'Seu perfil'}
-        </Text>
+        <View style={styles.who}>
+          <Text style={styles.name} numberOfLines={1}>
+            {name || 'Seu perfil'}
+          </Text>
+          {profile.status === 'ready' && profile.value?.vip && <Seal size={19} />}
+        </View>
         {username && (
           <Text style={styles.handle} numberOfLines={1}>
             @{username}
@@ -182,7 +186,8 @@ const useStyles = themed(({ colors }) => ({
   title: { fontFamily: fonts.titleMedium, fontSize: 17, letterSpacing: -0.2, color: colors.text, marginLeft: 6 },
   me: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 6 },
   words: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  name: { flexShrink: 1, fontFamily: fonts.title, fontSize: 21, lineHeight: 27, letterSpacing: -0.4, color: colors.text },
   handle: { fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 20, color: colors.text },
   mail: { fontFamily: fonts.body, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   edit: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },

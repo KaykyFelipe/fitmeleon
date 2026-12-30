@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Tail } from '@/components/neon';
 import type { IconName } from '@/components/onboarding/controls';
+import { Seal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { CONTACT } from '@/legal/documents';
@@ -115,7 +116,7 @@ function Week() {
 }
 
 /** O menu: a cauda do camaleão sai da foto, passa por cada item e termina enrolada. */
-export function MenuPanel({ width, name, open }: { width: number; name: string; open: boolean }) {
+export function MenuPanel({ width, name, vip, open }: { width: number; name: string; vip: boolean; open: boolean }) {
   const theme = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -187,9 +188,12 @@ export function MenuPanel({ width, name, open }: { width: number; name: string; 
             router.navigate('/perfil');
           }}
           accessibilityLabel={`${name || 'Seu perfil'}. Abrir o perfil`}>
-          <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-            {name || 'Seu perfil'}
-          </Text>
+          <View style={styles.who}>
+            <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+              {name || 'Seu perfil'}
+            </Text>
+            {vip && <Seal size={20} />}
+          </View>
         </Tap>
         <Week />
       </Animated.View>
@@ -207,7 +211,8 @@ const useStyles = themed(({ colors }) => ({
   fill: { flex: 1 },
   tail: { position: 'absolute', left: 0, top: 0 },
   words: { position: 'absolute', left: WORDS, right: 12, justifyContent: 'center', gap: 6 },
-  name: { fontFamily: fonts.title, fontSize: 23, lineHeight: 28, color: colors.text },
+  who: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  name: { flexShrink: 1, fontFamily: fonts.title, fontSize: 23, lineHeight: 28, color: colors.text },
   week: { flexDirection: 'row', gap: 6 },
   day: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.veil },
   dayText: { fontFamily: fonts.bodySemiBold, fontSize: 10, lineHeight: 13, color: colors.textSecondary },

@@ -11,6 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Face } from '@/components/face';
 import { ClosedGlass } from '@/components/glass';
 import { HiddenLogo } from '@/components/hidden-logo';
+import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
 import { besides, PHOTO_GAP } from '@/feed/photo-size';
@@ -262,9 +263,12 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                   <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
                 </View>
                 <View style={styles.names}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {post.name}
-                  </Text>
+                  <View style={styles.kind}>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {post.name}
+                    </Text>
+                    <VipSeal id={post.authorId} />
+                  </View>
                   <View style={styles.kind}>
                     <MaterialCommunityIcons name={post.attachment ? workoutIcon(post.attachment) : POST_ICON[post.type]} size={14} color={color} />
                     <Text style={styles.small} numberOfLines={1}>
@@ -390,7 +394,7 @@ const styles = StyleSheet.create({
   who: { flexDirection: 'row', alignItems: 'center', gap: 11 },
   face: { width: 40, height: 40, borderRadius: 20, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: BUTTON },
   names: { flex: 1, minWidth: 0 },
-  name: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: INK },
+  name: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: INK },
   kind: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   small: { flexShrink: 1, fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: SOFT },
   text: { fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: INK },

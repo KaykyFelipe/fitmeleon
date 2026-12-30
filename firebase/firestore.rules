@@ -53,10 +53,11 @@ service cloud.firestore {
       allow create: if isUser(uid)
         && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
         && request.resource.data.privateAccount is bool
+        && !('vip' in request.resource.data)
         && holdsName(request.resource.data.get('username', null));
-      // Contadores e data de criação são do servidor. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
+      // Contadores, data de criação e o selo de VIP são do servidor. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
       allow update: if isUser(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip'])
         && (request.resource.data.get('username', null) == resource.data.get('username', null)
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
       // Excluir a conta: o perfil só sai junto com o @.
