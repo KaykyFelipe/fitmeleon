@@ -1,11 +1,12 @@
 import { initializeApp } from 'firebase/app';
 import { browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, initializeAuth, type Auth } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, deleteField, doc, documentId, endAt, getCountFromServer, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp,
+  collection, connectFirestoreEmulator, deleteField, doc, documentId, endAt, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, limit, orderBy, query, serverTimestamp,
   startAt, Timestamp, where, writeBatch, type DocumentData, type Firestore, type QueryConstraint, type WriteBatch,
 } from 'firebase/firestore';
 
 import { badgeOf, PLANS, type Badge, type Plan } from '../src/profile/badge.ts';
+import { PROBE } from './limites.ts';
 import { CYCLES, daysAgo, groupReports, startOfDay, weeks, type Cycle } from './contas.ts';
 
 export let auth: Auth;
@@ -202,8 +203,39 @@ export async function readPeople(group: Group, search: string, most = 40): Promi
 }
 
 export type Who = { uid: string; name: string };
-const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads' | 'suspend' | 'restore' | 'report', target: { id: string; name: string } | null, detail: string) =>
+const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads' | 'suspend' | 'restore' | 'report' | 'alerts', target: { id: string | null; name: string } | null, detail: string) =>
   batch.set(doc(collection(db, 'panelLog')), { by: by.uid, byName: by.name.slice(0, 80), at: serverTimestamp(), action, target: target?.id ?? null, targetName: (target?.name ?? '').slice(0, 80), detail });
+
+/** Os alertas ficam no Google, e não no banco: aqui entra só quem mexeu neles. */
+export async function noteAlerts(by: Who, detail: string) {
+  const batch = writeBatch(db);
+  note(batch, by, 'alerts', { id: null, name: 'Alertas' }, detail);
+  await batch.commit();
+}
+
+const SLOW_MS = 8000;
+export type Service = { name: string; ok: boolean; ms: number };
+/** Usa cada serviço de verdade, agora, daqui: o banco com as regras, a entrada na conta e os arquivos. */
+export async function testServices(): Promise<Service[]> {
+  const bucket = auth.app.options.storageBucket;
+  const jobs: [string, () => Promise<unknown>][] = [
+    ['Banco de dados', () => getDocFromServer(doc(db, PROBE))],
+    ['Entrada nas contas', () => auth.currentUser!.getIdToken(true)],
+  ];
+  // As regras recusam, e está certo: a recusa prova que o serviço responde.
+  if (bucket) jobs.push(['Fotos e vídeos', async () => {
+    const { status } = await fetch(`https://firebasestorage.googleapis.com/v0/b/${bucket}/o/painel`, { cache: 'no-store' });
+    if (![200, 401, 403, 404].includes(status)) throw new Error(`arquivos ${status}`);
+  }]);
+  return Promise.all(jobs.map(async ([name, job]) => {
+    const start = performance.now();
+    const ok = await Promise.race([job().then(() => true), new Promise<boolean>((done) => setTimeout(() => done(false), SLOW_MS))]).catch((e) => {
+      console.error('serviço', name, e);
+      return false;
+    });
+    return { name, ok, ms: Math.round(performance.now() - start) };
+  }));
+}
 
 const br = (d: Date) => d.toLocaleDateString('pt-BR');
 
