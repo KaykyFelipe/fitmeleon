@@ -758,6 +758,22 @@ describe('painel dos donos', () => {
     await assertFails(getCountFromServer(collection(db('ana'), 'reports')));
   });
 
+  test('as escolhas da IA são só dos donos e aceitam só o que existe', async () => {
+    const job = { model: 'haiku', effort: 'medium' };
+    const ai = (change = {}) => ({ photo: job, diet: job, training: job, photosPlus: 20, photosPro: 40, cap: 5, by: 'dona', at: serverTimestamp(), ...change });
+    const save = (as, data) => setDoc(doc(as, 'panel/ai'), data);
+    await assertSucceeds(save(owner(), ai()));
+    await assertSucceeds(save(owner(), ai({ cap: 0, photosPlus: 500 })));
+    await assertSucceeds(getDoc(doc(owner(), 'panel/ai')));
+    await assertSucceeds(setDoc(doc(owner(), 'panelLog/ia'), { by: 'dona', byName: 'Dona', at: serverTimestamp(), action: 'ai', target: null, targetName: 'IA', detail: 'Teto: US$ 5' }));
+    for (const bad of [{ access: 'owners' }, { photosFree: 5 }, { photo: { ...job, model: 'outro' } }, { diet: { model: 'opus' } }, { training: { ...job, key: 'x' } }, { cap: 1001 }, { cap: -1 }, { photosPro: 1.5 }, { by: 'ana' }, { key: 'segredo' }]) {
+      await assertFails(save(owner(), ai(bad)));
+    }
+    await assertFails(save(db('ana'), ai({ by: 'ana' })));
+    await assertFails(getDoc(doc(db('ana'), 'panel/ai')));
+    await assertFails(deleteDoc(doc(owner(), 'panel/ai')));
+  });
+
   // ---------- Suspensão ----------
   const NEVER = Timestamp.fromDate(new Date(Date.UTC(9999, 0, 1)));
   const ban = (change = {}) => ({ until: NEVER, again: false, reason: 'Golpe', name: 'Ana', by: 'dona', at: serverTimestamp(), ...change });

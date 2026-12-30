@@ -43,6 +43,14 @@ Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pes
 - **O que ele não vê:** defeito em uma tela do app ou app fechando sozinho.
 - Os alertas do painel começam com "Fitmeleon:" no Google Cloud. Tirar o último e-mail apaga todos.
 
+## IA
+
+A aba guarda as escolhas, mas **a IA ainda não está no ar**: falta o servidor dela. Até lá, mudar algo aqui não gasta nada nem aparece no app.
+
+- **Modelo e esforço** são por função. O custo mostrado é uma estimativa no esforço médio, com a tabela de preços da Anthropic de 30/12/2026 (`ia.ts`).
+- **Teto de gasto:** quando o servidor existir, a IA para ao chegar nele. Para desligar tudo, ponha zero. Coloque também um limite na conta da Anthropic.
+- **A chave da API** não entra no painel. Ela vai ficar só no servidor.
+
 ## O que protege
 
 - **A lista de donos só muda pelo console do Firebase.** Nem o painel nem o app escrevem nela.
@@ -65,4 +73,4 @@ Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pes
 
 ## Mexer no painel
 
-`painel.ts` são as telas, `ui.ts` as peças (ícones, selo, foto), `banco.ts` fala com o Firebase, `nuvem.ts` com o Cloud Monitoring, e `contas.ts` e `limites.ts` têm as contas e os alertas, com testes. `npm run painel` monta em `painel/pronto`; o deploy faz isso sozinho.
+`painel.ts` são as telas, `ui.ts` as peças (ícones, selo, foto), `banco.ts` fala com o Firebase, `nuvem.ts` com o Cloud Monitoring, e `contas.ts`, `limites.ts` e `ia.ts` têm as contas, os alertas e as escolhas da IA, com testes. `npm run painel` monta em `painel/pronto`; o deploy faz isso sozinho.

@@ -6,6 +6,7 @@ import {
 } from 'firebase/firestore';
 
 import { badgeOf, PLANS, type Badge, type Plan } from '../src/profile/badge.ts';
+import { settingsOf, type Settings } from './ia.ts';
 import { PROBE } from './limites.ts';
 import { CYCLES, daysAgo, groupReports, startOfDay, weeks, type Cycle } from './contas.ts';
 
@@ -203,7 +204,7 @@ export async function readPeople(group: Group, search: string, most = 40): Promi
 }
 
 export type Who = { uid: string; name: string };
-const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads' | 'suspend' | 'restore' | 'report' | 'alerts', target: { id: string | null; name: string } | null, detail: string) =>
+const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads' | 'suspend' | 'restore' | 'report' | 'alerts' | 'ai', target: { id: string | null; name: string } | null, detail: string) =>
   batch.set(doc(collection(db, 'panelLog')), { by: by.uid, byName: by.name.slice(0, 80), at: serverTimestamp(), action, target: target?.id ?? null, targetName: (target?.name ?? '').slice(0, 80), detail });
 
 /** Os alertas ficam no Google, e não no banco: aqui entra só quem mexeu neles. */
@@ -300,6 +301,15 @@ export async function saveDownloads(by: Who, ios: number, android: number) {
   const batch = writeBatch(db);
   batch.set(doc(db, 'panel', 'downloads'), { ios, android, by: by.uid, at: serverTimestamp() });
   note(batch, by, 'downloads', null, `App Store ${ios}, Google Play ${android}`);
+  await batch.commit();
+}
+
+const ai = () => doc(db, 'panel', 'ai');
+export const readAi = async () => settingsOf((await getDoc(ai())).data());
+export async function saveAi(by: Who, to: Settings, detail: string) {
+  const batch = writeBatch(db);
+  batch.set(ai(), { ...to, by: by.uid, at: serverTimestamp() });
+  note(batch, by, 'ai', { id: null, name: 'IA' }, detail);
   await batch.commit();
 }
 

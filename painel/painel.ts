@@ -2,10 +2,11 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type 
 
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, dismiss, isActive, isOwner, open, ownerSeals, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveDownloads,
+  auth, dismiss, isActive, isOwner, open, ownerSeals, readAi, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveAi, saveDownloads,
   setPlan, suspend, testServices, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
+import { changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, type Effort, type Job, type Model, type Settings } from './ia.ts';
 import { ALARM_IDS, ALARMS, byDay, daysToFill, FREE, NEAR, sizeText, spanText, total, unitOf, type Point } from './limites.ts';
 import { addEmail, canWrite, CloudError, connect, connected, DAYS, disconnect, project, readAlerts, readNumbers, removeEmail, sendTest, sweepTest, type Alerts, type CloudFault, type Numbers } from './nuvem.ts';
 import { codeOf, day, dayTime, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
@@ -449,6 +450,50 @@ function alertPanel(alerts: Alerts) {
   return box;
 }
 
+// ---------- IA ----------
+
+async function ai() {
+  const saved = await readAi();
+  const choice = <T extends string>(name: string, label: string, all: Record<T, string>, now: T) =>
+    h('select', { name, 'aria-label': label }, ...(Object.entries(all) as [T, string][]).map(([v, text]) => h('option', { value: v, selected: v === now }, text)));
+  const amount = (name: string, label: string, v: number, most: number) =>
+    h('label', { class: 'campo' }, label, h('input', { type: 'number', name, min: '0', max: String(most), step: '1', required: true, inputmode: 'numeric', value: String(v) }));
+  const costs = Object.fromEntries(JOB_IDS.map((id) => [id, h('small')])) as Record<Job, HTMLElement>;
+  const save = h('button', { class: 'forte' }, 'Salvar');
+  const form = h('form', { class: 'ia', submit: (e) => {
+    e.preventDefault();
+    const [to, by] = [chosen(), me()];
+    save.disabled = true;
+    saveAi(by, to, changes(saved, to)).then(() => {
+      say('Configurações da IA salvas');
+      if (page === 'IA') void go();
+    }, (error) => {
+      console.error('painel', codeOf(error) || error);
+      save.disabled = false;
+      say(codeOf(error) === 'permission-denied' ? 'O banco recusou. Publique as regras e entre de novo.' : 'Não deu para salvar. Confira a internet.');
+    });
+  } },
+  panel('Modelo e esforço', null,
+    h('div', { class: 'funcoes' }, ...JOB_IDS.map((id) => h('div', { class: 'funcao' }, h('div', {}, h('b', {}, JOBS[id]), costs[id]),
+      choice<Model>(`${id}-modelo`, `Modelo: ${JOBS[id]}`, MODELS, saved[id].model), choice<Effort>(`${id}-esforco`, `Esforço: ${JOBS[id]}`, EFFORTS, saved[id].effort)))),
+    h('p', { class: 'nota' }, 'Custo estimado no esforço médio. Um esforço maior custa mais.')),
+  panel('Limites', null, h('div', { class: 'limites' }, amount('plus', 'Fotos por mês no Plus', saved.photosPlus, MOST.photos), amount('pro', 'Fotos por mês no PRO', saved.photosPro, MOST.photos), amount('teto', 'Teto de gasto por mês, em US$', saved.cap, MOST.cap))),
+  save);
+  function chosen(): Settings {
+    const data = new FormData(form);
+    const job = (id: Job) => ({ model: data.get(`${id}-modelo`) as Model, effort: data.get(`${id}-esforco`) as Effort });
+    return { photo: job('photo'), diet: job('diet'), training: job('training'), photosPlus: Number(data.get('plus')), photosPro: Number(data.get('pro')), cap: Number(data.get('teto')) };
+  }
+  const refresh = () => {
+    const now = chosen();
+    JOB_IDS.forEach((id) => (costs[id].textContent = `${dollars(perThousand(id, now[id].model))} a cada mil`));
+    save.disabled = changes(saved, now) === '';
+  };
+  form.addEventListener('input', refresh);
+  refresh();
+  return [h('div', { class: 'estado atencao' }, icon('alert'), h('div', {}, h('h2', {}, 'A IA ainda não está no ar'), h('p', {}, 'Falta ligar o servidor dela. As escolhas ficam salvas até lá.'))), form];
+}
+
 // ---------- Registro ----------
 
 async function log() {
@@ -569,7 +614,7 @@ function sheet(p: Person) {
 
 // ---------- Moldura ----------
 
-const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Denúncias: { icon: 'flag', show: reported }, Planos: { icon: 'plans', show: plans }, Monitoramento: { icon: 'pulse', show: monitor }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
+const PAGES = { Início: { icon: 'home', show: home }, Pessoas: { icon: 'people', show: people }, Denúncias: { icon: 'flag', show: reported }, Planos: { icon: 'plans', show: plans }, IA: { icon: 'spark', show: ai }, Monitoramento: { icon: 'pulse', show: monitor }, Registro: { icon: 'log', show: log } } satisfies Record<string, { icon: Icon; show: () => Promise<Child[]> }>;
 type Page = keyof typeof PAGES;
 let page: Page = 'Início';
 let visit = 0;
