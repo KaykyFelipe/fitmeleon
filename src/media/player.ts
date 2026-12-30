@@ -7,3 +7,9 @@ export const seekTo = (player: VideoPlayer, time: number) => {
 export const mute = (player: VideoPlayer, muted: boolean) => {
   player.muted = muted;
 };
+/** No iPhone, mudar a velocidade de um vídeo pausado faria ele tocar. */
+export const setRate = (player: VideoPlayer, rate: number) => {
+  const { playing } = player;
+  player.playbackRate = rate;
+  if (!playing) player.pause();
+};

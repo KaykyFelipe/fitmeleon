@@ -285,6 +285,9 @@
 | 30/12/2026 | A conta de calorias fica mais precisa e passa a avaliar também o ritmo médio. Uma caminhada de 260 m tinha dado 33 kcal. | Cliente |
 | 30/12/2026 | A conta mostra só o que o treino gastou a mais, sem o repouso, em todas as modalidades, como o relógio. Tempo parado na gravação não soma calorias. Substitui o gasto de ficar em pé. | Proposta do desenvolvimento |
 | 30/12/2026 | Altura, sexo e idade não entram na conta: eles mudam o gasto em repouso, que saiu dela. A subida também fica de fora, porque a altura do GPS erra demais. | Proposta do desenvolvimento |
+| 30/12/2026 | A foto aberta fica com preto em volta, como no X, sem cobrir a hora nem o campo de comentar. Quem postou e o texto saem da foto aberta e continuam no vídeo. | Cliente pediu a borda; tirar o nome e o texto segue as imagens que ele mandou |
+| 30/12/2026 | O vídeo aberto toca na hora e ganha velocidade, pulo de 10 segundos para cada lado e zoom. | Cliente |
+| 30/12/2026 | O pulo é com dois toques, como no X: um toque só continua escondendo os botões. O vídeo deitado pode virar para ocupar a tela. O vídeo em janela flutuante, que o X também tem, fica de fora. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
