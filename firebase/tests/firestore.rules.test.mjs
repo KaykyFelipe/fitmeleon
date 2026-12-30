@@ -353,6 +353,8 @@ describe('posts', () => {
     await assertFails(create('p3', { attachment: { ...attachment, route: Array(21).fill('_p~iF~ps|U') } }));
     await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(create('p5', { media: [photo('bia', 'p5')] }));
+    for (const focus of [0, 0.123, 1]) await assertSucceeds(create(`f${focus * 1000}`, { media: [{ ...photo('ana', `f${focus * 1000}`), focus }] }));
+    for (const focus of [-0.1, 1.5, 'meio']) await assertFails(create('f9', { media: [{ ...photo('ana', 'f9'), focus }] }));
     await assertSucceeds(create('n1', { type: 'free', text: 'Bom dia' }));
     await assertFails(create('n2', { type: 'free', attachment }));
     await assertFails(create('n3', { type: 'outro' }));

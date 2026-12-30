@@ -89,6 +89,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         {/* O gesto de voltar do iPhone jogaria fora o texto sem perguntar. */}
         <Stack.Screen name="novo-post" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="editar-midia" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="ajustar-foto" options={{ animation: 'fade', gestureEnabled: false }} />
         <Stack.Screen name="responder/[id]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="post/[id]" />
         <Stack.Screen name="vitrine" />

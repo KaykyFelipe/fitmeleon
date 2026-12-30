@@ -6,6 +6,7 @@ import { firebase } from '@/lib/firebase';
 import type { PhotoEdit } from '@/media/edit';
 import { exportVideo } from '@/media/export';
 import { drop } from '@/media/file';
+import { focusOf } from './photo-size';
 import type { Photo } from './post';
 import { openVideo, partFor, type LocalVideo } from './videos';
 
@@ -13,6 +14,8 @@ import { openVideo, partFor, type LocalVideo } from './videos';
 export type LocalPhoto = { uri: string; width: number; height: number };
 /** Foto ou vídeo do Novo post. `uri` é o que aparece: a foto pronta ou a capa do vídeo. */
 export type LocalMedia = LocalPhoto & {
+  /** O pedaço que aparece no feed: ver `Photo`. */
+  focus?: number;
   /** A foto sem nenhuma edição: é para ela que "Voltar à original" volta. */
   plain?: LocalPhoto;
   /** De onde o editor parte. Começa no arquivo da galeria e, no primeiro uso, vira uma cópia de trabalho. */
@@ -111,11 +114,11 @@ export async function uploadMedia(uid: string, postId: string, media: LocalMedia
   storage.maxOperationRetryTime = RETRY_MS;
   const folder = `users/${uid}/posts/${postId}`;
   const sent: Photo[] = await Promise.all(
-    media.map(async ({ uri, width, height }, i) => {
+    media.map(async ({ uri, width, height, focus }, i) => {
       const path = `${folder}/${i}.jpg`;
       const file = ref(storage, path);
       await uploadBytes(file, await readFile(uri), { contentType: 'image/jpeg' });
-      return { url: await getDownloadURL(file), path, width, height };
+      return { url: await getDownloadURL(file), path, width, height, ...focusOf({ width, height, focus }) };
     }),
   );
   // Um vídeo de cada vez: preparar dois juntos é o dobro de memória, e a porcentagem seria de qual?

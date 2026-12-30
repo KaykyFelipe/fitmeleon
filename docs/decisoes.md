@@ -276,6 +276,9 @@
 | 30/12/2026 | O boneco da Musculação passa a fazer supino reto, no lugar da remada curvada. | Cliente pediu a troca; o exercício é proposta do desenvolvimento |
 | 30/12/2026 | No Judô, os dois lutadores usam quimono e faixa, e o golpe passa a ser o o-soto-gari. | Cliente pediu a troca; o golpe e o quimono são proposta do desenvolvimento |
 | 30/12/2026 | Os passos da Dança são refeitos: os pés não torcem mais. | Cliente |
+| 30/12/2026 | No Judô, o golpe passa a ser o ippon seoi nage, desenhado a partir do vídeo de uma pessoa fazendo o Special Judo Fitness Test. Substitui o o-soto-gari. | Cliente |
+| 30/12/2026 | Nos esportes em que a perna sai do chão, o pé acompanha a canela, como na Dança. | Cliente |
+| 30/12/2026 | Toda foto do feed tem o mesmo formato, 4:5, e quem posta arrasta a foto para escolher o pedaço que aparece. Tocar continua abrindo a foto inteira. Substitui a regra de a 9:16 virar um quadrado e as outras saírem inteiras. | Cliente; o 4:5 é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
