@@ -243,21 +243,45 @@ test('trilha bem devagar ainda é andar', () => {
   assert.ok(s.distanceM > 400, `veio ${s.distanceM}`);
 });
 
-test('calorias: somam por trecho, crescem com a velocidade e, parada, é só o gasto de ficar em pé', () => {
+test('calorias: somam por trecho, crescem com a velocidade e, parada, não somam', () => {
   const kcal = (s: RunSession) => kcalOf(s.effort, 80);
   const [slow, fast] = [play(newRun('a', T0, true), steady(1800, 2.5)).session, play(newRun('a', T0, true), steady(1800, 3.3)).session];
-  // Meia hora com 80 kg a 9 km/h, gasto 9; a tabela dá 360.
-  assert.ok(Math.abs(kcal(slow) - 359) < 8, `veio ${kcal(slow)}`);
+  // Meia hora com 80 kg a 9 km/h, gasto 9, menos 1 do repouso: a tabela dá 320.
+  assert.ok(Math.abs(kcal(slow) - 319) < 8, `veio ${kcal(slow)}`);
   assert.ok(kcal(fast) > kcal(slow) * 1.15);
   const walked = walk(steady(600, 1.4));
   const waited = record(walked, Array.from({ length: 600 }, (_, i) => at(840, 601 + i, { speed: 0 }))).session;
-  // Dez minutos em pé: 1,3 × 80 kg × 1/6 h, uns 17.
-  assert.ok(Math.abs(kcal(waited) - kcal(walked) - 17) < 3, `parada, veio ${kcal(waited) - kcal(walked)}`);
+  assert.ok(kcal(waited) - kcal(walked) < 1, `parada, veio ${kcal(waited) - kcal(walked)}`);
+});
+
+test('calorias de 260 metros andando: perto de 12 com 80 kg, esperando parada ou não, e com o GPS balançando', () => {
+  const kcal = (fixes: Fix[]) => {
+    const s = walk(fixes);
+    return { kcal: kcalOf(s.effort, 80), km: s.distanceM / 1000 };
+  };
+  const direct = kcal(steady(201, 1.3));
+  assert.ok(Math.abs(direct.kcal - 11.3) < 1.5, `veio ${direct.kcal}`);
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const [walked, waited] = [kcal(city([[200, 1.3], [15, 0]], measured, seed)), kcal(city([[200, 1.3], [600, 0]], measured, seed))];
+    assert.ok(waited.kcal - walked.kcal < 1.5, `a espera somou ${waited.kcal - walked.kcal}`);
+    // De 0,5 a 0,65 kcal por quilo em cada quilômetro.
+    const rate = waited.kcal / 80 / waited.km;
+    assert.ok(rate > 0.48 && rate < 0.68, `veio ${rate}`);
+  }
+});
+
+test('calorias: o ritmo médio segura a velocidade de um trecho só', () => {
+  // Cinco minutos a 5 km/h e um trecho que o GPS diz ser a 7,9.
+  const s = walk([...steady(300, 1.4), ...steady(15, 2.2, 301, 420)]);
+  const before = walk(steady(300, 1.4));
+  const alone = (moveKcal: number) => (moveKcal * 80 * 15) / 3600;
+  // Sozinho, esse trecho gastaria 6,6 vezes o repouso além dele.
+  assert.ok(kcalOf(s.effort - before.effort, 80) < alone(6.6) * 0.9);
 });
 
 test('a atividade salva leva o gasto médio, e o resumo repete as calorias da tela', () => {
   const s = endRun(play(newRun('a', T0, true), [...steady(600, 3), ...steady(600, 1.2, 601, 1800)]).session, T0 + 1200_000);
   const a: Activity = { id: 'a', ...runActivity(s) };
   assert.ok(Math.abs(estimate(a, 70) - kcalOf(s.effort, 70)) <= 3, `${estimate(a, 70)} e ${kcalOf(s.effort, 70)}`);
-  assert.equal(runActivity(endRun(newRun('b', T0, true), T0)).run?.met, undefined);
+  assert.equal(runActivity(endRun(newRun('b', T0, true), T0)).run?.active, undefined);
 });

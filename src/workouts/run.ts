@@ -2,7 +2,7 @@ import type { Activity } from '@/profile/types';
 // Caminhos com extensão: os testes rodam no Node.
 import { distanceM, encodePolyline, type Point } from '../lib/geo.ts';
 import { formatNumber } from '../lib/format.ts';
-import { moveMet } from './calories.ts';
+import { meterCost } from './calories.ts';
 import { climb, elevationOf, level, newClimb, type Climb, type Height } from './climb.ts';
 import { kindOf, kmh, kmhText, RUN_KINDS, type RunKind } from './run-kinds.ts';
 
@@ -38,9 +38,11 @@ export type RunSession = {
   resting: boolean;
   /** O celular sabe a velocidade. Alguns mandam sempre zero, e aí o zero não quer dizer parada. */
   gauged: boolean;
-  /** Gasto até aqui (MET × segundos), somado em trechos curtos. `spent` é até onde a conta foi. */
+  /** Gasto até aqui, sem o repouso (MET × segundos), somado em trechos curtos. `spent` é até onde a conta foi. */
   effort: number;
   spent: { ms: number; m: number };
+  /** Só os trechos andando: dão o ritmo médio em movimento, que entra na conta das calorias. */
+  moved: { ms: number; m: number };
   climb: Climb;
   /** Quanto a altura do GPS passa da do nível do mar onde a pessoa está, ou `null` se o celular não sabe. */
   sea: number | null;
@@ -69,6 +71,8 @@ const SLOW_PACE = { stop: 0.25, go: 0.4 };
 const LEFT_M = 40;
 /** As calorias somam de tantos em tantos segundos: menos que isso, a velocidade é mais ruído que passo. */
 const LEG_MS = 15_000;
+/** Trecho mais devagar que isso, em km/h, teve parada e não entra no ritmo médio em movimento. */
+const MOVING_KMH = 1.5;
 /** Em quantos metros a altura é suavizada. De bicicleta, os mesmos metros passam depressa demais para o balanço sumir. */
 const REACH_M = 100;
 const RIDE_REACH_M = 250;
@@ -82,7 +86,7 @@ export const SILENT_MS = 15_000;
 const MIN_PACE_M = 50;
 
 export const newRun = (id: string, now: number, vibrate: boolean, kind: RunKind = 'run'): RunSession => ({
-  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, recent: [], resting: false, gauged: false, effort: 0, spent: { ms: 0, m: 0 }, climb: newClimb(), sea: null, saved: false,
+  id, kind, startedAt: now, endedAt: null, pauses: [], distanceM: 0, kms: [], last: null, seenAt: now, accuracy: null, interrupted: false, vibrate, recent: [], resting: false, gauged: false, effort: 0, spent: { ms: 0, m: 0 }, moved: { ms: 0, m: 0 }, climb: newClimb(), sea: null, saved: false,
 });
 
 /** Diferença entre o relógio do GPS e o do celular acima disso precisa de acerto. */
@@ -154,11 +158,17 @@ function departure(recent: Fix[], gauged: boolean, stop: number): Fix {
   return recent[i];
 }
 
-/** Fecha o trecho das calorias até a hora `ms` da corrida. Parada, o trecho não tem metros e conta só o gasto de ficar em pé. */
-function spend(s: RunSession, ms: number): Pick<RunSession, 'effort' | 'spent'> {
-  const seconds = (ms - s.spent.ms) / 1000;
-  if (seconds <= 0) return { effort: s.effort, spent: s.spent };
-  return { effort: s.effort + moveMet(s.kind, kmh(s.distanceM - s.spent.m, seconds)) * seconds, spent: { ms, m: s.distanceM } };
+/**
+ * Fecha o trecho das calorias até a hora `ms` da corrida: os metros dele vezes o gasto de cada metro naquele ritmo. Parada, não há metros nem calorias.
+ * Em 15 segundos, o erro do GPS pesa na velocidade. Por isso o ritmo do trecho divide a conta com o ritmo médio em movimento.
+ */
+function spend(s: RunSession, ms: number): Pick<RunSession, 'effort' | 'spent' | 'moved'> {
+  const [time, meters] = [ms - s.spent.ms, s.distanceM - s.spent.m];
+  if (time <= 0) return { effort: s.effort, spent: s.spent, moved: s.moved };
+  const speed = kmh(meters, time / 1000);
+  const moved = speed >= MOVING_KMH ? { ms: s.moved.ms + time, m: s.moved.m + meters } : s.moved;
+  const average = moved.ms > 0 ? kmh(moved.m, moved.ms / 1000) : speed;
+  return { effort: s.effort + (meters > 0 ? meters * meterCost(s.kind, (speed + average) / 2) : 0), spent: { ms, m: s.distanceM }, moved };
 }
 
 /** A altura do meio dos últimos segundos: um salto do GPS fica de fora. */
@@ -287,7 +297,7 @@ export function runActivity(s: RunSession): Omit<Activity, 'id'> {
   const startAt = new Date(s.startedAt);
   const ms = activeMs(s, s.endedAt ?? s.seenAt);
   // O fim entra na conta de calorias mesmo sem completar um trecho.
-  const met = ms > 0 ? Math.round((spend(s, ms).effort / (ms / 1000)) * 100) / 100 : 0;
+  const active = ms > 0 ? Math.round((spend(s, ms).effort / (ms / 1000)) * 1000) / 1000 : 0;
   const height = elevation(s);
   return {
     modality: 'run',
@@ -296,7 +306,7 @@ export function runActivity(s: RunSession): Omit<Activity, 'id'> {
     durationS: Math.round(ms / 1000),
     calories: null,
     run: {
-      kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: height?.gain ?? null, splits: splits(s), ...(height && { altitudeM: height.mean }), ...(met > 0 && { met }),
+      kind: s.kind, distanceM: Math.round(s.distanceM), elevationM: height?.gain ?? null, splits: splits(s), ...(height && { altitudeM: height.mean }), ...(active > 0 && { active }),
     },
     sets: [],
     wod: null,

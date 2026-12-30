@@ -282,6 +282,9 @@
 | 30/12/2026 | O passo de ajustar a foto sai. No feed, a foto aparece inteira, nas proporções medidas no X: até 1,25 da largura do post, e o vídeo até 1,5. A ferramenta de cortar continua. Substitui o formato único 4:5. | Cliente |
 | 30/12/2026 | O post aceita até 10 fotos, em uma fileira que corre para o lado, como no X. Antes, eram duas. Vídeos continuam no máximo dois por post. | Cliente; o limite de vídeos é proposta do desenvolvimento, pelo tempo de preparo e de envio |
 | 30/12/2026 | Foto em pé aparece sempre inteira. Só o vídeo em pé é cortado, e pouco. Fotos de formatos diferentes ficam na mesma altura, cada uma com a própria proporção. | Cliente; o limite de 16% no vídeo é proposta do desenvolvimento |
+| 30/12/2026 | A conta de calorias fica mais precisa e passa a avaliar também o ritmo médio. Uma caminhada de 260 m tinha dado 33 kcal. | Cliente |
+| 30/12/2026 | A conta mostra só o que o treino gastou a mais, sem o repouso, em todas as modalidades, como o relógio. Tempo parado na gravação não soma calorias. Substitui o gasto de ficar em pé. | Proposta do desenvolvimento |
+| 30/12/2026 | Altura, sexo e idade não entram na conta: eles mudam o gasto em repouso, que saiu dela. A subida também fica de fora, porque a altura do GPS erra demais. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

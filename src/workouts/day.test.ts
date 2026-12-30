@@ -63,12 +63,12 @@ test('os tracinhos comparam com o melhor dia dos últimos 30', () => {
   assert.equal(dayDiscs(list, 'gym', at(10))[1].share, 1);
 });
 
-/** Uma hora de musculação com 80 kg dá 280 kcal na conta aproximada. */
+/** Uma hora de musculação com 80 kg dá 200 kcal na conta aproximada. */
 const HOUR = 3600;
 const calories = (list: Activity[], entries = [{ day: '2026-12-01', weightKg: 80 }]) => dayDiscs(list, 'gym', NOW, (a) => burned(a, [], entries))[0];
 
 test('calorias: sem número informado, entra a conta aproximada, e o mostrador avisa com ≈', () => {
-  assert.deepEqual(calories([workout(at(22), { durationS: HOUR })]), { label: 'Calorias', value: '≈ 280', unit: 'kcal', share: 1, estimated: true });
+  assert.deepEqual(calories([workout(at(22), { durationS: HOUR })]), { label: 'Calorias', value: '≈ 200', unit: 'kcal', share: 1, estimated: true });
 });
 
 test('calorias: o que a pessoa informou ganha da conta e não leva o ≈', () => {
@@ -77,7 +77,7 @@ test('calorias: o que a pessoa informou ganha da conta e não leva o ≈', () =>
 
 test('calorias: se um dos treinos do dia é aproximado, a soma também é', () => {
   const day = calories([workout(at(22), { durationS: HOUR, calories: 300 }), workout(at(22), { durationS: HOUR })]);
-  assert.deepEqual([day.value, day.estimated], ['≈ 580', true]);
+  assert.deepEqual([day.value, day.estimated], ['≈ 500', true]);
 });
 
 test('calorias: sem peso registrado ou sem treino, continua o traço', () => {
