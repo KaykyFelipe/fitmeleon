@@ -128,6 +128,7 @@ export default function ConfiguracoesScreen() {
         )}
         {user && (
           <Group title="Conta">
+            <Row lead={<Tile icon="clipboard-account" color={modalities.run.color} />} label="Meus dados" onPress={() => router.push('/meus-dados')} />
             <Row lead={<Tile icon="lock" color={colors.action} />} label={hasPassword(user) ? 'Trocar senha' : 'Criar senha'} onPress={() => router.push('/senha')} />
             {canForget && <Row lead={<Tile icon="human" color={colors.danger} />} label="Apagar dados do corpo" onPress={() => setForgetting(true)} />}
           </Group>

@@ -18,6 +18,8 @@ type Props = {
   drawn: SharedValue<number>;
   /** Uma cor só por cima de todas, e quanto dela se vê. */
   tint?: { color: string; shown: SharedValue<number> };
+  /** Mais fina, para linhas pequenas. */
+  slim?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -26,7 +28,7 @@ const STROKE = 5.5;
 const BLEED = 24;
 
 /** A cauda do camaleão em neon: uma linha só, com as cores da logo. Só desenho: quem usa escreve o que ela liga. */
-export function Tail({ path, width, height, colors, stops, from, to, drawn, tint, style }: Props) {
+export function Tail({ path, width, height, colors, stops, from, to, drawn, tint, slim = false, style }: Props) {
   const { dark } = useTheme();
   const end = useDerivedValue(() => Math.min(1, Math.max(0, drawn.get())));
   // Com ponta redonda, um traço de tamanho zero ainda deixa uma bolinha.
@@ -35,26 +37,27 @@ export function Tail({ path, width, height, colors, stops, from, to, drawn, tint
   const line = { path, style: 'stroke', strokeCap: 'round', strokeJoin: 'round', start: 0, end } as const;
   const paint = <LinearGradient start={vec(...from)} end={vec(...to)} colors={colors} positions={stops} />;
   const glow = dark ? 0.7 : 0.16;
+  const [thick, halo, core] = slim ? [3, 6, 0.9] : [STROKE, 9, 1.6];
   return (
     <View style={[{ width, height, pointerEvents: 'none' }, style]} aria-hidden>
       <Canvas style={{ position: 'absolute', left: -BLEED, top: -BLEED, width: width + BLEED * 2, height: height + BLEED * 2 }}>
         <Group transform={[{ translateX: BLEED }, { translateY: BLEED }]} opacity={opacity}>
-          <Path {...line} strokeWidth={9} opacity={glow}>
+          <Path {...line} strokeWidth={halo} opacity={glow}>
             {paint}
-            <BlurMask blur={9} style="normal" />
+            <BlurMask blur={halo} style="normal" />
           </Path>
-          <Path {...line} strokeWidth={STROKE}>
+          <Path {...line} strokeWidth={thick}>
             {paint}
           </Path>
           {tint && (
             <Group opacity={over}>
-              <Path {...line} strokeWidth={9} color={tint.color} opacity={glow}>
-                <BlurMask blur={9} style="normal" />
+              <Path {...line} strokeWidth={halo} color={tint.color} opacity={glow}>
+                <BlurMask blur={halo} style="normal" />
               </Path>
-              <Path {...line} strokeWidth={STROKE} color={tint.color} />
+              <Path {...line} strokeWidth={thick} color={tint.color} />
             </Group>
           )}
-          {dark && <Path {...line} strokeWidth={1.6} color="#ffffff" opacity={0.75} />}
+          {dark && <Path {...line} strokeWidth={core} color="#ffffff" opacity={0.75} />}
         </Group>
       </Canvas>
     </View>

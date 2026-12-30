@@ -1,4 +1,4 @@
-import { doc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, type DocumentData } from 'firebase/firestore';
+import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, writeBatch, type DocumentData } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
@@ -21,8 +21,8 @@ export type About = Answers & { heightCm: number | null };
 /** Respostas do cadastro que dá para mudar depois. */
 type Answers = { sex: Sex | null; birth: BirthDate | null; goal: Goal | null; level: Level | null; modalities: Modality[] };
 
-/** Perfil, @ e dados privados entram juntos ou não entram. */
-export function saveProfile(uid: string, edit: ProfileEdit, { heightCm, ...said }: Partial<About> = {}): Promise<void> {
+/** Perfil e @ entram juntos ou não entram. */
+export function saveProfile(uid: string, edit: ProfileEdit): Promise<void> {
   const { db } = firebase();
   const me = doc(db, 'users', uid);
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -31,8 +31,6 @@ export function saveProfile(uid: string, edit: ProfileEdit, { heightCm, ...said 
       const before = await tx.get(me);
       const old = text(before.data()?.username) || null;
       const { username } = edit;
-      // Mudou o objetivo: a meta de peso e o ritmo eram do antigo.
-      const target = said.goal ? (await tx.get(body(uid))).exists() : false;
       if (username && username !== old) {
         const held = await tx.get(nameDoc(username));
         if (held.exists() && held.data().uid !== uid) throw new NameTaken();
@@ -41,11 +39,19 @@ export function saveProfile(uid: string, edit: ProfileEdit, { heightCm, ...said 
       if (old && old !== username) tx.delete(nameDoc(old));
       if (before.exists()) tx.update(me, { ...edit, timeZone });
       else tx.set(me, { ...edit, timeZone, defaultPostVisibility: null, counts: { activities: 0, followers: 0, following: 0 }, createdAt: serverTimestamp() });
-      if (Object.keys(said).length > 0) tx.set(answers(uid), said, { merge: true });
-      // Sem mexer em `updatedAt`: ele é o dia do primeiro peso.
-      if (heightCm || target) tx.update(body(uid), { ...(heightCm && { heightCm }), ...(target && { targetKg: null, paceKg: null }) });
     }),
   );
+}
+
+/** Grava as respostas mudadas em Meus dados. */
+export async function saveAbout(uid: string, { heightCm, ...said }: Partial<About>) {
+  // Mudou o objetivo: a meta de peso e o ritmo eram do antigo.
+  const target = Boolean(said.goal) && (await getDoc(body(uid))).exists();
+  const batch = writeBatch(firebase().db);
+  if (Object.keys(said).length > 0) batch.set(answers(uid), said, { merge: true });
+  // Sem mexer em `updatedAt`: ele é o dia do primeiro peso.
+  if (heightCm || target) batch.update(body(uid), { ...(heightCm && { heightCm }), ...(target && { targetKg: null, paceKg: null }) });
+  await withTimeout(batch.commit());
 }
 
 /** Guarda o @ escolhido no cadastro. Quem ainda não tem perfil ganha um, com o primeiro nome. */

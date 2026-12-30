@@ -14,6 +14,7 @@ import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+import { BioText } from './bio-text';
 import { useCard } from './card';
 import { Seal } from './seal';
 
@@ -109,7 +110,7 @@ export function ProfileHeader({ name, profile, activityCount }: Props) {
         )
       )}
       {profile?.bio ? (
-        <Text style={styles.bio}>{profile.bio}</Text>
+        <BioText text={profile.bio} />
       ) : (
         profile !== undefined && (
           <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
@@ -153,7 +154,6 @@ const useStyles = themed(({ colors }) => ({
   countValue: { fontFamily: fonts.titleMedium, fontSize: 19, color: colors.text },
   countLabel: { fontFamily: fonts.body, fontSize: 12, color: colors.textSecondary },
   handle: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text, marginBottom: -8 },
-  bio: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.text },
   bioEmpty: { minHeight: MIN_TOUCH, justifyContent: 'center', marginVertical: -8 },
   bioLink: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.action },
   health: {

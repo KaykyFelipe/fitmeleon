@@ -54,15 +54,21 @@ service cloud.firestore {
         && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
         && request.resource.data.privateAccount is bool
         && !('vip' in request.resource.data)
+        && validBio()
         && holdsName(request.resource.data.get('username', null));
       // Contadores, data de criação e o selo de VIP são do servidor. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
       allow update: if isUser(uid)
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip'])
+        && validBio()
         && (request.resource.data.get('username', null) == resource.data.get('username', null)
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
       // Excluir a conta: o perfil só sai junto com o @.
       allow delete: if isUser(uid) && freesName(resource.data.get('username', null));
 
+      function validBio() {
+        let bio = request.resource.data.get('bio', '');
+        return bio is string && bio.size() <= 300;
+      }
       function holdsName(name) {
         return name == null
           || (existsAfter(doc('usernames', name)) && getAfter(doc('usernames', name)).data.uid == uid);

@@ -263,6 +263,9 @@
 | 29/12/2026 | Excluir a conta passa a ser feito no app, no fim das Configurações, sem e-mail. Tudo sai na hora, inclusive o @. Sem servidor, é o próprio app que apaga, e por isso ele precisa ficar aberto até terminar. | Cliente; o modo de apagar é proposta do desenvolvimento |
 | 29/12/2026 | Editar perfil ganha também nascimento, objetivo, experiência e o que a pessoa treina. São respostas do cadastro que não dava para mudar; nenhum dado novo é coletado. | Cliente pediu mais informações; a escolha é proposta do desenvolvimento |
 | 29/12/2026 | Quem é VIP tem um selo azul de verificado ao lado do nome. Só o servidor ou o dono do projeto liga o selo. | Cliente; o modo de ligar é proposta do desenvolvimento |
+| 30/12/2026 | Editar perfil fica pequeno, só com foto, nome, @, bio e Conta privada, ligados pela cauda do camaleão. O formulário grande foi recusado. | Cliente |
+| 30/12/2026 | Nascimento, gênero, altura, peso, objetivo, experiência e modalidades saem do Editar perfil e vão para Meus dados, nas Configurações. | Cliente |
+| 30/12/2026 | A bio fica maior e cresce a cada Enter, com limite de 300 letras e 8 linhas. No Perfil aparecem três linhas e "ver mais". | Cliente pediu o campo que cresce e um limite; os números são proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

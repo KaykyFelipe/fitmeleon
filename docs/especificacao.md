@@ -179,7 +179,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados**, a senha e, para quem autorizou, **Apagar dados do corpo**), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
@@ -190,7 +190,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Nome de usuário (@):** um por pessoa, de 3 a 20 letras sem acento, números, ponto e _. No cadastro, vem logo depois do nome, já preenchido com um que está livre. Enquanto a pessoa digita, o app diz se está livre; se já tem dono, mostra três opções que estão, e não deixa continuar. Sem internet, ela segue, e a resposta vem ao salvar. Em Editar perfil dá para trocar, e o antigo fica livre na hora. Palavras que fariam alguém se passar pelo app, como "suporte", são reservadas.
 
-**Editar perfil:** formulário simples, de cima para baixo: foto, nome, nome de usuário, bio, dados pessoais (nascimento, gênero, altura e peso), seu treino (objetivo, experiência e o que você treina) e conta privada, com Salvar no fim. Só foto, nome, @ e bio são públicos. Os outros são as respostas do cadastro, que agora dá para mudar, e só o dono lê. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
+**Editar perfil:** só o que os outros veem e a Conta privada. A foto pequena fica no alto, com o nome e Trocar foto ao lado, e a cauda do camaleão desce dela ligando as linhas Nome, Usuário, Bio e Conta privada. Cada linha se edita ali mesmo, e Salvar fica no alto. Se o @ já tem dono, a linha avisa e mostra três livres. A bio cabe 300 letras e 8 linhas: o campo começa com três e cresce a cada Enter, empurrando o resto. No Perfil, a bio aparece com até três linhas e "ver mais".
+
+**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
 **Selo de VIP:** um selo azul com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking. Vem do campo `vip` do perfil: ligar ou desligar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar o selo. Enquanto não há venda do VIP, o dono do projeto liga à mão no console do Firebase (Firestore, `users/{uid}`, campo `vip` do tipo booleano, `true`).
 
