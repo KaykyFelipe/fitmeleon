@@ -13,6 +13,7 @@ import { LiveRun } from '@/components/workouts/run/live';
 import { Pick } from '@/components/workouts/run/pick';
 import { useAuth } from '@/lib/auth';
 import { openBatterySettings } from '@/lib/gps-recorder';
+import { afterWindow } from '@/lib/leave';
 import { useNow } from '@/lib/now';
 import { useGps } from '@/lib/use-gps';
 import { useMyActivities } from '@/profile/data';
@@ -109,7 +110,7 @@ export default function CorridaScreen() {
   const discard = () => {
     setAsk(null);
     discardRun();
-    leave();
+    afterWindow(leave);
   };
   const choose = (kind: RunKind | null) => {
     setMessage(null);

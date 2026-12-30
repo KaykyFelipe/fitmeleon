@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.fitmeleon.video'
+version = '1.0.0'
+
+android {
+  namespace "com.fitmeleon.video"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+}
+
+dependencies {
+  // A mesma versão do Media3 que o expo-video 58 usa: duas diferentes no mesmo app não combinam.
+  def media3 = "1.9.1"
+  implementation "androidx.media3:media3-transformer:${media3}"
+  implementation "androidx.media3:media3-effect:${media3}"
+  implementation "androidx.media3:media3-common:${media3}"
+}

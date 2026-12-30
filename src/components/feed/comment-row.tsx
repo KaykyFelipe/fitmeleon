@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 
 import { removeComment } from '@/feed/data';
+import { openOnce } from '@/lib/leave';
 import { isDemo } from '@/profile/demo';
 import { CommentBody, type CommentProps } from './comment-body';
 import { Held } from './held';
@@ -36,7 +37,7 @@ export function CommentRow({ comment, post, uid, now, linked = false, focus = fa
           tapped={tapped}
           onMenu={menu}
           onOpen={show}
-          onReply={() => router.push({ pathname: '/responder/[id]', params: { id: post.id, c: comment.id } })}
+          onReply={() => openOnce({ pathname: '/responder/[id]', params: { id: post.id, c: comment.id } })}
         />
       )}
     </Held>

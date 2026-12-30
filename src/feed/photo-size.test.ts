@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { besides, wholePhotos } from './photo-size.ts';
+import { feedPhotos, besides, wholePhotos } from './photo-size.ts';
 
 const STORY = { width: 900, height: 1600 };
 const SCREEN = { width: 720, height: 1600 };
@@ -60,4 +60,11 @@ test('a foto tocada diz onde está a do lado, mesmo com larguras diferentes', ()
     near(right.width, second.width);
     near(right.height, from.height);
   }
+});
+
+test('no feed, a foto 9:16 vira um quadrado na largura toda, e as outras continuam inteiras', () => {
+  assert.deepEqual(feedPhotos([{ width: 1080, height: 1920 }], 300, 600, 3), [{ width: 300, height: 300 }]);
+  assert.deepEqual(feedPhotos([{ width: 1200, height: 1600 }], 300, 600, 3), [{ width: 300, height: 400 }]);
+  const pair = [{ width: 1080, height: 1920 }, { width: 1080, height: 1920 }];
+  assert.deepEqual(feedPhotos(pair, 300, 600, 3), wholePhotos(pair, 300, 600, 3));
 });

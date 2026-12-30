@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState, type ComponentRef, type RefObject } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -12,6 +11,7 @@ import { Pressable } from '@/components/pressable';
 import { TabCapsule, type TabName } from '@/components/tab-capsule';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
+import { openOnce } from '@/lib/leave';
 import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
@@ -86,7 +86,7 @@ export function NewPostButton({ color, bottom, lift, collapse, away }: NewPostPr
       <Pressable
         onPress={() => {
           haptic.tap();
-          router.push('/novo-post');
+          openOnce('/novo-post');
         }}
         disabled={away}
         tabIndex={away ? -1 : 0}

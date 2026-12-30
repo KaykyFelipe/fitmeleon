@@ -18,6 +18,7 @@ import { addComment, useComments, usePost } from '@/feed/data';
 import { conversation, postTone } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
+import { openOnce } from '@/lib/leave';
 import { useReduceMotion } from '@/lib/motion';
 import { useNow } from '@/lib/now';
 import { useDemo } from '@/profile/demo';
@@ -153,7 +154,7 @@ export default function PostScreen() {
             message={message}
             onSend={send}
             onExpand={() => {
-              router.push({ pathname: '/responder/[id]', params: { id, ...(c && { c }), ...(body && { texto: text }) } });
+              openOnce({ pathname: '/responder/[id]', params: { id, ...(c && { c }), ...(body && { texto: text }) } });
               clear();
             }}
           />

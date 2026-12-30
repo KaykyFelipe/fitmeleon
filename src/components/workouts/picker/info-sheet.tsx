@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Text, useWindowDimensions, View } from 'react-native';
 
 import { Capsule } from '@/components/capsule';
-import { afterWindow } from '@/components/hold/menu';
+import { afterWindow } from '@/lib/leave';
 import { Sheet, SheetScroll } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import type { Activity } from '@/profile/types';

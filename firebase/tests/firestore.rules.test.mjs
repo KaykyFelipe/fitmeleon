@@ -353,6 +353,11 @@ describe('posts', () => {
     await assertFails(create('p3', { attachment: { ...attachment, route: Array(21).fill('_p~iF~ps|U') } }));
     await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(create('p5', { media: [photo('bia', 'p5')] }));
+    const clip = { url: photo('ana', 'v1').url, path: 'users/ana/posts/v1/0.mp4', durationS: 12 };
+    await assertSucceeds(create('v1', { media: [{ ...photo('ana', 'v1'), video: clip }] }));
+    await assertFails(create('v2', { media: [{ ...photo('ana', 'v2'), video: clip }] }));
+    for (const wrong of [{ url: 'https://outro.site/a.mp4' }, { path: 'users/bia/posts/v3/0.mp4' }, { durationS: 600 }, { extra: 1 }])
+      await assertFails(create('v3', { media: [{ ...photo('ana', 'v3'), video: { ...clip, path: 'users/ana/posts/v3/0.mp4', ...wrong } }] }));
     await assertFails(create('p6', { media: [photo('ana', 'p6'), photo('ana', 'p6'), photo('ana', 'p6')] }));
     await assertFails(create('p7', { author: { name: '' } }));
     await assertFails(create('p8', { peso: 80 }));

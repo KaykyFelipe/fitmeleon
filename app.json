@@ -101,6 +101,13 @@
           "savePhotosPermission": "O Fitmeleon salva na galeria a imagem do treino que você fizer. Ele não vê as suas outras fotos.",
           "granularPermissions": []
         }
+      ],
+      [
+        "expo-video",
+        {
+          "supportsBackgroundPlayback": false,
+          "supportsPictureInPicture": false
+        }
       ]
     ],
     "experiments": {
