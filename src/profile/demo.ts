@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import type { Badge } from './badge';
 import type { Point } from '@/lib/geo';
 import type { PlanModality, WorkoutModality } from '@/theme';
 import { dayId } from '@/workouts/form';
@@ -38,14 +39,14 @@ export const DEMO_PROFILE: Profile = {
   username: 'diego.treina',
   bio: 'Corrida, musculação e crossfit. Treinando para a primeira meia maratona.',
   photoUrl: null,
-  vip: true,
+  badge: 'owner',
   privateAccount: false,
   followers: 1284,
   following: 312,
 };
 
 /** Quem tem o selo nos dados de exemplo. No Ranking de exemplo, o id é o próprio nome. */
-export const DEMO_VIPS = ['eu', 'demo-bia', 'Bia'];
+export const DEMO_BADGES: Record<string, Badge> = { eu: 'owner', 'demo-bia': 'pro', Bia: 'pro' };
 /** Como se chamam as pessoas inventadas do feed. */
 export const DEMO_NAMES: Record<string, string> = { 'demo-caio': 'Caio', 'demo-bia': 'Bia', 'demo-lu': 'Lu', 'demo-theo': 'Théo', 'demo-nina': 'Nina', 'demo-rafa': 'Rafa' };
 

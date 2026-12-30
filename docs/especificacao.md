@@ -214,7 +214,15 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
-**Selo de VIP:** um selo azul com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking. Vem do campo `vip` do perfil: ligar ou desligar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar o selo. Enquanto não há venda do VIP, o dono do projeto liga à mão no console do Firebase (Firestore, `users/{uid}`, campo `vip` do tipo booleano, `true`).
+**Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
+- **Dourado**, do amarelo ao laranja: só os donos do aplicativo.
+- **Azul:** quem tem o Fitmeleon Plus ou o Fitmeleon PRO em dia. Quando o plano vence, some sozinho.
+
+Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar um selo. Quem liga e desliga é o painel dos donos. O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+
+**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
+
+**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Mostra ativos no dia, em 7 e em 30 dias, contas novas por semana, planos em dia, downloads, contas por sistema, posts e denúncias abertas. Dá, troca e tira planos, e guarda o registro de cada mudança. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 
@@ -695,7 +703,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 
 | Coleção | Guarda | Quem lê | Quem escreve |
 |---|---|---|---|
-| `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts | todos (perfil público) | o dono |
+| `users/{uid}` | nome de usuário, nome, bio, foto, fuso, conta privada, contadores, visibilidade padrão dos posts, selo e plano | todos (perfil público) | a própria pessoa; o selo e o plano, os donos do app |
 | `users/{uid}/activities/{id}` | modalidade, título, início, duração, origem, código externo, calorias, batimento médio, `run` (`kind`, o tipo: `run`, `walk`, `ride`, `hike` ou `trail`, e sem ele é corrida; distância, `elevationM`, a soma das subidas, `altitudeM`, a elevação média, `splits`, os segundos de cada quilômetro completo, e `active`, o gasto médio da gravação, sem o peso nem o repouso; `met` nas gravadas até 30/12/2026), `sets` (exercício, ordem, repetições, carga, recorde, `drop` na linha de drop-set e `joined` no exercício feito junto com o anterior), `cardio` (só na musculação e só se houve: aparelho, segundos, metros ou nada, e `at`, quantas linhas de `sets` vieram antes), `wod` (nome, formato, resultado, RX ou adaptado, recorde), `moves` (movimentos do WOD ou do treino em casa, com o total de repetições), `rounds` do treino em casa, `sport` nos outros esportes (`id`, `nums`, os números, `picks`, as escolhas, e `effort`, o esforço), id da ficha usada, id do post se publicada | o dono | o dono e o servidor |
 | `users/{uid}/activities/{id}/route/full` | percurso completo: `lines`, um texto em formato polyline por trecho sem pausa | o dono | o dono |
 | `users/{uid}/plans/{id}` | ficha de treino: nome, tipo de treino, lugar no rodízio do tipo (letra de A a G, que não aparece na tela), exercícios ou partes (nome, séries ou vezes, repetições, metros; na musculação, `joined` no que se faz junto com o de cima e `drops`, quantas vezes a carga baixa em cada série, e `minutes` no cardio), formato do WOD, rounds, `orderedAt` (quando a pessoa arrumou a pilha), datas | o dono | o dono |
@@ -719,7 +727,12 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `exercises/{id}` | nome, grupo muscular, modalidade | todos | ninguém pelo app |
 | `medals/{id}` | nome, critério, metal, cor, imagem (lista fixa de 12) | todos | ninguém pelo app |
 | `blocks/{quem_bloqueado}` | quem bloqueou e quem | quem bloqueou | quem bloqueou |
-| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | ninguém pelo app | quem denuncia cria |
+| `reports/{id}` | quem, contra quem ou qual post, motivo, situação | os donos, no painel | quem denuncia cria |
+| `owners/{uid}` | quem é dono do app | cada um só o próprio | ninguém: só pelo console do Firebase |
+| `usage/{uid}` | primeira e última vez no app, sistema e versão, uma marca por dia | a pessoa e os donos | a pessoa |
+| `subscriptions/{uid}` | plano, tempo, começo, fim (vazio no vitalício) e quem deu | a pessoa e os donos | os donos |
+| `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
+| `panel/downloads` | downloads copiados das lojas | os donos | os donos |
 
 - Peso em kg, distância em metros e tempo em segundos. A formatação fica no app.
 - Horários em UTC, com o fuso do perfil para calcular semana e sequência.
@@ -811,6 +824,8 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 **Retirar a autorização do corpo:** não há botão só para isso. Os dados do corpo saem ao excluir a conta, ou por pedido ao e-mail de contato, como diz a Política de Privacidade.
 
 **Remoção de dados:** os Termos de Uso, a Política de Privacidade e a página `/lgpd/` dizem para escrever para `fitmeleon.app@gmail.com`, pelo e-mail da conta. No app, tocar no endereço abre o e-mail do celular.
+
+**Senhas e criptografia:** a senha nunca passa pelo nosso banco. Ela fica no Firebase Authentication, que guarda só o resultado embaralhado dela (scrypt), sem volta; nem os donos conseguem ver. O Firestore e o Storage guardam tudo criptografado no disco, e a conexão com o app é sempre criptografada. Isso protege contra quem roubasse os discos ou escutasse a rede. Contra outra conta, quem protege são as regras de acesso. Quem tem acesso ao console do Firebase ainda lê os dados que não são senha.
 
 Regras de segurança (**Proposta**):
 - O mapa público esconde os primeiros e os últimos 200 m do percurso, para não revelar onde a pessoa mora. O corte é feito no app, antes de gravar o post. Quando houver Cloud Functions, passa para o servidor.

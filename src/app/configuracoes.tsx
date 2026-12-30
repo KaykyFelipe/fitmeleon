@@ -52,7 +52,7 @@ function Me() {
           <Text style={styles.name} numberOfLines={1}>
             {name || 'Seu perfil'}
           </Text>
-          {profile.status === 'ready' && profile.value?.vip && <Seal size={19} />}
+          {profile.status === 'ready' && profile.value?.badge && <Seal badge={profile.value.badge} size={19} />}
         </View>
         {username && (
           <Text style={styles.handle} numberOfLines={1}>

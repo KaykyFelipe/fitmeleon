@@ -17,6 +17,7 @@ import { useNow } from '@/lib/now';
 import { menuTail } from '@/lib/tail';
 import { useMyActivities } from '@/profile/data';
 import { streak, weekGrid } from '@/profile/stats';
+import type { Badge } from '@/profile/badge';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme, type Theme } from '@/theme';
 import { toneOf } from '@/workouts/more-sports';
 import { MENU_FACE, MENU_FACE_LEFT, menuFaceTop } from './place';
@@ -116,7 +117,7 @@ function Week() {
 }
 
 /** O menu: a cauda do camaleão sai da foto, passa por cada item e termina enrolada. */
-export function MenuPanel({ width, name, vip, open }: { width: number; name: string; vip: boolean; open: boolean }) {
+export function MenuPanel({ width, name, badge, open }: { width: number; name: string; badge: Badge | null; open: boolean }) {
   const theme = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -192,7 +193,7 @@ export function MenuPanel({ width, name, vip, open }: { width: number; name: str
             <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
               {name || 'Seu perfil'}
             </Text>
-            {vip && <Seal size={20} />}
+            {badge && <Seal badge={badge} size={20} />}
           </View>
         </Tap>
         <Week />

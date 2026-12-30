@@ -66,3 +66,8 @@ ferramentas/manequim/out/
 ferramentas/manequim/corpo/
 ferramentas/manequim/cat.json
 __pycache__/
+
+# painel montado por `npm run painel`
+painel/pronto/
+# o que o Firebase guarda ao publicar
+.firebase/

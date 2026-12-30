@@ -79,7 +79,7 @@ export function ProfileHeader({ name, profile, activityCount, onActivities }: Pr
           <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>
             {name || 'Seu perfil'}
           </Text>
-          {profile?.vip && <Seal size={21} />}
+          {profile?.badge && <Seal badge={profile.badge} size={21} />}
         </View>
         <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
           <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />

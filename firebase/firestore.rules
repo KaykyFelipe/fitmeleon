@@ -18,6 +18,16 @@ service cloud.firestore {
       return /databases/$(database)/documents/$(coll)/$(id);
     }
 
+    // Quem administra o app, no painel. A lista fica em `owners` e só muda pelo console do Firebase. Além de estar nela, a pessoa
+    // precisa ter entrado com o Google há menos de 12 horas: a conta esquecida aberta em um celular não abre nada daqui.
+    function isOwner() {
+      return signedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.time.toMillis() < (request.auth.token.auth_time + 43200) * 1000
+        && exists(doc('owners', request.auth.uid));
+    }
+
     function changedOnly(fields) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
     }
@@ -53,21 +63,31 @@ service cloud.firestore {
       allow create: if isUser(uid)
         && request.resource.data.counts == {'activities': 0, 'followers': 0, 'following': 0}
         && request.resource.data.privateAccount is bool
-        && !('vip' in request.resource.data)
+        && !request.resource.data.keys().hasAny(['vip', 'owner', 'plan', 'planUntil'])
         && validBio()
         && holdsName(request.resource.data.get('username', null));
-      // Contadores, data de criação e o selo de VIP são do servidor. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
+      // Contadores e data de criação são do servidor; o selo e o plano, do painel dos donos. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
       allow update: if isUser(uid)
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip'])
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip', 'owner', 'plan', 'planUntil'])
         && validBio()
         && (request.resource.data.get('username', null) == resource.data.get('username', null)
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
+      // Os donos só mexem no selo, e ele nunca diz outra coisa: dourado, só em quem está em `owners`; plano, igual ao de `subscriptions`.
+      allow update: if isOwner() && changedOnly(['owner', 'plan', 'planUntil', 'vip']) && sealIsTrue();
       // Excluir a conta: o perfil só sai junto com o @.
       allow delete: if isUser(uid) && freesName(resource.data.get('username', null));
 
       function validBio() {
         let bio = request.resource.data.get('bio', '');
         return bio is string && bio.size() <= 300;
+      }
+      function sealIsTrue() {
+        let next = request.resource.data;
+        let sub = doc('subscriptions', uid);
+        return next.get('owner', false) == exists(doc('owners', uid))
+          && next.get('plan', null) == (existsAfter(sub) ? getAfter(sub).data.plan : null)
+          && next.get('planUntil', null) == (existsAfter(sub) ? getAfter(sub).data.until : null)
+          && next.get('vip', false) == (existsAfter(sub) ? false : resource.data.get('vip', false) && next.get('vip', false));
       }
       function holdsName(name) {
         return name == null
@@ -457,6 +477,68 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.by == request.auth.uid;
     }
 
+    // ---------- Painel dos donos ----------
+    // Cada pessoa só descobre se ela mesma está na lista. Ninguém escreve: os donos entram e saem pelo console do Firebase.
+    match /owners/{uid} {
+      allow get: if isUser(uid);
+      allow list, write: if false;
+    }
+    // Uso do app, uma marca por dia: primeira e última vez, sistema e versão. Os donos leem para contar quem está ativo.
+    match /usage/{uid} {
+      function validUse(u) {
+        return u.keys().hasOnly(['firstAt', 'lastAt', 'platform', 'version'])
+          && u.lastAt == request.time
+          && u.platform in ['ios', 'android', 'web']
+          && u.version is string && u.version.size() <= 20;
+      }
+      allow get: if isUser(uid) || isOwner();
+      allow list: if isOwner();
+      allow create: if isUser(uid) && validUse(request.resource.data) && request.resource.data.firstAt == request.time;
+      allow update: if isUser(uid) && validUse(request.resource.data) && request.resource.data.firstAt == resource.data.firstAt;
+      allow delete: if isUser(uid);
+    }
+    // Planos. Só os donos dão, trocam e tiram. A pessoa lê o dela e só apaga depois de excluir o perfil.
+    match /subscriptions/{uid} {
+      function validPlan(s) {
+        return s.keys().hasOnly(['plan', 'cycle', 'source', 'startedAt', 'until', 'by', 'at'])
+          && s.plan in ['plus', 'pro']
+          && s.cycle in ['month', 'year', 'custom', 'lifetime']
+          && (s.cycle == 'lifetime' ? s.until == null : (s.until is timestamp && s.until > request.time))
+          && s.source == 'owner'
+          && s.startedAt is timestamp
+          && s.by == request.auth.uid
+          && s.at == request.time;
+      }
+      allow get: if isUser(uid) || isOwner();
+      allow list: if isOwner();
+      allow create, update: if isOwner() && exists(doc('users', uid)) && validPlan(request.resource.data);
+      allow delete: if isOwner() || (isUser(uid) && !exists(doc('users', uid)));
+    }
+    // O que cada dono fez no painel. Escrito uma vez, não muda nem sai.
+    match /panelLog/{entry} {
+      allow read: if isOwner();
+      allow create: if isOwner()
+        && request.resource.data.keys().hasOnly(['by', 'byName', 'at', 'action', 'target', 'targetName', 'detail'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time
+        && request.resource.data.action in ['plan', 'remove', 'downloads']
+        && request.resource.data.byName is string && request.resource.data.byName.size() <= 80
+        && request.resource.data.targetName is string && request.resource.data.targetName.size() <= 80
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 200;
+      allow update, delete: if false;
+    }
+    // Downloads, copiados à mão das lojas enquanto não há servidor para buscar.
+    match /panel/downloads {
+      allow read: if isOwner();
+      allow create, update: if isOwner()
+        && request.resource.data.keys().hasOnly(['ios', 'android', 'by', 'at'])
+        && request.resource.data.ios is int && request.resource.data.ios >= 0
+        && request.resource.data.android is int && request.resource.data.android >= 0
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.at == request.time;
+      allow delete: if false;
+    }
+
     // ---------- Catálogos fixos ----------
     match /exercises/{exerciseId} {
       allow read: if signedIn();
@@ -477,10 +559,11 @@ service cloud.firestore {
       allow delete: if isUser(resource.data.blockerId);
     }
     match /reports/{reportId} {
+      allow list: if isOwner();
       allow create: if signedIn()
         && request.resource.data.reporterId == request.auth.uid
         && request.resource.data.status == 'open';
-      allow read, update, delete: if false;
+      allow get, update, delete: if false;
     }
   }
 }
