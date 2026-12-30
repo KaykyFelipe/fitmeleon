@@ -6,7 +6,7 @@ import { badgeOf } from './badge.ts';
 const NOW = Date.UTC(2026, 11, 30);
 const at = (days: number) => ({ toMillis: () => NOW + days * 86_400_000 });
 
-test('dourado é só de quem é dono, mesmo com plano', () => {
+test('o selo de dono é só de quem é dono, mesmo com plano', () => {
   assert.equal(badgeOf({ owner: true, plan: 'pro', planUntil: null }, NOW), 'owner');
   assert.equal(badgeOf({ owner: 'true' }, NOW), null);
 });

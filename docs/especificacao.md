@@ -215,14 +215,17 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
 **Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
-- **Dourado**, do amarelo ao laranja: só os donos do aplicativo.
-- **Azul:** quem tem o Fitmeleon Plus ou o Fitmeleon PRO em dia. Quando o plano vence, some sozinho.
+- **Preto, com o contorno dourado:** só os donos do aplicativo.
+- **Laranja:** quem tem o Fitmeleon PRO em dia.
+- **Azul:** quem tem o Fitmeleon Plus em dia. Quando o plano vence, o selo some sozinho.
 
-Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. O app só lê: as regras recusam quem tentar se dar um selo. Quem liga e desliga é o painel dos donos. O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O preto segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
+
+Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plus" ou "Fitmeleon PRO". O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
 
 **Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
 
-**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Mostra ativos no dia, em 7 e em 30 dias, contas novas por semana, planos em dia, downloads, contas por sistema, posts e denúncias abertas. Dá, troca e tira planos, e guarda o registro de cada mudança. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
+**Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem quatro partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Planos** (quem tem Plus e PRO, e os vencidos) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 

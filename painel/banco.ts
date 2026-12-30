@@ -35,8 +35,8 @@ export async function isOwner(uid: string) {
   return (await getDoc(doc(db, 'owners', uid))).exists();
 }
 
-/** Põe o selo dourado no perfil de quem entrou e tira de quem deixou a lista. */
-export async function goldSeals(uid: string) {
+/** Põe o selo de dono no perfil de quem entrou e tira de quem deixou a lista. */
+export async function ownerSeals(uid: string) {
   const mine = doc(db, 'users', uid);
   const me = await getDoc(mine);
   if (me.exists() && me.data().owner !== true) await writeBatch(db).update(mine, { owner: true }).commit();
@@ -45,34 +45,60 @@ export async function goldSeals(uid: string) {
   await Promise.allSettled(others.docs.filter((d) => d.id !== uid).map((d) => writeBatch(db).update(d.ref, { owner: deleteField() }).commit()));
 }
 
-export type Overview = {
-  accounts: number; today: number; week: number; month: number; ios: number; android: number; posts: number; reports: number;
-  arrivals: { from: Date; to: Date; count: number }[];
-  downloads: { ios: number; android: number; at: Date | null } | null;
-};
-export async function readOverview(now: Date): Promise<Overview> {
+/** Cada número é buscado à parte: o que falhar fica nulo, e os outros aparecem. `failed` traz o motivo de cada falha. */
+async function settle<T extends Record<string, unknown>>(jobs: { [K in keyof T]: Promise<T[K]> }) {
+  const failed: unknown[] = [];
+  const pairs = await Promise.all(
+    Object.entries(jobs).map(async ([k, job]) => [k, await (job as Promise<unknown>).catch((e: unknown) => {
+      failed.push(e);
+      return null;
+    })]),
+  );
+  return { ...(Object.fromEntries(pairs) as { [K in keyof T]: T[K] | null }), failed };
+}
+
+export type Downloads = { ios: number; android: number; at: Date | null };
+export type Overview = Awaited<ReturnType<typeof readOverview>>;
+export function readOverview(now: Date) {
   const since = (at: Date) => where('lastAt', '>=', at);
-  const [accounts, today, week, month, ios, android, posts, reports, arrivals, saved] = await Promise.all([
-    count('usage'), count('usage', since(startOfDay(now))), count('usage', since(daysAgo(now, 7))), count('usage', since(daysAgo(now, 30))),
-    count('usage', where('platform', '==', 'ios')), count('usage', where('platform', '==', 'android')),
-    count('posts', where('visibility', '==', 'public'), where('createdAt', '>=', daysAgo(now, 7))),
-    count('reports', where('status', '==', 'open')),
-    Promise.all(weeks(now, 12).map(async (w) => ({ ...w, count: await count('usage', where('firstAt', '>=', w.from), where('firstAt', '<', w.to)) }))),
-    getDoc(doc(db, 'panel', 'downloads')),
-  ]);
-  const d = saved.data();
-  return { accounts, today, week, month, ios, android, posts, reports, arrivals, downloads: d ? { ios: Number(d.ios), android: Number(d.android), at: date(d.at) } : null };
+  return settle({
+    profiles: count('users'),
+    today: count('usage', since(startOfDay(now))),
+    week: count('usage', since(daysAgo(now, 7))),
+    month: count('usage', since(daysAgo(now, 30))),
+    seen: count('usage'),
+    ios: count('usage', where('platform', '==', 'ios')),
+    android: count('usage', where('platform', '==', 'android')),
+    // Na mesma ordem do feed: sem ela, o banco pediria um índice só para esta conta.
+    posts: count('posts', where('visibility', '==', 'public'), where('createdAt', '>=', daysAgo(now, 7)), orderBy('createdAt', 'desc')),
+    reports: count('reports', where('status', '==', 'open')),
+    arrivals: Promise.all(weeks(now, 12).map(async (w) => ({ ...w, count: await count('users', where('createdAt', '>=', w.from), where('createdAt', '<', w.to)) }))),
+    downloads: getDoc(doc(db, 'panel', 'downloads')).then((s): Downloads | 'none' => {
+      const d = s.data();
+      return d ? { ios: Number(d.ios), android: Number(d.android), at: date(d.at) } : 'none';
+    }),
+    newest: readPeople('recent', '', 5),
+    subscribers: readSubscribers(),
+  });
 }
 
 export type Subscription = { plan: Plan; cycle: Cycle; startedAt: Date | null; until: Date | null };
-export type Person = { id: string; name: string; username: string; badge: Badge | null; subscription: Subscription | null; lastAt: Date | null };
+export type Person = { id: string; name: string; username: string; photo: string | null; badge: Badge | null; since: Date | null; subscription: Subscription | null; firstAt: Date | null; lastAt: Date | null; device: string };
 
 const toSubscription = (d: DocumentData): Subscription => ({ plan: d.plan === 'pro' ? 'pro' : 'plus', cycle: d.cycle in CYCLES ? d.cycle : 'custom', startedAt: date(d.startedAt), until: date(d.until) });
 export const isActive = (s: Subscription, now: Date) => !s.until || s.until > now;
 
+const OUR_FILES = 'https://firebasestorage.googleapis.com/';
+const SYSTEMS: Record<string, string> = { ios: 'iPhone', android: 'Android', web: 'Navegador' };
+
 async function toPerson(id: string, d: DocumentData | undefined, plan?: DocumentData): Promise<Person> {
   const [sub, use] = await Promise.all([plan ?? getDoc(doc(db, 'subscriptions', id)).then((s) => s.data()), getDoc(doc(db, 'usage', id)).then((s) => s.data())]);
-  return { id, name: text(d?.name) || 'Sem perfil', username: text(d?.username), badge: badgeOf(d, Date.now()), subscription: sub ? toSubscription(sub) : null, lastAt: date(use?.lastAt) };
+  const photo = text(d?.photoUrl);
+  return {
+    id, name: text(d?.name) || 'Sem perfil', username: text(d?.username), photo: photo.startsWith(OUR_FILES) ? photo : null, badge: badgeOf(d, Date.now()), since: date(d?.createdAt),
+    subscription: sub ? toSubscription(sub) : null, firstAt: date(use?.firstAt), lastAt: date(use?.lastAt),
+    device: use ? [SYSTEMS[text(use.platform)], text(use.version)].filter(Boolean).join(', versão ') : '',
+  };
 }
 
 /** Quem tem ou já teve plano, do mais novo ao mais antigo. */
@@ -86,19 +112,21 @@ export async function readSubscribers(): Promise<Person[]> {
   return Promise.all(subs.map((s) => toPerson(s.id, names.get(s.id), s.data())));
 }
 
-/** Pelo começo do @ ou do nome. Sem busca, os perfis mais novos. */
-export async function readPeople(search: string): Promise<Person[]> {
+export type Group = 'recent' | 'plan' | 'owner';
+/** Pelo começo do @ ou do nome. Sem busca, o grupo escolhido. */
+export async function readPeople(group: Group, search: string, most = 40): Promise<Person[]> {
   const users = collection(db, 'users');
   const from = (field: string, v: string) => getDocs(query(users, orderBy(field), startAt(v), endAt(`${v}\uf8ff`), limit(20)));
   const typed = search.trim().replace(/^@/, '');
+  if (!typed && group === 'plan') return (await readSubscribers()).filter((p) => p.subscription && isActive(p.subscription, new Date()));
   const found = typed
     ? await Promise.all([from('username', typed.toLowerCase()), ...new Set([typed, typed[0].toUpperCase() + typed.slice(1)])].map((v) => (typeof v === 'string' ? from('name', v) : v)))
-    : [await getDocs(query(users, orderBy('createdAt', 'desc'), limit(30)))];
+    : [await getDocs(group === 'owner' ? query(users, where('owner', '==', true), limit(10)) : query(users, orderBy('createdAt', 'desc'), limit(most)))];
   const all = new Map(found.flatMap((f) => f.docs).map((d) => [d.id, d.data()]));
   return Promise.all([...all].map(([id, d]) => toPerson(id, d)));
 }
 
-type Who = { uid: string; name: string };
+export type Who = { uid: string; name: string };
 const note = (batch: WriteBatch, by: Who, action: 'plan' | 'remove' | 'downloads', target: { id: string; name: string } | null, detail: string) =>
   batch.set(doc(collection(db, 'panelLog')), { by: by.uid, byName: by.name.slice(0, 80), at: serverTimestamp(), action, target: target?.id ?? null, targetName: (target?.name ?? '').slice(0, 80), detail });
 

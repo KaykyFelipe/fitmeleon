@@ -183,19 +183,21 @@ export function MenuPanel({ width, name, badge, open }: { width: number; name: s
         colors={ITEMS.map((i) => tones[i.color])} from={[0, spots[0]]} to={[0, last]} drawn={drawn} tint={{ color: tint, shown }}
       />
       <Animated.View style={[styles.words, { top: menuFaceTop(insets.top), height: MENU_FACE }, words]}>
-        <Tap
-          onPress={() => {
-            moveMenu(false, reduce);
-            router.navigate('/perfil');
-          }}
-          accessibilityLabel={`${name || 'Seu perfil'}. Abrir o perfil`}>
-          <View style={styles.who}>
-            <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
-              {name || 'Seu perfil'}
-            </Text>
-            {badge && <Seal badge={badge} size={20} />}
+        <View style={styles.who}>
+          <View style={styles.shrink}>
+            <Tap
+              onPress={() => {
+                moveMenu(false, reduce);
+                router.navigate('/perfil');
+              }}
+              accessibilityLabel={`${name || 'Seu perfil'}. Abrir o perfil`}>
+              <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {name || 'Seu perfil'}
+              </Text>
+            </Tap>
           </View>
-        </Tap>
+          {badge && <Seal badge={badge} size={20} />}
+        </View>
         <Week />
       </Animated.View>
       {ITEMS.map((item, i) => (
@@ -212,6 +214,7 @@ const useStyles = themed(({ colors }) => ({
   fill: { flex: 1 },
   tail: { position: 'absolute', left: 0, top: 0 },
   words: { position: 'absolute', left: WORDS, right: 12, justifyContent: 'center', gap: 6 },
+  shrink: { flexShrink: 1 },
   who: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   name: { flexShrink: 1, fontFamily: fonts.title, fontSize: 23, lineHeight: 28, color: colors.text },
   week: { flexDirection: 'row', gap: 6 },

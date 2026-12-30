@@ -679,6 +679,17 @@ describe('painel dos donos', () => {
     await assertFails(setDoc(doc(owner(), 'subscriptions/ninguem'), plan()));
   });
 
+  test('o app do dono acerta o próprio selo, sem abrir o painel, e o de quem saiu da lista só pode cair', async () => {
+    const mine = doc(db('dona'), 'users/dona');
+    await assertFails(updateDoc(mine, { owner: true, plan: 'pro', planUntil: null }));
+    await assertFails(updateDoc(doc(db('dona'), 'users/ana'), { owner: true }));
+    await assertSucceeds(updateDoc(mine, { owner: true }));
+    await assertFails(updateDoc(mine, { owner: deleteField() }));
+    await seed((s) => deleteDoc(doc(s, 'owners/dona')));
+    await assertSucceeds(updateDoc(mine, { owner: deleteField() }));
+    await assertFails(updateDoc(mine, { owner: true }));
+  });
+
   test('ninguém se dá plano nem selo', async () => {
     await assertFails(setDoc(doc(db('ana'), 'subscriptions/ana'), plan({ by: 'ana' })));
     await assertFails(give(db('ana'), 'ana', plan({ by: 'ana' })));
@@ -689,7 +700,7 @@ describe('painel dos donos', () => {
     await assertFails(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
   });
 
-  test('o selo dourado só cabe em quem está na lista', async () => {
+  test('o selo de dono só cabe em quem está na lista', async () => {
     await assertSucceeds(updateDoc(doc(owner(), 'users/dona'), { owner: true }));
     await assertFails(updateDoc(doc(owner(), 'users/ana'), { owner: true }));
     await assertFails(updateDoc(doc(owner(), 'users/dona'), { owner: deleteField() }));

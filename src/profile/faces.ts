@@ -1,4 +1,4 @@
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot, type DocumentData } from 'firebase/firestore';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { firebase, isFirebaseConfigured } from '@/lib/firebase';
@@ -35,19 +35,30 @@ function learn(id: string, next: Known) {
   if (!old || (Object.keys(next) as (keyof Known)[]).some((k) => old[k] !== next[k])) listeners.forEach((l) => l());
 }
 
+const toKnown = (d: DocumentData | undefined): Known => ({
+  url: toPhotoUrl(d?.photoUrl),
+  badge: badgeOf(d, Date.now()),
+  closed: d ? d.privateAccount === true : null,
+  name: typeof d?.name === 'string' ? d.name : '',
+  bio: typeof d?.bio === 'string' ? d.bio : '',
+});
+
+/** A própria pessoa é acompanhada ao vivo: selo, nome e foto novos aparecem nos posts dela sem esperar. */
+export const followFace = (id: string) =>
+  onSnapshot(
+    doc(firebase().db, 'users', id),
+    (snap) => {
+      if (snap.exists() || !snap.metadata.fromCache) learn(id, toKnown(snap.data()));
+    },
+    () => {},
+  );
+
 async function read(id: string) {
   const known = faces.get(id);
   if (reading.has(id) || (known && Date.now() - known.at < FRESH_MS)) return;
   reading.add(id);
   try {
-    const found = (await getDoc(doc(firebase().db, 'users', id))).data();
-    learn(id, {
-      url: toPhotoUrl(found?.photoUrl),
-      badge: badgeOf(found, Date.now()),
-      closed: found ? found.privateAccount === true : null,
-      name: typeof found?.name === 'string' ? found.name : '',
-      bio: typeof found?.bio === 'string' ? found.bio : '',
-    });
+    learn(id, toKnown((await getDoc(doc(firebase().db, 'users', id))).data()));
   } catch {
     // Sem internet, fica a inicial; a próxima vez que a pessoa aparecer, tenta de novo.
   } finally {

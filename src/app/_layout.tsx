@@ -17,6 +17,7 @@ import { useDailyMark } from '@/lib/usage';
 import { FORCE_MOTION, useReduceMotion } from '@/lib/motion';
 import { DraftProvider, useDraft } from '@/onboarding/draft';
 import { useSaveOnboarding } from '@/onboarding/save';
+import { useAccountSync } from '@/profile/sync';
 import { fontAssets, loadAppearance, type Theme, useTheme } from '@/theme';
 // Só por importar: o GPS entrega os pontos da corrida mesmo quando o sistema abre o app sem tela.
 import '@/workouts/run-store';
@@ -47,7 +48,9 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
     if (ready) onReady();
   }, [ready, onReady]);
 
-  useDailyMark(user && terms === 'accepted' && !(newcomer && !finished) ? user.uid : undefined);
+  const inside = user && terms === 'accepted' && !(newcomer && !finished) ? user.uid : undefined;
+  useDailyMark(inside);
+  useAccountSync(inside);
 
   if (!ready) return null;
 
