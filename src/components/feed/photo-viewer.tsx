@@ -281,9 +281,10 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                     <VipSeal id={post.authorId} />
                   </View>
                   <View style={styles.kind}>
-                    <MaterialCommunityIcons name={post.attachment ? workoutIcon(post.attachment) : POST_ICON[post.type]} size={14} color={color} />
+                    {post.type !== 'free' && <MaterialCommunityIcons name={post.attachment ? workoutIcon(post.attachment) : POST_ICON[post.type]} size={14} color={color} />}
                     <Text style={styles.small} numberOfLines={1}>
-                      {labelOf(post.type, MODALITIES, post.attachment)} · {timeAgo(post.at, now)}
+                      {post.type !== 'free' && `${labelOf(post.type, MODALITIES, post.attachment)} · `}
+                      {timeAgo(post.at, now)}
                     </Text>
                   </View>
                 </View>

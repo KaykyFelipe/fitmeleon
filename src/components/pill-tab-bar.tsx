@@ -11,7 +11,7 @@ import { Pressable } from '@/components/pressable';
 import { TabCapsule, type TabName } from '@/components/tab-capsule';
 import { LIVE_BAR, LiveBar } from '@/components/workouts/live/live-bar';
 import { haptic } from '@/lib/haptics';
-import { openOnce } from '@/lib/leave';
+import { useNewPost } from '@/feed/new-post';
 import { useReduceMotion } from '@/lib/motion';
 import { useCollapse } from '@/lib/use-collapse';
 import { useDayColor } from '@/profile/day-color';
@@ -66,6 +66,7 @@ type NewPostProps = {
 
 /** Escrever um post. No Início recolhido, desce para a linha da barra; nas outras abas, some no lugar enquanto a página desce. */
 export function NewPostButton({ color, bottom, lift, collapse, away }: NewPostProps) {
+  const { start, question } = useNewPost();
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -86,7 +87,7 @@ export function NewPostButton({ color, bottom, lift, collapse, away }: NewPostPr
       <Pressable
         onPress={() => {
           haptic.tap();
-          openOnce('/novo-post');
+          start();
         }}
         disabled={away}
         tabIndex={away ? -1 : 0}
@@ -103,6 +104,7 @@ export function NewPostButton({ color, bottom, lift, collapse, away }: NewPostPr
           </Animated.View>
         )}
       </Pressable>
+      {question}
     </Animated.View>
   );
 }

@@ -270,7 +270,9 @@ service cloud.firestore {
       }
 
       function validContent(data) {
-        return data.type in ['meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress']
+        return data.type in ['free', 'meal', 'gym', 'run', 'crossfit', 'home', 'sport', 'progress']
+          // O post normal não fala de treino.
+          && (data.type != 'free' || data.attachment == null)
           && data.visibility in ['public', 'followers']
           && data.text is string && data.text.size() <= 2000
           && (data.place == null || (data.place is string && data.place.size() <= 100))

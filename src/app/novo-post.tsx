@@ -22,11 +22,12 @@ import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
 import { rememberAudience, useAudience } from '@/feed/audience';
 import { useAuthor } from '@/feed/author';
+import { momentOf } from '@/feed/new-post';
 import { newPostId, PhotoError, publish } from '@/feed/data';
 import { setJustPosted } from '@/feed/just-posted';
 import { pickMedia, takePhoto, type LocalMedia } from '@/feed/photos';
 import { wholePhotos } from '@/feed/photo-size';
-import { attachmentOf, goesInPost, labelOf, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
+import { attachmentOf, goesInPost, labelOf, lastToPost, MAX_PHOTOS, MAX_PLACE, MAX_TEXT, readyToPost, type Visibility } from '@/feed/post';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { afterWindow, useClose } from '@/lib/leave';
@@ -34,13 +35,10 @@ import { useReduceMotion } from '@/lib/motion';
 import { editMedia } from '@/media/session';
 import { clock, MAX_VIDEO_S } from '@/media/trim';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
-import { relativeDay } from '@/workouts/describe';
 import { useMyActivities } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { MODALITY_ORDER } from '@/profile/stats';
 import { fonts, MIN_TOUCH, POST_TYPE_ORDER, type PostType, themed, TIME, useTheme } from '@/theme';
 import { useRoute } from '@/workouts/route';
-import { useSport } from '@/workouts/sport';
 import { toneOf } from '@/workouts/more-sports';
 
 const FADE = { transitionProperty: ['backgroundColor', 'borderColor', 'opacity', 'transform'] as string[], transitionDuration: TIME.swap };
@@ -48,7 +46,6 @@ const AUDIENCE: Record<Visibility, { label: string; icon: IconName; hint: string
   public: { label: 'Todos', icon: 'earth', hint: 'Quem tem conta no Fitmeleon' },
   followers: { label: 'Só seguidores', icon: 'account-multiple-outline', hint: 'Seguir pessoas ainda não existe: por enquanto, só você vê' },
 };
-const hour = (d: Date) => `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`;
 const SIDE = 16;
 const GAP = 12;
 const PHOTOS_GAP = 8;
@@ -65,10 +62,10 @@ function Ball({ type, on, onPress }: { type: PostType; on: boolean; onPress: () 
           style={[
             styles.ball,
             FADE,
-            { backgroundColor: color, opacity: on ? 1 : 0.55, transform: [{ scale: on ? 1.14 : 1 }] },
-            on && { boxShadow: `0 0 0 2px ${colors.background}, 0 0 0 3.5px ${colors.text}, 0 0 14px 3px ${color}88` },
+            { backgroundColor: color, opacity: on ? 1 : 0.55, transform: [{ scale: on ? 1.1 : 1 }] },
+            on && { boxShadow: `0 0 0 1.5px ${colors.background}, 0 0 0 3px ${colors.text}, 0 0 14px 3px ${color}88` },
           ]}>
-          <MaterialCommunityIcons name={POST_ICON[type]} size={15} color={colors.onColor} />
+          <MaterialCommunityIcons name={POST_ICON[type]} size={14} color={colors.onColor} />
         </Animated.View>
       </Tap>
     </View>
@@ -93,7 +90,6 @@ export default function NovoPostScreen() {
   const demo = useDemo();
   const author = useAuthor(uid);
   const activities = useMyActivities(uid);
-  const sport = useSport();
   const remembered = useAudience(uid);
 
   // O id nasce com a tela: tentar de novo depois de uma falha não publica duas vezes.
@@ -117,10 +113,8 @@ export default function NovoPostScreen() {
   const [message, setMessage] = useState<{ text: string; photos?: boolean } | null>(null);
 
   const done = useMemo(() => (activities.status === 'ready' ? activities.value : []), [activities]);
-  // A cor já vem do treino de hoje; sem treino, da aba que a pessoa mais usa.
-  const waiting = MODALITY_ORDER.map((m) => readyToPost(done, m, opened)).filter((a) => a !== undefined);
-  const newest = waiting.sort((a, b) => b.startAt.getTime() - a.startAt.getTime())[0];
-  const type = picked ?? newest?.modality ?? sport ?? 'gym';
+  // Quem chega sem ter respondido sobre o treino encontra o último já anexado; sem treino, o post normal.
+  const type = picked ?? lastToPost(done, opened)?.modality ?? 'free';
   const ready = readyToPost(done, type, opened, treino);
   const { label, prompt } = modalities[type];
   const color = ready ? toneOf(ready, theme) : modalities[type].color;
@@ -219,7 +213,7 @@ export default function NovoPostScreen() {
     Keyboard.dismiss();
     setSeeing(true);
   };
-  const when = (at: Date) => `${relativeDay(at, new Date(opened)).toLowerCase()}, ${hour(at)}`;
+  const when = (at: Date) => momentOf(at, new Date(opened));
 
   // A foto se ajusta para o post inteiro caber acima do teclado.
   const tallest = typing ? 170 : Math.max(280, window.height / 2);
@@ -453,11 +447,11 @@ const useStyles = themed(({ colors }) => ({
   messageAction: { minHeight: MIN_TOUCH, justifyContent: 'center', alignSelf: 'flex-start' },
   messageText: { fontFamily: fonts.bodySemiBold, fontSize: 15 },
   balls: { flex: 1, flexDirection: 'row' },
-  split: { width: 1, height: 22, marginHorizontal: 6, backgroundColor: colors.divider },
+  split: { width: 1, height: 22, marginHorizontal: 5, backgroundColor: colors.divider },
   ballBox: { height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
-  ball: { width: 27, height: 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  ball: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tools: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, paddingTop: 4, borderTopWidth: 1, borderTopColor: colors.divider },
-  tool: { width: 40, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  tool: { width: 36, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   count: { fontFamily: fonts.bodyMedium, fontSize: 13, color: colors.textSecondary, marginRight: 12, fontVariant: ['tabular-nums'] },
   options: { gap: 10 },
 }));

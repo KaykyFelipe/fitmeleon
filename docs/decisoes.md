@@ -271,6 +271,8 @@
 | 30/12/2026 | No feed, a foto 9:16 aparece em um quadrado, e tocar abre ela inteira. As outras continuam inteiras. | Cliente |
 | 30/12/2026 | A foto pode ser cortada, escrita e desenhada antes de postar, sempre com volta à original. | Cliente |
 | 30/12/2026 | Música do Spotify no vídeo fica de fora: os termos dele não deixam juntar a música a um vídeo, e música comercial pede licença. No lugar, dá para tirar o som. | Proposta do desenvolvimento |
+| 30/12/2026 | Existe o post normal, sobre qualquer assunto, sem treino nem dieta. | Cliente; a cor rosa e o feed sem o nome do tipo são proposta do desenvolvimento |
+| 30/12/2026 | O botão de Novo post pergunta se a pessoa quer postar sobre o último treino, só quando ele terminou há menos de 24 horas e ainda não foi publicado. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

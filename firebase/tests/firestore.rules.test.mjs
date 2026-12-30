@@ -353,6 +353,9 @@ describe('posts', () => {
     await assertFails(create('p3', { attachment: { ...attachment, route: Array(21).fill('_p~iF~ps|U') } }));
     await assertFails(create('p4', { media: [{ ...photo('ana', 'p4'), url: 'https://outro.site/a.jpg' }] }));
     await assertFails(create('p5', { media: [photo('bia', 'p5')] }));
+    await assertSucceeds(create('n1', { type: 'free', text: 'Bom dia' }));
+    await assertFails(create('n2', { type: 'free', attachment }));
+    await assertFails(create('n3', { type: 'outro' }));
     const clip = { url: photo('ana', 'v1').url, path: 'users/ana/posts/v1/0.mp4', durationS: 12 };
     await assertSucceeds(create('v1', { media: [{ ...photo('ana', 'v1'), video: clip }] }));
     await assertFails(create('v2', { media: [{ ...photo('ana', 'v2'), video: clip }] }));

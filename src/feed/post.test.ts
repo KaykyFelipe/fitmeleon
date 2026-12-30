@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, conversation, drawing, goesInPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, conversation, drawing, goesInPost, lastToPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -21,6 +21,18 @@ test('anexa o último treino do tipo, das últimas 24 horas e ainda não publica
   assert.equal(readyToPost(list, 'run', now.getTime())?.id, 'corrida');
   assert.equal(readyToPost(list, 'meal', now.getTime()), undefined);
   assert.equal(readyToPost([list[3]], 'gym', now.getTime()), undefined);
+});
+
+test('a pergunta é sobre o treino mais novo das últimas 24 horas que ainda não foi publicado', () => {
+  const list = [activity({ id: 'postado', startAt: ago(1), postId: 'p1' }), activity({ id: 'corrida', modality: 'run', startAt: ago(3) }), activity({ id: 'outro', startAt: ago(6) })];
+  assert.equal(lastToPost(list, now.getTime())?.id, 'corrida');
+  assert.equal(lastToPost([activity({ id: 'antigo', startAt: ago(30) })], now.getTime()), undefined);
+  assert.equal(lastToPost([list[0]], now.getTime()), undefined);
+});
+
+test('post normal nunca leva treino', () => {
+  assert.equal(readyToPost([activity({ id: 'hoje' })], 'free', now.getTime()), undefined);
+  assert.equal(readyToPost([activity({ id: 'hoje' })], 'free', now.getTime(), 'hoje'), undefined);
 });
 
 test('treino escolhido no perfil vai para o post, seja de quando for', () => {

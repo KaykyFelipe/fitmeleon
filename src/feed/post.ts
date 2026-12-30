@@ -79,6 +79,11 @@ export const FEED_DAYS = 7;
 export const SHAPE = { width: 1000, height: 600 } as const;
 const HIDDEN_M = 200;
 
+const waits = (a: Activity, now: number) => !a.postId && a.startAt.getTime() + a.durationS * 1000 > now - DAY_MS && a.startAt.getTime() <= now;
+
+/** O último treino, de qualquer tipo, que terminou nas últimas 24 horas e ainda não foi publicado. */
+export const lastToPost = (activities: Activity[], now: number): Activity | undefined => activities.find((a) => waits(a, now));
+
 /**
  * O treino que o Novo post oferece: o último daquele tipo que terminou nas últimas 24 horas e ainda não foi publicado.
  * `chosen` é o que a pessoa escolheu no perfil: vale de qualquer dia, e nenhum outro do mesmo tipo entra no lugar dele.
@@ -90,10 +95,7 @@ export function readyToPost(activities: Activity[], type: PostType, now: number,
     if (!found) return undefined;
     if (found.modality === type) return found.postId ? undefined : found;
   }
-  return activities.find((a) => {
-    const end = a.startAt.getTime() + a.durationS * 1000;
-    return a.modality === type && !a.postId && end > now - DAY_MS && a.startAt.getTime() <= now;
-  });
+  return activities.find((a) => a.modality === type && waits(a, now));
 }
 
 /** O treino pronto entra sozinho no post, e só fica de fora se a pessoa tirou. Sem ele, o post não tem Ver treino. */
@@ -258,5 +260,5 @@ export function timeAgo(at: Date, now: Date): string {
 /** Texto do compartilhar. */
 export function shareText(post: Post, label: string): string {
   const numbers = post.attachment ? numbersOf(post.attachment).map((n) => `${n.value} ${n.label.replace(' /km', '')}`).join(' · ') : '';
-  return [`${post.name} no Fitmeleon (${label})`, post.text, numbers].filter(Boolean).join('\n');
+  return [`${post.name} no Fitmeleon${post.type === 'free' ? '' : ` (${label})`}`, post.text, numbers].filter(Boolean).join('\n');
 }
