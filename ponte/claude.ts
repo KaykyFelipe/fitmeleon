@@ -4,7 +4,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { MODELS, PRICE, type Effort, type Fail, type KeyState, type Model } from './ia.ts';
 
 export type Found = Partial<Record<Model, { id: string; name: string }>>;
-export type Ask = { model: { id: string; family: Model }; effort: Effort; system: string; prompt: string; maxTokens: number };
+export type Ask = { model: { id: string; family: Model }; effort: Effort; system: string; prompt: string; maxTokens: number; /** JPEG em base64. */ image?: string; /** O formato em que a resposta tem de vir. */ schema?: Record<string, unknown> };
 export type Reply = { cost: number } & ({ text: string } | { fail: Fail });
 
 /** O modelo mais novo de cada família que a conta alcança. A pergunta não gasta crédito e também serve para conferir a chave. */
@@ -23,8 +23,10 @@ export function costOf(family: Model, u: { input_tokens: number; output_tokens: 
   const { read, write } = PRICE[family];
   return Math.ceil((u.input_tokens + (u.cache_creation_input_tokens ?? 0) * 2 + (u.cache_read_input_tokens ?? 0) * 0.1) * read + u.output_tokens * write);
 }
-/** O máximo que um pedido só de texto pode custar. Um token tem pelo menos um byte; a sobra é do que a API põe em volta. */
-export const worstOf = (a: Ask) => costOf(a.model.family, { input_tokens: Buffer.byteLength(a.system + a.prompt) + 1000, output_tokens: a.maxTokens });
+/** O máximo de tokens que uma imagem ocupa, nos modelos que a leem em alta resolução. */
+const IMAGE_TOKENS = 4784;
+/** O máximo que um pedido pode custar. Um token tem pelo menos um byte; a sobra é do que a API põe em volta. */
+export const worstOf = (a: Ask) => costOf(a.model.family, { input_tokens: Buffer.byteLength(a.system + a.prompt + (a.schema ? JSON.stringify(a.schema) : '')) + 1000 + (a.image ? IMAGE_TOKENS : 0), output_tokens: a.maxTokens });
 
 export function failOf(e: unknown): Fail {
   if (e instanceof Anthropic.APIConnectionError) return 'fora-do-ar';
@@ -38,9 +40,14 @@ export function failOf(e: unknown): Fail {
 export const keyOf = (e: unknown): KeyState => (failOf(e) === 'recusada' ? 'recusada' : 'sem-rede');
 
 export async function ask(client: Anthropic, a: Ask): Promise<Reply> {
-  const r = await client.messages.create({ model: a.model.id, max_tokens: a.maxTokens, output_config: { effort: a.effort }, system: a.system, messages: [{ role: 'user', content: a.prompt }] });
+  const r = await client.messages.create({
+    model: a.model.id, max_tokens: a.maxTokens, system: a.system,
+    output_config: { effort: a.effort, ...(a.schema && { format: { type: 'json_schema' as const, schema: a.schema } }) },
+    messages: [{ role: 'user', content: a.image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: a.image } }, { type: 'text', text: a.prompt }] : a.prompt }],
+  });
   const cost = costOf(a.model.family, r.usage);
   if (r.stop_reason === 'refusal') return { cost, fail: 'negada' };
+  if (r.stop_reason === 'schema_enforcement_failed') return { cost, fail: 'erro' };
   if (r.stop_reason === 'max_tokens') return { cost, fail: 'cortada' };
   const text = r.content.flatMap((b) => (b.type === 'text' ? [b.text] : [])).join('').trim();
   return text ? { cost, text } : { cost, fail: 'erro' };

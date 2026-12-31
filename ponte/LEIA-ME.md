@@ -3,7 +3,7 @@
 Dois contêineres pequenos na VPS que conversam com o painel dos donos pelo Firebase:
 
 - **`fitmeleon-ponte`** cuida da **Claude CLI**, que os donos usam para programar: mostra se ela está ligada e aplica o modelo e o esforço escolhidos na aba **IA**.
-- **`fitmeleon-ia`** é o servidor da **IA do aplicativo**. Usa a API da Claude, com chave paga por uso. Hoje só responde ao teste do painel.
+- **`fitmeleon-ia`** é o servidor da **IA do aplicativo**. Usa a API da Claude, com chave paga por uso. Analisa as fotos do prato e responde ao teste do painel.
 
 **A CLI não responde às pessoas do app.** A CLI usa a assinatura de quem fez o login, e a Anthropic não permite usá-la para atender os usuários de um produto. A IA do aplicativo usa a API.
 
@@ -51,3 +51,16 @@ docker exec -it claude-cli claude
 ## Os arquivos
 
 `ponte.ts` é a ponte e `servidor.ts` é a IA; `claude.ts` faz o pedido à API e `ia.ts` tem as escolhas, os preços e os motivos de falha, com testes; `conta.ts` entra no Firebase; `cli.ts` tem as escolhas e o código, usados também pelo painel, com testes; `cli.Dockerfile` e `sinal.sh` são o contêiner da CLI; `instalar.sh` e `docker-compose.yml` rodam na VPS.
+
+## A foto do prato
+
+`prato.ts` tem a pergunta, o formato da resposta e a conferência; `servidor.ts` recebe a foto em `plates`, confere o limite do mês, pergunta e responde em `plateAnswers`. A foto é apagada logo depois.
+
+- O modelo, o esforço, as fotos por mês e o teto de gasto ficam no painel, na aba **IA**.
+- `alimentos.json` é a lista que a IA pode usar. Mudou `src/nutrition/food-list.ts`? Refaça, ou o teste acusa:
+
+```bash
+node ferramentas/alimentos/para-a-ia.mts
+```
+
+- O registro nunca mostra a foto nem quem a mandou.
