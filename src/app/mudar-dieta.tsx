@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { FoodArt } from '@/components/diet/art';
+import { artOf, FoodArt } from '@/components/diet/art';
 import { INK } from '@/components/diet/folder';
 import { DietHeader } from '@/components/diet/header';
 import { Fill } from '@/components/diet/option-card';
@@ -18,7 +18,7 @@ import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { CHANGES, difference, isBlank, rebuild, type Change, type Diet } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet } from '@/nutrition/diet-store';
-import { amountText, foodOfItem, nameOf } from '@/nutrition/foods';
+import { amountText, nameOf } from '@/nutrition/foods';
 import { usePlan } from '@/profile/plan';
 import { fonts, STAGGER, themed, useTheme } from '@/theme';
 
@@ -101,7 +101,7 @@ export default function MudarDietaScreen() {
                     {amountText(now)}
                   </Text>
                 </View>
-                <FoodArt art={foodOfItem(now).art} size={78} />
+                <FoodArt art={artOf(now)} size={78} />
               </Animated.View>
             ))}
             {news.length > SHOWN && <Text style={styles.gone}>e mais {news.length - SHOWN}</Text>}

@@ -522,7 +522,7 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 - **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
 - Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
 
-**As fotos dos alimentos** são de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco e sombra leve. O que se compra embalado aparece na embalagem (ketchup, mostarda, maionese, azeite, requeijão, whey, pão de forma): é modelada em 3D, com o nome do produto e sem marca. As fontes e as licenças estão em `ferramentas/alimentos/fotos/`, e os créditos, em Configurações → Créditos.
+**As fotos dos alimentos** são de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco e sombra leve. O que se compra embalado aparece na embalagem (ketchup, mostarda, maionese, azeite, requeijão, whey, pão de forma): é modelada em 3D, com o nome do produto e sem marca. **Quando a pessoa escolhe a marca, aparece a embalagem dela**, em foto do Open Food Facts: Ninho no leite em pó, Itambé, Nescau. A escolha da marca mostra a embalagem de cada uma. A foto é sempre do produto inteiro, reto, de frente e sozinho: sem mão, prateleira ou pedaço cortado. Marca sem foto assim usa a imagem comum. As fontes e as licenças estão em `ferramentas/alimentos/fotos/`, e os créditos, em Configurações → Créditos.
 
 **A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO, do USDA e, nas marcas, do Open Food Facts. Ver `ferramentas/alimentos/LEIA-ME.md`.
 

@@ -356,6 +356,9 @@
 | 31/12/2026 | A Dieta mostra "O que comi", alimento por alimento, e dá para anotar só uma parte da refeição. | Cliente |
 | 31/12/2026 | Os desenhos dos alimentos saem. Entram fotos de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco. Só fotos em domínio público, CC0 ou CC BY, estas com crédito. | Cliente; a escolha das licenças é proposta do desenvolvimento |
 | 31/12/2026 | Condimentos e outros produtos embalados, como o pão de forma, aparecem na embalagem, e não soltos. As embalagens são feitas em 3D, só com o nome do produto: foto livre de frasco quase sempre tem marca, e o app não usa logo de outra empresa. | Cliente; fazer em 3D e sem marca é proposta do desenvolvimento |
+| 31/12/2026 | Escolhida a marca, aparece a embalagem de verdade dela. As fotos são do Open Food Facts, com licença CC BY-SA 3.0: os recortes seguem a mesma licença, e o crédito diz que as marcas são dos seus donos. Vão dentro do app, para ninguém de fora saber o que a pessoa come. | Cliente; a origem das fotos e o aviso são proposta do desenvolvimento. Falta um advogado olhar o uso das marcas |
+| 31/12/2026 | Na foto da marca aparece só o produto: inteiro, reto, de frente e de perto. Foto com alguém segurando, de longe, de lado ou com a embalagem cortada não entra; sem uma boa, fica a imagem comum. | Cliente |
+| 31/12/2026 | A marca é a que está escrita na embalagem, e não a empresa dona: Ninho e Moça, não Nestlé. | Cliente deu o exemplo do Ninho; a regra é proposta do desenvolvimento |
 | 31/12/2026 | Na Água, o teclado só abre quando a pessoa toca no campo, e o botão "Done" do iPhone sai. | Cliente |
 
 ## Ainda em aberto

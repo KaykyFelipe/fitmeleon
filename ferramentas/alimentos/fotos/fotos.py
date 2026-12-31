@@ -88,6 +88,9 @@ def faz(k,r,L=LADO,S=3):
     if 'embalagem' in r:
         g=Image.open(f'embalagens/{k}.png').convert('RGBA'); a=np.asarray(g.getchannel('A')).copy(); im=Image.new('RGB',g.size,'#fff'); im.paste(g,(0,0),g)
     else: im=Image.open(f'fotos/{r.get("foto",k)}.jpg').convert('RGB'); a=limpa(np.asarray(alfa(k,r,im)).copy())
+    cola(k,im,a,L,S,r)
+def cola(k,im,a,L=LADO,S=3,r={},q=86):
+    # o contorno branco e a sombra
     ys,xs=np.where(a>110); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     im=im.crop((x0,y0,x1,y1)); a=Image.fromarray(a).crop((x0,y0,x1,y1))
     if 'gira' in r: im.putalpha(a); im=im.rotate(r['gira'],expand=True,resample=Image.BICUBIC); a=im.getchannel('A'); b=a.getbbox(); im=im.crop(b).convert('RGB'); a=a.crop(b)
@@ -102,7 +105,7 @@ def faz(k,r,L=LADO,S=3):
     z=cv2.dilate((n>110).astype(np.uint8)*255,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*borda+1,)*2)); z=cv2.morphologyEx(z,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*borda+1,)*2)); z=cv2.GaussianBlur(z,(0,0),borda*.45); z=np.clip((z.astype(np.float32)-127)*3+127,0,255).astype(np.uint8)
     som=cv2.GaussianBlur(np.roll(z,round(M*.007),0),(0,0),M*.008).astype(np.float32)*.30
     F=Image.new('RGB',(M,M),'#fff'); F.paste(im,((M-t[0])//2,(M-t[1])//2-round(M*.004))); f=np.asarray(F).astype(np.float32); d=dentro[...,None]/255.; cor=f*d+255*(1-d); w=z.astype(np.float32)/255; A=w+(som/255)*(1-w); rgb=np.where(A[...,None]>0,cor*w[...,None]/np.maximum(A[...,None],1e-4),0)
-    o=np.dstack([rgb,A*255]).clip(0,255).astype(np.uint8); p=o.astype(np.float32); al=p[...,3:]/255; p[...,:3]*=al; p=cv2.resize(p,(L,L),interpolation=cv2.INTER_AREA); al=p[...,3:]/255; p[...,:3]=p[...,:3]/np.maximum(al,1e-4); Image.fromarray(p.clip(0,255).astype(np.uint8)).save(f'{SAIDA}/{k}.webp',quality=86,alpha_quality=92,method=6)
+    o=np.dstack([rgb,A*255]).clip(0,255).astype(np.uint8); p=o.astype(np.float32); al=p[...,3:]/255; p[...,:3]*=al; p=cv2.resize(p,(L,L),interpolation=cv2.INTER_AREA); al=p[...,3:]/255; p[...,:3]=p[...,:3]/np.maximum(al,1e-4); Image.fromarray(p.clip(0,255).astype(np.uint8)).save(f'{SAIDA}/{k}.webp',quality=q,alpha_quality=92,method=6)
 def le(f=f'{AQUI}/receitas.txt'):
     R={}
     for l in open(f):
@@ -124,7 +127,7 @@ def montar(q):
     with ProcessPoolExecutor(3) as e:
         for k,f in [(k,e.submit(faz,k,R[k])) for k in q or R]: f.result()
     with open(f'{RAIZ}/src/nutrition/art.ts','w') as f:
-        f.write('// Gerado por ferramentas/alimentos/fotos/fotos.py. Não editar à mão.\nexport const ART: Record<string, number> = {\n'+''.join(f"  '{k}': require('../../assets/food/{k}.webp'),\n" for k in sorted(R))+'};\n')
+        f.write('// Gerado por ferramentas/alimentos/fotos/fotos.py. Não editar à mão.\nexport const ART: Record<string, number> = {\n'+''.join(f"  '{k}': require('../../assets/food/{k}.webp'),\n" for k in sorted(R))+'};\n/** Os que aparecem na embalagem, e não soltos. */\nexport const PACKED = new Set(['+', '.join(f"'{k}'" for k in sorted(R) if 'embalagem' in R[k])+']);\n')
 if __name__=='__main__':
     c=sys.argv[1]
     baixar() if c=='baixar' else recortar(sys.argv[2]) if c=='recortar' else montar(sys.argv[2:])

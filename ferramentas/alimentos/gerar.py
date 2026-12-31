@@ -62,8 +62,21 @@ for l in open(AQUI / 'nomes-de-marcas.txt', encoding='utf-8'):
 KNOWN = set(BRANDS.values())
 # Marca que só faz sentido em um tipo de alimento: fora dele é cadastro errado.
 ONLY = {**dict.fromkeys(['Pepsi', 'Antarctica', 'Coca-Cola', 'Fanta', 'Sprite', 'Sukita', 'Gatorade', 'Red Bull', 'Monster', 'Baly'], {'bebida', 'suplemento'}), "Kellogg's": {'pao', 'lanche', 'doce', 'suplemento', 'carbo'}}
+# A empresa dona e as marcas dela que a pessoa conhece pelo nome: no leite em pó da Nestlé está escrito Ninho.
+OWNERS = {'Nestlé', 'Danone', 'Elma Chips', 'Lacta', 'Garoto', 'Mondelez', 'Pepsico', 'Unilever', 'Coca-Cola', 'Ambev', 'Santa Helena', 'Bimbo', 'Marilan', 'Lactalis', 'M. Dias Branco'}
+CHILDREN = {'Ninho', 'Moça', 'Molico', 'Nescau', 'Nescafé', 'Nesfit', 'Passatempo', 'Chamyto', 'Alpino', 'Negresco', 'Bono', 'Chandelle', 'Prestígio', 'KitKat', 'Galak', 'Charge', 'Suflair', 'Activia', 'Danoninho', 'Danette', 'YoPRO', 'Cheetos', 'Doritos', 'Ruffles', "Lay's", 'Fandangos', 'Cebolitos', 'Torcida', 'Bis', 'Diamante Negro', 'Laka', 'Sonho de Valsa', 'Ouro Branco', 'Shot', 'Oreo', 'Trakinas', 'Club Social', 'Philadelphia', "Hellmann's", 'Kibon', 'Fanta', 'Sprite', 'Del Valle', 'Paçoquita', 'Pullman', 'Plusvita', 'Nutrella', 'Rap10', 'Teens', 'Batavo', 'Elegê', 'Parmalat', 'Président', 'Baton', 'Serenata de Amor', 'Talento'}
 SMALL = {'de', 'da', 'do', 'das', 'dos', 'e', 'a'}
+def child_of(owner, b, product):
+    names = [plain(re.sub(r'^xx:', '', x)) for x in b.split(',')[1:]]
+    for n in names:
+        if BRANDS.get(n) in CHILDREN: return BRANDS[n]
+    words = f' {plain(product)} '
+    found = [nice for key, nice in BRANDS.items() if nice in CHILDREN and f' {key} ' in words]
+    return found[0] if found else owner
 def brand_of(b, product):
+    name = first_brand(b, product)
+    return child_of(name, b, product) if name in OWNERS else name
+def first_brand(b, product):
     first = plain(re.sub(r'^xx:', '', b.split(',')[0]))
     if not first or first in ('sem marca', 'generico', 'n/a', 'integral', 'morango', 'natural', 'tradicional', 'chocolate', 'original'): first = ''
     if first in BRANDS: return BRANDS[first]

@@ -246,3 +246,5 @@ export const ART: Record<string, number> = {
   'waffle': require('../../assets/food/waffle.webp'),
   'whey': require('../../assets/food/whey.webp'),
 };
+/** Os que aparecem na embalagem, e não soltos. */
+export const PACKED = new Set(['achocp', 'acucar', 'albumina', 'atumlata', 'azeite', 'barbecue', 'cacau', 'colageno', 'condensado', 'creamc', 'cremec', 'cremel', 'dende', 'docel', 'extrato', 'farinha', 'ghee', 'hiper', 'ketchup', 'leitepo', 'maionese', 'malto', 'margarina', 'mel', 'melado', 'molhot', 'mostarda', 'oleo', 'oleoc', 'pao', 'paoI', 'pas', 'proteina', 'requeijao', 'saladam', 'sardinhal', 'shoyu', 'vinagre', 'whey']);

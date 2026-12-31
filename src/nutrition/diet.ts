@@ -275,10 +275,10 @@ export function optionText(items: Item[]): string {
 }
 
 /** Os alimentos que cabem na colagem, do maior para o menor, e uma bebida no fim. */
-export const inCollage = (items: Item[], isCup: (f: Food) => boolean): Food[] => {
-  const foods = [...items].sort((a, b) => b.grams - a.grams).map(foodOfItem);
-  const cup = foods.find(isCup);
-  return [...foods.filter((f) => !isCup(f)).slice(0, cup ? 4 : 5), ...(cup ? [cup] : [])];
+export const inCollage = (items: Item[], isCup: (f: Food) => boolean): Item[] => {
+  const foods = [...items].sort((a, b) => b.grams - a.grams);
+  const cup = foods.find((x) => isCup(foodOfItem(x)));
+  return [...foods.filter((x) => !isCup(foodOfItem(x))).slice(0, cup ? 4 : 5), ...(cup ? [cup] : [])];
 };
 
 // ---------- O dia ----------

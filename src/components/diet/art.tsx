@@ -1,12 +1,13 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
-import { ART } from '@/nutrition/art';
+import { ART, PACKED } from '@/nutrition/art';
+import { BRAND_ART } from '@/nutrition/brand-art';
 import { inCollage } from '@/nutrition/diet';
 import { foodOfItem, isDrink, type Item } from '@/nutrition/foods';
 
 /** A foto de um alimento, recortada como um adesivo. */
-export const FoodArt = ({ art, size }: { art: string; size: number }) => <Image source={ART[art] ?? ART.prato} style={{ width: size, height: size }} contentFit="contain" aria-hidden />;
+export const FoodArt = ({ art, size }: { art: string; size: number }) => <Image source={ART[art] ?? BRAND_ART[art] ?? ART.prato} style={{ width: size, height: size }} contentFit="contain" aria-hidden />;
 
 /** Lugar de cada recorte na colagem, do alimento maior para o menor: a distância do centro e o tamanho, em partes da área, e o giro. */
 const SPOTS: [x: number, y: number, size: number, turn: number][][] = [
@@ -23,12 +24,13 @@ export function Collage({ items, size }: { items: Item[]; size: number }) {
   const spots = SPOTS[Math.max(0, foods.length - 1)]!;
   return (
     <View style={{ width: size, height: size }} aria-hidden>
-      {foods.map((food, i) => {
+      {foods.map((item, i) => {
+        const art = artOf(item);
         const [x, y, z, turn] = spots[i]!;
         const wide = z * size;
         return (
-          <View key={`${food.art}${i}`} style={{ position: 'absolute', left: size / 2 + x * size - wide / 2, top: size / 2 + y * size - wide / 2, transform: [{ rotate: `${turn}deg` }] }}>
-            <FoodArt art={food.art} size={wide} />
+          <View key={`${art}${i}`} style={{ position: 'absolute', left: size / 2 + x * size - wide / 2, top: size / 2 + y * size - wide / 2, transform: [{ rotate: `${turn}deg` }] }}>
+            <FoodArt art={art} size={wide} />
           </View>
         );
       })}
@@ -36,5 +38,15 @@ export function Collage({ items, size }: { items: Item[]; size: number }) {
   );
 }
 
-/** Usado também no cadastro de alimento, que não tem foto própria. */
-export const artOf = (item: Item) => foodOfItem(item).art;
+/** Com a marca escolhida, a embalagem dela, quando existe a foto. */
+export const artOf = (item: Item) => {
+  const mine = `${item.food}|${item.brand}`;
+  return BRAND_ART[mine] ? mine : foodOfItem(item).art;
+};
+
+const LOOSE: Record<string, string> = { pao: 'paof', paoI: 'paoa' };
+/** O alimento fora da embalagem, para contar as fatias. `null`: só faz sentido no pote. */
+export const looseArt = (item: Item): string | null => {
+  const { art } = foodOfItem(item);
+  return LOOSE[art] ?? (PACKED.has(art) ? null : art);
+};

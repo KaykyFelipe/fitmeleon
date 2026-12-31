@@ -5,6 +5,7 @@ import { FlatList, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FoodRow } from '@/components/diet/food-row';
+import { artOf } from '@/components/diet/art';
 import { FoodSheet } from '@/components/diet/food-sheet';
 import { DietHeader } from '@/components/diet/header';
 import { OwnFoodSheet } from '@/components/diet/own-food-sheet';
@@ -41,8 +42,8 @@ export default function AlimentosScreen() {
     return [
       ...mine.map(([id, f]) => ({ key: `eu-${id}`, item: ownItem(f), art: 'prato', warning: null })),
       ...searchFoods(wanted, filter).map(({ food, brand }) => {
-        const item = usualItem(food);
-        return { key: food.id, item: brand ? withBrand(item, food, brand) : item, art: food.art, warning: avoid && warningOf(food, avoid) };
+        const item = brand ? withBrand(usualItem(food), food, brand) : usualItem(food);
+        return { key: food.id, item, art: artOf(item), warning: avoid && warningOf(food, avoid) };
       }),
     ];
   }, [avoid, filter, own, wanted]);
