@@ -157,8 +157,19 @@ service cloud.firestore {
         allow read, write: if isUser(uid);
       }
 
-      // Respostas do onboarding (`onboarding`), dados do corpo (`body`) e preferências (`settings`): só o dono, nunca no
-      // perfil público. Nas preferências só cabe o último tipo de treino aberto.
+      // O que a pessoa comeu e bebeu, um documento por dia. Só o dono.
+      match /diary/{day} {
+        allow read, delete: if isUser(uid);
+        allow create, update: if isUser(uid)
+          && day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && request.resource.data.keys().hasOnly(['water', 'eaten', 'updatedAt'])
+          && request.resource.data.get('water', 0) is int
+          && request.resource.data.get('water', 0) >= 0 && request.resource.data.get('water', 0) <= 20000
+          && request.resource.data.get('eaten', {}) is map && request.resource.data.get('eaten', {}).size() <= 40;
+      }
+
+      // Respostas do onboarding (`onboarding`), dados do corpo (`body`), preferências (`settings`), as refeições (`diet`) e os
+      // alimentos que a pessoa cadastrou (`foods`): só o dono, nunca no perfil público. Nas preferências só cabe o último tipo de treino aberto.
       match /private/{docId} {
         allow read, delete: if isUser(uid);
         allow create, update: if isUser(uid)
@@ -166,7 +177,14 @@ service cloud.firestore {
               || (docId == 'settings'
                   && request.resource.data.keys().hasOnly(['sport', 'sportAt'])
                   && request.resource.data.sport in ['gym', 'run', 'crossfit', 'home']
-                  && request.resource.data.sportAt is timestamp));
+                  && request.resource.data.sportAt is timestamp)
+              || (docId == 'diet'
+                  && request.resource.data.keys().hasOnly(['meals', 'changes', 'updatedAt'])
+                  && request.resource.data.meals is list && request.resource.data.meals.size() <= 10
+                  && request.resource.data.changes is list && request.resource.data.changes.size() <= 10)
+              || (docId == 'foods'
+                  && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
+                  && request.resource.data.items is map && request.resource.data.items.size() <= 300));
       }
 
       // Consentimentos: o dono cria e só pode registrar a retirada. Só saem com a conta, depois de o perfil e as respostas já terem saído.
@@ -540,6 +558,54 @@ service cloud.firestore {
       allow list: if isOwner();
       allow create, update: if isOwner() && exists(doc('users', uid)) && validPlan(request.resource.data);
       allow delete: if isOwner() || (isUser(uid) && !exists(doc('users', uid)));
+    }
+    // ---------- Foto do prato ----------
+    // O pedido leva a foto, já pequena, e some assim que a IA responde. Só pede quem tem plano em dia (ou é dono do app) e autorizou.
+    match /plates/{uid} {
+      function hasPlan(plan) {
+        let sub = doc('subscriptions', uid);
+        return plan == 'owner'
+          ? exists(doc('owners', uid))
+          : (exists(sub) && get(sub).data.plan == plan && (get(sub).data.until == null || get(sub).data.until > request.time));
+      }
+      function agreed(id) {
+        let record = /databases/$(database)/documents/users/$(uid)/consents/$(id);
+        return exists(record) && get(record).data.purpose == 'foto_ia' && get(record).data.withdrawnAt == null;
+      }
+      allow get: if isUser(uid) || isBridge();
+      allow list: if isBridge();
+      allow create, update: if isUser(uid) && active()
+        && request.resource.data.keys().hasOnly(['id', 'image', 'plan', 'consent', 'at'])
+        && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
+        && request.resource.data.image is bytes && request.resource.data.image.size() > 0 && request.resource.data.image.size() <= 700000
+        && request.resource.data.consent is string && agreed(request.resource.data.consent)
+        && hasPlan(request.resource.data.plan)
+        && request.resource.data.at == request.time;
+      allow delete: if isUser(uid) || isBridge();
+    }
+    // O que a IA viu no prato. Fica até a pessoa pedir outra foto ou apagar.
+    match /plateAnswers/{uid} {
+      allow get, delete: if isUser(uid) || isBridge();
+      allow create, update: if isBridge()
+        && request.resource.data.keys().hasOnly(['id', 'foods', 'doubts', 'note', 'sure', 'fail', 'at'])
+        && request.resource.data.id is string && request.resource.data.id.size() <= 64
+        && request.resource.data.foods is list && request.resource.data.foods.size() <= 12
+        && request.resource.data.doubts is list && request.resource.data.doubts.size() <= 4
+        && request.resource.data.note is string && request.resource.data.note.size() <= 300
+        && request.resource.data.sure in ['alta', 'media', 'baixa', '']
+        && request.resource.data.fail is string && request.resource.data.fail.size() <= 20
+        && request.resource.data.at == request.time;
+    }
+    // Quantas fotos a pessoa já usou no mês. Só o servidor da IA conta; ela só apaga depois de excluir o perfil.
+    match /plateUse/{uid} {
+      allow get: if isUser(uid) || isBridge();
+      allow create, update: if isBridge()
+        && request.resource.data.keys().hasOnly(['month', 'used', 'limit', 'at'])
+        && request.resource.data.month is string && request.resource.data.month.matches('[0-9]{4}-[0-9]{2}')
+        && request.resource.data.used is int && request.resource.data.used >= 0
+        && request.resource.data.limit is int && request.resource.data.limit >= 0
+        && request.resource.data.at == request.time;
+      allow delete: if isUser(uid) && !exists(doc('users', uid));
     }
     // Suspensões. Só os donos põem e tiram, e nunca em outro dono. A pessoa lê a dela, com o motivo.
     match /suspensions/{uid} {

@@ -20,7 +20,7 @@ import { silenceRanking } from './ranking';
  * tentar de novo continua de onde parou.
  */
 
-const PRIVATE = ['meals', 'plans', 'weights', 'healthConnections', 'private'] as const;
+const PRIVATE = ['meals', 'diary', 'plans', 'weights', 'healthConnections', 'private'] as const;
 const BATCH = 400;
 /** Sem internet, o padrão do Storage é insistir por dois minutos. */
 const RETRY_MS = 25_000;
@@ -109,10 +109,16 @@ async function removeData(uid: string) {
   await deleteDoc(doc(db, 'usage', uid)).catch((e) => {
     if (!notPublished(e)) throw e;
   });
+  await removeAll([doc(db, 'plates', uid), doc(db, 'plateAnswers', uid)]).catch((e) => {
+    if (!notPublished(e)) throw e;
+  });
   const me = doc(db, 'users', uid);
   const username = text((await getDoc(me)).data()?.username);
   await removeAll([doc(db, 'ranking', uid), ...(username ? [nameDoc(username)] : []), me]);
-  // O plano só sai depois do perfil: com a conta em uso, só os donos mexem nele.
+  // A conta de fotos do mês e o plano só saem depois do perfil: com a conta em uso, a pessoa não mexe neles.
+  await deleteDoc(doc(db, 'plateUse', uid)).catch((e) => {
+    if (!notPublished(e)) throw e;
+  });
   await deleteDoc(doc(db, 'subscriptions', uid)).catch((e) => {
     if (!notPublished(e)) throw e;
   });
