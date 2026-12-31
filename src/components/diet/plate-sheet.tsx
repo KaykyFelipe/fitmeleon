@@ -72,6 +72,7 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
               <Text style={styles.more}>
                 {nameOf(d.item)}: {fullAmount(d.item)}, {formatNumber(valuesOf(d.item)[0], 0)} kcal
               </Text>
+              {warningOf(foodOfItem(d.item), avoid) && <Text style={styles.warning}>{warningOf(foodOfItem(d.item), avoid)}</Text>}
             </View>
             {([['Sim', true], ['Não', false]] as const).map(([label, value]) => {
               const on = said[i] === value;
@@ -104,6 +105,7 @@ const useStyles = themed(({ colors }) => ({
   doubt: { flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 58, paddingVertical: 9, paddingLeft: 15, paddingRight: 9, borderRadius: 18, backgroundColor: colors.card },
   ask: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text },
   more: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
+  warning: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, lineHeight: 17, color: colors.alert },
   reply: { minWidth: 50, minHeight: 40, paddingHorizontal: 11, borderRadius: 20, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   replyText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
 }));

@@ -51,7 +51,7 @@ export default function RefeicaoScreen() {
     saveDiet(uid, { ...diet, meals: diet.meals.map((m) => (m.id === id ? { ...m, options: [...m.options, option] } : m)) });
     show(option);
   };
-  const ready = sheet === 'add' && meal && diet ? anotherOption(meal, who?.avoid ?? new Set(), diet.changes) : null;
+  const ready = sheet === 'add' && meal && diet && who ? anotherOption(meal, who.avoid, diet.changes) : null;
   const erase = () => {
     if (!diet || !meal) return;
     saveDiet(uid, { ...diet, meals: diet.meals.filter((m) => m.id !== id) });

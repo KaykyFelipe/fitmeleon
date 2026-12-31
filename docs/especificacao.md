@@ -493,6 +493,8 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 
 **A dieta pronta** é montada no aparelho, por modelos de refeição e contas (`src/nutrition/diet.ts`), respeitando estilo, restrições e alergias. **Ainda não é a IA que monta.** É sugestão, não prescrição, e os modelos precisam da revisão de um nutricionista (CRN). Tocar no Leon abre **O que você quer mudar?** (sem frango, mais barata, rápida de fazer, sem leite, mais comida à noite, menos refeições, outras comidas), e a dieta nova aparece antes de valer.
 
+**Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. Quando a IA montar a dieta, ela recebe essas respostas, e o app confere cada alimento antes de mostrar.
+
 **Refeição, opção e alimento**
 
 - Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir.
@@ -506,6 +508,7 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 
 - **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
 - **Foto do prato:** a IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
+- O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
 - A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a autorização `foto_ia`, pedida na primeira vez e retirada em **Configurações → Privacidade**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Falha nossa não gasta foto do mês.
 
 ### Compartilhar treino

@@ -344,6 +344,7 @@
 | 31/12/2026 | Quem não tem plano vê um convite do Plus na Dieta e do PRO em Treinos, com a letra da marca. | Cliente; o "em breve", enquanto não há venda, é proposta do desenvolvimento |
 | 31/12/2026 | A dieta pronta do Plus é montada por contas no aparelho até a IA assumir essa parte. | Proposta do desenvolvimento |
 | 31/12/2026 | A foto do prato pede autorização na primeira vez e é apagada depois da resposta. | Proposta do desenvolvimento |
+| 31/12/2026 | A dieta leva em conta o estilo, as restrições e as intolerâncias que a pessoa disse no cadastro, hoje nas contas e depois na IA. O app confere de novo cada alimento que a IA propuser: a trava não depende dela. | Cliente; a conferência no app é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

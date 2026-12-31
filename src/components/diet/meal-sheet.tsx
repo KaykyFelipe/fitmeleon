@@ -29,11 +29,12 @@ export function MealSheet({ uid, diet, eater, filled, meal, color, onClose }: Pr
   const save = () => {
     const said = name.trim() || MEAL_KINDS[kind].name;
     if (meal) saveDiet(uid, { ...diet, meals: diet.meals.map((m) => (m.id === meal.id ? { ...m, name: said, time: TIMES[at]! } : m)) });
-    else if (!filled) saveDiet(uid, { ...diet, meals: [...diet.meals, { id: newKey(), kind, name: said, time: TIMES[at]!, options: [blankOption()] }] });
+    // Sem saber as alergias e o estilo da pessoa, nada vem pronto.
+    else if (!filled || !eater) saveDiet(uid, { ...diet, meals: [...diet.meals, { id: newKey(), kind, name: said, time: TIMES[at]!, options: [blankOption()] }] });
     else {
       // As opções prontas vêm do tamanho que esta refeição teria em um dia como o da pessoa.
-      const like = buildDiet([...new Set([...diet.meals.map((m) => m.kind), kind])], eater?.goals ?? null, eater?.avoid ?? new Set(), diet.changes.filter((c) => c !== 'menos')).meals.find((m) => m.kind === kind)!;
-      const more = like.options.length < 2 ? anotherOption(like, eater?.avoid ?? new Set(), diet.changes) : null;
+      const like = buildDiet([...new Set([...diet.meals.map((m) => m.kind), kind])], eater.goals, eater.avoid, diet.changes.filter((c) => c !== 'menos')).meals.find((m) => m.kind === kind)!;
+      const more = like.options.length < 2 ? anotherOption(like, eater.avoid, diet.changes) : null;
       saveDiet(uid, { ...diet, meals: [...diet.meals, { ...like, id: newKey(), name: said, time: TIMES[at]!, options: more ? [...like.options, more] : like.options }] });
     }
     onClose();
