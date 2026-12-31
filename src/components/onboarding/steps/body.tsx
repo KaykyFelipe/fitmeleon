@@ -1,15 +1,17 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { ARRIVE, LeonSpot, useLeon } from '@/components/leon/stage';
 import { Pressable } from '@/components/pressable';
+import type { Place } from '@/leon/engine';
 import { formatDay, formatNumber } from '@/lib/format';
-import { clamp, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, type Answers } from '@/onboarding/flow';
+import { useReduceMotion } from '@/lib/motion';
+import { clamp, EMPTY_ANSWERS, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, type Answers } from '@/onboarding/flow';
 import { GOALS } from '@/onboarding/options';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { BodyShape } from '../body-shape';
-import { Chameleon } from '../chameleon';
 import { OptionCard, Segmented } from '../controls';
 import { Ruler } from '../dials';
 import { DrawnStroke, WriteOn } from '../handwriting';
@@ -90,13 +92,23 @@ export function ShapeStep() {
 }
 
 const HEIGHT = { min: 120, max: 220 };
-const BAR = 190;
+const CLIMBER = 66;
 
 export function HeightStep() {
   const styles = useStyles();
   const { answers, set, next, color } = useStep();
   const { heightCm, heightUnit } = answers;
-  const fill = 26 + ((heightCm - HEIGHT.min) / (HEIGHT.max - HEIGHT.min)) * (BAR - 26);
+  const { act } = useLeon();
+  // Em tela curta a barra encolhe, para a régua não ficar escondida embaixo do aviso.
+  const bar = useWindowDimensions().height < 720 ? 72 : 150;
+  const fillOf = (cm: number) => 18 + ((cm - HEIGHT.min) / (HEIGHT.max - HEIGHT.min)) * (bar - 18);
+  const fill = fillOf(heightCm);
+  /** O chão da barra. O Leon fica em cima dela e sobe com a altura. */
+  const floor = useRef<Place | null>(null);
+  const change = (cm: number) => {
+    set({ heightCm: cm });
+    if (floor.current) act([{ do: 'glide', to: { ...floor.current, y: floor.current.y - fillOf(cm) }, time: 0.18 }, { do: 'kick', to: { squash: cm > heightCm ? -0.8 : 0.8, tail: cm > heightCm ? -60 : 60 } }]);
+  };
   return (
     <Step
       eyebrow="Agora, as medidas"
@@ -109,12 +121,18 @@ export function HeightStep() {
         <Segmented options={[{ value: 'cm', label: 'cm' }, { value: 'ft', label: 'ft' }]} value={heightUnit} onChange={(v) => set({ heightUnit: v })} />
       </Reveal>
       <Reveal index={3} style={styles.climb}>
-        {/* O camaleão sobe no galho conforme a altura. */}
-        <Animated.View style={{ transform: [{ translateY: BAR - fill }], transitionProperty: 'transform', transitionDuration: 160 }}>
-          <Chameleon size={64} color={color} look={{ x: 1, y: -0.2 }} />
-        </Animated.View>
-        <View style={styles.bar}>
-          <Animated.View style={[styles.barFill, { height: fill, backgroundColor: color, transitionProperty: 'height', transitionDuration: 160 }]} />
+        <View style={[styles.barBox, { height: bar + CLIMBER + 4 }]}>
+          <LeonSpot
+            size={CLIMBER}
+            style={[styles.climber, { bottom: fill }]}
+            onPlace={(p) => {
+              floor.current ??= { ...p, y: p.y + fill };
+            }}
+            cues={[{ do: 'side', side: 1 }, { do: 'look', x: 0.2, y: -0.9 }, { do: 'face', at: 0.3, face: 'wide' }, { do: 'look', at: 1.1, x: 0.5, y: 0.8 }, { do: 'face', at: 1.5, face: 'happy' }, { do: 'face', at: 2.8, face: 'calm' }]}
+          />
+          <View style={[styles.bar, { height: bar }]}>
+            <Animated.View style={[styles.barFill, { height: fill, backgroundColor: color, transitionProperty: 'height', transitionDuration: 160 }]} />
+          </View>
         </View>
         <Text style={styles.big}>
           {formatHeight(heightCm, heightUnit)}
@@ -122,7 +140,7 @@ export function HeightStep() {
         </Text>
       </Reveal>
       <Reveal index={4}>
-        <Ruler label="altura" {...HEIGHT} step={1} major={10} value={heightCm} color={color} onChange={(v) => set({ heightCm: v })} format={(v) => formatHeight(v, heightUnit)} />
+        <Ruler label="altura" {...HEIGHT} step={1} major={10} value={heightCm} color={color} onChange={change} format={(v) => formatHeight(v, heightUnit)} />
       </Reveal>
     </Step>
   );
@@ -161,19 +179,59 @@ function BigWeight({ kg, unit }: { kg: number; unit: Answers['weightUnit'] }) {
   );
 }
 
+/** Um camaleão de verdade pesa mais ou menos isso. */
+const LEON_KG = 0.1;
+
 export function WeightStep() {
+  const styles = useStyles();
   const { answers, set, color } = useStep();
+  const { act } = useLeon();
+  const reduce = useReduceMotion();
   const { weightKg, weightUnit } = answers;
+  // A balança mostra primeiro o peso dele. Quem já respondeu, ou mexe na régua, vê logo o próprio.
+  const [mine, setMine] = useState(!reduce && weightKg === EMPTY_ANSWERS.weightKg);
+  const [asked, setAsked] = useState(false);
+  useEffect(() => {
+    if (!mine) return;
+    const timer = setTimeout(() => {
+      setMine(false);
+      setAsked(true);
+    }, (ARRIVE + 2) * 1000);
+    return () => clearTimeout(timer);
+  }, [mine]);
+  const change = (kg: number) => {
+    setMine(false);
+    set({ weightKg: kg });
+    act([{ do: 'kick', to: { squash: kg > weightKg ? -1.2 : 0.9 } }]);
+  };
   return (
     <Step eyebrow="É só um número de partida" title="Quanto você pesa hoje?" cta="Esse é meu peso">
       <Reveal index={2}>
         <Segmented options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} value={weightUnit} onChange={(v) => set({ weightUnit: v })} />
       </Reveal>
-      <Reveal index={3} pop>
-        <BigWeight kg={weightKg} unit={weightUnit} />
-      </Reveal>
+      <View>
+        <View style={styles.scaleTop}>
+          <LeonSpot
+            size={86}
+            style={styles.beside}
+            cues={[
+              { do: 'side', side: 1 }, { do: 'look', x: 0.2, y: 0.9 }, { do: 'face', at: 0.25, face: 'wow' }, { do: 'face', at: 0.9, face: 'happy' }, { do: 'face', at: 2.1, face: 'wide' },
+              { do: 'look', at: 2.1, x: 0, y: 0.1 }, { do: 'face', at: 3.6, face: 'calm' }, { do: 'look', at: 3.6, x: 0.2, y: 0.8 },
+            ]}
+          />
+          <View style={styles.saying} pointerEvents="none">
+            {mine && <WriteOn text="esse é o meu!" size={24} delay={(ARRIVE + 0.5) * 1000} />}
+            {asked && <WriteOn text="e o seu?" size={26} color={color} />}
+          </View>
+        </View>
+        <View style={styles.plate} />
+        <View style={styles.foot} />
+        <Reveal key={mine ? 'leon' : 'pessoa'} index={mine ? 3 : 0} pop>
+          <BigWeight kg={mine ? LEON_KG : weightKg} unit={weightUnit} />
+        </Reveal>
+      </View>
       <Reveal index={4}>
-        <WeightRuler label="peso" kg={weightKg} range={{ min: 35, max: 250 }} unit={weightUnit} color={color} onChange={(kg) => set({ weightKg: kg })} />
+        <WeightRuler label="peso" kg={weightKg} range={{ min: 35, max: 250 }} unit={weightUnit} color={color} onChange={change} />
       </Reveal>
     </Step>
   );
@@ -220,16 +278,21 @@ export function PaceStep() {
   const { answers, set, next } = useStep();
   const range = paceRange(answers);
   const pace = clamp(answers.paceKg ?? Number(((range.min + range.max) / 2).toFixed(1)), range);
-  const share = (pace - range.min) / (range.max - range.min || 1);
-  const level = PACE_LEVELS.find((l) => share <= l.until + 1e-6)!;
+  const levelOf = (v: number) => PACE_LEVELS.find((l) => (v - range.min) / (range.max - range.min || 1) <= l.until + 1e-6)!;
+  const level = levelOf(pace);
   const color = colors[level.tint];
   const unit = answers.weightUnit;
+  const { act } = useLeon();
+  const jog = (at: number) => 5 + 11 * ((at - range.min) / (range.max - range.min || 1));
+  /** Ele corre sem sair do lugar, na pressa do ritmo escolhido. */
+  const change = (v: number) => {
+    set({ paceKg: v });
+    act([{ do: 'set', to: { walk: 1, jog: jog(v) } }, { do: 'paint', color: colors[levelOf(v).tint], drops: false }]);
+  };
   const perWeek = (kg: number) => formatNumber(unit === 'kg' ? kg : kg * LB_PER_KG, 1);
   return (
     <Step eyebrow="No seu tempo" title="Em que ritmo?" cta="Vou nesse ritmo" onCta={() => next({ paceKg: pace })}>
-      <Reveal index={2} pop style={styles.center}>
-        <Chameleon size={92} color={color} look={{ x: share * 2 - 1, y: 0.3 }} />
-      </Reveal>
+      <LeonSpot size={92} cues={[{ do: 'side', side: 1 }, { do: 'look', x: 0.6, y: 0 }, { do: 'paint', at: 0.1, color }, { do: 'set', at: 0.3, to: { walk: 1, jog: jog(pace) } }]} />
       <Reveal index={3}>
         <Text style={[styles.big, styles.centerText]}>
           {perWeek(pace)}
@@ -248,7 +311,7 @@ export function PaceStep() {
           spacing={30}
           value={pace}
           color={color}
-          onChange={(v) => set({ paceKg: v })}
+          onChange={change}
           format={perWeek}
         />
       </Reveal>
@@ -315,9 +378,17 @@ const useStyles = themed(({ colors }) => ({
   shapes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   shapeCell: { width: '31%' },
   shape: { alignItems: 'center', paddingVertical: 14, borderRadius: 18, borderWidth: 1.5 },
-  climb: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start', gap: 10, height: BAR + 10 },
-  bar: { width: 12, height: BAR, borderRadius: 6, backgroundColor: colors.divider, justifyContent: 'flex-end', overflow: 'hidden' },
-  barFill: { width: 12, borderRadius: 6 },
+  climb: { flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-end', gap: 22 },
+  barBox: { width: CLIMBER * 1.25, alignItems: 'center', justifyContent: 'flex-end' },
+  climber: { position: 'absolute', left: 0 },
+  bar: { width: 34, borderRadius: 12, backgroundColor: colors.divider, justifyContent: 'flex-end', overflow: 'hidden' },
+  barFill: { width: 34, borderRadius: 12 },
+  scaleTop: { alignItems: 'center' },
+  /** Um pouco para o lado, para a fala caber na frente dele. */
+  beside: { marginRight: 56 },
+  saying: { position: 'absolute', right: 0, bottom: 34, width: '38%', alignItems: 'center' },
+  plate: { alignSelf: 'center', width: 200, height: 16, borderRadius: 8, backgroundColor: colors.soft },
+  foot: { alignSelf: 'center', width: 168, height: 14, borderBottomLeftRadius: 10, borderBottomRightRadius: 10, backgroundColor: colors.glass, marginBottom: 6 },
   big: { fontFamily: fonts.title, fontSize: 56, lineHeight: 66, color: colors.text, alignSelf: 'center', minWidth: 130 },
   unit: { fontFamily: fonts.titleMedium, fontSize: 20, color: colors.textSecondary },
   note: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },

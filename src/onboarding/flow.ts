@@ -84,6 +84,7 @@ const ALL_STEPS = [
   'cap-objetivo', 'objetivo', 'biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao',
   'cap-treino', 'modalidades', 'experiencia', 'musculos', 'rotina', 'local', 'dia-a-dia',
   'cap-prato', 'refeicoes', 'alimentacao',
+  'cap-contas', 'cap-numeros', 'resumo', 'planos',
   'avisos', 'saude', 'conta',
 ] as const;
 export type StepId = (typeof ALL_STEPS)[number];
@@ -93,12 +94,15 @@ export const isChapter = (step: StepId) => step.startsWith('cap-');
 
 /** Somem para quem prefere não informar. A silhueta e a altura ficam: é nelas que a pessoa muda de ideia. */
 const BODY_STEPS: StepId[] = ['peso', 'meta', 'ritmo', 'projecao'];
+/** Os números do dia dependem do peso e da altura. */
+const NUMBER_STEPS: StepId[] = ['cap-contas', 'cap-numeros', 'resumo'];
 
 export function visibleSteps(a: Answers): StepId[] {
   const range = targetRange(a);
   const hasTarget = range !== null && a.targetKg !== null && a.targetKg !== a.weightKg;
   return ALL_STEPS.filter((step) => {
     if (BODY_STEPS.includes(step) && a.bodyConsent === false) return false;
+    if (NUMBER_STEPS.includes(step) && a.bodyConsent !== true) return false;
     if (step === 'meta') return range !== null;
     if (step === 'ritmo' || step === 'projecao') return hasTarget;
     // Só corrida: não faz sentido escolher músculos.
@@ -112,7 +116,7 @@ export function nextStep(step: StepId, a: Answers): StepId | null {
   return steps[steps.indexOf(step) + 1] ?? null;
 }
 
-/** Ao voltar, os capítulos são pulados: eles avançam sozinhos e prenderiam a pessoa. */
+/** Ao voltar, os capítulos e o percurso dos números são pulados: eles avançam sozinhos e prenderiam a pessoa. */
 export function previousStep(step: StepId, a: Answers): StepId | null {
   const steps = visibleSteps(a);
   return steps.slice(0, steps.indexOf(step)).reverse().find((s) => !isChapter(s)) ?? null;

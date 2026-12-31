@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 
+import { ARRIVE, LeonSpot, useLeon } from '@/components/leon/stage';
 import { NameVerdict } from '@/components/profile/name-verdict';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
@@ -24,7 +25,7 @@ export function NameStep() {
   const typed = answers.name.trim().length > 0;
   const complete = isFullName(answers.name);
   return (
-    <Step eyebrow="Prazer, eu sou o Fitmeleon" title="E você, como se chama?" cta={complete ? `Sou ${firstName(answers.name)}` : 'Continuar'}>
+    <Step eyebrow="Agora é a sua vez" title="E você, como se chama?" cta={complete ? `Sou ${firstName(answers.name)}` : 'Continuar'}>
       <Reveal index={2}>
         <TextInput
           style={[styles.input, { borderColor: typed ? color : colors.cardBorder }]}
@@ -104,6 +105,9 @@ export function BirthStep() {
   const styles = useStyles();
   const { answers, set, today } = useStep();
   const { day, month, year } = answers.birth;
+  const { act } = useLeon();
+  const reduce = useReduceMotion();
+  const [width, setWidth] = useState(0);
   const age = ageOn(answers.birth, today);
   const lastYear = today.getFullYear();
   const days = Array.from({ length: daysInMonth(month, year) }, (_, i) => String(i + 1).padStart(2, '0'));
@@ -112,16 +116,33 @@ export function BirthStep() {
   const change = (patch: Partial<typeof answers.birth>) => {
     const birth = { ...answers.birth, ...patch };
     set({ birth: { ...birth, day: Math.min(birth.day, daysInMonth(birth.month, birth.year)) } });
+    if (ageOn(birth, today) !== age) act([{ do: 'kick', to: { squash: -1.6, crest: 5 } }]);
   };
+  // Ele puxa a roda do ano com a língua, e ela volta: o ano quem escolhe é a pessoa.
+  const tug = useSharedValue(0);
+  useEffect(() => {
+    if (!reduce) tug.set(withDelay((ARRIVE + 0.75) * 1000, withSequence(withTiming(-26, { duration: 260 }), withSpring(0, { damping: 9, stiffness: 160 }))));
+  }, [reduce, tug]);
+  const pulled = useAnimatedStyle(() => ({ transform: [{ translateY: tug.get() }] }));
 
   return (
     <Step eyebrow={`Boa, ${firstName(answers.name)}!`} title="Quando você nasceu?" cta={age >= MIN_AGE ? `Tenho ${age} anos` : 'Continuar'} scroll={false}>
       <Reveal index={2}>
-        <View style={styles.wheels}>
+        <LeonSpot
+          size={82}
+          style={{ marginLeft: width * 0.12, alignSelf: 'flex-start' }}
+          cues={({ x, y }) => [
+            { do: 'look', x: 0.7, y: 0.8 }, { do: 'side', side: 1 }, { do: 'face', at: 0.35, face: 'focus' }, { do: 'lick', at: 0.62, x: x + width * 0.62, y: y + WHEEL_HEIGHT / 2, hold: 0.3 },
+            { do: 'face', at: 1.25, face: 'wow' }, { do: 'face', at: 2, face: 'happy' }, { do: 'face', at: 3.2, face: 'calm' },
+          ]}
+        />
+        <View style={styles.wheels} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
           <View style={styles.wheelBand} pointerEvents="none" />
           <Wheel key={`dia-${days.length}`} label="Dia" items={days} index={day - 1} onChange={(i) => change({ day: i + 1 })} />
           <Wheel label="Mês" items={MONTHS} index={month - 1} onChange={(i) => change({ month: i + 1 })} />
-          <Wheel label="Ano" items={years} index={year - (lastYear - OLDEST)} onChange={(i) => change({ year: lastYear - OLDEST + i })} />
+          <Animated.View style={[styles.year, pulled]}>
+            <Wheel label="Ano" items={years} index={year - (lastYear - OLDEST)} onChange={(i) => change({ year: lastYear - OLDEST + i })} />
+          </Animated.View>
         </View>
         <Text style={styles.hint}>{age < MIN_AGE ? 'O Fitmeleon é para maiores de 18 anos.' : ' '}</Text>
       </Reveal>
@@ -261,6 +282,7 @@ const useStyles = themed(({ colors }) => ({
   handleInput: { flex: 1, minHeight: 56, paddingHorizontal: 2, fontFamily: fonts.bodySemiBold, fontSize: 19, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
   hint: { marginTop: 10, minHeight: 20, fontFamily: fonts.body, fontSize: 14, color: colors.warm, textAlign: 'center' },
   wheels: { flexDirection: 'row', height: WHEEL_HEIGHT },
+  year: { flex: 1 },
   wheelBand: {
     position: 'absolute', left: 0, right: 0, top: WHEEL_ROW * 2, height: WHEEL_ROW, borderRadius: 14,
     backgroundColor: colors.card, borderWidth: 1, borderColor: colors.cardBorder,

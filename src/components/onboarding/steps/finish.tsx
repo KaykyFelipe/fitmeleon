@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 
 import { AccountForm } from '@/components/account-form';
+import { LeonSpot } from '@/components/leon/stage';
 import { useAuth } from '@/lib/auth';
 import { askNotifications, canNotify } from '@/lib/notifications';
 import { FIRST, SOURCE } from '@/lib/steps/device';
@@ -11,7 +12,6 @@ import { ask, stepSources } from '@/lib/steps/store';
 import type { StepSource } from '@/lib/steps/types';
 import { useDraft } from '@/onboarding/draft';
 import { firstName } from '@/onboarding/flow';
-import { MODALITY_OPTIONS } from '@/onboarding/options';
 import { fonts, themed, useTheme } from '@/theme';
 import { Chameleon } from '../chameleon';
 import type { IconName } from '../controls';
@@ -90,7 +90,7 @@ function HealthHub({ reads, color }: { reads: typeof READS; color: string }) {
         ))}
       </Svg>
       <View style={styles.hubCenter}>
-        <Chameleon size={52} color={color} />
+        <LeonSpot size={46} cues={[{ do: 'look', x: 0.1, y: -0.8 }, { do: 'face', at: 0.6, face: 'happy' }, { do: 'face', at: 2, face: 'calm' }]} />
       </View>
       {nodes.map((n, i) => (
         <Reveal key={n.label} index={i + 4} pop style={[styles.node, i === 0 ? styles.above : null, { left: n.x - NODE_W / 2, top: n.y - NODE / 2 - (i === 0 ? LABEL : 0) }]}>
@@ -152,25 +152,19 @@ export function HealthStep() {
 }
 
 export function AccountStep() {
-  const { colors, modalities } = useTheme();
+  const { colors } = useTheme();
   const styles = useStyles();
   const { answers, color } = useStep();
   const { finish } = useDraft();
   const { user } = useAuth();
-  const mine = MODALITY_OPTIONS.filter((m) => answers.modalities.includes(m.value));
   /** Entrou com o Google ou a Apple antes do cadastro: a conta já existe. */
   const connected = user !== null;
   return (
     <Step
       eyebrow={`Tudo pronto, ${firstName(answers.name)}`} title={connected ? 'Sua conta está conectada' : 'Agora é só criar sua conta'}
       cta={connected ? 'Concluir' : undefined} onCta={finish}>
-      <Reveal index={2} pop style={styles.center}>
-        <Chameleon size={92} color={color} look={{ x: 0, y: 0.8 }} />
-        <View style={styles.dots}>
-          {mine.map((m) => (
-            <View key={m.value} style={[styles.dot, { backgroundColor: modalities[m.value].color }]} />
-          ))}
-        </View>
+      <Reveal index={2} style={styles.center}>
+        <LeonSpot size={92} cues={[{ do: 'look', x: 0.2, y: 0.8 }, { do: 'face', at: 0.3, face: 'happy' }, { do: 'hop', at: 0.5 }, { do: 'face', at: 2.2, face: 'calm' }]} />
       </Reveal>
       <WriteOn text="suas respostas vão junto" size={22} color={colors.textSecondary} delay={700} />
       {connected ? <Text style={styles.email}>{user.email}</Text> : <AccountForm mode="criar" color={color} onSubmit={finish} />}
@@ -203,6 +197,4 @@ const useStyles = themed(({ colors }) => ({
   above: { flexDirection: 'column-reverse' },
   nodeLabel: { fontFamily: fonts.bodySemiBold, fontSize: 12, lineHeight: LABEL - 4 },
   nodeCircle: { width: NODE, height: NODE, borderRadius: NODE / 2, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
 }));

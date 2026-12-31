@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { EMPTY_ANSWERS, type Answers } from '../onboarding/flow.ts';
+import { cups, dailyNeeds, needsFromAnswers, type Person } from './needs.ts';
+
+const person = (patch: Partial<Person> = {}): Person => ({
+  sex: 'masculino', age: 24, heightCm: 175, weightKg: 78, goal: 'perder', targetKg: 72, paceKg: 0.5, modalities: ['gym'], trainingDays: 4, minutes: 60,
+  activity: 'sentado', dietStyle: 'flexivel', ...patch,
+});
+const fromMacros = (n: ReturnType<typeof dailyNeeds>) => n.proteinG * 4 + n.carbsG * 4 + n.fatG * 9;
+
+test('conta feita à mão: homem de 24 anos, 1,75 m e 78 kg, que quer chegar a 72 kg', () => {
+  // Repouso 780 + 1093,75 − 120 + 5 = 1758,75. Rotina × 1,4 = 2462,25. Treino (3,5 − 1) × 78 × 4 / 7 = 111,4. Ritmo 0,5 × 7700 / 7 = 550.
+  const n = dailyNeeds(person());
+  assert.equal(n.spentKcal, 2570);
+  assert.equal(n.kcal, 2020);
+  assert.equal(n.proteinG, 140);
+  assert.equal(n.fatG, 70);
+  assert.equal(n.carbsG, 208);
+  assert.equal(n.fiberG, 28);
+  assert.equal(n.waterMl, 2700);
+  assert.equal(cups(n.waterMl), 9);
+  assert.equal(n.weeks, 12);
+  assert.equal(n.slowed, false);
+});
+
+test('o sexo muda só o repouso, e quem não diz fica no meio', () => {
+  const kcal = (sex: Person['sex']) => dailyNeeds(person({ sex, targetKg: null, paceKg: null })).spentKcal;
+  assert.ok(kcal('masculino') > kcal('outro') && kcal('outro') > kcal('feminino'));
+  assert.equal(kcal('nao_dizer'), kcal(null));
+});
+
+test('treinar mais, mexer-se mais e pesar mais pedem mais energia', () => {
+  const kcal = (patch: Partial<Person>) => dailyNeeds(person({ targetKg: null, paceKg: null, ...patch })).kcal;
+  assert.ok(kcal({ trainingDays: 6 }) > kcal({ trainingDays: 2 }));
+  assert.ok(kcal({ minutes: 90 }) > kcal({ minutes: 30 }));
+  assert.ok(kcal({ activity: 'em_pe' }) > kcal({ activity: 'misto' }));
+  assert.ok(kcal({ modalities: ['crossfit'] }) > kcal({ modalities: ['gym'] }));
+  assert.ok(kcal({ weightKg: 90 }) > kcal({ weightKg: 70 }));
+});
+
+test('ganhar soma, perder tira e manter fica no gasto', () => {
+  assert.equal(dailyNeeds(person({ goal: 'manter', targetKg: null, paceKg: null })).kcal, 2570);
+  assert.equal(dailyNeeds(person({ goal: 'ganhar', targetKg: 82, paceKg: 0.3 })).kcal, 2900);
+});
+
+test('o ritmo não passa do piso, e o prazo acompanha', () => {
+  const n = dailyNeeds(person({ sex: 'feminino', age: 60, heightCm: 150, weightKg: 60, targetKg: 50, paceKg: 0.6, trainingDays: 1, minutes: 30 }));
+  assert.equal(n.kcal, 1200);
+  assert.ok(n.slowed);
+  assert.ok(n.weeks! > Math.ceil(10 / 0.6));
+});
+
+test('quem já gasta menos que o piso não recebe conta para perder', () => {
+  const n = dailyNeeds(person({ age: 90, heightCm: 145, weightKg: 45, targetKg: 40, paceKg: 0.4, trainingDays: 0 }));
+  assert.equal(n.kcal, n.spentKcal);
+  assert.equal(n.weeks, null);
+});
+
+test('peso muito alto não infla proteína nem água', () => {
+  const n = dailyNeeds(person({ weightKg: 160 }));
+  assert.ok(n.proteinG < 190 && n.waterMl < 3700, `${n.proteinG} g, ${n.waterMl} ml`);
+});
+
+test('sono por idade', () => {
+  assert.deepEqual([18, 64, 65].map((age) => dailyNeeds(person({ age })).sleepH[1]), [9, 9, 8]);
+});
+
+test('água por idade', () => {
+  assert.deepEqual([55, 65, 66].map((age) => dailyNeeds(person({ age, weightKg: 70 })).waterMl), [2500, 2100, 1800]);
+});
+
+test('para qualquer pessoa, os macros somam as calorias e ficam em faixas seguras', () => {
+  for (const sex of ['masculino', 'feminino', 'outro'] as const)
+    for (const age of [18, 40, 70, 100])
+      for (const heightCm of [120, 150, 175, 220])
+        for (const weightKg of [35, 60, 95, 250])
+          for (const goal of ['perder', 'ganhar', 'recomposicao', 'manter'] as const)
+            for (const dietStyle of ['flexivel', 'low_carb']) {
+              const change = goal === 'perder' ? -5 : goal === 'ganhar' ? 5 : 0;
+              const n = dailyNeeds(person({ sex, age, heightCm, weightKg, goal, dietStyle, targetKg: change ? weightKg + change : null, paceKg: change ? 0.5 : null }));
+              const who = JSON.stringify({ sex, age, heightCm, weightKg, goal, dietStyle, n });
+              assert.ok(Object.values(n).flat().every((v) => v === null || typeof v === 'boolean' || (Number.isFinite(v) && v > 0)), who);
+              assert.ok(Math.abs(fromMacros(n) - n.kcal) <= 3, who);
+              if (goal === 'perder') assert.ok(n.kcal <= n.spentKcal && n.kcal >= Math.min(1200, n.spentKcal), who);
+              if (dietStyle === 'flexivel') assert.ok(n.fatG * 9 >= 0.19 * n.kcal && n.fatG * 9 <= 0.36 * n.kcal, who);
+              else assert.ok(n.carbsG * 4 <= 0.27 * n.kcal, who);
+            }
+});
+
+const answers = (patch: Partial<Answers>): Answers => ({ ...EMPTY_ANSWERS, sex: 'masculino', modalities: ['gym'], days: [0, 2, 4], activity: 'misto', ...patch });
+const today = new Date(2026, 11, 31);
+
+test('sem autorização para o corpo não há números', () => {
+  assert.equal(needsFromAnswers(answers({ bodyConsent: false }), today), null);
+  assert.equal(needsFromAnswers(answers({ bodyConsent: null }), today), null);
+});
+
+test('a meta de um objetivo trocado não entra na conta', () => {
+  const old = needsFromAnswers(answers({ bodyConsent: true, goal: 'manter', targetKg: 60, paceKg: 0.5 }), today)!;
+  assert.equal(old.kcal, old.spentKcal);
+  assert.equal(old.weeks, null);
+});

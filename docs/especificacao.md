@@ -49,7 +49,7 @@ Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
 
 ### 2.1 Perguntas iniciais (onboarding)
 
-Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa e a tela muda de cor: verde no começo, a cor da última modalidade escolhida e laranja na comida. Quatro aberturas de parte seguem sozinhas depois de 2,7 segundos, ou com um toque.
+Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão mascote, guia a pessoa, e a tela muda de cor: verde no começo, a cor da última modalidade escolhida e laranja na comida. Quatro aberturas de parte seguem sozinhas depois de uns 3 segundos, ou com um toque.
 
 | Parte | Telas |
 |---|---|
@@ -57,8 +57,12 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 | Aonde quer chegar? | Objetivo, silhueta (dá para pular), altura (dá para não informar), peso, meta, ritmo, projeção |
 | Qual é a sua cor? | Modalidades, experiência, músculos (até 3), dias e tempo de treino, lugar, dia a dia |
 | E no prato? | Refeições; estilo, restrições e alergias |
+| O seu dia | Fazendo as contas, percurso dos números, resumo, Plus e PRO |
 | Final | Lembretes, conexão de saúde, criar conta |
 
+- **Leon:** por enquanto ele aparece só aqui. O nome é provisório. Ele vive por cima das telas e pula de uma para a outra: puxa a roda do ano com a língua, sobe com a barra da altura, mostra o próprio peso na balança antes de perguntar o da pessoa e corre no ritmo escolhido. Nas telas sem lugar para ele, fica pequeno em cima da barra de progresso, anda com ela e dá um pulinho a cada resposta. Com "Reduzir movimento", aparece parado, já no lugar.
+- **O seu dia:** depois da comida, o Leon come as respostas ("Fazendo as contas") e pula de número em número: água, proteína, carboidratos, gorduras e calorias. O percurso segue sozinho, e um toque adianta. O resumo mostra os cinco, mais fibras e sono, com o aviso de que é estimativa e a lista das fontes. É grátis para todo mundo. Quem não informou o corpo não vê esta parte.
+- **Plus e PRO:** a última tela da parte mostra o que cada plano vai liberar, com **Em breve** e sem preço. O botão é **Continuar grátis**: nada é cobrado nem vendido ali.
 - **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que eles saem do app com a conta, se ela for excluída. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
 - **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
 - **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
@@ -70,7 +74,28 @@ Uma pergunta por tela, com animação a cada passagem. O camaleão guia a pessoa
 - **Idade:** menores de 18 anos não passam da tela de nascimento.
 - **Saúde:** no iPhone, "Conectar o Apple Saúde?"; no Android, "Posso contar seus passos?". A tela diz o que o app vai ler, e o botão abre direto a permissão do celular. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
 - **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
-- As respostas ainda não mudam nada dentro do app: usar para treino e dieta fica para depois.
+- As respostas viram os números do dia, no fim das perguntas. Dentro do app elas ainda não mudam nada: usar para treino e dieta fica para depois.
+
+#### A conta dos números do dia
+
+Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem internet. **Nenhuma outra parte do app calcula esses números.** A IA, quando existir, recebe o resultado pronto e monta a dieta dentro dele: ela não calcula calorias, macros nem água, e por isso nunca diz um número diferente do que a tela mostra. O servidor da IA usa este mesmo arquivo. Mudar uma regra é mudar aqui, com teste.
+
+| Número | Regra | Fonte |
+|---|---|---|
+| Gasto em repouso | 10 × peso + 6,25 × altura − 5 × idade, mais 5 (homem) ou menos 161 (mulher). Quem não informa o sexo fica no meio das duas | [Mifflin-St Jeor, 1990](https://pubmed.ncbi.nlm.nih.gov/2305711/) |
+| Gasto do dia | Repouso × 1,4 (mais sentado), 1,55 (um pouco de cada) ou 1,7 (em pé ou andando) | Faixas da [FAO, OMS e UNU](https://www.fao.org/4/y5686e/y5686e07.htm); o valor de cada resposta é escolha nossa |
+| Treino | O gasto de cada modalidade, igual ao das calorias dos treinos, pelo tempo e pelos dias da semana, dividido por sete | [Compendium 2024](https://pacompendium.com/) |
+| Calorias | Gasto mais ou menos o ritmo escolhido × 7.700 ÷ 7. Nunca abaixo de 1.200 (mulher) ou 1.500 (os demais). Se o piso segurar o ritmo, o prazo até a meta aumenta e a tela avisa | Piso da diretriz [AHA/ACC/TOS de 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) |
+| Proteína | 1,8 g por kg para perder, ganhar ou trocar gordura por músculo; 1,6 g para os demais; até 35% das calorias | [ISSN, 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/): 1,4 a 2 g por kg |
+| Gorduras | 0,9 g por kg, entre 20% e 35% das calorias | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
+| Carboidratos | O que resta das calorias, com pelo menos 130 g. No low-carb, 25% das calorias, e a gordura fica com o resto | [National Academies](https://nap.nationalacademies.org/catalog/10490); o corte do low-carb é escolha nossa |
+| Fibras | 14 g a cada 1.000 kcal | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
+| Água | 35 ml por kg até 55 anos, 30 ml até 65 e 25 ml depois | Protocolo de nutrição do HC-UFG |
+| Sono | 7 a 9 horas; 7 a 8 a partir dos 65 anos | [National Sleep Foundation](https://pubmed.ncbi.nlm.nih.gov/29073412/) |
+
+- Com IMC acima de 30, proteína, gordura e água usam o peso do IMC 25 mais um quarto do que passa dele. A gordura do corpo pede pouco dos três.
+- Os números não são guardados: saem das respostas. Mudou o peso, a conta muda junto.
+- **Antes do lançamento**, um nutricionista com CRN precisa revisar estas regras.
 
 ## 3. Telas
 
