@@ -255,7 +255,7 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 
 **Monitoramento:** ao abrir, testa na hora o banco, a entrada nas contas e os arquivos. Com a conta do Google que tem acesso ao projeto, mostra também o espaço do banco contra a cota grátis de 1 GB, com a previsão de quando enche, as leituras por dia, o uso em 24 horas, os erros, os acessos recusados e o tamanho das fotos e dos vídeos.
 
-**Configurações da IA:** a IA ainda não existe no app, e falta o servidor dela. O painel já guarda as escolhas dos donos, e o servidor vai ler de `panel/ai`: o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). A IA é para quem tem Plus ou PRO; o plano grátis não tem. Ao chegar no teto ela para, e teto zero desliga. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave da API nunca fica no painel, no app nem no banco.
+**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Hoje ele só responde aos testes que os donos fazem no painel: **a IA ainda não aparece no app**. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
 
 **Claude CLI na VPS:** na mesma aba, o painel mostra se a VPS e a Claude CLI estão ligadas e a versão dela, e escolhe o modelo e o esforço. É a ferramenta com que os donos programam, e não a IA do aplicativo: a assinatura dela não pode atender as pessoas do app. Quem leva a escolha é a ponte, um contêiner na VPS com acesso só a isso. Como ligar e o que protege: `ponte/LEIA-ME.md`.
 
@@ -780,7 +780,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `suspendedMarks/{marca}` | e-mail e aparelho de quem não pode criar outra conta, embaralhados | o próprio aparelho ou e-mail, e os donos | o app de quem foi suspenso; os donos apagam |
 | `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
 | `panel/downloads` | downloads copiados das lojas | os donos | os donos |
-| `panel/ai` | escolhas da IA: modelo, esforço, fotos por plano e teto de gasto | os donos | os donos |
+| `panel/ai` | escolhas da IA: modelo, esforço, fotos por plano e teto de gasto | os donos e a VPS | os donos |
+| `panel/aiState` | se a chave vale, e o gasto e os pedidos do mês | os donos e a VPS | a VPS |
+| `panel/aiTest`, `panel/aiAnswer` | a última pergunta de teste e a resposta, sem dado de ninguém | os donos e a VPS | os donos perguntam, a VPS responde |
 | `panel/bridge` | qual conta é a da VPS | os donos | os donos |
 | `panel/cli` | modelo e esforço da Claude CLI | os donos e a VPS | os donos |
 | `panel/bridgeState` | último sinal da VPS: se a CLI está ligada, a versão e o que ela está usando | os donos | a VPS |

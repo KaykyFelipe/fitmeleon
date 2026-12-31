@@ -3,11 +3,11 @@ import { GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, type 
 import { alive, CLI_EFFORTS, CLI_MODELS, type CliEffort, type CliModel } from '../ponte/cli.ts';
 import { PLANS, type Plan } from '../src/profile/badge.ts';
 import {
-  auth, dismiss, isActive, isOwner, linkBridge, open, ownerSeals, readAi, readBridge, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveAi, saveCli, saveDownloads,
+  auth, dismiss, isActive, isOwner, linkBridge, open, ownerSeals, readAi, readAiState, readBridge, readCase, readCases, readLog, readOverview, readPeople, readSubscribers, readSuspended, removePlan, noteAlerts, restore, saveAi, saveCli, saveDownloads, testAi,
   setPlan, suspend, testServices, unlinkBridge, type Bridge, type Case, type Downloads, type Entry, type Group, type Overview, type Person, type Who,
 } from './banco.ts';
 import { CYCLES, termEnd, TERMS, topOf, untilOf, type Cycle, type Term } from './contas.ts';
-import { changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, type Effort, type Job, type Model, type Settings } from './ia.ts';
+import { changes, dollars, EFFORTS, JOB_IDS, JOBS, MODELS, MOST, perThousand, PROMPT_MAX, type Effort, type Job, type Model, type Settings } from '../ponte/ia.ts';
 import { ALARM_IDS, ALARMS, byDay, daysToFill, FREE, NEAR, sizeText, spanText, total, unitOf, type Point } from './limites.ts';
 import { addEmail, canWrite, CloudError, connect, connected, DAYS, disconnect, project, readAlerts, readNumbers, removeEmail, sendTest, sweepTest, type Alerts, type CloudFault, type Numbers } from './nuvem.ts';
 import { codeOf, day, dayTime, face, h, icon, n, say, seal, short, type Child, type Icon } from './ui.ts';
@@ -471,12 +471,17 @@ async function act(button: HTMLButtonElement, done: string, job: () => Promise<u
 
 const INSTALL = 'curl -fsSL https://raw.githubusercontent.com/KaykyFelipe/fitmeleon/main/ponte/instalar.sh | bash';
 const LOOK_MS = 5000;
+const keysLink = () => h('a', { href: 'https://platform.claude.com/settings/keys', target: '_blank', rel: 'noreferrer' }, 'Crie a chave na Anthropic');
+const copyRow = (label: string, v: string) => h('div', { class: 'copiar' }, h('span', {}, label), h('code', {}, v),
+  h('button', { type: 'button', 'aria-label': `Copiar: ${label}`, click: () => void navigator.clipboard.writeText(v).then(() => say('Copiado'), () => say('Selecione e copie à mão.')) }, 'Copiar'));
+/** A chave vai direto para a VPS: o painel nunca a vê. */
+const keySheet = () => dialog('Chave da API', false, () => [h('h2', {}, 'Colocar a chave da API'), h('p', {}, '1. ', keysLink(), ' e copie.'), copyRow('2. No terminal da VPS, cole o comando', INSTALL),
+  h('p', {}, '3. Quando ele pedir o código do painel, só aperte Enter. Quando pedir a chave, cole a chave.'), h('p', { class: 'nota' }, 'A chave fica só na VPS. Não mande para ninguém.')]);
+
 /** O código aparece só aqui. A janela espera a VPS dar o primeiro sinal e se fecha. */
 function linkSheet(code: string, linked: (b: Bridge) => void) {
   const state = h('p', { class: 'nota', role: 'status' }, 'Esperando a VPS');
-  const copy = (label: string, v: string) => h('div', { class: 'copiar' }, h('span', {}, label), h('code', {}, v),
-    h('button', { type: 'button', 'aria-label': `Copiar: ${label}`, click: () => void navigator.clipboard.writeText(v).then(() => say('Copiado'), () => say('Selecione e copie à mão.')) }, 'Copiar'));
-  dialog('Conectar a VPS', false, () => [h('h2', {}, 'Conectar a VPS'), copy('1. No terminal da VPS, cole o comando', INSTALL), copy('2. Quando ele pedir, cole o código', code), h('p', { class: 'nota' }, 'O código só aparece agora. Não mande para ninguém.'), state]);
+  dialog('Conectar a VPS', false, () => [h('h2', {}, 'Conectar a VPS'), copyRow('1. No terminal da VPS, cole o comando', INSTALL), copyRow('2. Quando ele pedir, cole o código', code), h('p', {}, '3. Depois ele pede a chave da API. ', keysLink(), ' e cole lá.'), h('p', { class: 'nota' }, 'O código só aparece agora. Não mande o código nem a chave para ninguém.'), state]);
   const look = async () => {
     if (!state.isConnected || !current) return;
     const seen = await readBridge().catch(() => null);
@@ -528,8 +533,43 @@ function vpsPanel(b: Bridge, show: (b: Bridge) => void, again: () => Promise<voi
     h('div', { class: 'junto' }, link('Gerar outro código', false), h('button', { type: 'button', class: 'perigo', click: (e) => void act(e.currentTarget as HTMLButtonElement, 'VPS desligada do painel', () => unlinkBridge(me()).then(again)) }, 'Desconectar'))));
 }
 
+/** Se a IA pode responder agora e, se não pode, o que fazer. */
+function aiStatus(s: Awaited<ReturnType<typeof readAiState>>, link: Bridge, cap: number) {
+  const card = (kind: 'bem' | 'atencao' | 'mal', title: string, about: string, key = false) =>
+    h('div', { class: `estado ${kind}` }, icon(kind === 'bem' ? 'check' : 'alert'), h('div', {}, h('h2', {}, title), h('p', {}, about)), key && h('button', { type: 'button', click: keySheet }, 'Colocar a chave'));
+  if (!link.linked) return card('atencao', 'A IA ainda não está conectada', 'Toque em Conectar a VPS, no fim desta página.');
+  if (!s.at) return card('atencao', 'Falta ligar a IA na VPS', 'Rode a instalação de novo e cole a chave da API.', true);
+  if (!alive(s.at, new Date())) return card('mal', 'A IA está sem sinal', `Desde ${dayTime(s.at)}. Veja se a VPS está ligada.`);
+  if (s.key === 'sem-chave') return card('atencao', 'Falta a chave da API', 'A VPS está ligada e esperando a chave.', true);
+  if (s.key === 'recusada') return card('mal', 'A Anthropic recusou a chave', 'Crie outra e coloque na VPS.', true);
+  if (s.key === 'sem-rede') return card('mal', 'A VPS não alcança a Anthropic', 'Ela tenta de novo sozinha a cada 10 minutos.');
+  return card('bem', 'IA conectada', `${dollars(s.spent / 1_000_000)} de ${dollars(cap)} neste mês. Ainda não aparece no aplicativo.`);
+}
+
+const WAIT_MS = 115_000;
+/** Uma pergunta de verdade, com o modelo e o esforço salvos da função escolhida. */
+function aiTest() {
+  const out = h('div', { class: 'resposta', role: 'status' });
+  const send = h('button', { class: 'forte' }, 'Perguntar');
+  const prompt = h('textarea', { name: 'pergunta', rows: '2', maxlength: String(PROMPT_MAX), required: true, 'aria-label': 'Pergunta', placeholder: 'Pergunte algo ao Leon' });
+  const job = choice<Job>('teste-funcao', 'Testar com o modelo de', JOBS, 'photo');
+  return panel('Testar a IA', null, h('form', { class: 'teste', submit: (e) => {
+    e.preventDefault();
+    send.disabled = true;
+    out.replaceChildren(h('p', { class: 'nota' }, 'O Leon está pensando'));
+    testAi(me(), job.value as Job, prompt.value.trim(), WAIT_MS).then((a) => {
+      if (!a) return out.replaceChildren(h('p', { class: 'erro' }, 'A VPS não respondeu. Confira se ela está ligada.'));
+      const cents = `US$ ${(a.cost / 1_000_000).toLocaleString('pt-BR', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
+      out.replaceChildren(h('p', { class: a.fail ? 'erro' : 'fala' }, a.fail || a.text), a.model && h('p', { class: 'nota' }, `${a.model}, ${cents}, ${(a.ms / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} s`) || '');
+    }, (x) => {
+      console.error('painel', codeOf(x) || x);
+      out.replaceChildren(h('p', { class: 'erro' }, codeOf(x) === 'permission-denied' ? 'O banco recusou. Publique as regras e entre de novo.' : 'Não deu para perguntar. Confira a internet.'));
+    }).finally(() => (send.disabled = false));
+  } }, prompt, h('div', { class: 'junto' }, job, send), out));
+}
+
 async function ai() {
-  const [first, link] = await Promise.all([readAi(), readBridge()]);
+  const [first, link, state] = await Promise.all([readAi(), readBridge(), readAiState()]);
   let saved = first;
   const amount = (name: string, label: string, v: number, most: number) =>
     h('label', { class: 'campo' }, label, h('input', { type: 'number', name, min: '0', max: String(most), step: '1', required: true, inputmode: 'numeric', value: String(v) }));
@@ -561,7 +601,7 @@ async function ai() {
   };
   form.addEventListener('input', refresh);
   refresh();
-  return [h('div', { class: 'estado atencao' }, icon('alert'), h('div', {}, h('h2', {}, 'A IA do aplicativo ainda não está no ar'), h('p', {}, 'As escolhas ficam salvas até ela entrar.'))), form, vps(link)];
+  return [aiStatus(state, link, saved.cap), link.linked && alive(state.at, new Date()) && state.key === 'ok' && aiTest(), form, vps(link)];
 }
 
 // ---------- Registro ----------

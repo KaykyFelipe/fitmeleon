@@ -332,6 +332,8 @@
 | 31/12/2026 | Os números do dia precisam mudar com todas as respostas: peso, altura, idade e o resto. | Cliente |
 | 31/12/2026 | A água pode ser arredondada; os outros números, não. | Cliente |
 | 31/12/2026 | A água segue a referência das National Academies, perto de 3 L para um homem e 2,2 L para uma mulher, ajustada ao corpo e ao treino. A proteína também acompanha as horas de treino. | Cliente apontou que a água estava baixa; a fórmula é proposta do desenvolvimento |
+| 31/12/2026 | A API da Claude entra no Fitmeleon agora, só conectada. Como ela faz a dieta e o treino fica para depois. | Cliente |
+| 31/12/2026 | A chave é colada na VPS, na instalação, e fica só lá. Os donos testam a IA pelo painel. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

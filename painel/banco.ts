@@ -1,13 +1,13 @@
 import { deleteApp, initializeApp } from 'firebase/app';
 import { browserPopupRedirectResolver, browserSessionPersistence, connectAuthEmulator, createUserWithEmailAndPassword, initializeAuth, inMemoryPersistence, type Auth } from 'firebase/auth';
 import {
-  collection, connectFirestoreEmulator, deleteField, doc, documentId, endAt, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, limit, orderBy, query, serverTimestamp,
+  collection, connectFirestoreEmulator, deleteField, doc, documentId, endAt, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc,
   startAt, Timestamp, where, writeBatch, type DocumentData, type Firestore, type QueryConstraint, type WriteBatch,
 } from 'firebase/firestore';
 
 import { choiceOf, CLI_EFFORTS, CLI_MODELS, packPass, type CliChoice } from '../ponte/cli.ts';
 import { badgeOf, PLANS, type Badge, type Plan } from '../src/profile/badge.ts';
-import { settingsOf, type Settings } from './ia.ts';
+import { aiStateOf, FAILS, settingsOf, type AiState, type Fail, type Job, type Settings } from '../ponte/ia.ts';
 import { PROBE } from './limites.ts';
 import { CYCLES, daysAgo, groupReports, startOfDay, weeks, type Cycle } from './contas.ts';
 
@@ -312,6 +312,26 @@ export async function saveAi(by: Who, to: Settings, detail: string) {
   batch.set(ai(), { ...to, by: by.uid, at: serverTimestamp() });
   note(batch, by, 'ai', { id: null, name: 'IA' }, detail);
   await batch.commit();
+}
+
+/** `at` nulo: o servidor da IA nunca deu sinal. */
+export async function readAiState(): Promise<AiState & { at: Date | null }> {
+  const d = (await getDocFromServer(doc(db, 'panel', 'aiState'))).data();
+  return { ...aiStateOf(d, new Date()), at: date(d?.at) };
+}
+export type Answer = { text: string; fail: string; model: string; cost: number; ms: number };
+/** Pede um teste à IA e espera a resposta dela. `null`: ninguém respondeu a tempo. */
+export async function testAi(by: Who, job: Job, prompt: string, waitMs: number): Promise<Answer | null> {
+  const id = random(12);
+  await setDoc(doc(db, 'panel', 'aiTest'), { id, job, prompt, by: by.uid, at: serverTimestamp() });
+  return new Promise((done, fail) => {
+    const end = (a: Answer | null) => (clearTimeout(timer), off(), done(a));
+    const timer = setTimeout(() => end(null), waitMs);
+    const off = onSnapshot(doc(db, 'panel', 'aiAnswer'), (s) => {
+      const d = s.data();
+      if (d?.id === id) end({ text: text(d.text), fail: d.fail ? (FAILS[d.fail as Fail] ?? FAILS.erro) : '', model: text(d.model), cost: Number(d.cost), ms: Number(d.ms) });
+    }, (e) => (clearTimeout(timer), fail(e)));
+  });
 }
 
 const bridge = () => doc(db, 'panel', 'bridge');

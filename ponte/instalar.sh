@@ -18,7 +18,7 @@ pare() { printf '\n\033[1;31m%s\033[0m\n' "$*" >&2; exit 1; }
 
 # Tudo dentro de uma função: se o download do script cair no meio, nada roda.
 principal() {
-  local codigo='' antigo=''
+  local codigo='' chave='' antigo=''
   [ "$(id -u)" = 0 ] || pare "Entre como root (sudo -i) e rode de novo."
   docker compose version > /dev/null 2>&1 || pare "Falta o Docker com o Compose nesta máquina."
 
@@ -45,7 +45,23 @@ principal() {
   fi
   [ -s "$PASTA/codigo" ] || pare "Sem o código, a ponte não conecta. Nada foi mudado."
 
-  diga "Montando a Claude CLI e a ponte (branch $RAMO)"
+  if [ -s "$PASTA/chave" ]; then
+    printf 'Cole a chave da API da Claude, ou só aperte Enter para manter a atual: '
+  else
+    printf 'Cole a chave da API da Claude (sk-ant-...), ou só aperte Enter para deixar para depois: '
+  fi
+  read -rs chave < "${ENTRADA_CHAVE:-/dev/tty}" || true
+  echo
+  chave=$(printf '%s' "$chave" | tr -d '[:space:]')
+  if [ -n "$chave" ]; then
+    case "$chave" in sk-ant-?*) ;; *) pare "Esta não é uma chave da API da Claude. Ela começa com sk-ant-." ;; esac
+    (umask 077 && printf '%s\n' "$chave" > "$PASTA/chave")
+  fi
+  # Sem chave, o arquivo vazio existe do mesmo jeito: sem ele, o Docker criaria uma pasta no lugar.
+  [ -e "$PASTA/chave" ] || (umask 077 && : > "$PASTA/chave")
+  chown 1000:1000 "$PASTA/chave"
+
+  diga "Montando a Claude CLI, a ponte e a IA (branch $RAMO)"
   curl -fsSL "$ORIGEM/docker-compose.yml" -o "$PASTA/docker-compose.yml"
   printf 'PROJETO=%q\n' "$PROJETO" > "$PASTA/.env"
   docker volume create claude-login > /dev/null
@@ -60,6 +76,8 @@ principal() {
   for _ in $(seq 30); do
     if docker logs fitmeleon-ponte 2>&1 | grep -q 'Ponte conectada'; then
       diga "Conectada. Veja na aba IA do painel."
+      sleep 5
+      docker logs fitmeleon-ia 2>&1 | grep -E '^IA (conectada|parada)' | tail -1 || true
       echo "Para abrir a CLI: docker exec -it claude-cli claude"
       return
     fi

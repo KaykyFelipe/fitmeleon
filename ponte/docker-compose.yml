@@ -1,4 +1,4 @@
-# A Claude CLI dos donos e a ponte com o painel. Na VPS, quem usa este arquivo é instalar.sh.
+# A Claude CLI dos donos, a ponte com o painel e a IA do aplicativo. Na VPS, quem usa este arquivo é instalar.sh.
 name: fitmeleon-ponte
 x-comum: &comum
   restart: unless-stopped
@@ -31,6 +31,20 @@ services:
       - ./codigo:/run/ponte/codigo:ro
       - ajustes:/ajustes
       - estado:/estado:ro
+  # A IA do aplicativo. Só este contêiner vê a chave da API.
+  ia:
+    <<: *comum
+    container_name: fitmeleon-ia
+    image: fitmeleon-ponte
+    pull_policy: never
+    command: [node, servidor.ts]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    volumes:
+      - ./codigo:/run/ponte/codigo:ro
+      - ./chave:/run/ponte/chave:ro
 volumes:
   # O login da Claude já existe, de antes da ponte: atualizar ou remover estes contêineres não o apaga.
   login: { name: claude-login, external: true }

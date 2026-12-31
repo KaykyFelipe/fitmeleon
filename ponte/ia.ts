@@ -1,3 +1,4 @@
+/** As escolhas da IA do aplicativo e o que o painel e o servidor dela combinam. Usado pelos dois. */
 export const MODELS = { haiku: 'Haiku', sonnet: 'Sonnet', opus: 'Opus' } as const;
 export const EFFORTS = { low: 'Baixo', medium: 'Médio', high: 'Alto', xhigh: 'Muito alto', max: 'Máximo' } as const;
 export const JOBS = { photo: 'Foto do prato', diet: 'Dieta', training: 'Treino' } as const;
@@ -29,8 +30,8 @@ export function settingsOf(d: Record<string, unknown> | undefined): Settings {
   };
 }
 
-/** Dólares por milhão de tokens, na tabela da Anthropic de 30/12/2026. */
-const PRICE: Record<Model, { read: number; write: number }> = { haiku: { read: 0.1, write: 0.5 }, sonnet: { read: 2, write: 10 }, opus: { read: 4, write: 20 } };
+/** Dólares por milhão de tokens, na tabela da Anthropic de 30/12/2026. O Haiku custa cinco vezes mais acima de 100 mil tokens: `claude.ts` não deixa chegar lá. */
+export const PRICE: Record<Model, { read: number; write: number }> = { haiku: { read: 0.1, write: 0.5 }, sonnet: { read: 2, write: 10 }, opus: { read: 4, write: 20 } };
 /** Estimativa de tokens de cada pedido no esforço médio, até haver uso de verdade para medir. */
 const SIZE: Record<Job, { read: number; write: number }> = { photo: { read: 3000, write: 1000 }, diet: { read: 5000, write: 6000 }, training: { read: 5000, write: 6000 } };
 
@@ -47,3 +48,39 @@ export function changes(from: Settings, to: Settings) {
     from.cap !== to.cap && `Teto: ${dollars(to.cap)}`,
   ].filter(Boolean).join('. ');
 }
+
+// ---------- O servidor da IA ----------
+
+/** `ok`: a Anthropic aceitou a chave. `sem-chave`: falta colar na VPS. `recusada`: chave errada, apagada ou sem permissão. `sem-rede`: não deu para perguntar. */
+export type KeyState = 'ok' | 'sem-chave' | 'recusada' | 'sem-rede';
+const KEY_STATES: Record<KeyState, true> = { ok: true, 'sem-chave': true, recusada: true, 'sem-rede': true };
+/** Por que um pedido não teve resposta. */
+export const FAILS = {
+  'sem-chave': 'Falta a chave da API na VPS.',
+  recusada: 'A Anthropic recusou a chave. Crie outra e rode a instalação de novo.',
+  'sem-credito': 'A conta da Anthropic está sem crédito ou chegou ao limite de gasto dela.',
+  teto: 'O teto de gasto do mês não deixa fazer este pedido.',
+  cheia: 'Muitos pedidos de uma vez. Espere um minuto.',
+  'fora-do-ar': 'A Anthropic não respondeu. Tente de novo em alguns minutos.',
+  negada: 'A IA preferiu não responder a isso.',
+  cortada: 'A resposta ficou grande demais e foi cortada. Peça algo menor.',
+  modelo: 'Este modelo não está disponível nesta conta.',
+  erro: 'O pedido não foi aceito. Veja o registro da VPS.',
+} as const;
+export type Fail = keyof typeof FAILS;
+
+/** O gasto fica em milionésimos de dólar, para somar sem erro de vírgula. */
+export type AiState = { key: KeyState; month: string; spent: number; calls: number };
+export const monthOf = (d: Date) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit' }).format(d);
+const count = (v: unknown) => (Number.isSafeInteger(v) && (v as number) >= 0 ? (v as number) : 0);
+/** O gasto de outro mês não conta neste. */
+export function aiStateOf(d: Record<string, unknown> | undefined, now: Date): AiState {
+  const month = monthOf(now);
+  const same = d?.month === month;
+  return { key: pick(KEY_STATES as never, d?.key, 'sem-chave') as KeyState, month, spent: same ? count(d?.spent) : 0, calls: same ? count(d?.calls) : 0 };
+}
+
+export const PROMPT_MAX = 1000;
+export const ANSWER_MAX = 8000;
+/** Um teste do painel que esperou mais do que isso já não interessa a ninguém. */
+export const TEST_MS = 120_000;
