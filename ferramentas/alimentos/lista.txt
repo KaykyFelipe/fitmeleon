@@ -38,9 +38,9 @@ Farinha de milho | t33 | 2 csopa 15 | fuba
 *Pão francês | t53 | 1 un 50 | franc | gluten | pao de sal cacetinho paozinho
 *Pão de forma | m | 2 fatia 25 | pao | gluten,leite,soja | pao branco tradicional
 *Pão integral | m | 2 fatia 25 | paoI | gluten,leite,soja | pao de forma integral
-Pão de aveia | t48 | 2 fatia 25 | paoI | gluten,leite,soja
-Pão de milho | t51 | 1 un 50 | pao | gluten,leite,ovo
-Pão sem glúten | m | 2 fatia 25 | pao | ovo,leite,soja
+Pão de aveia | t48 | 2 fatia 25 | paoa | gluten,leite,soja
+Pão de milho | t51 | 1 un 50 | paof | gluten,leite,ovo
+Pão sem glúten | m | 2 fatia 25 | paof | ovo,leite,soja
 Pão sovado | t54 | 1 un 50 | franc | gluten,leite
 *Pão de queijo | m | 2 un 25 | pqueijo | leite,ovo | pao de queijo
 *Tapioca | m | 3 csopa 20; un 60 | tapioca | | goma de tapioca beiju
@@ -70,11 +70,11 @@ Curau | t29 | 1 pote 150 | pure | leite | canjica nordestina
 Mingau de milho | t23 | 3 csopa 10 | ave | gluten,leite | cereal infantil em po
 Farinha láctea | m | 3 csopa 10 | ave | gluten,leite
 Farinha de trigo | t35 | 1 csopa 12; xic 120 | farinha | gluten
-Farinha de aveia | t7 | 2 csopa 10 | farinha | gluten
+Farinha de aveia | t7 | 2 csopa 10 | po | gluten
 Farinha de rosca | t34 | 1 csopa 12 | farofa | gluten
 Fubá | t43 | 1 csopa 12; xic 130 | fuba
-Amido de milho | t42 | 1 csopa 10 | farinha | | maisena
-Polvilho | t146 | 1 csopa 12 | farinha | | polvilho doce azedo
+Amido de milho | t42 | 1 csopa 10 | po | | maisena
+Polvilho | t146 | 1 csopa 12 | po | | polvilho doce azedo
 [feijao]
 *Feijão-carioca | t561 | 1 concha 100; csopa 20 | fei | | feijao cozido carioquinha
 *Feijão-preto | t567 | 1 concha 100; csopa 20 | feip | | feijao cozido
@@ -102,7 +102,7 @@ Coxa de frango | t396 | 1 un 65 | coxa | frango | coxa assada
 *Sobrecoxa de frango | t413 | 1 un 80 | coxa | frango | sobrecoxa assada sem pele
 Asa de frango | u:Chicken, broilers or fryers, wing, meat only, cooked, roasted | 3 un 30 | coxa | frango | asinha tulipa
 Coração de frango | t395 | 8 un 8 | coracao | frango | espetinho
-Fígado de frango | t400 | 1 porc 100 | figado | frango | valor cru
+Fígado de frango | t400 | 1 porc 100 | pat | frango | valor cru
 Frango empanado | m | 5 un 22 | nugget | frango,gluten,soja,leite,ovo | nuggets
 Peito de peru | u:Turkey, whole, breast, meat only, cooked, roasted | 1 porc 100 | fra | frango | peru assado
 *Peito de peru fatiado | m | 3 fatia 15 | presunto | frango,soja | blanquet frios
@@ -151,9 +151,9 @@ Apresuntado | t323 | 2 fatia 15 | presunto | porco,soja | frios
 *Tilápia | u:Fish, tilapia, cooked, dry heat | 1 file 120 | peixe | peixe | file de tilapia grelhada peixe saint peter
 *Salmão | t317 | 1 file 120 | salmao | peixe | salmao grelhado peixe
 Salmão defumado | u:Fish, salmon, chinook, smoked | 3 fatia 20 | salmao | peixe
-*Atum em lata | m | 1 lata 120; csopa 15 | atu | peixe | atum conserva ralado solido
+*Atum em lata | m | 1 lata 120; csopa 15 | atumlata | peixe | atum conserva ralado solido
 Atum fresco | t278 | 1 file 120 | atumf | peixe | valor cru
-*Sardinha em lata | m | 1 lata 84; un 28 | sardinha | peixe | conserva
+*Sardinha em lata | m | 1 lata 84; un 28 | sardinhal | peixe | conserva
 Sardinha assada | t318 | 2 un 35 | sardinha | peixe
 Merluza | t301 | 1 file 120 | peixe | peixe | file de merluza assado
 Pescada | t308 | 1 file 120 | peixe | peixe | file de pescada frito
@@ -171,7 +171,7 @@ Lula frita | u:Mollusks, squid, mixed species, cooked, fried | 1 porc 100 | polv
 Mexilhão | u:Mollusks, mussel, blue, cooked, moist heat | 1 porc 100 | camarao | mar | marisco sururu
 Caranguejo | t287 | 1 porc 100 | caranguejo | mar | siri
 Lagosta | u:Crustaceans, lobster, northern, cooked, moist heat | 1 porc 100 | caranguejo | mar
-Kani | u:Crustaceans, crab, alaska king, imitation, made from surimi | 3 un 17 | kani | peixe,mar,gluten,ovo
+Kani | u:Crustaceans, crab, alaska king, imitation, made from surimi | 3 un 17 | caranguejo | peixe,mar,gluten,ovo
 *Ovo cozido | t488 | 2 un 50 | ovo | ovo | ovos
 *Ovo mexido | u:Egg, whole, cooked, scrambled | 2 un 50 | mexido | ovo,leite | ovos mexidos
 *Ovo frito | t490 | 1 un 50 | ovofrito | ovo | ovos estalado
@@ -213,16 +213,16 @@ Queijo minas padrão | t462 | 1 fatia 30 | qminas | leite | meia cura
 *Cottage | m | 2 csopa 25 | cottage | leite | queijo cottage
 *Requeijão | m | 1 csopa 20 | requeijao | leite
 Requeijão light | m | 1 csopa 20 | requeijao | leite
-*Cream cheese | m | 1 csopa 20 | requeijao | leite
-Creme de ricota | m | 1 csopa 20 | requeijao | leite
+*Cream cheese | m | 1 csopa 20 | creamc | leite
+Creme de ricota | m | 1 csopa 20 | creme | leite
 Provolone | m | 2 fatia 15 | muz | leite | queijo
 Gorgonzola | m | 1 fatia 30 | qazul | leite | queijo azul
 Cheddar | m | 1 fatia 20 | cheddar | leite | queijo fatiado
 Brie | m | 1 fatia 30 | qminas | leite | queijo
 Queijo suíço | u:Cheese, swiss | 1 fatia 20 | muz | leite | emmental gruyere
 Queijo feta | u:Cheese, feta | 1 fatia 30 | qminas | leite
-Polenguinho | m | 1 un 17 | requeijao | leite | queijo processado fundido
-Creme de leite | m | 1 csopa 15 | requeijao | leite
+Polenguinho | m | 1 un 17 | creme | leite | queijo processado fundido
+Creme de leite | m | 1 csopa 15 | cremel | leite
 *Bebida de amêndoa | m | 1 copo 200 | leitev | cast | leite de amendoas vegetal
 Bebida de aveia | m | 1 copo 200 | leitev | gluten | leite de aveia vegetal
 Bebida de soja | m | 1 copo 200 | leitev | soja | leite de soja ades
@@ -350,20 +350,20 @@ Cheiro-verde | t108 | 1 csopa 6 | cheiro | | cebolinha
 Salsinha | t153 | 1 csopa 4 | folhas | | salsa
 Manjericão | t133 | 5 folha 1 | folhas
 [gordura]
-*Azeite | t260 | 1 csopa 8; ccha 4 | aze | | azeite de oliva
+*Azeite | t260 | 1 csopa 8; ccha 4 | azeite | | azeite de oliva
 *Manteiga | m | 1 ccha 5; csopa 12 | manteiga | leite
-*Margarina | m | 1 ccha 5; csopa 12 | manteiga | soja,leite
-Ghee | u:Butter, Clarified butter (ghee) | 1 ccha 5 | manteiga | leite | manteiga clarificada
-Óleo de soja | t272 | 1 csopa 8 | aze | soja | oleo de cozinha
-Óleo de girassol | t269 | 1 csopa 8 | aze
-Óleo de canola | t268 | 1 csopa 8 | aze
-Óleo de milho | t270 | 1 csopa 8 | aze
-*Óleo de coco | u:Oil, coconut | 1 csopa 8 | manteiga
+*Margarina | m | 1 ccha 5; csopa 12 | margarina | soja,leite
+Ghee | u:Butter, Clarified butter (ghee) | 1 ccha 5 | ghee | leite | manteiga clarificada
+Óleo de soja | t272 | 1 csopa 8 | oleo | soja | oleo de cozinha
+Óleo de girassol | t269 | 1 csopa 8 | oleo
+Óleo de canola | t268 | 1 csopa 8 | oleo
+Óleo de milho | t270 | 1 csopa 8 | oleo
+*Óleo de coco | u:Oil, coconut | 1 csopa 8 | oleoc
 Azeite de dendê | t259 | 1 csopa 8 | dende | | dende
-Óleo de gergelim | u:Oil, sesame, salad or cooking | 1 ccha 4 | aze
-*Maionese | m | 1 csopa 12 | requeijao | ovo,soja
-Maionese light | m | 1 csopa 12 | requeijao | ovo,soja
-Chantilly | t522 | 2 csopa 10 | requeijao | leite
+Óleo de gergelim | u:Oil, sesame, salad or cooking | 1 ccha 4 | oleo
+*Maionese | m | 1 csopa 12 | maionese | ovo,soja
+Maionese light | m | 1 csopa 12 | maionese | ovo,soja
+Chantilly | t522 | 2 csopa 10 | creme | leite
 Azeitona verde | t521 | 5 un 4 | azeitona
 Azeitona preta | t520 | 5 un 4 | azeitonap
 [castanha]
@@ -387,18 +387,18 @@ Semente de abóbora | u:Seeds, pumpkin and squash seed kernels, dried | 1 csopa 
 Semente de girassol | u:Seeds, sunflower seed kernels, dried | 1 csopa 10 | semente
 *Coco | t590 | 1 ped 30 | coco | | coco fresco
 Coco ralado | m | 1 csopa 8 | ralado
-Pinhão | t595 | 10 un 7 | pinhao | | cozido
+Pinhão | t595 | 10 un 7 | castanha | | cozido
 [suplemento]
 *Whey protein | m | 1 med 30 | whey | leite | whey concentrado proteina
 Whey isolado | m | 1 med 30 | whey | leite | isolate proteina
-Proteína vegana | m | 1 med 30 | whey | soja | proteina vegetal ervilha arroz
-Albumina | m | 1 med 30 | creat | ovo
-Hipercalórico | m | 1 porc 100 | whey | leite | massa gainer
+Proteína vegana | m | 1 med 30 | proteina | soja | proteina vegetal ervilha arroz
+Albumina | m | 1 med 30 | albumina | ovo
+Hipercalórico | m | 1 porc 100 | hiper | leite | massa gainer
 *Barra de proteína | m | 1 un 45 | barra | leite,soja,cast,amend,gluten | protein bar
 Barra de cereal | m | 1 un 22 | cereal | gluten,soja,cast,leite,amend
 Bebida proteica | m | 1 un 250 | achoc | leite | shake pronto
-Maltodextrina | m | 1 med 30 | creat
-Colágeno | m | 1 med 10 | creat | carne
+Maltodextrina | m | 1 med 30 | malto
+Colágeno | m | 1 med 10 | colageno | carne
 Isotônico | m | 1 gar 500; copo 200 | iso | | gatorade powerade
 [prato]
 *Feijoada | t540 | 1 concha 150; prato 350 | feip | porco,carne
@@ -440,16 +440,16 @@ Esfirra | m | 1 un 80 | esfiha | carne,gluten | esfiha
 *Mel | t507 | 1 csopa 20; ccha 8 | mel | mel
 *Açúcar | t494 | 1 ccha 5; csopa 12 | acucar | | acucar refinado cristal
 Açúcar mascavo | t493 | 1 csopa 12 | mascavo
-Melado | t508 | 1 csopa 20 | mel | | melaco
+Melado | t508 | 1 csopa 20 | melado | | melaco
 *Geleia | m | 1 csopa 20 | geleia
 Geleia sem açúcar | m | 1 csopa 20 | geleia | | diet zero
 *Doce de leite | m | 1 csopa 20 | docel | leite
-*Leite condensado | m | 1 csopa 20 | requeijao | leite
+*Leite condensado | m | 1 csopa 20 | condensado | leite
 *Chocolate ao leite | m | 4 un 6; barr 90 | choc | leite,soja,cast
 *Chocolate amargo | m | 4 un 6 | choca | soja,leite,cast | 70% meio amargo cacau
 Chocolate branco | m | 4 un 6 | chocb | leite,soja,cast
 Bombom | m | 1 un 20 | brig | leite,soja,cast,gluten
-*Achocolatado | m | 2 csopa 10 | cacau | leite,soja | nescau toddy em po
+*Achocolatado | m | 2 csopa 10 | achocp | leite,soja | nescau toddy em po
 *Cacau em pó | u:Cocoa, dry powder, unsweetened | 1 csopa 7 | cacau | | cacau 100%
 Brigadeiro | m | 1 un 20 | brig | leite
 *Sorvete | m | 1 bola 60 | sorvete | leite,soja | sorvete de creme
@@ -507,16 +507,16 @@ Vinho branco | u:Alcoholic beverage, wine, table, white | 1 taca 150 | vinhob
 Cachaça | t472 | 1 dose 50 | agua | | pinga aguardente
 Destilado | u:Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof | 1 dose 50 | agua | | vodca whisky gin rum
 [molho]
-*Molho de tomate | m | 3 csopa 20 | molho
-Extrato de tomate | m | 1 csopa 20 | molho
-*Ketchup | m | 1 csopa 15 | molho | | catchup
+*Molho de tomate | m | 3 csopa 20 | molhot
+Extrato de tomate | m | 1 csopa 20 | extrato
+*Ketchup | m | 1 csopa 15 | ketchup | | catchup
 *Mostarda | m | 1 csopa 12 | mostarda
 Molho shoyu | m | 1 csopa 12 | shoyu | soja,gluten | molho de soja
-Molho barbecue | m | 1 csopa 15 | shoyu | soja
-Molho para salada | m | 1 csopa 12 | mostarda | ovo,leite,soja
+Molho barbecue | m | 1 csopa 15 | barbecue | soja
+Molho para salada | m | 1 csopa 12 | saladam | ovo,leite,soja
 Molho pesto | m | 1 csopa 15 | pesto | leite,cast
 Molho branco | m | 2 csopa 30 | branco | leite,gluten | bechamel
-Vinagre balsâmico | u:Vinegar, balsamic | 1 csopa 15 | shoyu | | aceto
+Vinagre balsâmico | u:Vinegar, balsamic | 1 csopa 15 | vinagre | | aceto
 [lanche]
 *Batata chips | m | 1 pct 40; porc 25 | chips
 Batata palha | m | 2 csopa 10 | fritas

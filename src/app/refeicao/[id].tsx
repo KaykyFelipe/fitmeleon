@@ -2,7 +2,6 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DietHeader, leave } from '@/components/diet/header';
@@ -15,11 +14,10 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { Light } from '@/components/training/light';
 import { useAuth } from '@/lib/auth';
-import { useReduceMotion } from '@/lib/motion';
 import { anotherOption, blankOption, MAX_OPTIONS, type Option } from '@/nutrition/diet';
 import { saveDiet, useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
 import { usePlan } from '@/profile/plan';
-import { fonts, STAGGER, themed, useTheme } from '@/theme';
+import { fonts, themed, useTheme } from '@/theme';
 import { dayId } from '@/workouts/form';
 
 /** Uma refeição e as opções dela. */
@@ -29,7 +27,6 @@ export default function RefeicaoScreen() {
   const styles = useStyles();
   const card = useCard();
   const insets = useSafeAreaInsets();
-  const reduce = useReduceMotion();
   const { user } = useAuth();
   const uid = user?.uid;
   const { color } = modalities.meal;
@@ -67,9 +64,7 @@ export default function RefeicaoScreen() {
         {saved.status === 'error' && <Text style={card.text}>Não deu para carregar a refeição. Confira a internet.</Text>}
         {saved.status === 'ready' && !meal && <Text style={card.text}>Esta refeição não está mais na sua dieta.</Text>}
         {meal?.options.map((o, i) => (
-          <Animated.View key={o.id} entering={reduce ? undefined : FadeInDown.duration(260).delay(i * STAGGER)}>
-            <OptionCard option={o} name={`Opção ${i + 1}`} done={eaten?.option === o.id} onPress={() => show(o)} />
-          </Animated.View>
+          <OptionCard key={o.id} option={o} name={`Opção ${i + 1}`} done={eaten?.option === o.id} onPress={() => show(o)} />
         ))}
         {meal && meal.options.length < MAX_OPTIONS && (
           <Tap style={styles.add} onPress={() => (plan ? setSheet('add') : add(blankOption()))}>

@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { Chip, ChipRow, Cta } from '@/components/onboarding/controls';
 import { Sheet } from '@/components/sheet';
 import { Wheel } from '@/components/wheel';
-import { anotherOption, blankOption, buildDiet, MEAL_KINDS, newKey, type Diet, type Meal, type MealKind } from '@/nutrition/diet';
+import { anotherOption, blankOption, buildDiet, MEAL_KINDS, newKey, placed, type Diet, type Meal, type MealKind } from '@/nutrition/diet';
 import { saveDiet, type Eater } from '@/nutrition/diet-store';
 import { fonts, themed, useTheme } from '@/theme';
 
@@ -28,14 +28,14 @@ export function MealSheet({ uid, diet, eater, filled, meal, color, onClose }: Pr
 
   const save = () => {
     const said = name.trim() || MEAL_KINDS[kind].name;
-    if (meal) saveDiet(uid, { ...diet, meals: diet.meals.map((m) => (m.id === meal.id ? { ...m, name: said, time: TIMES[at]! } : m)) });
+    if (meal) saveDiet(uid, { ...diet, meals: meal.time === TIMES[at] ? diet.meals.map((m) => (m.id === meal.id ? { ...m, name: said } : m)) : placed(diet.meals, { ...meal, name: said, time: TIMES[at]! }) });
     // Sem saber as alergias e o estilo da pessoa, nada vem pronto.
-    else if (!filled || !eater) saveDiet(uid, { ...diet, meals: [...diet.meals, { id: newKey(), kind, name: said, time: TIMES[at]!, options: [blankOption()] }] });
+    else if (!filled || !eater) saveDiet(uid, { ...diet, meals: placed(diet.meals, { id: newKey(), kind, name: said, time: TIMES[at]!, options: [blankOption()] }) });
     else {
       // As opções prontas vêm do tamanho que esta refeição teria em um dia como o da pessoa.
       const like = buildDiet([...new Set([...diet.meals.map((m) => m.kind), kind])], eater.goals, eater.avoid, diet.changes.filter((c) => c !== 'menos')).meals.find((m) => m.kind === kind)!;
       const more = like.options.length < 2 ? anotherOption(like, eater.avoid, diet.changes) : null;
-      saveDiet(uid, { ...diet, meals: [...diet.meals, { ...like, id: newKey(), name: said, time: TIMES[at]!, options: more ? [...like.options, more] : like.options }] });
+      saveDiet(uid, { ...diet, meals: placed(diet.meals, { ...like, id: newKey(), name: said, time: TIMES[at]!, options: more ? [...like.options, more] : like.options }) });
     }
     onClose();
   };

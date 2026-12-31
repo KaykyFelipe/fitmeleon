@@ -14,7 +14,7 @@ import {
   amountText, countText, foodOf, foodOfItem, fullAmount, isDrink, nameOf, quickSwaps, swapsFor, unitName, unitStep, usualGrams, valuesOf, warningOf, weightUnit, withBrand, type Avoid, type Item, type Swap,
 } from '@/nutrition/foods';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
-import { FoodArt, FoodPic } from './art';
+import { FoodArt } from './art';
 import { FoodRow } from './food-row';
 import { ValuesRow } from './values';
 
@@ -91,7 +91,7 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
   const main = (
     <>
       <View style={styles.head}>
-        <FoodPic art={food.art} size={52} />
+        <FoodArt art={food.art} size={60} />
         <View style={styles.flex}>
           <Text style={styles.title} numberOfLines={2} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
             {nameOf(item)}
@@ -175,7 +175,7 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
               {quickSwaps(swaps).map((s) => (
                 <View key={s.item.food} style={styles.flex}>
                   <Tap style={styles.swap} onPress={() => swap(s)} accessibilityLabel={`Trocar por ${nameOf(s.item)}, ${amountText(s.item)}`}>
-                    <FoodPic art={foodOf(s.item.food)!.art} size={44} />
+                    <FoodArt art={foodOf(s.item.food)!.art} size={44} />
                     <Text style={styles.swapName} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                       {nameOf(s.item)}
                     </Text>
