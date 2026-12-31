@@ -4,13 +4,14 @@ import { Linking, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { LeonSpot, useLeon } from '@/components/leon/stage';
+import { PlanSheet } from '@/components/plan-invite';
 import { Pressable } from '@/components/pressable';
 import type { Cue } from '@/leon/engine';
 import { formatNumber } from '@/lib/format';
 import { needsFromAnswers } from '@/nutrition/needs';
 import { NEEDS_SOURCES } from '@/nutrition/sources';
 import { ageOn, formatHeight, formatWeight } from '@/onboarding/flow';
-import { planGives, type PaidPlan } from '@/profile/plan-gives';
+import { planHighlights, type PaidPlan } from '@/profile/plan-gives';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { TextButton, type IconName } from '../controls';
 import { WriteOn } from '../handwriting';
@@ -105,7 +106,8 @@ export function PlansStep() {
   const [needs] = useState(() => needsFromAnswers(answers, today));
   const tints = { plus: modalities.run.color, pro: modalities.meal.color };
   const tint = tints[plan];
-  const gives = planGives(plan, { meals: answers.meals.length, days: answers.days.length, kcal: needs?.kcal });
+  const gives = planHighlights(plan, { meals: answers.meals.length, days: answers.days.length, kcal: needs?.kcal });
+  const [all, setAll] = useState(false);
   const pick = (to: PaidPlan) => {
     if (to === plan) return;
     setPlan(to);
@@ -147,6 +149,10 @@ export function PlansStep() {
             <WriteOn text="em breve" size={24} color={tint} delay={900} />
           </View>
         </View>
+        <Pressable style={styles.all} onPress={() => setAll(true)} accessibilityRole="button">
+          <Text style={[styles.allText, { color: tint }]}>Ver todas as vantagens</Text>
+        </Pressable>
+        {all && <PlanSheet first={plan} meals={answers.meals.length} kcal={needs?.kcal} onClose={() => setAll(false)} />}
       </View>
     </Step>
   );
@@ -176,5 +182,7 @@ const useStyles = themed(({ colors }) => ({
   give: { minHeight: 62 },
   giveTitle: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   giveText: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
+  all: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
+  allText: { fontFamily: fonts.bodySemiBold, fontSize: 15 },
   soon: { flex: 1, minHeight: 40, alignItems: 'center', justifyContent: 'center' },
 }));

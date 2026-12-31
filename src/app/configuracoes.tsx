@@ -12,6 +12,7 @@ import { Face } from '@/components/face';
 import { Avatar } from '@/components/feed/avatar';
 import { ModalityRing } from '@/components/modality-ring';
 import { Cta } from '@/components/onboarding/controls';
+import { PlanSheet } from '@/components/plan-invite';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { Seal } from '@/components/profile/seal';
 import { AppearancePicker } from '@/components/settings/appearance';
@@ -79,6 +80,7 @@ export default function ConfiguracoesScreen() {
   const demoFree = useDemoFree();
   const { mine: blocked } = useBlocks(user?.uid);
   const [leaving, setLeaving] = useState(false);
+  const [plans, setPlans] = useState(false);
   /** A logo do pé da página, enquanto a rolagem mostra ela. */
   const [foot, setFoot] = useState(false);
   useLogoOnScreen(useIsFocused() && foot);
@@ -92,6 +94,7 @@ export default function ConfiguracoesScreen() {
     <View style={styles.screen}>
       <Light color={colors.action} />
       <ScreenHeader title="Configurações" />
+      {plans && <PlanSheet first="plus" onClose={() => setPlans(false)} />}
       <ScrollView
         showsVerticalScrollIndicator={false} contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         onLayout={(e) => look({ height: e.nativeEvent.layout.height })} onScroll={(e) => look({ y: e.nativeEvent.contentOffset.y })}>
@@ -129,6 +132,7 @@ export default function ConfiguracoesScreen() {
           </Group>
         )}
         <Group title="Sobre o app">
+          <Row lead={<Tile icon="star-four-points" color={modalities.meal.color} />} label="Fitmeleon Plus e PRO" onPress={() => setPlans(true)} />
           <Row lead={<Tile icon="shield-lock" color={modalities.run.color} />} label="Política de Privacidade" onPress={() => router.push('/privacidade')} />
           <Row lead={<Tile icon="file-document" color={colors.icon} />} label="Termos de Uso" onPress={() => router.push('/termos')} />
           <Row lead={<Tile icon="account-group" color={modalities.gym.color} />} label="Créditos" onPress={() => router.push('/creditos')} />

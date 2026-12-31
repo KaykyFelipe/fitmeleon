@@ -62,7 +62,7 @@ Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão masco
 
 - **Leon:** por enquanto ele aparece só aqui. O nome é provisório. Ele vive por cima das telas e pula de uma para a outra: puxa a roda do ano com a língua, sobe com a barra da altura, mostra o próprio peso na balança antes de perguntar o da pessoa e corre no ritmo escolhido. Nas telas sem lugar para ele, fica pequeno em cima da barra de progresso, anda com ela e dá um pulinho a cada resposta. Com "Reduzir movimento", aparece parado, já no lugar.
 - **O seu dia:** depois da comida, o Leon come as respostas ("Fazendo as contas") e pula de número em número: água, proteína, carboidratos, gorduras e calorias. O percurso segue sozinho, e um toque adianta. O resumo mostra os cinco, mais fibras e sono, com o aviso de que é estimativa e a lista das fontes. É grátis para todo mundo. Quem não informou o corpo não vê esta parte.
-- **Plus e PRO:** a última tela da parte mostra o que cada plano vai liberar, com **Em breve** e sem preço. O botão é **Continuar grátis**: nada é cobrado nem vendido ali.
+- **Plus e PRO:** a última tela da parte mostra o principal de cada plano, com **Em breve** e sem preço, e **Ver todas as vantagens** abre a lista inteira. O botão é **Continuar grátis**: nada é cobrado nem vendido ali.
 - **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que eles saem do app com a conta, se ela for excluída. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
 - **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
 - **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
@@ -247,9 +247,9 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O preto segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
 
-Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plus" ou "Fitmeleon PRO". O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+Tocar no selo abre uma folha que explica o que ele quer dizer. No do Plus e no do PRO, ela também mostra as [vantagens](#vantagens-dos-planos). O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
 
-**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
+**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app e os preços ainda serão definidos.
 
 **Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem sete partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Denúncias** (abertas, resolvidas e contas suspensas), **Planos** (quem tem Plus e PRO, e os vencidos), **IA** (modelo, esforço e limites), **Monitoramento** (o banco, os serviços e os alertas) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
@@ -272,6 +272,16 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 
 **Nome público:** o nome completo do cadastro é privado. O perfil público nasce com o @ escolhido e o primeiro nome, e muda em Editar perfil. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
+
+### Vantagens dos planos
+
+A mesma lista (`src/profile/plan-gives.ts`) aparece nos convites, no selo, em **Configurações → Fitmeleon Plus e PRO** e no cadastro. Primeiro vem o que já existe; o resto fica embaixo de **a caminho**. Um item só sai de "a caminho" quando funciona. Os planos só acrescentam: nada do que é grátis hoje passa a ser pago.
+
+| Plano | Já existe | A caminho |
+|---|---|---|
+| Grátis | Feed, fotos e vídeos, Ranking e sequência, corrida com mapa, fichas sem limite, Evolução, dieta montada pela pessoa, trocas, água e código de barras | |
+| Plus | Dieta montada pelo Leon, 20 fotos do prato por mês, dieta nova quando enjoar, dicas do Leon, selo azul | Lista de compras da semana, 2 proteções da sequência por mês, dieta e fichas em PDF, Leon e ícone na cor da pessoa |
+| PRO | Tudo do Plus, 40 fotos do prato por mês, selo laranja | Treino montado pelo Leon, ficha que se ajusta toda semana, carga sugerida na série, treino adaptado na hora, dieta que segue o treino, conversa com o Leon, plano de corrida, relatório da semana, 4 proteções da sequência por mês |
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -489,7 +499,7 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 | Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
 | Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |
 
-Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Treinos, quem não tem o PRO vê o do **Fitmeleon PRO**. O nome do plano usa a letra da marca. Tocar mostra o que cada plano libera, com **em breve**: a venda não existe, e nada é cobrado. Se o plano acaba, a dieta que já está lá continua da pessoa.
+Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Treinos, quem não tem o PRO vê o do **Fitmeleon PRO**. O nome do plano usa a letra da marca. Tocar mostra as [vantagens](#vantagens-dos-planos), com **em breve**: a venda não existe, e nada é cobrado. Se o plano acaba, a dieta que já está lá continua da pessoa.
 
 **A dieta pronta** é montada no aparelho, por modelos de refeição e contas (`src/nutrition/diet.ts`), respeitando estilo, restrições e alergias. **Ainda não é a IA que monta.** É sugestão, não prescrição, e os modelos precisam da revisão de um nutricionista (CRN). Tocar no Leon abre **O que você quer mudar?** (sem frango, mais barata, rápida de fazer, sem leite, mais comida à noite, menos refeições, outras comidas), e a dieta nova aparece antes de valer.
 

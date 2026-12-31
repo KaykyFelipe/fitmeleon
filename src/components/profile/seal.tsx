@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
+import { PlanSheet } from '@/components/plan-invite';
 import { Pressable } from '@/components/pressable';
 import { Sheet } from '@/components/sheet';
 import { haptic } from '@/lib/haptics';
@@ -45,7 +46,7 @@ function Drawing({ badge, size }: { badge: Badge; size: number }) {
   );
 }
 
-/** Preto para os donos do app, laranja para o PRO e azul para o Plus. Tocar explica o que ele quer dizer. */
+/** Preto para os donos do app, laranja para o PRO e azul para o Plus. Tocar explica o que ele quer dizer e, nos planos, o que eles liberam. */
 export function Seal({ badge, size = 17 }: { badge: Badge; size?: number }) {
   const { modalities } = useTheme();
   const styles = useStyles();
@@ -61,7 +62,18 @@ export function Seal({ badge, size = 17 }: { badge: Badge; size?: number }) {
         accessibilityRole="button" accessibilityLabel={BADGE_NAME[badge]} accessibilityHint="Explica o selo">
         <Drawing badge={badge} size={size} />
       </Pressable>
-      {open && (
+      {open && (badge === 'plus' || badge === 'pro') && (
+        <PlanSheet
+          first={badge} onClose={() => setOpen(false)}
+          top={
+            <View style={styles.about}>
+              <Drawing badge={badge} size={60} />
+              <Text style={styles.text}>{BADGE_ABOUT[badge]}</Text>
+            </View>
+          }
+        />
+      )}
+      {open && badge !== 'plus' && badge !== 'pro' && (
         <Sheet
           visible title={BADGE_NAME[badge]} color={LOOK[badge]?.glow ?? modalities.run.color} onClose={() => setOpen(false)}
           header={

@@ -247,7 +247,7 @@ export default function EscanearScreen() {
       )}
       {invite && <PlanSheet first="plus" onClose={() => setInvite(false)} />}
       {asking && allowance && uid && (
-        <Dialog title="Posso analisar a foto?" text="Ela vai para a Anthropic, a empresa da IA que o Fitmeleon usa, só para reconhecer a comida. Aqui, a foto é apagada assim que a resposta chega." onClose={() => setAsking(null)}>
+        <Dialog title="Posso analisar a foto?" text="Ela vai para a Anthropic, a empresa da IA que o Fitmeleon usa, só para reconhecer a comida. Aqui, a foto é apagada quando a resposta chega. Lá, pode ficar por até 30 dias." onClose={() => setAsking(null)}>
           <Cta
             label="Pode analisar" color={color}
             onPress={() => {
