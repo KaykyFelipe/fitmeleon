@@ -4,6 +4,7 @@ import { test } from 'node:test';
 
 import { FOODS } from './food-list.ts';
 import { allowed, amountText, avoidOf, foodOf, fullAmount, nameOf, OWN, quickSwaps, searchFoods, snap, sumOf, swapsFor, unitName, usualItem, valuesOf, warningOf, withBrand } from './foods.ts';
+import { ALLERGIES, DIET_STYLES, RESTRICTIONS } from '../onboarding/options.ts';
 
 const food = (id: string) => {
   const f = foodOf(id);
@@ -113,4 +114,10 @@ test('o alimento cadastrado pela pessoa carrega os próprios valores', () => {
   assert.equal(nameOf(own), 'Bolo da vó');
   assert.equal(valuesOf(own)[0], 150);
   assert.equal(swapsFor(own, new Set()).length, 0);
+});
+
+test('toda alergia e restrição do cadastro tira algum alimento: nenhuma passa calada', () => {
+  for (const { value } of ALLERGIES) assert.ok(avoidOf('', [], [value]).size > 0, `alergia ${value}`);
+  for (const { value } of RESTRICTIONS) assert.ok(avoidOf('', [value], []).size > 0, `restrição ${value}`);
+  for (const { value } of DIET_STYLES) if (/vege|vega|pesc/.test(value)) assert.ok(avoidOf(value, [], []).size > 0, `estilo ${value}`);
 });
