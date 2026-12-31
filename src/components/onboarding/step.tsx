@@ -1,7 +1,9 @@
 import { createContext, useContext, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
+import Animated, { useAnimatedScrollHandler } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useLeon } from '@/components/leon/stage';
 import type { Answers } from '@/onboarding/flow';
 import { fonts, themed } from '@/theme';
 import { Cta, TextButton } from './controls';
@@ -14,6 +16,10 @@ export type StepApi = {
   /** Avança. `patch` grava respostas junto, para a próxima tela já contar com elas. */
   next: (patch?: Partial<Answers>) => void;
   color: string;
+  /** Troca a cor da tela enquanto ela estiver aberta. */
+  tone: (color: string | null) => void;
+  /** O Leon está nesta tela, e não em cima da barra de progresso. */
+  staged: boolean;
   today: Date;
   canContinue: boolean;
 };
@@ -45,12 +51,20 @@ type Props = {
 export function Step({ eyebrow, title, underline = false, children, cta, waiting = false, onCta, skip, footer, scroll = true }: Props) {
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { next, color, canContinue } = useStep();
+  const { next, color, canContinue, staged } = useStep();
+  const { scroll: scrolled, moved } = useLeon();
+  const follow = useAnimatedScrollHandler((e) => {
+    if (staged) scrolled.set(e.contentOffset.y);
+  });
 
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
-      <ScrollView
+      <Animated.ScrollView
         style={styles.flex}
+        onScroll={follow}
+        scrollEventThrottle={16}
+        onLayout={moved}
+        onContentSizeChange={moved}
         contentContainerStyle={styles.content}
         scrollEnabled={scroll}
         keyboardShouldPersistTaps="handled"
@@ -73,7 +87,7 @@ export function Step({ eyebrow, title, underline = false, children, cta, waiting
           )}
         </View>
         {children}
-      </ScrollView>
+      </Animated.ScrollView>
       <Reveal index={5} style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
         {footer}
         {cta && <Cta label={cta} color={color} disabled={!canContinue || waiting} onPress={onCta ?? (() => next())} />}

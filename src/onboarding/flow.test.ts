@@ -114,3 +114,13 @@ test('meta antiga não é salva se o objetivo mudou', () => {
   assert.equal(body?.targetKg, null);
   assert.equal(body?.paceKg, null);
 });
+
+test('os números do dia só aparecem com o corpo informado, e voltar não prende no percurso', () => {
+  const steps = visibleSteps(answers({ bodyConsent: true }));
+  assert.deepEqual(steps.slice(steps.indexOf('alimentacao'), steps.indexOf('avisos')), ['alimentacao', 'cap-contas', 'cap-numeros', 'resumo', 'planos']);
+  assert.equal(previousStep('resumo', answers({ bodyConsent: true })), 'alimentacao');
+  for (const bodyConsent of [false, null]) {
+    const without = visibleSteps(answers({ bodyConsent }));
+    assert.deepEqual(without.slice(without.indexOf('alimentacao'), without.indexOf('avisos')), ['alimentacao', 'planos']);
+  }
+});

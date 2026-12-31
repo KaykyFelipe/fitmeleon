@@ -324,13 +324,19 @@
 | 30/12/2026 | Tocar no selo explica o que ele é. O de dono diz "Criador do Fitmeleon". | Cliente |
 | 30/12/2026 | O selo de dono aparece no app sem o dono precisar abrir o painel. | Cliente |
 | 30/12/2026 | O painel foi redesenhado: menu lateral, Início, Pessoas com a ficha de cada uma, Planos e Registro. | Cliente pediu o redesenho; a organização é proposta do desenvolvimento |
+| 31/12/2026 | O mascote é o camaleão do site, e a IA se chama Leon por enquanto. O nome pode mudar. | Cliente |
+| 31/12/2026 | O Leon entra primeiro só nas perguntas iniciais, como no vídeo aprovado. O resto do app fica para depois. | Cliente |
+| 31/12/2026 | No fim das perguntas, o app mostra água, proteína, carboidratos, gorduras e calorias do dia, com os dados da própria pessoa. É grátis. | Cliente |
+| 31/12/2026 | Esses números saem de uma conta, e não da IA. É uma conta só para tudo: a IA vai receber o resultado pronto, para nunca dizer um número diferente. | Cliente; as fórmulas são proposta do desenvolvimento |
+| 31/12/2026 | A tela do Plus e do PRO diz "Em breve", sem preço e sem botão de compra, porque a venda ainda não existe. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
 | O que o Fitmeleon Plus e o PRO liberam, e quanto custam? | Definir para criar a tela de assinatura. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o plano. |
 | Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
-| De onde vêm as calorias e os macros? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
+| Quem revisa a conta de calorias, macros e água? | Um nutricionista com CRN, antes do lançamento. |
+| De onde vêm as calorias e os macros de cada refeição? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |
 | Lança em iPhone e Android juntos? | Construir para os dois e abrir o teste primeiro no iPhone. |
 | Qual será o e-mail de suporte do app? | Por enquanto é o e-mail do dono do projeto. Criar um e-mail ou Grupo do Google do Fitmeleon e trocar no Firebase antes de chamar testadores de fora. |
 | O nome do responsável entra nos termos e na política? | Confirmar com o advogado: a LGPD (art. 9º) pede que o controlador seja identificado. |

@@ -82,6 +82,10 @@ const effort = (a: Activity): number =>
 /** Quilocalorias de um gasto (MET × segundos). */
 export const kcalOf = (metSeconds: number, weightKg: number) => (metSeconds * weightKg) / 3600;
 
+/** Gasto de um treino comum de cada tipo, ainda sem dado nenhum dele. A corrida vale o mesmo ritmo tranquilo de quem não anotou a distância. */
+const USUAL = { gym: GYM, crossfit: WOD, home: HOME, run: moveMet('run', 8.2) } as const;
+export const usualKcal = (modality: keyof typeof USUAL, minutes: number, weightKg: number) => kcalOf((USUAL[modality] - REST) * minutes * 60, weightKg);
+
 /** Conta aproximada, de dez em dez: mais precisão que isso seria falsa. A gravada pelo app vai de um em um e mostra o mesmo número que a pessoa viu correndo. */
 export function estimate(a: Activity, weightKg: number) {
   const step = a.run?.active || a.run?.met ? 1 : 10;

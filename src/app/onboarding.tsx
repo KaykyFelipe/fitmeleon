@@ -1,11 +1,12 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useRouter } from 'expo-router';
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ComponentType } from 'react';
 import { BackHandler, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { ARRIVE, LeonStage, useLeon } from '@/components/leon/stage';
 import { Chapter } from '@/components/onboarding/chapter';
 import { Glow } from '@/components/onboarding/glow';
 import { DirectionContext } from '@/components/onboarding/reveal';
@@ -14,6 +15,8 @@ import { BirthStep, CommunityStep, NameStep, SexStep, SourceStep, StreakStep, Us
 import { GoalStep, HeightStep, PaceStep, ProjectionStep, ShapeStep, TargetStep, WeightStep } from '@/components/onboarding/steps/body';
 import { AccountStep, HealthStep, NotificationsStep } from '@/components/onboarding/steps/finish';
 import { DietStep, MealsStep } from '@/components/onboarding/steps/food';
+import { JourneyStep, MathStep } from '@/components/onboarding/steps/numbers';
+import { PlansStep, SummaryStep } from '@/components/onboarding/steps/summary';
 import { ActivityStep, LevelStep, ModalitiesStep, MusclesStep, PlaceStep, RoutineStep } from '@/components/onboarding/steps/training';
 import { Pressable } from '@/components/pressable';
 import { useAuth } from '@/lib/auth';
@@ -45,10 +48,18 @@ const SCREENS: Partial<Record<StepId, ComponentType>> = {
   'dia-a-dia': ActivityStep,
   refeicoes: MealsStep,
   alimentacao: DietStep,
+  'cap-contas': MathStep,
+  'cap-numeros': JourneyStep,
+  resumo: SummaryStep,
+  planos: PlansStep,
   avisos: NotificationsStep,
   saude: HealthStep,
   conta: AccountStep,
 };
+
+/** Telas com um lugar para o Leon. Nas outras, ele fica em cima da barra de progresso. */
+const STAGED = new Set<StepId>(['aniversario', 'altura', 'peso', 'ritmo', 'resumo', 'planos', 'saude', 'conta']);
+const PERCH = 30;
 
 /** A cor do app acompanha a pessoa: laranja na comida, a última modalidade escolhida no resto. */
 function accent(step: StepId, answers: Answers, { colors, modalities }: Theme): string {
@@ -62,7 +73,16 @@ const EXIT = 180;
 export default function OnboardingScreen() {
   const styles = useStyles();
   const { loaded } = useDraft();
-  return <View style={styles.screen}>{loaded && <Flow />}</View>;
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={styles.screen}>
+      {loaded && (
+        <LeonStage header={insets.top + 8 + MIN_TOUCH}>
+          <Flow />
+        </LeonStage>
+      )}
+    </View>
+  );
 }
 
 function Flow() {
@@ -82,9 +102,48 @@ function Flow() {
 
   const step = visibleSteps(answers).includes(saved) ? saved : FIRST_STEP;
   const chapter = isChapter(step);
-  const color = accent(step, answers, theme);
+  const staged = chapter || STAGED.has(step);
+  const [tone, setTone] = useState<string | null>(null);
+  const color = tone ?? accent(step, answers, theme);
+  const { act, root, scroll } = useLeon();
+  const track = useRef<ComponentRef<typeof View>>(null);
+  const perched = useRef(false);
+  const share = chapter ? 0 : progress(step, answers);
+
+  /** Sem lugar na tela, ele anda pela barra e para onde a pessoa está. */
+  const perch = () => {
+    if (staged) {
+      perched.current = false;
+      return;
+    }
+    if (!root.current) return;
+    track.current?.measureLayout(root.current, (x, y, width) => {
+      const to = { x: x + Math.max(PERCH / 2, width * share), y: y + 1, size: PERCH };
+      act(
+        [
+          perched.current ? { do: 'walk', at: 0.1, to, time: 0.5 } : { do: 'jump', at: 0.1, to, time: ARRIVE - 0.1, high: 40 },
+          { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: ARRIVE, side: share > 0.5 ? -1 : 1 }, { do: 'look', at: ARRIVE, x: 0.3, y: 0.8 },
+        ],
+        true,
+      );
+      perched.current = true;
+    });
+  };
+  const settle = useRef(perch);
+  useEffect(() => {
+    settle.current = perch;
+  });
+  useEffect(() => settle.current(), [step]);
+
+  /** Cada resposta ganha um pulinho dele. */
+  const answer = (patch: Partial<Answers>) => {
+    update(patch);
+    if (perched.current && !('name' in patch) && !('username' in patch)) act([{ do: 'hop', power: 0.5 }, { do: 'face', at: 0.08, face: 'happy' }, { do: 'face', at: 0.9, face: 'calm' }]);
+  };
 
   const swap = (target: StepId) => {
+    setTone(null);
+    scroll.set(0);
     goTo(target);
     shown.set(1);
     leaving.current = false;
@@ -95,7 +154,7 @@ function Flow() {
     if (leaving.current) return;
     setDirection(to);
     if (reduce) {
-      goTo(target);
+      swap(target);
       return;
     }
     leaving.current = true;
@@ -133,17 +192,16 @@ function Flow() {
 
   const body = useAnimatedStyle(() => ({ opacity: shown.get(), transform: [{ translateX: (1 - shown.get()) * -36 * side.get() }] }));
   const Screen = SCREENS[step];
-  const share = chapter ? 0 : progress(step, answers);
 
   return (
-    <StepContext.Provider value={{ answers, set: update, next, color, today, canContinue: canContinue(step, answers, today) }}>
+    <StepContext.Provider value={{ answers, set: answer, next, color, tone: setTone, staged, today, canContinue: canContinue(step, answers, today) }}>
       <Glow color={color} strength={chapter ? 0.42 : 0.2} />
       <View style={[styles.column, { paddingTop: insets.top + 8 }]}>
         <Animated.View style={[styles.header, { opacity: chapter ? 0 : 1, transitionProperty: 'opacity', transitionDuration: 250 }]} pointerEvents={chapter ? 'none' : 'auto'}>
           <Pressable style={styles.back} onPress={back} accessibilityRole="button" accessibilityLabel="Voltar">
             <MaterialCommunityIcons name="chevron-left" size={28} color={colors.text} />
           </Pressable>
-          <View style={styles.track} accessibilityRole="progressbar" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100} accessibilityLabel="Progresso">
+          <View ref={track} collapsable={false} style={styles.track} accessibilityRole="progressbar" aria-valuenow={Math.round(share * 100)} aria-valuemin={0} aria-valuemax={100} accessibilityLabel="Progresso">
             <Animated.View
               style={[styles.fill, { width: `${share * 100}%`, backgroundColor: color, transitionProperty: ['width', 'backgroundColor'], transitionDuration: 450 }]}
             />
@@ -152,7 +210,7 @@ function Flow() {
         </Animated.View>
         <DirectionContext.Provider value={direction}>
           <Animated.View style={[styles.flex, body]} key={step}>
-            {chapter ? <Chapter id={step} /> : Screen && <Screen />}
+            {Screen ? <Screen /> : <Chapter id={step} />}
           </Animated.View>
         </DirectionContext.Provider>
       </View>
