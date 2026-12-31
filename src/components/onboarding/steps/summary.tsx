@@ -9,7 +9,7 @@ import type { Cue } from '@/leon/engine';
 import { formatNumber } from '@/lib/format';
 import { needsFromAnswers } from '@/nutrition/needs';
 import { NEEDS_SOURCES } from '@/nutrition/sources';
-import { formatWeight } from '@/onboarding/flow';
+import { ageOn, formatHeight, formatWeight } from '@/onboarding/flow';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { TextButton, type IconName } from '../controls';
 import { WriteOn } from '../handwriting';
@@ -34,6 +34,14 @@ export function SummaryStep() {
   ];
   const goal = answers.targetKg !== null && `${formatWeight(answers.targetKg, answers.weightUnit)} ${answers.weightUnit}`;
   const weeks = needs.weeks && `${needs.weeks} ${needs.weeks === 1 ? 'semana' : 'semanas'}`;
+  const losing = needs.parts.goal < 0;
+  const body = `${formatWeight(answers.weightKg, answers.weightUnit)} ${answers.weightUnit}, ${answers.heightUnit === 'cm' ? `${formatNumber(answers.heightCm / 100, 2, 2)} m` : formatHeight(answers.heightCm, 'ft')}, ${ageOn(answers.birth, today)} anos`;
+  const math = [
+    { label: 'Corpo em repouso', kcal: needs.parts.resting },
+    { label: 'Rotina do dia', kcal: needs.parts.routine },
+    { label: 'Treinos', kcal: needs.parts.training },
+    { label: losing ? 'Para perder peso' : 'Para ganhar peso', kcal: needs.parts.goal },
+  ].filter((m) => m.kcal !== 0);
   const cues: Cue[] = [
     { do: 'side', at: 0.2, side: -1 }, { do: 'look', at: 0.2, x: 0.7, y: 0.9 }, { do: 'face', at: 1.5, face: 'happy' }, { do: 'hop', at: 1.6, power: 0.8 }, { do: 'face', at: 2.8, face: 'calm' },
     { do: 'look', at: 2.9, x: 0.3, y: 0.7 },
@@ -63,6 +71,13 @@ export function SummaryStep() {
         <TextButton label={open ? 'Fechar' : 'De onde vêm esses números?'} onPress={() => setOpen(!open)} />
         {open && (
           <View style={styles.sources}>
+            <Text style={styles.body}>{body}</Text>
+            {math.map((m, i) => (
+              <View key={m.label} style={styles.part}>
+                <Text style={styles.sourceText}>{m.label}</Text>
+                <Text style={styles.partValue}>{`${m.kcal < 0 ? '− ' : i ? '+ ' : ''}${formatNumber(Math.abs(m.kcal))} kcal`}</Text>
+              </View>
+            ))}
             {NEEDS_SOURCES.map((s) => (
               <Pressable key={s.url} style={styles.source} onPress={() => void Linking.openURL(s.url).catch(() => {})} accessibilityRole="link">
                 <Text style={styles.sourceText}>
@@ -161,6 +176,9 @@ const useStyles = themed(({ colors }) => ({
   value: { fontFamily: fonts.title, fontSize: 19, color: colors.text },
   small: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary, textAlign: 'center', marginTop: 10 },
   sources: { gap: 2 },
+  body: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text, marginBottom: 4 },
+  part: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28 },
+  partValue: { fontFamily: fonts.title, fontSize: 15, color: colors.text },
   source: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', gap: 8 },
   sourceText: { flex: 1, fontFamily: fonts.body, fontSize: 13, lineHeight: 18, color: colors.textSecondary },
   sourceName: { fontFamily: fonts.bodySemiBold, color: colors.text },

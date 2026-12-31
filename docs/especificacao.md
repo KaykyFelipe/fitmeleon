@@ -86,14 +86,15 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 | Gasto do dia | Repouso × 1,4 (mais sentado), 1,55 (um pouco de cada) ou 1,7 (em pé ou andando) | Faixas da [FAO, OMS e UNU](https://www.fao.org/4/y5686e/y5686e07.htm); o valor de cada resposta é escolha nossa |
 | Treino | O gasto de cada modalidade, igual ao das calorias dos treinos, pelo tempo e pelos dias da semana, dividido por sete | [Compendium 2024](https://pacompendium.com/) |
 | Calorias | Gasto mais ou menos o ritmo escolhido × 7.700 ÷ 7. Nunca abaixo de 1.200 (mulher) ou 1.500 (os demais). Se o piso segurar o ritmo, o prazo até a meta aumenta e a tela avisa | Piso da diretriz [AHA/ACC/TOS de 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) |
-| Proteína | 1,8 g por kg para perder, ganhar ou trocar gordura por músculo; 1,6 g para os demais; até 35% das calorias | [ISSN, 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/): 1,4 a 2 g por kg |
+| Proteína | 1,6 g por kg para perder, ganhar ou trocar gordura por músculo; 1,4 g para os demais. Soma até 0,4 g conforme as horas de treino (o máximo é com 8 horas por semana). Até 35% das calorias | [ISSN, 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/): 1,4 a 2 g por kg |
 | Gorduras | 0,9 g por kg, entre 20% e 35% das calorias | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
 | Carboidratos | O que resta das calorias, com pelo menos 130 g. No low-carb, 25% das calorias, e a gordura fica com o resto | [National Academies](https://nap.nationalacademies.org/catalog/10490); o corte do low-carb é escolha nossa |
 | Fibras | 14 g a cada 1.000 kcal | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
-| Água | 35 ml por kg até 55 anos, 30 ml até 65 e 25 ml depois | Protocolo de nutrição do HC-UFG |
+| Água | Para beber: 2,96 L (homem) ou 2,16 L (mulher), que são 80% da água total de referência, porque o resto vem da comida. Cresce ou encolhe com o gasto em repouso da pessoa, que junta peso, altura, idade e sexo. Mais 500 ml por hora de treino, divididos pela semana. Até 4,5 L | [National Academies, 2004](https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk); a proporção pelo corpo, o suor do treino e o teto são escolhas nossas |
 | Sono | 7 a 9 horas; 7 a 8 a partir dos 65 anos | [National Sleep Foundation](https://pubmed.ncbi.nlm.nih.gov/29073412/) |
 
-- Com IMC acima de 30, proteína, gordura e água usam o peso do IMC 25 mais um quarto do que passa dele. A gordura do corpo pede pouco dos três.
+- Do peso que passa do IMC 30, só um quarto entra na conta de proteína e gordura. Mais peso nunca dá menos proteína.
+- A água é arredondada de 100 em 100 ml. O resto muda a cada resposta. **De onde vêm esses números?** abre a conta dela: repouso, rotina, treinos e o ritmo da meta.
 - Os números não são guardados: saem das respostas. Mudou o peso, a conta muda junto.
 - **Antes do lançamento**, um nutricionista com CRN precisa revisar estas regras.
 
@@ -254,7 +255,7 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 
 **Monitoramento:** ao abrir, testa na hora o banco, a entrada nas contas e os arquivos. Com a conta do Google que tem acesso ao projeto, mostra também o espaço do banco contra a cota grátis de 1 GB, com a previsão de quando enche, as leituras por dia, o uso em 24 horas, os erros, os acessos recusados e o tamanho das fotos e dos vídeos.
 
-**Configurações da IA:** a IA ainda não existe no app, e falta o servidor dela. O painel já guarda as escolhas dos donos, e o servidor vai ler de `panel/ai`: o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). A IA é para quem tem Plus ou PRO; o plano grátis não tem. Ao chegar no teto ela para, e teto zero desliga. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave da API nunca fica no painel, no app nem no banco.
+**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Hoje ele só responde aos testes que os donos fazem no painel: **a IA ainda não aparece no app**. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
 
 **Claude CLI na VPS:** na mesma aba, o painel mostra se a VPS e a Claude CLI estão ligadas e a versão dela, e escolhe o modelo e o esforço. É a ferramenta com que os donos programam, e não a IA do aplicativo: a assinatura dela não pode atender as pessoas do app. Quem leva a escolha é a ponte, um contêiner na VPS com acesso só a isso. Como ligar e o que protege: `ponte/LEIA-ME.md`.
 
@@ -779,7 +780,9 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `suspendedMarks/{marca}` | e-mail e aparelho de quem não pode criar outra conta, embaralhados | o próprio aparelho ou e-mail, e os donos | o app de quem foi suspenso; os donos apagam |
 | `panelLog/{id}` | o que cada dono mudou no painel | os donos | os donos, sem mudar nem apagar |
 | `panel/downloads` | downloads copiados das lojas | os donos | os donos |
-| `panel/ai` | escolhas da IA: modelo, esforço, fotos por plano e teto de gasto | os donos | os donos |
+| `panel/ai` | escolhas da IA: modelo, esforço, fotos por plano e teto de gasto | os donos e a VPS | os donos |
+| `panel/aiState` | se a chave vale, e o gasto e os pedidos do mês | os donos e a VPS | a VPS |
+| `panel/aiTest`, `panel/aiAnswer` | a última pergunta de teste e a resposta, sem dado de ninguém | os donos e a VPS | os donos perguntam, a VPS responde |
 | `panel/bridge` | qual conta é a da VPS | os donos | os donos |
 | `panel/cli` | modelo e esforço da Claude CLI | os donos e a VPS | os donos |
 | `panel/bridgeState` | último sinal da VPS: se a CLI está ligada, a versão e o que ela está usando | os donos | a VPS |

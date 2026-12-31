@@ -791,7 +791,7 @@ describe('painel dos donos', () => {
     await assertFails(beat(db('vps'), { ...state(), extra: 1 }));
     await assertFails(beat(db('ana'), { ...state(), by: 'ana' }));
     await assertFails(setDoc(doc(db('vps'), 'panel/cli'), choice({ by: 'vps' })));
-    for (const path of ['panel/bridge', 'panel/ai', 'panel/downloads', 'panel/bridgeState', 'subscriptions/ana', 'users/ana/private/onboarding']) await assertFails(getDoc(doc(db('vps'), path)));
+    for (const path of ['panel/bridge', 'panel/downloads', 'panel/bridgeState', 'subscriptions/ana', 'users/ana/private/onboarding']) await assertFails(getDoc(doc(db('vps'), path)));
     await assertSucceeds(getDoc(doc(owner(), 'panel/bridgeState')));
     // Ligar outra conta corta a antiga na hora.
     await assertSucceeds(setDoc(doc(owner(), 'panel/bridge'), link('nova')));
@@ -799,6 +799,33 @@ describe('painel dos donos', () => {
     await assertFails(beat(db('vps'), state()));
     await assertSucceeds(deleteDoc(doc(owner(), 'panel/bridge')));
     await assertFails(getDoc(doc(db('nova'), 'panel/cli')));
+  });
+
+  test('a IA da VPS lê as escolhas e os testes, e só ela escreve o gasto e a resposta', async () => {
+    const vps = () => db('vps');
+    const state = (change = {}) => ({ key: 'ok', month: '2026-12', spent: 120, calls: 1, by: 'vps', at: serverTimestamp(), ...change });
+    const ask = (change = {}) => ({ id: 'a1', job: 'diet', prompt: 'Oi', by: 'dona', at: serverTimestamp(), ...change });
+    const answer = (change = {}) => ({ id: 'a1', text: 'Oi!', fail: '', model: 'Haiku', cost: 12, ms: 900, by: 'vps', at: serverTimestamp(), ...change });
+    const put = (as, name, data) => setDoc(doc(as, `panel/${name}`), data);
+    await assertFails(put(vps(), 'aiState', state()));
+    await assertFails(getDoc(doc(vps(), 'panel/ai')));
+    await assertSucceeds(put(owner(), 'bridge', { uid: 'vps', by: 'dona', at: serverTimestamp() }));
+    await assertSucceeds(put(vps(), 'aiState', state()));
+    for (const bad of [{ key: 'sk-ant-1' }, { spent: -1 }, { spent: 1.5 }, { month: 'dezembro' }, { chave: 'x' }, { by: 'dona' }]) await assertFails(put(vps(), 'aiState', state(bad)));
+    await assertSucceeds(put(owner(), 'aiTest', ask()));
+    for (const bad of [{ prompt: '' }, { prompt: 'x'.repeat(1001) }, { job: 'outro' }, { by: 'ana' }]) await assertFails(put(owner(), 'aiTest', ask(bad)));
+    await assertFails(put(vps(), 'aiTest', ask({ by: 'vps' })));
+    await assertSucceeds(put(vps(), 'aiAnswer', answer()));
+    await assertFails(put(vps(), 'aiAnswer', answer({ text: 'x'.repeat(8001) })));
+    for (const name of ['ai', 'aiState', 'aiTest', 'aiAnswer']) {
+      await assertSucceeds(getDoc(doc(vps(), `panel/${name}`)));
+      await assertSucceeds(getDoc(doc(owner(), `panel/${name}`)));
+      await assertFails(getDoc(doc(db('ana'), `panel/${name}`)));
+    }
+    await assertFails(put(owner(), 'aiState', state({ by: 'dona' })));
+    await assertFails(put(owner(), 'aiAnswer', answer({ by: 'dona' })));
+    await assertFails(put(db('ana'), 'aiTest', ask({ by: 'ana' })));
+    await assertFails(put(vps(), 'ai', { by: 'vps' }));
   });
 
   // ---------- Suspensão ----------

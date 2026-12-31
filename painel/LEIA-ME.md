@@ -45,12 +45,14 @@ Para tirar um dono, apague o documento dele em `owners`. O selo sai quando a pes
 
 ## IA
 
-A aba guarda as escolhas, mas **a IA ainda não está no ar**: falta o servidor dela. Até lá, mudar algo aqui não gasta nada nem aparece no app.
+O topo da aba diz se a IA está conectada e quanto gastou no mês. **Ela ainda não aparece no aplicativo**: por enquanto, só o teste do painel gasta.
 
-- **Modelo e esforço** são por função. O custo mostrado é uma estimativa no esforço médio, com a tabela de preços da Anthropic de 30/12/2026 (`ia.ts`).
-- **Teto de gasto:** quando o servidor existir, a IA para ao chegar nele. Para desligar tudo, ponha zero. Coloque também um limite na conta da Anthropic.
-- **Claude CLI na VPS** é a ferramenta com que vocês programam, à parte da IA do aplicativo. Para ligar, siga `ponte/LEIA-ME.md`.
-- **A chave da API** não entra no painel. Ela vai ficar só no servidor.
+- **Ligar:** toque em **Conectar a VPS** ou, se ela já está ligada, em **Colocar a chave**. O passo a passo está em `ponte/LEIA-ME.md`.
+- **Testar a IA** faz uma pergunta de verdade, com o modelo e o esforço **salvos** da função escolhida, e mostra o custo. Não escreva dados de pessoas na pergunta.
+- **Modelo e esforço** são por função. O custo de mil pedidos é uma estimativa no esforço médio, com a tabela de preços da Anthropic de 30/12/2026 (`ponte/ia.ts`). O servidor usa o modelo mais novo de cada nome: quando sair um novo, confira a tabela.
+- **Teto de gasto:** o servidor recusa o pedido que poderia passar dele. Para desligar tudo, ponha zero. A conta é nossa; coloque também um limite na conta da Anthropic.
+- **Claude CLI na VPS** é a ferramenta com que vocês programam, à parte da IA do aplicativo.
+- **A chave da API** não passa pelo painel. Ela fica só na VPS.
 
 ## O que protege
 

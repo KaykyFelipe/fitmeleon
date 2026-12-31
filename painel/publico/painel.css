@@ -99,3 +99,4 @@ fieldset { border: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   main { padding: 14px 16px 24px; } .grade, .metades { grid-template-columns: minmax(0, 1fr); } #aviso { bottom: 92px; }
 }
 @media (max-width: 560px) { .funcao { grid-template-columns: 1fr 1fr; } .funcao > div { grid-column: 1 / -1; } .limites { grid-template-columns: minmax(0, 1fr); } .ia > button { justify-self: stretch; } .datas span:nth-child(even) { visibility: hidden; } dialog.lado { width: 100vw; border-radius: 0; } .registro li small { grid-column: 2; } .faixa:has(button) { flex-direction: column; align-items: stretch; } }
+.teste { display: grid; gap: 10px; } .teste .junto select { flex: 1; min-width: 0; } .resposta { display: grid; gap: 6px; } .resposta:empty { display: none; } .resposta .fala { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; margin-top: 6px; }

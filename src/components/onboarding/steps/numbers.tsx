@@ -214,7 +214,7 @@ function Journey({ area, needs }: { area: Area; needs: Needs }) {
   const beat = Math.min(0.62, 2.6 / meals);
   const whole = (n: number) => formatNumber(n, 0);
   const stops: Stop[] = [
-    { name: 'Água', unit: 'L', color: modalities.run.color, note: 'por dia', caption: `${water} copos de 300 ml`, value: needs.waterMl / 100, format: (n) => formatNumber(n / 10, 1, 1), land: 0.8, stay: 4 },
+    { name: 'Água', unit: 'L', color: modalities.run.color, note: 'por dia', caption: `uns ${water} copos de 300 ml`, value: needs.waterMl / 100, format: (n) => formatNumber(n / 10, 1, 1), land: 0.8, stay: 4 },
     {
       name: 'Proteína', unit: 'g', color: modalities.meal.color, note: 'por dia', caption: meals > 1 ? `dividida nas suas ${meals} refeições` : 'na sua refeição do dia', value: needs.proteinG, format: whole,
       land: 0.8, stay: 2.6 + beat * (meals - 1),
