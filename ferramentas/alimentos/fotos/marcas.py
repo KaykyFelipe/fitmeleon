@@ -5,11 +5,11 @@ Rode dentro da mesma pasta de trabalho de fotos.py:
   python3 marcas.py recortar <isnet> <birefnet>     marcas/fotos/ -> marcas/recortes/
   python3 marcas.py montar [tudo]                   -> assets/food/marcas/*.webp (só as que faltam, ou tudo) e src/nutrition/brand-art.ts
 
-marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha?, quadro? }. Cortes: estudio (fundo branco), isnet, birefnet.
+marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha?, quadro? }. Cortes: estudio (fundo branco), isnet, birefnet, cantos (a foto já é a embalagem de frente: os quatro cantos, em %).
 Só entra foto do produto inteiro, de frente e sozinho: sem mão, sem prateleira. A embalagem torta é endireitada. Marca sem foto assim fica com a imagem comum."""
 import sys,os,io,json,time,re,unicodedata,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
-from PIL import Image,ImageOps
+from PIL import Image,ImageDraw,ImageOps
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,AQUI); import fotos as F
 SAIDA=f'{F.RAIZ}/assets/food/marcas'; LADO=216
 OVAL=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
@@ -49,6 +49,10 @@ def quadro(im,a):
     q=q[:,0]; s=q.sum(1); d=q[:,0]-q[:,1]; P=np.float32([q[s.argmin()],q[d.argmax()],q[s.argmax()],q[d.argmin()]]); n=np.linalg.norm; W=int((n(P[0]-P[1])+n(P[2]-P[3]))/2); H=int((n(P[0]-P[3])+n(P[1]-P[2]))/2); m=20
     M=cv2.getPerspectiveTransform(P,np.float32([[m,m],[W+m,m],[W+m,H+m],[m,H+m]])); f=lambda x:cv2.warpPerspective(x,M,(W+2*m,H+2*m),flags=cv2.INTER_AREA)
     return Image.fromarray(f(np.asarray(im))),f(a)
+def cantos(im,C):
+    """A foto já é a embalagem de frente: os quatro cantos, em % da foto, viram um retângulo de pontas levemente arredondadas."""
+    P=np.float32([[x*im.width/100,y*im.height/100] for x,y in C]); n=np.linalg.norm; W=int((n(P[0]-P[1])+n(P[2]-P[3]))/2); H=int((n(P[0]-P[3])+n(P[1]-P[2]))/2)
+    im=Image.fromarray(cv2.warpPerspective(np.asarray(im),cv2.getPerspectiveTransform(P,np.float32([[0,0],[W,0],[W,H],[0,H]])),(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)); m=Image.new('L',(W,H)); ImageDraw.Draw(m).rounded_rectangle([0,0,W-1,H-1],round(min(W,H)*.03),fill=255); return im,np.asarray(m)
 def recortar(isnet,birefnet):
     import onnxruntime as ort
     os.makedirs('marcas/recortes',exist_ok=True); S={}
@@ -57,7 +61,7 @@ def recortar(isnet,birefnet):
         i=S[m].get_inputs()[0]; return S[m].run(None,{i.name:x.transpose(2,0,1)[None].astype(np.float16 if 'float16' in i.type else np.float32)})
     for x in sorted(lista().values(),key=lambda x:x['corte']):
         q=f"marcas/recortes/{x['codigo']}.png"
-        if os.path.exists(q): continue
+        if os.path.exists(q) or x['corte']=='cantos': continue
         im=Image.open(f"marcas/fotos/{x['codigo']}.jpg").convert('RGB')
         if x['corte']=='estudio': a=estudio(im)
         else:
@@ -72,9 +76,10 @@ def claro(im,a):
     x=np.asarray(im).astype(np.float32); t=np.percentile(x[a>150].max(1),97); return Image.fromarray(np.clip(x*min(1.4,max(1,238/max(t,1))),0,255).astype(np.uint8))
 def adesivo(par,x):
     c=x['codigo']; im=Image.open(f'marcas/fotos/{c}.jpg').convert('RGB')
-    m=Image.open(f'marcas/recortes/{c}.png').convert('L')
+    if x['corte']=='cantos': im,a=cantos(im,x['cantos']); m=Image.fromarray(a)
+    else: m=Image.open(f'marcas/recortes/{c}.png').convert('L')
     if x.get('quadro'): im,a=quadro(im,np.asarray(m)); m=Image.fromarray(a)
-    g=x['gira'] if 'gira' in x else 0 if x.get('quadro') else giro(np.asarray(m))
+    g=x['gira'] if 'gira' in x else 0 if x.get('quadro') or x['corte']=='cantos' else giro(np.asarray(m))
     if g: im=im.rotate(g,expand=True,resample=Image.BICUBIC); m=m.rotate(g,expand=True,resample=Image.BICUBIC)
     if x.get('espelha'): im=ImageOps.mirror(im); m=ImageOps.mirror(m)
     a=F.limpa(np.asarray(m).copy()); F.cola(f'marcas/{nome(par)}',claro(im,a),a,LADO,q=76)

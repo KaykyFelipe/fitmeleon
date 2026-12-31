@@ -8,7 +8,7 @@ const text = readFileSync(new URL('src/nutrition/brand-art.ts', root), 'utf8');
 const lines = [...text.matchAll(/^ {2}"(.+)\|(.+)": require\('\.\.\/\.\.\/(.+)'\),$/gm)].map(([, food, brand, file]) => ({ food: food!, brand: brand!, file: file! }));
 
 test('toda embalagem é de um alimento e de uma marca da tabela', () => {
-  assert.ok(lines.length > 400);
+  assert.ok(lines.length > 500);
   for (const { food, brand } of lines) {
     const found = FOODS.find((f) => f.id === food);
     assert.ok(found, food);
