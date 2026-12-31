@@ -334,6 +334,16 @@
 | 31/12/2026 | A água segue a referência das National Academies, perto de 3 L para um homem e 2,2 L para uma mulher, ajustada ao corpo e ao treino. A proteína também acompanha as horas de treino. | Cliente apontou que a água estava baixa; a fórmula é proposta do desenvolvimento |
 | 31/12/2026 | A API da Claude entra no Fitmeleon agora, só conectada. Como ela faz a dieta e o treino fica para depois. | Cliente |
 | 31/12/2026 | A chave é colada na VPS, na instalação, e fica só lá. Os donos testam a IA pelo painel. | Proposta do desenvolvimento |
+| 31/12/2026 | A aba Dieta foi aprovada em vídeo: laranja vivo, quatro círculos, refeições em pastas e cards em duas colunas, com a Água embaixo de Passos. | Cliente |
+| 31/12/2026 | A lista de alimentos usa nomes simples, sem repetir: um só "Pão de forma", e a marca se escolhe ao tocar. | Cliente |
+| 31/12/2026 | Água: o botão soma 250 ml, e tocar no cartão abre a tela para digitar, com 250 ml, 500 ml e 1 litro. | Cliente |
+| 31/12/2026 | O código de barras procura na nossa lista. O que não está nela a pessoa cadastra, uma vez. | Cliente pediu a busca na lista; o cadastro é proposta do desenvolvimento |
+| 31/12/2026 | A foto do prato mostra o peso de cada alimento com a faixa possível e pergunta o que não dá para ver. | Cliente pediu precisão e análise parcial; a faixa e as perguntas são proposta do desenvolvimento |
+| 31/12/2026 | Trocas: quatro opções rápidas e "Mostrar mais", já na quantidade das mesmas calorias, para carboidrato, proteína e os outros. | Cliente |
+| 31/12/2026 | No plano grátis não há Leon, dicas nem dieta pronta na aba Dieta: a pessoa monta a própria. Com Plus ou PRO, sim. No cadastro, o Leon continua para todos. | Cliente; manter no cadastro é proposta do desenvolvimento |
+| 31/12/2026 | Quem não tem plano vê um convite do Plus na Dieta e do PRO em Treinos, com a letra da marca. | Cliente; o "em breve", enquanto não há venda, é proposta do desenvolvimento |
+| 31/12/2026 | A dieta pronta do Plus é montada por contas no aparelho até a IA assumir essa parte. | Proposta do desenvolvimento |
+| 31/12/2026 | A foto do prato pede autorização na primeira vez e é apagada depois da resposta. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
