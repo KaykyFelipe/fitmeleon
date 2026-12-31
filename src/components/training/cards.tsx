@@ -17,14 +17,14 @@ import { fonts, mix, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
 import { toneOf } from '@/workouts/more-sports';
 
-const HEIGHT = 118;
+export const HEIGHT = 118;
 const FEET = 10;
 /** Dez pegadas acesas: um número redondo para o desenho, não uma recomendação de saúde. */
 const FULL = 10_000;
 const FIRE = '#ff7a2e';
 
 /** Fundo do cartão: a cor entra pelo canto de cima. O quadro por fora é que preenche: no iPhone, 100% no desenho desconta as margens do cartão. */
-function Wash({ from, to }: { from: string; to: string }) {
+export function Wash({ from, to }: { from: string; to: string }) {
   const id = useSvgId('cartao');
   return (
     <View style={StyleSheet.absoluteFill} aria-hidden>
@@ -46,7 +46,7 @@ function Trail({ lit, color }: { lit: number; color: string }) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
-  const size = useWindowDimensions().width < 360 ? 11 : 14;
+  const size = useWindowDimensions().width < 380 ? 11.5 : 14;
   return (
     <View style={styles.trail} aria-hidden>
       {Array.from({ length: FEET }, (_, i) => (
@@ -65,7 +65,7 @@ function Trail({ lit, color }: { lit: number; color: string }) {
 export type Steps = number | null | undefined | 'off';
 
 /** Passos do dia, na cor do tipo de treino. Sem nenhuma fonte ligada, o toque abre a tela de permissão do celular; com uma, as Configurações. */
-export function StepsCard({ steps, color, onPress }: { steps: Steps; color: string; onPress: () => void }) {
+export function StepsCard({ steps, color, onPress, flat = false }: { steps: Steps; color: string; onPress: () => void; /** Sem a cor no fundo: laranja com preto vira marrom. */ flat?: boolean }) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
   const n = typeof steps === 'number' ? steps : null;
@@ -73,7 +73,7 @@ export function StepsCard({ steps, color, onPress }: { steps: Steps; color: stri
   return (
     <View style={styles.half}>
       <Tap style={[styles.box, { borderColor: mix(color, colors.card, 0.45) }]} onPress={onPress} accessibilityLabel={`Passos: ${said}`}>
-        <Wash from={mix(color, colors.card, 0.58)} to={mix(color, colors.card, 0.82)} />
+        <Wash from={mix(color, colors.card, flat ? 0.97 : 0.58)} to={mix(color, colors.card, flat ? 1 : 0.82)} />
         <View style={styles.head}>
           <MaterialCommunityIcons name="shoe-print" size={17} color={lift(color, 0.35)} />
           <Text style={styles.title}>Passos</Text>
@@ -94,7 +94,7 @@ export function StepsCard({ steps, color, onPress }: { steps: Steps; color: stri
 }
 
 /** A chama, os dias seguidos e a semana em sete pontos, cada um na cor do treino. Conta todos os tipos. */
-export function StreakMini({ activities, now }: { activities: Activity[]; now: Date }) {
+export function StreakMini({ activities, now, flat = false }: { activities: Activity[]; now: Date; flat?: boolean }) {
   const theme = useTheme();
   const { colors } = theme;
   const styles = useStyles();
@@ -108,7 +108,7 @@ export function StreakMini({ activities, now }: { activities: Activity[]; now: D
         style={[styles.box, { borderColor: mix(FIRE, colors.card, 0.66) }]}
         onPress={() => router.push('/sequencia')}
         accessibilityLabel={`Sequência: ${count(days, 'dia seguido', 'dias seguidos')}. Nesta semana, ${count(week.filter((d) => d.modality).length, 'dia de treino', 'dias de treino')}. Abrir a Sequência`}>
-        <Wash from={mix(FIRE, colors.card, 0.74)} to={mix(FIRE, colors.card, 0.9)} />
+        <Wash from={mix(FIRE, colors.card, flat ? 0.97 : 0.74)} to={mix(FIRE, colors.card, flat ? 1 : 0.9)} />
         <Text style={styles.title}>Sequência</Text>
         <View style={[styles.row, narrow && styles.tight]}>
           <View style={[styles.flame, days === 0 && styles.off]}>

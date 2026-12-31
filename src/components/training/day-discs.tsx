@@ -13,11 +13,11 @@ import { BEST_OF, type Disc } from '@/workouts/day';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-const R = 36;
+export const R = 36;
 const TICKS = 40;
 /** Altura do desenho e onde fica o centro dos círculos nele. */
-const HEIGHT = 128;
-const CENTER = 56;
+export const HEIGHT = 128;
+export const CENTER = 56;
 /** Centro de cada círculo, em parte da largura. */
 const PLACES = [0.213, 0.5, 0.787];
 
@@ -31,6 +31,23 @@ function ticks(cx: number, n: number): string {
     d += `M${(cx + c * 28.5).toFixed(2)} ${(CENTER + s * 28.5).toFixed(2)}L${(cx + c * 33).toFixed(2)} ${(CENTER + s * 33).toFixed(2)}`;
   }
   return d;
+}
+
+/** A barra de metal que passa por trás dos círculos. */
+export function Bar({ from, to }: { from: number; to: number }) {
+  const metal = useSvgId('metal');
+  return (
+    <>
+      <Defs>
+        <LinearGradient id={metal} x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#aab0b7" />
+          <Stop offset="0.5" stopColor="#6b727b" />
+          <Stop offset="1" stopColor="#33373d" />
+        </LinearGradient>
+      </Defs>
+      <Rect x={from} y={CENTER - 3.5} width={to - from} height={7} rx={3.5} fill={`url(#${metal})`} />
+    </>
+  );
 }
 
 /** O que liga os três círculos: barra com anilhas, percurso, alças de kettlebell ou corda de pular. Só enfeite. */
@@ -89,13 +106,13 @@ function Scene({ modality, width }: { modality: PlanModality; width: number }) {
 }
 
 /** Fundo liso e a volta de tracinhos. Trocar de dia anda do número antigo até o novo. */
-function Dial({ cx, share, color, order }: { cx: number; share: number; color: string; order: number }) {
+export function Dial({ cx, share, color, order, plain = false }: { cx: number; share: number; color: string; order: number; /** Miolo quase sem cor: laranja com preto vira marrom. */ plain?: boolean }) {
   const { colors, dark, lift } = useTheme();
   const base = dark ? '#101214' : '#ffffff';
   const reduce = useReduceMotion();
   const fill = useSvgId('disco');
   // Um dia com treino acende pelo menos um tracinho.
-  const target = share > 0 ? Math.max(1, Math.round(share * TICKS)) : 0;
+  const target = share > 0 ? Math.min(TICKS, Math.max(1, Math.round(share * TICKS))) : 0;
   const lit = useSharedValue(reduce ? target : 0);
   useEffect(() => {
     lit.set(reduce ? target : withDelay(order * STAGGER, withTiming(target, { duration: TIME.trace, easing: Easing.out(Easing.cubic) })));
@@ -106,12 +123,12 @@ function Dial({ cx, share, color, order }: { cx: number; share: number; color: s
     <>
       <Defs>
         <RadialGradient id={fill}>
-          <Stop offset="0" stopColor={mix(color, base, dark ? 0.74 : 0.82)} />
+          <Stop offset="0" stopColor={mix(color, base, plain ? 0.94 : dark ? 0.74 : 0.82)} />
           <Stop offset="1" stopColor={base} />
         </RadialGradient>
       </Defs>
       <Circle cx={cx} cy={CENTER} r={R + 3} fill={colors.background} />
-      <Circle cx={cx} cy={CENTER} r={R} fill={`url(#${fill})`} stroke={mix(color, colors.card, 0.55)} strokeWidth={1.5} />
+      <Circle cx={cx} cy={CENTER} r={R} fill={`url(#${fill})`} stroke={mix(color, colors.card, plain ? 0.25 : 0.55)} strokeWidth={1.5} />
       <G>
         <Path d={ticks(cx, TICKS)} stroke={dark ? '#30343a' : colors.glass} {...line} />
         <AnimatedPath d={ticks(cx, reduce ? target : 0)} animatedProps={on} stroke={lift(color, 0.15)} {...line} />

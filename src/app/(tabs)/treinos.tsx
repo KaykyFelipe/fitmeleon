@@ -12,12 +12,13 @@ import { Dialog, DialogOption } from '@/components/dialog';
 import { useConnect } from '@/components/health/connect';
 import { Cta, TextButton, type IconName } from '@/components/onboarding/controls';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
+import { PlanInvite } from '@/components/plan-invite';
 import { useCard } from '@/components/profile/card';
 import { modalityLabel } from '@/components/profile/modality-picker';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
-import { StepsCard, StreakMini } from '@/components/training/cards';
 import { DayBar } from '@/components/training/day-bar';
+import { DayCards } from '@/components/training/day-cards';
 import { DayDiscs } from '@/components/training/day-discs';
 import { FirstFolder, FolderStack } from '@/components/training/folder-stack';
 import { Light } from '@/components/training/light';
@@ -27,9 +28,9 @@ import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
 import { HEALTH_APP } from '@/lib/steps/device';
-import { useDaySteps, useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
+import { useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
-import { demoSteps, useDemo } from '@/profile/demo';
+import { usePlan } from '@/profile/plan';
 import { addDays } from '@/profile/stats';
 import { useMyWeights } from '@/profile/weight-store';
 import { floating, fonts, MIN_TOUCH, SHUT, themed, TIME, useTheme, type PlanModality } from '@/theme';
@@ -142,9 +143,9 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const reduce = useReduceMotion();
   const { user } = useAuth();
   const uid = user?.uid;
-  const demo = useDemo();
   const activities = useMyActivities(uid);
   const plans = useMyPlans(uid);
+  const plan = usePlan(uid);
   /** Quantos dias atrás a tela mostra; 0 é hoje. */
   const [ago, setAgo] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -187,9 +188,6 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const day = addDays(now, -ago);
   const link = useHealthLink(uid);
   const connect = useConnect(uid, color);
-  const steps = useDaySteps(link, day);
-  // Enquanto lê o que está ligado, o cartão espera em vez de convidar.
-  const linked = link === undefined || Boolean(link?.steps);
   const workouts = useHealthWorkouts(link);
   const weights = useMyWeights(uid);
   const entries = weights.status === 'ready' ? (weights.value?.entries ?? []) : [];
@@ -310,16 +308,13 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
 
               {sport === 'run' && <FreeRun uid={uid ?? NO_ACCOUNT} color={color} width={width - SIDE * 2} />}
 
-              <Text style={[styles.section, styles.cardsTitle]} accessibilityRole="header">
-                Cards
-              </Text>
-              <View style={styles.cards}>
-                <StepsCard
-                  key={ago} steps={demo ? demoSteps(day) : linked ? steps : 'off'} color={color}
-                  onPress={() => (linked ? router.push('/configuracoes') : void connect())}
-                />
-                <StreakMini activities={all} now={now} />
-              </View>
+              {(plan === null || plan === 'plus') && (
+                <View style={styles.invite}>
+                  <PlanInvite plan="pro" />
+                </View>
+              )}
+
+              <DayCards uid={uid} day={day} now={now} activities={all} color={color} width={width - SIDE * 2} />
             </View>
           </Animated.View>
 
@@ -409,9 +404,8 @@ const useStyles = themed(({ colors, shadow }) => ({
   resumeText: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   start: { marginTop: 14 },
   waiting: { marginTop: 8, marginHorizontal: 4 },
+  invite: { marginTop: 14 },
   fell: { marginTop: 10, marginHorizontal: 4 },
-  cardsTitle: { marginTop: 20, marginBottom: 9 },
-  cards: { flexDirection: 'row', gap: 12 },
   choice: { flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 72, padding: 12, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   round: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   choiceTitle: { flex: 1, fontFamily: fonts.titleMedium, fontSize: 17, color: colors.text },

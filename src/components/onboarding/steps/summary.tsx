@@ -10,6 +10,7 @@ import { formatNumber } from '@/lib/format';
 import { needsFromAnswers } from '@/nutrition/needs';
 import { NEEDS_SOURCES } from '@/nutrition/sources';
 import { ageOn, formatHeight, formatWeight } from '@/onboarding/flow';
+import { planGives, type PaidPlan } from '@/profile/plan-gives';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { TextButton, type IconName } from '../controls';
 import { WriteOn } from '../handwriting';
@@ -94,32 +95,18 @@ export function SummaryStep() {
   );
 }
 
-type PlanId = 'plus' | 'pro';
-
 /** O que cada plano vai liberar. A venda ainda não existe: a tela diz "Em breve" e nenhum botão cobra nada. */
 export function PlansStep() {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   const { answers, today, tone } = useStep();
   const { act } = useLeon();
-  const [plan, setPlan] = useState<PlanId>('plus');
+  const [plan, setPlan] = useState<PaidPlan>('plus');
   const [needs] = useState(() => needsFromAnswers(answers, today));
   const tints = { plus: modalities.run.color, pro: modalities.meal.color };
   const tint = tints[plan];
-  const [meals, days] = [answers.meals.length, answers.days.length];
-  const diet = `${meals === 1 ? 'Sua refeição' : `Suas ${meals} refeições`}${needs ? `, dentro de ${formatNumber(needs.kcal)} kcal` : ''}`;
-  const gives: Record<PlanId, { icon: IconName; title: string; text: string }[]> = {
-    plus: [
-      { icon: 'silverware-fork-knife', title: 'Dieta montada pelo Leon', text: diet },
-      { icon: 'camera-outline', title: '20 fotos do prato por mês', text: 'Ele olha a foto e soma para você' },
-    ],
-    pro: [
-      { icon: 'silverware-fork-knife', title: 'Dieta montada pelo Leon', text: diet },
-      { icon: 'dumbbell', title: 'Treino montado pelo Leon', text: days === 1 ? 'Para o seu dia de treino' : `Para os seus ${days} dias de treino` },
-      { icon: 'camera-outline', title: '40 fotos do prato por mês', text: 'Ele olha a foto e soma para você' },
-    ],
-  };
-  const pick = (to: PlanId) => {
+  const gives = planGives(plan, { meals: answers.meals.length, days: answers.days.length, kcal: needs?.kcal });
+  const pick = (to: PaidPlan) => {
     if (to === plan) return;
     setPlan(to);
     tone(tints[to]);
@@ -147,7 +134,7 @@ export function PlansStep() {
               </Pressable>
             ))}
           </View>
-          {gives[plan].map((g, i) => (
+          {gives.map((g, i) => (
             <Reveal key={`${plan}-${g.title}`} index={i + 1} style={[styles.row, styles.give, i > 0 && styles.line]}>
               <MaterialCommunityIcons name={g.icon} size={24} color={tint} />
               <View style={styles.flex}>

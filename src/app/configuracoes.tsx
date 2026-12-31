@@ -25,7 +25,7 @@ import { unblock, useBlocks } from '@/feed/data';
 import { hasPassword, useAuth } from '@/lib/auth';
 import { afterWindow } from '@/lib/leave';
 import { useMyProfile, useOnboardingName } from '@/profile/data';
-import { setDemo, useDemo } from '@/profile/demo';
+import { setDemo, setDemoFree, useDemo, useDemoFree } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 
 const NEON = require('@/assets/brand/fitmeleon-halter.png');
@@ -76,6 +76,7 @@ export default function ConfiguracoesScreen() {
   const insets = useSafeAreaInsets();
   const { user, signOut } = useAuth();
   const demo = useDemo();
+  const demoFree = useDemoFree();
   const { mine: blocked } = useBlocks(user?.uid);
   const [leaving, setLeaving] = useState(false);
   /** A logo do pé da página, enquanto a rolagem mostra ela. */
@@ -138,6 +139,9 @@ export default function ConfiguracoesScreen() {
               lead={<Tile icon="flask" color={modalities.home.color} />} label="Dados de exemplo"
               right={<Toggle value={demo} onValueChange={setDemo} accessibilityLabel="Dados de exemplo" />}
             />
+            {demo && (
+              <Row lead={<Tile icon="flask-empty" color={modalities.home.color} />} label="Exemplo sem plano" right={<Toggle value={demoFree} onValueChange={setDemoFree} accessibilityLabel="Exemplo sem plano" />} />
+            )}
             <Row lead={<Tile icon="lightbulb-on" color={modalities.meal.color} />} label="Vitrine" onPress={() => router.push('/vitrine')} />
           </Group>
         )}
