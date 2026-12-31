@@ -1,0 +1,150 @@
+# alimento | nome do produto precisa ter | não pode ter | kcal por 100 g, de quanto a quanto. Sem acento e em minúsculas. O primeiro que serve fica com o produto.
+Bebida de amêndoa | (bebida|leite)( vegetal)?.*amendoa|amendoa.*(bebida|milk) | creme|barra|choc|cacau|po$ | 8-70
+Bebida de aveia | (bebida|leite)( vegetal)?.*aveia|oat ?(milk|drink) | creme|barra|choc|cacau|farinha|flocos | 25-80
+Bebida de soja | (bebida|leite|alimento).*soja|\bades\b | creme|barra|choc|po$|em po|condensado | 20-80
+Leite de coco | leite de coco | doce|condensado|choc|em po | 50-260
+Água de coco | agua de coco | barra | 8-40
+Molho pesto | \bpesto\b | macarrao|ravioli|massa|pizza | 150-650
+Molho barbecue | barbecue|\bbbq\b | chips|salgad|snack|batata|costel|frango|hamb|amendoim | 60-260
+Molho branco | molho (branco|bechamel) | lasanh|macarr | 50-220
+Extrato de tomate | extrato de tomate | | 40-120
+Molho de tomate | (molho|passata|polpa).*tomate|tomate.*(passata|pelado)|molho (bolonhesa|manjericao|tradicional) | pizza|macarr|lasanh|massa|pimenta|sardinha|atum|almond | 15-90
+Ketchup | ketchup|catchup | chips|snack|batata|salgad | 20-160
+Mostarda | mostarda | chips|snack|batata|salgad|mel |folha|em po | 20-170
+Molho shoyu | shoyu|molho de soja | amendoim|macarr | 20-160
+Molho para salada | molho (para salada|caesar|rose|italiano|parmesao|ranch|mostarda e mel) | | 20-480
+Maionese light | maionese.*(light|zero|leve) | | 60-330
+Maionese | maionese | salada|atum|chips | 200-720
+Margarina | margarina|creme vegetal | | 180-750
+Manteiga | \bmanteiga | amendoim|cacau|biscoito|pipoca|cookie|pao|castanha|amendoa|garrafa|ghee|feijao|couve|sabor|croissant|bolach|farofa | 600-780
+Creme de avelã | creme de avela|nutella | biscoito|barra|sorvete|wafer|bombom | 420-620
+Paçoca | pacoc | barra|whey|pasta|sorvete|bombom|cookie|biscoito|protein | 400-600
+Pasta de amendoim | (pasta|manteiga|creme).*amendoim|amendoim.*(pasta|creme) | barra|bombom|biscoito|cookie | 480-700
+Amendoim japonês | amendoim.*(japon|crocante|ovinho)|ovinhos? de amendoim | | 380-600
+Barra de proteína | (barra|bar\b).*(prote|whey)|(prote|whey).*(barra|bar\b)|\bbold\b|protein bar | mix|po$ | 250-480
+Barra de cereal | (barra|barrinha).*(cerea|frut|nuts|castanh|aveia|banana)|\bnutry\b|cereal bar | prote|whey|chocolate ao leite | 250-560
+Pipoca de micro-ondas | pipoca.*(micro|manteiga|popcorn)|micro.?ondas.*pipoca | doce|caramel|pronta|grao|milho de pipoca | 300-580
+Biscoito de polvilho | polvilho | farinha|fecula|azedo$|doce$|mandioca|^polvilho$|pao | 330-560
+Batata palha | batata.*palha | | 430-620
+Batata chips | batata.*(chips|lisa|ondulada|frita|rustica)|ruffles|pringles|\blays?\b|stax | doce|pre.?frita|congelad|palito|mandioca|cong | 380-620
+Salgadinho de milho | doritos|cheetos|fandangos|baconzitos|cebolitos|torcida|salgadinho|tortilla chips|nacho | queijo coalho|molho | 380-580
+Snack de queijo | (snack|chips|crocante).*queijo|queijo.*(snack|crocante|desidratado) | biscoito|milho|batata|torrad | 350-620
+Tomate seco | tomate.*seco | | 80-400
+Whey isolado | whey.*(isola|iso\b)|isola.*whey|iso ?whey | barra|bebida|ml | 330-420
+Hipercalórico | hipercalor|\bmass\b|gainer | | 330-430
+Whey protein | whey|proteina concentrada | barra|bebida|ml\b|cookie|wafer|iogurt|soup|sopa|brownie|pasta|bombom|creme|choc.*ao leite|vegan|pancake|panqueca | 330-450
+Proteína vegana | (proteina|protein).*(veg|ervilha|arroz|plant|soja)|vegan.*protein | barra|bebida|hamb|carne|texturizada|ml\b | 320-440
+Albumina | albumina | barra | 320-420
+Colágeno | colageno | barra|bebida|choc|ml\b|gummy|bala | 300-420
+Maltodextrina | maltodextrina|dextrose | | 350-400
+Isotônico | isotonic|gatorade|powerade | po$|em po | 5-40
+Energético zero | (energetic|energy|red bull|monster|tnt).*(zero|sugar ?free|diet|sem acucar) | barra|gel | 0-15
+Energético | energetic|energy drink|red bull|\bmonster\b|\btnt\b | barra|gel|po$ | 25-70
+Kombucha | kombucha | | 2-50
+Bebida proteica | (bebida|shake|drink|\d+ ?ml).*(prote|whey)|(prote|whey).*(bebida|shake|drink|\d+ ?ml) | po$|em po | 35-110
+Iogurte proteico | (iogurt|yogurt|bebida lactea).*(prote|whey)|yopro|\bskyr\b|prote.*iogurt | barra|granola|sorvete | 38-110
+Iogurte grego zero | (iogurt|yogurt).*grego.*(zero|light|desnat|0%)|grego (zero|light) | | 35-90
+Iogurte grego | \bgrego\b|greek | queijo|feta|azeit|sorvete | 80-170
+Leite fermentado | leite fermentado|yakult|chamyto|sofyl | | 30-90
+Petit suisse | petit ?suisse|danoninho|chambinho | | 70-160
+Kefir | kefir | | 30-90
+Iogurte natural desnatado | (iogurt|yogurt).*(natural.*(desnat|zero|0%|light)|(desnat|zero|0%).*natural) | morango|mel|fruta|coco|ameixa|baunilha | 28-55
+Iogurte natural | (iogurt|yogurt).*(natural|integral|tradicional)|coalhada | morango|mel|fruta|coco|ameixa|baunilha|desnat|light|zero|vermelh|choc|pessego|amora | 50-95
+Bebida láctea | bebida lactea | po$|prote|whey|choc|achoc | 40-100
+Iogurte de morango | iogurt.*(morango|vermelh|fruta)|activia.*(morango|fruta)|danone.*morango | granola|light|zero|desnat|barra | 55-120
+Leite achocolatado | achocolatado.*(ml|litro|caixa|pronto|uht|1l)|toddynho|nescau.*(ml|pronto|prontinho)|leite.*(achocolatad|chocolate) | po$|em po|barra|ao leite|biscoito|sorvete|composto|whey | 40-110
+Achocolatado | achocolatado|nescau|\btoddy\b|chocolate em po | cereal|barra|biscoito|cookie|ball|bebida|light|pronto|ml\b | 320-430
+Leite condensado | leite condensado | zero|soja|coco|light|barra|sorvete|biscoito|desnat | 270-350
+Doce de leite | doce de leite | biscoito|wafer|sorvete|barra|bombom|alfajor|iogurt|churro|pao|zero|diet|cookie|bolo | 250-360
+Leite em pó | leite.*(em po|po integral)|\bninho\b.*(integral|po)|leite po | desnat|composto|semi|iogurt|condensado|biscoito|fases|barra | 440-530
+Creme de leite | creme de leite|\bnata\b | bala|goma|gelatina|bacalhau|light|biscoito|bolach|soja|vegetal|torta|sorvete|natal|castanha|coco|suplement | 120-420
+Leite sem lactose | leite.*(zero lactose|sem lactose|baixa lactose|lactose) | condensado|creme|doce|po\b|coco|choc|fermentado|soja | 30-65
+Leite semidesnatado | leite.*semi ?-?desnat | po\b|condensado|creme|choc | 36-55
+Leite desnatado | leite.*desnat | po\b|condensado|creme|choc|semi|coco | 28-42
+Leite integral | leite.*integral|^leite( uht| longa vida| tipo a| fresco| pasteurizado)?$ | po\b|condensado|creme|choc|cabra|ninho|coco|iogurt | 54-72
+Requeijão light | requeijao.*(light|zero|reduz) | | 90-215
+Requeijão | requeijao | light|zero|pizza|snack|chips|vegan|vegetal|coalho|manteiga|biscoito | 190-340
+Creme de ricota | creme.*ricota | light | 100-280
+Cream cheese | cream ?cheese | light|vegan|vegetal|bagel|sushi|pizza | 180-370
+Cottage | cottage | | 60-130
+Ricota | ricota | creme|torta|ravioli|canelone|massa|massas|lasanh|tortel|capelet|vegan|biscoit | 120-240
+Queijo minas | (queijo.*(minas|frescal|branco))|minas frescal | light|padrao|meia cura|vegan|biscoit|pao | 190-300
+Queijo coalho | coalho | | 230-380
+Provolone | provolone | chips|desidrat|snack | 300-420
+Gorgonzola | gorgonzola|roquefort|queijo azul | molho|ravioli|risot|hamb | 290-420
+Brie | \bbrie\b|camembert | | 260-400
+Cheddar | cheddar | chips|snack|biscoit|molho|hamb|salgad|pipoca|macarr|batata|pao|amendoim|ruffles|doritos|pizza | 220-420
+Polenguinho | polenguinho|queijo (processado|fundido)|queijinho | light|cheddar | 160-340
+Parmesão | parmesa|parmesan|grana padano|queijo ralado | chips|snack|biscoit|molho|salgad|torrad|pao|pipoca|frango|batata | 330-480
+Queijo prato | queijo prato|queijo.*prato|lanche fatiado | light|biscoit | 300-400
+Muçarela | mucarela|mussarela|mozarela|mozzarella|muzzarela | pizza|bufala|light|biscoit|pao|vegan|palito|empan|lasanh|frango|hamb|esfih|pastel|tomate|bolinho | 270-360
+Pão sem glúten | pao.*(sem gluten|gluten free|zero gluten)|schar.*pao | queijo|mistura|po | 200-330
+Pão de queijo | pao de queijo|paozinho de queijo | mistura|biscoit|chips | 200-420
+Pão de hambúrguer | pao.*(hamb|burg|brioche)|brioche | mistura|carne | 230-370
+Pão de hot dog | pao.*(hot ?dog|cachorro) | mistura | 230-330
+Bisnaguinha | bisnag | | 250-360
+Pão sírio | pao.*(sirio|pita|arabe|libanes|folha)|\bpita\b | chips|torrad | 220-330
+Wrap | \bwraps?\b|rap ?10|tortilh?a|tortilla | chips|mix|doritos|milho|frango|atum | 220-340
+Pão integral | pao.*(integral|graos|14 graos|12 graos|fibra)|pao.*trigo integral | queijo|mistura|hamb|torrad|francês|congel|hot|sirio | 180-300
+Pão de forma | pao.*(forma|tradicional|sanduiche|sem casca|leite|branco|artesano|sandwich) | integral|queijo|mistura|hamb|torrad|graos|gluten|frances|alho|hot|doce de leite|condensado|farinha | 220-310
+Torrada | torrad(a|inha)|\btoast | amendoim|castanh|gergelim|amendoa|cafe|farinha|soja|coco|pao de forma|cevada|semente | 330-470
+Tapioca | tapioca|goma.*(tapioca|mandioca) | mistura|chips|biscoit|granulada|farinha|crepioca|sagu|dadinho|barra|snack|recheio | 190-260
+Müsli | muesli|musli | barra | 320-460
+Granola | granola | barra|biscoit|cookie|iogurt|sorvete | 320-520
+Cereal de milho | corn ?flakes|sucrilhos|flocos de milho.*(acucar|cereal)|cereal.*milho|cereal matinal|snow flakes | barra|flocao|cuscuz | 340-410
+Farinha láctea | farinha lactea | | 360-440
+Bolacha de arroz | (biscoito|bolacha|tortita).*arroz|rice cracker|snack de arroz | choc | 330-420
+Cream cracker | cream ?cracker | | 380-480
+Biscoito água e sal | (biscoito|bolacha).*(agua e sal|agua sal|salgado|club social)|agua e sal|club social | polvilho|arroz | 380-500
+Biscoito de maisena | (biscoito|bolacha).*(maisena|maizena|\bmaria\b)|maisena.*biscoit | amido | 390-480
+Biscoito wafer | wafer | choco.*barra|prote|bombom | 440-570
+Biscoito recheado | (biscoito|bolacha).*rechead|rechead.*(biscoito|bolacha)|\boreo\b|trakinas|passatempo|negresco|bono\b|treloso | sorvete|choc.*barra|mini.*integral | 420-530
+Cookie | cookie | prote|whey|sorvete|zero|massa | 400-540
+Biscoito integral | (biscoito|bolacha).*(integral|cereais|aveia|graos)|nesfit.*biscoito|belvita | arroz|polvilho | 380-490
+Chocolate branco | chocolate.*branco|barra.*branca | biscoito|sorvete|cookie|po$ | 500-600
+Chocolate amargo | chocolate.*(amargo|\d\d ?%)|\d\d ?% ?cacau|dark chocolate | biscoito|sorvete|cookie|em po|gotas|bebida|po$|bolo | 430-620
+Bombom | bombom|bombons|sonho de valsa|ouro branco|ferrero|serenata | sorvete | 440-620
+Chocolate ao leite | chocolate.*(ao leite|leite)|barra de chocolate|tablete.*chocolate | biscoito|sorvete|cookie|em po|zero|diet|bebida|wafer|cobertura|bolo|granola|cereal|ml\b|whey|cobert | 480-590
+Brigadeiro | brigadeiro | sorvete|bolo|biscoit|barra|cookie | 280-470
+Sorvete | sorvete|gelato | cone|casquinha|cobertura|po$|palito|picole | 90-300
+Picolé | picole|paleta | suin|bovin | 50-330
+Bolo pronto | bolinho|^bolo|ana maria|mini bolo | mistura|bacalhau|arroz|carne|queijo|mandioca|feijao|po$|massa | 290-460
+Pudim | pudim | mistura|po$|em po|whey|prepar | 80-280
+Gelatina | gelatina | po$|em po|incolor|zero|diet|mistura|bala|folha|mocoto|sabor | 40-110
+Marshmallow | marshmal | biscoit|choc | 290-360
+Bala | \bbala|\bfini\b|gomas?\b|jujuba | tapioca|zero|diet|baunilha | 290-400
+Geleia sem açúcar | gele[ei]a.*(sem acucar|zero|diet|100% fruta|sem adicao) | mocoto|pimenta | 20-190
+Geleia | gele[ei]a | mocoto|biscoit|real | 150-300
+Coco ralado | coco ralado|coco.*(ralado|flocos) | biscoit|bolo|barra | 350-760
+Cappuccino em pó | cap+uc+ino | ml\b|pronto|barra|biscoit | 330-470
+Chá pronto | (\bcha\b|mate|ice tea|matte).*(ml|pessego|limao|litro|gelad)|ice ?tea|fuze | sache|infusao|erva | 0-45
+Cerveja sem álcool | cerveja.*(sem alcool|zero|0,0|0\.0) | | 10-35
+Refrigerante zero | (coca|pepsi|guarana|refrigerante|fanta|sprite|sukita|kuat|soda).*(zero|diet|sem acucar|light|black) | bala | 0-8
+Guaraná | guarana | po$|em po|acai|barra|xarope|energ|suco | 20-60
+Refrigerante de uva | (fanta|refrigerante|sukita).*uva | | 25-65
+Refrigerante de laranja | (fanta|refrigerante|sukita).*(laranja)|^fanta|^sukita | | 25-65
+Refrigerante de limão | sprite|refrigerante.*lim|soda limonada|7 ?up|h2oh | | 5-60
+Água tônica | tonica | | 15-50
+Refrigerante de cola | coca.?cola|\bpepsi|refrigerante.*cola | bala | 25-55
+Suco de uva | suco.*uva|uva.*(suco|integral) | nectar|po$|em po|refresco|zero|light|branca | 40-80
+Suco de maçã | suco.*maca|maca.*suco | nectar|po$|cenoura|beterraba|vinagre|laranja | 35-60
+Suco de caixinha | nectar|del valle|suco.*(caixa|caixinha|pessego|goiaba|manga|maracuja|caju)|\bades\b | po$|em po|refresco|concentrado|polpa | 10-70
+Peito de peru fatiado | (peito de peru|blanquet|peito.*peru) | sanduich|pizza | 70-190
+Presunto | presunto | sanduich|pizza|cru|parma|empan|apresunt|pastel|lasanh|esfih|patê|pate|torrad|biscoi | 70-180
+Mortadela | mortadela | sanduich | 160-350
+Salame | salame|salaminho | sanduich|pizza | 280-520
+Salsicha | salsicha | molho|sanduich|veg | 150-330
+Frango empanado | nugget|frango.*empanad|empanad.*frango|chicken | veg|plant|sanduich | 140-310
+Hambúrguer vegetal | (hamb|burg).*(veg|plant|soja|grao|futuro|incrivel|lentilha|feijao)|(veg|plant).*(hamb|burg) | pao | 80-280
+Hambúrguer bovino | (hamb|burg).*(bovin|carne|angus|picanha|costela|fraldinha|tradicional)|^hamburguer( \w+)?$ | frango|pao|veg|plant|molho|suin|peixe|x-|cheese|sanduich | 130-310
+Atum em lata | \batum\b | pate|sanduich|pizza|torta|fresco|molho|salada|empan|maionese | 80-270
+Sardinha em lata | sardinha | pate|fresca|congel|torta | 110-300
+Lasanha | lasanh | massa|vegan|^massa | 90-220
+Pizza | \bpizza | massa|molho|biscoit|chips|snack|salgad|doce|choc|mistura | 180-320
+Escondidinho | escondidinho | | 80-190
+Panqueca de carne | panqueca | mistura|whey|po$|prote|doce | 100-230
+Sushi de salmão | \bsushi\b|\bmaki|temaki | arroz|vinagre|nori|alga|molho | 100-260
+Sopa de legumes | sopa.*legum|legum.*sopa | po$|em po|macarrao|instant|mistura | 20-90
+Caldo verde | caldo verde | po$|instant | 20-120
+Torta de frango | torta.*frango|empadao.*frango | | 150-330
+Esfirra | esfi(r|h)|sfiha | | 170-330

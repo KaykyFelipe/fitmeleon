@@ -12,7 +12,7 @@
     },
     "allowImportingTsExtensions": true
   },
-  "exclude": ["node_modules", "painel", "ponte"],
+  "exclude": ["node_modules", "painel", "ponte", "ferramentas/alimentos"],
   "include": [
     "**/*.ts",
     "**/*.tsx",

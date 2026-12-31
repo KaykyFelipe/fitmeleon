@@ -1,0 +1,527 @@
+# [grupo] e, em cada linha: nome | fonte | medidas em gramas (a primeira é a porção comum) | desenho | o que contém | outros nomes
+# "*" antes do nome: comum no Brasil, aparece primeiro. Fonte: t = TACO 4ª edição, u = USDA SR Legacy, m = mediana das marcas, r = receita com itens da TACO (número*gramas; 0 é água).
+[carbo]
+*Arroz branco | t3 | 4 cserv 37; escum 75; xic 160 | arroz | | arroz cozido
+*Arroz integral | t1 | 4 cserv 37; escum 75; xic 160 | int
+*Macarrão | u:Pasta, cooked, enriched, without added salt | 1 xic 140; peg 110; prato 250 | mac | gluten | massa espaguete penne parafuso talharim macarrao cozido
+Macarrão integral | u:Pasta, whole-wheat, cooked | 1 xic 140; peg 110 | mac | gluten | massa espaguete
+Macarrão instantâneo | t39 | 1 pct 80 | mac | gluten | miojo lamen
+*Batata | t91 | 1 un 140; csopa 30 | bat | | batata inglesa cozida
+*Batata-doce | t88 | 1 un 150; rod 40 | doc | | batata doce cozida
+Batata-doce assada | u:Sweet potato, cooked, baked in skin, flesh, without salt | 1 un 150; rod 40 | doc | | batata doce
+Batata assada | u:Potatoes, baked, flesh and skin, without salt | 1 un 150 | bat
+*Purê de batata | u:Potatoes, mashed, home-prepared, whole milk and butter added | 3 csopa 45; xic 210 | pure | leite | pure
+Batata frita | t93 | 1 porc 100; un 5 | fritas | | fritas
+Batata sauté | t94 | 4 csopa 30 | bat | leite | batata saute
+Batata-baroa | t86 | 3 csopa 35 | bat | | mandioquinha batata salsa
+*Mandioca | t129 | 1 ped 100; csopa 30 | man | | aipim macaxeira cozida
+Mandioca frita | t132 | 1 porc 100; ped 25 | man | | aipim macaxeira
+*Cuscuz de milho | t533 | 1 fatia 135; xic 140 | cus | | cuscuz nordestino flocao
+Cuscuz marroquino | u:Couscous, cooked | 1 xic 157; csopa 25 | cus | gluten
+*Quinoa | u:Quinoa, cooked | 1 xic 185; csopa 25 | int | | quinua cozida
+Inhame | u:Yam, cooked, boiled, drained, or baked, without salt | 1 xic 135; ped 60 | man | | cozido
+Cará | t102 | 1 xic 135; ped 60 | man | | cozido
+Polenta | t62 | 1 fatia 100; csopa 35 | cus | | angu
+Nhoque | t136 | 1 prato 200; un 8 | man | gluten,ovo | gnocchi
+Lasanha (massa) | t37 | 1 porc 100 | mac | gluten,ovo | massa de lasanha
+*Milho | t45 | 2 csopa 25; lata 170 | milho | | milho verde em lata enlatado
+Milho cozido | u:Corn, sweet, yellow, cooked, boiled, drained, without salt | 1 esp 100 | milho | | espiga
+Banana-da-terra | t175 | 1 un 150 | ban | | banana da terra
+Fruta-pão | t196 | 1 fatia 100 | man
+Trigo para quibe | u:Bulgur, cooked | 1 xic 180 | int | gluten | triguilho bulgur
+Cevadinha | u:Barley, pearled, cooked | 1 xic 157 | int | gluten | cevada
+Canjica | t20 | 1 xic 200 | tapioca | leite | mungunza
+Farofa | t131 | 2 csopa 15 | farofa | leite,porco
+Farinha de mandioca | t122 | 2 csopa 15 | farofa | | farinha torrada
+Farinha de milho | t33 | 2 csopa 15 | fuba
+[pao]
+*Pão francês | t53 | 1 un 50 | franc | gluten | pao de sal cacetinho paozinho
+*Pão de forma | m | 2 fatia 25 | pao | gluten,leite,soja | pao branco tradicional
+*Pão integral | m | 2 fatia 25 | paoI | gluten,leite,soja | pao de forma integral
+Pão de aveia | t48 | 2 fatia 25 | paoI | gluten,leite,soja
+Pão de milho | t51 | 1 un 50 | pao | gluten,leite,ovo
+Pão sem glúten | m | 2 fatia 25 | pao | ovo,leite,soja
+Pão sovado | t54 | 1 un 50 | franc | gluten,leite
+*Pão de queijo | m | 2 un 25 | pqueijo | leite,ovo | pao de queijo
+*Tapioca | m | 3 csopa 20; un 60 | tapioca | | goma de tapioca beiju
+*Pão de hambúrguer | m | 1 un 50 | burgerb | gluten,leite,soja,ovo | brioche
+Pão de hot dog | m | 1 un 50 | franc | gluten,leite,soja | cachorro quente
+Bisnaguinha | m | 2 un 20 | franc | gluten,leite,soja,ovo | bisnaga
+Pão sírio | m | 1 un 50 | sirio | gluten | pita arabe folha
+*Wrap | m | 1 un 40 | sirio | gluten | rap10 tortilha
+Tortilha de milho | u:Tortillas, ready-to-bake or -fry, corn | 1 un 30 | sirio | | taco
+Croissant | u:Croissants, butter | 1 un 60 | croissant | gluten,leite,ovo
+*Torrada | m | 4 un 8 | torrada | gluten,leite,soja | torradinha
+*Aveia | t7 | 2 csopa 15; xic 80 | ave | gluten | aveia em flocos
+Farelo de aveia | u:Oat bran, raw | 2 csopa 10 | ave | gluten
+Farelo de trigo | u:Wheat bran, crude | 2 csopa 6 | ave | gluten
+*Granola | m | 3 csopa 15; xic 60 | ave | gluten,cast,soja,leite | granola tradicional
+*Cereal de milho | m | 1 xic 30 | ave | gluten | sucrilhos corn flakes flocos cereal matinal
+Müsli | m | 3 csopa 15 | ave | gluten,cast,leite | muesli
+*Biscoito água e sal | m | 5 un 6 | cracker | gluten,soja,leite | bolacha
+*Cream cracker | m | 5 un 6 | cracker | gluten,soja,leite | biscoito bolacha
+*Bolacha de arroz | m | 3 un 7 | sirio | | biscoito de arroz
+*Crepioca | r:489*50+124*20+0*10 | 1 un 80 | panq | ovo | tapioca com ovo
+Panqueca | u:Pancakes, plain, prepared from recipe | 1 un 60 | panq | gluten,leite,ovo
+Waffle | u:Waffles, plain, prepared from recipe | 1 un 75 | waffle | gluten,leite,ovo
+Pipoca | t61 | 1 xic 10; tig 40 | pipoca | | pipoca de panela
+Pamonha | t47 | 1 un 160 | milho | leite
+Curau | t29 | 1 pote 150 | pure | leite | canjica nordestina
+Mingau de milho | t23 | 3 csopa 10 | ave | gluten,leite | cereal infantil em po
+Farinha láctea | m | 3 csopa 10 | ave | gluten,leite
+Farinha de trigo | t35 | 1 csopa 12; xic 120 | farinha | gluten
+Farinha de aveia | t7 | 2 csopa 10 | farinha | gluten
+Farinha de rosca | t34 | 1 csopa 12 | farofa | gluten
+Fubá | t43 | 1 csopa 12; xic 130 | fuba
+Amido de milho | t42 | 1 csopa 10 | farinha | | maisena
+Polvilho | t146 | 1 csopa 12 | farinha | | polvilho doce azedo
+[feijao]
+*Feijão-carioca | t561 | 1 concha 100; csopa 20 | fei | | feijao cozido carioquinha
+*Feijão-preto | t567 | 1 concha 100; csopa 20 | feip | | feijao cozido
+Feijão-fradinho | t563 | 1 concha 100; csopa 20 | fei | | feijao de corda caupi
+Feijão-branco | u:Beans, white, mature seeds, cooked, boiled, without salt | 1 concha 100 | grao | | feijao
+Feijão jalo | t565 | 1 concha 100 | fei
+Feijão-rajado | t569 | 1 concha 100 | fei
+Feijão-rosinha | t571 | 1 concha 100 | fei
+Feijão-roxo | t573 | 1 concha 100 | feip
+*Lentilha | t577 | 1 concha 100; csopa 20 | lentilha | | cozida
+*Grão-de-bico | u:Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt | 3 csopa 25; xic 160 | grao | | grao de bico cozido
+*Ervilha | t560 | 2 csopa 25; lata 170 | ervilha | | em lata enlatada
+Ervilha cozida | u:Peas, green, cooked, boiled, drained, without salt | 2 csopa 25 | ervilha | | ervilha fresca congelada
+Ervilha partida | u:Peas, split, mature seeds, cooked, boiled, without salt | 1 concha 100 | ervilha
+Soja cozida | u:Soybeans, mature cooked, boiled, without salt | 3 csopa 25 | grao | soja | graos de soja
+Edamame | u:Edamame, frozen, prepared | 1 xic 155 | ervilha | soja
+Tremoço | t586 | 1 porc 50 | grao
+Homus | u:Hummus, commercial | 2 csopa 15 | pasta | | hummus pasta de grao de bico
+[proteina]
+*Frango grelhado | t410 | 1 file 120 | fra | frango | peito de frango file
+*Frango desfiado | t408 | 4 csopa 25 | desf | frango | peito de frango cozido
+Frango à milanesa | t401 | 1 file 120 | fra | frango,gluten,ovo | file empanado
+Frango assado | t403 | 1 ped 100 | coxa | frango
+Coxa de frango | t396 | 1 un 65 | coxa | frango | coxa assada
+*Sobrecoxa de frango | t413 | 1 un 80 | coxa | frango | sobrecoxa assada sem pele
+Asa de frango | u:Chicken, broilers or fryers, wing, meat only, cooked, roasted | 3 un 30 | coxa | frango | asinha tulipa
+Coração de frango | t395 | 8 un 8 | coracao | frango | espetinho
+Fígado de frango | t400 | 1 porc 100 | figado | frango | valor cru
+Frango empanado | m | 5 un 22 | nugget | frango,gluten,soja,leite,ovo | nuggets
+Peito de peru | u:Turkey, whole, breast, meat only, cooked, roasted | 1 porc 100 | fra | frango | peru assado
+*Peito de peru fatiado | m | 3 fatia 15 | presunto | frango,soja | blanquet frios
+*Carne moída | t326 | 4 csopa 30 | moida | carne | acem moido boi patinho moido
+*Patinho | t377 | 1 bife 100 | pat | carne | bife grelhado carne
+*Alcatra | t370 | 1 bife 100 | pat | carne | bife grelhado carne miolo
+*Contrafilé | t346 | 1 bife 100 | pat | carne | contra file bife grelhado sem gordura
+Contrafilé com gordura | t344 | 1 bife 100 | pat | carne | contra file
+Bife à milanesa | t340 | 1 bife 120 | fra | carne,gluten,ovo
+*Filé-mignon | t358 | 1 bife 100 | pat | carne | file mignon
+*Picanha | t381 | 2 fatia 50 | pat | carne | com gordura churrasco
+Picanha sem gordura | t383 | 2 fatia 50 | pat | carne | churrasco
+Maminha | t368 | 2 fatia 50 | pat | carne | churrasco
+Fraldinha | t361 | 2 fatia 50 | pat | carne | churrasco
+Coxão mole | t351 | 1 bife 100 | pat | carne
+Coxão duro | t349 | 1 ped 100 | pat | carne
+Lagarto | t363 | 2 fatia 50 | pat | carne
+Músculo | t371 | 1 ped 100 | pat | carne
+Acém | t328 | 1 ped 100 | pat | carne
+Paleta bovina | t374 | 1 ped 100 | pat | carne
+Peito bovino | t378 | 1 ped 100 | pat | carne
+Cupim | t353 | 2 fatia 50 | pat | carne | churrasco
+*Costela bovina | t347 | 1 ped 100 | pat | carne | costela de boi
+Carne-seca | t384 | 3 csopa 25 | desfc | carne | jaba charque
+Carne de sol | t338 | 1 ped 100 | pat | carne | charque
+Almôndega | t331 | 3 un 30 | almond | carne,gluten | bolinho de carne
+*Hambúrguer bovino | m | 1 un 80 | hamb | carne,soja | burger carne
+Fígado bovino | t356 | 1 bife 100 | pat | carne | figado de boi
+Língua bovina | t365 | 2 fatia 50 | pat | carne
+Dobradinha | t332 | 1 porc 100 | desf | carne | bucho
+Cordeiro | u:Lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4" fat, choice, cooked, roasted | 1 ped 100 | pat | carne | pernil de cordeiro carneiro
+Pato | u:Duck, domesticated, meat only, cooked, roasted | 1 ped 100 | pat | frango
+*Lombo de porco | t432 | 2 fatia 50 | porco | porco | lombo suino assado
+Bisteca de porco | t429 | 1 un 100 | porco | porco | bisteca suina
+Costela de porco | t430 | 1 ped 100 | porco | porco | costelinha suina
+Pernil | t435 | 2 fatia 50 | porco | porco | pernil suino assado
+*Bacon | u:Pork, cured, bacon, pre-sliced, cooked, pan-fried | 2 fatia 10 | bacon | porco
+Torresmo | t445 | 1 porc 30 | bacon | porco | toucinho frito
+*Linguiça | t423 | 1 un 60 | ling | porco | calabresa toscana suina
+Linguiça de frango | t420 | 1 un 60 | ling | frango,porco
+*Presunto | m | 2 fatia 15 | presunto | porco,soja | frios
+Mortadela | m | 2 fatia 15 | mortadela | porco,carne,frango,soja | frios
+Salame | m | 4 fatia 8 | salame | porco | frios
+Apresuntado | t323 | 2 fatia 15 | presunto | porco,soja | frios
+*Salsicha | m | 1 un 50 | salsicha | porco,carne,frango,soja | hot dog
+*Tilápia | u:Fish, tilapia, cooked, dry heat | 1 file 120 | peixe | peixe | file de tilapia grelhada peixe saint peter
+*Salmão | t317 | 1 file 120 | salmao | peixe | salmao grelhado peixe
+Salmão defumado | u:Fish, salmon, chinook, smoked | 3 fatia 20 | salmao | peixe
+*Atum em lata | m | 1 lata 120; csopa 15 | atu | peixe | atum conserva ralado solido
+Atum fresco | t278 | 1 file 120 | atumf | peixe | valor cru
+*Sardinha em lata | m | 1 lata 84; un 28 | sardinha | peixe | conserva
+Sardinha assada | t318 | 2 un 35 | sardinha | peixe
+Merluza | t301 | 1 file 120 | peixe | peixe | file de merluza assado
+Pescada | t308 | 1 file 120 | peixe | peixe | file de pescada frito
+Bacalhau | t280 | 1 ped 100 | peixe | peixe
+Cação | t282 | 1 posta 120 | peixe | peixe
+Corvina | t293 | 1 posta 120 | peixe | peixe
+Pintado | t313 | 1 posta 120 | peixe | peixe | surubim
+Abadejo | t276 | 1 file 120 | peixe | peixe
+Truta | u:Fish, trout, mixed species, cooked, dry heat | 1 file 120 | peixe | peixe
+Manjuba frita | t300 | 1 porc 100 | sardinha | peixe
+*Camarão | t284 | 1 porc 100; un 12 | camarao | mar | cozido
+Camarão frito | t286 | 1 porc 100 | camarao | mar
+Polvo | u:Mollusks, octopus, common, cooked, moist heat | 1 porc 100 | polvo | mar
+Lula frita | u:Mollusks, squid, mixed species, cooked, fried | 1 porc 100 | polvo | mar,gluten | aneis de lula
+Mexilhão | u:Mollusks, mussel, blue, cooked, moist heat | 1 porc 100 | camarao | mar | marisco sururu
+Caranguejo | t287 | 1 porc 100 | caranguejo | mar | siri
+Lagosta | u:Crustaceans, lobster, northern, cooked, moist heat | 1 porc 100 | caranguejo | mar
+Kani | u:Crustaceans, crab, alaska king, imitation, made from surimi | 3 un 17 | kani | peixe,mar,gluten,ovo
+*Ovo cozido | t488 | 2 un 50 | ovo | ovo | ovos
+*Ovo mexido | u:Egg, whole, cooked, scrambled | 2 un 50 | mexido | ovo,leite | ovos mexidos
+*Ovo frito | t490 | 1 un 50 | ovofrito | ovo | ovos estalado
+Ovo pochê | u:Egg, whole, cooked, poached | 2 un 50 | ovofrito | ovo | ovo poche
+*Clara de ovo | t486 | 3 un 33 | clara | ovo | claras
+Gema de ovo | t487 | 1 un 17 | gema | ovo
+Ovo de codorna | t485 | 5 un 10 | ovo | ovo
+Omelete de queijo | t484 | 1 un 130 | omelete | ovo,leite
+*Tofu | t584 | 1 fatia 90 | tofu | soja | queijo de soja
+Tofu firme | u:Tofu, firm, prepared with calcium sulfate and magnesium chloride (nigari) | 1 fatia 90 | tofu | soja
+Tempeh | u:Tempeh, cooked | 1 fatia 80 | tofu | soja
+Hambúrguer vegetal | m | 1 un 80 | hamb | soja,gluten | burger de plantas vegano
+[laticinio]
+*Leite integral | m | 1 copo 200; xic 240 | leite | leite | leite de vaca
+*Leite semidesnatado | u:Milk, reduced fat, fluid, 2% milkfat, without added vitamin A and vitamin D | 1 copo 200; xic 240 | leite | leite
+*Leite desnatado | u:Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim) | 1 copo 200; xic 240 | leite | leite
+Leite sem lactose | m | 1 copo 200; xic 240 | leite | leiteSL | zero lactose
+*Leite em pó | m | 2 csopa 13 | leitepo | leite | ninho
+Leite em pó desnatado | t456 | 2 csopa 13 | leitepo | leite
+Leite de cabra | t454 | 1 copo 200 | leite | leite
+*Iogurte natural | m | 1 pote 170; csopa 20 | iog | leite | integral
+*Iogurte natural desnatado | m | 1 pote 170 | iog | leite
+*Iogurte grego | m | 1 pote 100 | iog | leite
+Iogurte grego zero | m | 1 pote 100 | iog | leite | light
+*Iogurte proteico | m | 1 un 250 | iogmp | leite | yopro bebida proteica
+*Iogurte de morango | m | 1 un 170 | iogm | leite | iogurte de fruta
+Leite fermentado | m | 1 un 80 | iogm | leite | yakult
+Kefir | m | 1 copo 200 | iog | leite
+Coalhada | t448 | 1 pote 170 | iog | leite
+Petit suisse | m | 1 pote 40 | iogmp | leite | danoninho
+Bebida láctea | m | 1 copo 200 | iogm | leite
+*Muçarela | m | 2 fatia 15 | muz | leite | queijo mussarela mozarela
+*Queijo minas | m | 1 fatia 30 | qminas | leite | queijo branco frescal
+Queijo minas padrão | t462 | 1 fatia 30 | qminas | leite | meia cura
+*Queijo prato | m | 2 fatia 15 | muz | leite
+*Queijo coalho | m | 1 esp 60 | coalho | leite | espetinho
+*Parmesão | m | 1 csopa 10 | ralado | leite | queijo ralado
+*Ricota | m | 1 fatia 40 | qminas | leite
+*Cottage | m | 2 csopa 25 | cottage | leite | queijo cottage
+*Requeijão | m | 1 csopa 20 | requeijao | leite
+Requeijão light | m | 1 csopa 20 | requeijao | leite
+*Cream cheese | m | 1 csopa 20 | requeijao | leite
+Creme de ricota | m | 1 csopa 20 | requeijao | leite
+Provolone | m | 2 fatia 15 | muz | leite | queijo
+Gorgonzola | m | 1 fatia 30 | qazul | leite | queijo azul
+Cheddar | m | 1 fatia 20 | cheddar | leite | queijo fatiado
+Brie | m | 1 fatia 30 | qminas | leite | queijo
+Queijo suíço | u:Cheese, swiss | 1 fatia 20 | muz | leite | emmental gruyere
+Queijo feta | u:Cheese, feta | 1 fatia 30 | qminas | leite
+Polenguinho | m | 1 un 17 | requeijao | leite | queijo processado fundido
+Creme de leite | m | 1 csopa 15 | requeijao | leite
+*Bebida de amêndoa | m | 1 copo 200 | leitev | cast | leite de amendoas vegetal
+Bebida de aveia | m | 1 copo 200 | leitev | gluten | leite de aveia vegetal
+Bebida de soja | m | 1 copo 200 | leitev | soja | leite de soja ades
+Leite de coco | m | 2 csopa 15 | leite
+[fruta]
+*Banana | t182 | 1 un 65 | ban | | banana prata
+Banana-nanica | t179 | 1 un 85 | ban | | banana caturra
+Banana-maçã | t178 | 1 un 60 | ban
+Banana-ouro | t180 | 1 un 40 | ban
+*Maçã | t222 | 1 un 130 | maca | | maca fuji gala
+Maçã verde | t221 | 1 un 130 | macav
+*Mamão | t226 | 1 un 270; fatia 170 | mamao | | mamao papaia
+Mamão formosa | t225 | 1 fatia 170 | mamao
+*Laranja | t214 | 1 un 140 | laranja | | laranja pera
+Laranja-baía | t208 | 1 un 150 | laranja | | laranja bahia
+Laranja-lima | t212 | 1 un 140 | mexerica
+*Mexerica | t251 | 1 un 135 | mexerica | | tangerina bergamota ponca
+*Morango | t239 | 8 un 12; xic 150 | morango
+*Uva | t257 | 1 xic 150; un 8 | uva | | uva rubi roxa
+Uva verde | t256 | 1 xic 150; un 8 | uvav | | uva italia
+*Abacaxi | t164 | 1 fatia 75 | abacaxi
+*Manga | t231 | 1 un 200; xic 165 | manga | | manga tommy
+Manga palmer | t229 | 1 un 250 | manga
+*Melancia | t235 | 1 fatia 200 | melancia
+*Melão | t236 | 1 fatia 100 | melao
+*Abacate | t163 | 3 csopa 30; un 400 | abacate | | avocado
+*Kiwi | t207 | 1 un 75 | kiwi
+*Pera | t243 | 1 un 130 | pera | | pera williams
+Pêssego | t244 | 1 un 110 | pessego
+Pêssego em calda | t245 | 1 un 60 | pessego
+*Goiaba | t200 | 1 un 170 | goiaba | | goiaba vermelha
+Goiaba branca | t197 | 1 un 170 | goiaba
+*Maracujá | t232 | 1 un 45 | maracuja | | polpa
+Ameixa | t172 | 1 un 65 | ameixa
+*Ameixa seca | u:Plums, dried (prunes), uncooked | 4 un 8 | passa
+*Mirtilo | u:Blueberries, raw | 1 xic 148 | mirtilo | | blueberry
+Framboesa | u:Raspberries, raw | 1 xic 123 | framboesa
+Amora | u:Blackberries, raw | 1 xic 144 | amora
+Cereja | u:Cherries, sweet, raw | 10 un 8 | cereja
+Nectarina | u:Nectarines, raw | 1 un 140 | pessego
+Lichia | u:Litchis, raw | 8 un 10 | cereja
+Toranja | u:Grapefruit, raw, pink and red, all areas | 1 un 230 | laranja | | grapefruit
+Caqui | t189 | 1 un 110 | caqui
+Jabuticaba | t203 | 15 un 5 | mirtilo
+Acerola | t169 | 8 un 7 | cereja
+Caju | t186 | 1 un 80 | caju
+Carambola | t190 | 1 un 80 | carambola
+Figo | t194 | 2 un 50 | ameixa
+Graviola | t201 | 1 fatia 100 | graviola
+Jaca | t204 | 5 un 20 | jaca | | gomo
+Pinha | t246 | 1 un 100 | graviola | | fruta do conde ata
+Atemoia | t174 | 1 un 150 | graviola
+Pitanga | t247 | 10 un 5 | cereja
+Romã | t249 | 1 un 100 | roma
+Seriguela | t191 | 8 un 10 | manga | | ciriguela
+Umbu | t254 | 5 un 15 | uvav
+Cupuaçu | t192 | 1 xic 100 | graviola
+Pequi | t241 | 3 un 15 | manga
+Tamarindo | t250 | 1 porc 30 | passa
+Limão | t220 | 1 un 60 | limao
+*Uva-passa | u:Raisins, dark, seedless | 1 csopa 15 | passa | | uva passa
+*Tâmara | u:Dates, medjool | 2 un 20 | passa | | tamara
+Damasco seco | u:Apricots, dried, sulfured, uncooked | 4 un 8 | damasco
+Cranberry seco | u:Cranberries, dried, sweetened | 1 csopa 15 | passa | | oxicoco
+*Açaí | t168 | 1 pct 100 | acai | | polpa de acai sem acucar
+*Açaí com guaraná | t167 | 1 tig 300; csopa 30 | acai | | acai na tigela xarope
+Polpa de acerola | t170 | 1 pct 100 | acai
+Polpa de maracujá | t233 | 1 pct 100 | sucol
+Polpa de manga | t230 | 1 pct 100 | sucol
+Polpa de abacaxi | t165 | 1 pct 100 | sucol
+Polpa de graviola | t202 | 1 pct 100 | melao
+Polpa de caju | t187 | 1 pct 100 | sucol
+Polpa de cupuaçu | t193 | 1 pct 100 | melao
+[legume]
+*Alface | t78 | 5 folha 10; prato 50 | folhas | | salada verde
+Alface americana | t77 | 5 folha 12; prato 50 | folhas
+*Rúcula | t152 | 1 prato 30 | rucula | | salada
+Agrião | t75 | 1 prato 30 | rucula
+Acelga | t74 | 1 prato 50 | folhas
+Almeirão | t84 | 1 prato 40 | folhas
+Chicória | t111 | 1 prato 40 | folhas | | escarola
+*Couve | t116 | 2 csopa 25 | repolho | | couve refogada manteiga
+Couve crua | t115 | 2 folha 20 | rucula
+*Espinafre | u:Spinach, cooked, boiled, drained, without salt | 2 csopa 25 | rucula | | cozido
+Espinafre refogado | t120 | 2 csopa 25 | folhas
+*Repolho | t149 | 1 prato 50 | repolho | | repolho branco
+Repolho roxo | t150 | 1 prato 50 | roxo
+*Brócolis | t100 | 4 ramo 20; csopa 15 | bro | | brocolis cozido
+*Couve-flor | t118 | 4 ramo 20 | couveflor | | couve flor cozida
+*Tomate | t157 | 4 rod 20; un 120 | tom | | salada
+Tomate-cereja | t157 | 6 un 10 | tom
+Tomate seco | m | 1 csopa 15 | tom
+*Cenoura | t110 | 1 un 80; csopa 15 | cen | | cenoura crua ralada
+Cenoura cozida | t109 | 3 csopa 25 | cen
+*Beterraba | t97 | 3 csopa 25 | beter | | beterraba cozida
+Beterraba crua | t98 | 3 csopa 20 | beter | | ralada
+*Pepino | t142 | 6 rod 10 | pepino | | salada
+*Cebola | t107 | 4 rod 10; un 100 | cebola
+Alho | t82 | 2 un 4 | alho | | dente de alho
+Alho-poró | t83 | 2 csopa 15 | aspargo | | alho poro
+*Pimentão | t144 | 4 rod 10; un 120 | pimentao | | pimentao verde
+Pimentão vermelho | t145 | 4 rod 10 | pimv
+Pimentão amarelo | t143 | 4 rod 10 | pima
+*Abobrinha | t70 | 3 csopa 30 | abobrinha | | abobrinha cozida
+Abobrinha refogada | t72 | 3 csopa 30 | abobrinha
+*Abóbora | t64 | 3 csopa 35 | abobora | | abobora cabotia jerimum moranga
+*Berinjela | t95 | 3 csopa 25 | berinjela | | cozida
+*Chuchu | t112 | 3 csopa 25 | chuchu | | cozido
+*Vagem | u:Beans, snap, green, cooked, boiled, drained, without salt | 3 csopa 20 | vagem | | vagem cozida
+*Quiabo | u:Okra, cooked, boiled, drained, without salt | 3 csopa 25 | vagem | | cozido
+Jiló | t127 | 2 un 30 | berinjela
+Maxixe | t134 | 3 un 25 | chuchu
+Nabo | t137 | 4 rod 15 | nabo
+Rabanete | t148 | 4 un 15 | rabanete
+Aipo | t76 | 1 un 40 | aspargo | | salsao
+Aspargo | u:Asparagus, cooked, boiled, drained | 5 un 15 | aspargo
+*Cogumelo | u:Mushrooms, white, cooked, boiled, drained, without salt | 3 csopa 25 | cogumelo | | champignon
+*Palmito | t139 | 3 rod 20 | palmito | | pupunha conserva
+*Seleta de legumes | t154 | 3 csopa 25 | ervilha | | legumes em lata
+*Legumes no vapor | t546 | 4 csopa 30 | bro | | salada de legumes cozida
+Broto de feijão | t125 | 1 prato 50 | broto | | moyashi
+Taioba | t156 | 2 csopa 25 | rucula
+Mostarda (folha) | t135 | 1 prato 40 | folhas
+Cheiro-verde | t108 | 1 csopa 6 | cheiro | | cebolinha
+Salsinha | t153 | 1 csopa 4 | folhas | | salsa
+Manjericão | t133 | 5 folha 1 | folhas
+[gordura]
+*Azeite | t260 | 1 csopa 8; ccha 4 | aze | | azeite de oliva
+*Manteiga | m | 1 ccha 5; csopa 12 | manteiga | leite
+*Margarina | m | 1 ccha 5; csopa 12 | manteiga | soja,leite
+Ghee | u:Butter, Clarified butter (ghee) | 1 ccha 5 | manteiga | leite | manteiga clarificada
+Óleo de soja | t272 | 1 csopa 8 | aze | soja | oleo de cozinha
+Óleo de girassol | t269 | 1 csopa 8 | aze
+Óleo de canola | t268 | 1 csopa 8 | aze
+Óleo de milho | t270 | 1 csopa 8 | aze
+*Óleo de coco | u:Oil, coconut | 1 csopa 8 | manteiga
+Azeite de dendê | t259 | 1 csopa 8 | dende | | dende
+Óleo de gergelim | u:Oil, sesame, salad or cooking | 1 ccha 4 | aze
+*Maionese | m | 1 csopa 12 | requeijao | ovo,soja
+Maionese light | m | 1 csopa 12 | requeijao | ovo,soja
+Chantilly | t522 | 2 csopa 10 | requeijao | leite
+Azeitona verde | t521 | 5 un 4 | azeitona
+Azeitona preta | t520 | 5 un 4 | azeitonap
+[castanha]
+*Amendoim | t558 | 1 punh 30 | amend | amend | amendoim torrado
+*Pasta de amendoim | m | 1 csopa 15 | pas | amend | manteiga de amendoim
+Creme de avelã | m | 1 csopa 20 | cremec | cast,leite,soja | nutella
+*Castanha-de-caju | t588 | 1 punh 30; un 2 | castanha | cast | castanha de caju
+*Castanha-do-pará | t589 | 2 un 4 | castanha | cast | castanha do brasil para
+*Amêndoa | u:Nuts, almonds | 10 un 1.2; punh 30 | amendoa | cast | amendoas
+*Nozes | t597 | 4 un 5 | noz | cast | noz
+Avelã | u:Nuts, hazelnuts or filberts | 10 un 1.4 | noz | cast
+Pistache | u:Nuts, pistachio nuts, raw | 1 punh 30 | pistache | cast
+Macadâmia | u:Nuts, macadamia nuts, raw | 6 un 2.5 | noz | cast
+Noz-pecã | u:Nuts, pecans, dry roasted, with salt added | 6 un 3 | noz | cast | noz peca
+*Mix de castanhas | u:Nuts, mixed nuts, dry roasted, with peanuts, with salt added | 1 punh 30 | castanha | cast,amend | mix de nuts
+Paçoca | m | 1 un 20 | paoc | amend
+*Chia | u:Seeds, chia seeds, dried | 1 csopa 12 | semente | | semente de chia
+*Linhaça | t594 | 1 csopa 10 | semente | | semente de linhaca
+Gergelim | t593 | 1 csopa 9 | sementec
+Semente de abóbora | u:Seeds, pumpkin and squash seed kernels, dried | 1 csopa 10 | sementec
+Semente de girassol | u:Seeds, sunflower seed kernels, dried | 1 csopa 10 | semente
+*Coco | t590 | 1 ped 30 | coco | | coco fresco
+Coco ralado | m | 1 csopa 8 | ralado
+Pinhão | t595 | 10 un 7 | pinhao | | cozido
+[suplemento]
+*Whey protein | m | 1 med 30 | whey | leite | whey concentrado proteina
+Whey isolado | m | 1 med 30 | whey | leite | isolate proteina
+Proteína vegana | m | 1 med 30 | whey | soja | proteina vegetal ervilha arroz
+Albumina | m | 1 med 30 | creat | ovo
+Hipercalórico | m | 1 porc 100 | whey | leite | massa gainer
+*Barra de proteína | m | 1 un 45 | barra | leite,soja,cast,amend,gluten | protein bar
+Barra de cereal | m | 1 un 22 | cereal | gluten,soja,cast,leite,amend
+Bebida proteica | m | 1 un 250 | achoc | leite | shake pronto
+Maltodextrina | m | 1 med 30 | creat
+Colágeno | m | 1 med 10 | creat | carne
+Isotônico | m | 1 gar 500; copo 200 | iso | | gatorade powerade
+[prato]
+*Feijoada | t540 | 1 concha 150; prato 350 | feip | porco,carne
+*Estrogonofe de frango | t538 | 1 concha 130 | estro | frango,leite | strogonoff
+*Estrogonofe de carne | t537 | 1 concha 130 | estro | carne,leite | strogonoff
+Macarrão à bolonhesa | t542 | 1 prato 300 | mac | carne,gluten | espaguete com carne
+*Lasanha | m | 1 ped 250 | lasanha | gluten,leite,carne,porco,ovo | lasanha a bolonhesa
+*Pizza | m | 1 fatia 110 | pizza | gluten,leite | pizza muçarela
+Pizza de pepperoni | u:Pizza, pepperoni topping, regular crust, frozen, cooked | 1 fatia 110 | pizza | gluten,leite,porco | calabresa
+*Hambúrguer completo | u:Fast foods, cheeseburger; single, large patty; with condiments, vegetables and mayonnaise | 1 un 250 | burger | carne,gluten,leite,ovo,soja | cheeseburger x salada lanche
+Arroz carreteiro | t526 | 1 prato 250 | arroz | carne
+Baião de dois | t527 | 1 prato 250 | arroz | leite,porco,carne
+Feijão-tropeiro | t539 | 3 csopa 40 | fei | porco,ovo
+Escondidinho | m | 1 porc 280 | lasanha | carne,leite,frango
+Panqueca de carne | m | 1 un 100 | panq | carne,gluten,leite,ovo
+Yakisoba | t556 | 1 prato 300 | mac | carne,gluten,soja,frango
+*Sushi de salmão | r:3*18+316*7 | 6 un 25 | sushi | peixe,mar,soja,gluten | niguiri japonesa comida
+Salada de maionese | t545 | 3 csopa 40 | bat | ovo,soja
+Salpicão | t547 | 3 csopa 40 | desf | frango,ovo,soja
+Tabule | t549 | 3 csopa 30 | folhas | gluten
+Acarajé | t525 | 1 un 100 | acaraje | mar
+Vatapá | t554 | 2 csopa 45 | pure | mar,amend,cast,gluten,peixe
+Vaca atolada | t553 | 1 concha 150 | ensopado | carne
+Moqueca | t531 | 1 concha 150 | moqueca | peixe,mar | camarao a baiana
+Bife a cavalo | t529 | 1 porc 170 | pat | carne,ovo
+Sopa de legumes | m | 1 prato 300 | sopa
+Caldo verde | m | 1 prato 300 | caldo | porco
+*Coxinha | t386 | 1 un 80 | coxinha | frango,gluten,leite | salgado
+*Pastel de carne | t56 | 1 un 100 | pastel | carne,gluten
+Pastel de queijo | t58 | 1 un 100 | pastel | leite,gluten
+Empada de frango | t389 | 1 un 80 | empada | frango,gluten,ovo,leite
+Croquete de carne | t388 | 1 un 40 | acaraje | carne,gluten,ovo
+Quibe frito | t442 | 1 un 80 | coxinha | carne,gluten | kibe
+Quibe assado | t440 | 1 ped 100 | almond | carne,gluten | kibe
+Bolinho de arroz | t530 | 2 un 30 | acaraje | ovo,gluten
+Torta de frango | m | 1 fatia 120 | lasanha | frango,gluten,ovo,leite
+Esfirra | m | 1 un 80 | esfiha | carne,gluten | esfiha
+[doce]
+*Mel | t507 | 1 csopa 20; ccha 8 | mel | mel
+*Açúcar | t494 | 1 ccha 5; csopa 12 | acucar | | acucar refinado cristal
+Açúcar mascavo | t493 | 1 csopa 12 | mascavo
+Melado | t508 | 1 csopa 20 | mel | | melaco
+*Geleia | m | 1 csopa 20 | geleia
+Geleia sem açúcar | m | 1 csopa 20 | geleia | | diet zero
+*Doce de leite | m | 1 csopa 20 | docel | leite
+*Leite condensado | m | 1 csopa 20 | requeijao | leite
+*Chocolate ao leite | m | 4 un 6; barr 90 | choc | leite,soja,cast
+*Chocolate amargo | m | 4 un 6 | choca | soja,leite,cast | 70% meio amargo cacau
+Chocolate branco | m | 4 un 6 | chocb | leite,soja,cast
+Bombom | m | 1 un 20 | brig | leite,soja,cast,gluten
+*Achocolatado | m | 2 csopa 10 | cacau | leite,soja | nescau toddy em po
+*Cacau em pó | u:Cocoa, dry powder, unsweetened | 1 csopa 7 | cacau | | cacau 100%
+Brigadeiro | m | 1 un 20 | brig | leite
+*Sorvete | m | 1 bola 60 | sorvete | leite,soja | sorvete de creme
+Picolé | m | 1 un 60 | picole | leite,soja
+*Bolo de chocolate | t16 | 1 fatia 60 | bolo | gluten,ovo,leite
+Bolo de milho | t18 | 1 fatia 60 | bolom | ovo,leite,gluten
+Bolo de coco | t17 | 1 fatia 60 | bolom | gluten,ovo,leite
+Bolo de aipim | t15 | 1 fatia 60 | bolom | ovo,leite | mandioca
+Bolo pronto | m | 1 fatia 60 | bolom | gluten,ovo,leite,soja | bolinho
+*Biscoito recheado | m | 3 un 11 | recheado | gluten,soja,leite | bolacha recheada
+Biscoito de maisena | m | 5 un 5 | maisena | gluten,soja,leite | maria
+Biscoito wafer | m | 4 un 8 | wafer | gluten,soja,leite
+Cookie | m | 3 un 13 | cookie | gluten,soja,leite,ovo,cast
+Biscoito integral | m | 3 un 10 | aveiab | gluten,soja,leite | cereais
+Goiabada | t198 | 1 fatia 30 | goiabada
+Cocada | t499 | 1 un 40 | cocada
+Pé de moleque | t580 | 1 un 20 | paoc | amend
+Rapadura | t510 | 1 ped 25 | paoc
+Bananada | t176 | 1 un 30 | goiabada | | doce de banana
+Quindim | t509 | 1 un 40 | pudim | ovo
+Pudim | m | 1 fatia 100 | pudim | leite,ovo
+Gelatina | r:515*85+0*500 | 1 pote 100 | gelatina | carne
+Bala | m | 3 un 5 | bala | carne
+Marshmallow | m | 3 un 7 | marsh | carne
+[bebida]
+*Café | t471 | 1 xic 50; copo 200 | cafe | | cafe preto coado sem acucar
+*Suco de laranja | t215 | 1 copo 200 | sucol | | natural
+*Vitamina de banana | r:182*65+459*20+0*160 | 1 copo 245 | iogm | leite | leite batido com banana
+Suco de uva | m | 1 copo 200 | sucou | | integral
+*Suco de caixinha | m | 1 un 200 | sucol | | nectar
+Suco de maçã | m | 1 copo 200 | sucol
+Suco de tangerina | t252 | 1 copo 200 | sucol
+*Água de coco | m | 1 copo 200 | agua
+Caldo de cana | t473 | 1 copo 200 | cana | | garapa
+*Refrigerante de cola | m | 1 lata 350; copo 200 | refri | | coca pepsi
+Refrigerante zero | m | 1 lata 350; copo 200 | refri | | coca zero diet
+*Guaraná | m | 1 lata 350; copo 200 | refrig | | refrigerante
+Refrigerante de laranja | m | 1 lata 350; copo 200 | sucol | | fanta sukita
+Refrigerante de limão | m | 1 lata 350; copo 200 | agua | | sprite soda
+Refrigerante de uva | m | 1 lata 350; copo 200 | sucou | | fanta uva
+Água tônica | m | 1 lata 350 | agua
+*Energético | m | 1 lata 250 | refrig | | red bull monster
+Energético zero | m | 1 lata 250 | refrig
+Chá | t477 | 1 xic 200 | cha | | cha preto verde sem acucar
+Chá-mate | t476 | 1 copo 200 | cha | | mate leao sem acucar
+Chá pronto | m | 1 copo 200 | cha | | ice tea pessego
+Chimarrão | t476 | 1 un 500 | cha | | terere erva mate
+Kombucha | m | 1 gar 300 | cha
+Cappuccino em pó | m | 2 csopa 10 | cafel | leite | capuccino
+Leite achocolatado | m | 1 un 200 | achoc | leite,soja | toddynho achocolatado pronto
+*Cerveja | t474 | 1 lata 350; copo 200 | cerveja | gluten | pilsen
+Cerveja sem álcool | m | 1 lata 350 | cerveja | gluten | zero
+*Vinho tinto | u:Alcoholic beverage, wine, table, red | 1 taca 150 | vinhot
+Vinho branco | u:Alcoholic beverage, wine, table, white | 1 taca 150 | vinhob
+Cachaça | t472 | 1 dose 50 | agua | | pinga aguardente
+Destilado | u:Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof | 1 dose 50 | agua | | vodca whisky gin rum
+[molho]
+*Molho de tomate | m | 3 csopa 20 | molho
+Extrato de tomate | m | 1 csopa 20 | molho
+*Ketchup | m | 1 csopa 15 | molho | | catchup
+*Mostarda | m | 1 csopa 12 | mostarda
+Molho shoyu | m | 1 csopa 12 | shoyu | soja,gluten | molho de soja
+Molho barbecue | m | 1 csopa 15 | shoyu | soja
+Molho para salada | m | 1 csopa 12 | mostarda | ovo,leite,soja
+Molho pesto | m | 1 csopa 15 | pesto | leite,cast
+Molho branco | m | 2 csopa 30 | branco | leite,gluten | bechamel
+Vinagre balsâmico | u:Vinegar, balsamic | 1 csopa 15 | shoyu | | aceto
+[lanche]
+*Batata chips | m | 1 pct 40; porc 25 | chips
+Batata palha | m | 2 csopa 10 | fritas
+*Salgadinho de milho | m | 1 porc 25; pct 45 | nacho | soja,leite | doritos cheetos fandangos
+Biscoito de polvilho | m | 1 xic 20 | pqueijo | ovo,leite
+Pipoca de micro-ondas | m | 1 pct 90; xic 10 | pipoca | leite,soja
+Snack de queijo | m | 1 pct 35 | nacho | leite
+Amendoim japonês | m | 1 punh 30 | amend | amend,gluten,soja
