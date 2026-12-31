@@ -52,7 +52,7 @@ python3 <repositório>/ferramentas/alimentos/fotos/fotos.py montar
 
 Para refazer só uma, passe o nome dela no fim de `montar`.
 
-As embalagens das marcas vêm do Open Food Facts. `marcas.json` diz o código de barras e a foto de cada uma, escolhidos à mão: só entra o produto inteiro, reto, de frente e sozinho. As de fundo branco saem por preenchimento; as outras, pelo [ISNet](https://github.com/xuebinqin/DIS) (Apache 2.0) ou pelo BiRefNet, os dois em ONNX. A embalagem torta é endireitada sozinha.
+As embalagens das marcas vêm do Open Food Facts. `marcas.json` diz o código de barras e a foto de cada uma, escolhidos à mão: só entra o produto inteiro, reto, de frente e sozinho. As de fundo branco saem por preenchimento; as outras, pelo [ISNet](https://github.com/xuebinqin/DIS) (Apache 2.0) ou pelo BiRefNet, os dois em ONNX. A embalagem torta é endireitada sozinha. Para acrescentar ou trocar uma marca, use a skill `embalagens`.
 
 ```bash
 python3 <repositório>/ferramentas/alimentos/fotos/marcas.py baixar

@@ -3,9 +3,9 @@
 Rode dentro da mesma pasta de trabalho de fotos.py:
   python3 marcas.py baixar                          marcas.json -> marcas/fotos/
   python3 marcas.py recortar <isnet> <birefnet>     marcas/fotos/ -> marcas/recortes/
-  python3 marcas.py montar                          -> assets/food/marcas/*.webp e src/nutrition/brand-art.ts
+  python3 marcas.py montar [tudo]                   -> assets/food/marcas/*.webp (só as que faltam, ou tudo) e src/nutrition/brand-art.ts
 
-marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha? }. Cortes: estudio (fundo branco), isnet, birefnet.
+marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha?, quadro? }. Cortes: estudio (fundo branco), isnet, birefnet.
 Só entra foto do produto inteiro, de frente e sozinho: sem mão, sem prateleira. A embalagem torta é endireitada. Marca sem foto assim fica com a imagem comum."""
 import sys,os,io,json,time,re,unicodedata,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
@@ -39,6 +39,16 @@ def giro(a):
         c=int(round((m[1].min()+m[1].max()))); f=r[:,::-1]; f=np.roll(f,c-(L-1),1); A=(m[1].max()-m[1].min()+1)*(m[0].max()-m[0].min()+1)
         return (r&f).sum()/(r|f).sum()+.6*r.sum()/A
     S={g:sim(g) for g in np.arange(-lim,lim+.1,1)}; g=max(S,key=S.get); return float(g) if S[g]-S[0.0]>.012 and abs(g)>=1 else 0.
+def quadro(im,a):
+    # caixa ou saco fotografado de lado: os quatro cantos viram um retângulo
+    h=cv2.convexHull(np.argwhere(a>110)[:,::-1].astype(np.float32)); 
+    for e in np.arange(.01,.12,.005):
+        q=cv2.approxPolyDP(h,e*cv2.arcLength(h,True),True)
+        if len(q)<=4: break
+    if len(q)!=4: return im,a
+    q=q[:,0]; s=q.sum(1); d=q[:,0]-q[:,1]; P=np.float32([q[s.argmin()],q[d.argmax()],q[s.argmax()],q[d.argmin()]]); n=np.linalg.norm; W=int((n(P[0]-P[1])+n(P[2]-P[3]))/2); H=int((n(P[0]-P[3])+n(P[1]-P[2]))/2); m=20
+    M=cv2.getPerspectiveTransform(P,np.float32([[m,m],[W+m,m],[W+m,H+m],[m,H+m]])); f=lambda x:cv2.warpPerspective(x,M,(W+2*m,H+2*m),flags=cv2.INTER_AREA)
+    return Image.fromarray(f(np.asarray(im))),f(a)
 def recortar(isnet,birefnet):
     import onnxruntime as ort
     os.makedirs('marcas/recortes',exist_ok=True); S={}
@@ -62,15 +72,17 @@ def claro(im,a):
     x=np.asarray(im).astype(np.float32); t=np.percentile(x[a>150].max(1),97); return Image.fromarray(np.clip(x*min(1.4,max(1,238/max(t,1))),0,255).astype(np.uint8))
 def adesivo(par,x):
     c=x['codigo']; im=Image.open(f'marcas/fotos/{c}.jpg').convert('RGB')
-    m=Image.open(f'marcas/recortes/{c}.png').convert('L'); g=x['gira'] if 'gira' in x else giro(np.asarray(m))
+    m=Image.open(f'marcas/recortes/{c}.png').convert('L')
+    if x.get('quadro'): im,a=quadro(im,np.asarray(m)); m=Image.fromarray(a)
+    g=x['gira'] if 'gira' in x else 0 if x.get('quadro') else giro(np.asarray(m))
     if g: im=im.rotate(g,expand=True,resample=Image.BICUBIC); m=m.rotate(g,expand=True,resample=Image.BICUBIC)
     if x.get('espelha'): im=ImageOps.mirror(im); m=ImageOps.mirror(m)
     a=F.limpa(np.asarray(m).copy()); F.cola(f'marcas/{nome(par)}',claro(im,a),a,LADO,q=76)
-def montar():
+def montar(tudo=''):
     os.makedirs(SAIDA,exist_ok=True); L=lista(); certos={f'{nome(p)}.webp' for p in L}; assert len(certos)==len(L)
     for f in set(os.listdir(SAIDA))-certos: os.remove(f'{SAIDA}/{f}')
     with ProcessPoolExecutor(3) as e:
-        for f in [e.submit(adesivo,p,x) for p,x in L.items()]: f.result()
+        for f in [e.submit(adesivo,p,x) for p,x in L.items() if tudo or not os.path.exists(f'{SAIDA}/{nome(p)}.webp')]: f.result()
     with open(f'{F.RAIZ}/src/nutrition/brand-art.ts','w') as f:
         f.write('/** Gerado por ferramentas/alimentos/fotos/marcas.py. Não editar à mão. "alimento|marca" e a embalagem dela. Fotos do Open Food Facts (CC BY-SA 3.0). */\nexport const BRAND_ART: Record<string, number> = {\n'+''.join(f"  {json.dumps(p,ensure_ascii=False)}: require('../../assets/food/marcas/{nome(p)}.webp'),\n" for p in sorted(L))+'};\n')
 if __name__=='__main__': {'baixar':baixar,'recortar':recortar,'montar':montar}[sys.argv[1]](*sys.argv[2:])
