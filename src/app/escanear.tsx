@@ -12,7 +12,6 @@ import { FoodSheet } from '@/components/diet/food-sheet';
 import { OwnFoodSheet } from '@/components/diet/own-food-sheet';
 import { PlateSheet } from '@/components/diet/plate-sheet';
 import { useTarget } from '@/components/diet/target';
-import { Dialog, DialogOption } from '@/components/dialog';
 import { LeonMini } from '@/components/leon/mini';
 import { Cta } from '@/components/onboarding/controls';
 import { PlanSheet } from '@/components/plan-invite';
@@ -31,6 +30,7 @@ import { fonts, MIN_TOUCH, TIME, useTheme } from '@/theme';
 type Mode = 'prato' | 'codigo';
 type Photo = { uri: string; width: number; height: number };
 const GREEN = '#3ecb74';
+const PLEASE: Cue[] = [{ do: 'look', x: 0, y: -0.7 }, { do: 'face', at: 0.2, face: 'happy' }];
 const THINK: Cue[] = [{ do: 'look', x: 0.2, y: 0.6 }, { do: 'face', at: 0.2, face: 'focus' }, { do: 'hop', at: 0.4, power: 0.5 }];
 
 /** A câmera: a foto do prato para a IA ou o código de barras para achar o produto na lista. Sempre escura, como toda câmera. */
@@ -92,8 +92,18 @@ export default function EscanearScreen() {
   const send = (shot: Photo) => {
     if (!allowance) return setFail(allowance === null ? 'plano' : 'sem-rede');
     if (allowance.left <= 0) return setFail('limite');
-    if (!allowance.consent) return setAsking(shot);
-    void analyse(shot, allowance);
+    setFail(null);
+    setAsking(shot);
+  };
+  /** A pessoa viu a foto e deixou. Na primeira vez, é aqui que a autorização fica registrada. */
+  const allow = () => {
+    if (!asking || !allowance) return;
+    const shot = asking;
+    haptic.tap();
+    setAsking(null);
+    if (allowance.consent) return void analyse(shot, allowance);
+    setPhoto(shot);
+    allowPhotos(uid!).then((consent) => analyse(shot, { ...allowance, consent }), () => setFail('sem-rede'));
   };
   const shoot = async () => {
     if (busy.current) return;
@@ -114,6 +124,7 @@ export default function EscanearScreen() {
     stop.current = null;
     job?.();
     setPhoto(null);
+    setAsking(null);
     setPlate(null);
     setFail(null);
   };
@@ -122,7 +133,8 @@ export default function EscanearScreen() {
   const side = Math.min(window.width - 60, window.height * 0.46);
   const frame = photoMode ? { width: side, height: side } : { width: Math.min(300, side), height: Math.min(300, side) * 0.56 };
   const granted = permission?.granted === true;
-  const live = granted && focused && !photo && !found && missing === null;
+  const shown = asking ?? photo;
+  const live = granted && focused && !shown && !found && missing === null;
   const locked = photoMode && allowance === null;
   const target = fixed && option ? { meal: fixed, option: option.id } : next ? { meal: next, option: next.options[0]!.id } : null;
 
@@ -134,19 +146,19 @@ export default function EscanearScreen() {
           barcodeScannerSettings={photoMode ? undefined : { barcodeTypes: ['ean13', 'ean8', 'upc_a'] }} onBarcodeScanned={photoMode || !live ? undefined : ({ data }) => void scan(data)}
         />
       )}
-      {photo && <Image source={photo.uri} style={StyleSheet.absoluteFill} contentFit="cover" />}
-      <View style={[StyleSheet.absoluteFill, styles.shade]} />
+      {shown && <Image source={shown.uri} style={[StyleSheet.absoluteFill, styles.black]} contentFit="contain" />}
+      {!asking && <View style={[StyleSheet.absoluteFill, styles.shade]} />}
 
       <View style={[styles.top, { paddingTop: insets.top + 8 }]}>
         <Round icon="close" label="Fechar" onPress={close} />
         <Text style={styles.count} maxFontSizeMultiplier={1.2} numberOfLines={1}>
-          {photoMode && allowance && !photo ? `${allowance.left} ${allowance.left === 1 ? 'foto restante' : 'fotos restantes'}` : ''}
+          {photoMode && allowance && !shown ? `${allowance.left} ${allowance.left === 1 ? 'foto restante' : 'fotos restantes'}` : ''}
         </Text>
         {live ? <Round icon={torch ? 'flash' : 'flash-off'} label={torch ? 'Desligar a lanterna' : 'Ligar a lanterna'} on={torch} onPress={() => setTorch(!torch)} /> : <View style={styles.round} />}
       </View>
 
       <View style={styles.middle}>
-        {permission && !granted && !photo ? (
+        {permission && !granted && !shown ? (
           <View style={styles.message}>
             <Text style={styles.title}>Preciso da câmera</Text>
             <Text style={styles.text}>Só para ler o código ou tirar a foto do seu prato.</Text>
@@ -155,6 +167,7 @@ export default function EscanearScreen() {
         ) : fail ? (
           <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={styles.message}>
             <Text style={styles.title}>{PLATE_FAILS[fail]}</Text>
+            {fail !== 'plano' && fail !== 'limite' && <Text style={styles.text}>Esta foto não contou.</Text>}
             <Cta label={fail === 'plano' || fail === 'limite' ? 'Entendi' : 'Tentar de novo'} color={color} onPress={again} />
           </Animated.View>
         ) : photo && !plate ? (
@@ -164,7 +177,7 @@ export default function EscanearScreen() {
             <Beam width={side} color={color} />
           </View>
         ) : (
-          !photo && (
+          !shown && (
             <>
               <View style={frame}>
                 <Corners color={photoMode ? '#ffffff' : GREEN} />
@@ -177,7 +190,22 @@ export default function EscanearScreen() {
         )}
       </View>
 
-      {!photo && (
+      {asking && (
+        <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={[styles.ask, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
+          <Pressable style={({ pressed }) => [styles.may, pressed && styles.off]} onPress={allow} accessibilityRole="button" accessibilityLabel="Pode analisar">
+            <LeonMini size={50} mood="pedindo" cues={PLEASE} />
+            <Text style={[styles.mayText, { color }]} maxFontSizeMultiplier={1.2}>
+              Pode analisar?
+            </Text>
+          </Pressable>
+          <Pressable style={styles.retake} onPress={again} accessibilityRole="button">
+            <Text style={styles.retakeText}>Tirar outra</Text>
+          </Pressable>
+          {!allowance?.consent && <Text style={styles.where}>A foto vai para um provedor de inteligência artificial reconhecer a comida. Aqui ela é apagada na hora; lá, pode ficar por até 30 dias.</Text>}
+        </Animated.View>
+      )}
+
+      {!shown && (
         <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
           <View style={styles.modes} accessibilityRole="radiogroup">
             {([['prato', 'camera', 'Foto do prato'], ['codigo', 'barcode-scan', 'Código']] as const).map(([id, icon, label]) => {
@@ -246,20 +274,6 @@ export default function EscanearScreen() {
         />
       )}
       {invite && <PlanSheet first="plus" onClose={() => setInvite(false)} />}
-      {asking && allowance && uid && (
-        <Dialog title="Posso analisar a foto?" text="Ela vai para a Anthropic, a empresa da IA que o Fitmeleon usa, só para reconhecer a comida. Aqui, a foto é apagada quando a resposta chega. Lá, pode ficar por até 30 dias." onClose={() => setAsking(null)}>
-          <Cta
-            label="Pode analisar" color={color}
-            onPress={() => {
-              const shot = asking;
-              setAsking(null);
-              setPhoto(shot);
-              allowPhotos(uid).then((consent) => analyse(shot, { ...allowance, consent }), () => setFail('sem-rede'));
-            }}
-          />
-          <DialogOption label="Agora não" onPress={() => setAsking(null)} />
-        </Dialog>
-      )}
     </View>
   );
 }
@@ -299,6 +313,13 @@ function Beam({ width, color }: { width: number; color: string }) {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#0b0c0d' },
   shade: { backgroundColor: 'rgba(5, 6, 7, 0.28)', pointerEvents: 'none' },
+  black: { backgroundColor: '#000000' },
+  ask: { alignItems: 'center', paddingHorizontal: 24, gap: 2 },
+  may: { flexDirection: 'row', alignItems: 'center', height: 58, paddingLeft: 8, paddingRight: 24, borderRadius: 29, backgroundColor: 'rgba(11, 12, 13, 0.78)' },
+  mayText: { fontFamily: fonts.handwriting, fontSize: 27, lineHeight: 34 },
+  retake: { minHeight: MIN_TOUCH, paddingHorizontal: 18, justifyContent: 'center' },
+  retakeText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: '#ffffff', textShadowColor: 'rgba(0, 0, 0, 0.8)', textShadowRadius: 8 },
+  where: { maxWidth: 340, textAlign: 'center', fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: '#c9ccd1', textShadowColor: 'rgba(0, 0, 0, 0.9)', textShadowRadius: 6 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   count: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15, color: '#ffffff', textShadowColor: 'rgba(0, 0, 0, 0.7)', textShadowRadius: 6 },
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },

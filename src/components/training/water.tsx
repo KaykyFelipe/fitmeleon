@@ -1,10 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
 import { Cta } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { Sheet } from '@/components/sheet';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
@@ -105,7 +106,7 @@ export function WaterCard({ uid, day, goalMl, width }: Props) {
 function WaterSheet({ water, goalMl, onAdd, onUndo, onClose }: { water: number; goalMl: number | null; onAdd: (ml: number) => void; onUndo: (ml: number) => void; onClose: () => void }) {
   const { colors, dark } = useTheme();
   const look = useStyles();
-  const { width: window } = useWindowDimensions();
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
   const [text, setText] = useState('');
   const ml = Number(text) || 0;
   const put = (n: number) => {
@@ -115,13 +116,13 @@ function WaterSheet({ water, goalMl, onAdd, onUndo, onClose }: { water: number; 
   };
   return (
     <Sheet visible title="Água" color={BLUE} onClose={onClose} right={<Text style={look.total}>{`${litres(water)}${goalMl ? ` de ${litres(goalMl)}` : ''} L`}</Text>}>
-      <View style={styles.typed}>
+      <Pressable style={look.typed} onPress={() => field.current?.focus()} accessible={false}>
         <TextInput
-          style={[look.input, { minWidth: Math.min(150, window * 0.4) }]} value={text} onChangeText={(t) => setText(t.replace(/\D/g, '').slice(0, 4))} placeholder="0" placeholderTextColor={colors.placeholder}
-          keyboardType="number-pad" returnKeyType="done" onSubmitEditing={() => ml > 0 && put(ml)} accessibilityLabel="Quanto você bebeu, em mililitros" autoFocus maxFontSizeMultiplier={1.1}
+          ref={field} style={[look.input, { width: 14 + 34 * Math.max(1, text.length) }]} value={text} onChangeText={(t) => setText(t.replace(/\D/g, '').slice(0, 4))} placeholder="0" placeholderTextColor={colors.placeholder}
+          keyboardType="number-pad" accessibilityLabel="Quanto você bebeu, em mililitros" maxFontSizeMultiplier={1}
         />
-        <Text style={look.ml}>ml</Text>
-      </View>
+        <Text style={look.ml} maxFontSizeMultiplier={1.1}>ml</Text>
+      </Pressable>
       <View style={styles.quick}>
         {QUICK.map((n) => (
           <View key={n} style={styles.flex}>
@@ -148,7 +149,6 @@ const styles = StyleSheet.create({
   wave: { position: 'absolute', left: 0, top: 0 },
   corner: { position: 'absolute', left: 12, bottom: 11 },
   flex: { flex: 1 },
-  typed: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 8 },
   quick: { flexDirection: 'row', gap: 10 },
   zero: { minHeight: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
 });
@@ -162,8 +162,9 @@ const useStyles = themed(({ colors, dark }) => ({
   add: { minHeight: 34, paddingHorizontal: 14, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? 'rgba(11, 12, 13, 0.55)' : '#ffffff' },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 17, color: colors.text },
   total: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, color: colors.textSecondary, fontVariant: ['tabular-nums'] },
-  input: { height: 72, padding: 0, textAlign: 'right', fontFamily: fonts.title, fontSize: 54, letterSpacing: -1, color: colors.text, fontVariant: ['tabular-nums'] },
-  ml: { fontFamily: fonts.titleMedium, fontSize: 22, color: colors.textSecondary },
+  typed: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 22, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  input: { height: 72, padding: 0, textAlign: 'center', fontFamily: fonts.title, fontSize: 54, letterSpacing: -1, color: colors.text, fontVariant: ['tabular-nums'] },
+  ml: { marginTop: 16, fontFamily: fonts.titleMedium, fontSize: 22, color: colors.textSecondary },
   option: { height: 76, borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center', gap: 5 },
   optionText: { fontFamily: fonts.bodySemiBold, fontSize: 14.5, lineHeight: 19, color: colors.text },
   zeroText: { fontFamily: fonts.bodyMedium, fontSize: 14, color: colors.textSecondary },

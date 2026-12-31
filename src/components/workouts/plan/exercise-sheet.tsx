@@ -201,7 +201,7 @@ export function ExerciseSheet({ modality, list, index, color, combining = false,
           <Part title="Repetições" text="Sem número, ela fica livre.">
             <Input
               style={styles.total} value={e.reps > 0 ? String(e.reps) : ''} onChangeText={(t) => onChange((l) => setTotal(l, index, Number(onlyDigits(t)) || 0))} inputMode="numeric" maxLength={4}
-              placeholder="livre" returnKeyType="done" accessibilityLabel={`Repetições de ${e.name}`}
+              placeholder="livre" accessibilityLabel={`Repetições de ${e.name}`}
             />
           </Part>
         )}

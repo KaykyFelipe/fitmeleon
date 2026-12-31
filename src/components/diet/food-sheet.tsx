@@ -14,7 +14,7 @@ import {
   amountText, countText, foodOf, foodOfItem, fullAmount, isDrink, nameOf, quickSwaps, swapsFor, unitName, unitStep, usualGrams, valuesOf, warningOf, weightUnit, withBrand, type Avoid, type Item, type Swap,
 } from '@/nutrition/foods';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
-import { FoodArt, FoodPic } from './art';
+import { artOf, FoodArt, looseArt } from './art';
 import { FoodRow } from './food-row';
 import { ValuesRow } from './values';
 
@@ -88,10 +88,11 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
   };
 
   const off = item.grams <= 0;
+  const loose = looseArt(item);
   const main = (
     <>
       <View style={styles.head}>
-        <FoodPic art={food.art} size={52} />
+        <FoodArt art={artOf(item)} size={60} />
         <View style={styles.flex}>
           <Text style={styles.title} numberOfLines={2} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
             {nameOf(item)}
@@ -126,7 +127,7 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
         })}
       </ScrollView>
 
-      {window.height > 700 && typed === null && <Pieces art={food.art} count={item.grams / (food.units[item.unit ?? 0]?.[1] ?? usualGrams(food))} />}
+      {window.height > 700 && typed === null && loose && <Pieces art={loose} count={item.grams / (food.units[item.unit ?? 0]?.[1] ?? usualGrams(food))} />}
 
       <View style={styles.amount}>
         <Tap style={styles.round} onPress={() => step(-1)} accessibilityLabel="Menos">
@@ -175,7 +176,7 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
               {quickSwaps(swaps).map((s) => (
                 <View key={s.item.food} style={styles.flex}>
                   <Tap style={styles.swap} onPress={() => swap(s)} accessibilityLabel={`Trocar por ${nameOf(s.item)}, ${amountText(s.item)}`}>
-                    <FoodPic art={foodOf(s.item.food)!.art} size={44} />
+                    <FoodArt art={foodOf(s.item.food)!.art} size={44} />
                     <Text style={styles.swapName} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                       {nameOf(s.item)}
                     </Text>
@@ -239,12 +240,15 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
                   setItem(made);
                   setView('food');
                 }}>
-                <Text style={[styles.brandName, on && { color }]} numberOfLines={1}>
-                  {name ?? 'Sem marca'}
-                </Text>
-                <Text style={styles.note}>
-                  {formatNumber(valuesOf(made)[0], 0)} kcal · {formatNumber(valuesOf(made)[1], 1)} g de proteína
-                </Text>
+                <FoodArt art={artOf(made)} size={46} />
+                <View style={styles.flex}>
+                  <Text style={[styles.brandName, on && { color }]} numberOfLines={1}>
+                    {name ?? 'Sem marca'}
+                  </Text>
+                  <Text style={styles.note}>
+                    {formatNumber(valuesOf(made)[0], 0)} kcal · {formatNumber(valuesOf(made)[1], 1)} g de proteína
+                  </Text>
+                </View>
                 {on ? <MaterialCommunityIcons name="check" size={20} color={color} /> : <View style={styles.noCheck} />}
               </Pressable>
             );
@@ -317,7 +321,7 @@ const useStyles = themed(({ colors }) => ({
   back: { width: 36, height: MIN_TOUCH, marginLeft: -8, alignItems: 'center', justifyContent: 'center' },
   note: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 18, color: colors.textSecondary },
   list: { marginHorizontal: -20 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 52, paddingHorizontal: 20 },
-  brandName: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingHorizontal: 20 },
+  brandName: { fontFamily: fonts.bodySemiBold, fontSize: 16, color: colors.text },
   noCheck: { width: 20 },
 }));

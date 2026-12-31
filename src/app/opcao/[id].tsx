@@ -2,10 +2,10 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { LinearTransition, ZoomIn } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { artOf, Plate } from '@/components/diet/art';
+import { artOf, Collage } from '@/components/diet/art';
 import { FoodRow } from '@/components/diet/food-row';
 import { FoodSheet } from '@/components/diet/food-sheet';
 import { DietHeader, leave } from '@/components/diet/header';
@@ -15,6 +15,7 @@ import { DialogOption } from '@/components/dialog';
 import { Cta } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
+import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { Light } from '@/components/training/light';
@@ -22,12 +23,13 @@ import { SwipeRow } from '@/components/workouts/swipe-row';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { eat, saveDiet, uneat, useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
+import { isTicked, tick } from '@/nutrition/diet';
+import { eat, saveDiet, setEaten, uneat, useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
 import { foodOfItem, fullAmount, nameOf, sumOf, valuesOf, warningOf, type Item } from '@/nutrition/foods';
-import { fonts, themed, useTheme } from '@/theme';
+import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { dayId } from '@/workouts/form';
 
-/** Uma opção de refeição: o prato, os números e cada alimento. */
+/** Uma opção de refeição: a colagem, os números e cada alimento. */
 export default function OpcaoScreen() {
   const { id, refeicao, dia } = useLocalSearchParams<{ id: string; refeicao: string; dia?: string }>();
   const { colors, modalities } = useTheme();
@@ -56,6 +58,13 @@ export default function OpcaoScreen() {
   // Mudou depois de comer: o botão volta, para anotar de novo.
   const done = eaten?.option === id && JSON.stringify(eaten.items) === JSON.stringify(items);
 
+  /** Marca só este alimento. De outra opção, o que já estava anotado fica junto. */
+  const some = (item: Item) => {
+    if (!meal || diary.status !== 'ready') return;
+    haptic.select();
+    const next = tick(eaten?.items ?? [], items, item);
+    setEaten(uid, day, refeicao, { name: meal.name, items: next, option: !eaten || eaten.option === id ? id : undefined });
+  };
   const change = (to: (items: Item[]) => Item[]) => diet && saveDiet(uid, withOption(diet, refeicao, id, to));
   const put = (i: number, item: Item) => {
     setOpen(null);
@@ -84,7 +93,7 @@ export default function OpcaoScreen() {
     leave();
   };
   const add = () => router.push({ pathname: '/alimentos', params: { refeicao, opcao: id, dia: day } });
-  const plate = Math.min(230, window.height * 0.26);
+  const art = Math.min(260, window.height * 0.3);
 
   return (
     <View style={styles.screen}>
@@ -96,9 +105,9 @@ export default function OpcaoScreen() {
           {saved.status === 'ready' && !option && <Text style={[card.text, styles.side]}>Esta opção não está mais na sua dieta.</Text>}
           {option && (
             <>
-              <Animated.View entering={reduce ? undefined : ZoomIn.springify().damping(15)} style={styles.plate}>
-                <Plate items={items} size={plate} cup />
-              </Animated.View>
+              <View style={styles.art}>
+                <Collage items={items} size={art} />
+              </View>
               <View style={styles.side}>
                 <ValuesRow v={sumOf(items)} />
                 <View style={styles.head}>
@@ -119,7 +128,7 @@ export default function OpcaoScreen() {
                     {(calm) => (
                       <FoodRow
                         art={artOf(item)} name={nameOf(item)} note={item.brand ? `${fullAmount(item)} · ${item.brand}` : fullAmount(item)} warning={warningOf(foodOfItem(item), avoid)} kcal={valuesOf(item)[0]}
-                        onPress={calm(() => setOpen(i))}
+                        onPress={calm(() => setOpen(i))} end={<Check on={isTicked(eaten?.items ?? [], item)} name={nameOf(item)} color={color} onPress={calm(() => some(item))} />}
                       />
                     )}
                   </SwipeRow>
@@ -131,7 +140,7 @@ export default function OpcaoScreen() {
       </ScrollView>
       {option && (
         <View style={[styles.foot, { paddingBottom: Math.max(insets.bottom, 14) }]}>
-          <Cta label={done ? 'Desmarcar' : 'Comi essa'} icon={done ? 'undo-variant' : 'check-bold'} color={color} disabled={items.length === 0 || diary.status !== 'ready'} onPress={ate} />
+          <Cta label={done ? 'Desmarcar' : items.length > 1 ? 'Comi tudo' : 'Comi essa'} icon={done ? 'undo-variant' : 'check-bold'} color={color} disabled={items.length === 0 || diary.status !== 'ready'} onPress={ate} />
         </View>
       )}
 
@@ -143,14 +152,27 @@ export default function OpcaoScreen() {
   );
 }
 
+/** Marca que comeu só este alimento. */
+function Check({ on, name, color, onPress }: { on: boolean; name: string; color: string; onPress: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  return (
+    <Pressable style={styles.check} onPress={onPress} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={`Comi: ${name}`}>
+      <View style={[styles.ring, on && { backgroundColor: color, borderColor: color }]}>{on && <MaterialCommunityIcons name="check-bold" size={17} color={colors.onColor} />}</View>
+    </Pressable>
+  );
+}
+
 const useStyles = themed(({ colors }) => ({
   screen: { flex: 1, backgroundColor: colors.background },
   column: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   side: { paddingHorizontal: 16 },
-  plate: { alignItems: 'center', marginTop: 10, marginBottom: 4 },
+  art: { alignItems: 'center', marginTop: 10, marginBottom: 4 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginBottom: 6 },
   section: { marginLeft: 4, fontFamily: fonts.titleMedium, fontSize: 16, lineHeight: 21, color: colors.text },
   add: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingLeft: 12, paddingRight: 15, borderRadius: 18 },
   addText: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 18, color: colors.onColor },
+  check: { width: MIN_TOUCH, height: MIN_TOUCH, marginLeft: -6, marginRight: -8, alignItems: 'center', justifyContent: 'center' },
+  ring: { width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: colors.textSecondary, alignItems: 'center', justifyContent: 'center' },
   foot: { position: 'absolute', left: 0, right: 0, bottom: 0, width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 16, paddingTop: 10, backgroundColor: colors.background },
 }));

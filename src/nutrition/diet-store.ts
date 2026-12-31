@@ -8,7 +8,7 @@ import { list, num, remote, text, type Loaded, type Remote } from '@/profile/dat
 import { isDemo, useDemo } from '@/profile/demo';
 import { usePlan } from '@/profile/plan';
 import { useMyWeights } from '@/profile/weight-store';
-import { blankDiet, buildDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, sortMeals, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind } from './diet';
+import { blankDiet, buildDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind } from './diet';
 import { avoidOf, OWN, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
 
@@ -42,7 +42,7 @@ function toMeal(d: DocumentData): Meal | null {
   };
 }
 const toDiet = (d: DocumentData): Diet => ({
-  meals: sortMeals(list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS)),
+  meals: list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS),
   changes: (Array.isArray(d.changes) ? d.changes : []).filter((c): c is Change => CHANGES.some((x) => x.id === c)),
 });
 function toDay(d: DocumentData | undefined): Day {
@@ -141,11 +141,10 @@ export function useSavedDiet(uid: string | undefined): Remote<Diet | null> {
   return demo || !uid ? { status: 'ready', value: diet } : remote(state, uid);
 }
 
-/** Troca a dieta inteira: é um documento só, pequeno. */
+/** Troca a dieta inteira: é um documento só, pequeno. A ordem das refeições é a que a pessoa deu. */
 export function saveDiet(uid: string | undefined, diet: Diet) {
-  const next = { ...diet, meals: sortMeals(diet.meals) };
-  if (inMemory(uid)) return remember({ diet: next });
-  send(setDoc(dietDoc(uid), { ...next, updatedAt: serverTimestamp() }));
+  if (inMemory(uid)) return remember({ diet });
+  send(setDoc(dietDoc(uid), { ...diet, updatedAt: serverTimestamp() }));
 }
 
 /** A dieta e quem a come. Na primeira vez, quem tem plano ganha as opções prontas; quem não tem, as refeições dele em branco. */
@@ -190,8 +189,9 @@ export function addWater(uid: string | undefined, day: string, ml: number, now: 
 }
 
 /** Marca o que a pessoa comeu, com os valores de agora. `id` é o da refeição ou, fora delas, um novo. */
-export function eat(uid: string | undefined, day: string, id: string, meal: { name: string; items: Item[]; option?: string }) {
-  const eaten: Eaten = { ...meal, v: sumOf(meal.items).map((n) => Math.round(n * 10) / 10) as Values, at: Date.now() };
+export function eat(uid: string | undefined, day: string, id: string, meal: Pick<Eaten, 'name' | 'items' | 'option'> & { at?: number }) {
+  // Vazio, e não ausente: o que já estava gravado no lugar precisa sair.
+  const eaten: Eaten = { ...meal, option: meal.option ?? '', v: sumOf(meal.items).map((n) => Math.round(n * 10) / 10) as Values, at: meal.at ?? Date.now() };
   if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, eaten: { ...d.eaten, [id]: eaten } }));
   send(setDoc(dayDoc(uid, day), { eaten: { [id]: eaten }, updatedAt: serverTimestamp() }, { merge: true }));
 }
@@ -230,3 +230,6 @@ export function saveOwnFood(uid: string | undefined, id: string, food: OwnFood) 
   send(setDoc(foodsDoc(uid), { items: { [id]: food }, updatedAt: serverTimestamp() }, { merge: true }));
 }
 export const ownItem = (food: OwnFood, grams = 100): Item => ({ food: OWN, name: food.name, v: food.v, grams, unit: null });
+
+/** Troca o que está anotado em uma refeição do dia. Sem nada, ela volta a estar por comer. */
+export const setEaten = (uid: string | undefined, day: string, id: string, meal: Parameters<typeof eat>[3]) => (meal.items.length ? eat(uid, day, id, meal) : uneat(uid, day, id));

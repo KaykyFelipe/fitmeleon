@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { anotherOption, blankDiet, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, extrasOf, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
+import { anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
 import { allowed, avoidOf, foodOf, sumOf } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
 
@@ -87,7 +87,50 @@ test('a próxima refeição fica na frente, e a que já foi vai para trás', () 
   const day: Day = { water: 0, eaten: { [cafe.id]: { name: cafe.name, items: [], v: [300, 10, 40, 8, 3], at: 1 }, foto: { name: 'Prato', items: [], v: [500, 30, 50, 12, 4], at: 2 } } };
   assert.deepEqual(pileOf(meals, day).map((m) => m.kind), ['cafe', 'jantar', 'lanche', 'almoco']);
   assert.deepEqual(eatenSum(day), [800, 40, 90, 20, 7]);
-  assert.deepEqual(extrasOf(meals, day).map(([id]) => id), ['foto']);
+});
+
+test('a pessoa ordena a pilha, e a ordem dela vale mais que o horário', () => {
+  const { meals } = buildDiet(['cafe', 'almoco', 'lanche', 'jantar'], null, NONE);
+  const [cafe, almoco, lanche, jantar] = meals.map((m) => m.id) as [string, string, string, string];
+  const ate = (...ids: string[]): Day => ({ water: 0, eaten: Object.fromEntries(ids.map((id, at) => [id, { name: '', items: [], v: [1, 0, 0, 0, 0] as const, at }])) }) as unknown as Day;
+  const ids = (x: typeof meals) => x.map((m) => m.id);
+  assert.deepEqual(ids(arranged(meals, EMPTY_DAY, [jantar, cafe, almoco, lanche])), [lanche, almoco, cafe, jantar]);
+  // Sem mexer em nada, nada muda, nem com refeições já comidas.
+  assert.deepEqual(ids(arranged(meals, ate(cafe), ids(pileOf(meals, ate(cafe))))), ids(meals));
+  // A já comida guarda o lugar dela; as outras se arrumam em volta.
+  assert.deepEqual(ids(arranged(meals, ate(cafe), [cafe, lanche, jantar, almoco])), [cafe, almoco, jantar, lanche]);
+  // Uma refeição apagada em outro aparelho no meio do gesto: fica como estava.
+  assert.deepEqual(arranged(meals, EMPTY_DAY, [cafe, almoco]), meals);
+  const mine = arranged(meals, EMPTY_DAY, [jantar, cafe, almoco, lanche]);
+  assert.equal(pileOf(mine, EMPTY_DAY).at(-1)!.id, lanche);
+  assert.deepEqual(ids(rebuild({ meals: mine, changes: [] }, ['cafe'], null, NONE, ['barata']).meals), ids(mine));
+  assert.deepEqual(placed(meals, { ...meals[0]!, id: 'nova', time: '13:00' }).map((m) => m.id), [cafe, almoco, 'nova', lanche, jantar]);
+  assert.deepEqual(ids(placed(meals, { ...meals[0]!, time: '23:00' })), [almoco, lanche, jantar, cafe]);
+});
+
+test('dá para anotar só alguns alimentos da opção', () => {
+  const [rice, beans, egg] = [{ food: 'arroz-branco', grams: 100, unit: null }, { food: 'feijao-carioca', grams: 80, unit: null }, { food: 'ovo-cozido', grams: 50, unit: 0 }];
+  const option = [rice!, beans!, egg!, egg!];
+  const one = tick([], option, rice!);
+  assert.deepEqual(one, [rice]);
+  assert.ok(isTicked(one, rice!) && !isTicked(one, beans!));
+  assert.deepEqual(tick(one, option, rice!), []);
+  // O mesmo alimento duas vezes na opção: as duas porções entram e saem juntas.
+  assert.deepEqual(tick(one, option, egg!), [rice, egg, egg]);
+  // Mudou a quantidade depois de comer: marcar de novo troca, e não soma.
+  const more = { ...rice!, grams: 150 };
+  assert.deepEqual(tick(one, [more, beans!], more), [more]);
+});
+
+test('o que comeu aparece por refeição, com o que foi fora dela no fim', () => {
+  const { meals } = buildDiet(['cafe', 'almoco'], null, NONE);
+  const rice = { food: 'arroz-branco', grams: 100, unit: null };
+  const eaten = (name: string, items: (typeof rice)[], at: number) => ({ name, items, v: [items.length * 10, 0, 0, 0, 0] as [number, number, number, number, number], at });
+  const day: Day = { water: 0, eaten: { solto: eaten('Arroz branco', [rice], 1), outro: eaten('Arroz branco', [rice], 4), foto: eaten('Foto do prato', [rice, rice], 3), [meals[1]!.id]: eaten('Almoço', [rice, rice, rice], 2) } };
+  const log = logOf(meals, day);
+  assert.deepEqual(log.map((g) => [g.name, g.kcal, g.foods.length]), [['Almoço', 30, 3], ['Foto do prato', 20, 2], ['Fora das refeições', 20, 2]]);
+  assert.deepEqual(log[2]!.foods.map((f) => [f.entry, f.at]), [['solto', 0], ['outro', 0]]);
+  assert.deepEqual(logOf(meals, EMPTY_DAY), []);
 });
 
 test('o texto da opção junta os alimentos principais', () => {

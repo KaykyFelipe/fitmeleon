@@ -8,7 +8,7 @@ import { formatNumber } from '@/lib/format';
 import { optionText, type Option } from '@/nutrition/diet';
 import { sumOf } from '@/nutrition/foods';
 import { fonts } from '@/theme';
-import { Plate } from './art';
+import { Collage } from './art';
 import { INK } from './folder';
 
 /** O laranja de um cartão, do claro ao vivo. */
@@ -29,15 +29,15 @@ export function Fill() {
   );
 }
 
-/** Uma opção de refeição: o que tem, as calorias e o prato saindo pela direita. */
+/** Uma opção de refeição: o que tem, as calorias e a colagem dos alimentos. */
 export function OptionCard({ option, name, done = false, small = false, onPress }: { option: Option; name: string; done?: boolean; small?: boolean; onPress: () => void }) {
   const kcal = sumOf(option.items)[0];
-  const size = small ? 108 : 176;
+  const size = small ? 96 : 164;
   return (
     <Tap style={[styles.card, { height: small ? 100 : 176 }]} onPress={onPress} accessibilityLabel={`${name}: ${optionText(option.items)}. ${Math.round(kcal)} calorias${done ? '. Comida hoje' : ''}`}>
       <Fill />
-      <View style={[styles.plate, { right: small ? -14 : -30, top: (small ? 100 : 176) / 2 - size * 0.476 }]}>
-        <Plate items={option.items} size={size} />
+      <View style={[styles.art, { right: small ? 4 : 2, top: ((small ? 100 : 176) - size) / 2 }]}>
+        <Collage items={option.items} size={size} />
       </View>
       <View style={styles.words}>
         <View style={styles.line}>
@@ -60,8 +60,8 @@ export function OptionCard({ option, name, done = false, small = false, onPress 
 
 const styles = StyleSheet.create({
   card: { borderRadius: 22, borderCurve: 'continuous', overflow: 'hidden' },
-  plate: { position: 'absolute' },
-  words: { flex: 1, width: '60%', paddingVertical: 15, paddingLeft: 18 },
+  art: { position: 'absolute' },
+  words: { flex: 1, width: '57%', paddingVertical: 15, paddingLeft: 18 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 7 },
   name: { fontFamily: fonts.title, fontSize: 23, lineHeight: 28, letterSpacing: -0.4, color: INK },
   nameSmall: { fontSize: 18, lineHeight: 22 },

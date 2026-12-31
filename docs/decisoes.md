@@ -348,6 +348,18 @@
 | 31/12/2026 | A lista de vantagens do Plus e do PRO entra no app, com o que já existe separado do que está a caminho. Nada do que é grátis vira pago. | Cliente pediu e aprovou a lista; os itens e a separação foram proposta do desenvolvimento |
 | 31/12/2026 | A Política de Privacidade passa a citar a alimentação, a câmera e o envio da foto do prato a "provedores de inteligência artificial", sem o nome da empresa. O pedido de autorização, antes da primeira foto, continua dizendo o nome: a App Store exige dizer com clareza para onde o dado vai. Todo mundo aceita os textos de novo. | Cliente pediu a mudança e o texto sem o nome; manter o nome no pedido de autorização é proposta do desenvolvimento. Falta um advogado |
 | 31/12/2026 | A IA só fala de treino, alimentação, da rotina ligada a eles e do Fitmeleon. Nada de programação, relatórios ou outros assuntos, e nada de informação interna, como e-mail do dono e senha. | Cliente; as quatro travas no servidor e as frases com 188 e 192 são proposta do desenvolvimento |
+| 31/12/2026 | O pedido de autorização da foto do prato deixa de dizer o nome da empresa e passa a falar em "um provedor de inteligência artificial", como a Política. Muda a decisão anterior sobre esse pedido. A Apple pede que o app diga com quem divide dados pessoais: se a revisão da loja cobrar o nome, ele volta só nessa tela. | Cliente; o aviso sobre a Apple é do desenvolvimento |
+| 31/12/2026 | A foto tirada aparece na tela, com "Pode analisar?" na letra do camaleão, antes de ir para a IA. | Cliente |
+| 31/12/2026 | Só conta no mês a foto do prato que volta com comida. Erro, foto sem comida e desistência não gastam. | Cliente; o limite de 20 fotos sem comida por dia é proposta do desenvolvimento |
+| 31/12/2026 | As pastas de refeição têm as funções das fichas de treino: segurar, ordenar, deslizar para excluir. A ordem é a da pessoa, não a do horário. | Cliente |
+| 31/12/2026 | A entrada das pastas só anima na primeira vez que a aba Dieta abre, e o prato da opção deixa de pulsar. | Cliente |
+| 31/12/2026 | A Dieta mostra "O que comi", alimento por alimento, e dá para anotar só uma parte da refeição. | Cliente |
+| 31/12/2026 | Os desenhos dos alimentos saem. Entram fotos de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco. Só fotos em domínio público, CC0 ou CC BY, estas com crédito. | Cliente; a escolha das licenças é proposta do desenvolvimento |
+| 31/12/2026 | Condimentos e outros produtos embalados, como o pão de forma, aparecem na embalagem, e não soltos. As embalagens são feitas em 3D, só com o nome do produto: foto livre de frasco quase sempre tem marca, e o app não usa logo de outra empresa. | Cliente; fazer em 3D e sem marca é proposta do desenvolvimento |
+| 31/12/2026 | Escolhida a marca, aparece a embalagem de verdade dela. As fotos são do Open Food Facts, com licença CC BY-SA 3.0: os recortes seguem a mesma licença, e o crédito diz que as marcas são dos seus donos. Vão dentro do app, para ninguém de fora saber o que a pessoa come. | Cliente; a origem das fotos e o aviso são proposta do desenvolvimento. Falta um advogado olhar o uso das marcas |
+| 31/12/2026 | Na foto da marca aparece só o produto: inteiro, reto, de frente e de perto. Foto com alguém segurando, de longe, de lado ou com a embalagem cortada não entra; sem uma boa, fica a imagem comum. | Cliente |
+| 31/12/2026 | A marca é a que está escrita na embalagem, e não a empresa dona: Ninho e Moça, não Nestlé. | Cliente deu o exemplo do Ninho; a regra é proposta do desenvolvimento |
+| 31/12/2026 | Na Água, o teclado só abre quando a pessoa toca no campo, e o botão "Done" do iPhone sai. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

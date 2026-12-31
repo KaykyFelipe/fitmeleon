@@ -1,64 +1,52 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { ART } from '@/nutrition/art';
-import { onPlate } from '@/nutrition/diet';
+import { ART, PACKED } from '@/nutrition/art';
+import { BRAND_ART } from '@/nutrition/brand-art';
+import { inCollage } from '@/nutrition/diet';
 import { foodOfItem, isDrink, type Item } from '@/nutrition/foods';
-import { themed } from '@/theme';
 
-/** O desenho de um alimento, sem prato. */
-export const FoodArt = ({ art, size }: { art: string; size: number }) => <Image source={ART[art] ?? ART.prato} style={{ width: size, height: size }} contentFit="contain" aria-hidden />;
+/** A foto de um alimento, recortada como um adesivo. */
+export const FoodArt = ({ art, size }: { art: string; size: number }) => <Image source={ART[art] ?? BRAND_ART[art] ?? ART.prato} style={{ width: size, height: size }} contentFit="contain" aria-hidden />;
 
-/** O alimento em um pires redondo, nas listas. */
-export function FoodPic({ art, size = 46 }: { art: string; size?: number }) {
-  const styles = useStyles();
-  return (
-    <View style={[styles.dish, { width: size, height: size, borderRadius: size / 2 }]}>
-      <FoodArt art={art} size={size * 0.9} />
-    </View>
-  );
-}
-
-/** Lugar de cada alimento no prato, do maior para o menor: a distância do centro e o tamanho, em partes do prato. */
-const SPOTS: [x: number, y: number, size: number][][] = [
-  [[0, 0, 0.62]],
-  [[-0.17, -0.02, 0.48], [0.18, 0.04, 0.46]],
-  [[-0.16, -0.13, 0.44], [0.18, -0.08, 0.42], [0, 0.18, 0.42]],
-  [[-0.17, -0.14, 0.42], [0.16, -0.15, 0.4], [-0.13, 0.17, 0.39], [0.19, 0.14, 0.35]],
-  [[-0.18, -0.13, 0.4], [0.13, -0.19, 0.36], [-0.12, 0.19, 0.36], [0.22, 0.04, 0.32], [0.09, 0.22, 0.29]],
+/** Lugar de cada recorte na colagem, do alimento maior para o menor: a distância do centro e o tamanho, em partes da área, e o giro. */
+const SPOTS: [x: number, y: number, size: number, turn: number][][] = [
+  [[0, 0, 0.92, -3]],
+  [[-0.19, -0.08, 0.66, -6], [0.2, 0.12, 0.6, 5]],
+  [[-0.21, -0.16, 0.58, -6], [0.22, -0.1, 0.54, 6], [0, 0.22, 0.56, -3]],
+  [[-0.23, -0.18, 0.54, -6], [0.2, -0.2, 0.5, 6], [-0.17, 0.22, 0.5, 5], [0.24, 0.18, 0.48, -5]],
+  [[-0.25, -0.2, 0.5, -6], [0.15, -0.25, 0.46, 6], [-0.22, 0.2, 0.46, 5], [0.27, 0.05, 0.44, -5], [0.07, 0.27, 0.44, 7]],
 ];
 
-/** O prato montado com o que a opção tem. A bebida fica ao lado, quando há espaço. */
-export function Plate({ items, size, cup: withCup = false }: { items: Item[]; size: number; cup?: boolean }) {
-  const { plate, cup } = onPlate(items, isDrink);
-  // Só bebida: ela vai no lugar do prato.
-  const foods = plate.length || !cup ? plate : [];
+/** O que a opção tem, em uma colagem. */
+export function Collage({ items, size }: { items: Item[]; size: number }) {
+  const foods = inCollage(items, isDrink);
   const spots = SPOTS[Math.max(0, foods.length - 1)]!;
-  const middle = size * 0.476;
   return (
     <View style={{ width: size, height: size }} aria-hidden>
-      <Image source={ART.prato} style={StyleSheet.absoluteFill} contentFit="contain" />
-      {foods.map(({ item, food }, i) => {
-        const [x, y, z] = spots[i]!;
+      {foods.map((item, i) => {
+        const art = artOf(item);
+        const [x, y, z, turn] = spots[i]!;
         const wide = z * size;
         return (
-          <View key={`${item.food}${i}`} style={{ position: 'absolute', left: size / 2 + x * size - wide / 2, top: middle + y * size - wide / 2 }}>
-            <FoodArt art={food.art} size={wide} />
+          <View key={`${art}${i}`} style={{ position: 'absolute', left: size / 2 + x * size - wide / 2, top: size / 2 + y * size - wide / 2, transform: [{ rotate: `${turn}deg` }] }}>
+            <FoodArt art={art} size={wide} />
           </View>
         );
       })}
-      {cup && (withCup || !plate.length) && (
-        <View style={plate.length ? { position: 'absolute', left: -size * 0.13, top: -size * 0.05 } : { position: 'absolute', left: size * 0.28, top: middle - size * 0.22 }}>
-          <FoodArt art={`cima-${cup.food.art}`} size={size * 0.44} />
-        </View>
-      )}
     </View>
   );
 }
 
-/** Usado também no cadastro de alimento, que não tem desenho próprio. */
-export const artOf = (item: Item) => foodOfItem(item).art;
+/** Com a marca escolhida, a embalagem dela, quando existe a foto. */
+export const artOf = (item: Item) => {
+  const mine = `${item.food}|${item.brand}`;
+  return BRAND_ART[mine] ? mine : foodOfItem(item).art;
+};
 
-const useStyles = themed(({ colors, dark }) => ({
-  dish: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#eef1f3', borderWidth: dark ? 0 : 1, borderColor: colors.cardBorder, overflow: 'hidden' },
-}));
+const LOOSE: Record<string, string> = { pao: 'paof', paoI: 'paoa' };
+/** O alimento fora da embalagem, para contar as fatias. `null`: só faz sentido no pote. */
+export const looseArt = (item: Item): string | null => {
+  const { art } = foodOfItem(item);
+  return LOOSE[art] ?? (PACKED.has(art) ? null : art);
+};

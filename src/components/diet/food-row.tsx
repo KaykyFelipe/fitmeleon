@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 import { Pressable } from '@/components/pressable';
 import { formatNumber } from '@/lib/format';
 import { fonts, themed, useTheme } from '@/theme';
-import { FoodPic } from './art';
+import { FoodArt } from './art';
 
 type Props = {
   art: string;
@@ -15,19 +15,21 @@ type Props = {
   /** Aviso do que a pessoa evita. */
   warning?: string | null;
   kcal?: number;
-  /** No lugar da seta. */
+  /** No lugar da seta. `null`: nada. */
   end?: ReactNode;
+  /** Mais baixa, para listas longas. */
+  small?: boolean;
   onPress?: () => void;
   label?: string;
 };
 
 /** Um alimento em uma lista. */
-export function FoodRow({ art, name, note, warning, kcal, end, onPress, label }: Props) {
+export function FoodRow({ art, name, note, warning, kcal, end, small = false, onPress, label }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   return (
-    <Pressable style={({ pressed }) => [styles.row, pressed && styles.pressed]} onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={label ?? `${name}, ${note}${kcal === undefined ? '' : `, ${Math.round(kcal)} calorias`}${warning ? `. ${warning}` : ''}`}>
-      <FoodPic art={art} />
+    <Pressable style={({ pressed }) => [styles.row, small && styles.low, pressed && styles.pressed]} onPress={onPress} disabled={!onPress} accessibilityRole="button" accessibilityLabel={label ?? `${name}, ${note}${kcal === undefined ? '' : `, ${Math.round(kcal)} calorias`}${warning ? `. ${warning}` : ''}`}>
+      <FoodArt art={art} size={small ? 44 : 52} />
       <View style={styles.words}>
         <Text style={styles.name} numberOfLines={2} maxFontSizeMultiplier={1.3}>
           {name}
@@ -47,13 +49,14 @@ export function FoodRow({ art, name, note, warning, kcal, end, onPress, label }:
           <Text style={styles.unit}> kcal</Text>
         </Text>
       )}
-      {end ?? (onPress && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} style={styles.arrow} />)}
+      {end !== undefined ? end : (onPress && <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} style={styles.arrow} />)}
     </Pressable>
   );
 }
 
 const useStyles = themed(({ colors }) => ({
   row: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 16, paddingVertical: 7 },
+  low: { minHeight: 50, paddingVertical: 4 },
   pressed: { backgroundColor: colors.pressed },
   words: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 21, color: colors.text },

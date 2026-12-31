@@ -1,9 +1,11 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
+import Svg, { G, Path, Rect } from 'react-native-svg';
 
 import type { MealKind } from '@/nutrition/diet';
+import type { Item } from '@/nutrition/foods';
 import { fonts, useTheme } from '@/theme';
+import { artOf, FoodArt } from './art';
 
 /** A orelha tem a forma da refeição: xícara, tampa de prato, maçã, halter, garfo e faca ou lua. */
 const CUP = 'M8 26V9Q8 6 11 6H61Q64 6 64 9V10H74Q86 10 86 20V26H77V21Q77 18 72 18H64V26Z';
@@ -41,17 +43,24 @@ type Props = {
   /** Lugar na pilha: 0 é a da frente. */
   depth: number;
   side: 0 | 1 | 2;
+  /** O que ela comeu ou, antes disso, o que tem para comer: aparece na pasta. */
+  foods: Item[];
   /** Já comeu. */
   done: boolean;
   /** Espaço livre à direita do texto, para o botão da frente. */
   gap?: number;
 };
 
+/** A parte da pasta da frente em que a comida aparece, e o lugar de cada recorte: x, y, tamanho e giro. O botão fica por cima, no canto. */
+const COLLAGE = 150;
+const SPOTS: [number, number, number, number][] = [[-4, 26, 86, -7], [62, -8, 78, 8], [58, 48, 66, -4], [104, 24, 60, 10], [18, -6, 50, 12]];
+
 /** A pasta de uma refeição. */
-export function MealFolder({ name, kind, time, meta, width, height, depth, side, done, gap = 0 }: Props) {
+export function MealFolder({ name, kind, time, meta, foods, width, height, depth, side, done, gap = 0 }: Props) {
   const { shadow } = useTheme();
   const at = Math.min(depth, FACE.length - 1);
   const front = depth === 0;
+  const room = front && foods.length > 0 ? COLLAGE - 18 : gap;
   const ear = [18, (width - EAR_WIDTH) * 0.64, width - EAR_WIDTH - 18][side];
   return (
     <View style={{ width, height }}>
@@ -69,20 +78,31 @@ export function MealFolder({ name, kind, time, meta, width, height, depth, side,
       </Svg>
       <View style={[styles.front, { top: front ? 35 : 31, backgroundColor: FACE[at], boxShadow: `0 -2px 5px ${shadow(0.28)}, inset 0 1px 0 rgba(255, 255, 255, ${front ? 0.45 : 0.2})` }]}>
         {front && (
-          <Svg width={213} height={159} viewBox="-34 -10 188 140" style={styles.mark}>
-            <G stroke={INK} opacity={0.13} fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <Circle cx={60} cy={60} r={52} strokeWidth={11} />
-              <Circle cx={60} cy={60} r={30} strokeWidth={6} />
-              <Path d="M-22 8V40Q-22 52 -12 52T-2 40V8M-12 8V116" strokeWidth={7} />
-              <Path d="M134 116V6C122 12 120 40 122 64H134" strokeWidth={8} />
-            </G>
-          </Svg>
+          <View style={styles.collage} aria-hidden>
+            {foods.slice(0, SPOTS.length).map((item, i) => {
+              const [x, y, size, turn] = SPOTS[i]!;
+              return (
+                <View key={i} style={{ position: 'absolute', left: x, top: y, transform: [{ rotate: `${turn}deg` }] }}>
+                  <FoodArt art={artOf(item)} size={size} />
+                </View>
+              );
+            })}
+          </View>
         )}
-        <View style={[styles.line, { marginTop: front ? 18 : 7, marginRight: gap }]}>
+        <View style={[styles.line, { marginTop: front ? 18 : 7, marginRight: room }]}>
           <Text style={front ? styles.name : styles.peek} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             {name}
           </Text>
           {done && <MaterialCommunityIcons name="check-bold" size={front ? 19 : 15} color={INK} />}
+          {!front && (
+            <View style={styles.few} aria-hidden>
+              {foods.slice(0, 4).map((item, i) => (
+                <View key={i} style={i > 0 && styles.over}>
+                  <FoodArt art={artOf(item)} size={27} />
+                </View>
+              ))}
+            </View>
+          )}
           {!front && (
             <Text style={styles.time} maxFontSizeMultiplier={1.2}>
               {time}
@@ -90,7 +110,7 @@ export function MealFolder({ name, kind, time, meta, width, height, depth, side,
           )}
         </View>
         {front && (
-          <Text style={[styles.meta, { marginRight: gap }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+          <Text style={[styles.meta, { marginRight: room }]} numberOfLines={1} maxFontSizeMultiplier={1.2}>
             <Text style={styles.bold}>{time}</Text> · {meta}
           </Text>
         )}
@@ -102,11 +122,13 @@ export function MealFolder({ name, kind, time, meta, width, height, depth, side,
 const styles = StyleSheet.create({
   back: { position: 'absolute', left: 0, top: -ROOM },
   front: { position: 'absolute', left: 0, right: 0, bottom: 0, borderRadius: RADIUS, paddingHorizontal: 18, overflow: 'hidden' },
-  mark: { position: 'absolute', right: -14, top: -4 },
+  collage: { position: 'absolute', right: 0, top: 0, width: COLLAGE, height: '100%' },
+  few: { flexDirection: 'row', marginLeft: 'auto', marginVertical: -4 },
+  over: { marginLeft: -9 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, flexShrink: 1, color: INK },
   peek: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, flexShrink: 1, color: INK },
-  time: { marginLeft: 'auto', fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 18, color: INK, fontVariant: ['tabular-nums'] },
+  time: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 18, color: INK, fontVariant: ['tabular-nums'] },
   meta: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, marginTop: 4, color: INK },
   bold: { fontFamily: fonts.bodySemiBold, fontVariant: ['tabular-nums'] },
 });

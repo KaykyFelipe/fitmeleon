@@ -4,13 +4,13 @@ Gera `src/nutrition/food-list.ts` (os alimentos, com medidas e marcas) e `src/nu
 
 | Arquivo | O que é |
 |---|---|
-| `lista.txt` | Os alimentos do app: nome simples, de onde vêm os valores, medidas caseiras, desenho e o que contém |
+| `lista.txt` | Os alimentos do app: nome simples, de onde vêm os valores, medidas caseiras, foto e o que contém |
 | `marcas.txt` | Quais produtos de mercado entram em cada alimento |
 | `nomes-de-marcas.txt` | As marcas que aparecem na escolha, com o nome escrito certo |
 | `filtra-marcas.py` | Separa os produtos brasileiros do arquivo aberto do Open Food Facts |
 | `gerar.py` | Junta tudo |
 | `para-a-ia.mts` | Tira da tabela a lista curta do servidor da IA (`ponte/alimentos.json`) |
-| `desenhos/` | Os desenhos dos alimentos, em código (`comida.js`), e o que os transforma em imagem (`assa.cjs`) |
+| `fotos/` | De onde vem cada foto, com licença e autor (`fontes.json`), como cada uma é recortada (`receitas.txt`) e o que faz o adesivo (`fotos.py`) |
 
 ## Refazer
 
@@ -25,11 +25,45 @@ python3 gerar.py <pasta> v
 ```
 
 ```bash
-node desenhos/assa.cjs
+node para-a-ia.mts
+```
+
+## As fotos
+
+Só entram fotos em domínio público, CC0 ou CC BY. As CC BY ficam em Configurações → Créditos (`src/legal/credits.ts`). CC BY-SA só nas embalagens das marcas, que ficam separadas em `assets/food/marcas`. Alimentos parecidos dividem a mesma foto. O que se compra embalado usa a embalagem, feita em 3D por `embalagens.py`, sem marca.
+
+Precisa de `bpy` (o Blender para Python), `numpy`, `opencv-python-headless`, `pillow` e `onnxruntime`, e do modelo [BiRefNet lite](https://github.com/ZhengPeng7/BiRefNet) em ONNX (licença MIT). Rode em uma pasta fora do repositório.
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/fotos.py baixar
 ```
 
 ```bash
-node para-a-ia.mts
+python3 <repositório>/ferramentas/alimentos/fotos/fotos.py recortar <modelo.onnx>
+```
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/embalagens.py embalagens
+```
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/fotos.py montar
+```
+
+Para refazer só uma, passe o nome dela no fim de `montar`.
+
+As embalagens das marcas vêm do Open Food Facts. `marcas.json` diz o código de barras e a foto de cada uma, escolhidos à mão: só entra o produto inteiro, reto, de frente e sozinho. As de fundo branco saem por preenchimento; as outras, pelo [ISNet](https://github.com/xuebinqin/DIS) (Apache 2.0) ou pelo BiRefNet, os dois em ONNX. A embalagem torta é endireitada sozinha. Para acrescentar ou trocar uma marca, use a skill `embalagens`.
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/marcas.py baixar
+```
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/marcas.py recortar <isnet.onnx> <birefnet.onnx>
+```
+
+```bash
+python3 <repositório>/ferramentas/alimentos/fotos/marcas.py montar
 ```
 
 ## Cuidados

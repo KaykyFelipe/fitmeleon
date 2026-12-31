@@ -274,10 +274,11 @@ export function optionText(items: Item[]): string {
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} e ${all.at(-1)}` : (all[0] ?? 'Sem alimentos');
 }
 
-/** Um bebida vai ao lado do prato; o resto, nele, do maior para o menor. */
-export const onPlate = (items: Item[], isCup: (f: Food) => boolean) => {
-  const foods = items.map((i) => ({ item: i, food: foodOfItem(i) }));
-  return { plate: foods.filter((x) => !isCup(x.food)).sort((a, b) => b.item.grams - a.item.grams).slice(0, 5), cup: foods.find((x) => isCup(x.food)) };
+/** Os alimentos que cabem na colagem, do maior para o menor, e uma bebida no fim. */
+export const inCollage = (items: Item[], isCup: (f: Food) => boolean): Item[] => {
+  const foods = [...items].sort((a, b) => b.grams - a.grams);
+  const cup = foods.find((x) => isCup(foodOfItem(x)));
+  return [...foods.filter((x) => !isCup(foodOfItem(x))).slice(0, cup ? 4 : 5), ...(cup ? [cup] : [])];
 };
 
 // ---------- O dia ----------
@@ -289,15 +290,51 @@ export const EMPTY_DAY: Day = { water: 0, eaten: {} };
 export const MAX_WATER = 20_000;
 export const eatenSum = (day: Day) => Object.values(day.eaten).reduce<Values>((all, e) => all.map((n, i) => n + e.v[i]!) as Values, [0, 0, 0, 0, 0]);
 
-/** De trás para a frente na pilha de pastas: na frente a próxima, e as que ela já comeu lá atrás. */
+/** De trás para a frente na pilha de pastas: na frente a próxima, e as que ela já comeu lá atrás. A ordem é a que a pessoa deu. */
 export function pileOf(meals: Meal[], day: Day): Meal[] {
-  const sorted = [...meals].sort(byTime);
-  const done = sorted.filter((x) => day.eaten[x.id]);
-  const next = sorted.filter((x) => !day.eaten[x.id]);
-  return next.length ? [...done, ...next.reverse()] : done;
+  const next = meals.filter((x) => !day.eaten[x.id]);
+  return [...meals.filter((x) => day.eaten[x.id]), ...next.reverse()];
 }
-/** O que comeu fora das refeições da dieta, como uma foto do prato. */
-export const extrasOf = (meals: Meal[], day: Day) => Object.entries(day.eaten).filter(([id]) => !meals.some((x) => x.id === id)).sort((a, b) => a[1].at - b[1].at);
+/** As refeições na ordem em que a pessoa deixou a pilha (`ids` vem de trás para a frente). As já comidas só trocam de lugar entre elas. */
+export function arranged(meals: Meal[], day: Day, ids: string[]): Meal[] {
+  const pile = ids.flatMap((id) => meals.find((x) => x.id === id) ?? []);
+  if (pile.length !== meals.length) return meals;
+  const done = pile.filter((x) => day.eaten[x.id]);
+  const next = pile.filter((x) => !day.eaten[x.id]).reverse();
+  return meals.map((x) => (day.eaten[x.id] ? done : next).shift()!);
+}
+/** Põe uma refeição na altura do horário dela, sem mexer na ordem das outras. */
+export function placed(meals: Meal[], meal: Meal): Meal[] {
+  const rest = meals.filter((x) => x.id !== meal.id);
+  const at = rest.findIndex((x) => x.time > meal.time);
+  return at < 0 ? [...rest, meal] : [...rest.slice(0, at), meal, ...rest.slice(at)];
+}
+
+/** O mesmo alimento, ainda que em outra quantidade. */
+const sameFood = (a: Item, b: Item) => a.food === b.food && a.name === b.name;
+/** Marca ou desmarca só um alimento da opção. O que mudou de quantidade entra no lugar do antigo. */
+export function tick(eaten: Item[], option: Item[], item: Item): Item[] {
+  const rest = eaten.filter((i) => !sameFood(i, item));
+  return isTicked(eaten, item) ? rest : [...rest, ...option.filter((i) => sameFood(i, item))].slice(0, MAX_ITEMS);
+}
+/** Está no diário deste mesmo jeito. */
+export const isTicked = (eaten: Item[], item: Item) => eaten.some((i) => JSON.stringify(i) === JSON.stringify(item));
+
+export type Logged = { id: string; name: string; kcal: number; foods: { entry: string; at: number; item: Item }[] };
+/** O que a pessoa comeu no dia, para ler de uma vez: por refeição, na ordem da dieta, e no fim o que foi fora dela. */
+export function logOf(meals: Meal[], day: Day): Logged[] {
+  const group = (id: string, name: string, entries: [string, Eaten][]): Logged => ({
+    id, name, kcal: entries.reduce((sum, [, e]) => sum + e.v[0], 0), foods: entries.flatMap(([entry, e]) => e.items.map((item, at) => ({ entry, at, item }))),
+  });
+  const extras = Object.entries(day.eaten).filter(([id]) => !meals.some((x) => x.id === id)).sort((a, b) => a[1].at - b[1].at);
+  // Um alimento solto não vira um grupo só dele.
+  const loose = extras.filter(([, e]) => e.items.length === 1 && e.name === nameOf(e.items[0]!));
+  return [
+    ...meals.flatMap((x) => (day.eaten[x.id] ? [group(x.id, x.name, [[x.id, day.eaten[x.id]!]])] : [])),
+    ...extras.filter((x) => !loose.includes(x)).map(([id, e]) => group(id, e.name, [[id, e]])),
+    ...(loose.length ? [group('fora', 'Fora das refeições', loose)] : []),
+  ].filter((g) => g.foods.length > 0);
+}
 
 export const sortMeals = (meals: Meal[]) => [...meals].sort(byTime);
 export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
@@ -338,13 +375,16 @@ export function rebuild(diet: Diet, usual: MealKind[], goals: Goals, avoid: Avoi
   });
   // Duas refeições do mesmo tipo: a segunda fica como está.
   const twins = diet.meals.filter((x) => !used.has(x.id) && meals.some((y) => y.kind === x.kind));
-  return { meals: sortMeals([...meals, ...twins]).slice(0, MAX_MEALS), changes };
+  // A ordem que a pessoa deu fica. Só o que é novo entra pela hora.
+  const all = [...meals, ...twins];
+  const kept = diet.meals.flatMap((x) => all.find((y) => y.id === x.id) ?? []);
+  return { meals: all.filter((x) => !kept.includes(x)).reduce(placed, kept).slice(0, MAX_MEALS), changes };
 }
 
 /** "no almoço", "na ceia" ou, em uma refeição com outro nome, "em Marmita". */
 export const inMeal = (meal: Meal) => (meal.name === MEAL_KINDS[meal.kind].name ? `${meal.kind === 'ceia' ? 'na' : 'no'} ${meal.name.toLowerCase()}` : `em ${meal.name}`);
 /** A refeição da vez: a primeira que ainda não foi comida. */
-export const nextMeal = (meals: Meal[], day: Day) => sortMeals(meals).find((x) => !day.eaten[x.id]);
+export const nextMeal = (meals: Meal[], day: Day) => meals.find((x) => !day.eaten[x.id]);
 
 /** O que o Leon diz em cima dos círculos. Curto, para caber ao lado dele. */
 export function leonSays(meals: Meal[], day: Day, goals: Goals, waterGoal: number | null, hour: number, today: boolean): string {

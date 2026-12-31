@@ -121,3 +121,7 @@ test('toda alergia e restrição do cadastro tira algum alimento: nenhuma passa 
   for (const { value } of RESTRICTIONS) assert.ok(avoidOf('', [value], []).size > 0, `restrição ${value}`);
   for (const { value } of DIET_STYLES) if (/vege|vega|pesc/.test(value)) assert.ok(avoidOf(value, [], []).size > 0, `estilo ${value}`);
 });
+
+test('buscar a marca que também é apelido do alimento já traz a marca', () => {
+  assert.equal(searchFoods('ninho').find((h) => h.food.id === 'leite-em-po')?.brand, 'Ninho');
+});

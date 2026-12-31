@@ -16,6 +16,8 @@ const CHECK_MS = 10 * 60_000;
 const MAX_TOKENS = 8000;
 /** Quantas fotos são analisadas ao mesmo tempo. */
 const PHOTOS_AT_ONCE = 4;
+/** Fotos sem resultado que uma pessoa pode mandar em um dia. */
+const MOST_MISSES = 20;
 
 async function main() {
   const { db, uid } = await enter();
@@ -92,8 +94,20 @@ async function main() {
   /** `null` com a IA de pé; senão, por que ela não responde. */
   const down = (family: Settings['photo']['model']): Fail | null => (state.key === 'sem-chave' || state.key === 'recusada' ? state.key : models[family] ? null : state.key === 'ok' ? 'modelo' : 'fora-do-ar');
 
-  /** Uma foto do prato. As regras do banco já conferiram o plano e a autorização; aqui entram o limite do mês e a foto em si. */
-  async function plate(who: string, asked: DocumentData) {
+  /** Fotos que não deram em nada, por pessoa, no dia. Elas não contam no mês, mas custam: depois de muitas, só amanhã. */
+  let misses = { day: '', of: new Map<string, number>() };
+  const missesOf = (who: string) => {
+    const day = new Date().toISOString().slice(0, 10);
+    if (misses.day !== day) misses = { day, of: new Map() };
+    return misses.of.get(who) ?? 0;
+  };
+  const miss = (who: string) => misses.of.set(who, missesOf(who) + 1);
+
+  /**
+   * Uma foto do prato. As regras do banco já conferiram o plano e a autorização; aqui entram o limite do mês e a foto em si. Só conta a foto
+   * que voltou com comida: erro, foto sem comida e desistência não gastam. `waiting` diz se a pessoa ainda espera por esta.
+   */
+  async function plate(who: string, asked: DocumentData, waiting: () => boolean) {
     const reply = (more: object) => setDoc(doc(db, 'plateAnswers', who), { id: asked.id, foods: [], doubts: [], note: '', sure: '', fail: '', ...more, at: serverTimestamp() });
     const { model: family, effort } = settings!.photo;
     const limit = asked.plan === 'owner' ? MOST.photos : asked.plan === 'pro' ? settings!.photosPro : settings!.photosPlus;
@@ -106,15 +120,18 @@ async function main() {
     if (used >= limit) return Promise.all([count(used), reply({ fail: 'limite' })]);
     const fail = down(family);
     if (fail) return reply({ fail });
-    // Conta antes de perguntar: pedir de novo no meio não ganha uma foto a mais. Se a culpa for nossa, ela volta.
-    await count(used + 1);
+    if (missesOf(who) >= MOST_MISSES) return reply({ fail: 'cheia' });
     const said = await pay({ model: { id: models[family]!.id, family }, effort, system: PLATE_SYSTEM, prompt: PROMPT, maxTokens: MAX_TOKENS, image: Buffer.from(image).toString('base64'), schema: SCHEMA });
     const seen = 'text' in said ? plateOf(said.text) : null;
-    if (!seen) {
-      await count(used);
-      return reply({ fail: 'fail' in said ? said.fail : 'erro' });
+    if (!seen) return reply({ fail: 'fail' in said ? said.fail : 'erro' });
+    // Quem desistiu não recebe a resposta, e por isso também não gasta a foto.
+    if (!waiting()) return void miss(who);
+    if (!seen.foods.length) {
+      miss(who);
+      return reply({ fail: 'sem-comida' });
     }
-    return reply(seen.foods.length ? seen : { fail: 'sem-comida' });
+    await count(used + 1);
+    return reply(seen);
   }
 
   await check();
@@ -135,10 +152,9 @@ async function main() {
       if (Date.now() - (t.at?.toMillis?.() ?? 0) > TEST_MS) return;
       line = line.then(() => answer(t)).catch(stop);
     }, (e) => void stop(e));
-    // As fotos correm em paralelo, em poucas filas. O teto de gasto vale para todas: `pay` reserva antes de perguntar.
+    // As fotos correm em paralelo, em poucas filas. As de uma pessoa vão sempre na mesma, uma depois da outra: é o que faz o limite do mês valer. O teto de gasto vale para todas: `pay` reserva antes de perguntar.
     const lines = Array.from({ length: PHOTOS_AT_ONCE }, () => Promise.resolve());
     const seen = new Map<string, string>();
-    let turn = 0;
     onSnapshot(collection(db, 'plates'), { includeMetadataChanges: true }, (all) => {
       if (all.metadata.fromCache) return;
       for (const { type, doc: found } of all.docChanges()) {
@@ -146,11 +162,11 @@ async function main() {
         if (type === 'removed') { seen.delete(found.id); continue; }
         if (!asked.at || seen.get(found.id) === asked.id) continue;
         seen.set(found.id, String(asked.id));
-        const slot = turn++ % PHOTOS_AT_ONCE;
+        const slot = [...found.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 0) % PHOTOS_AT_ONCE;
         lines[slot] = lines[slot]!.then(async () => {
           // A pessoa pode ter pedido outra enquanto esta esperava.
           if (seen.get(found.id) !== asked.id) return;
-          if (Date.now() - asked.at.toMillis() < PLATE_MS) await plate(found.id, asked);
+          if (Date.now() - asked.at.toMillis() < PLATE_MS) await plate(found.id, asked, () => seen.get(found.id) === asked.id);
           // A foto não fica: respondida ou velha demais, ela sai.
           if (seen.get(found.id) === asked.id) await deleteDoc(found.ref);
         }).catch((e) => console.error('Foto sem resposta:', String((e as { code?: unknown })?.code ?? e)));

@@ -153,7 +153,10 @@ let index: Indexed[] | undefined;
 const indexed = () =>
   (index ??= FOODS.map((food) => {
     const name = plain(food.name);
-    return { food, name, words: name.split(' '), also: plain(food.also ?? ''), brands: (food.brands ?? []).map(([b]) => plain(b)) };
+    const brands = (food.brands ?? []).map(([b]) => plain(b));
+    // "Ninho" é outro nome do leite em pó e também marca dele: vale a marca, que traz a embalagem e os valores dela.
+    const also = plain(food.also ?? '').split(' ').filter((w) => !brands.includes(w)).join(' ');
+    return { food, name, words: name.split(' '), also, brands };
   }));
 
 export type Hit = { food: Food; brand?: string };
