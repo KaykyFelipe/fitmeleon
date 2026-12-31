@@ -96,6 +96,11 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="ranking" options={{ fullScreenGestureEnabled: false }} />
         <Stack.Screen name="exercicio/[id]" />
         <Stack.Screen name="peso" />
+        <Stack.Screen name="refeicao/[id]" />
+        <Stack.Screen name="opcao/[id]" />
+        <Stack.Screen name="alimentos" />
+        <Stack.Screen name="mudar-dieta" />
+        <Stack.Screen name="escanear" options={{ animation: 'fade', gestureEnabled: false }} />
         {/* O gesto de voltar do iPhone jogaria fora o texto sem perguntar. */}
         <Stack.Screen name="novo-post" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
         <Stack.Screen name="editar-midia" options={{ animation: 'fade', gestureEnabled: false }} />

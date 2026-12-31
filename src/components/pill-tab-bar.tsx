@@ -45,8 +45,8 @@ export function useBarTop(): number {
   return LIQUID ? Math.max(bottom, LIQUID_TOP) : margin + TAB_BAR_HEIGHT;
 }
 
-/** Sem o botão de Novo post: em Treinos ele disputaria com começar o treino; na Evolução, cobriria os números. */
-export const NO_POST = ['treinos', 'evolucao'];
+/** Sem o botão de Novo post: em Treinos ele disputaria com começar o treino; na Dieta e na Evolução, cobriria os números. */
+export const NO_POST = ['treinos', 'dieta', 'evolucao'];
 
 /** Espaço que o conteúdo das telas deve deixar livre embaixo para a barra, o treino minimizado e o botão não cobrirem nada. */
 export function useTabBarSpace(withPost = true): number {

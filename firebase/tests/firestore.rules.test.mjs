@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { PROBE } from '../../painel/limites.ts';
-import { collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
+import { Bytes, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
 
@@ -287,6 +287,35 @@ describe('dados privados', () => {
     await assertFails(updateDoc(mine, { weightKg: 5 }));
     await assertFails(updateDoc(mine, { weightKg: '70' }));
     await assertSucceeds(deleteDoc(mine));
+  });
+  test('refeições e alimentos próprios: só o dono lê e grava, com tamanho razoável', async () => {
+    const meal = { id: 'm1', kind: 'almoco', name: 'Almoço', time: '12:30', options: [{ id: 'o1', items: [{ food: 'arroz-branco', grams: 150, unit: null }] }] };
+    const diet = doc(db('ana'), 'users/ana/private/diet');
+    await assertSucceeds(setDoc(diet, { meals: [meal], changes: [], updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(diet, { meals: Array(11).fill(meal), changes: [], updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(diet, { meals: [meal], changes: [], outra: 1 }));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/private/diet')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/private/diet'), { meals: [], changes: [] }));
+    const foods = doc(db('ana'), 'users/ana/private/foods');
+    await assertSucceeds(setDoc(foods, { items: { 7890000000001: { name: 'Bolo da vó', v: [300, 5, 50, 9, 1] } }, updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(foods, { items: 'muitos' }));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/private/foods')));
+  });
+  test('diário do dia: só o dono lê, grava e apaga, com água em um limite', async () => {
+    const day = doc(db('ana'), 'users/ana/diary/2026-12-31');
+    const eaten = { m1: { name: 'Almoço', items: [], v: [500, 30, 60, 12, 8], at: 1 } };
+    await assertSucceeds(setDoc(day, { water: increment(250), updatedAt: serverTimestamp() }, { merge: true }));
+    await assertSucceeds(setDoc(day, { eaten, updatedAt: serverTimestamp() }, { merge: true }));
+    await assertSucceeds(updateDoc(day, { 'eaten.m1': deleteField() }));
+    await assertFails(updateDoc(day, { water: -1 }));
+    await assertFails(updateDoc(day, { water: 20001 }));
+    await assertFails(updateDoc(day, { nota: 'oi' }));
+    await assertFails(setDoc(doc(db('ana'), 'users/ana/diary/hoje'), { water: 1 }));
+    await assertFails(getDoc(doc(db('bia'), 'users/ana/diary/2026-12-31')));
+    await assertFails(getDocs(collection(db('bia'), 'users/ana/diary')));
+    await assertFails(setDoc(doc(db('bia'), 'users/ana/diary/2026-12-31'), { water: 1 }));
+    await assertSucceeds(getDocs(collection(db('ana'), 'users/ana/diary')));
+    await assertSucceeds(deleteDoc(day));
   });
   test('ninguém grava sequência nem medalhas pelo app', async () => {
     await assertFails(setDoc(doc(db('ana'), 'users/ana/stats/current'), { streakWeeks: 99 }));
@@ -949,5 +978,66 @@ describe('painel dos donos', () => {
     await assertFails(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
     await assertSucceeds(deleteDoc(doc(db('ana'), 'users/ana')));
     await assertSucceeds(deleteDoc(doc(db('ana'), 'subscriptions/ana')));
+  });
+});
+
+describe('foto do prato', () => {
+  const photo = (change = {}) => ({ id: 'f1', image: Bytes.fromUint8Array(new Uint8Array([255, 216, 255])), plan: 'plus', consent: 'c1', at: serverTimestamp(), ...change });
+  const ask = (uid, data, as = uid) => setDoc(doc(db(as), `plates/${uid}`), data);
+  const later = () => Timestamp.fromMillis(Date.now() + 86_400_000);
+  const ready = (change = {}) =>
+    seed(async (s) => {
+      await setDoc(doc(s, 'users/ana'), profile());
+      await setDoc(doc(s, 'subscriptions/ana'), { plan: 'plus', until: later(), ...change });
+      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'foto_ia', textVersion: '1', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'foto_ia', textVersion: '1', withdrawnAt: Timestamp.now() });
+      await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'saude', textVersion: '1', withdrawnAt: null });
+      await setDoc(doc(s, 'panel/bridge'), { uid: 'vps' });
+    });
+  test('só pede quem tem o plano em dia e autorizou', async () => {
+    await ready();
+    await assertSucceeds(ask('ana', photo()));
+    await assertFails(ask('ana', photo({ plan: 'pro' })));
+    await assertFails(ask('ana', photo({ plan: 'owner' })));
+    await assertFails(ask('ana', photo({ consent: 'c2' })));
+    await assertFails(ask('ana', photo({ consent: 'c3' })));
+    await assertFails(ask('ana', photo({ consent: 'nao-existe' })));
+    await assertFails(ask('ana', photo({ outra: 1 })));
+    await assertFails(ask('ana', photo({ image: 'texto' })));
+    await assertFails(ask('ana', photo({ image: Bytes.fromUint8Array(new Uint8Array(700_001)) })));
+    await assertFails(ask('ana', photo(), 'bia'));
+    await assertFails(ask('bia', photo()));
+    await ready({ until: Timestamp.fromMillis(Date.now() - 1000) });
+    await assertFails(ask('ana', photo()));
+    await ready({ until: null });
+    await assertSucceeds(ask('ana', photo()));
+    await seed((s) => setDoc(doc(s, 'owners/ana'), {}));
+    await assertSucceeds(ask('ana', photo({ plan: 'owner' })));
+  });
+  test('a foto e a resposta são da pessoa e do servidor da IA, e de mais ninguém', async () => {
+    await ready();
+    await ask('ana', photo());
+    await assertSucceeds(getDocs(collection(db('vps'), 'plates')));
+    await assertFails(getDocs(collection(db('ana'), 'plates')));
+    await assertFails(getDoc(doc(db('bia'), 'plates/ana')));
+    const answer = { id: 'f1', foods: [{ food: 'arroz-branco', grams: 150, low: 120, high: 190 }], doubts: [], note: '', sure: 'media', fail: '', at: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('vps'), 'plateAnswers/ana'), answer));
+    await assertFails(setDoc(doc(db('ana'), 'plateAnswers/ana'), answer));
+    await assertFails(setDoc(doc(db('vps'), 'plateAnswers/ana'), { ...answer, sure: 'total' }));
+    await assertSucceeds(getDoc(doc(db('ana'), 'plateAnswers/ana')));
+    await assertFails(getDoc(doc(db('bia'), 'plateAnswers/ana')));
+    await assertSucceeds(deleteDoc(doc(db('vps'), 'plates/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'plateAnswers/ana')));
+  });
+  test('ninguém mexe na própria conta de fotos, e ela só sai depois do perfil', async () => {
+    await ready();
+    const use = { month: '2026-12', used: 3, limit: 20, at: serverTimestamp() };
+    await assertSucceeds(setDoc(doc(db('vps'), 'plateUse/ana'), use));
+    await assertSucceeds(getDoc(doc(db('ana'), 'plateUse/ana')));
+    await assertFails(getDoc(doc(db('bia'), 'plateUse/ana')));
+    await assertFails(setDoc(doc(db('ana'), 'plateUse/ana'), { ...use, used: 0 }));
+    await assertFails(deleteDoc(doc(db('ana'), 'plateUse/ana')));
+    await seed((s) => deleteDoc(doc(s, 'users/ana')));
+    await assertSucceeds(deleteDoc(doc(db('ana'), 'plateUse/ana')));
   });
 });

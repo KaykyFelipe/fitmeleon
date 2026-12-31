@@ -3,6 +3,6 @@ FROM node:24-bookworm-slim
 WORKDIR /ponte
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && mkdir /ajustes /estado && chown node:node /ajustes /estado
-COPY cli.ts conta.ts ponte.ts ia.ts claude.ts servidor.ts ./
+COPY cli.ts conta.ts ponte.ts ia.ts claude.ts guarda.ts prato.ts alimentos.json servidor.ts ./
 USER node
 CMD ["node", "ponte.ts"]

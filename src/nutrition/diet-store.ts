@@ -1,0 +1,232 @@
+import { deleteField, doc, increment, onSnapshot, serverTimestamp, setDoc, updateDoc, type DocumentData } from 'firebase/firestore';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+
+import { notify } from '@/components/toast';
+import { firebase, isFirebaseConfigured } from '@/lib/firebase';
+import { EMPTY_ANSWERS, type Answers } from '@/onboarding/flow';
+import { list, num, remote, text, type Loaded, type Remote } from '@/profile/data';
+import { isDemo, useDemo } from '@/profile/demo';
+import { usePlan } from '@/profile/plan';
+import { useMyWeights } from '@/profile/weight-store';
+import { blankDiet, buildDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, sortMeals, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind } from './diet';
+import { avoidOf, OWN, sumOf, type Avoid, type Item, type Values } from './foods';
+import { needsFromAnswers } from './needs';
+
+/**
+ * A dieta mora em users/{uid}/private/diet, e o que a pessoa comeu e bebeu, em users/{uid}/diary/{aaaa-mm-dd}. Só ela lê.
+ * As telas mudam na hora: o Firestore guarda no aparelho e sobe quando dá.
+ */
+const dietDoc = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'diet');
+const foodsDoc = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'foods');
+const dayDoc = (uid: string, day: string) => doc(firebase().db, 'users', uid, 'diary', day);
+
+const failed = () => notify('Não deu para salvar. Confira a internet.', { bad: true });
+const send = (work: Promise<void>) => void work.catch(failed);
+
+// ---------- Ler do banco ----------
+
+const toValues = (v: unknown): Values | undefined => (Array.isArray(v) && v.length === 5 && v.every((n) => typeof n === 'number' && Number.isFinite(n) && n >= 0) ? (v as Values) : undefined);
+export function toItem(d: DocumentData): Item | null {
+  const grams = num(d.grams);
+  const v = toValues(d.v);
+  if (!text(d.food) || grams === null || grams <= 0 || (d.food === OWN && !v)) return null;
+  return { food: text(d.food), grams, unit: num(d.unit), ...(text(d.brand) && { brand: text(d.brand) }), ...(v && { v }), ...(text(d.name) && { name: text(d.name) }) };
+}
+const toItems = (v: unknown) => list(v).map(toItem).filter((i): i is Item => i !== null).slice(0, MAX_ITEMS);
+
+function toMeal(d: DocumentData): Meal | null {
+  if (!text(d.id) || !isKind(d.kind)) return null;
+  return {
+    id: text(d.id), kind: d.kind, name: text(d.name) || MEAL_KINDS[d.kind].name, time: isTime(d.time) ? d.time : MEAL_KINDS[d.kind].time,
+    options: list(d.options).filter((o) => text(o.id)).slice(0, MAX_OPTIONS).map((o) => ({ id: text(o.id), items: toItems(o.items) })),
+  };
+}
+const toDiet = (d: DocumentData): Diet => ({
+  meals: sortMeals(list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS)),
+  changes: (Array.isArray(d.changes) ? d.changes : []).filter((c): c is Change => CHANGES.some((x) => x.id === c)),
+});
+function toDay(d: DocumentData | undefined): Day {
+  const eaten: Record<string, Eaten> = {};
+  for (const [id, e] of Object.entries((d?.eaten ?? {}) as Record<string, DocumentData>)) {
+    const v = toValues(e?.v);
+    if (v) eaten[id] = { name: text(e.name), items: toItems(e.items), v, at: num(e.at) ?? 0, ...(text(e.option) && { option: text(e.option) }) };
+  }
+  return { water: num(d?.water) ?? 0, eaten };
+}
+
+// ---------- Exemplo ----------
+
+/** No desenvolvimento, com os dados de exemplo ligados, tudo fica só na memória. */
+type Memory = { diet: Diet | null; days: Record<string, Day>; foods: Record<string, OwnFood> };
+let memory: Memory = { diet: null, days: {}, foods: {} };
+const listeners = new Set<() => void>();
+const remember = (next: Partial<Memory>) => {
+  memory = { ...memory, ...next };
+  listeners.forEach((l) => l());
+};
+const useMemory = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => memory,
+    () => memory,
+  );
+const inMemory = (uid: string | undefined): uid is undefined => isDemo() || !uid || !isFirebaseConfigured;
+
+// ---------- Quem é a pessoa ----------
+
+export type Eater = { kinds: MealKind[]; goals: Goals; waterMl: number | null; avoid: Avoid };
+/** Os números de exemplo são os mesmos do vídeo aprovado: não vêm de ninguém. */
+const DEMO_ANSWERS: Answers = {
+  ...EMPTY_ANSWERS, bodyConsent: true, sex: 'masculino', birth: { day: 12, month: 4, year: 2000 }, heightCm: 176, weightKg: 78, goal: 'recomposicao', modalities: ['gym'], days: [0, 1, 3, 4], minutes: 60, activity: 'misto',
+  meals: ['cafe', 'almoco', 'lanche', 'jantar'],
+};
+function eaterFrom(a: Answers): Eater {
+  const needs = needsFromAnswers(a, new Date());
+  return {
+    kinds: a.meals.filter(isKind), avoid: avoidOf(a.dietStyle, a.restrictions, a.allergies), waterMl: needs?.waterMl ?? null,
+    goals: needs && { kcal: needs.kcal, proteinG: needs.proteinG, carbsG: needs.carbsG, fatG: needs.fatG },
+  };
+}
+
+const words = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+/** Sem altura e peso não há metas: as opções vêm na porção comum. */
+const toAnswersOf = (g: DocumentData, b: DocumentData) =>
+  ({
+    ...EMPTY_ANSWERS, ...g, ...b, meals: words(g.meals), restrictions: words(g.restrictions), modalities: words(g.modalities), allergies: words(b.allergies),
+    birth: num(g.birth?.year) ? g.birth : EMPTY_ANSWERS.birth, bodyConsent: num(b.heightCm) !== null && num(b.weightKg) !== null,
+  }) as Answers;
+
+/** As respostas do cadastro com o peso mais novo. É daqui que saem as metas, pela mesma conta das outras telas. */
+export function useEater(uid: string | undefined): Remote<Eater> {
+  const demo = useDemo();
+  const [general, setGeneral] = useState<Loaded<DocumentData> | null>(null);
+  const [body, setBody] = useState<Loaded<DocumentData> | null>(null);
+  const weights = useMyWeights(uid);
+  useEffect(() => {
+    if (!uid) return;
+    // Ao vivo: mudar o objetivo ou a altura em Meus dados muda as metas aqui.
+    const stops = ([['onboarding', setGeneral], ['body', setBody]] as const).map(([id, set]) =>
+      onSnapshot(doc(firebase().db, 'users', uid, 'private', id), (snap) => set({ uid, value: snap.data() ?? {} }), () => set({ uid, error: true })),
+    );
+    return () => stops.forEach((stop) => stop());
+  }, [uid]);
+  const latest = weights.status === 'ready' ? weights.value?.entries.at(-1)?.weightKg : undefined;
+  const [g, b] = [remote(general, uid), remote(body, uid)];
+  const answers = useMemo(() => (demo ? DEMO_ANSWERS : g.status === 'ready' && b.status === 'ready' ? toAnswersOf(g.value, b.value) : null), [demo, g, b]);
+  const eater = useMemo(() => answers && eaterFrom(!demo && latest ? { ...answers, weightKg: latest } : answers), [answers, demo, latest]);
+  if (eater) return { status: 'ready', value: eater };
+  return g.status === 'error' || b.status === 'error' ? { status: 'error' } : { status: 'loading' };
+}
+
+// ---------- Dieta ----------
+
+/** A dieta da pessoa. `null`: ela ainda não tem uma. */
+export function useSavedDiet(uid: string | undefined): Remote<Diet | null> {
+  const demo = useDemo();
+  const { diet } = useMemory();
+  const [state, setState] = useState<Loaded<Diet | null> | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(
+      dietDoc(uid),
+      { includeMetadataChanges: true },
+      // Sem internet, "não existe" pode ser só falta de cópia no aparelho.
+      (snap) => setState(!snap.exists() && snap.metadata.fromCache ? { uid, error: true } : { uid, value: snap.exists() ? toDiet(snap.data()) : null }),
+      () => setState({ uid, error: true }),
+    );
+  }, [uid]);
+  return demo || !uid ? { status: 'ready', value: diet } : remote(state, uid);
+}
+
+/** Troca a dieta inteira: é um documento só, pequeno. */
+export function saveDiet(uid: string | undefined, diet: Diet) {
+  const next = { ...diet, meals: sortMeals(diet.meals) };
+  if (inMemory(uid)) return remember({ diet: next });
+  send(setDoc(dietDoc(uid), { ...next, updatedAt: serverTimestamp() }));
+}
+
+/** A dieta e quem a come. Na primeira vez, quem tem plano ganha as opções prontas; quem não tem, as refeições dele em branco. */
+export function useDiet(uid: string | undefined): { diet: Remote<Diet>; eater: Remote<Eater> } {
+  const saved = useSavedDiet(uid);
+  const eater = useEater(uid);
+  const plan = usePlan(uid);
+  const born = useRef(false);
+  const missing = saved.status === 'ready' && saved.value === null;
+  const who = eater.status === 'ready' ? eater.value : null;
+  useEffect(() => {
+    if (!missing || !who || plan === undefined || born.current) return;
+    born.current = true;
+    saveDiet(uid, plan ? buildDiet(who.kinds, who.goals, who.avoid) : blankDiet(who.kinds));
+  }, [missing, plan, uid, who]);
+  const diet: Remote<Diet> = saved.status !== 'ready' ? saved : saved.value ? { status: 'ready', value: saved.value } : eater.status === 'error' ? { status: 'error' } : { status: 'loading' };
+  return { diet, eater };
+}
+
+// ---------- O dia ----------
+
+export function useDiary(uid: string | undefined, day: string): Remote<Day> {
+  const demo = useDemo();
+  const { days } = useMemory();
+  const key = `${uid} ${day}`;
+  const [state, setState] = useState<Loaded<Day> | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(dayDoc(uid, day), (snap) => setState({ uid: key, value: toDay(snap.data()) }), () => setState({ uid: key, error: true }));
+  }, [day, key, uid]);
+  return demo || !uid ? { status: 'ready', value: days[day] ?? EMPTY_DAY } : remote(state, key);
+}
+
+const changeDay = (day: string, change: (d: Day) => Day) => remember({ days: { ...memory.days, [day]: change(memory.days[day] ?? EMPTY_DAY) } });
+
+/** `now` é quanto já havia: o total não passa do limite nem fica negativo. */
+export function addWater(uid: string | undefined, day: string, ml: number, now: number) {
+  const by = Math.round(Math.min(MAX_WATER - now, Math.max(-now, ml)));
+  if (by === 0) return;
+  if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, water: d.water + by }));
+  send(setDoc(dayDoc(uid, day), { water: increment(by), updatedAt: serverTimestamp() }, { merge: true }));
+}
+
+/** Marca o que a pessoa comeu, com os valores de agora. `id` é o da refeição ou, fora delas, um novo. */
+export function eat(uid: string | undefined, day: string, id: string, meal: { name: string; items: Item[]; option?: string }) {
+  const eaten: Eaten = { ...meal, v: sumOf(meal.items).map((n) => Math.round(n * 10) / 10) as Values, at: Date.now() };
+  if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, eaten: { ...d.eaten, [id]: eaten } }));
+  send(setDoc(dayDoc(uid, day), { eaten: { [id]: eaten }, updatedAt: serverTimestamp() }, { merge: true }));
+}
+export function uneat(uid: string | undefined, day: string, id: string) {
+  if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, eaten: Object.fromEntries(Object.entries(d.eaten).filter(([k]) => k !== id)) }));
+  send(updateDoc(dayDoc(uid, day), { [`eaten.${id}`]: deleteField(), updatedAt: serverTimestamp() }));
+}
+
+// ---------- Alimentos da pessoa ----------
+
+/** O que ela cadastrou à mão, pelo código de barras ou não. Valores por 100 g. */
+export type OwnFood = { name: string; v: Values };
+export function useOwnFoods(uid: string | undefined): Record<string, OwnFood> {
+  const demo = useDemo();
+  const { foods } = useMemory();
+  const [state, setState] = useState<Loaded<Record<string, OwnFood>> | null>(null);
+  useEffect(() => {
+    if (!uid) return;
+    return onSnapshot(
+      foodsDoc(uid),
+      (snap) => {
+        const found = Object.entries((snap.data()?.items ?? {}) as Record<string, DocumentData>).flatMap(([id, d]) => {
+          const v = toValues(d?.v);
+          return v && text(d.name) ? [[id, { name: text(d.name), v }] as const] : [];
+        });
+        setState({ uid, value: Object.fromEntries(found) });
+      },
+      () => setState({ uid, error: true }),
+    );
+  }, [uid]);
+  const mine = remote(state, uid);
+  return demo || !uid ? foods : mine.status === 'ready' ? mine.value : {};
+}
+export function saveOwnFood(uid: string | undefined, id: string, food: OwnFood) {
+  if (inMemory(uid)) return remember({ foods: { ...memory.foods, [id]: food } });
+  send(setDoc(foodsDoc(uid), { items: { [id]: food }, updatedAt: serverTimestamp() }, { merge: true }));
+}
+export const ownItem = (food: OwnFood, grams = 100): Item => ({ food: OWN, name: food.name, v: food.v, grams, unit: null });

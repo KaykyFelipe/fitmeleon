@@ -23,6 +23,13 @@ export function setDemo(next: boolean) {
 
 export const isDemo = () => on;
 
+/** Nos dados de exemplo, a conta tem o Plus. Isto mostra o app de quem não tem plano. */
+let free = false;
+export function setDemoFree(next: boolean) {
+  free = next;
+  listeners.forEach((l) => l());
+}
+
 export function useDemo(): boolean {
   return useSyncExternalStore(
     (l) => {
@@ -30,6 +37,16 @@ export function useDemo(): boolean {
       return () => listeners.delete(l);
     },
     () => on,
+    () => false,
+  );
+}
+export function useDemoFree(): boolean {
+  return useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => free,
     () => false,
   );
 }

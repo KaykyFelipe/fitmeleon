@@ -33,7 +33,7 @@ export function settingsOf(d: Record<string, unknown> | undefined): Settings {
 /** Dólares por milhão de tokens, na tabela da Anthropic de 30/12/2026. O Haiku custa cinco vezes mais acima de 100 mil tokens: `claude.ts` não deixa chegar lá. */
 export const PRICE: Record<Model, { read: number; write: number }> = { haiku: { read: 0.1, write: 0.5 }, sonnet: { read: 2, write: 10 }, opus: { read: 4, write: 20 } };
 /** Estimativa de tokens de cada pedido no esforço médio, até haver uso de verdade para medir. */
-const SIZE: Record<Job, { read: number; write: number }> = { photo: { read: 3000, write: 1000 }, diet: { read: 5000, write: 6000 }, training: { read: 5000, write: 6000 } };
+const SIZE: Record<Job, { read: number; write: number }> = { photo: { read: 12000, write: 2000 }, diet: { read: 5000, write: 6000 }, training: { read: 5000, write: 6000 } };
 
 /** Quanto custam mil pedidos, em dólares. */
 export const perThousand = (job: Job, model: Model) => (SIZE[job].read * PRICE[model].read + SIZE[job].write * PRICE[model].write) / 1000;

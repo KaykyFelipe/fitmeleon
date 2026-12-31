@@ -18,7 +18,7 @@ export type PostType = keyof typeof MODALITIES;
 /** No claro, cada cor é a mesma, mais funda: a de neon não se lê como texto em fundo branco. */
 export const MODALITY_COLORS: Record<'dark' | 'light', Record<PostType, string>> = {
   dark: { free: '#ff7ac8', meal: '#ff9d2e', gym: '#a071ff', run: '#3d8bff', crossfit: '#ff5140', home: '#3ecb74', sport: '#c3cbd6', progress: '#ffffff' },
-  light: { free: '#bf2a84', meal: '#b35700', gym: '#7440ee', run: '#1a69dc', crossfit: '#d6301f', home: '#12803d', sport: '#4b5560', progress: '#101214' },
+  light: { free: '#bf2a84', meal: '#d24400', gym: '#7440ee', run: '#1a69dc', crossfit: '#d6301f', home: '#12803d', sport: '#4b5560', progress: '#101214' },
 };
 
 /** Cada um dos outros esportes tem a sua cor. Foram medidas em pares, também contra as quatro de cima, para nenhuma se passar por outra. */

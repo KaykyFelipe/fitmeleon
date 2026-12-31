@@ -1,0 +1,363 @@
+/**
+ * As refeições da pessoa: como nascem, como mudam e o que ela já comeu no dia. Lógica pura, com testes em diet.test.ts.
+ *
+ * As opções prontas saem de modelos simples, com as porções ajustadas aos números de needs.ts. São sugestão, e não prescrição: tudo dá para trocar.
+ */
+import { allowed, foodOf, foodOfItem, nameOf, snap, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
+
+export type MealKind = 'cafe' | 'lanche' | 'pre_treino' | 'almoco' | 'pos_treino' | 'jantar' | 'ceia';
+export const MEAL_KINDS: Record<MealKind, { name: string; time: string }> = {
+  cafe: { name: 'Café da manhã', time: '07:00' },
+  almoco: { name: 'Almoço', time: '12:30' },
+  lanche: { name: 'Lanche', time: '16:00' },
+  pre_treino: { name: 'Pré-treino', time: '17:30' },
+  pos_treino: { name: 'Pós-treino', time: '19:00' },
+  jantar: { name: 'Jantar', time: '20:00' },
+  ceia: { name: 'Ceia', time: '22:00' },
+};
+export const isKind = (v: unknown): v is MealKind => typeof v === 'string' && Object.hasOwn(MEAL_KINDS, v);
+
+export type Option = { id: string; items: Item[] };
+export type Meal = { id: string; kind: MealKind; name: string; time: string; options: Option[] };
+export type Change = 'sem_frango' | 'barata' | 'rapida' | 'sem_leite' | 'noite' | 'menos' | 'outras';
+export type Diet = { meals: Meal[]; /** O que a pessoa pediu para mudar. */ changes: Change[] };
+/** Metas do dia. `null` para quem não informou o corpo. */
+export type Goals = { kcal: number; proteinG: number; carbsG: number; fatG: number } | null;
+
+export const MAX_MEALS = 10;
+export const MAX_OPTIONS = 5;
+export const MAX_ITEMS = 20;
+
+// ---------- Modelos ----------
+
+type Role = 'p' | 'c' | 'f' | 'x';
+/** O papel do alimento (proteína, carboidrato, gordura ou fixo) e quem entra se a pessoa não puder com o primeiro. */
+type Slot = [Role, ...string[]];
+type Model = { slots: Slot[]; quick?: true; cheap?: true };
+const m = (...slots: Slot[]): Model => ({ slots });
+const quick = (...slots: Slot[]): Model => ({ slots, quick: true });
+const cheap = (...slots: Slot[]): Model => ({ slots, cheap: true });
+const easy = (...slots: Slot[]): Model => ({ slots, quick: true, cheap: true });
+
+const BEANS: Slot = ['x', 'feijao-carioca', 'lentilha'];
+const OIL: Slot = ['f', 'azeite'];
+const VEGAN_P = ['tofu-firme', 'grao-de-bico', 'lentilha'];
+const MODELS: Record<MealKind, Model[]> = {
+  cafe: [
+    easy(['p', 'ovo-cozido', ...VEGAN_P], ['c', 'pao-integral', 'pao-frances', 'tapioca'], ['x', 'banana'], ['f', 'mucarela', 'pasta-de-amendoim', 'abacate'], ['x', 'cafe']),
+    quick(['p', 'iogurte-natural', 'proteina-vegana', 'grao-de-bico'], ['c', 'aveia', 'tapioca'], ['x', 'morango'], ['f', 'pasta-de-amendoim', 'chia']),
+    easy(['c', 'cuscuz-de-milho'], ['p', 'ovo-mexido', 'ovo-cozido', ...VEGAN_P], ['x', 'mamao'], ['x', 'cafe']),
+    cheap(['c', 'tapioca'], ['p', 'queijo-minas', 'frango-desfiado', ...VEGAN_P], ['x', 'laranja'], ['x', 'cafe']),
+    easy(['c', 'pao-frances', 'tapioca'], ['p', 'ovo-mexido', 'ovo-cozido', ...VEGAN_P], ['f', 'manteiga', 'abacate'], ['x', 'maca'], ['x', 'cafe']),
+  ],
+  lanche: [
+    quick(['p', 'iogurte-natural', 'proteina-vegana'], ['c', 'banana'], ['x', 'aveia', 'bolacha-de-arroz'], ['f', 'castanha-de-caju', 'semente-de-girassol']),
+    quick(['c', 'pao-integral', 'pao-frances', 'tapioca'], ['p', 'frango-desfiado', 'atum-em-lata', 'queijo-minas', ...VEGAN_P], ['x', 'maca']),
+    easy(['p', 'ovo-cozido', ...VEGAN_P], ['c', 'banana'], ['x', 'pao-integral', 'tapioca']),
+    quick(['p', 'whey-protein', 'proteina-vegana', 'ovo-cozido'], ['c', 'aveia', 'banana-da-terra'], ['x', 'banana']),
+    easy(['c', 'pao-frances', 'tapioca'], ['p', 'queijo-minas', 'ovo-cozido', ...VEGAN_P], ['x', 'laranja']),
+  ],
+  pre_treino: [
+    easy(['c', 'banana'], ['x', 'aveia', 'tapioca'], ['x', 'cafe']),
+    easy(['c', 'pao-frances', 'tapioca'], ['p', 'ovo-cozido', 'queijo-minas', 'homus'], ['x', 'maca']),
+    cheap(['c', 'batata-doce'], ['p', 'frango-desfiado', 'ovo-cozido', ...VEGAN_P]),
+  ],
+  almoco: [
+    cheap(['c', 'arroz-branco'], BEANS, ['p', 'frango-grelhado', 'ovo-cozido', ...VEGAN_P], ['x', 'brocolis'], OIL),
+    m(['c', 'arroz-integral'], BEANS, ['p', 'patinho', 'tilapia', 'ovo-cozido', ...VEGAN_P], ['x', 'tomate'], ['x', 'alface'], OIL),
+    m(['c', 'macarrao', 'batata'], ['p', 'carne-moida', 'atum-em-lata', 'ovo-cozido', ...VEGAN_P], ['x', 'molho-de-tomate'], ['x', 'alface'], OIL),
+    m(['c', 'batata-doce'], ['p', 'tilapia', 'frango-grelhado', 'ovo-cozido', ...VEGAN_P], ['x', 'cenoura-cozida'], ['x', 'alface'], OIL),
+    easy(['c', 'arroz-branco'], ['x', 'feijao-preto', 'lentilha'], ['p', 'ovo-frito', 'sardinha-em-lata', ...VEGAN_P], ['x', 'tomate'], ['x', 'couve']),
+    easy(['c', 'arroz-branco'], BEANS, ['p', 'atum-em-lata', 'ovo-cozido', ...VEGAN_P], ['x', 'cenoura'], ['x', 'alface'], OIL),
+  ],
+  pos_treino: [
+    quick(['p', 'whey-protein', 'proteina-vegana', 'ovo-cozido'], ['c', 'banana'], ['x', 'aveia', 'tapioca']),
+    easy(['c', 'tapioca'], ['p', 'ovo-mexido', 'ovo-cozido', ...VEGAN_P], ['x', 'laranja']),
+    cheap(['c', 'batata-doce'], ['p', 'frango-desfiado', 'ovo-cozido', ...VEGAN_P]),
+  ],
+  jantar: [
+    m(['c', 'batata'], ['p', 'patinho', 'tilapia', 'ovo-cozido', ...VEGAN_P], ['x', 'alface'], ['x', 'tomate'], OIL),
+    m(['c', 'arroz-branco'], ['p', 'tilapia', 'frango-grelhado', 'ovo-cozido', ...VEGAN_P], ['x', 'abobrinha-refogada'], ['x', 'cenoura-cozida'], OIL),
+    easy(['c', 'pao-integral', 'pao-frances', 'tapioca'], ['p', 'ovo-mexido', 'ovo-cozido', ...VEGAN_P], ['x', 'tomate'], ['x', 'alface']),
+    cheap(['c', 'mandioca'], ['p', 'frango-desfiado', 'carne-moida', 'ovo-cozido', ...VEGAN_P], ['x', 'couve'], OIL),
+    easy(['c', 'cuscuz-de-milho'], ['p', 'sardinha-em-lata', 'atum-em-lata', 'ovo-cozido', ...VEGAN_P], ['x', 'tomate'], OIL),
+    m(['c', 'macarrao', 'batata'], ['p', 'frango-grelhado', 'tilapia', 'ovo-cozido', ...VEGAN_P], ['x', 'brocolis'], OIL),
+  ],
+  ceia: [
+    easy(['p', 'iogurte-natural', 'tofu'], ['c', 'mamao'], ['f', 'chia']),
+    easy(['c', 'aveia', 'bolacha-de-arroz'], ['p', 'leite-integral', 'bebida-de-soja', 'leite-de-coco']),
+    quick(['p', 'cottage', 'ovo-cozido', 'homus'], ['c', 'morango', 'maca']),
+  ],
+};
+/** Quanto do dia fica em cada refeição: proteína, carboidrato e gordura. */
+const SHARE: Record<MealKind, [number, number, number]> = {
+  cafe: [20, 22, 24], lanche: [12, 13, 12], pre_treino: [5, 12, 4], almoco: [31, 29, 30], pos_treino: [15, 13, 5], jantar: [28, 24, 27], ceia: [7, 6, 8],
+};
+/** Bem mais em conta que o original, sem mudar a refeição. */
+const CHEAPER: Record<string, string> = { patinho: 'carne-moida', 'whey-protein': 'ovo-cozido', tilapia: 'sardinha-em-lata', 'castanha-de-caju': 'amendoim', morango: 'banana', 'arroz-integral': 'arroz-branco', azeite: 'oleo-de-soja', brocolis: 'couve', 'iogurte-natural': 'ovo-cozido' };
+
+const CHANGE_TAGS: Partial<Record<Change, Tag[]>> = { sem_frango: ['frango'], sem_leite: ['leite', 'leiteSL'] };
+export const CHANGES: { id: Change; label: string }[] = [
+  { id: 'sem_frango', label: 'Sem frango' }, { id: 'barata', label: 'Mais barata' }, { id: 'rapida', label: 'Rápida de fazer' }, { id: 'sem_leite', label: 'Sem leite' },
+  { id: 'noite', label: 'Mais comida à noite' }, { id: 'menos', label: 'Menos refeições' }, { id: 'outras', label: 'Outras comidas' },
+];
+/** O que evitar, somando o que a pessoa pediu na dieta. */
+export const withChanges = (avoid: Avoid, changes: Change[]): Avoid => new Set([...avoid, ...changes.flatMap((c) => CHANGE_TAGS[c] ?? [])]);
+
+// ---------- Montar ----------
+
+/** Contados um a um: nada de meio ovo em uma sugestão. */
+const WHOLE = new Set(['un', 'fatia', 'pote', 'med', 'folha', 'lata']);
+function serve(f: Food, grams: number): Item {
+  const [key, weight] = f.units[0]!;
+  if (WHOLE.has(key) && f.group !== 'carbo') return { food: f.id, grams: Math.max(1, Math.round(grams / weight)) * weight, unit: 0 };
+  if (f.group === 'proteina' || f.group === 'carbo') return { food: f.id, grams: Math.max(20, Math.round(grams / 10) * 10), unit: null };
+  return { food: f.id, ...snap(f, grams) };
+}
+/** De quanto a quanto da porção comum a sugestão pode ir. O pão enjoa antes do arroz. */
+const RANGE: Record<Role, [number, number]> = { p: [0.4, 2.2], c: [0.35, 2.7], f: [0.5, 2.5], x: [0.5, 2] };
+const most = (role: Role, f: Food) => (f.group === 'pao' || f.group === 'fruta' ? Math.min(2, RANGE[role][1]) : RANGE[role][1]);
+const AT: Record<Exclude<Role, 'x'>, 1 | 2 | 3> = { p: 1, c: 2, f: 3 };
+
+type Target = { p: number; c: number; f: number };
+const kcalOf = (t: Target) => t.p * 4 + t.c * 4 + t.f * 9;
+type Part = { role: Role; food: Food; size: number };
+const amount = (p: Part, at: 0 | 1 | 2 | 3) => (p.food.v[at] * usualGrams(p.food) * p.size) / 100;
+const between = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+
+/** Quem come bastante não resolve tudo com mais do mesmo: entra outro alimento. */
+const EXTRA: Record<'p' | 'c' | 'f', { small: string[]; big: string[] }> = {
+  p: { small: ['iogurte-natural', 'proteina-vegana', 'ovo-cozido'], big: ['ovo-cozido', 'tofu-firme', 'edamame', 'grao-de-bico'] },
+  c: { small: ['banana', 'aveia', 'mamao', 'suco-de-laranja'], big: ['laranja', 'banana', 'suco-de-uva'] },
+  f: { small: ['pasta-de-amendoim', 'castanha-de-caju', 'abacate'], big: ['abacate', 'azeite', 'castanha-de-caju'] },
+};
+const BIG: MealKind[] = ['almoco', 'jantar'];
+
+function solve(parts: Part[], target: Target) {
+  const usual = parts.reduce((sum, p) => sum + (p.food.v[0] * usualGrams(p.food)) / 100, 0);
+  // Fruta, salada e feijão acompanham o tamanho da refeição, sem exagero.
+  const whole = between((kcalOf(target) / Math.max(1, usual)) ** 0.6, RANGE.x[0], RANGE.x[1]);
+  for (const p of parts) if (p.role === 'x') p.size = p.food.group === 'bebida' ? 1 : Math.max(0.5, Math.round(whole * 2) / 2);
+  // Cada volta acerta um de cada vez, já contando o que os outros trazem.
+  for (let turn = 0; turn < 24; turn++)
+    for (const part of parts) {
+      if (part.role === 'x') continue;
+      const at = AT[part.role];
+      const rest = parts.reduce((sum, p) => (p === part ? sum : sum + amount(p, at)), 0);
+      const one = amount({ ...part, size: 1 }, at);
+      part.size = between((target[part.role] - rest) / Math.max(0.1, one), RANGE[part.role][0], most(part.role, part.food));
+    }
+}
+
+/** Acerta as porções de um modelo com o alvo da refeição. */
+function fill(kind: MealKind, model: Model, avoid: Avoid, target: Target | null, saving: boolean): Item[] {
+  const used = new Set<string>();
+  const pick = (names: string[]) => {
+    const food = names.filter((n) => !used.has(n)).map(foodOf).find((f): f is Food => f !== undefined && allowed(f, avoid));
+    if (food) used.add(food.id);
+    return food;
+  };
+  const parts = model.slots.flatMap(([role, ...names]): Part[] => {
+    const food = pick(saving ? names.flatMap((n) => (CHEAPER[n] ? [CHEAPER[n]!, n] : [n])) : names);
+    return food ? [{ role, food, size: 1 }] : [];
+  });
+  if (!target) return parts.map((p) => ({ food: p.food.id, grams: usualGrams(p.food), unit: 0 }));
+  solve(parts, target);
+  for (let more = 0; more < 2; more++) {
+    const lack = (role: 'p' | 'c' | 'f') => target[role] - parts.reduce((sum, p) => sum + amount(p, AT[role]), 0);
+    const need = (lack('p') > 9 && 'p') || (lack('c') > 22 && 'c') || (lack('f') > 7 && 'f');
+    const food = need && pick(EXTRA[need][BIG.includes(kind) ? 'big' : 'small']);
+    if (!need || !food) break;
+    parts.push({ role: need, food, size: 1 });
+    solve(parts, target);
+  }
+  // O que faltar ou sobrar de caloria sai do carboidrato ou, sem ele, da proteína.
+  const lead = parts.find((p) => p.role === 'c') ?? parts.find((p) => p.role === 'p');
+  if (lead) {
+    const off = kcalOf(target) - parts.reduce((sum, p) => sum + amount(p, 0), 0);
+    lead.size = between(lead.size + off / Math.max(1, amount({ ...lead, size: 1 }, 0)), RANGE.c[0], most('c', lead.food) * 1.1);
+  }
+  return parts.map((p) => serve(p.food, usualGrams(p.food) * p.size));
+}
+
+/** O alvo de cada refeição, com os números do dia divididos entre elas. */
+function targets(kinds: MealKind[], goals: Goals, changes: Change[]): (Target | null)[] {
+  if (!goals) return kinds.map(() => null);
+  const weight = (kind: MealKind, i: 0 | 1 | 2) => {
+    const n = SHARE[kind][i];
+    if (!changes.includes('noite')) return n;
+    return kind === 'jantar' || kind === 'ceia' ? n * 1.45 : n * 0.85;
+  };
+  const all = [0, 1, 2].map((i) => kinds.reduce((sum, k) => sum + weight(k, i as 0), 0));
+  return kinds.map((k) => ({ p: (goals.proteinG * weight(k, 0)) / all[0]!, c: (goals.carbsG * weight(k, 1)) / all[1]!, f: (goals.fatG * weight(k, 2)) / all[2]! }));
+}
+
+let made = 0;
+/** Só precisa ser único dentro da dieta de uma pessoa. */
+export const newKey = () => `${Date.now().toString(36)}${(made++ % 1296).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+
+function modelsFor(kind: MealKind, changes: Change[]): Model[] {
+  const wants = (x: Model) => (changes.includes('rapida') && x.quick ? 2 : 0) + (changes.includes('barata') && x.cheap ? 1 : 0);
+  const list = MODELS[kind].map((x, i) => ({ x, i }));
+  list.sort((a, b) => wants(b.x) - wants(a.x) || a.i - b.i);
+  const all = list.map(({ x }) => x);
+  return changes.includes('outras') ? [...all.slice(2), ...all.slice(0, 2)] : all;
+}
+
+const byTime = (a: Meal, b: Meal) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0);
+/** Quem sai primeiro quando a pessoa quer menos refeições. */
+const LEAVES: MealKind[] = ['ceia', 'pre_treino', 'pos_treino', 'lanche', 'cafe', 'jantar', 'almoco'];
+
+export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes: Change[] = []): Diet {
+  let wanted = kinds.length ? [...new Set(kinds)] : (['cafe', 'almoco', 'jantar'] as MealKind[]);
+  if (changes.includes('menos') && wanted.length > 2) {
+    const out = LEAVES.find((k) => wanted.includes(k));
+    wanted = wanted.filter((k) => k !== out);
+  }
+  const no = withChanges(avoid, changes);
+  const models = wanted.map((kind) => modelsFor(kind, changes));
+  const saving = changes.includes('barata');
+  /** Um dia inteiro com a opção `k` de cada refeição, o mais perto que der dos números da pessoa. */
+  const dayWith = (k: number): Item[][] => {
+    const aim = targets(wanted, goals, changes);
+    let best: { items: Item[][]; off: number } | null = null;
+    const pull = { p: 1, c: 1, f: 1 };
+    for (let turn = 0; turn < 8; turn++) {
+      const items = wanted.map((kind, i) => {
+        const t = aim[i] && { p: aim[i].p * pull.p, c: aim[i].c * pull.c, f: aim[i].f * pull.f };
+        return fill(kind, models[i]![k]!, no, t, saving);
+      });
+      if (!goals) return items;
+      const [kcal, p, c, f] = sumOf(items.flat());
+      const off = 6 * Math.abs(1 - kcal / goals.kcal) + 2 * Math.abs(1 - p / goals.proteinG) + Math.abs(1 - c / goals.carbsG) + Math.abs(1 - f / goals.fatG);
+      if (!best || off < best.off) best = { items, off };
+      // O arredondamento e os limites das porções deixam uma diferença: a volta seguinte mira um pouco acima ou abaixo.
+      pull.p *= between(goals.proteinG / p, 0.8, 1.25);
+      pull.c *= between(goals.carbsG / c, 0.8, 1.25);
+      pull.f *= between(goals.fatG / f, 0.8, 1.25);
+    }
+    return best!.items;
+  };
+  const days = [dayWith(0), dayWith(1)];
+  const meals = wanted.map((kind, i): Meal => ({ id: newKey(), kind, ...MEAL_KINDS[kind], options: days.map((d) => ({ id: newKey(), items: d[i]! })) }));
+  return { meals: meals.sort(byTime), changes };
+}
+
+/** Sem nada dentro ainda: quem não tem plano monta a dieta do zero, nas refeições que disse no cadastro. */
+export const blankOption = (): Option => ({ id: newKey(), items: [] });
+export function blankDiet(kinds: MealKind[]): Diet {
+  const wanted = kinds.length ? [...new Set(kinds)] : (['cafe', 'almoco', 'jantar'] as MealKind[]);
+  return { meals: sortMeals(wanted.map((kind) => ({ id: newKey(), kind, ...MEAL_KINDS[kind], options: [blankOption()] }))), changes: [] };
+}
+export const isBlank = (meal: Meal) => meal.options.every((o) => o.items.length === 0);
+
+/** Mais uma opção pronta para a refeição, do tamanho das outras e diferente delas. `null` quando os modelos acabaram. */
+export function anotherOption(meal: Meal, avoid: Avoid, changes: Change[]): Option | null {
+  const have = new Set(meal.options.map((o) => o.items.map((i) => i.food).sort().join()));
+  const size = meal.options[0] ? sumOf(meal.options[0].items) : null;
+  const target = size && size[0] > 50 ? { p: size[1], c: size[2], f: size[3] } : null;
+  for (const x of modelsFor(meal.kind, changes)) {
+    const items = fill(meal.kind, x, withChanges(avoid, changes), target, changes.includes('barata'));
+    if (items.length > 1 && !have.has(items.map((i) => i.food).sort().join())) return { id: newKey(), items };
+  }
+  return null;
+}
+
+// ---------- Mostrar ----------
+
+const DRESSING = new Set(['azeite', 'cafe', 'oleo-de-soja', 'manteiga']);
+/** "Arroz branco, feijão-carioca, frango grelhado e brócolis". */
+export function optionText(items: Item[]): string {
+  const main = items.filter((i) => !DRESSING.has(i.food));
+  const names = (main.length ? main : items).slice(0, 4).map(nameOf);
+  const all = names.map((n, i) => (i === 0 ? n : n[0]!.toLowerCase() + n.slice(1)));
+  return all.length > 1 ? `${all.slice(0, -1).join(', ')} e ${all.at(-1)}` : (all[0] ?? 'Sem alimentos');
+}
+
+/** Um bebida vai ao lado do prato; o resto, nele, do maior para o menor. */
+export const onPlate = (items: Item[], isCup: (f: Food) => boolean) => {
+  const foods = items.map((i) => ({ item: i, food: foodOfItem(i) }));
+  return { plate: foods.filter((x) => !isCup(x.food)).sort((a, b) => b.item.grams - a.item.grams).slice(0, 5), cup: foods.find((x) => isCup(x.food)) };
+};
+
+// ---------- O dia ----------
+
+/** O que a pessoa comeu, com os valores de quando ela marcou: mudar a dieta depois não muda o passado. */
+export type Eaten = { name: string; items: Item[]; v: Values; at: number; /** A opção escolhida. */ option?: string };
+export type Day = { water: number; eaten: Record<string, Eaten> };
+export const EMPTY_DAY: Day = { water: 0, eaten: {} };
+export const MAX_WATER = 20_000;
+export const eatenSum = (day: Day) => Object.values(day.eaten).reduce<Values>((all, e) => all.map((n, i) => n + e.v[i]!) as Values, [0, 0, 0, 0, 0]);
+
+/** De trás para a frente na pilha de pastas: na frente a próxima, e as que ela já comeu lá atrás. */
+export function pileOf(meals: Meal[], day: Day): Meal[] {
+  const sorted = [...meals].sort(byTime);
+  const done = sorted.filter((x) => day.eaten[x.id]);
+  const next = sorted.filter((x) => !day.eaten[x.id]);
+  return next.length ? [...done, ...next.reverse()] : done;
+}
+/** O que comeu fora das refeições da dieta, como uma foto do prato. */
+export const extrasOf = (meals: Meal[], day: Day) => Object.entries(day.eaten).filter(([id]) => !meals.some((x) => x.id === id)).sort((a, b) => a[1].at - b[1].at);
+
+export const sortMeals = (meals: Meal[]) => [...meals].sort(byTime);
+export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
+
+/** A dieta nova contra a antiga: o que muda em cada refeição, para a pessoa ver antes de aceitar. */
+export function difference(before: Diet, after: Diet): { meal: string; was: Item | null; now: Item }[] {
+  return after.meals.flatMap((meal) => {
+    const old = before.meals.find((x) => x.kind === meal.kind);
+    const had = old?.options[0]?.items ?? [];
+    const items = meal.options[0]?.items ?? [];
+    const gone = had.filter((i) => !items.some((j) => j.food === i.food));
+    return items.filter((i) => !had.some((j) => j.food === i.food)).map((now) => {
+      const group = foodOfItem(now).group;
+      const at = gone.findIndex((i) => foodOfItem(i).group === group);
+      return { meal: meal.name, was: at >= 0 ? gone.splice(at, 1)[0]! : null, now };
+    });
+  });
+}
+
+// ---------- Mudar a dieta ----------
+
+/**
+ * A dieta de novo, com o que a pessoa pediu. As refeições dela ficam: mesmo nome, mesmo horário e o mesmo lugar no diário. Só as comidas
+ * mudam, e uma refeição sai (ou volta) quando ela pede menos refeições (ou desiste disso). `usual`: as refeições do cadastro.
+ */
+export function rebuild(diet: Diet, usual: MealKind[], goals: Goals, avoid: Avoid, changes: Change[]): Diet {
+  const [had, wants] = [diet.changes.includes('menos'), changes.includes('menos')];
+  const now = diet.meals.map((x) => x.kind);
+  const kinds = [...new Set((had && !wants) || now.length === 0 ? [...now, ...usual] : now)];
+  // Quem já tirou uma refeição não perde outra a cada mudança.
+  const built = buildDiet(kinds, goals, avoid, had ? changes.filter((c) => c !== 'menos') : changes);
+  const used = new Set<string>();
+  const meals = built.meals.map((meal) => {
+    const old = diet.meals.find((x) => x.kind === meal.kind);
+    if (!old) return meal;
+    used.add(old.id);
+    return { ...meal, id: old.id, name: old.name, time: old.time };
+  });
+  // Duas refeições do mesmo tipo: a segunda fica como está.
+  const twins = diet.meals.filter((x) => !used.has(x.id) && meals.some((y) => y.kind === x.kind));
+  return { meals: sortMeals([...meals, ...twins]).slice(0, MAX_MEALS), changes };
+}
+
+/** "no almoço", "na ceia" ou, em uma refeição com outro nome, "em Marmita". */
+export const inMeal = (meal: Meal) => (meal.name === MEAL_KINDS[meal.kind].name ? `${meal.kind === 'ceia' ? 'na' : 'no'} ${meal.name.toLowerCase()}` : `em ${meal.name}`);
+/** A refeição da vez: a primeira que ainda não foi comida. */
+export const nextMeal = (meals: Meal[], day: Day) => sortMeals(meals).find((x) => !day.eaten[x.id]);
+
+/** O que o Leon diz em cima dos círculos. Curto, para caber ao lado dele. */
+export function leonSays(meals: Meal[], day: Day, goals: Goals, waterGoal: number | null, hour: number, today: boolean): string {
+  if (!today) return Object.keys(day.eaten).length ? 'olha como foi esse dia!' : 'nada anotado nesse dia';
+  if (meals.every(isBlank)) return 'quer que eu monte?';
+  const next = nextMeal(meals, day);
+  const [, protein] = eatenSum(day);
+  if (!next) return goals && protein < goals.proteinG * 0.8 ? 'que tal mais proteína?' : 'fechou o dia!';
+  if (hour >= 18 && waterGoal && day.water < waterGoal * 0.5) return 'e a água, hein?';
+  if (!meals.some((x) => day.eaten[x.id])) {
+    if (next.kind === 'cafe') return hour < 12 ? 'bom dia! bora tomar café?' : 'pulou o café?';
+    return `bora? ${next.name.toLowerCase()} às ${next.time}`;
+  }
+  const last = meals.filter((x) => day.eaten[x.id]).length === meals.length - 1;
+  return last ? `só falta: ${next.name.toLowerCase()}` : `boa! próximo: ${next.name.toLowerCase()}`;
+}

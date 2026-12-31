@@ -334,11 +334,25 @@
 | 31/12/2026 | A água segue a referência das National Academies, perto de 3 L para um homem e 2,2 L para uma mulher, ajustada ao corpo e ao treino. A proteína também acompanha as horas de treino. | Cliente apontou que a água estava baixa; a fórmula é proposta do desenvolvimento |
 | 31/12/2026 | A API da Claude entra no Fitmeleon agora, só conectada. Como ela faz a dieta e o treino fica para depois. | Cliente |
 | 31/12/2026 | A chave é colada na VPS, na instalação, e fica só lá. Os donos testam a IA pelo painel. | Proposta do desenvolvimento |
+| 31/12/2026 | A aba Dieta foi aprovada em vídeo: laranja vivo, quatro círculos, refeições em pastas e cards em duas colunas, com a Água embaixo de Passos. | Cliente |
+| 31/12/2026 | A lista de alimentos usa nomes simples, sem repetir: um só "Pão de forma", e a marca se escolhe ao tocar. | Cliente |
+| 31/12/2026 | Água: o botão soma 250 ml, e tocar no cartão abre a tela para digitar, com 250 ml, 500 ml e 1 litro. | Cliente |
+| 31/12/2026 | O código de barras procura na nossa lista. O que não está nela a pessoa cadastra, uma vez. | Cliente pediu a busca na lista; o cadastro é proposta do desenvolvimento |
+| 31/12/2026 | A foto do prato mostra o peso de cada alimento com a faixa possível e pergunta o que não dá para ver. | Cliente pediu precisão e análise parcial; a faixa e as perguntas são proposta do desenvolvimento |
+| 31/12/2026 | Trocas: quatro opções rápidas e "Mostrar mais", já na quantidade das mesmas calorias, para carboidrato, proteína e os outros. | Cliente |
+| 31/12/2026 | No plano grátis não há Leon, dicas nem dieta pronta na aba Dieta: a pessoa monta a própria. Com Plus ou PRO, sim. No cadastro, o Leon continua para todos. | Cliente; manter no cadastro é proposta do desenvolvimento |
+| 31/12/2026 | Quem não tem plano vê um convite do Plus na Dieta e do PRO em Treinos, com a letra da marca. | Cliente; o "em breve", enquanto não há venda, é proposta do desenvolvimento |
+| 31/12/2026 | A dieta pronta do Plus é montada por contas no aparelho até a IA assumir essa parte. | Proposta do desenvolvimento |
+| 31/12/2026 | A foto do prato pede autorização na primeira vez e é apagada depois da resposta. | Proposta do desenvolvimento |
+| 31/12/2026 | A dieta leva em conta o estilo, as restrições e as intolerâncias que a pessoa disse no cadastro, hoje nas contas e depois na IA. O app confere de novo cada alimento que a IA propuser: a trava não depende dela. | Cliente; a conferência no app é proposta do desenvolvimento |
+| 31/12/2026 | A lista de vantagens do Plus e do PRO entra no app, com o que já existe separado do que está a caminho. Nada do que é grátis vira pago. | Cliente pediu e aprovou a lista; os itens e a separação foram proposta do desenvolvimento |
+| 31/12/2026 | A Política de Privacidade passa a citar a alimentação, a câmera e o envio da foto do prato a "provedores de inteligência artificial", sem o nome da empresa. O pedido de autorização, antes da primeira foto, continua dizendo o nome: a App Store exige dizer com clareza para onde o dado vai. Todo mundo aceita os textos de novo. | Cliente pediu a mudança e o texto sem o nome; manter o nome no pedido de autorização é proposta do desenvolvimento. Falta um advogado |
+| 31/12/2026 | A IA só fala de treino, alimentação, da rotina ligada a eles e do Fitmeleon. Nada de programação, relatórios ou outros assuntos, e nada de informação interna, como e-mail do dono e senha. | Cliente; as quatro travas no servidor e as frases com 188 e 192 são proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
 |---|---|
-| O que o Fitmeleon Plus e o PRO liberam, e quanto custam? | Definir para criar a tela de assinatura. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o plano. |
+| Quanto custam o Fitmeleon Plus e o PRO, e quais vantagens "a caminho" ficam prontas antes da venda? | Vender só o que já funciona. Definir para criar a tela de assinatura. No iPhone e no Android, a venda precisa ser pela loja, e pede um servidor para confirmar o pagamento e ligar o plano. |
 | Quem revisa o catálogo de exercícios, os movimentos do manequim, os gestos dos esportes e os tempos de descanso de O que treinar? | Um profissional de educação física com CREF, antes do lançamento. |
 | Quem revisa a conta de calorias, macros e água? | Um nutricionista com CRN, antes do lançamento. |
 | De onde vêm as calorias e os macros de cada refeição? | A pessoa digita, campo opcional. Tabela de alimentos vem depois. |

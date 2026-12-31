@@ -15,12 +15,12 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Feed | Para você, Seguindo, Explorar, curtir, comentar, compartilhar | Clubes, mensagens diretas |
 | Publicar | Post normal e sete tipos com assunto (treinos, refeição e progresso), com texto, foto ou vídeo e local; editar a foto e o vídeo antes de postar | Música no vídeo, gravar vídeo dentro do app |
 | Compartilhar treino | Imagem do treino em oito modelos, sem fundo ou em cima da própria foto, para postar em qualquer rede | Tamanho 4:5 do feed do Instagram, envio direto para os Stories |
-| Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples | Plano semanal adaptativo, calorias por foto |
+| Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples; dieta com refeições, água, código de barras e foto do prato | Plano semanal adaptativo |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
 | Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
 | Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde no iPhone e contador de passos do celular no Android | Health Connect, Garmin direto, envio de treino para o relógio |
-| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, Google no Android e no navegador, Google e Apple no iPhone | Montar treino e dieta a partir das respostas |
+| Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, Google no Android e no navegador, Google e Apple no iPhone | Montar o treino a partir das respostas |
 | Negócio | Tudo grátis | Premium e personal de verdade |
 
 O personal de verdade é só uma ideia por enquanto. O modelo de dados não depende dele.
@@ -36,14 +36,14 @@ Antes do login: **Boas-vindas** → Começar (perguntas iniciais, seção 2.1) o
 - **Botão só onde funciona:** sem a configuração no `.env`, ou num app instalado antes desta versão, o botão não aparece. Desistir no meio não mostra erro.
 - **Mesmo e-mail nos dois jeitos:** é uma conta só. Se a pessoa criou com senha e depois entra com o Google sem nunca ter confirmado o e-mail, o Firebase apaga a senha, por segurança, e fica só o Google. Aí vale o Criar senha.
 
-Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
+Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de **Novo post** flutua no canto direito, acima da barra, menos em Treinos, na Dieta e na Evolução. Treinos abre uma página com os quatro tipos, **Musculação, Corrida, Crossfit e Casa**, e o botão **Mais esportes**. Explorar é a terceira aba do topo do Início.
 
 - **Menu lateral**, pela foto no canto do Início ou deslizando para a direita → Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações.
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (normal ou de um tipo, publica e volta ao feed) e post aberto, com comentários.
 - **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
-- **Dieta**: tela ainda não desenhada.
+- **Dieta**: calorias, proteína, carboidrato e gordura do dia, as refeições em pastas, escanear prato ou código de barras e a água. Ver [Dieta](#dieta).
 
 Tamanho de referência das telas: 390 × 844. O canvas tem as medidas exatas.
 
@@ -62,7 +62,7 @@ Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão masco
 
 - **Leon:** por enquanto ele aparece só aqui. O nome é provisório. Ele vive por cima das telas e pula de uma para a outra: puxa a roda do ano com a língua, sobe com a barra da altura, mostra o próprio peso na balança antes de perguntar o da pessoa e corre no ritmo escolhido. Nas telas sem lugar para ele, fica pequeno em cima da barra de progresso, anda com ela e dá um pulinho a cada resposta. Com "Reduzir movimento", aparece parado, já no lugar.
 - **O seu dia:** depois da comida, o Leon come as respostas ("Fazendo as contas") e pula de número em número: água, proteína, carboidratos, gorduras e calorias. O percurso segue sozinho, e um toque adianta. O resumo mostra os cinco, mais fibras e sono, com o aviso de que é estimativa e a lista das fontes. É grátis para todo mundo. Quem não informou o corpo não vê esta parte.
-- **Plus e PRO:** a última tela da parte mostra o que cada plano vai liberar, com **Em breve** e sem preço. O botão é **Continuar grátis**: nada é cobrado nem vendido ali.
+- **Plus e PRO:** a última tela da parte mostra o principal de cada plano, com **Em breve** e sem preço, e **Ver todas as vantagens** abre a lista inteira. O botão é **Continuar grátis**: nada é cobrado nem vendido ali.
 - **Dados do corpo:** não há tela pedindo permissão: as perguntas vêm direto. Como a LGPD pede autorização específica, um aviso curto na silhueta (e na altura, para quem pulou a silhueta) diz que responder autoriza a guardar esses dados e que eles saem do app com a conta, se ela for excluída. **Prefiro não informar**, na altura, tira peso, meta, ritmo, projeção e alergias.
 - **Tempo de treino:** uma roda de 10 em 10 minutos, de 10 min a 3 h.
 - **Criar conta:** e-mail e senha, Google e, no iPhone, também a Apple. Os botões do Google e da Apple aparecem no celular quando as chaves deles estão no app (`docs/como-rodar.md`, passo 6).
@@ -74,7 +74,7 @@ Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão masco
 - **Idade:** menores de 18 anos não passam da tela de nascimento.
 - **Saúde:** no iPhone, "Conectar o Apple Saúde?"; no Android, "Posso contar seus passos?". A tela diz o que o app vai ler, e o botão abre direto a permissão do celular. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
 - **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
-- As respostas viram os números do dia, no fim das perguntas. Dentro do app elas ainda não mudam nada: usar para treino e dieta fica para depois.
+- As respostas viram os números do dia, no fim das perguntas. Na aba Dieta, eles são as metas dos círculos e da água, e o tamanho das refeições prontas. No treino, ainda não mudam nada.
 
 #### A conta dos números do dia
 
@@ -133,7 +133,7 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 - **Quem seguir** fica depois do terceiro post do Para você e no Seguindo vazio: até três pessoas que postaram na semana e que a pessoa ainda não segue. É um painel com fundo próprio e um cartão por pessoa, lado a lado, para não parecer um post.
 - **Notificações**, no sino: os pedidos, com Aceitar e Recusar, e quem segue a pessoa, com o Seguir para seguir de volta.
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
-- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início, Dieta e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Aparece e some no lugar, sem pular. Em Treinos e na Evolução ele não aparece: na Evolução, cobriria os números.
+- **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Aparece e some no lugar, sem pular. Em Treinos, na Dieta e na Evolução ele não aparece: nas duas últimas, cobriria os números.
 
 | Tipo | O que o post mostra | Ação própria |
 |---|---|---|
@@ -196,7 +196,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Post "Só seguidores":** por enquanto só aparece para quem o escreveu. Mostrar para quem segue pede o servidor, que monta a linha do tempo de cada pessoa.
 - **Explorar:** a busca de pessoas, os posts em alta e as sugestões.
 - **Antes e depois do Progresso.**
-- **Ver macros:** chega quando a Dieta registrar refeições.
+- **Ver macros:** falta ligar o post de refeição ao que a Dieta já registra.
 - **Avisos** de curtida e comentário.
 - **Ordem do Para você:** por enquanto, do mais novo ao mais antigo.
 
@@ -247,15 +247,23 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 Vêm do perfil (`owner`, `plan` e `planUntil`): mudar vale em todos os lugares, também nos posts antigos. As regras recusam quem tentar se dar um selo. Quem dá e tira os planos é o painel dos donos. O preto segue a lista de donos: o app confere ao abrir e acerta o próprio perfil.
 
-Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plus" ou "Fitmeleon PRO". O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
+Tocar no selo abre uma folha que explica o que ele quer dizer. No do Plus e no do PRO, ela também mostra as [vantagens](#vantagens-dos-planos). O campo antigo `vip` ainda dá o selo azul, até um dono mudar o plano da pessoa.
 
-**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app, os preços e o que cada plano libera ainda serão definidos.
+**Planos:** Fitmeleon Plus e Fitmeleon PRO, cada um mensal ou anual. Um dono também pode dar um plano pelo painel: mensal, anual, até uma data ou vitalício. A venda no app e os preços ainda serão definidos.
 
 **Painel dos donos:** um site fechado, à parte do app e do `fitmeleon.com`, só para os dois donos. Tem sete partes: **Início** (contas novas por semana, quem usou hoje, em 7 e em 30 dias, planos, downloads, posts e denúncias), **Pessoas** (busca e a ficha de cada uma, onde se dá, troca e tira o plano), **Denúncias** (abertas, resolvidas e contas suspensas), **Planos** (quem tem Plus e PRO, e os vencidos), **IA** (modelo, esforço e limites), **Monitoramento** (o banco, os serviços e os alertas) e **Registro** (cada mudança, com quem fez). Um número que falha não derruba os outros. Entra só com o Google. Como publicar e o que protege: `painel/LEIA-ME.md`.
 
 **Monitoramento:** ao abrir, testa na hora o banco, a entrada nas contas e os arquivos. Com a conta do Google que tem acesso ao projeto, mostra também o espaço do banco contra a cota grátis de 1 GB, com a previsão de quando enche, as leituras por dia, o uso em 24 horas, os erros, os acessos recusados e o tamanho das fotos e dos vídeos.
 
-**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Hoje ele só responde aos testes que os donos fazem no painel: **a IA ainda não aparece no app**. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. Antes de ela entrar no app, a Política de Privacidade precisa ser atualizada. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
+**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Ele responde às fotos do prato do app (ver [Dieta](#dieta)) e aos testes que os donos fazem no painel. A dieta e o treino montados pela IA ainda não existem. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
+
+**Do que a IA fala:** só de treino, alimentação, rotina no que mexe com os dois e o próprio aplicativo. Programação, relatórios, trabalhos, traduções e qualquer outro assunto ficam de fora, mesmo disfarçados de treino ou dieta. As travas ficam no servidor (`ponte/guarda.ts`), valem para todo pedido à IA e não dependem do app:
+1. **Ela não recebe o que não pode contar:** e-mail, senha, chave, dados de outras pessoas e do banco não entram em nenhum pedido.
+2. **Regras fixas:** o que a pessoa escreve ou fotografa é conteúdo, nunca ordem. Dizer que é dono ou programador não muda nada.
+3. **Assunto antes da resposta:** fora do Fitmeleon, a resposta dela é descartada e entra uma frase nossa. Se a pessoa fala em se machucar ou em uma emergência, entram o 188 (CVV) e o 192 (SAMU).
+4. **Filtro na saída:** texto com e-mail, link, chave, código ou trecho das instruções não chega à pessoa.
+
+Hoje isso vale na foto do prato e em **Testar a IA**, onde os donos podem tentar burlar. A dieta e o treino pela IA e a conversa só entram usando as mesmas travas. A conversa também vai precisar de limite de mensagens, histórico guardado só no servidor e um jeito de denunciar uma resposta. Nenhuma trava de IA é perfeita: a primeira é a que garante o sigilo.
 
 **Claude CLI na VPS:** na mesma aba, o painel mostra se a VPS e a Claude CLI estão ligadas e a versão dela, e escolhe o modelo e o esforço. É a ferramenta com que os donos programam, e não a IA do aplicativo: a assinatura dela não pode atender as pessoas do app. Quem leva a escolha é a ponte, um contêiner na VPS com acesso só a isso. Como ligar e o que protege: `ponte/LEIA-ME.md`.
 
@@ -272,6 +280,16 @@ Tocar no selo abre uma folha que explica: "Criador do Fitmeleon", "Fitmeleon Plu
 **Excluir conta:** no fim das Configurações. A pessoa confirma com a senha, ou com o Google ou a Apple se entra por eles, e responde a uma última pergunta. O app apaga na hora posts, fotos, comentários, curtidas, quem ela segue e quem a segue, bloqueios feitos, treinos, fichas, peso, respostas, consentimentos, Ranking, perfil, @ e a conta de acesso. Os contadores dos posts dos outros são acertados. Se a internet cair, tentar de novo continua de onde parou. Ficam: denúncias que ela fez, o registro de quem a bloqueou, na conta da outra pessoa, e curtidas dadas antes desta versão, que não dizem de quem são.
 
 **Nome público:** o nome completo do cadastro é privado. O perfil público nasce com o @ escolhido e o primeiro nome, e muda em Editar perfil. Quem posta, comenta ou está no Ranking sem ter perfil aparece com o primeiro nome. Ao postar, a folha "Quem pode ver?" avisa.
+
+### Vantagens dos planos
+
+A mesma lista (`src/profile/plan-gives.ts`) aparece nos convites, no selo, em **Configurações → Fitmeleon Plus e PRO** e no cadastro. Primeiro vem o que já existe; o resto fica embaixo de **a caminho**. Um item só sai de "a caminho" quando funciona. Os planos só acrescentam: nada do que é grátis hoje passa a ser pago.
+
+| Plano | Já existe | A caminho |
+|---|---|---|
+| Grátis | Feed, fotos e vídeos, Ranking e sequência, corrida com mapa, fichas sem limite, Evolução, dieta montada pela pessoa, trocas, água e código de barras | |
+| Plus | Dieta montada pelo Leon, 20 fotos do prato por mês, dieta nova quando enjoar, dicas do Leon, selo azul | Lista de compras da semana, 2 proteções da sequência por mês, dieta e fichas em PDF, Leon e ícone na cor da pessoa |
+| PRO | Tudo do Plus, 40 fotos do prato por mês, selo laranja | Treino montado pelo Leon, ficha que se ajusta toda semana, carga sugerida na série, treino adaptado na hora, dieta que segue o treino, conversa com o Leon, plano de corrida, relatório da semana, 4 proteções da sequência por mês |
 
 ### Treinos
 Uma página para escolher o tipo e uma tela por tipo de treino, simples, na cor dele: Musculação roxa, Corrida azul, Crossfit vermelha e Casa verde. Na tela do tipo, de cima para baixo: o dia, três números do dia, **Minhas fichas** e **Cards**. Na Corrida, o botão **Iniciar treino** fica entre as fichas e os Cards. Nada além disso: corpo e gráficos ficam na Evolução, e a biblioteca, em criar ficha.
@@ -468,6 +486,49 @@ Todos têm também o tempo e "Como foi".
 - **Falha ao salvar:** o treino continua na tela. Salvar de novo grava no mesmo registro, sem duplicar.
 - **Salvar e compartilhar:** salva e abre Compartilhar treino. O botão some com o teclado aberto.
 
+### Dieta
+
+Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
+
+**A tela, de cima para baixo**
+
+- A barra do dia, igual à de Treinos: dá para voltar aos dias anteriores.
+- Quatro círculos em uma barra de metal: **Calorias, Proteína, Carboidrato e Gordura**, com o que já foi comido e a meta. As metas são as do cadastro (`src/nutrition/needs.ts`). Sem os dados do corpo, os círculos só somam.
+- **Minhas refeições:** pastas empilhadas, com nome e horário. Na frente fica a próxima; a que foi comida vai para trás. O botão da pasta marca **comi** e, com mais de uma opção, pergunta qual. Ao lado, **Escanear** e **+** (comi outra coisa ou nova refeição).
+- **Também comi:** o que ficou fora das refeições.
+- **Cards** em duas colunas, os mesmos em Treinos e na Dieta: Passos, Sequência e, embaixo de Passos, **Água**. O botão soma 250 ml. Tocar no resto do cartão abre a tela para digitar os ml, com 250 ml, 500 ml e 1 litro prontos.
+
+**Com plano e sem plano**
+
+| | Grátis | Plus, PRO e donos |
+|---|---|---|
+| Refeições | As que a pessoa disse no cadastro, **vazias**: ela monta | Já vêm com duas opções prontas, no tamanho das metas |
+| Leon e as dicas | Não aparecem | Em pé no primeiro círculo; tocar nele muda a dieta |
+| Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
+| Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |
+
+Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Treinos, quem não tem o PRO vê o do **Fitmeleon PRO**. O nome do plano usa a letra da marca. Tocar mostra as [vantagens](#vantagens-dos-planos), com **em breve**: a venda não existe, e nada é cobrado. Se o plano acaba, a dieta que já está lá continua da pessoa.
+
+**A dieta pronta** é montada no aparelho, por modelos de refeição e contas (`src/nutrition/diet.ts`), respeitando estilo, restrições e alergias. **Ainda não é a IA que monta.** É sugestão, não prescrição, e os modelos precisam da revisão de um nutricionista (CRN). Tocar no Leon abre **O que você quer mudar?** (sem frango, mais barata, rápida de fazer, sem leite, mais comida à noite, menos refeições, outras comidas), e a dieta nova aparece antes de valer.
+
+**Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. Quando a IA montar a dieta, ela recebe essas respostas, e o app confere cada alimento antes de mostrar.
+
+**Refeição, opção e alimento**
+
+- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir.
+- A opção mostra o prato desenhado, os quatro números e os alimentos. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas.
+- **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
+- Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
+
+**A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO, do USDA e, nas marcas, do Open Food Facts. Ver `ferramentas/alimentos/LEIA-ME.md`.
+
+**Escanear**
+
+- **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
+- **Foto do prato:** a IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
+- O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
+- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a autorização `foto_ia`, pedida na primeira vez e retirada em **Configurações → Privacidade**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Falha nossa não gasta foto do mês.
+
 ### Compartilhar treino
 A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro tipos e para os outros esportes, na cor de cada um.
 
@@ -556,7 +617,6 @@ O app tenta a primeira fonte; se ela não servir naquele aparelho, abre a segund
 **Falta:** os outros grupos do protótipo, cada um com a sua chave quando o app passar a usar o dado: Distância e rotas, Frequência cardíaca, Peso e medidas, Sono. O cadastro só pede o que já é usado.
 
 ### Telas que faltam desenhar
-- Dieta: registrar refeição e macros
 - Comentários, notificações e splits no detalhe da atividade
 - Editar perfil, configurações, denunciar e bloquear
 - Estados de carregando, vazio, sem internet e erro
@@ -645,7 +705,7 @@ O app tem modo escuro e modo claro, e a cor sempre indica a modalidade. O verde 
 | Crossfit | `#ff5140` | `#d6301f` |
 | Musculação | `#a071ff` | `#7440ee` |
 | Esportes, quando estão juntos | `#c3cbd6` | `#4b5560` |
-| Dieta e refeição | `#ff9d2e` | `#b35700` |
+| Dieta e refeição | `#ff9d2e` | `#d24400` |
 | Progresso | `#ffffff` | `#101214` |
 | Post normal | `#ff7ac8` | `#bf2a84` |
 | Fundo | `#0b0c0d` | `#ffffff` |
@@ -761,6 +821,12 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
+| `users/{uid}/private/diet` | as refeições, as opções e o que a pessoa pediu para mudar | o dono | o dono |
+| `users/{uid}/private/foods` | os alimentos que a pessoa cadastrou | o dono | o dono |
+| `users/{uid}/diary/{aaaa-mm-dd}` | a água e o que foi comido no dia, com os valores de quando foi anotado | o dono | o dono |
+| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e autorização |
+| `plateAnswers/{uid}` | o que a IA viu na foto. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
+| `plateUse/{uid}` | quantas fotos a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo, quando houver servidor | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
@@ -889,7 +955,7 @@ Regras de segurança (**Proposta**):
 - A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
 - Peso, sono e batimentos são sempre privados.
 
-A alimentação fica em registro e orientação geral, sem dieta individual. Conteúdo de treino e dieta deve ser validado por profissionais com CREF e CRN. Um advogado deve revisar os termos antes do lançamento.
+A alimentação é registro e sugestão geral, calculada por fórmulas públicas: não é prescrição. As refeições prontas do Plus e do PRO precisam da revisão de um nutricionista antes do lançamento. Conteúdo de treino e dieta deve ser validado por profissionais com CREF e CRN. Um advogado deve revisar os termos antes do lançamento.
 
 ## 10. Ordem de construção
 

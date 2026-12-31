@@ -14,6 +14,14 @@ export const CREDITS: LegalDocument = {
         'Corpo e esqueleto: MakeHuman e MPFB, em domínio público (CC0).',
       ],
     },
+    {
+      title: 'Tabela de alimentos',
+      paragraphs: [
+        'Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp: nepa.unicamp.br/taco.',
+        'USDA FoodData Central, em domínio público: fdc.nal.usda.gov.',
+        'Marcas e códigos de barras: © colaboradores do Open Food Facts, com a licença Open Database License (ODbL): openfoodfacts.org e opendatacommons.org/licenses/odbl/1-0.',
+      ],
+    },
     { title: 'Mapas', paragraphs: ['© Mapbox e © colaboradores do OpenStreetMap.'] },
   ],
 };

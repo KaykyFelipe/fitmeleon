@@ -13,7 +13,7 @@ test('o que estiver errado no banco volta para a escolha inicial', () => {
 });
 
 test('o custo de mil pedidos segue a tabela de preços', () => {
-  assert.deepEqual((['haiku', 'sonnet', 'opus'] as const).map((m) => dollars(perThousand('photo', m))), ['US$ 0,80', 'US$ 16', 'US$ 32']);
+  assert.deepEqual((['haiku', 'sonnet', 'opus'] as const).map((m) => dollars(perThousand('photo', m))), ['US$ 2,20', 'US$ 44', 'US$ 88']);
   assert.equal(dollars(perThousand('diet', 'sonnet')), 'US$ 70');
 });
 

@@ -82,7 +82,7 @@ const light: Colors = {
   action: '#12803d',
   danger: '#c8301f',
   alert: '#c8301f',
-  warm: '#b35700',
+  warm: '#d24400',
   gold: '#8a6800',
   glass: '#d5dae0',
   glassStrong: '#818993',

@@ -543,7 +543,7 @@ function aiStatus(s: Awaited<ReturnType<typeof readAiState>>, link: Bridge, cap:
   if (s.key === 'sem-chave') return card('atencao', 'Falta a chave da API', 'A VPS está ligada e esperando a chave.', true);
   if (s.key === 'recusada') return card('mal', 'A Anthropic recusou a chave', 'Crie outra e coloque na VPS.', true);
   if (s.key === 'sem-rede') return card('mal', 'A VPS não alcança a Anthropic', 'Ela tenta de novo sozinha a cada 10 minutos.');
-  return card('bem', 'IA conectada', `${dollars(s.spent / 1_000_000)} de ${dollars(cap)} neste mês. Ainda não aparece no aplicativo.`);
+  return card('bem', 'IA conectada', `${dollars(s.spent / 1_000_000)} de ${dollars(cap)} neste mês.`);
 }
 
 const WAIT_MS = 115_000;
