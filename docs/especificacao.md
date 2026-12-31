@@ -86,14 +86,15 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 | Gasto do dia | Repouso × 1,4 (mais sentado), 1,55 (um pouco de cada) ou 1,7 (em pé ou andando) | Faixas da [FAO, OMS e UNU](https://www.fao.org/4/y5686e/y5686e07.htm); o valor de cada resposta é escolha nossa |
 | Treino | O gasto de cada modalidade, igual ao das calorias dos treinos, pelo tempo e pelos dias da semana, dividido por sete | [Compendium 2024](https://pacompendium.com/) |
 | Calorias | Gasto mais ou menos o ritmo escolhido × 7.700 ÷ 7. Nunca abaixo de 1.200 (mulher) ou 1.500 (os demais). Se o piso segurar o ritmo, o prazo até a meta aumenta e a tela avisa | Piso da diretriz [AHA/ACC/TOS de 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) |
-| Proteína | 1,8 g por kg para perder, ganhar ou trocar gordura por músculo; 1,6 g para os demais; até 35% das calorias | [ISSN, 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/): 1,4 a 2 g por kg |
+| Proteína | 1,6 g por kg para perder, ganhar ou trocar gordura por músculo; 1,4 g para os demais. Soma até 0,4 g conforme as horas de treino (o máximo é com 8 horas por semana). Até 35% das calorias | [ISSN, 2017](https://pubmed.ncbi.nlm.nih.gov/28642676/): 1,4 a 2 g por kg |
 | Gorduras | 0,9 g por kg, entre 20% e 35% das calorias | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
 | Carboidratos | O que resta das calorias, com pelo menos 130 g. No low-carb, 25% das calorias, e a gordura fica com o resto | [National Academies](https://nap.nationalacademies.org/catalog/10490); o corte do low-carb é escolha nossa |
 | Fibras | 14 g a cada 1.000 kcal | [National Academies](https://nap.nationalacademies.org/catalog/10490) |
-| Água | 35 ml por kg até 55 anos, 30 ml até 65 e 25 ml depois | Protocolo de nutrição do HC-UFG |
+| Água | Para beber: 2,96 L (homem) ou 2,16 L (mulher), que são 80% da água total de referência, porque o resto vem da comida. Cresce ou encolhe com o gasto em repouso da pessoa, que junta peso, altura, idade e sexo. Mais 500 ml por hora de treino, divididos pela semana. Até 4,5 L | [National Academies, 2004](https://www.nationalacademies.org/news/report-sets-dietary-intake-levels-for-water-salt-and-potassium-to-maintain-health-and-reduce-chronic-disease-risk); a proporção pelo corpo, o suor do treino e o teto são escolhas nossas |
 | Sono | 7 a 9 horas; 7 a 8 a partir dos 65 anos | [National Sleep Foundation](https://pubmed.ncbi.nlm.nih.gov/29073412/) |
 
-- Com IMC acima de 30, proteína, gordura e água usam o peso do IMC 25 mais um quarto do que passa dele. A gordura do corpo pede pouco dos três.
+- Do peso que passa do IMC 30, só um quarto entra na conta de proteína e gordura. Mais peso nunca dá menos proteína.
+- A água é arredondada de 100 em 100 ml. O resto muda a cada resposta. **De onde vêm esses números?** abre a conta dela: repouso, rotina, treinos e o ritmo da meta.
 - Os números não são guardados: saem das respostas. Mudou o peso, a conta muda junto.
 - **Antes do lançamento**, um nutricionista com CRN precisa revisar estas regras.
 

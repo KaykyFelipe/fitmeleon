@@ -329,6 +329,9 @@
 | 31/12/2026 | No fim das perguntas, o app mostra água, proteína, carboidratos, gorduras e calorias do dia, com os dados da própria pessoa. É grátis. | Cliente |
 | 31/12/2026 | Esses números saem de uma conta, e não da IA. É uma conta só para tudo: a IA vai receber o resultado pronto, para nunca dizer um número diferente. | Cliente; as fórmulas são proposta do desenvolvimento |
 | 31/12/2026 | A tela do Plus e do PRO diz "Em breve", sem preço e sem botão de compra, porque a venda ainda não existe. | Proposta do desenvolvimento |
+| 31/12/2026 | Os números do dia precisam mudar com todas as respostas: peso, altura, idade e o resto. | Cliente |
+| 31/12/2026 | A água pode ser arredondada; os outros números, não. | Cliente |
+| 31/12/2026 | A água segue a referência das National Academies, perto de 3 L para um homem e 2,2 L para uma mulher, ajustada ao corpo e ao treino. A proteína também acompanha as horas de treino. | Cliente apontou que a água estava baixa; a fórmula é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

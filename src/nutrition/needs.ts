@@ -37,6 +37,8 @@ export type Needs = {
   sleepH: [number, number];
   /** O que o corpo gasta em um dia comum, com os treinos da semana divididos por sete. */
   spentKcal: number;
+  /** A conta aberta: as quatro partes somam `kcal`. `goal` é negativo para quem quer perder. */
+  parts: { resting: number; routine: number; training: number; goal: number };
   /** Semanas até a meta comendo `kcal`. `null` sem meta, ou quando o piso não deixa espaço para perder. */
   weeks: number | null;
   /** O ritmo pedido passaria do piso de calorias: vale o piso, e a meta demora mais. */
@@ -50,8 +52,9 @@ const ROUTINE: Record<string, number> = { sentado: 1.4, misto: 1.55, em_pe: 1.7 
 const KCAL_PER_KG = 7700;
 /** Menor quantidade que o app sugere. Abaixo disso, só com acompanhamento. */
 const FLOOR = { masculino: 1500, feminino: 1200, outro: 1500, nao_dizer: 1500 } as const;
-/** Proteína por quilo: mais alta para quem está mudando o corpo, para proteger e construir músculo. */
-const PROTEIN: Record<Goal, number> = { perder: 1.8, ganhar: 1.8, recomposicao: 1.8, manter: 1.6, nao_sei: 1.6 };
+/** Proteína por quilo: mais alta para quem está mudando o corpo, e sobe com as horas de treino da semana, sem sair de 1,4 a 2 g. */
+const PROTEIN: Record<Goal, number> = { perder: 1.6, ganhar: 1.6, recomposicao: 1.6, manter: 1.4, nao_sei: 1.4 };
+const PROTEIN_TRAINING = { max: 0.4, hours: 8 };
 const FAT_PER_KG = 0.9;
 const FAT_SHARE = { min: 0.2, max: 0.35 };
 const PROTEIN_SHARE = 0.35;
@@ -59,33 +62,41 @@ const PROTEIN_SHARE = 0.35;
 const MIN_CARBS_G = 130;
 const LOW_CARB_SHARE = 0.25;
 const FIBER_PER_1000 = 14;
-/** Água por quilo, até cada idade. */
-const WATER = [{ until: 55, ml: 35 }, { until: 65, ml: 30 }, { until: Infinity, ml: 25 }];
+/**
+ * Água para beber. As National Academies dão 3,7 L (homem) e 2,7 L (mulher) por dia, com uns 20% vindo da comida: sobram os 80% daqui.
+ * Vale para o corpo de referência delas (`resting`, em kcal: homem de 1,77 m e 70 kg, mulher de 1,63 m e 57 kg, aos 24 anos) e cresce ou encolhe com o
+ * repouso de cada pessoa, que já junta peso, altura, idade e sexo. O suor do treino entra à parte. O teto é para corpos muito grandes.
+ */
+const DRINK = { masculino: { ml: 2960, resting: 1691 }, feminino: { ml: 2160, resting: 1308 }, outro: { ml: 2560, resting: 1500 }, nao_dizer: { ml: 2560, resting: 1500 } } as const;
+const SWEAT_ML_PER_HOUR = 500;
+const MAX_WATER_ML = 4500;
 
 const between = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
-const step = (n: number, size: number) => Math.round(n / size) * size;
 
-/** Gordura guardada quase não pede proteína nem água. Com IMC acima de 30, conta o peso no IMC 25 mais um quarto do que passa dele. */
+/** Gordura guardada quase não pede proteína. Do peso que passa do IMC 30, conta só um quarto: assim, mais peso nunca dá menos proteína. */
 function leanerKg(weightKg: number, heightCm: number): number {
   const square = (heightCm / 100) ** 2;
   if (weightKg <= 30 * square) return weightKg;
-  return 25 * square + (weightKg - 25 * square) / 4;
+  return 30 * square + (weightKg - 30 * square) / 4;
 }
 
 export function dailyNeeds(p: Person): Needs {
   const sex = p.sex ?? 'nao_dizer';
   const resting = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + RESTING[sex];
   const perWorkout = p.modalities.reduce((sum, m) => sum + usualKcal(m, p.minutes, p.weightKg), 0) / Math.max(1, p.modalities.length);
-  const spent = resting * (ROUTINE[p.activity ?? ''] ?? ROUTINE.misto) + (perWorkout * p.trainingDays) / 7;
+  const training = (perWorkout * p.trainingDays) / 7;
+  const spent = resting * (ROUTINE[p.activity ?? ''] ?? ROUTINE.misto) + training;
 
   const change = p.targetKg === null || p.paceKg === null ? 0 : p.targetKg - p.weightKg;
   const wanted = spent + (Math.sign(change) * (p.paceKg ?? 0) * KCAL_PER_KG) / 7;
   const floor = Math.min(FLOOR[sex], spent);
   const slowed = change < 0 && wanted < floor;
-  const kcal = step(Math.max(wanted, change < 0 ? floor : 0), 10);
+  const kcal = Math.round(Math.max(wanted, change < 0 ? floor : 0));
 
   const base = leanerKg(p.weightKg, p.heightCm);
-  const proteinG = Math.round(Math.min(PROTEIN[p.goal ?? 'nao_sei'] * base, (PROTEIN_SHARE * kcal) / 4));
+  const hours = (p.trainingDays * p.minutes) / 60;
+  const proteinPerKg = PROTEIN[p.goal ?? 'nao_sei'] + PROTEIN_TRAINING.max * Math.min(1, hours / PROTEIN_TRAINING.hours);
+  const proteinG = Math.round(Math.min(proteinPerKg * base, (PROTEIN_SHARE * kcal) / 4));
   const left = kcal - proteinG * 4;
   let fat = between(FAT_PER_KG * base, (FAT_SHARE.min * kcal) / 9, (FAT_SHARE.max * kcal) / 9);
   if (p.dietStyle === 'low_carb') fat = (left - LOW_CARB_SHARE * kcal) / 9;
@@ -96,15 +107,19 @@ export function dailyNeeds(p: Person): Needs {
   const pace = slowed ? ((spent - kcal) * 7) / KCAL_PER_KG : (p.paceKg ?? 0);
   const weeks = change === 0 || pace < 0.05 ? null : Math.ceil(Number((Math.abs(change) / pace).toFixed(6)));
 
+  const spentKcal = Math.round(spent);
+  const parts = { resting: Math.round(resting), training: Math.round(training), goal: kcal - spentKcal };
+
   return {
     kcal,
     proteinG,
     fatG,
     carbsG: Math.round((left - fatG * 9) / 4),
     fiberG: Math.round((FIBER_PER_1000 * kcal) / 1000),
-    waterMl: step(WATER.find((w) => p.age <= w.until)!.ml * base, 100),
+    waterMl: Math.round(Math.min(MAX_WATER_ML, (DRINK[sex].ml * resting) / DRINK[sex].resting + (SWEAT_ML_PER_HOUR * hours) / 7) / 100) * 100,
     sleepH: p.age >= 65 ? [7, 8] : [7, 9],
-    spentKcal: step(spent, 10),
+    spentKcal,
+    parts: { ...parts, routine: spentKcal - parts.resting - parts.training },
     weeks,
     slowed,
   };
