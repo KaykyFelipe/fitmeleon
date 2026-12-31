@@ -345,7 +345,7 @@
 | 31/12/2026 | A dieta pronta do Plus é montada por contas no aparelho até a IA assumir essa parte. | Proposta do desenvolvimento |
 | 31/12/2026 | A foto do prato pede autorização na primeira vez e é apagada depois da resposta. | Proposta do desenvolvimento |
 | 31/12/2026 | A dieta leva em conta o estilo, as restrições e as intolerâncias que a pessoa disse no cadastro, hoje nas contas e depois na IA. O app confere de novo cada alimento que a IA propuser: a trava não depende dela. | Cliente; a conferência no app é proposta do desenvolvimento |
-| 31/12/2026 | A lista de vantagens do Plus e do PRO entra no app, com o que já existe separado do que está a caminho. Nada do que é grátis vira pago. | Cliente pediu a lista no app; os itens e a separação são proposta do desenvolvimento, para o cliente ajustar |
+| 31/12/2026 | A lista de vantagens do Plus e do PRO entra no app, com o que já existe separado do que está a caminho. Nada do que é grátis vira pago. | Cliente pediu e aprovou a lista; os itens e a separação foram proposta do desenvolvimento |
 | 31/12/2026 | A Política de Privacidade passa a citar a alimentação, a câmera e o envio da foto do prato a "provedores de inteligência artificial", sem o nome da empresa. O pedido de autorização, antes da primeira foto, continua dizendo o nome: a App Store exige dizer com clareza para onde o dado vai. Todo mundo aceita os textos de novo. | Cliente pediu a mudança e o texto sem o nome; manter o nome no pedido de autorização é proposta do desenvolvimento. Falta um advogado |
 
 ## Ainda em aberto
