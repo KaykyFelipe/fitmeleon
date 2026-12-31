@@ -17,7 +17,7 @@ test('a resposta só passa com alimentos da lista e pesos possíveis', () => {
       { food: 'feijao-carioca', grams: 90, low: 200, high: 10 }, { food: 'arroz-branco', grams: 20, low: 10, high: 30 }, { food: 'batata', grams: 99999, low: 5, high: 99999 },
     ],
     doubts: [{ ask: ' Foi com\nazeite? ', food: 'azeite', grams: 8 }, { ask: '', food: 'azeite', grams: 8 }, { ask: 'Tem queijo?', food: 'inventado', grams: 8 }],
-    sure: 'certeza total', note: 'x'.repeat(900),
+    sure: 'certeza total', note: 'molho '.repeat(150),
   }));
   assert.deepEqual(said?.foods, [
     { food: 'arroz-branco', grams: 170, low: 130, high: 220 }, { food: 'feijao-carioca', grams: 90, low: 90, high: 90 }, { food: 'batata', grams: 1500, low: 5, high: 1500 },

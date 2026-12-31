@@ -1,4 +1,5 @@
 // O servidor da IA do aplicativo. Só ele tem a chave da API. Responde aos testes do painel e às fotos do prato; a dieta e o treino entram aqui.
+// Todo pedido passa por guarda.ts, que prende a IA nos assuntos do Fitmeleon.
 import { readFile } from 'node:fs/promises';
 import Anthropic from '@anthropic-ai/sdk';
 import { Bytes, collection, deleteDoc, doc, getDocFromServer, onSnapshot, serverTimestamp, setDoc, type DocumentData } from 'firebase/firestore';
@@ -7,6 +8,7 @@ import { ask, failOf, findModels, keyOf, worstOf, type Ask, type Found, type Rep
 import { BEAT_MS } from './cli.ts';
 import { enter, stop } from './conta.ts';
 import { aiStateOf, ANSWER_MAX, JOBS, monthOf, MOST, PROMPT_MAX, settingsOf, TEST_MS, type AiState, type Fail, type Job, type KeyState, type Settings } from './ia.ts';
+import { plainText, TALK_SCHEMA, TALK_SYSTEM, talkOf } from './guarda.ts';
 import { isJpeg, PLATE_MS, plateOf, PROMPT, SCHEMA, SYSTEM as PLATE_SYSTEM } from './prato.ts';
 
 const CHAVE = process.env.CHAVE || '/run/ponte/chave';
@@ -14,7 +16,6 @@ const CHECK_MS = 10 * 60_000;
 const MAX_TOKENS = 8000;
 /** Quantas fotos são analisadas ao mesmo tempo. */
 const PHOTOS_AT_ONCE = 4;
-const SYSTEM = 'Você é o Leon, o camaleão do Fitmeleon, um aplicativo brasileiro de treino e alimentação. Este é um teste feito pelos donos no painel. Responda em português do Brasil, em texto simples, com no máximo três parágrafos curtos. Não invente dados de pessoas nem do aplicativo.';
 
 async function main() {
   const { db, uid } = await enter();
@@ -77,11 +78,14 @@ async function main() {
     const model = models[family];
     const from = Date.now();
     const fail = down(family);
-    const reply: Reply = fail || !model ? { cost: 0, fail: fail ?? 'modelo' }
-      : await pay({ model: { id: model.id, family }, effort, system: SYSTEM, prompt: String(t.prompt).slice(0, PROMPT_MAX), maxTokens: MAX_TOKENS });
+    // O teste usa as mesmas travas que a conversa vai ter: serve para os donos tentarem tirar a IA do assunto.
+    const said: Reply = fail || !model ? { cost: 0, fail: fail ?? 'modelo' }
+      : await pay({ model: { id: model.id, family }, effort, system: TALK_SYSTEM, prompt: plainText(t.prompt, PROMPT_MAX) || 'Oi', maxTokens: MAX_TOKENS, schema: TALK_SCHEMA });
+    const talk = 'text' in said ? talkOf(said.text, ANSWER_MAX) : null;
+    const reply: Reply = talk ? { cost: said.cost, text: talk.text } : { cost: said.cost, fail: 'fail' in said ? said.fail : 'erro' };
     await setDoc(at('aiAnswer'), {
       id: t.id, by: uid, at: serverTimestamp(), model: model?.name ?? '', cost: reply.cost, ms: Date.now() - from,
-      ...('text' in reply ? { text: reply.text.slice(0, ANSWER_MAX), fail: '' } : { text: '', fail: reply.fail }),
+      ...('text' in reply ? { text: reply.text, fail: '' } : { text: '', fail: reply.fail }),
     });
   }
 

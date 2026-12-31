@@ -347,6 +347,7 @@
 | 31/12/2026 | A dieta leva em conta o estilo, as restrições e as intolerâncias que a pessoa disse no cadastro, hoje nas contas e depois na IA. O app confere de novo cada alimento que a IA propuser: a trava não depende dela. | Cliente; a conferência no app é proposta do desenvolvimento |
 | 31/12/2026 | A lista de vantagens do Plus e do PRO entra no app, com o que já existe separado do que está a caminho. Nada do que é grátis vira pago. | Cliente pediu e aprovou a lista; os itens e a separação foram proposta do desenvolvimento |
 | 31/12/2026 | A Política de Privacidade passa a citar a alimentação, a câmera e o envio da foto do prato a "provedores de inteligência artificial", sem o nome da empresa. O pedido de autorização, antes da primeira foto, continua dizendo o nome: a App Store exige dizer com clareza para onde o dado vai. Todo mundo aceita os textos de novo. | Cliente pediu a mudança e o texto sem o nome; manter o nome no pedido de autorização é proposta do desenvolvimento. Falta um advogado |
+| 31/12/2026 | A IA só fala de treino, alimentação, da rotina ligada a eles e do Fitmeleon. Nada de programação, relatórios ou outros assuntos, e nada de informação interna, como e-mail do dono e senha. | Cliente; as quatro travas no servidor e as frases com 188 e 192 são proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
