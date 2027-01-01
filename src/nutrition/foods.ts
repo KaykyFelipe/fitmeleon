@@ -64,10 +64,10 @@ export const sumOf = (items: Item[]) => items.reduce((all, i) => plus(all, value
 /** Uma, várias e de quanto em quanto dá para mudar. */
 const UNITS: Record<string, [one: string, many: string, step: number]> = {
   cserv: ['colher de servir', 'colheres de servir', 0.5], csopa: ['colher de sopa', 'colheres de sopa', 0.5], ccha: ['colher de chá', 'colheres de chá', 0.5], escum: ['escumadeira', 'escumadeiras', 0.5],
-  xic: ['xícara', 'xícaras', 0.5], peg: ['pegador', 'pegadores', 0.5], prato: ['prato', 'pratos', 0.5], un: ['unidade', 'unidades', 0.5], fatia: ['fatia', 'fatias', 0.5], rod: ['rodela', 'rodelas', 1],
+  xic: ['xícara', 'xícaras', 0.5], peg: ['pegador', 'pegadores', 0.5], prato: ['prato', 'pratos', 0.5], un: ['unidade', 'unidades', 0.5], fatia: ['fatia', 'fatias', 0.5], fatiaf: ['fatia fina', 'fatias finas', 0.5], rod: ['rodela', 'rodelas', 1],
   ped: ['pedaço', 'pedaços', 0.5], porc: ['porção', 'porções', 0.5], concha: ['concha', 'conchas', 0.5], lata: ['lata', 'latas', 0.5], pct: ['pacote', 'pacotes', 0.5], file: ['filé', 'filés', 0.5], bife: ['bife', 'bifes', 0.5],
   posta: ['posta', 'postas', 0.5], copo: ['copo', 'copos', 0.5], pote: ['pote', 'potes', 0.5], tig: ['tigela', 'tigelas', 0.5], gar: ['garrafa', 'garrafas', 0.5], taca: ['taça', 'taças', 0.5], dose: ['dose', 'doses', 0.5],
-  bola: ['bola', 'bolas', 0.5], med: ['medida', 'medidas', 0.5], esp: ['espiga', 'espigas', 0.5], punh: ['punhado', 'punhados', 0.5], folha: ['folha', 'folhas', 1], ramo: ['ramo', 'ramos', 1], barr: ['barra', 'barras', 0.5],
+  bola: ['bola', 'bolas', 0.5], med: ['medida', 'medidas', 0.5], esp: ['espiga', 'espigas', 0.5], espet: ['espeto', 'espetos', 0.5], punh: ['punhado', 'punhados', 0.5], folha: ['folha', 'folhas', 1], ramo: ['ramo', 'ramos', 1], barr: ['barra', 'barras', 0.5],
 };
 export const unitName = (key: string, count = 1) => (UNITS[key] ?? UNITS.porc!)[count > 1 ? 1 : 0];
 export const unitStep = (key: string) => (UNITS[key] ?? UNITS.porc!)[2];
@@ -106,6 +106,25 @@ export function snap(f: Food, grams: number): { grams: number; unit: number | nu
     if (count <= 8 && Math.abs(count * weight - grams) <= grams * CLOSE) return { grams: count * weight, unit: i };
   }
   return { grams: grams < 40 ? Math.max(1, Math.round(grams)) : Math.round(grams / 5) * 5, unit: null };
+}
+
+/**
+ * Um item salvo antes de o peso de uma medida mudar: as gramas são o que vale, e a medida se acerta a elas. Os 15 g de muçarela que eram
+ * "1 fatia" viram "1 fatia fina", agora que a fatia tem 30 g.
+ */
+export function settled(item: Item): Item {
+  const units = foodOf(item.food)?.units;
+  if (!units || item.unit === null) return item;
+  const times = (i: number, step: number) => {
+    const n = item.grams / (units[i]?.[1] ?? 0) / step;
+    return Number.isFinite(n) && n > 0.9 && Math.abs(n - Math.round(n)) < 0.02;
+  };
+  if (times(item.unit, 1)) return item;
+  const thin = units.findIndex(([key], i) => key === 'fatiaf' && times(i, 1));
+  if (thin >= 0) return { ...item, unit: thin };
+  if (units[item.unit] && times(item.unit, unitStep(units[item.unit]![0]))) return item;
+  const other = units.findIndex((_, i) => times(i, 1));
+  return { ...item, unit: other >= 0 ? other : null };
 }
 
 // ---------- O que a pessoa não come ----------
@@ -210,7 +229,7 @@ const INGREDIENTS = new Set([
 
 /** Dentro do mesmo grupo, ovo se troca por ovo, queijo por queijo e bebida com álcool só por outra com álcool. */
 const KINDS: Record<string, string[]> = {
-  ovo: ['ovo', 'mexido', 'omelete', 'ovofrito', 'clara'], frio: ['presunto', 'mortadela', 'salame', 'salsicha', 'ling', 'bacon'], queijo: ['muz', 'qminas', 'coalho', 'ralado', 'cottage', 'qazul', 'cheddar'], creme: ['requeijao'],
+  ovo: ['ovo', 'mexido', 'omelete', 'ovofrito', 'clara'], frio: ['presunto', 'mortadela', 'salame', 'salsicha', 'ling', 'bacon'], queijo: ['muz', 'qprato', 'qminas', 'coalho', 'ralado', 'cottage', 'qazul', 'cheddar'], creme: ['requeijao'],
   iogurte: ['iog', 'iogmp'], leite: ['leite', 'leitev', 'iogm'], alcool: ['cerveja', 'vinhot', 'vinhob'],
 };
 const ALCOHOL = new Set(['cerveja', 'vinho-tinto', 'vinho-branco', 'cachaca', 'destilado']);

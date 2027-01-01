@@ -360,6 +360,10 @@
 | 31/12/2026 | Na foto da marca aparece só o produto: inteiro, reto, de frente e de perto. Foto com alguém segurando, de longe, de lado ou com a embalagem cortada não entra; sem uma boa, fica a imagem comum. | Cliente |
 | 31/12/2026 | A marca é a que está escrita na embalagem, e não a empresa dona: Ninho e Moça, não Nestlé. | Cliente deu o exemplo do Ninho; a regra é proposta do desenvolvimento |
 | 31/12/2026 | Na Água, o teclado só abre quando a pessoa toca no campo, e o botão "Done" do iPhone sai. | Cliente |
+| 01/01/2027 | Os valores dos alimentos seguem a TACO sempre que ela tem o alimento. Ficam com o rótulo os refrigerantes, o hambúrguer e a sardinha em lata. | Cliente; as exceções são proposta do desenvolvimento |
+| 01/01/2027 | Uma fatia de muçarela tem 30 g, e não 15 g: dá cerca de 7 g de proteína, como um ovo. Vale também para queijo prato e provolone, que ganham a "fatia fina", de 15 g. | Cliente; os outros queijos e a fatia fina são proposta do desenvolvimento |
+| 01/01/2027 | A muçarela é amarela na foto, e o queijo prato, mais amarelo que ela. | Cliente |
+| 01/01/2027 | Na pasta da refeição, o botão de confirmar fica embaixo do nome, e nada fica por cima da comida. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -68,6 +68,10 @@ python3 <repositório>/ferramentas/alimentos/fotos/marcas.py montar
 
 ## Cuidados
 
+- **TACO primeiro.** Se ela tem o alimento do jeito que se come, a fonte é ela. O rótulo só entra no que ela não tem, no que só tem cru e no que mudou de receita (refrigerante, hambúrguer). A sardinha em lata da TACO conta o óleo.
+- **Confira também o peso da medida.** O valor por 100 g pode estar certo e a fatia, errada.
+- Se o peso de uma medida mudar, `settled`, em `src/nutrition/foods.ts`, acerta o que as pessoas já salvaram.
+- Marca com proteína ou carboidrato muito longe dos outros rótulos fica de fora: quase sempre é outro produto. As exceções conferidas estão em `CHECKED`, no `gerar.py`. Com `v`, ele lista as que saíram.
 - Um produto só entra quando o rótulo fecha: as calorias batem com proteína, carboidrato e gordura.
 - Os valores vindos das marcas são a mediana dos produtos. Precisam de revisão de um nutricionista (CRN), como o resto da tabela.
 - Os dados do Open Food Facts têm licença [ODbL](https://opendatacommons.org/licenses/odbl/1-0/): o crédito fica em Configurações → Créditos, e a tabela derivada segue a mesma licença.

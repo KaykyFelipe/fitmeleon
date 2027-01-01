@@ -494,7 +494,7 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 
 - A barra do dia, igual à de Treinos: as setas voltam aos dias anteriores, e tocar no dia abre o calendário.
 - Quatro círculos em uma barra de metal: **Calorias, Proteína, Carboidrato e Gordura**, com o que já foi comido e a meta. As metas são as do cadastro (`src/nutrition/needs.ts`). Sem os dados do corpo, os círculos só somam.
-- **Minhas refeições:** pastas empilhadas, com nome e horário. Na frente fica a próxima; a que foi comida vai para trás. A da frente mostra a comida em colagem; as outras, em miniatura. O botão da pasta marca **comi** e, com mais de uma opção, pergunta qual. Ao lado, **Escanear** e **+** (comi outra coisa ou nova refeição).
+- **Minhas refeições:** pastas empilhadas, com nome e horário. Na frente fica a próxima; a que foi comida vai para trás. A da frente mostra a comida em colagem; as outras, em miniatura. O botão **Comi** fica embaixo do nome, com a comida livre ao lado, e, com mais de uma opção, pergunta qual. Ao lado, **Escanear** e **+** (comi outra coisa ou nova refeição).
   - As pastas funcionam como as fichas de Treinos (`src/components/pile.tsx`, a mesma peça nas duas abas). **Segurar** abre as opções: comi essa, comi só uma parte, pôr como a próxima, ordenar, nome e horário, duplicar e apagar. **Segurar e arrastar** muda a ordem, e **deslizar para a esquerda** mostra Excluir. A ordem é a que a pessoa deu, não a do relógio.
   - As pastas só entram subindo na primeira vez que a aba abre. Trocar de dia não anima nada.
 - **O que comi:** cada alimento do dia, com a quantidade e as calorias, separado por refeição; o que ficou fora delas vai em **Fora das refeições**. Tocar acerta a quantidade, e deslizar exclui.
@@ -524,7 +524,7 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 
 **As fotos dos alimentos** são de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco e sombra leve. O que se compra embalado aparece na embalagem (ketchup, mostarda, maionese, azeite, requeijão, whey, pão de forma): é modelada em 3D, com o nome do produto e sem marca. **Quando a pessoa escolhe a marca, aparece a embalagem dela**, em foto do Open Food Facts: Ninho no leite em pó, Itambé, Nescau. A escolha da marca mostra a embalagem de cada uma. A foto é sempre do produto inteiro, reto, de frente e sozinho: sem mão, prateleira ou pedaço cortado. Marca sem foto assim usa a imagem comum. As fontes e as licenças estão em `ferramentas/alimentos/fotos/`, e os créditos, em Configurações → Créditos.
 
-**A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO, do USDA e, nas marcas, do Open Food Facts. Ver `ferramentas/alimentos/LEIA-ME.md`.
+**A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO. O que ela não tem, ou só tem cru, vem do USDA ou dos rótulos brasileiros (Open Food Facts), de onde saem também os das marcas. Refrigerante, hambúrguer e sardinha em lata usam o rótulo mesmo estando na TACO, porque a receita mudou ou a tabela conta o óleo da lata. A fatia de muçarela, de queijo prato e de provolone tem 30 g, e a fina, 15 g; a colher de sopa de óleo, 12 g. Ver `ferramentas/alimentos/LEIA-ME.md`.
 
 **Escanear**
 

@@ -47,20 +47,20 @@ type Props = {
   foods: Item[];
   /** Já comeu. */
   done: boolean;
-  /** Espaço livre à direita do texto, para o botão da frente. */
+  /** Espaço livre à direita do texto. */
   gap?: number;
 };
 
-/** A parte da pasta da frente em que a comida aparece, e o lugar de cada recorte: x, y, tamanho e giro. O botão fica por cima, no canto. */
-const COLLAGE = 150;
-const SPOTS: [number, number, number, number][] = [[-4, 26, 86, -7], [62, -8, 78, 8], [58, 48, 66, -4], [104, 24, 60, 10], [18, -6, 50, 12]];
+/** A parte da pasta da frente em que a comida aparece, e o lugar de cada recorte: x, y, tamanho e giro. Nada fica por cima dela. */
+const COLLAGE = 166;
+const SPOTS: [number, number, number, number][] = [[0, 46, 82, -7], [56, 2, 72, 6], [86, 62, 68, -4], [114, 12, 48, 10], [22, 8, 42, -10]];
 
 /** A pasta de uma refeição. */
 export function MealFolder({ name, kind, time, meta, foods, width, height, depth, side, done, gap = 0 }: Props) {
   const { shadow } = useTheme();
   const at = Math.min(depth, FACE.length - 1);
   const front = depth === 0;
-  const room = front && foods.length > 0 ? COLLAGE - 18 : gap;
+  const room = front && foods.length > 0 ? COLLAGE - 36 : gap;
   const ear = [18, (width - EAR_WIDTH) * 0.64, width - EAR_WIDTH - 18][side];
   return (
     <View style={{ width, height }}>
@@ -89,8 +89,8 @@ export function MealFolder({ name, kind, time, meta, foods, width, height, depth
             })}
           </View>
         )}
-        <View style={[styles.line, { marginTop: front ? 18 : 7, marginRight: room }]}>
-          <Text style={front ? styles.name : styles.peek} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+        <View style={[styles.line, { marginTop: front ? 14 : 7, marginRight: room }]}>
+          <Text style={front ? styles.name : styles.peek} numberOfLines={1} adjustsFontSizeToFit={front} minimumFontScale={0.72} maxFontSizeMultiplier={1.2}>
             {name}
           </Text>
           {done && <MaterialCommunityIcons name="check-bold" size={front ? 19 : 15} color={INK} />}
@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.title, fontSize: 25, lineHeight: 30, letterSpacing: -0.3, flexShrink: 1, color: INK },
   peek: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 21, flexShrink: 1, color: INK },
   time: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 18, color: INK, fontVariant: ['tabular-nums'] },
-  meta: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, marginTop: 4, color: INK },
+  meta: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 19, marginTop: 2, color: INK },
   bold: { fontFamily: fonts.bodySemiBold, fontVariant: ['tabular-nums'] },
 });

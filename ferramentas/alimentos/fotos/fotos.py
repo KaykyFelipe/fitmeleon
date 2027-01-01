@@ -7,9 +7,9 @@ Rode dentro de uma pasta de trabalho fora do repositório:
   python3 fotos.py montar [arte ...]    receitas.txt -> assets/food/*.webp e src/nutrition/art.ts
 
 Receita, uma por linha, com tudo em % da foto:
-  arte [=foto] [laco x,y x,y ... [e x,y ...]] [monte cx,cy rx,ry] [tira x,y ... tol n] [fino] [mais] [mat graus] [sat n] [luz n] [gira g]
+  arte [=foto] [laco x,y x,y ... [e x,y ...]] [monte cx,cy rx,ry] [tira x,y ... tol n] [fino] [mais] [mat graus] [sat n] [luz n] [cor L,a,b] [gira g]
 Sem laco nem monte, vale o recorte da rede. "e" começa outro pedaço, "fino" acerta a borda pela cor, "mais" soma o laço ao recorte da rede,
-"embalagem" usa o frasco, o pote ou o saco de embalagens.py. "tira" apaga a cor do prato, "mat", "sat" e "luz" mudam a cor. "arte + ..." completa a linha de cima."""
+"embalagem" usa o frasco, o pote ou o saco de embalagens.py. "tira" apaga a cor do prato, "mat", "sat" e "luz" mudam a cor; "cor" leva a foto para uma cor em Lab, com as sombras dela. "arte + ..." completa a linha de cima."""
 import sys,os,io,re,json,math,random,hashlib,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageOps
@@ -94,6 +94,9 @@ def cola(k,im,a,L=LADO,S=3,r={},q=86):
     ys,xs=np.where(a>110); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
     im=im.crop((x0,y0,x1,y1)); a=Image.fromarray(a).crop((x0,y0,x1,y1))
     if 'gira' in r: im.putalpha(a); im=im.rotate(r['gira'],expand=True,resample=Image.BICUBIC); a=im.getchannel('A'); b=a.getbbox(); im=im.crop(b).convert('RGB'); a=a.crop(b)
+    if 'cor' in r:
+        x=cv2.cvtColor(np.asarray(im).astype(np.float32)/255,cv2.COLOR_RGB2LAB); d=np.asarray(a)>110; L0,A,B=r['cor'][0]; l=x[...,0].copy(); m=[np.median(x[...,c][d]) for c in (0,1,2)]
+        x[...,0]=np.clip(L0+(l-m[0])*.9,0,99); x[...,1]=A+(x[...,1]-m[1])*.35; x[...,2]=B+(x[...,2]-m[2])*.35+(m[0]-l)*.3; im=Image.fromarray((np.clip(cv2.cvtColor(x,cv2.COLOR_LAB2RGB),0,1)*255).astype(np.uint8))
     if 'mat' in r or 'sat' in r or 'luz' in r:
         h=cv2.cvtColor(np.asarray(im).astype(np.float32)/255,cv2.COLOR_RGB2HSV); h[...,0]=(h[...,0]+r.get('mat',0))%360; h[...,1]=np.clip(h[...,1]*r.get('sat',1),0,1); h[...,2]=np.clip(h[...,2]*r.get('luz',1),0,1); im=Image.fromarray((cv2.cvtColor(h,cv2.COLOR_HSV2RGB)*255).astype(np.uint8))
     M=L*S; borda=round(M*.0135); folga=borda+round(M*.022); e=(M-2*folga)/max(im.size); t=(max(1,round(im.width*e)),max(1,round(im.height*e)))
@@ -114,7 +117,7 @@ def le(f=f'{AQUI}/receitas.txt'):
         r=R.setdefault(w[0],{}) if '+' in w else R.setdefault(w[0],{}); r.clear() if '+' not in w else None; w=[x for x in w if x!='+']; c=None
         for x in w[1:]:
             if x[0]=='=': r['foto']=x[1:]
-            elif x in('laco','monte','caixa','tira'): c=x; r[c]=[]
+            elif x in('laco','monte','caixa','tira','cor'): c=x; r[c]=[]
             elif x=='e': c='laco'; r[c].append(None)
             elif x in('mais','embalagem'): r[x]=1
             elif x=='fino': r['fino']=.02

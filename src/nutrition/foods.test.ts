@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FOODS } from './food-list.ts';
-import { allowed, amountText, avoidOf, foodOf, fullAmount, nameOf, OWN, quickSwaps, searchFoods, snap, sumOf, swapsFor, unitName, usualItem, valuesOf, warningOf, withBrand } from './foods.ts';
+import { allowed, amountText, avoidOf, foodOf, fullAmount, nameOf, OWN, quickSwaps, searchFoods, settled, snap, sumOf, swapsFor, unitName, usualItem, valuesOf, warningOf, withBrand } from './foods.ts';
 import { ALLERGIES, DIET_STYLES, RESTRICTIONS } from '../onboarding/options.ts';
 
 const food = (id: string) => {
@@ -124,4 +124,38 @@ test('toda alergia e restrição do cadastro tira algum alimento: nenhuma passa 
 
 test('buscar a marca que também é apelido do alimento já traz a marca', () => {
   assert.equal(searchFoods('ninho').find((h) => h.food.id === 'leite-em-po')?.brand, 'Ninho');
+});
+
+test('os alimentos do dia a dia têm os valores da TACO', () => {
+  const taco: Record<string, number[]> = {
+    'arroz-branco': [128, 2.5, 28.1, 0.2], 'feijao-carioca': [76, 4.8, 13.6, 0.5], 'frango-grelhado': [159, 32, 0, 2.5], patinho: [219, 35.9, 0, 7.3], 'ovo-cozido': [146, 13.3, 0.6, 9.5],
+    mucarela: [330, 22.6, 3, 25.2], 'queijo-prato': [360, 22.7, 1.9, 29.1], 'queijo-minas': [264, 17.4, 3.2, 20.2], 'pao-frances': [300, 8, 58.6, 3.1], 'pao-integral': [253, 9.4, 49.9, 3.7], 'pao-de-queijo': [363, 5.1, 34.2, 24.6],
+    'iogurte-natural': [51, 4.1, 1.9, 3], banana: [98, 1.3, 26, 0.1], aveia: [394, 13.9, 66.6, 8.5], 'leite-de-coco': [166, 1, 2.2, 18.4], manteiga: [726, 0.4, 0.1, 82.4], presunto: [94, 14.3, 2.1, 2.7],
+  };
+  for (const [id, v] of Object.entries(taco)) assert.deepEqual(food(id).v.slice(0, 4), v, id);
+});
+
+test('uma fatia de muçarela tem a proteína de um ovo', () => {
+  const slice = valuesOf(usualItem(food('mucarela')))[1];
+  const egg = valuesOf({ food: 'ovo-cozido', grams: 50, unit: 0 })[1];
+  assert.equal(fullAmount(usualItem(food('mucarela'))), '1 fatia · 30 g');
+  assert.ok(Math.abs(slice - egg) < 0.3, `${slice} e ${egg}`);
+});
+
+test('uma marca não traz a proteína de outro tipo de produto', () => {
+  const brands = (id: string) => food(id).brands!;
+  assert.ok(brands('mucarela').every(([, , p]) => p > 18));
+  assert.ok(brands('whey-protein').every(([, , p]) => p > 45));
+  assert.ok(brands('manteiga').every(([, , p]) => p < 2));
+});
+
+test('o que foi salvo com o peso antigo da medida guarda as gramas', () => {
+  const old = (id: string, grams: number, unit: number | null = 0) => settled({ food: id, grams, unit });
+  assert.equal(fullAmount(old('mucarela', 15)), '1 fatia fina · 15 g');
+  assert.equal(fullAmount(old('mucarela', 30)), '1 fatia · 30 g');
+  assert.equal(fullAmount(old('azeite', 8)), '2 colheres de chá · 8 g');
+  assert.equal(fullAmount(old('feijao-carioca', 150)), '1½ conchas · 150 g');
+  assert.equal(fullAmount(usualItem(food('queijo-coalho'))), '1 espeto · 60 g');
+  assert.equal(old('frango-grelhado', 95, null).unit, null);
+  assert.equal(old('arroz-branco', 50).unit, null);
 });

@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Pile, type Card } from '@/components/pile';
 import { Tap } from '@/components/tap';
@@ -8,11 +8,13 @@ import { notify } from '@/components/toast';
 import { haptic } from '@/lib/haptics';
 import { arranged, isBlank, MAX_MEALS, newKey, nextMeal, pileOf, type Day, type Diet, type Meal } from '@/nutrition/diet';
 import { saveDiet } from '@/nutrition/diet-store';
+import { fonts } from '@/theme';
 import { count } from '@/workouts/describe';
 import { INK, MealFolder } from './folder';
 import { MealMenu } from './meal-menu';
 
-const CHECK = 50;
+/** Mais alta que a dos treinos: o botão fica embaixo do nome, e a comida, livre ao lado. */
+const TALL = 168;
 /** As pastas só entram subindo na primeira vez que a aba abre. */
 let entered = false;
 
@@ -78,8 +80,11 @@ export function MealStack({ uid, diet, day, scene, width, color, sorting, onSort
       label: `${meal.name}, ${meal.time}. ${meta}${done ? '. Comido' : ''}`,
       face: (look) => <MealFolder name={meal.name} kind={meal.kind} time={meal.time} meta={meta} foods={foods} done={done} {...look} />,
       button: () => (
-        <Tap style={styles.check} onPress={() => onCheck(meal)} {...(blank && !done ? { accessibilityLabel: `Montar: ${meal.name}` } : { accessibilityRole: 'checkbox', 'aria-checked': done, accessibilityLabel: `Comi: ${meal.name}` })}>
-          <MaterialCommunityIcons name={done ? 'undo-variant' : blank ? 'plus' : 'check-bold'} size={blank && !done ? 30 : 25} color="#ff9d2e" />
+        <Tap style={styles.check} hitSlop={6} onPress={() => onCheck(meal)} {...(blank && !done ? { accessibilityLabel: `Montar: ${meal.name}` } : { accessibilityRole: 'checkbox', 'aria-checked': done, accessibilityLabel: `Comi: ${meal.name}` })}>
+          <MaterialCommunityIcons name={done ? 'undo-variant' : blank ? 'plus' : 'check-bold'} size={blank && !done ? 21 : 18} color="#ff9d2e" />
+          <Text style={styles.checkText} maxFontSizeMultiplier={1.1}>
+            {done ? 'Desfazer' : blank ? 'Montar' : 'Comi'}
+          </Text>
         </Tap>
       ),
       menu: (opened, leaving, open) => (
@@ -96,12 +101,13 @@ export function MealStack({ uid, diet, day, scene, width, color, sorting, onSort
 
   return (
     <Pile
-      cards={cards} width={width} sorting={sorting} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene}
+      cards={cards} width={width} sorting={sorting} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene} tall={TALL} buttonLeft
       onOpen={(id) => onOpen(mealOf(id))} onErase={(id) => erase(mealOf(id))} onArrange={(ids) => arrange(arranged(meals, day, ids))}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  check: { width: CHECK, height: CHECK, borderRadius: CHECK / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: INK },
+  check: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 40, borderRadius: 20, paddingLeft: 14, paddingRight: 18, backgroundColor: INK },
+  checkText: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: '#ffffff' },
 });

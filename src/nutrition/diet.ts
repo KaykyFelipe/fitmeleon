@@ -253,12 +253,13 @@ export const isBlank = (meal: Meal) => meal.options.every((o) => o.items.length 
 
 /** Mais uma opção pronta para a refeição, do tamanho das outras e diferente delas. `null` quando os modelos acabaram. */
 export function anotherOption(meal: Meal, avoid: Avoid, changes: Change[]): Option | null {
-  const have = new Set(meal.options.map((o) => o.items.map((i) => i.food).sort().join()));
+  // Pelo nome que aparece: o mesmo prato com um complemento a mais não é outra opção.
+  const have = new Set(meal.options.map((o) => optionText(o.items)));
   const size = meal.options[0] ? sumOf(meal.options[0].items) : null;
   const target = size && size[0] > 50 ? { p: size[1], c: size[2], f: size[3] } : null;
   for (const x of modelsFor(meal.kind, changes)) {
     const items = fill(meal.kind, x, withChanges(avoid, changes), target, changes.includes('barata'));
-    if (items.length > 1 && !have.has(items.map((i) => i.food).sort().join())) return { id: newKey(), items };
+    if (items.length > 1 && !have.has(optionText(items))) return { id: newKey(), items };
   }
   return null;
 }

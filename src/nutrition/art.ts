@@ -207,6 +207,7 @@ export const ART: Record<string, number> = {
   'pure': require('../../assets/food/pure.webp'),
   'qazul': require('../../assets/food/qazul.webp'),
   'qminas': require('../../assets/food/qminas.webp'),
+  'qprato': require('../../assets/food/qprato.webp'),
   'rabanete': require('../../assets/food/rabanete.webp'),
   'ralado': require('../../assets/food/ralado.webp'),
   'recheado': require('../../assets/food/recheado.webp'),

@@ -9,7 +9,7 @@ import { isDemo, useDemo } from '@/profile/demo';
 import { usePlan } from '@/profile/plan';
 import { useMyWeights } from '@/profile/weight-store';
 import { blankDiet, buildDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind } from './diet';
-import { avoidOf, OWN, sumOf, type Avoid, type Item, type Values } from './foods';
+import { avoidOf, OWN, settled, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
 
 /**
@@ -30,7 +30,7 @@ export function toItem(d: DocumentData): Item | null {
   const grams = num(d.grams);
   const v = toValues(d.v);
   if (!text(d.food) || grams === null || grams <= 0 || (d.food === OWN && !v)) return null;
-  return { food: text(d.food), grams, unit: num(d.unit), ...(text(d.brand) && { brand: text(d.brand) }), ...(v && { v }), ...(text(d.name) && { name: text(d.name) }) };
+  return settled({ food: text(d.food), grams, unit: num(d.unit), ...(text(d.brand) && { brand: text(d.brand) }), ...(v && { v }), ...(text(d.name) && { name: text(d.name) }) });
 }
 const toItems = (v: unknown) => list(v).map(toItem).filter((i): i is Item => i !== null).slice(0, MAX_ITEMS);
 

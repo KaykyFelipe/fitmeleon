@@ -47,7 +47,7 @@ export type Card = {
   ink: string;
   /** Concluída: quando passa a ser, a pasta desce e volta por trás das outras. */
   done?: boolean;
-  /** O botão redondo da pasta da frente. `open` abre a ficha como um toque nela. */
+  /** O botão da pasta da frente. `open` abre a ficha como um toque nela. */
   button: (open: () => void) => ReactNode;
   menu: (opened: Opened, done: Done, open: () => void) => ReactNode;
 };
@@ -58,6 +58,10 @@ type ItemProps = {
   slot: number;
   pile: number;
   width: number;
+  /** Altura da pasta da frente. */
+  tall: number;
+  /** O botão fica embaixo do nome, e não no canto direito. */
+  buttonLeft: boolean;
   picked: string | null;
   /** Entra subindo. Senão, já aparece no lugar. */
   enters: boolean;
@@ -87,7 +91,7 @@ const clamp = (n: number, max: number) => {
 };
 
 /** O botão que aparece à direita quando a pasta se afasta. Fica por cima da pilha, para a orelha da pasta da frente não cobrir. */
-function Bin({ name, top, slide, front, layer, on, onPress }: { name: string; top: SharedValue<number>; slide: SharedValue<number>; front: boolean; layer: number; on: boolean; onPress: () => void }) {
+function Bin({ name, top, slide, front, tall, layer, on, onPress }: { name: string; top: SharedValue<number>; slide: SharedValue<number>; front: boolean; tall: number; layer: number; on: boolean; onPress: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
@@ -97,8 +101,8 @@ function Bin({ name, top, slide, front, layer, on, onPress }: { name: string; to
     return { opacity: Math.max(0, Math.min(1, k * 1.6)) * (1 - gone), transform: [{ translateY: top.get() }, { translateX: (1 - k) * 28 }, { scale: 0.8 + 0.2 * k }] };
   });
   return (
-    <Animated.View style={[styles.bin, front ? styles.binTall : styles.binLow, { zIndex: layer, pointerEvents: on ? 'auto' : 'none' }, place]} aria-hidden={!on}>
-      <Tap style={[styles.binButton, front ? styles.binTall : styles.binLow]} onPress={onPress} accessibilityLabel={`Excluir: ${name}`}>
+    <Animated.View style={[styles.bin, front ? { height: tall - 28 } : styles.binLow, { zIndex: layer, pointerEvents: on ? 'auto' : 'none' }, place]} aria-hidden={!on}>
+      <Tap style={[styles.binButton, front ? { height: tall - 28 } : styles.binLow]} onPress={onPress} accessibilityLabel={`Excluir: ${name}`}>
         <MaterialCommunityIcons name="trash-can-outline" size={front ? 26 : 21} color={colors.onColor} />
         <Text style={styles.binText} maxFontSizeMultiplier={1.1}>
           Excluir
@@ -108,7 +112,7 @@ function Bin({ name, top, slide, front, layer, on, onPress }: { name: string; to
   );
 }
 
-function Item({ card, slot, pile, width, picked, enters, rises, scene, from, drag, sorting, canSort, swiped, onSwiped, onErase, onOpen, onGrab, onMove, onRelease, menu }: ItemProps) {
+function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises, scene, from, drag, sorting, canSort, swiped, onSwiped, onErase, onOpen, onGrab, onMove, onRelease, menu }: ItemProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -233,7 +237,7 @@ function Item({ card, slot, pile, width, picked, enters, rises, scene, from, dra
 
   const depth = pile - 1 - slot;
   const front = depth === 0;
-  const height = front ? FRONT : BACK;
+  const height = front ? tall : BACK;
   const side = sideAt(depth, pile);
   return (
     <>
@@ -243,7 +247,7 @@ function Item({ card, slot, pile, width, picked, enters, rises, scene, from, dra
             <Holdable
               loose
               enabled={!sorting && !swiped && picked === null}
-              preview={(w) => card.face({ width: w, height: FRONT, depth: 0, side, gap: 0 })}
+              preview={(w) => card.face({ width: w, height: tall, depth: 0, side, gap: 0 })}
               carry={canSort ? { drag, onGrab, onRelease } : undefined}
               menu={menu}>
               {(row) => (
@@ -253,7 +257,7 @@ function Item({ card, slot, pile, width, picked, enters, rises, scene, from, dra
                   onAccessibilityAction={erase}
                   accessibilityHint={sorting ? 'Arraste para mudar de lugar' : 'Segure para ver as opções. Deslize para a esquerda para excluir'}
                   accessibilityLabel={card.label}>
-                  {card.face({ width, height, depth, side, gap: front ? 62 : sorting ? 34 : 0 })}
+                  {card.face({ width, height, depth, side, gap: front ? (buttonLeft ? 0 : 62) : sorting ? 34 : 0 })}
                 </Tap>
               )}
             </Holdable>
@@ -263,12 +267,12 @@ function Item({ card, slot, pile, width, picked, enters, rises, scene, from, dra
             </Animated.View>
             {front && (
               // A posição fica por fora: dentro do Tap, a área de toque teria altura zero.
-              <Animated.View style={[styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>{card.button(onOpen)}</Animated.View>
+              <Animated.View style={[buttonLeft ? styles.under : styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>{card.button(onOpen)}</Animated.View>
             )}
           </Animated.View>
         </GestureDetector>
       </Animated.View>
-      {!sorting && picked === null && <Bin name={card.name} top={top} slide={slide} front={front} layer={pile + 2} on={swiped} onPress={erase} />}
+      {!sorting && picked === null && <Bin name={card.name} top={top} slide={slide} front={front} tall={tall} layer={pile + 2} on={swiped} onPress={erase} />}
     </>
   );
 }
@@ -286,13 +290,15 @@ type Props = {
   onErase: (id: string) => void;
   /** A ordem nova, de trás para a frente. */
   onArrange: (ids: string[]) => void;
+  tall?: number;
+  buttonLeft?: boolean;
   enters?: boolean;
   rises?: boolean;
   scene?: string;
 };
 
 /** Uma pilha de pastas. Segurar abre as opções; segurar e arrastar muda a ordem; puxar para a esquerda mostra o botão de excluir. */
-export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase, onArrange, enters = true, rises = true, scene = '' }: Props) {
+export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase, onArrange, tall = FRONT, buttonLeft = false, enters = true, rises = true, scene = '' }: Props) {
   const reduce = useReduceMotion();
   const [picked, setPicked] = useState<string | null>(null);
   const [hand, setHand] = useState<Hand | null>(null);
@@ -334,12 +340,12 @@ export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase,
   const fixed = [...cards].sort((a, b) => (a.id < b.id ? -1 : 1));
 
   return (
-    <View style={{ height: (cards.length - 1) * STEP + FRONT }}>
+    <View style={{ height: (cards.length - 1) * STEP + tall }}>
       {fixed.map((card) => {
         const own = cards.indexOf(card);
         return (
           <Item
-            key={card.id} card={card} slot={slotOf(card.id)} pile={cards.length} width={width} picked={picked} enters={enters} rises={rises} scene={scene}
+            key={card.id} card={card} slot={slotOf(card.id)} pile={cards.length} width={width} tall={tall} buttonLeft={buttonLeft} picked={picked} enters={enters} rises={rises} scene={scene}
             from={hand?.id === card.id ? hand.from : null} drag={drag} sorting={sorting} canSort={cards.length > 1}
             swiped={swiped === card.id} onSwiped={(on) => onSwiped(on ? card.id : null)} onErase={() => onErase(card.id)} onOpen={() => open(card.id)}
             onGrab={() => {
@@ -364,10 +370,10 @@ const useStyles = themed(({ colors }) => ({
   /** Na faixa que aparece de cada pasta. */
   grip: { position: 'absolute', right: 18, top: 35, pointerEvents: 'none' },
   corner: { position: 'absolute', right: 18, top: 63 },
+  under: { position: 'absolute', left: 18, bottom: 15 },
   /** Do lado de fora da pasta que se afastou, na altura da faixa que aparece dela. */
   bin: { position: 'absolute', right: 0, top: 24, width: BIN },
   binLow: { height: 48 },
-  binTall: { height: FRONT - 28 },
   binButton: { width: BIN, borderRadius: 18, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: colors.danger },
   binText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, lineHeight: 16, color: colors.onColor },
 }));
