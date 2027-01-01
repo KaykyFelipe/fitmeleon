@@ -228,7 +228,7 @@ service cloud.firestore {
 
     // ---------- @ de cada pessoa ----------
     // ---------- Página do site ----------
-    // O que aparece para quem abre o link de um perfil, mesmo sem conta. Só o que está no perfil público, e em conta privada nada além de "é privada".
+    // O que aparece para quem abre o link de um perfil, mesmo sem conta. Só o que o app já mostra a todos, também em conta privada: posts e treinos ficam de fora.
     match /cards/{name} {
       function holder() {
         return getAfter(doc('usernames', name)).data.uid;
@@ -251,11 +251,9 @@ service cloud.firestore {
         let card = request.resource.data;
         let who = getAfter(doc('users', request.auth.uid)).data;
         return card.uid == request.auth.uid && card.at == request.time && card.private == who.privateAccount
-          && (card.private
-            ? card.keys().hasOnly(['uid', 'private', 'at'])
-            : card.keys().hasOnly(['uid', 'private', 'at', 'name', 'bio', 'photoUrl', 'activities', 'followers', 'following'])
-              && card.name == who.name && card.bio == who.get('bio', '') && card.photoUrl == who.get('photoUrl', null)
-              && validCount('activities') && validCount('followers') && validCount('following'));
+          && card.keys().hasOnly(['uid', 'private', 'at', 'name', 'bio', 'photoUrl', 'activities', 'followers', 'following'])
+          && card.name == who.name && card.bio == who.get('bio', '') && card.photoUrl == who.get('photoUrl', null)
+          && validCount('activities') && validCount('followers') && validCount('following');
       }
       allow get: if resource == null || (signedIn() && resource.data.uid == request.auth.uid) || isOpen();
       allow list: if false;

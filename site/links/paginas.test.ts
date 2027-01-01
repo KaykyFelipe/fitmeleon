@@ -25,10 +25,12 @@ test('o perfil mostra nome, bio e números, sem deixar passar código', () => {
   assert.equal(encher('<title>%%titulo%%</title>', p), '<title>Ana &#60;b&#62; (@ana) | Fitmeleon</title>');
 });
 
-test('conta privada não conta nada além do @, mesmo se vier mais do banco', () => {
+test('conta privada mostra o mesmo cabeçalho do app e avisa que os posts são fechados', () => {
   const p = perfil('ana', { ...cartao, private: true });
-  assert.ok(!JSON.stringify(p).includes('Ana') && !JSON.stringify(p).includes('Corro') && !p.corpo.includes('1.284'));
-  assert.equal(fotoDoPerfil({ ...cartao, private: true }), null);
+  assert.ok(p.corpo.includes('Ana') && p.corpo.includes('Corro') && p.corpo.includes('1.284'));
+  assert.match(p.corpo, /Perfil privado/);
+  assert.ok(!perfil('ana', cartao).corpo.includes('Perfil privado'));
+  assert.equal(fotoDoPerfil({ ...cartao, private: true }), FOTO);
   assert.ok(!/privado/.test(perfil('ana', null).corpo));
 });
 

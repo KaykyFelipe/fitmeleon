@@ -8,7 +8,7 @@ import { cardDoc } from './edit';
 
 const SETTLE_MS = 2000;
 
-/** Mantém o cartão igual ao perfil. Em conta privada, ele só diz que ela é privada. */
+/** Mantém o cartão igual ao perfil. A conta privada mostra o mesmo que no app: posts e treinos nunca vão no cartão. */
 export function useCardSync(uid: string | undefined) {
   const demo = useDemo();
   const found = useMyProfile(uid);
@@ -20,9 +20,7 @@ export function useCardSync(uid: string | undefined) {
   const card =
     !uid || demo || !profile?.username || followers === null || following === null
       ? null
-      : profile.privateAccount
-        ? { uid, private: true }
-        : { uid, private: false, name: profile.name, bio: profile.bio, photoUrl: profile.photoUrl, activities: profile.activityCount ?? 0, followers, following };
+      : { uid, private: profile.privateAccount, name: profile.name, bio: profile.bio, photoUrl: profile.photoUrl, activities: profile.activityCount ?? 0, followers, following };
   const username = profile?.username ?? '';
   const key = card && JSON.stringify([username, card]);
   useEffect(() => {

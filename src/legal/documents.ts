@@ -3,7 +3,7 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2027-01-04';
+export const LEGAL_VERSION = '2027-01-05';
 export const LEGAL_DATE = '2 de janeiro de 2027';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
@@ -209,7 +209,7 @@ export const PRIVACY: LegalDocument = {
       title: '5. Quem pode ver',
       paragraphs: [
         'Nome, @, foto, bio, quem você segue, quem segue você e quantas atividades você tem podem ser vistos por quem tem conta no app, também com a conta privada. Desse número ficam de fora os treinos vindos de um app de saúde, e ele não diz quais foram os treinos. Com a conta privada, seus posts só aparecem para quem você aceitou como seguidor. Com a conta pública, cada post aparece para todos ou só para seus seguidores, como você escolher.',
-        'Pelo link do seu perfil, qualquer pessoa vê na internet, mesmo sem conta, nome, @, foto, bio e os números de atividades, seguidores e seguindo. Com a conta privada, a página mostra só o @ e diz que o perfil é privado. Um post para todos também abre pelo link dele. Os posts só para seguidores não abrem no site. Pedimos aos buscadores que não mostrem essas páginas.',
+        'Pelo link do seu perfil, qualquer pessoa vê na internet, mesmo sem conta, nome, @, foto, bio e os números de atividades, seguidores e seguindo. Isso vale também para a conta privada, e a página avisa que ela é privada e não mostra posts. Um post para todos também abre pelo link dele. Os posts só para seguidores não abrem no site. Pedimos aos buscadores que não mostrem essas páginas.',
         'Sua dieta, o que você come e a água que bebe aparecem só para você no app.',
         'Ranking: você só aparece se tocar em Entrar no Ranking. Quem tem conta no app vê seu nome, sua sequência, seu recorde e o tipo de treino que você mais faz. Com a conta privada, só vê quem você aceitou como seguidor. Peso, passos, sono e batimentos nunca aparecem.',
         'Para sair, toque em Sair do Ranking ou desligue Aparecer no Ranking, em Configurações. Seus dados saem dele na hora.',

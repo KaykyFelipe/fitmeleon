@@ -8,11 +8,16 @@
 .abrir span { color: var(--fraco); }
 .compartilhado main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 36px 20px 48px; }
 
-.pessoa { display: flex; align-items: center; gap: 20px; }
 .pessoa h1 { font-size: clamp(28px, 8vw, 40px); overflow-wrap: anywhere; }
-.pessoa p { margin-top: 6px; color: var(--casa); font-weight: 600; overflow-wrap: anywhere; }
+.pessoa p { margin-top: 4px; color: var(--casa); font-weight: 600; overflow-wrap: anywhere; }
+/* Como no perfil do app: a foto e, ao lado, os três números. */
+.resumo-pessoa { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+.pessoa .numeros { flex: 1; justify-content: space-between; gap: 8px; margin: 0; padding: 0; border: 0; text-align: center; }
+.pessoa .numeros dd { font-size: 22px; }
+.privado { display: flex; align-items: center; gap: 10px; margin-top: 24px; color: var(--fraco); font-size: 15px; }
+.privado svg { flex: none; width: 30px; height: 30px; --traco: var(--vidro-forte); --corpo: var(--fundo); --olho: var(--corrida); --brilho: #fff; }
 /* O aro de quatro cores do perfil no app. */
-.aro { flex: none; width: 108px; height: 108px; padding: 4px; border-radius: 50%; background: conic-gradient(var(--corrida) 0 24%, #0000 0 25%, var(--treino) 0 49%, #0000 0 50%, var(--crossfit) 0 74%, #0000 0 75%, var(--casa) 0 99%, #0000 0); }
+.aro { flex: none; width: 104px; height: 104px; padding: 4px; border-radius: 50%; background: conic-gradient(var(--corrida) 0 24%, #0000 0 25%, var(--treino) 0 49%, #0000 0 50%, var(--crossfit) 0 74%, #0000 0 75%, var(--casa) 0 99%, #0000 0); }
 .aro > * { width: 100%; height: 100%; border-radius: 50%; border: 4px solid var(--fundo); object-fit: cover; background: var(--cartao); display: grid; place-items: center; font: 700 40px/1 var(--titulo); }
 .bio { margin-top: 24px; white-space: pre-line; overflow-wrap: anywhere; font-size: 17px; }
 .numeros { display: flex; gap: 32px; margin: 28px 0 0; padding-top: 24px; border-top: 1px solid var(--borda); }
@@ -43,3 +48,4 @@
 .compartilhado footer img { width: 130px; }
 .compartilhado footer nav { display: flex; gap: 20px; }
 .compartilhado footer a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 359px) { .aro { width: 72px; height: 72px; } .resumo-pessoa { gap: 10px; } .pessoa .numeros { gap: 6px; } .pessoa .numeros dd { font-size: 16px; } .pessoa .numeros dt { font-size: 12px; } }
