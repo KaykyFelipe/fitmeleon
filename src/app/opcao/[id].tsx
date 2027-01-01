@@ -9,7 +9,7 @@ import { artOf, Collage } from '@/components/diet/art';
 import { FoodRow } from '@/components/diet/food-row';
 import { FoodSheet } from '@/components/diet/food-sheet';
 import { DietHeader, leave } from '@/components/diet/header';
-import { withOption } from '@/components/diet/target';
+import { withoutOption, withOption } from '@/components/diet/target';
 import { ValuesRow } from '@/components/diet/values';
 import { DialogOption } from '@/components/dialog';
 import { Cta } from '@/components/onboarding/controls';
@@ -88,7 +88,7 @@ export default function OpcaoScreen() {
   const drop = () => {
     if (!diet) return;
     setMenu(false);
-    saveDiet(uid, { ...diet, meals: diet.meals.map((m) => (m.id === refeicao ? { ...m, options: m.options.filter((o) => o.id !== id) } : m)) });
+    saveDiet(uid, withoutOption(diet, refeicao, id));
     notify('Opção excluída', { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
     leave();
   };

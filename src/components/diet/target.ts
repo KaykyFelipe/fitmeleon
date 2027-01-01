@@ -19,6 +19,10 @@ export function withOption(diet: Diet, mealId: string, optionId: string, change:
   };
 }
 
+export const withoutOption = (diet: Diet, mealId: string, optionId: string): Diet => ({
+  ...diet, meals: diet.meals.map((m) => (m.id !== mealId ? m : { ...m, options: m.options.filter((o) => o.id !== optionId) })),
+});
+
 export function useTarget() {
   const params = useLocalSearchParams<Target>();
   const { modalities } = useTheme();

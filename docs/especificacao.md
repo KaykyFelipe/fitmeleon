@@ -539,7 +539,7 @@ O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tel
 
 **Refeição, opção e alimento**
 
-- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir. **Nova refeição** mostra em fichas só o que falta no dia, e a hora. **Dar outro nome** troca as fichas por um campo de escrever.
+- Cada refeição tem até 5 opções. **Deslizar a opção** para a esquerda mostra Excluir; até o fim, exclui direto. O aviso tem Desfazer. Dá para mudar nome e horário, adicionar e excluir. **Nova refeição** mostra em fichas só o que falta no dia, e a hora. **Dar outro nome** troca as fichas por um campo de escrever.
 - A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas. Tocar na foto do alimento abre ela grande; tocar de novo fecha. **Deslizar o alimento** para a esquerda mostra Excluir, e para a direita, **Trocar**; até o fim, faz direto. Trocar abre a lista de alimentos, que começa pelos que dão as mesmas calorias; o escolhido entra no mesmo lugar, e o aviso tem Desfazer. Nessa tela, voltar puxando é só a partir da borda.
 - **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
 - Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
