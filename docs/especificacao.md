@@ -75,7 +75,7 @@ Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão masco
 - **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
 - **Idade:** menores de 16 anos não passam da tela de nascimento. Com 16 ou 17, o responsável precisa saber e concordar: a pessoa confirma isso no aceite, sem e-mail dele.
 - **Saúde:** no iPhone, "Conectar o Apple Saúde?"; no Android, "Posso contar seus passos?". A tela diz o que o app vai ler, e o botão abre direto a permissão do celular. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
-- **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
+- **Lembretes:** "Posso te lembrar de comer e beber água?". Aceitar liga as três notificações: refeições, água e novos seguidores. Negar deixa todas desligadas, e dá para ligar em Configurações (seção 3, Notificações no celular).
 - As respostas viram os números do dia, no fim das perguntas. Na aba Dieta, eles são as metas dos círculos e da água, e o tamanho das refeições prontas. No treino, ainda não mudam nada.
 
 #### A conta dos números do dia
@@ -136,7 +136,27 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 - **Conta privada:** só quem ela aceitou vê os posts, e ela não consegue postar para Todos. Quem fecha a conta fecha também os posts que já tinha publicado. Nome, @, foto e bio continuam visíveis, para dar para achar a pessoa e pedir. O pedido aparece no sino, com Aceitar e Recusar.
 - **Buscar pessoas:** a lupa no alto do Início procura pelo começo do @. É por ela que se chega a quem tem conta privada, que não aparece no Para você nem em Quem seguir.
 - **Quem seguir** fica depois do terceiro post do Para você e no Seguindo vazio: até três pessoas que postaram na semana e que a pessoa ainda não segue. É um painel com fundo próprio e um cartão por pessoa, lado a lado, para não parecer um post.
-- **Notificações**, no sino: os pedidos, com Aceitar e Recusar, e quem segue a pessoa, com o Seguir para seguir de volta.
+- **Notificações**, no sino: os pedidos, com Aceitar e Recusar, e quem segue a pessoa, com o Seguir para seguir de volta. O perfil de quem já segue a pessoa também mostra **Seguir de volta**.
+
+#### Notificações no celular
+
+| Aviso | Quando chega | O toque abre |
+|---|---|---|
+| "Fulano seguiu você" | Quando alguém começa a seguir | O perfil da pessoa, com **Seguir de volta** |
+| "Fulano quer seguir você" | Em conta privada, quando chega um pedido | As Notificações, com Aceitar e Recusar |
+| "Hora do almoço. Registre a refeição." | No horário de cada refeição da dieta ou, sem dieta, da rotina | A opção da refeição, com o **Comi tudo**. Com mais de uma opção, a refeição |
+| "Você ainda não registrou nenhuma água hoje. Registre agora." ou "Faltam 1,8 litros para bater a meta de água de hoje. Registre agora." | Uma vez por dia, perto das 17:00, a 20 minutos ou mais de uma refeição | A folha da água, por cima de qualquer tela |
+
+- **O que já foi feito não avisa:** refeição registrada e meta de água batida ficam quietas até o dia seguinte. Registrar qualquer coisa refaz os textos do dia.
+- **Lembretes** ficam marcados no próprio celular, para os próximos 6 dias, e funcionam sem internet. Cada vez que o app abre, os 6 dias recomeçam. Quem passa esse tempo sem abrir para de receber.
+- **Ilha Dinâmica:** no iPhone com iOS 26 ou mais novo, os lembretes de refeição e de água também abrem na ilha, no mesmo horário da notificação. Fechada, ela mostra o garfo de um lado e a hora da refeição do outro; na água, a gota e quanto já foi registrado no dia. Aberta e na tela bloqueada, mostra o lembrete inteiro. Em iPhone sem ilha, aparece só na tela bloqueada. Tocar abre o mesmo lugar da notificação.
+  - Sai da ilha quando a pessoa abre o app. Se ela não abrir, o app tenta tirar depois de uma hora, quando o sistema deixa, e o próprio iPhone tira depois de 8 horas.
+  - O iPhone aceita poucas marcadas: o app marca os 5 próximos lembretes e refaz a lista cada vez que abre. A notificação comum cobre o resto.
+  - Antes do iOS 26 o app só pode abrir a ilha estando na tela, e por isso ali chegam só as notificações. No Android também.
+- **Seguidores:** com o app aberto, o aviso chega na hora. Com ele fechado, o celular confere de tempos em tempos: o mínimo é 15 minutos, mas quem decide é o sistema, e o iPhone pode levar horas. Para chegar na hora com o app fechado, é preciso servidor e conta paga de desenvolvedor da Apple.
+- Quem já seguia quando a pessoa entrou neste celular não vira aviso. Deixar de seguir e voltar não avisa de novo. Mais de três pessoas de uma vez viram um aviso só.
+- **Configurações → Notificações:** uma chave para Novos seguidores, Hora das refeições e Beber água. A escolha vale só para aquele celular. Sem a permissão do sistema, todas aparecem desligadas, e ligar pede por ela.
+- Sair da conta apaga os lembretes e os avisos que estavam na tela do celular. Peso, sono e batimentos nunca aparecem em um aviso.
 - **Compartilhar** envia o link do post, `fitmeleon.com/p/…`, que abre a página dele no site e, dali, o post no app. O post de outra pessoa só para seguidores não tem esse botão; o da própria pessoa só abre no app, para quem ela aceitou.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Aparece e some no lugar, sem pular. Em Treinos, na Dieta e na Evolução ele não aparece: nas duas últimas, cobriria os números.
 
@@ -241,7 +261,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Número de atividades:** o app de cada pessoa publica só o total (`users.activityCount`), sem as que vieram de um app de saúde. Por isso ele pode ser menor que o do próprio perfil. Sem nenhuma, ou em quem ainda não abriu a versão nova, aparece 0.
 - **Bloqueio, suspensão ou conta excluída:** "Este perfil não está disponível".
 
-- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
+- **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Notificações, Privacidade, Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
 **Estado atual (01/01/2027):** cabeçalho, Posts, Resumo, Atividades, perfil das outras pessoas, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
@@ -956,7 +976,7 @@ Garmin Connect: depois da versão 1
 | Barra inferior | No iOS 26 ou superior, a nativa (`expo-router/native-tabs`), em `src/components/liquid-tabs.tsx`. Nos outros, a do app, em `src/components/pill-tab-bar.tsx`. A cápsula que encolhe até a casa é a mesma nos dois, em `src/components/tab-capsule.tsx` | A bolha de vidro que segue o dedo só existe na barra da Apple. O que falta no React Native está em `modules/fitmeleon-ios`: tirar a faixa lisa atrás dela. Precisa do Xcode 26 ou mais novo para compilar |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
-| Avisos | Expo Push | Um caminho só para os dois sistemas |
+| Avisos | `expo-notifications`, marcados no próprio celular, ActivityKit para a Ilha Dinâmica (`modules/fitmeleon-ios`, com a extensão montada pelo `plugin.js`), e `expo-background-task` para conferir seguidores. Expo Push quando houver servidor | Funcionam hoje, sem servidor e sem a conta paga da Apple |
 | Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, no contêiner Docker `fitmeleon-site`, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais do código do app. O boneco e o corpo em linhas ficam em `site/desenhos` |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.

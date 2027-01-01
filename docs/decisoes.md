@@ -418,6 +418,11 @@
 | 01/01/2027 | Compartilhar perfil e post manda um link do site, com uma página que abre o app direto neles. | Cliente |
 | 01/01/2027 | Na página do site, a conta privada mostra foto, nome, @, bio e números, como no app. Posts e treinos continuam fechados. | Cliente |
 | 01/01/2027 | "Seguindo" fica verde, e o app pergunta antes de deixar de seguir. | Cliente |
+| 01/01/2027 | O app manda notificação quando alguém segue a pessoa. O toque abre o perfil, com Seguir de volta. | Cliente |
+| 01/01/2027 | O app lembra na hora de cada refeição e lembra da água, dizendo que nada foi registrado ou quanto falta para a meta. | Cliente |
+| 01/01/2027 | O lembrete da água é um só por dia. | Cliente |
+| 01/01/2027 | Refeição e água também aparecem na Ilha Dinâmica: o garfo de um lado e a hora do outro. O toque abre o app. | Cliente |
+| 01/01/2027 | Enquanto não há servidor nem conta paga da Apple, as notificações saem do próprio celular: a de seguidor pode atrasar com o app fechado. | Proposta |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

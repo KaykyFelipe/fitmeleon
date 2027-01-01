@@ -9,6 +9,7 @@ import { FollowButton } from '@/components/feed/follow-button';
 import { ModalityRing } from '@/components/modality-ring';
 import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
+import { useFollowsMe } from '@/feed/follows';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
 import { profileLink } from '@/lib/links';
@@ -82,6 +83,7 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
   const styles = useStyles();
   const card = useCard();
   const de = other && { de: other.id, nome: name };
+  const followsMe = useFollowsMe(other?.id, other?.uid);
   const followers = other ? other.followers : profile === undefined ? null : (profile?.followers ?? 0);
   const following = other ? other.following : profile === undefined ? null : (profile?.following ?? 0);
   const counts = [
@@ -169,7 +171,7 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
 
       <View style={styles.buttons}>
         {other ? (
-          <FollowButton id={other.id} name={name} uid={other.uid} big />
+          <FollowButton id={other.id} name={name} uid={other.uid} big back={followsMe} />
         ) : (
           <Pressable style={[card.outline, styles.button]} onPress={edit} accessibilityRole="button">
             <Text style={card.outlineText}>Editar perfil</Text>

@@ -122,7 +122,17 @@
         {
           "faceIDPermission": false
         }
-      ]
+      ],
+      "expo-background-task",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/android-icon-monochrome.png",
+          "color": "#12803d",
+          "sounds": ["./assets/sounds/silencio.wav"]
+        }
+      ],
+      "./modules/fitmeleon-ios/plugin.js"
     ],
     "experiments": {
       "typedRoutes": true,

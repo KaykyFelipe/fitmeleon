@@ -738,6 +738,10 @@ describe('seguir', () => {
     await assertSucceeds(getCountFromServer(list('caio', 'followeeId', 'ana')));
     await assertFails(getDocs(query(collection(db('ana'), 'follows'), where('followeeId', '==', 'bia'))));
     await assertSucceeds(getDocs(query(collection(db('bia'), 'follows'), where('followeeId', '==', 'bia'))));
+    // Os mais novos primeiro: é o que o celular lê para avisar de quem começou a seguir.
+    const newest = (who, id) => query(collection(db(who), 'follows'), where('followeeId', '==', id), orderBy('createdAt', 'desc'), limit(20));
+    await assertSucceeds(getDocs(newest('bia', 'bia')));
+    await assertFails(getDocs(newest('ana', 'bia')));
     // Conta privada também mostra quem segue e quem é seguido, mas não os posts.
     await assertSucceeds(getDocs(list('caio', 'followeeId', 'bia')));
     await assertSucceeds(getCountFromServer(list('caio', 'followerId', 'bia')));
