@@ -413,6 +413,7 @@
 | 01/01/2027 | Nas Atividades de outra pessoa aparecem só os treinos que ela postou. | Proposta, para o cliente confirmar |
 | 01/01/2027 | Conta privada mostra bio, seguidores e seguindo para todo mundo. Só as abas ficam fechadas. O aviso e a tela sem posts usam o camaleão em neon. | Cliente |
 | 01/01/2027 | No perfil de outra pessoa o primeiro número é o de atividades, e não o de posts, também em conta privada. A Política diz isso, e todo mundo aceita de novo. | Cliente |
+| 01/01/2027 | No perfil de outra pessoa, sem atividades aparece 0, e a barra de baixo não some. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

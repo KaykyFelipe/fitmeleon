@@ -22,6 +22,8 @@ import { leaveSport, useOpenSport } from '@/workouts/sport';
 const TAB_BAR_HEIGHT = 64;
 const SIDE_MARGIN = 16;
 const BAR_PADDING = 8;
+/** A barra do app: altura e distância dos lados. */
+export const TAB_BAR = { height: TAB_BAR_HEIGHT, side: SIDE_MARGIN, padding: BAR_PADDING } as const;
 /** No iPhone com iOS 26, a barra da Apple: altura e distância dos lados. */
 export const LIQUID_BAR = { height: 62, side: 21, padding: 4 } as const;
 const FAB_SIZE = 56;
