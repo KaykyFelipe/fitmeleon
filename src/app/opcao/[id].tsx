@@ -93,6 +93,7 @@ export default function OpcaoScreen() {
     leave();
   };
   const add = () => router.push({ pathname: '/alimentos', params: { refeicao, opcao: id, dia: day } });
+  const trade = (i: number) => router.push({ pathname: '/alimentos', params: { refeicao, opcao: id, dia: day, troca: i } });
   const art = Math.min(260, window.height * 0.3);
 
   return (
@@ -124,7 +125,9 @@ export default function OpcaoScreen() {
               </View>
               {items.map((item, i) => (
                 <Animated.View key={`${item.food}${item.name ?? ''}${items.slice(0, i).filter((x) => x.food === item.food).length}`} layout={reduce ? undefined : LinearTransition.duration(200)}>
-                  <SwipeRow label={`Excluir ${nameOf(item)}`} on={swiped === i} onSwiped={(on) => setSwiped(on ? i : null)} onErase={() => erase(i)}>
+                  <SwipeRow
+                    label={`Excluir ${nameOf(item)}`} on={swiped === i} onSwiped={(on) => setSwiped(on ? i : null)} onErase={() => erase(i)}
+                    other={{ word: 'Trocar', label: `Trocar ${nameOf(item)}`, color, onPress: () => trade(i) }}>
                     {(calm) => (
                       <FoodRow
                         art={artOf(item)} name={nameOf(item)} note={item.brand ? `${fullAmount(item)} · ${item.brand}` : fullAmount(item)} warning={warningOf(foodOfItem(item), avoid)} kcal={valuesOf(item)[0]}

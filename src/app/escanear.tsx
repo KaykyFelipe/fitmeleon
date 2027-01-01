@@ -41,7 +41,7 @@ export default function EscanearScreen() {
   const window = useWindowDimensions();
   const reduce = useReduceMotion();
   const focused = useIsFocused();
-  const { uid, fixed, option, next, put, record, close } = useTarget();
+  const { uid, fixed, option, next, old, put, record, close } = useTarget();
   const { color } = modalities.meal;
   const eater = useEater(uid);
   const avoid = eater.status === 'ready' ? eater.value.avoid : new Set<never>();
@@ -239,14 +239,14 @@ export default function EscanearScreen() {
 
       {found && (
         <FoodSheet
-          item={found} avoid={avoid} color={color} action={fixed ? `Colocar ${inMeal(fixed)}` : 'Comi isso'} onClose={() => setFound(null)}
+          item={found} avoid={avoid} color={color} action={old ? 'Trocar' : fixed ? `Colocar ${inMeal(fixed)}` : 'Comi isso'} onClose={() => setFound(null)}
           onDone={(item) => {
             if (fixed && option) put(fixed, option.id, [item]);
             else record([item], nameOf(item));
             close();
           }}
           other={
-            fixed ? { label: 'Já comi, só anotar', onPress: (item) => { record([item], nameOf(item)); close(); } }
+            old ? undefined : fixed ? { label: 'Já comi, só anotar', onPress: (item) => { record([item], nameOf(item)); close(); } }
               : target ? { label: `Colocar ${inMeal(target.meal)}`, onPress: (item) => { put(target.meal, target.option, [item]); close(); } } : undefined
           }
         />

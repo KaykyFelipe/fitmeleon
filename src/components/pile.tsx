@@ -82,7 +82,7 @@ type ItemProps = {
   picked: string | null;
   /** Entra subindo. Senão, já aparece no lugar. */
   enters: boolean;
-  /** Ao voltar de uma pasta aberta, as outras sobem de novo. */
+  /** Ao abrir uma pasta as outras caem, e ao voltar sobem de novo. Sem isto, ficam todas no lugar. */
   rises: boolean;
   /** O que a pilha mostra. Quando muda, as pastas trocam de lugar sem animação. */
   scene: string;
@@ -153,12 +153,14 @@ function Item({ card, slot, at, pile, width, tall, buttonLeft, picked, enters, r
     if (late) enter.set(withDelay(first * 70, withSpring(1, GLIDE)));
   }, [enter, first, late]);
   useEffect(() => {
-    if (picked === null || reduce) leave.set(picked === null && !reduce && rises ? withSpring(0, GLIDE) : 0);
+    // Paradas: se caíssem, quem volta puxando a tela para o lado veria a pilha vazia até soltar o dedo.
+    if (reduce || !rises) leave.set(0);
+    else if (picked === null) leave.set(withSpring(0, GLIDE));
     // A escolhida fica no lugar até a ficha aparecer por cima.
     else if (mine) leave.set(withDelay(LEAVE_MS + 40, withTiming(1, { duration: 160 })));
     else leave.set(withDelay(slot * 18, withTiming(1, { duration: 240, easing: Easing.in(Easing.quad) })));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leave, mine, picked, reduce]);
+  }, [leave, mine, picked, reduce, rises]);
   // Quem não está na mão corre para o lugar dela; quem foi solto, também.
   useEffect(() => {
     if (held) return;
@@ -354,6 +356,7 @@ export function Pile({ cards, open: shown, width, sorting = false, swiped, onSwi
     if (picked) return;
     if (reduce) return onOpen(id);
     setPicked(id);
+    if (!rises) return onOpen(id);
     timer.current = setTimeout(() => onOpen(id), LEAVE_MS);
   };
   const release = (done: boolean) => {

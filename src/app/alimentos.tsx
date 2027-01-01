@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useDeferredValue, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,17 +16,20 @@ import { Tap } from '@/components/tap';
 import { haptic } from '@/lib/haptics';
 import { newKey } from '@/nutrition/diet';
 import { ownItem, saveOwnFood, useEater, useOwnFoods } from '@/nutrition/diet-store';
-import { FILTERS, fullAmount, nameOf, plain, searchFoods, usualItem, valuesOf, warningOf, withBrand, type FilterId, type Item } from '@/nutrition/foods';
+import { FILTERS, fullAmount, nameOf, plain, searchFoods, swapsFor, usualItem, valuesOf, warningOf, withBrand, type FilterId, type Item } from '@/nutrition/foods';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
+
+/** Quantas trocas com as mesmas calorias aparecem antes da lista toda. */
+const EQUAL = 6;
 
 type Row = { key: string; item: Item; art: string; warning: string | null };
 
-/** A lista de alimentos, com busca pelo nome ou pela marca. */
+/** A lista de alimentos, com busca pelo nome ou pela marca. Trocando um alimento, começa pelos que dão as mesmas calorias. */
 export default function AlimentosScreen() {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
-  const { uid, color, params, fixed, add, record, close } = useTarget();
+  const { uid, color, params, fixed, old, add, record, close } = useTarget();
   const eater = useEater(uid);
   const own = useOwnFoods(uid);
   const [text, setText] = useState('');
@@ -48,12 +51,29 @@ export default function AlimentosScreen() {
     ];
   }, [avoid, filter, own, wanted]);
 
+  const equal = useMemo(() => (old && avoid ? swapsFor(old, avoid).slice(0, EQUAL) : []), [avoid, old]);
+  /** Trocado uma vez, a tela está fechando: outro toque não troca de novo. */
+  const left = useRef(false);
+
   const done = (item: Item) => {
+    if (left.current) return;
     setOpen(null);
     haptic.success();
     add(item);
-    if (!fixed) close();
+    if (fixed && !old) return;
+    left.current = true;
+    close();
   };
+  const row = ({ item, art, warning }: Omit<Row, 'key'>) => (
+    <FoodRow
+      art={art} name={nameOf(item)} note={`${Math.round(valuesOf(item)[0])} kcal · ${fullAmount(item)}${item.brand ? ` · ${item.brand}` : ''}`} warning={warning} onPress={() => setOpen(item)}
+      end={
+        <Tap style={styles.plus} onPress={() => (old ? done(item) : add(item))} accessibilityLabel={`${old ? 'Trocar por' : 'Adicionar'} ${nameOf(item)}, ${fullAmount(item)}`}>
+          <MaterialCommunityIcons name={old ? 'swap-horizontal' : 'plus'} size={22} color={colors.text} />
+        </Tap>
+      }
+    />
+  );
 
   return (
     <View style={styles.screen}>
@@ -61,7 +81,7 @@ export default function AlimentosScreen() {
         <View style={styles.field}>
           <MaterialCommunityIcons name="magnify" size={21} color={colors.textSecondary} />
           <TextInput
-            style={styles.input} value={text} onChangeText={setText} placeholder="Buscar alimento ou marca" placeholderTextColor={colors.placeholder} autoCorrect={false} returnKeyType="search" accessibilityLabel="Buscar alimento ou marca"
+            style={styles.input} value={text} onChangeText={setText} placeholder={old ? `Trocar ${nameOf(old).toLowerCase()} por` : 'Buscar alimento ou marca'} placeholderTextColor={colors.placeholder} autoCorrect={false} returnKeyType="search" accessibilityLabel="Buscar alimento ou marca"
           />
           {text !== '' && (
             <Pressable style={styles.icon} onPress={() => setText('')} accessibilityRole="button" accessibilityLabel="Limpar a busca">
@@ -96,23 +116,32 @@ export default function AlimentosScreen() {
         initialNumToRender={12}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}
         ItemSeparatorComponent={Line}
-        renderItem={({ item: { item, art, warning } }) => (
-          <FoodRow
-            art={art} name={nameOf(item)} note={`${Math.round(valuesOf(item)[0])} kcal · ${fullAmount(item)}${item.brand ? ` · ${item.brand}` : ''}`} warning={warning} onPress={() => setOpen(item)}
-            end={
-              <Tap style={styles.plus} onPress={() => add(item)} accessibilityLabel={`Adicionar ${nameOf(item)}, ${fullAmount(item)}`}>
-                <MaterialCommunityIcons name="plus" size={22} color={colors.text} />
-              </Tap>
-            }
-          />
-        )}
+        renderItem={({ item }) => row(item)}
+        ListHeaderComponent={
+          old && equal.length > 0 && filter === 'tudo' && wanted === '' ? (
+            <View>
+              <Text style={styles.section} accessibilityRole="header">
+                Mesmas calorias ({Math.round(valuesOf(old)[0])} kcal)
+              </Text>
+              {equal.map(({ item }, i) => (
+                <View key={item.food}>
+                  {i > 0 && <Line />}
+                  {row({ item, art: artOf(item), warning: null })}
+                </View>
+              ))}
+              <Text style={styles.section} accessibilityRole="header">
+                Todos os alimentos
+              </Text>
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={<Text style={styles.empty}>Não achei esse alimento.</Text>}
         ListFooterComponent={<TextButton label="Cadastrar um alimento" onPress={() => setAdding(true)} />}
       />
       {open && avoid && (
         <FoodSheet
-          item={open} avoid={avoid} color={color} action={fixed ? 'Adicionar' : 'Comi isso'} onDone={done} onClose={() => setOpen(null)}
-          other={fixed && { label: 'Já comi, só anotar', onPress: (item) => { setOpen(null); record([item], nameOf(item)); } }}
+          item={open} avoid={avoid} color={color} action={old ? 'Trocar' : fixed ? 'Adicionar' : 'Comi isso'} onDone={done} onClose={() => setOpen(null)}
+          other={old || !fixed ? undefined : { label: 'Já comi, só anotar', onPress: (item) => { setOpen(null); record([item], nameOf(item)); } }}
         />
       )}
       {adding && (
@@ -143,6 +172,7 @@ const useStyles = themed(({ colors }) => ({
   filter: { minHeight: 34, paddingHorizontal: 15, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   filterText: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, color: colors.text },
   list: { width: '100%', maxWidth: 560, alignSelf: 'center' },
+  section: { marginTop: 10, marginBottom: 2, marginLeft: 20, fontFamily: fonts.titleMedium, fontSize: 15, lineHeight: 20, color: colors.text },
   plus: { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.card },
   line: { height: 1, marginLeft: 75, marginRight: 16, backgroundColor: colors.divider },
   empty: { paddingTop: 36, paddingBottom: 6, textAlign: 'center', fontFamily: fonts.body, fontSize: 15, color: colors.textSecondary },
