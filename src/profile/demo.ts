@@ -62,8 +62,8 @@ export const DEMO_PROFILE: Profile = {
   following: 312,
 };
 
-/** Quem tem o selo nos dados de exemplo. No Ranking de exemplo, o id é o próprio nome. */
-export const DEMO_BADGES: Record<string, Badge> = { eu: 'owner', 'demo-bia': 'pro', Bia: 'pro' };
+/** Quem tem o selo nos dados de exemplo. */
+export const DEMO_BADGES: Record<string, Badge> = { eu: 'owner', 'demo-bia': 'pro' };
 /** Como se chamam as pessoas inventadas do feed. */
 export const DEMO_NAMES: Record<string, string> = { 'demo-caio': 'Caio', 'demo-bia': 'Bia', 'demo-lu': 'Lu', 'demo-theo': 'Théo', 'demo-nina': 'Nina', 'demo-rafa': 'Rafa' };
 
@@ -173,11 +173,14 @@ export const demoSteps = (day: Date) => 6200 + ((day.getDate() * 1373 + day.getM
 /** A conta de exemplo não tem código de usuário: no Ranking ela é esta. */
 export const DEMO_ME = 'eu';
 
+/** O nome de uma pessoa de exemplo. No Ranking Geral, o id é o próprio nome. */
+export const demoName = (id: string): string | undefined => DEMO_NAMES[id] ?? demoRanking('Geral', new Date(0)).find((p) => p.id === id)?.name;
+
 export function demoRanking(circle: 'Seguindo' | 'Geral', now: Date): Ranked[] {
   const rows: [string, number, Ranked['modality']][] =
     circle === 'Geral'
       ? [['Malu', 212, 'run'], ['Davi', 187, 'gym'], ['Iara', 164, 'home'], ['Beto', 151, 'crossfit'], ['Tom', 148, 'home'], ['Gabi', 139, 'gym']]
       : [['Bia', 48, 'gym'], ['Nina', 35, 'home'], ['Théo', 21, 'crossfit'], [DEMO_PROFILE.name, 12, 'gym'], ['Caio', 9, 'run'], ['Lu', 7, 'home'], ['Rafa', 3, 'run']];
   const until = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2);
-  return rows.map(([name, days, modality]) => ({ id: name === DEMO_PROFILE.name ? DEMO_ME : name, name, days, record: days, modality, until }));
+  return rows.map(([name, days, modality]) => ({ id: name === DEMO_PROFILE.name ? DEMO_ME : Object.keys(DEMO_NAMES).find((id) => DEMO_NAMES[id] === name) ?? name, name, days, record: days, modality, until }));
 }

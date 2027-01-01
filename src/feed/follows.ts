@@ -93,6 +93,26 @@ export function useFollow({ id, name }: Person, uid: string | undefined): { stat
 export type Follower = { id: string; status: FollowStatus; at: number };
 const MAX_FOLLOWERS = 100;
 
+/** Quem segue outra pessoa, ou quem ela segue: só quem já foi aceito. Em conta privada, a regra do banco só responde a quem ela aceitou. */
+export function useCircle(id: string | undefined, side: 'followers' | 'following', viewer: string | undefined): Remote<string[]> {
+  const sample = useDemo();
+  const { hidden } = useBlocks(sample ? undefined : viewer);
+  const [state, setState] = useState<Loaded<string[]> | null>(null);
+  const [mine, theirs] = side === 'followers' ? ['followeeId', 'followerId'] : ['followerId', 'followeeId'];
+  const key = id && `${id} ${side}`;
+  useEffect(() => {
+    if (sample || !id) return;
+    return onSnapshot(
+      query(follows(), where(mine, '==', id), where('status', '==', 'accepted'), limit(MAX_FOLLOWERS)),
+      (snap) => setState({ uid: `${id} ${side}`, value: snap.docs.map((d) => String(d.data()[theirs])) }),
+      () => setState({ uid: `${id} ${side}`, error: true }),
+    );
+  }, [id, mine, sample, side, theirs]);
+  if (sample) return { status: 'ready', value: ['demo-lu', 'demo-nina', 'demo-rafa'].filter((p) => p !== id) };
+  const found = remote(state, key);
+  return found.status === 'ready' ? { status: 'ready', value: found.value.filter((p) => !hidden.has(p)) } : found;
+}
+
 /** Quem segue a pessoa e quem pediu para seguir: os pedidos primeiro, depois os mais novos. */
 export function useFollowers(uid: string | undefined): Remote<Follower[]> {
   const sample = useDemo();
@@ -129,19 +149,19 @@ export function answerFollow(uid: string | undefined, id: string, yes: boolean, 
   return withTimeout(yes ? updateDoc(followDoc(id, uid), { status: 'accepted' }) : deleteDoc(followDoc(id, uid)));
 }
 
-/** Quantas pessoas seguem esta. Sem servidor para guardar a conta, ela é feita ao abrir o perfil. */
-export function useFollowerCount(uid: string | undefined): number | null {
+/** Quantas pessoas seguem esta ou, com `followerId`, quantas ela segue. Sem servidor para guardar a conta, ela é feita ao abrir o perfil. */
+export function useFollowerCount(uid: string | undefined, side: 'followeeId' | 'followerId' = 'followeeId'): number | null {
   const [state, setState] = useState<{ uid: string; count: number } | null>(null);
   useEffect(() => {
     if (!uid) return;
     let alive = true;
-    getCountFromServer(query(follows(), where('followeeId', '==', uid), where('status', '==', 'accepted'))).then(
+    getCountFromServer(query(follows(), where(side, '==', uid), where('status', '==', 'accepted'))).then(
       (found) => alive && setState({ uid, count: found.data().count }),
       () => {},
     );
     return () => {
       alive = false;
     };
-  }, [uid]);
+  }, [side, uid]);
   return state && state.uid === uid ? state.count : null;
 }

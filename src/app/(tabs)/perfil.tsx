@@ -7,6 +7,7 @@ import { ClearEdge } from '@/components/apple-bar';
 import { trackScroll } from '@/components/hide-on-scroll';
 import { useTabBarSpace } from '@/components/pill-tab-bar';
 import { useCard } from '@/components/profile/card';
+import { Note, PersonPosts } from '@/components/profile/person-posts';
 import { ProfileHeader } from '@/components/profile/profile-header';
 import { createScrollSignal, ScrollSignal } from '@/components/profile/seen';
 import { StreakCard } from '@/components/profile/streak-card';
@@ -18,9 +19,9 @@ import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useMyActivities, useMyProfile, useOnboardingName } from '@/profile/data';
 import { useDemo } from '@/profile/demo';
-import { fonts, themed, useTheme } from '@/theme';
+import { themed, useTheme } from '@/theme';
 
-const TABS = ['Resumo', 'Atividades', 'Medalhas'] as const;
+const TABS = ['Posts', 'Resumo', 'Atividades', 'Medalhas'] as const;
 type Tab = (typeof TABS)[number];
 
 export default function PerfilScreen() {
@@ -31,13 +32,13 @@ export default function PerfilScreen() {
   const bottom = useTabBarSpace();
   const { user } = useAuth();
   const demo = useDemo();
-  const [tab, setTab] = useState<Tab>('Resumo');
+  const [tab, setTab] = useState<Tab>('Posts');
   // Outra tela pode pedir uma aba, como depois de salvar um treino. `vez` muda a cada pedido.
   const { aba, vez } = useLocalSearchParams<{ aba?: string; vez?: string }>();
   const [answered, setAnswered] = useState<string | undefined>();
   if (vez !== answered) {
     setAnswered(vez);
-    setTab(TABS.find((t) => t === aba) ?? 'Resumo');
+    setTab(TABS.find((t) => t === aba) ?? 'Posts');
   }
   const [signal] = useState(createScrollSignal);
   const [now, setNow] = useState(() => new Date());
@@ -60,6 +61,7 @@ export default function PerfilScreen() {
   const followers = useFollowerCount(user?.uid);
 
   const saved = profile.status === 'ready' ? profile.value : undefined;
+  const count = activities.status === 'ready' ? activities.value.length : null;
   const waiting = isFirebaseConfigured && (profile.status === 'loading' || activities.status === 'loading');
 
   return (
@@ -88,17 +90,15 @@ export default function PerfilScreen() {
             <ProfileHeader
               name={saved?.name || onboardingName}
               profile={saved && !demo ? { ...saved, followers: followers ?? saved.followers, following: following ?? saved.following } : saved}
-              onActivities={() => setTab('Atividades')}
-              activityCount={activities.status === 'ready' ? activities.value.length : null}
+              first={{ value: count, label: count === 1 ? 'atividade' : 'atividades', open: () => setTab('Atividades') }}
             />
             <View style={styles.tabs}>
               <SlidingTabs tabs={TABS} active={tab} onChange={setTab} />
             </View>
-            {tab === 'Medalhas' ? (
-              <View style={[card.box, styles.soon]}>
-                <Text style={styles.soonTitle}>Medalhas em breve</Text>
-                <Text style={[card.text, styles.center]}>As 12 medalhas vão aparecer aqui, com o que falta para ganhar cada uma.</Text>
-              </View>
+            {tab === 'Posts' ? (
+              <PersonPosts key={demo ? 'exemplo' : 'real'} id={demo ? 'eu' : user?.uid} reach="mine" uid={user?.uid} now={now} />
+            ) : tab === 'Medalhas' ? (
+              <Note title="Medalhas em breve" text="As 12 medalhas vão aparecer aqui, com o que falta para ganhar cada uma." />
             ) : activities.status === 'ready' && tab === 'Atividades' ? (
               <ActivityList key={demo ? 'exemplo' : 'real'} activities={activities.value} now={now} />
             ) : activities.status === 'ready' ? (
@@ -107,10 +107,7 @@ export default function PerfilScreen() {
                 <StreakCard activities={activities.value} now={now} />
               </View>
             ) : (
-              <View style={[card.box, styles.soon]}>
-                <Text style={styles.soonTitle}>Não deu para carregar seus treinos</Text>
-                <Text style={[card.text, styles.center]}>Confira a internet. Eles aparecem aqui assim que a conexão voltar.</Text>
-              </View>
+              <Note title="Não deu para carregar seus treinos" text="Confira a internet. Eles aparecem aqui assim que a conexão voltar." />
             )}
           </>
         )}
@@ -126,7 +123,4 @@ const useStyles = themed(({ colors }) => ({
   loading: { marginTop: 160 },
   tabs: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.divider },
   cards: { gap: 14 },
-  soon: { alignItems: 'center', paddingVertical: 32, gap: 6 },
-  soonTitle: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text, textAlign: 'center' },
-  center: { textAlign: 'center' },
 }));

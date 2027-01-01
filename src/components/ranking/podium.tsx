@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 
@@ -7,6 +7,8 @@ import { Face } from '@/components/face';
 import { Tail } from '@/components/neon';
 import { Chameleon } from '@/components/onboarding/chameleon';
 import { VipSeal } from '@/components/profile/seal';
+import { Tap } from '@/components/tap';
+import { useOpenPerson } from '@/feed/open-person';
 import { useReduceMotion } from '@/lib/motion';
 import { podiumTail } from '@/lib/tail';
 import type { Ranked } from '@/profile/rank';
@@ -29,6 +31,16 @@ const useMedals = () => (useTheme().dark ? ['#ffd35c', '#c3cbd6', '#e8935a'] : [
 export const daysText = (n: number) => `${n} ${n === 1 ? 'dia' : 'dias'}`;
 
 type Props = { top: Ranked[]; width: number; /** Quem é a própria pessoa, e a foto dela. */ me: { id: string; url: string | null } };
+
+/** A foto de quem está no pódio: tocar abre o perfil. */
+function Champion({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  const open = useOpenPerson(id);
+  return (
+    <Tap onPress={open} accessibilityLabel={`Perfil de ${label}`}>
+      {children}
+    </Tap>
+  );
+}
 
 /** Os três primeiros. A cauda do camaleão desenha os degraus e termina enrolada embaixo do primeiro. */
 export function Podium({ top, width, me }: Props) {
@@ -62,9 +74,11 @@ export function Podium({ top, width, me }: Props) {
                 <Chameleon size={112} color={modalities[person.modality].color} look={{ x: 0, y: 0.7 }} />
               </View>
             )}
+            <Champion id={person.id} label={person.name}>
             <View style={[styles.ring, { borderColor: medal, borderRadius: size / 2 }, theme.dark && { boxShadow: `0 0 16px -2px ${medal}99` }]}>
               <Face name={person.name} url={person.id === me.id ? me.url : null} size={size - 6} />
             </View>
+            </Champion>
             <View style={styles.words}>
               <View style={styles.days}>
                 <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.15}>

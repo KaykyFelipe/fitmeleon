@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactElement } from 'react';
 import { Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, withTiming } from 'react-native-reanimated';
 
@@ -29,8 +29,10 @@ function Mix({ mix }: Pick<DateGroup, 'mix'>) {
   );
 }
 
+type RowOf = (activity: Activity, index: number, dated: boolean) => ReactElement;
+
 /** Uma parte da lista. Tocar no nome dela abre ou fecha. */
-function Group({ group, open, now, first, onToggle }: { group: DateGroup; open: boolean; now: Date; first: number; onToggle: () => void }) {
+function Group({ group, open, first, row, onToggle }: { group: DateGroup; open: boolean; first: number; row: RowOf; onToggle: () => void }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const turn = useDerivedValue(() => withTiming(open ? 1 : 0, { duration: TIME.swap }));
@@ -56,13 +58,13 @@ function Group({ group, open, now, first, onToggle }: { group: DateGroup; open: 
         </View>
         <Mix mix={group.mix} />
       </Pressable>
-      {open && group.activities.map((a, i) => <ActivityRow key={a.id} activity={a} now={now} index={first + i} dated={group.key !== 'today' && group.key !== 'yesterday'} />)}
+      {open && group.activities.map((a, i) => row(a, first + i, group.key !== 'today' && group.key !== 'yesterday'))}
     </View>
   );
 }
 
-/** Aba Atividades do Perfil, da mais nova à mais antiga, separada por data. Os meses começam fechados. */
-export function ActivityList({ activities, now }: { activities: Activity[]; now: Date }) {
+/** Aba Atividades do Perfil, da mais nova à mais antiga, separada por data. Os meses começam fechados. No perfil de outra pessoa, `row` e `empty` são os de lá. */
+export function ActivityList({ activities, now, row = (a, index, dated) => <ActivityRow key={a.id} activity={a} now={now} index={index} dated={dated} />, empty }: { activities: Activity[]; now: Date; row?: RowOf; empty?: ReactElement }) {
   const card = useCard();
   const styles = useStyles();
   const groups = useMemo(() => byDate(activities, now), [activities, now]);
@@ -70,6 +72,7 @@ export function ActivityList({ activities, now }: { activities: Activity[]; now:
   const [touched, setTouched] = useState<Record<string, boolean>>({});
 
   if (activities.length === 0) {
+    if (empty) return empty;
     return (
       <View style={[card.box, styles.empty]}>
         <Text style={styles.emptyTitle}>Nenhum treino ainda</Text>
@@ -88,7 +91,7 @@ export function ActivityList({ activities, now }: { activities: Activity[]; now:
         const open = touched[g.key] ?? atFirst.includes(g.key);
         // As partes de cima surgem em cascata; o mês que a pessoa abre começa a dele do zero.
         const first = g.month && touched[g.key] ? 0 : groups.slice(0, i).reduce((n, x) => n + x.activities.length, 0);
-        return <Group key={g.key} group={g} open={open} now={now} first={first} onToggle={() => setTouched({ ...touched, [g.key]: !open })} />;
+        return <Group key={g.key} group={g} open={open} first={first} row={row} onToggle={() => setTouched({ ...touched, [g.key]: !open })} />;
       })}
     </View>
   );

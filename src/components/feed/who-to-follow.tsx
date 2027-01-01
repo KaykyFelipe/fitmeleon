@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 
 import { VipSeal } from '@/components/profile/seal';
 import { useFollows } from '@/feed/follows';
+import { useOpenPerson } from '@/feed/open-person';
 import type { Post } from '@/feed/post';
 import { useDemo } from '@/profile/demo';
 import { useSaved } from '@/profile/faces';
@@ -15,11 +16,12 @@ type Person = { id: string; name: string };
 
 function Suggestion({ id, name, uid }: Person & { uid: string | undefined }) {
   const styles = useStyles();
+  const person = useOpenPerson(id);
   return (
     <View style={styles.card}>
-      <Avatar id={id} name={name} size={56} />
+      <Avatar id={id} name={name} size={56} onPress={person} />
       <View style={styles.line}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={styles.name} numberOfLines={1} onPress={person} suppressHighlighting>
           {name}
         </Text>
         <VipSeal id={id} />

@@ -658,6 +658,36 @@ describe('seguir', () => {
     await assertFails(updateDoc(doc(db('caio'), 'follows/caio_bia'), { status: 'accepted' }));
     await assertSucceeds(updateDoc(doc(db('bia'), 'follows/caio_bia'), { status: 'accepted' }));
   });
+  test('o perfil dos outros: quem segue e os posts, só de conta aberta ou de quem aceitou', async () => {
+    await seed(async (s) => {
+      for (const [id, closed] of [['ana', false], ['bia', true], ['caio', false], ['davi', true]]) await setDoc(doc(s, `users/${id}`), profile(closed));
+      await setDoc(doc(s, 'follows/davi_ana'), { followerId: 'davi', followeeId: 'ana', status: 'accepted' });
+      await setDoc(doc(s, 'follows/davi_bia'), { followerId: 'davi', followeeId: 'bia', status: 'accepted' });
+      await setDoc(doc(s, 'follows/caio_bia'), { followerId: 'caio', followeeId: 'bia', status: 'pending' });
+      await setDoc(doc(s, 'posts/aberto'), { ...post('ana', 'public'), createdAt: Timestamp.now() });
+    });
+    const list = (who, side, id) => query(collection(db(who), 'follows'), where(side, '==', id), where('status', '==', 'accepted'), limit(100));
+    // Conta aberta: qualquer pessoa vê a lista e a conta. Os pedidos, só quem os recebeu.
+    await assertSucceeds(getDocs(list('caio', 'followeeId', 'ana')));
+    await assertSucceeds(getDocs(list('caio', 'followerId', 'ana')));
+    await assertSucceeds(getCountFromServer(list('caio', 'followeeId', 'ana')));
+    await assertFails(getDocs(query(collection(db('ana'), 'follows'), where('followeeId', '==', 'bia'))));
+    await assertSucceeds(getDocs(query(collection(db('bia'), 'follows'), where('followeeId', '==', 'bia'))));
+    // Conta privada: só quem ela aceitou.
+    await assertFails(getDocs(list('caio', 'followeeId', 'bia')));
+    await assertFails(getCountFromServer(list('caio', 'followeeId', 'bia')));
+    await assertSucceeds(getDocs(list('davi', 'followeeId', 'bia')));
+    await assertFails(getDocs(list(null, 'followeeId', 'ana')));
+    // Bloqueio fecha o perfil dos dois lados.
+    await seed((s) => setDoc(doc(s, 'blocks/ana_zeca'), { blockerId: 'ana', blockedId: 'zeca' }));
+    await seed((s) => setDoc(doc(s, 'users/zeca'), profile(false)));
+    await assertFails(getDoc(doc(db('zeca'), 'posts/aberto')));
+    const of = (who, seen) => query(collection(db(who), 'posts'), where('authorId', '==', 'ana'), where('visibility', '==', seen), orderBy('createdAt', 'desc'), limit(15));
+    await assertSucceeds(getDocs(of('caio', 'public')));
+    await assertFails(getDocs(of('caio', 'followers')));
+    await assertSucceeds(getDocs(of('davi', 'followers')));
+    await assertSucceeds(getCountFromServer(query(collection(db('davi'), 'posts'), where('authorId', '==', 'ana'), where('visibility', '==', 'followers'))));
+  });
   test('do pedido ao feed: só quem foi aceito lista os posts "Só seguidores"', async () => {
     await seed(async (s) => {
       await setDoc(doc(s, 'users/bia'), profile(true));

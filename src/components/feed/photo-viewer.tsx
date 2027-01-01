@@ -18,6 +18,7 @@ import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { useLike } from '@/feed/likes';
 import { removeComment } from '@/feed/data';
+import { useOpenPerson } from '@/feed/open-person';
 import { labelOf, postTone, timeAgo, type Comment, type Post } from '@/feed/post';
 import { bareOf, jumpOf, jumpTo, keepIn, miniOf, placeOf, TALK_EDGE, turnedScale, zoomAt } from '@/feed/viewer';
 import { formatNumber } from '@/lib/format';
@@ -165,6 +166,7 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
   }, [ready]);
 
   /** O iPhone não troca de tela nem abre o teclado com uma janela ainda saindo: o que vem depois espera por ela. */
+  const person = useOpenPerson(post.authorId);
   const leave = (then?: () => void) => {
     if (leaving.get()) return;
     leaving.set(true);
@@ -370,12 +372,12 @@ export function PhotoViewer({ post, uid, now, index, from, radius, onReady, onTu
                 {video && (
                   <>
                     <View style={styles.who}>
-                      <View style={[styles.face, { borderColor: color }]} aria-hidden>
+                      <Tap style={[styles.face, { borderColor: color }]} onPress={() => leave(person)} accessibilityLabel={`Perfil de ${post.name}`}>
                         <Face name={post.name} url={face} size={37} ground={BUTTON} ink={INK} />
-                      </View>
+                      </Tap>
                       <View style={styles.names}>
                         <View style={styles.kind}>
-                          <Text style={styles.name} numberOfLines={1}>
+                          <Text style={styles.name} numberOfLines={1} onPress={() => leave(person)} suppressHighlighting>
                             {post.name}
                           </Text>
                           <VipSeal id={post.authorId} />

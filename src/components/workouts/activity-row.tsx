@@ -70,13 +70,11 @@ function ActivityMenu({ activity, onOpen, onLeave, onClosed, ...opened }: Opened
   );
 }
 
-/** Uma atividade na lista. As primeiras surgem em cascata. Segurar abre as opções. */
-export function ActivityRow({ activity, now, index, dated = true }: { activity: Activity; now: Date; index: number; /** Embaixo de "Hoje" e "Ontem", o dia já está dito. */ dated?: boolean }) {
+/** O desenho de uma atividade na lista. `line`: os números, quando não saem dela. */
+export function ActivityLook({ activity, now, dated = true, line }: { activity: Activity; now: Date; dated?: boolean; line?: string }) {
   const { colors } = useTheme();
   const styles = useStyles();
-  const reduce = useReduceMotion();
-  const open = () => router.push({ pathname: '/atividade/[id]', params: { id: activity.id } });
-  const content = (
+  return (
     <View style={styles.row}>
       <ModalityIcon modality={activity.modality} kind={activity.run?.kind} sport={activity.sport} />
       <View style={styles.text}>
@@ -87,12 +85,19 @@ export function ActivityRow({ activity, now, index, dated = true }: { activity: 
           {dated ? `${activityLabel(activity)} · ${relativeDay(activity.startAt, now)}` : activityLabel(activity)}
         </Text>
         <Text style={styles.numbers} numberOfLines={1}>
-          {activityLine(activity)}
+          {line ?? activityLine(activity)}
         </Text>
       </View>
       <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textSecondary} />
     </View>
   );
+}
+
+/** Uma atividade na lista. As primeiras surgem em cascata. Segurar abre as opções. */
+export function ActivityRow({ activity, now, index, dated = true }: { activity: Activity; now: Date; index: number; /** Embaixo de "Hoje" e "Ontem", o dia já está dito. */ dated?: boolean }) {
+  const reduce = useReduceMotion();
+  const open = () => router.push({ pathname: '/atividade/[id]', params: { id: activity.id } });
+  const content = <ActivityLook activity={activity} now={now} dated={dated} />;
   return (
     <Animated.View entering={reduce || index > 8 ? undefined : FadeInDown.duration(260).delay(index * 45)}>
       <Holdable radius={18} preview={() => content} menu={(opened, done) => <ActivityMenu {...opened} {...done} activity={activity} onOpen={open} />}>

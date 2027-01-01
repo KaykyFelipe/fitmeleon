@@ -9,11 +9,13 @@ import { Dialog, DialogOption } from '@/components/dialog';
 import { Face } from '@/components/face';
 import { usePages } from '@/components/feed/use-pages';
 import { Cta, TextButton } from '@/components/onboarding/controls';
+import { Pressable } from '@/components/pressable';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { VipSeal } from '@/components/profile/seal';
 import { daysText, Podium } from '@/components/ranking/podium';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { notify } from '@/components/toast';
+import { useOpenPerson } from '@/feed/open-person';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
 import { DEMO_ME, useDemo } from '@/profile/demo';
@@ -30,24 +32,27 @@ const MAX = 520;
 function Line({ place, person, url, mine, order = 0 }: { place: number | null; person: Pick<Ranked, 'name' | 'days'> & { id?: string }; url: string | null; mine: boolean; order?: number }) {
   const styles = useStyles();
   const reduce = useReduceMotion();
+  const open = useOpenPerson(person.id);
   return (
-    <Animated.View
-      entering={reduce ? undefined : FadeInDown.duration(240).delay(500 + Math.min(order, 8) * STAGGER)} style={[styles.line, mine && styles.mine]} accessible
-      accessibilityLabel={`${place ? `${place}º lugar: ` : ''}${mine ? 'você' : person.name}, ${daysText(person.days)}`}>
-      <Text style={[styles.place, mine && styles.green]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
-        {place ?? '–'}
-      </Text>
-      <Face name={person.name} url={url} size={40} />
-      <View style={styles.who}>
-        <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-          {person.name}
+    <Pressable onPress={open} disabled={!open} accessible={false}>
+      <Animated.View
+        entering={reduce ? undefined : FadeInDown.duration(240).delay(500 + Math.min(order, 8) * STAGGER)} style={[styles.line, mine && styles.mine]} accessible
+        accessibilityLabel={`${place ? `${place}º lugar: ` : ''}${mine ? 'você' : person.name}, ${daysText(person.days)}`}>
+        <Text style={[styles.place, mine && styles.green]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.15}>
+          {place ?? '–'}
         </Text>
-        <VipSeal id={person.id} />
-      </View>
-      <Text style={[styles.days, mine && styles.green]} maxFontSizeMultiplier={1.3}>
-        {person.days}
-      </Text>
-    </Animated.View>
+        <Face name={person.name} url={url} size={40} />
+        <View style={styles.who}>
+          <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+            {person.name}
+          </Text>
+          <VipSeal id={person.id} />
+        </View>
+        <Text style={[styles.days, mine && styles.green]} maxFontSizeMultiplier={1.3}>
+          {person.days}
+        </Text>
+      </Animated.View>
+    </Pressable>
   );
 }
 

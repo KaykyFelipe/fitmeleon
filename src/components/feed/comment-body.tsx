@@ -6,6 +6,7 @@ import { Pressable } from '@/components/pressable';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
+import { useOpenPerson } from '@/feed/open-person';
 import { timeAgo, type Comment, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -43,16 +44,17 @@ export function CommentBody({ comment, post, uid, now, linked = false, focus = f
   const styles = useStyles();
   const { on, toggle } = useLike({ postId: post.id, commentId: comment.id, likes: comment.likes }, uid);
   const [taps, setTaps] = useState(0);
+  const person = useOpenPerson(comment.authorId);
   const at = new Date(Math.max(now.getTime(), comment.at.getTime()));
   return (
     <Pressable style={({ pressed }) => [styles.row, !linked && !last && styles.end, pressed && onOpen && styles.pressed]} onPress={tapped(onOpen)} accessible={false}>
       <View style={styles.side}>
-        <Avatar id={comment.authorId} name={comment.name} />
+        <Avatar id={comment.authorId} name={comment.name} onPress={tapped(person)} />
         {linked && <View style={styles.link} />}
       </View>
       <View style={styles.content}>
         <View style={styles.head}>
-          <Text style={styles.name} numberOfLines={1}>
+          <Text style={styles.name} numberOfLines={1} onPress={tapped(person)} suppressHighlighting>
             {comment.name}
           </Text>
           <VipSeal id={comment.authorId} />

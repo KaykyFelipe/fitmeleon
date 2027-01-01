@@ -5,6 +5,7 @@ import { Text, View } from 'react-native';
 import { VipSeal } from '@/components/profile/seal';
 import { Tap } from '@/components/tap';
 import { useLike } from '@/feed/likes';
+import { useOpenPerson } from '@/feed/open-person';
 import { labelOf, postTone, stampOf, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
@@ -36,6 +37,7 @@ export function OpenPost({ post, uid, onReply, onShare, onWorkout, children }: P
   const { on, toggle } = useLike({ postId: post.id, likes: post.likes }, uid);
   const [taps, setTaps] = useState(0);
   const { type, attachment } = post;
+  const person = useOpenPerson(post.authorId);
   const color = postTone(type, attachment, theme);
   const light = lift(color, 0.18);
   const label = labelOf(type, modalities, attachment);
@@ -43,10 +45,10 @@ export function OpenPost({ post, uid, onReply, onShare, onWorkout, children }: P
   return (
     <>
       <View style={styles.head}>
-        <Avatar id={post.authorId} name={post.name} color={color} size={42} />
+        <Avatar id={post.authorId} name={post.name} color={color} size={42} onPress={person} />
         <View style={styles.names}>
           <View style={styles.line}>
-            <Text style={styles.name} numberOfLines={1}>
+            <Text style={styles.name} numberOfLines={1} onPress={person} suppressHighlighting>
               {post.name}
             </Text>
             <VipSeal id={post.authorId} />

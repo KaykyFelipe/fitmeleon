@@ -4,6 +4,7 @@ import { Platform, Share, Text, View } from 'react-native';
 
 import { useConnect } from '@/components/health/connect';
 import { Face } from '@/components/face';
+import { FollowButton } from '@/components/feed/follow-button';
 import { ModalityRing } from '@/components/modality-ring';
 import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
@@ -25,13 +26,26 @@ const AVATAR = 76;
 /** Nem todo navegador sabe compartilhar; sem isso, o botão não aparece. */
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
 
+/** O perfil de outra pessoa, para quem está vendo. */
+export type Other = {
+  id: string;
+  /** Quem está vendo. */
+  uid: string | undefined;
+  /** Conta privada que ainda não aceitou quem está vendo: sem números. */
+  locked: boolean;
+  /** `null` enquanto não se sabe. */
+  followers: number | null;
+  following: number | null;
+};
+
 type Props = {
+  /** Sem isto, é o próprio perfil. */
+  other?: Other;
   name: string;
   /** `null`: a pessoa ainda não salvou o perfil. `undefined`: não deu para carregar. */
   profile: Profile | null | undefined;
-  activityCount: number | null;
-  /** Abre a aba Atividades, embaixo. */
-  onActivities: () => void;
+  /** O primeiro número: atividades, no próprio perfil; posts, no de outra pessoa. */
+  first: { value: number | null; label: string; open: () => void };
 };
 
 /** Desligado, o toque abre a tela de permissão do Apple Saúde ou a do contador do celular. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
@@ -61,16 +75,26 @@ function HealthCard() {
   );
 }
 
-export function ProfileHeader({ name, profile, activityCount, onActivities }: Props) {
+export function ProfileHeader({ other, name, profile, first }: Props) {
   const { colors, modalities } = useTheme();
   const styles = useStyles();
   const card = useCard();
+  const de = other && { de: other.id, nome: name };
+  const followers = other ? other.followers : profile === undefined ? null : (profile?.followers ?? 0);
+  const following = other ? other.following : profile === undefined ? null : (profile?.following ?? 0);
   const counts = [
-    { label: activityCount === 1 ? 'atividade' : 'atividades', value: activityCount, open: onActivities },
-    { label: profile?.followers === 1 ? 'seguidor' : 'seguidores', value: profile === undefined ? null : (profile?.followers ?? 0), open: () => router.push('/seguidores') },
-    { label: 'seguindo', value: profile === undefined ? null : (profile?.following ?? 0), open: () => router.push({ pathname: '/seguidores', params: { aba: 'Seguindo' } }) },
+    first,
+    { label: followers === 1 ? 'seguidor' : 'seguidores', value: followers, open: () => router.push({ pathname: '/seguidores', params: { ...de } }) },
+    { label: 'seguindo', value: following, open: () => router.push({ pathname: '/seguidores', params: { aba: 'Seguindo', ...de } }) },
   ];
   const edit = () => router.push('/editar-perfil');
+  const handle = profile?.username ? `@${profile.username}` : name;
+  const message = other ? `Olha o perfil de ${name} no Fitmeleon: ${handle}.` : `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${handle}.` : ''}`;
+  const face = (
+    <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
+      <Face name={name} url={profile?.photoUrl} size={AVATAR} ground={colors.card} />
+    </ModalityRing>
+  );
 
   return (
     <View style={styles.container}>
@@ -81,19 +105,23 @@ export function ProfileHeader({ name, profile, activityCount, onActivities }: Pr
           </Text>
           {profile?.badge && <Seal badge={profile.badge} size={21} />}
         </View>
-        <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
-          <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />
-        </Pressable>
+        {!other && (
+          <Pressable style={styles.gear} onPress={() => router.push('/configuracoes')} accessibilityRole="button" accessibilityLabel="Configurações">
+            <MaterialCommunityIcons name="cog-outline" size={24} color={colors.text} />
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.row}>
-        <Tap onPress={edit} accessibilityLabel={profile?.photoUrl ? 'Sua foto. Editar perfil' : 'Colocar uma foto de perfil'}>
-          <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
-            <Face name={name} url={profile?.photoUrl} size={AVATAR} ground={colors.card} />
-          </ModalityRing>
-        </Tap>
+        {other ? (
+          face
+        ) : (
+          <Tap onPress={edit} accessibilityLabel={profile?.photoUrl ? 'Sua foto. Editar perfil' : 'Colocar uma foto de perfil'}>
+            {face}
+          </Tap>
+        )}
         <View style={styles.counts}>
-          {counts.map((c) => (
+          {(other?.locked ? [] : counts).map((c) => (
             <View key={c.label} style={styles.flex}>
               <Tap style={styles.count} onPress={c.open} accessibilityLabel={`${c.value === null ? '' : `${formatNumber(c.value)} `}${c.label}`}>
                 <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>
@@ -104,10 +132,12 @@ export function ProfileHeader({ name, profile, activityCount, onActivities }: Pr
         </View>
       </View>
 
+      {/* No de outra pessoa, o @ está no alto da tela. */}
       {profile?.username ? (
-        <Text style={styles.handle}>@{profile.username}</Text>
+        !other && <Text style={styles.handle}>@{profile.username}</Text>
       ) : (
-        profile && (
+        profile &&
+        !other && (
           <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
             <Text style={styles.bioLink}>Escolha seu nome de usuário</Text>
           </Pressable>
@@ -116,28 +146,33 @@ export function ProfileHeader({ name, profile, activityCount, onActivities }: Pr
       {profile?.bio ? (
         <BioText text={profile.bio} />
       ) : (
-        profile !== undefined && (
+        profile !== undefined &&
+        !other && (
           <Pressable onPress={edit} style={styles.bioEmpty} accessibilityRole="button">
             <Text style={styles.bioLink}>{profile ? 'Escreva uma bio' : 'Complete seu perfil: nome e bio'}</Text>
           </Pressable>
         )
       )}
 
-      <HealthCard />
+      {!other && <HealthCard />}
 
       <View style={styles.buttons}>
-        <Pressable style={[card.outline, styles.button]} onPress={edit} accessibilityRole="button">
-          <Text style={card.outlineText}>Editar perfil</Text>
-        </Pressable>
+        {other ? (
+          <FollowButton id={other.id} name={name} uid={other.uid} big />
+        ) : (
+          <Pressable style={[card.outline, styles.button]} onPress={edit} accessibilityRole="button">
+            <Text style={card.outlineText}>Editar perfil</Text>
+          </Pressable>
+        )}
         {canShare && (
           <Pressable
             style={[card.outline, styles.button]}
             onPress={() => {
               // Fechar a janela de compartilhar no navegador também cai no erro; não há o que avisar.
-              Share.share({ message: `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${profile?.username ? `@${profile.username}` : name}.` : ''}` }).catch(() => {});
+              Share.share({ message }).catch(() => {});
             }}
             accessibilityRole="button">
-            <Text style={card.outlineText}>Compartilhar perfil</Text>
+            <Text style={card.outlineText}>{other ? 'Compartilhar' : 'Compartilhar perfil'}</Text>
           </Pressable>
         )}
       </View>
