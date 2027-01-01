@@ -107,6 +107,7 @@ Frango empanado | m | 5 un 22 | nugget | frango,gluten,soja,leite,ovo | nuggets
 Peito de peru | u:Turkey, whole, breast, meat only, cooked, roasted | 1 porc 100 | fra | frango | peru assado
 *Peito de peru fatiado | m | 3 fatia 15 | presunto | frango,soja | blanquet frios
 *Carne moída | t326 | 4 csopa 30 | moida | carne | acem moido boi patinho moido
+*Carne bovina | u:Beef, composite of trimmed retail cuts, separable lean and fat, trimmed to 0" fat, all grades, cooked | 1 bife 100 | pat | carne | carne assada grelhada churrasco bife boi
 *Patinho | t377 | 1 bife 100 | pat | carne | bife grelhado carne
 *Alcatra | t370 | 1 bife 100 | pat | carne | bife grelhado carne miolo
 *Contrafilé | t346 | 1 bife 100 | pat | carne | contra file bife grelhado sem gordura
@@ -138,6 +139,7 @@ Pato | u:Duck, domesticated, meat only, cooked, roasted | 1 ped 100 | pat | fran
 *Lombo de porco | t432 | 2 fatia 50 | porco | porco | lombo suino assado
 Bisteca de porco | t429 | 1 un 100 | porco | porco | bisteca suina
 Costela de porco | t430 | 1 ped 100 | porco | porco | costelinha suina
+Panceta | u:Pork, fresh, belly, raw | 2 fatia 40 | panceta | porco | barriga de porco pancetta valor cru
 Pernil | t435 | 2 fatia 50 | porco | porco | pernil suino assado
 *Bacon | u:Pork, cured, bacon, pre-sliced, cooked, pan-fried | 2 fatia 10 | bacon | porco
 Torresmo | t445 | 1 porc 30 | bacon | porco | toucinho frito
@@ -416,7 +418,7 @@ Escondidinho | m | 1 porc 280 | lasanha | carne,leite,frango
 Panqueca de carne | m | 1 un 100 | panq | carne,gluten,leite,ovo
 Yakisoba | t556 | 1 prato 300 | mac | carne,gluten,soja,frango
 *Sushi de salmão | r:3*18+316*7 | 6 un 25 | sushi | peixe,mar,soja,gluten | niguiri japonesa comida
-Salada de maionese | t545 | 3 csopa 40 | bat | ovo,soja
+Salada de maionese | t545 | 3 csopa 40 | maionsal | ovo,soja | maionese de batata
 Salpicão | t547 | 3 csopa 40 | desf | frango,ovo,soja
 Tabule | t549 | 3 csopa 30 | folhas | gluten
 Acarajé | t525 | 1 un 100 | acaraje | mar

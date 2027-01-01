@@ -7,8 +7,8 @@ import { Sheet, SheetScroll } from '@/components/sheet';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { inMeal, type Meal } from '@/nutrition/diet';
-import { foodOfItem, fullAmount, nameOf, searchFoods, sumOf, usualItem, valuesOf, warningOf, weightUnit, type Avoid, type Item } from '@/nutrition/foods';
-import { insideOf, rangeOf, type Plate, type Seen } from '@/nutrition/plate';
+import { foodOfItem, fullAmount, nameOf, searchFoods, sumOf, usualItem, valuesOf, warningOf, weightUnit, type Avoid, type Food, type Item } from '@/nutrition/foods';
+import { insideOf, lookalikes, rangeOf, sameWeight, type Plate, type Seen } from '@/nutrition/plate';
 import { fonts, themed, useTheme } from '@/theme';
 import { artOf, FoodArt } from './art';
 import { FoodRow } from './food-row';
@@ -19,7 +19,7 @@ type Props = { plate: Plate; avoid: Avoid; color: string; /** A refeição em qu
 
 /**
  * O que a IA viu no prato. É estimativa, e a tela diz isso com números: de quanto a quanto cada alimento pode ter. Tocar em um deles acerta
- * a quantidade, e as perguntas somam o que a foto não mostra.
+ * a quantidade ou troca por outro, as perguntas somam o que a foto não mostra, e o que a IA não viu entra por Faltou algo.
  */
 export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props) {
   const { colors } = useTheme();
@@ -28,6 +28,8 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
   const [foods, setFoods] = useState<Seen[]>(plate.foods);
   const [said, setSaid] = useState<Record<number, boolean>>({});
   const [open, setOpen] = useState<number | null>(null);
+  /** Escolhendo um alimento: no lugar de um da lista, pelo número dele, ou a mais. */
+  const [hunt, setHunt] = useState<number | 'mais' | null>(null);
   const inside = insideOf(plate, avoid);
   const doubts = plate.doubts.filter((d) => !inside?.covers.includes(d));
   /** "Outro" abre o campo; o que ela escreve vira sugestão da nossa lista. */
@@ -51,6 +53,16 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
     if (JSON.stringify(item) !== JSON.stringify(foods[i]!.item)) setFoods(foods.map((f, k) => (k === i ? { item, low: item.grams, high: item.grams } : f)));
   };
 
+  const choose = (food: Food) => {
+    haptic.success();
+    if (typeof hunt === 'number') put(hunt, sameWeight(foods[hunt]!.item, food));
+    else {
+      const item = usualItem(food);
+      setFoods([...foods, { item, low: item.grams, high: item.grams }]);
+    }
+    setHunt(null);
+  };
+
   const chip = (label: string, on: boolean, press: () => void, item?: Item) => (
     <Pressable key={label} style={[styles.chip, on && { backgroundColor: color, borderColor: color }]} onPress={press} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={label}>
       {item && <FoodArt art={artOf(item)} size={26} />}
@@ -60,10 +72,18 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
     </Pressable>
   );
 
+  if (hunt !== null) return <Hunt wrong={typeof hunt === 'number' ? foods[hunt]!.item : null} plate={foods.map((f) => f.item)} avoid={avoid} color={color} onPick={choose} onClose={() => setHunt(null)} />;
   if (open !== null && foods[open])
     return (
       <FoodSheet
         item={foods[open].item} avoid={avoid} color={color} action="Pronto" onDone={(item) => put(open, item)} onClose={(item) => put(open, item)}
+        other={{
+          label: 'Não é isso',
+          onPress: (item) => {
+            put(open, item);
+            setHunt(open);
+          },
+        }}
         onErase={() => {
           setFoods(foods.filter((_, k) => k !== open));
           setOpen(null);
@@ -111,6 +131,7 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
             );
           })}
         </View>
+        <TextButton label="Faltou algo" onPress={() => setHunt('mais')} />
         {doubts.map((d, i) => (
           <View key={d.ask} style={styles.doubt}>
             <View style={styles.flex}>
@@ -138,6 +159,32 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
       </SheetScroll>
       <Cta label={meal ? `Comi ${inMeal(meal)}` : 'Comi isso'} color={color} disabled={items.length === 0} onPress={() => onDone(items, meal)} />
       {meal && <TextButton label="Comi fora das refeições" disabled={items.length === 0} onPress={() => onDone(items)} />}
+    </Sheet>
+  );
+}
+
+/** Achar o alimento certo. Antes de escrever, o que a IA pode ter confundido com ele. */
+function Hunt({ wrong, plate, avoid, color, onPick, onClose }: { wrong: Item | null; plate: Item[]; avoid: Avoid; color: string; onPick: (food: Food) => void; onClose: () => void }) {
+  const { colors } = useTheme();
+  const styles = useStyles();
+  const window = useWindowDimensions();
+  const [text, setText] = useState('');
+  const list = text.trim() ? searchFoods(text).filter((h) => !h.brand).map((h) => h.food).slice(0, 20) : wrong ? lookalikes(wrong, plate) : [];
+  return (
+    <Sheet visible title={wrong ? 'O que é, então?' : 'O que faltou?'} color={color} onClose={onClose}>
+      <View>
+        <TextInput
+          style={styles.input} value={text} onChangeText={setText} autoFocus={!wrong} placeholder="Buscar alimento" placeholderTextColor={colors.placeholder} autoCorrect={false} returnKeyType="done" accessibilityLabel="Buscar alimento"
+        />
+      </View>
+      <SheetScroll style={{ height: window.height * 0.42 }} keyboardShouldPersistTaps="handled">
+        <View style={styles.list}>
+          {list.map((food) => {
+            const item = wrong ? sameWeight(wrong, food) : usualItem(food);
+            return <FoodRow key={food.id} small art={artOf(item)} name={food.name} note={fullAmount(item)} warning={warningOf(food, avoid)} kcal={valuesOf(item)[0]} onPress={() => onPick(food)} />;
+          })}
+        </View>
+      </SheetScroll>
     </Sheet>
   );
 }

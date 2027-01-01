@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { barcodeOf, failOf, insideOf, rangeOf, toPlate } from './plate.ts';
+import { barcodeOf, failOf, insideOf, rangeOf, toPlate, lookalikes, sameWeight } from './plate.ts';
+import { foodOf } from './foods.ts';
 
 test('a resposta da IA vira itens da tabela, e o que o app não conhece fica de fora', () => {
   const plate = toPlate({ foods: [{ food: 'arroz-branco', grams: 152, low: 120, high: 190 }, { food: 'do-futuro', grams: 80 }, { food: 'arroz-branco', grams: 139 }], doubts: [{ ask: 'Foi com azeite?', food: 'azeite', grams: 8 }], sure: 'alta', note: 'Confira o frango.' });
@@ -51,4 +52,15 @@ test('viu só o pão: pergunta o que tem dentro', () => {
   // Quem não toma leite não vê queijo.
   const safe = insideOf(see(['pao-frances']), new Set(['leite', 'ovo'] as const))!;
   assert.ok(!safe.options.some((i) => ['mucarela', 'requeijao', 'manteiga', 'ovo-frito'].includes(i.food)));
+});
+
+test('a IA errou a carne: troca com o mesmo peso, e as parecidas aparecem primeiro', () => {
+  const pork = { food: 'costela-de-porco', grams: 35, unit: null };
+  const near = lookalikes(pork, [pork]).map((f) => f.id);
+  assert.ok(near.slice(0, 6).includes('linguica'));
+  assert.ok(near.includes('panceta') && near.includes('carne-bovina') && !near.includes('costela-de-porco') && !near.includes('ovo-frito'));
+  const right = sameWeight(pork, foodOf('panceta')!);
+  assert.deepEqual([right.food, right.grams], ['panceta', 35]);
+  const beef = lookalikes({ food: 'alcatra', grams: 150, unit: null }, []).map((f) => f.id);
+  assert.ok(beef.includes('linguica') && beef.includes('picanha'));
 });

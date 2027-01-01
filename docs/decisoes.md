@@ -397,6 +397,7 @@
 | 01/01/2027 | Ao adicionar uma refeição, o app pergunta se a pessoa quer reorganizar a dieta: as porções mudam para caber na meta, e a rotina é atualizada. | Cliente |
 | 01/01/2027 | Quando a pessoa passa da meta de calorias, o Leon avisa. | Cliente |
 | 01/01/2027 | Se a foto mostra só o pão, o app pergunta o que tem dentro. | Cliente |
+| 01/01/2027 | A salada de maionese e a panceta têm foto própria. Na foto do prato, a IA não chuta o corte da carne, e a pessoa troca ou acrescenta o que ela errou. | Cliente; trocar e acrescentar é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
