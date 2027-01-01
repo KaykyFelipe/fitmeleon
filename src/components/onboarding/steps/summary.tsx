@@ -69,7 +69,7 @@ export function SummaryStep() {
             </Reveal>
           ))}
         </View>
-        <Text style={styles.small}>Estimativa para adultos saudáveis, fora da gestação. Não substitui médico nem nutricionista.</Text>
+        <Text style={styles.small}>Estimativa para quem está saudável, fora da gestação. Não substitui médico nem nutricionista.</Text>
         <TextButton label={open ? 'Fechar' : 'De onde vêm esses números?'} onPress={() => setOpen(!open)} />
         {open && (
           <View style={styles.sources}>

@@ -6,6 +6,8 @@ import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { useAiGate } from '@/components/diet/ai-gate';
+import { Care } from '@/components/diet/care';
 import { leave } from '@/components/diet/header';
 import { FoodArt } from '@/components/diet/art';
 import { landing } from '@/components/diet/landing';
@@ -25,6 +27,7 @@ import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
+import { useCare } from '@/nutrition/care';
 import { isBlank, type Diet, type Wishes } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
 import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_FOOD, NO_WISHES, answeredFor, orderFor, passing, readyDiet, refusals, routineOf, shareOf, stepsOf, type DietFail, type Part, type StepId } from '@/nutrition/talk';
@@ -45,6 +48,7 @@ export default function ConversaScreen() {
   const saved = useSavedDiet(uid);
   const eater = useEater(uid);
   const pass = usePass(uid);
+  const care = useCare(uid);
   const { color } = modalities.meal;
   if (pass === null) return <Redirect href="/dieta" />;
   const broken = saved.status === 'error' || eater.status === 'error';
@@ -56,8 +60,10 @@ export default function ConversaScreen() {
           <Text style={styles.text}>Não deu para carregar a sua dieta. Confira a internet.</Text>
           <TextButton label="Voltar" onPress={leave} />
         </View>
+      ) : care.clear === false ? (
+        <Care color={color} onClear={care.say} />
       ) : (
-        pass && saved.status === 'ready' && eater.status === 'ready' && (
+        care.clear && pass && saved.status === 'ready' && eater.status === 'ready' && (
           <LeonStage>
             <Talk uid={uid} pass={pass} who={eater.value} diet={saved.value} color={color} />
           </LeonStage>
@@ -96,6 +102,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   const [parts, setParts] = useState<Part[]>([]);
   const [track, setTrack] = useState(0);
   const bar = useRef<ComponentRef<typeof View>>(null);
+  const ai = useAiGate(uid, color);
   const waiting = useRef<{ stop: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const eats = { kinds: [...new Set(meals.map((m) => m.kind))], goals: who.goals, avoid: who.avoid };
@@ -300,7 +307,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
             {step === 'more' ? (
               <>
                 <Composer value={w.said.more ?? ''} onChange={write} color={color} most={MAX_SAID} placeholder="Escreva aqui" />
-                <Cta label="Montar minha dieta" color={color} onPress={() => void make()} />
+                <Cta label="Montar minha dieta" color={color} onPress={() => ai.run(() => void make())} />
               </>
             ) : (
               <Composer value={w.said[step] ?? ''} onChange={write} onSend={send} ready={answered(w, step)} color={color} most={MAX_SAID} />
@@ -315,7 +322,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
               <Cta label="Voltar" color={color} onPress={back} />
             ) : (
               <>
-                {phase.why !== 'limite' && phase.why !== 'plano' && <Cta label="Tentar de novo" color={color} onPress={() => void make()} />}
+                {phase.why !== 'limite' && phase.why !== 'plano' && <Cta label="Tentar de novo" color={color} onPress={() => ai.run(() => void make())} />}
                 <TextButton label="Usar uma dieta pronta" onPress={() => use(readyDiet(answeredFor(w, eats.kinds), eats, meals), '')} />
               </>
             )}
@@ -327,6 +334,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
           onEnd={() => made && use(made.diet, made.note, !reduce)}
         />
       )}
+      {ai.dialog}
     </KeyboardAvoidingView>
   );
 }

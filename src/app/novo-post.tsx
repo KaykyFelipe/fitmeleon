@@ -127,7 +127,8 @@ export default function NovoPostScreen() {
   const attachment = useMemo(() => (workout ? attachmentOf(workout, route) : null), [route, workout]);
   const [withMap, setWithMap] = useState(true);
 
-  const audience = chosen ?? remembered ?? (author.private ? 'followers' : 'public');
+  // Conta privada só posta para quem ela aceitou. A regra do banco confere.
+  const audience = author.private ? 'followers' : (chosen ?? remembered ?? 'public');
   const body = text.trim();
   const busy = state !== 'idle' && state !== 'queued';
   // Postar antes de os treinos chegarem deixaria o de hoje de fora, sem ninguém notar. Sem internet, a espera acaba sozinha.
@@ -191,7 +192,7 @@ export default function NovoPostScreen() {
       await publish(uid ?? '', {
         id: postId, name: author.name, type, text: body, place: place?.trim() || null, visibility, attachment: attachment && !withMap ? { ...attachment, route: [] } : attachment, activityId: workout?.id ?? null, photos: pictures,
       }, setStep);
-      rememberAudience(uid, visibility);
+      if (!author.private) rememberAudience(uid, visibility);
       haptic.success();
       setJustPosted(postId);
       if (gone.current) notify('Post publicado', { color });
@@ -386,7 +387,7 @@ export default function NovoPostScreen() {
 
       <Sheet visible={asking} title="Quem pode ver?" onClose={() => setAsking(false)}>
         <View style={styles.options} accessibilityRole="radiogroup">
-          {(['public', 'followers'] as const).map((v) => (
+          {(author.private ? (['followers'] as const) : (['public', 'followers'] as const)).map((v) => (
             <OptionCard
               key={v}
               {...AUDIENCE[v]}
@@ -399,7 +400,7 @@ export default function NovoPostScreen() {
             />
           ))}
         </View>
-        <Text style={card.text}>O app lembra a escolha. Seu nome aparece como {author.name}.</Text>
+        <Text style={card.text}>{author.private ? 'Sua conta é privada. Para postar para todos, mude em Editar perfil.' : 'O app lembra a escolha.'} Seu nome aparece como {author.name}.</Text>
       </Sheet>
       {seeing && attachment && (
         <WorkoutSheet attachment={withMap ? attachment : { ...attachment, route: [] }} color={color} onClose={() => setSeeing(false)}>

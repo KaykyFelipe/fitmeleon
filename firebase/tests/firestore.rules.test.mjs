@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { PROBE } from '../../painel/limites.ts';
-import { Bytes, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, getCountFromServer, Timestamp } from 'firebase/firestore';
+import { Bytes, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, collection, increment, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, orderBy, limit, getCountFromServer, Timestamp } from 'firebase/firestore';
 
 let env;
 
@@ -589,6 +589,7 @@ describe('ranking', () => {
   const rank = (change = {}) => ({
     name: 'Ana', days: 12, record: 20, modality: 'gym', private: false, until: Timestamp.fromMillis(Date.now() + DAY), at: serverTimestamp(), ...change,
   });
+  beforeEach(() => seed((s) => setDoc(doc(s, 'users/ana/private/onboarding'), { rankingJoined: true })));
   const everyone = (uid, ...more) =>
     query(collection(db(uid), 'ranking'), where('private', '==', false), where('until', '>', Timestamp.now()), ...more);
 
@@ -598,6 +599,14 @@ describe('ranking', () => {
     await assertFails(setDoc(doc(db('bia'), 'ranking/ana'), rank()));
     await assertFails(deleteDoc(doc(db('bia'), 'ranking/ana')));
     await assertSucceeds(deleteDoc(doc(db('ana'), 'ranking/ana')));
+  });
+  test('só entra quem tocou em Entrar', async () => {
+    await assertFails(setDoc(doc(db('bia'), 'ranking/bia'), rank({ name: 'Bia' })));
+    // Quem entrava sozinho, nas versões antigas do app.
+    await seed((s) => setDoc(doc(s, 'users/bia/private/onboarding'), { rankingHidden: false }));
+    await assertFails(setDoc(doc(db('bia'), 'ranking/bia'), rank({ name: 'Bia' })));
+    await assertSucceeds(setDoc(doc(db('bia'), 'users/bia/private/onboarding'), { rankingJoined: true }, { merge: true }));
+    await assertSucceeds(setDoc(doc(db('bia'), 'ranking/bia'), rank({ name: 'Bia' })));
   });
   test('número impossível, validade longa e dado de saúde são recusados', async () => {
     const mine = doc(db('ana'), 'ranking/ana');
@@ -648,6 +657,37 @@ describe('seguir', () => {
     await seed((s) => setDoc(doc(s, 'follows/caio_bia'), { followerId: 'caio', followeeId: 'bia', status: 'pending' }));
     await assertFails(updateDoc(doc(db('caio'), 'follows/caio_bia'), { status: 'accepted' }));
     await assertSucceeds(updateDoc(doc(db('bia'), 'follows/caio_bia'), { status: 'accepted' }));
+  });
+  test('do pedido ao feed: só quem foi aceito lista os posts "Só seguidores"', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'users/bia'), profile(true));
+      await setDoc(doc(s, 'posts/fechado'), { ...post('bia', 'followers'), createdAt: Timestamp.now() });
+    });
+    const closed = (uid) => getDocs(query(collection(db(uid), 'posts'), where('authorId', '==', 'bia'), where('visibility', '==', 'followers'), where('createdAt', '>=', Timestamp.fromMillis(0)), orderBy('createdAt', 'desc'), limit(10)));
+    await assertFails(closed('caio'));
+    await assertSucceeds(setDoc(doc(db('caio'), 'follows/caio_bia'), { followerId: 'caio', followeeId: 'bia', status: 'pending' }));
+    await assertFails(closed('caio'));
+    await assertSucceeds(updateDoc(doc(db('bia'), 'follows/caio_bia'), { status: 'accepted' }));
+    const found = await assertSucceeds(closed('caio'));
+    if (found.size !== 1) throw new Error(String(found.size));
+    await assertFails(closed('davi'));
+    // A lista de todos os fechados continua fechada.
+    await assertFails(getDocs(query(collection(db('caio'), 'posts'), where('visibility', '==', 'followers'))));
+    await assertSucceeds(deleteDoc(doc(db('bia'), 'follows/caio_bia')));
+    await assertFails(closed('caio'));
+  });
+  test('conta privada não posta para todos, nem abre um post fechado', async () => {
+    await seed(async (s) => {
+      await setDoc(doc(s, 'users/bia'), profile(true));
+      await setDoc(doc(s, 'posts/velho'), post('bia', 'public'));
+    });
+    const send = (id, visibility) => setDoc(doc(db('bia'), `posts/${id}`), { ...post('bia', visibility), createdAt: serverTimestamp() });
+    await assertFails(send('aberto', 'public'));
+    await assertSucceeds(send('fechado', 'followers'));
+    await assertSucceeds(updateDoc(doc(db('bia'), 'posts/velho'), { visibility: 'followers' }));
+    await assertFails(updateDoc(doc(db('bia'), 'posts/velho'), { visibility: 'public' }));
+    await seed((s) => setDoc(doc(s, 'users/bia'), profile(false)));
+    await assertSucceeds(updateDoc(doc(db('bia'), 'posts/velho'), { visibility: 'public' }));
   });
   test('não dá para seguir em nome de outra pessoa', async () => {
     await seed((s) => setDoc(doc(s, 'users/ana'), profile(false)));
@@ -991,10 +1031,11 @@ describe('foto do prato', () => {
     seed(async (s) => {
       await setDoc(doc(s, 'users/ana'), profile());
       await setDoc(doc(s, 'subscriptions/ana'), { plan: 'plus', until: later(), ...change });
-      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: null });
-      await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: Timestamp.now() });
-      await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'privacidade', textVersion: '2026-12-31', withdrawnAt: null });
-      await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'saude', textVersion: '1', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'ia', textVersion: '2027-01-02', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'ia', textVersion: '2027-01-02', withdrawnAt: Timestamp.now() });
+      await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'privacidade', textVersion: '2027-01-02', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c4'), { purpose: 'saude', textVersion: '2027-01-02', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/antigo'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: null });
       await setDoc(doc(s, 'panel/bridge'), { uid: 'vps' });
     });
   test('só pede quem tem o plano em dia e autorizou', async () => {
@@ -1003,7 +1044,10 @@ describe('foto do prato', () => {
     await assertFails(ask('ana', photo({ plan: 'pro' })));
     await assertFails(ask('ana', photo({ plan: 'owner' })));
     await assertFails(ask('ana', photo({ consent: 'c2' })));
+    // Aceitar a Política nova não autoriza a IA; a de 01/01/2027, das versões antigas do app, autorizava.
     await assertFails(ask('ana', photo({ consent: 'c3' })));
+    await assertFails(ask('ana', photo({ consent: 'c4' })));
+    await assertSucceeds(ask('ana', photo({ consent: 'antigo' })));
     await assertFails(ask('ana', photo({ consent: 'nao-existe' })));
     await assertFails(ask('ana', photo({ outra: 1 })));
     await assertFails(ask('ana', photo({ image: 'texto' })));
@@ -1052,12 +1096,12 @@ describe('dieta pela IA', () => {
     seed(async (s) => {
       await setDoc(doc(s, 'users/ana'), profile());
       await setDoc(doc(s, 'subscriptions/ana'), { plan: 'plus', until: Timestamp.fromMillis(Date.now() + 86_400_000), ...change });
-      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'ia', textVersion: '2027-01-02', withdrawnAt: null });
       await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'privacidade', textVersion: '2026-12-31', withdrawnAt: null });
       await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'foto_ia', textVersion: '2027-01-01', withdrawnAt: null });
       await setDoc(doc(s, 'panel/bridge'), { uid: 'vps' });
     });
-  test('só pede quem tem o plano em dia e autorizou a dieta, e não só a foto', async () => {
+  test('só pede quem tem o plano em dia e autorizou', async () => {
     await ready();
     await assertSucceeds(ask('ana', order()));
     await assertFails(ask('ana', order({ plan: 'pro' })));

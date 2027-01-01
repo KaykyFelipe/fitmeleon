@@ -85,7 +85,7 @@ export default function EditarPerfilScreen() {
   const name = changes.name ?? (saved?.name || suggestion);
   const username = changes.username ?? saved?.username ?? '';
   const bio = changes.bio ?? saved?.bio ?? '';
-  const privateAccount = changes.privateAccount ?? saved?.privateAccount ?? false;
+  const privateAccount = changes.privateAccount ?? saved?.privateAccount ?? true;
   const face = photo === undefined ? (saved?.photoUrl ?? null) : (photo?.uri ?? null);
 
   const { check, ideas } = useNameCheck(username, { own: saved?.username, uid: user?.uid, fullName: name });
@@ -269,6 +269,7 @@ export default function EditarPerfilScreen() {
                 <Text style={[styles.label, styles.flex]}>Conta privada</Text>
                 <Toggle value={privateAccount} onValueChange={(v) => change({ privateAccount: v })} accessibilityLabel="Conta privada" />
               </View>
+              <Text style={[styles.small, styles.sees]}>{privateAccount ? 'Só quem você aceitar vê seus posts.' : 'Todo mundo do app pode ver e seguir você.'}</Text>
             </Node>
           </View>
           {demo && <Text style={[styles.small, styles.under]}>Os dados de exemplo estão ligados: salvar está desativado.</Text>}
@@ -324,6 +325,8 @@ const useStyles = themed(({ colors }) => ({
     flex: 1, minWidth: 0, minHeight: ROW, paddingVertical: 0, paddingHorizontal: 0, textAlign: 'right', fontFamily: fonts.body, fontSize: 15, color: colors.soft,
     outlineStyle: 'solid', outlineWidth: 0,
   },
+  /** Passa ao lado da ponta da cauda. */
+  sees: { paddingLeft: 18 },
   small: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
   wrong: { color: colors.alert },
   under: { paddingHorizontal: 20, paddingTop: 4 },

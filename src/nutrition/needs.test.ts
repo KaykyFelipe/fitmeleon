@@ -134,3 +134,15 @@ test('a meta de um objetivo trocado não entra na conta', () => {
   assert.equal(old.kcal, old.spentKcal);
   assert.equal(old.weeks, null);
 });
+
+test('com menos de 18 anos: repouso da FAO/OMS, perda de até meio quilo e nunca abaixo do repouso', () => {
+  const teen = (patch: Partial<Person>) => dailyNeeds(person({ age: 16, ...patch }));
+  assert.equal(teen({ weightKg: 70 }).parts.resting, Math.round(17.686 * 70 + 658.2));
+  assert.equal(teen({ sex: 'feminino', weightKg: 60 }).parts.resting, Math.round(13.384 * 60 + 692.6));
+  const fast = teen({ weightKg: 95, targetKg: 80, paceKg: 1 });
+  assert.equal(fast.kcal, teen({ weightKg: 95, targetKg: 80, paceKg: 0.5 }).kcal);
+  assert.equal(fast.weeks, 30);
+  const still = teen({ sex: 'feminino', weightKg: 80, targetKg: 65, paceKg: 0.5, activity: 'sentado', trainingDays: 0 });
+  assert.ok(still.kcal >= still.parts.resting);
+  assert.deepEqual(still.sleepH, [8, 10]);
+});

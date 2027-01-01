@@ -6,7 +6,7 @@
  *
  * Lógica pura, com testes em needs.test.ts. As fontes de cada número estão na especificação.
  */
-import { ageOn, visibleSteps, type Answers, type Goal, type Modality, type Sex } from '../onboarding/flow.ts';
+import { ADULT_AGE, ageOn, maxLossKg, visibleSteps, type Answers, type Goal, type Modality, type Sex } from '../onboarding/flow.ts';
 import { usualKcal } from '../workouts/calories.ts';
 
 export type Person = {
@@ -47,6 +47,11 @@ export type Needs = {
 
 /** Mifflin-St Jeor: gasto do corpo em repouso. Para quem não informou o sexo, vale o meio das duas contas. */
 const RESTING = { masculino: 5, feminino: -161, outro: -78, nao_dizer: -78 } as const;
+/**
+ * Mifflin foi medida só em adultos. Com menos de 18 anos vale Schofield, de 10 a 18 anos, que é a da FAO/OMS (tabela 5.2, kcal por quilo mais um fixo):
+ * https://www.fao.org/4/Y5686E/y5686e07.htm
+ */
+const TEEN_RESTING = { masculino: [17.686, 658.2], feminino: [13.384, 692.6], outro: [15.535, 675.4], nao_dizer: [15.535, 675.4] } as const;
 /** Múltiplo do repouso para o dia fora do treino, nas faixas da FAO/OMS. O treino entra à parte, com o gasto dele. */
 const ROUTINE: Record<string, number> = { sentado: 1.4, misto: 1.55, em_pe: 1.7 };
 const KCAL_PER_KG = 7700;
@@ -82,14 +87,18 @@ function leanerKg(weightKg: number, heightCm: number): number {
 
 export function dailyNeeds(p: Person): Needs {
   const sex = p.sex ?? 'nao_dizer';
-  const resting = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + RESTING[sex];
+  const teen = p.age < ADULT_AGE;
+  const [perKg, fixed] = TEEN_RESTING[sex];
+  const resting = teen ? perKg * p.weightKg + fixed : 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + RESTING[sex];
   const perWorkout = p.modalities.reduce((sum, m) => sum + usualKcal(m, p.minutes, p.weightKg), 0) / Math.max(1, p.modalities.length);
   const training = (perWorkout * p.trainingDays) / 7;
   const spent = resting * (ROUTINE[p.activity ?? ''] ?? ROUTINE.misto) + training;
 
   const change = p.targetKg === null || p.paceKg === null ? 0 : p.targetKg - p.weightKg;
-  const wanted = spent + (Math.sign(change) * (p.paceKg ?? 0) * KCAL_PER_KG) / 7;
-  const floor = Math.min(FLOOR[sex], spent);
+  const wantedPace = change < 0 ? Math.min(p.paceKg ?? 0, maxLossKg(p.age)) : (p.paceKg ?? 0);
+  const wanted = spent + (Math.sign(change) * wantedPace * KCAL_PER_KG) / 7;
+  // Quem ainda cresce nunca come menos do que gasta em repouso.
+  const floor = Math.min(teen ? Math.max(FLOOR[sex], resting) : FLOOR[sex], spent);
   const slowed = change < 0 && wanted < floor;
   const kcal = Math.round(Math.max(wanted, change < 0 ? floor : 0));
 
@@ -104,7 +113,7 @@ export function dailyNeeds(p: Person): Needs {
   const fatG = Math.round(fat);
 
   // Com o ritmo segurado pelo piso, o prazo muda junto: o app não promete a data de um ritmo que não sugeriu.
-  const pace = slowed ? ((spent - kcal) * 7) / KCAL_PER_KG : (p.paceKg ?? 0);
+  const pace = slowed ? ((spent - kcal) * 7) / KCAL_PER_KG : wantedPace;
   const weeks = change === 0 || pace < 0.05 ? null : Math.ceil(Number((Math.abs(change) / pace).toFixed(6)));
 
   const spentKcal = Math.round(spent);
@@ -117,7 +126,7 @@ export function dailyNeeds(p: Person): Needs {
     carbsG: Math.round((left - fatG * 9) / 4),
     fiberG: Math.round((FIBER_PER_1000 * kcal) / 1000),
     waterMl: Math.round(Math.min(MAX_WATER_ML, (DRINK[sex].ml * resting) / DRINK[sex].resting + (SWEAT_ML_PER_HOUR * hours) / 7) / 100) * 100,
-    sleepH: p.age >= 65 ? [7, 8] : [7, 9],
+    sleepH: teen ? [8, 10] : p.age >= 65 ? [7, 8] : [7, 9],
     spentKcal,
     parts: { ...parts, routine: spentKcal - parts.resting - parts.training },
     weeks,

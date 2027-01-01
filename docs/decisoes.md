@@ -399,6 +399,15 @@
 | 01/01/2027 | Se a foto mostra só o pão, o app pergunta o que tem dentro. | Cliente |
 | 01/01/2027 | A salada de maionese e a panceta têm foto própria. Na foto do prato, a IA não chuta o corte da carne, e a pessoa troca ou acrescenta o que ela errou. | Cliente; trocar e acrescentar é proposta do desenvolvimento |
 | 01/01/2027 | Importar do Hevy: a lista mostra os exercícios não reconhecidos e os reconhecidos, com o nosso nome ao lado, e dá para trocar qualquer um. Os nomes do Hevy em português que faltavam foram ligados aos nossos. | Cliente pediu para ver quais ele não reconheceu |
+| 01/01/2027 | Idade mínima de 16 anos. Com 16 ou 17, os Termos dizem que o responsável precisa saber e concordar. Não há e-mail nem confirmação dele. | Cliente |
+| 01/01/2027 | No cadastro, todo mundo escolhe se a conta é privada ou pública, com a explicação embaixo. Privada já vem marcada. | Cliente |
+| 01/01/2027 | Conta privada funciona de ponta a ponta: busca pelo @, pedido, aceite no sino e posts no feed de quem foi aceito. Ela não posta para Todos. | Cliente pediu o pedido para seguir; a busca e a trava são proposta do desenvolvimento |
+| 01/01/2027 | Quem quer emagrecer com o peso já na faixa saudável responde se é isso mesmo. Com o peso baixo, o app avisa e não corta calorias. Vale para todas as idades. | Cliente |
+| 01/01/2027 | Com menos de 18 anos, a perda vai até 0,5 kg por semana, e a meta nunca fica abaixo do gasto em repouso. | Proposta do desenvolvimento, a confirmar com nutricionista |
+| 01/01/2027 | Todo mundo começa fora do Ranking e toca em Entrar. Quem tinha entrado sozinho sai na atualização. | Cliente |
+| 01/01/2027 | Antes do primeiro envio à inteligência artificial, o app explica e pede autorização, uma vez só. Dá para retirar em Configurações. Substitui a decisão de não pedir nada na tela. | Cliente |
+| 01/01/2027 | Antes de montar a dieta, o app pergunta sobre gravidez, doença e transtorno alimentar. Com um sim, não monta. | Cliente |
+| 01/01/2027 | Termos e Política novos, sem o aviso de revisão jurídica. Todo mundo aceita de novo. O nome do responsável entra antes de abrir ao público. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
