@@ -71,7 +71,19 @@ const ENGLISH: Record<string, string> = {
   'clean and jerk': 'Clean and jerk', 'clean and press': 'Clean and press', 'split jerk': 'Split jerk', 'mountain climber': 'Mountain climber', 'jumping jack': 'Polichinelo', 'high knees': 'Joelho alto', 'jump rope': 'Pular corda', 'battle ropes': 'Corda naval', 'farmers walk': 'Caminhada do fazendeiro', 'sled push': 'Trenó',
   'running': 'Corrida', 'walking': 'Caminhada', 'treadmill': 'Esteira', 'cycling': 'Bicicleta ergométrica', 'spinning': 'Bicicleta ergométrica', 'air bike': 'Air bike', 'elliptical trainer': 'Elíptico', 'stair machine (floors)': 'Simulador de escadas', 'stair machine (steps)': 'Simulador de escadas', 'rowing machine': 'Remo indoor',
 };
-const KNOWN = new Map(Object.entries(ENGLISH));
+/** O mesmo, com o Hevy em português, quando o nome de lá é outro. */
+const PORTUGUESE: Record<string, string> = {
+  'voador (pec deck)': 'Crucifixo na máquina', 'supino iso-lateral (maquina)': 'Supino articulado',
+  'puxada alta (cabo)': 'Puxada na frente', 'remada sentada com barra (cabo)': 'Remada baixa', 'remada baixa iso-lateral': 'Remada articulada baixa',
+  'agachamento hack (maquina)': 'Hack', 'leg press 45 (maquina)': 'Leg press', 'panturrilha sentado (maquina)': 'Panturrilha sentada',
+};
+/** O começo do nome, antes do aparelho, que lá é outro. */
+const ALIAS: Record<string, string> = {
+  'desenvolvimento de ombros': 'desenvolvimento', 'extensao de triceps acima da cabeca': 'triceps frances', 'puxada alta': 'puxada',
+};
+/** A rosca direta é a nossa com barra; nos outros aparelhos ela tem nome próprio. */
+const CURL: Record<string, string> = { cabo: 'Rosca na polia', polia: 'Rosca na polia', halter: 'Rosca simultânea com halteres', halteres: 'Rosca simultânea com halteres' };
+const KNOWN = new Map(Object.entries({ ...ENGLISH, ...PORTUGUESE }));
 
 /** O que vem entre parênteses quando o Hevy está em português, e como o nosso nome diz a mesma coisa. */
 const GEAR: Record<string, { is: Equipment; ways: string[] }> = {
@@ -90,15 +102,16 @@ const GEAR: Record<string, { is: Equipment; ways: string[] }> = {
 
 /** O nosso nome para um exercício do arquivo. `null` quando não dá para ter certeza: a pessoa escolhe um parecido ou fica o nome de lá. */
 export function knownName(name: string): string | null {
-  const key = sameName(name);
-  const english = KNOWN.get(key);
-  if (english) return english;
+  const key = sameName(name).replace(/(\d)[º°]/g, '$1');
+  const listed = KNOWN.get(key);
+  if (listed) return listed;
   const parts = key.match(/^(.+?)\s*\(([^()]+)\)$/);
   if (!parts) return findExercise(name)?.name ?? null;
   const gear = GEAR[parts[2]];
   if (!gear) return null;
+  if (parts[1] === 'rosca direta' && CURL[parts[2]]) return CURL[parts[2]];
   for (const way of gear.ways) {
-    const found = findExercise(parts[1] + way);
+    const found = findExercise((ALIAS[parts[1]] ?? parts[1]) + way);
     if (found?.equipment === gear.is) return found.name;
   }
   return null;
@@ -108,4 +121,4 @@ export function knownName(name: string): string | null {
 export const isMachineCardio = (name: string) => CARDIO.some((e) => sameName(e.name) === sameName(name));
 
 /** Para o teste: todo nome daqui precisa existir no catálogo. */
-export const TARGETS = [...new Set(Object.values(ENGLISH))];
+export const TARGETS = [...new Set([ENGLISH, PORTUGUESE, CURL].flatMap((names) => Object.values(names)))];

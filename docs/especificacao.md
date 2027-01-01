@@ -613,7 +613,7 @@ Aberta em "Registrar peso", na Evolução.
 ### Conexões
 O desenho está em `docs/desenhos/conexoes.html`. Cabos de neon ligam cada fonte à logo; o cabo acende quando ela está ligada, e uma luz corre por ele.
 - **Cartão do celular:** no iPhone, Apple Saúde, com Passos e Calorias; sem acesso nesta instalação, o contador do iPhone. No Android, de qualquer marca, o contador de passos.
-- **Hevy:** a folha ensina a exportar, e a pessoa escolhe o arquivo de treinos (CSV). Antes de gravar, o app mostra quantos treinos achou, o período e quantos exercícios reconheceu; para os outros, dá para escolher um parecido ou manter o nome. O arquivo é lido no aparelho e não é guardado.
+- **Hevy:** a folha ensina a exportar, e a pessoa escolhe o arquivo de treinos (CSV). Antes de gravar, o app mostra quantos treinos achou, o período e quantos exercícios reconheceu. Tocar nesse número abre a lista: primeiro os não reconhecidos, depois os reconhecidos com o nosso nome. Dá para trocar qualquer um; o que ficar sem par mantém o nome do Hevy. O arquivo é lido no aparelho e não é guardado.
 - **Importar de novo** só traz os treinos que faltam. **Apagar importados** tira todos os que vieram do Hevy.
 - **Strava e Garmin:** Em breve (seção 7).
 

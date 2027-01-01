@@ -398,6 +398,7 @@
 | 01/01/2027 | Quando a pessoa passa da meta de calorias, o Leon avisa. | Cliente |
 | 01/01/2027 | Se a foto mostra só o pão, o app pergunta o que tem dentro. | Cliente |
 | 01/01/2027 | A salada de maionese e a panceta têm foto própria. Na foto do prato, a IA não chuta o corte da carne, e a pessoa troca ou acrescenta o que ela errou. | Cliente; trocar e acrescentar é proposta do desenvolvimento |
+| 01/01/2027 | Importar do Hevy: a lista mostra os exercícios não reconhecidos e os reconhecidos, com o nosso nome ao lado, e dá para trocar qualquer um. Os nomes do Hevy em português que faltavam foram ligados aos nossos. | Cliente pediu para ver quais ele não reconheceu |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

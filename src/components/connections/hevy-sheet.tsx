@@ -48,7 +48,7 @@ export function HevySheet({ hevy, history, onDone, onClose }: Props) {
   const color = modalities.gym.color;
   const [file, setFile] = useState<HevyFile | null>(null);
   const [picked, setPicked] = useState(new Map<string, string>());
-  /** A lista dos que não reconhecemos. */
+  /** A lista dos exercícios do arquivo. */
   const [listing, setListing] = useState(false);
   const [choosing, setChoosing] = useState<string | null>(null);
   const [busy, setBusy] = useState<'file' | 'save' | 'wipe' | null>(null);
@@ -56,7 +56,10 @@ export function HevySheet({ hevy, history, onDone, onClose }: Props) {
   const [sure, setSure] = useState(false);
 
   const imported = hevy.ids ?? new Set<string>();
-  const unknown = file ? [...file.names].filter(([, ours]) => !ours).map(([name]) => name) : [];
+  const names = file ? [...file.names] : [];
+  const unknown = names.filter(([, ours]) => !ours);
+  const known = names.filter(([, ours]) => ours);
+  const missing = unknown.filter(([name]) => !picked.has(name)).length;
   const fresh = file ? file.workouts.filter((w) => !imported.has(w.id)).length : 0;
 
   const choose = async () => {
@@ -109,9 +112,19 @@ export function HevySheet({ hevy, history, onDone, onClose }: Props) {
     body = (
       <>
         <SheetScroll style={{ maxHeight: height * 0.5 }}>
-          {unknown.map((name) => (
-            <Row key={name} label={name} value={picked.get(name) ?? 'Manter'} onPress={() => setChoosing(name)} />
-          ))}
+          {[{ title: 'Não reconhecidos', list: unknown }, { title: 'Reconhecidos', list: known }].map(
+            ({ title, list }) =>
+              list.length > 0 && (
+                <View key={title} style={styles.part}>
+                  <Text style={styles.partTitle} accessibilityRole="header">
+                    {title}
+                  </Text>
+                  {list.map(([name, ours]) => (
+                    <Row key={name} label={name} value={picked.get(name) ?? ours ?? 'Escolher'} onPress={() => setChoosing(name)} />
+                  ))}
+                </View>
+              ),
+          )}
         </SheetScroll>
         <Cta label="Pronto" color={color} onPress={() => setListing(false)} />
       </>
@@ -125,8 +138,7 @@ export function HevySheet({ hevy, history, onDone, onClose }: Props) {
         </View>
         <View>
           <Row label="Período" value={[...new Set([formatMonth(file.from), formatMonth(file.to)])].join(' a ')} />
-          <Row label="Exercícios reconhecidos" value={`${file.names.size - unknown.length + picked.size} de ${file.names.size}`} />
-          {unknown.length > 0 && <Row label="Escolher parecidos" value={String(unknown.length - picked.size)} onPress={() => setListing(true)} />}
+          <Row label="Exercícios reconhecidos" value={`${names.length - missing} de ${names.length}`} onPress={() => setListing(true)} />
           {fresh < file.workouts.length && <Row label="Já importados" value={formatNumber(file.workouts.length - fresh)} />}
         </View>
         {busy === 'save' ? (
@@ -172,7 +184,7 @@ export function HevySheet({ hevy, history, onDone, onClose }: Props) {
 
   return (
     <Sheet
-      visible title={listing ? 'Escolher parecidos' : 'Hevy'} color={color}
+      visible title={listing ? 'Exercícios' : 'Hevy'} color={color}
       // Gravando ou apagando, a folha espera: fechar no meio deixaria a pessoa sem saber onde parou.
       onClose={() => (busy === 'save' || busy === 'wipe' ? undefined : listing ? setListing(false) : onClose())}
       over={
@@ -205,6 +217,8 @@ const useStyles = themed(({ colors }) => ({
   big: { fontFamily: fonts.title, fontSize: 46, lineHeight: 52, letterSpacing: -1, fontVariant: ['tabular-nums'] },
   of: { fontFamily: fonts.titleMedium, fontSize: 17, lineHeight: 23, color: colors.text },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingVertical: 8, borderBottomWidth: 1, borderColor: colors.line },
+  part: { paddingBottom: 14 },
+  partTitle: { fontFamily: fonts.titleMedium, fontSize: 14, lineHeight: 19, color: colors.textSecondary },
   pressed: { opacity: 0.6 },
   label: { flex: 1, fontFamily: fonts.body, fontSize: 16, lineHeight: 22, color: colors.text },
   bold: { fontFamily: fonts.bodySemiBold },
