@@ -45,9 +45,9 @@ export function askLeon(uid: string | undefined, { plan }: Pass, order: string, 
   if (isDemo() || !uid) {
     const said = demo();
     const parts = said.meals.map((m): Part => ({ meal: m.meal, kind: m.kind, foods: (m.options[0] ?? []).map((x) => x.food) }));
-    const wait = 7000 / (parts.length + 1);
+    const wait = 15_000 / (parts.length + 1);
     const timers = parts.map((_, i) => setTimeout(() => onParts(parts.slice(0, i + 1)), wait * (i + 1)));
-    return { answer: new Promise((done) => timers.push(setTimeout(() => done(said), 7000))), stop: () => timers.forEach(clearTimeout) };
+    return { answer: new Promise((done) => timers.push(setTimeout(() => done(said), 15_000))), stop: () => timers.forEach(clearTimeout) };
   }
   const change = (JSON.parse(order) as { mode: string }).mode === 'mudar';
   return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan }), (d) => {
@@ -62,19 +62,19 @@ export function askLeon(uid: string | undefined, { plan }: Pass, order: string, 
 
 // ---------- A entrega ----------
 
-/** Logo depois de montar, a aba Dieta mostra as pastas chegando e o Leon diz o que fez. */
-let party: { key: number; note: string } | null = null;
+/** Logo depois de montar, o Leon diz na aba Dieta o que fez. `landed`: as pastas já pularam para a pilha, e não entram de novo. */
+let party: { key: number; note: string; landed: boolean } | null = null;
 const guests = new Set<() => void>();
 const tell = (next: typeof party) => {
   party = next;
   guests.forEach((g) => g());
 };
 const PARTY_MS = 5000;
-export function celebrate(note: string) {
+export function celebrate(note: string, landed: boolean) {
   const key = Date.now();
-  tell({ key, note: note || 'prontinho! do seu jeito' });
-  setTimeout(() => party?.key === key && tell({ key, note: 'quer mudar? toca em mim!' }), PARTY_MS);
-  setTimeout(() => party?.key === key && tell({ key, note: '' }), PARTY_MS * 2);
+  tell({ key, note: note || 'prontinho! do seu jeito', landed });
+  setTimeout(() => party?.key === key && tell({ key, note: 'quer mudar? toca em mim!', landed }), PARTY_MS);
+  setTimeout(() => party?.key === key && tell({ key, note: '', landed }), PARTY_MS * 2);
 }
 export const useParty = () => useSyncExternalStore((on) => {
   guests.add(on);

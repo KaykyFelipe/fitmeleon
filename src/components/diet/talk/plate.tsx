@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { cancelAnimation, Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
 import { useReduceMotion } from '@/lib/motion';
 import { TIME } from '@/theme';
@@ -19,15 +19,14 @@ const RING = 104;
 const FLY = { duration: 560, easing: Easing.bezier(0.3, 0, 0.2, 1) };
 
 export type PlateAt = { x: number; y: number; radius: number };
-type Props = { bits: (Bit | null)[]; /** Na conversa, metade para fora da tela. */ rest: PlateAt; /** Inteiro, na última pergunta e na montagem. */ center: PlateAt; stage: 'rest' | 'whole' | 'making' | 'served'; hidden: boolean };
+type Props = { bits: (Bit | null)[]; /** Na conversa, metade para fora da tela. */ rest: PlateAt; /** Inteiro, na última pergunta. */ center: PlateAt; /** `gone`: o prato sai, e a caçada começa. */ stage: 'rest' | 'whole' | 'gone'; hidden: boolean };
 
 /** O prato que vai se enchendo com o que a pessoa escolhe. */
 export function Plate({ bits, rest, center, stage, hidden }: Props) {
   const reduce = useReduceMotion();
   const rise = useSharedValue(stage === 'rest' ? 0 : 1);
-  const turn = useSharedValue(0);
   const shown = useSharedValue(reduce ? 1 : 0);
-  const served = useSharedValue(0);
+  const gone = useSharedValue(stage === 'gone' ? 1 : 0);
   const [whole, low] = [useSharedValue(center), useSharedValue(rest)];
   useEffect(() => {
     const to = { duration: reduce ? 0 : 620, easing: Easing.inOut(Easing.cubic) };
@@ -43,24 +42,15 @@ export function Plate({ bits, rest, center, stage, hidden }: Props) {
   useEffect(() => {
     const up = stage === 'rest' ? 0 : 1;
     rise.set(reduce ? up : withTiming(up, { duration: 720, easing: Easing.inOut(Easing.cubic) }));
-    served.set(stage === 'served' && !reduce ? withDelay(1500, withTiming(1, { duration: 620, easing: Easing.in(Easing.cubic) })) : 0);
-    if (stage !== 'making' || reduce) {
-      if (stage === 'rest' || stage === 'whole') {
-        cancelAnimation(turn);
-        turn.set(0);
-      }
-      return;
-    }
-    turn.set(0);
-    turn.set(withDelay(300, withRepeat(withTiming(Math.PI * 2, { duration: 7000, easing: Easing.linear }), -1)));
-  }, [reduce, rise, served, stage, turn]);
+    gone.set(withTiming(stage === 'gone' ? 1 : 0, { duration: reduce ? 0 : 340, easing: Easing.in(Easing.cubic) }));
+  }, [gone, reduce, rise, stage]);
 
   const body = useAnimatedStyle(() => {
     const [k, center, rest] = [rise.get(), whole.get(), low.get()];
     const size = interpolate(k, [0, 1], [rest.radius, center.radius]) / RADIUS;
     return {
-      opacity: Math.min(1, shown.get() * 1.5) * (1 - served.get()),
-      transform: [{ translateX: interpolate(k, [0, 1], [rest.x, center.x]) }, { translateY: interpolate(k, [0, 1], [rest.y, center.y]) + (1 - shown.get()) * 220 * (1 - k) }, { scale: size * (1 + served.get() * 0.25) }],
+      opacity: Math.min(1, shown.get() * 1.5) * (1 - gone.get()),
+      transform: [{ translateX: interpolate(k, [0, 1], [rest.x, center.x]) }, { translateY: interpolate(k, [0, 1], [rest.y, center.y]) + (1 - shown.get()) * 220 * (1 - k) }, { scale: size * (1 - gone.get() * 0.4) }],
     };
   });
   return (
@@ -68,12 +58,12 @@ export function Plate({ bits, rest, center, stage, hidden }: Props) {
       <View style={styles.plate}>
         <View style={styles.well} />
       </View>
-      {bits.map((bit, i) => bit && <Food key={bit.id} bit={bit} place={i} rise={rise} turn={turn} rest={rest} />)}
+      {bits.map((bit, i) => bit && <Food key={bit.id} bit={bit} place={i} rise={rise} rest={rest} />)}
     </Animated.View>
   );
 }
 
-function Food({ bit, place, rise, turn, rest }: { bit: Bit; place: number; rise: SharedValue<number>; turn: SharedValue<number>; rest: PlateAt }) {
+function Food({ bit, place, rise, rest }: { bit: Bit; place: number; rise: SharedValue<number>; rest: PlateAt }) {
   const reduce = useReduceMotion();
   const from = reduce ? undefined : bit.from;
   const fly = useSharedValue(from ? 0 : 1);
@@ -93,7 +83,7 @@ function Food({ bit, place, rise, turn, rest }: { bit: Bit; place: number; rise:
   const start = from ? { x: (from.x - rest.x) / unit, y: (from.y - rest.y) / unit, size: from.size / unit } : { x, y, size };
   const style = useAnimatedStyle(() => {
     const [k, e] = [rise.get(), fly.get()];
-    const angle = (place * Math.PI * 2) / PLACES - Math.PI / 2 + turn.get();
+    const angle = (place * Math.PI * 2) / PLACES - Math.PI / 2;
     const at = (a: number, b: number) => a + (b - a) * k;
     const [restX, restY] = [start.x + (x - start.x) * e, start.y + (y - start.y) * e - Math.sin(Math.PI * e) * 46];
     const wide = at(start.size + (size - start.size) * e, 74) / size;

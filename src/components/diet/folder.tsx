@@ -11,7 +11,7 @@ import { artOf, FoodArt } from './art';
 const CUP = 'M8 26V9Q8 6 11 6H61Q64 6 64 9V10H74Q86 10 86 20V26H77V21Q77 18 72 18H64V26Z';
 const BELL = 'M10 26V0H15V13H20V0H25V13H30V0H35V26ZM52 26V13C52 3 64 -2 78 -1V26Z';
 const BAR = 'M0 26V10Q0 7 3 7H6Q9 7 9 10V26ZM11 26V3Q11 0 14 0H21Q24 0 24 3V26ZM24 9H70V15H24ZM70 26V3Q70 0 73 0H80Q83 0 83 3V26ZM85 26V10Q85 7 88 7H91Q94 7 94 10V26Z';
-const EAR: Record<MealKind, string> = {
+export const EAR: Record<MealKind, string> = {
   cafe: CUP,
   almoco: 'M4 26C6 12 24 6 42 5.6V4Q42 0 47 0T52 4V5.6C70 6 88 12 90 26Z',
   lanche: 'M10 26C10 10 24 5 40 9Q45 10.5 50 9C66 5 80 10 82 26ZM46 7C46 0 52 -4 62 -4C62 3 56 8 46 7Z',
@@ -20,7 +20,7 @@ const EAR: Record<MealKind, string> = {
   jantar: BELL,
   ceia: 'M22 26C20 10 32 0 50 -1C42 6 41 16 49 22C57 28 68 25 73 18C74 21 74 24 73 26Z',
 };
-const EAR_WIDTH = 94;
+export const EAR_WIDTH = 94;
 /** A orelha sozinha, como símbolo da refeição. */
 export const MealMark = ({ kind, color, size }: { kind: MealKind; color: string; size: number }) => (
   <Svg width={size} height={(size * 34) / EAR_WIDTH} viewBox={`0 -6 ${EAR_WIDTH} 34`} aria-hidden>
@@ -33,8 +33,8 @@ const BODY = 20;
 const RADIUS = 18;
 
 /** Da frente para trás, do laranja ao vermelho. Escurecer o laranja daria marrom. */
-const FACE = ['#ff9d2e', '#ff8327', '#fb6a23', '#ea5320'];
-const BACK = ['#f08a1c', '#ec6d1c', '#e2551c', '#cf431b'];
+export const FACE = ['#ff9d2e', '#ff8327', '#fb6a23', '#ea5320'];
+export const BACK = ['#f08a1c', '#ec6d1c', '#e2551c', '#cf431b'];
 /** Preto nos dois modos: é o que se lê em cima do laranja. */
 export const INK = '#0b0c0d';
 

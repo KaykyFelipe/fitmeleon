@@ -2,7 +2,6 @@
  * A conversa com o Leon: o que ele pergunta, o que vai para a IA e como a resposta vira a dieta da pessoa. Lógica pura, com testes em
  * talk.test.ts. O servidor confere a resposta antes (ponte/dieta.ts); aqui as alergias são conferidas de novo e as porções, acertadas.
  */
-import { formatNumber } from '../lib/format.ts';
 import { blankDiet, buildDiet, CHANGES, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MEAL_KINDS, newKey, placed, sortMeals, type Change, type Diet, type Goals, type Meal, type MealKind, type Wishes } from './diet.ts';
 import { sameMeal, type Planned } from './routine.ts';
 import { fitDiet, type Picked } from './fit.ts';
@@ -135,11 +134,6 @@ export function answerOf(text: unknown): Answer | null {
   }
 }
 
-/** O que o Leon diz enquanto monta: a última refeição que ficou pronta. `meals`: as do pedido, na ordem. */
-export const progressOf = (parts: Part[], meals: Meal[]) => {
-  const last = parts.at(-1);
-  return last ? `${(meals[Number(last.meal.slice(1)) - 1] ?? MEAL_KINDS[last.kind]).name.toLowerCase()}: feito!` : 'deixa comigo...';
-};
 /** Uma refeição que já ficou pronta enquanto a IA monta o resto. */
 export type Part = { meal: string; kind: MealKind; foods: string[] };
 /** As notícias do meio do caminho. `null`: já é a resposta. */
@@ -242,34 +236,18 @@ export function readyDiet(w: Wishes, who: Eats, meals: Meal[]): Diet {
   return { meals: meals.map((m, i) => ({ ...m, options: fit[i]!.filter((items) => items.length > 0).map((items) => ({ id: newKey(), items })) })), changes: [], wishes: w };
 }
 
-// ---------- O que foi atendido ----------
+// ---------- Enquanto a IA monta ----------
 
-const WORDS: Record<string, RegExp> = {
-  frango: /frango|peito-de-peru/, ovo: /^(ovo|clara|omelete|crepioca)/, arroz: /arroz/, feijao: /^feij/, macarrao: /macarrao|yakisoba/, 'batata-doce': /^batata-doce/, queijo: /queijo|mucarela|ricota|cottage|requeijao|parmesao|provolone/, cuscuz: /^cuscuz/,
-  tapioca: /^tapioca/, lentilha: /^lentilha/, mandioca: /^mandioca/, grao: /^(grao-de-bico|homus)/, brocolis: /^brocolis/, abacate: /^abacate/, tofu: /^tofu/,
-};
-const isLiked = (id: string, f: Food) => (id === 'peixe' ? f.has?.includes('peixe') : id === 'carne' ? f.has?.includes('carne') : WORDS[id]?.test(f.id)) === true;
-/** Um pedido dela. */
-export type Ask = { text: string; /** Está mesmo na dieta? */ kept: (diet: Diet) => boolean };
-/** O que ela pediu, em frases curtas, para o Leon ir marcando. Cada uma só ganha o certo se a dieta cumpre. */
-export function promisesOf(w: Wishes, { goals }: Eats): Ask[] {
-  const foodsOf = (d: Diet, kind?: MealKind) => d.meals.filter((m) => !kind || m.kind === kind).flatMap((m) => m.options.flatMap((o) => o.items.map(foodOfItem)));
-  const likes = LIKES.filter((c) => w.likes.includes(c.id));
-  const nos = NOS.filter((n) => w.no.includes(n.id));
-  const all: (Ask | false)[] = [
-    likes.length > 0 && { text: and(likes.slice(0, 4).map((c, i) => (i ? lower(c.label) : c.label))), kept: (d) => likes.slice(0, 4).every((c) => foodsOf(d).some((f) => isLiked(c.id, f))) },
-    nos.length > 0 && { text: `Sem ${nos.map((n) => lower(n.label)).join(' nem ')}`, kept: (d) => foodsOf(d).every((f) => nos.every((n) => !n.foods?.includes(f.id) && !n.tags?.some((t) => f.has?.includes(t)))) },
-    w.fruit === 'almoco' && { text: 'Fruta depois do almoço', kept: (d) => foodsOf(d, 'almoco').some(isFruit) },
-    w.fruit === 'lanche' && { text: 'Fruta só no lanche', kept: (d) => !foodsOf(d, 'almoco').some(isFruit) && !foodsOf(d, 'jantar').some(isFruit) },
-    w.fruit === 'nao' && { text: 'Sem fruta', kept: (d) => !foodsOf(d).some(isFruit) },
-    (w.sweet === 'almoco' || w.sweet === 'jantar') && { text: `Chocolate depois ${w.sweet === 'almoco' ? 'do almoço' : 'da janta'}`, kept: (d) => foodsOf(d, w.sweet as MealKind).some((f) => f.group === 'doce') },
-    w.cheap && { text: 'Sem gastar muito', kept: (d) => !foodsOf(d).some((f) => /^(salmao|file-mignon|picanha|camarao|whey|pistache|castanha-do-para|mirtilo|framboesa)/.test(f.id)) },
-    goals !== null && { text: `${formatNumber(goals.kcal, 0)} kcal por dia`, kept: (d) => {
-      const kcal = d.meals.reduce((sum, m) => sum + (m.options[0]?.items ?? []).reduce((s, i) => s + (foodOfItem(i).v[0] * i.grams) / 100, 0), 0);
-      return Math.abs(kcal / goals.kcal - 1) <= 0.1;
-    } },
-  ];
-  return all.filter((x): x is Ask => Boolean(x)).slice(0, 5);
+/** O que ela não come e pode passar pelo Leon, para ele recusar. Só os gostos: com alergia ninguém brinca. */
+export const refusals = (w: Wishes): { id: string; label: string }[] => NOS.filter((n) => w.no.includes(n.id)).map((n) => ({ id: n.id, label: lower(n.label) }));
+/** As comidas que passam enquanto a resposta não chega, por refeição: nada que ela não coma, nem o que acabou de citar no pedido. */
+export function passing(diet: Diet, avoid: Avoid, w: Wishes, said = ''): string[][] {
+  const text = plain(said);
+  const named = (f: Food) => plain(f.name).split(/[^a-z]+/).some((x) => x.length > 3 && text.includes(x.replace(/s$/, '')));
+  return diet.meals.map((m) => [...new Set(m.options.flatMap((o) => o.items.map((i) => i.food)))].filter((id) => {
+    const f = foodOf(id);
+    return f && suits(f, avoid, w) && !named(f);
+  }));
 }
 
 /** O que o Leon diz em cada pergunta, antes e depois da resposta. */

@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ClearEdge } from '@/components/apple-bar';
 import { FIRST_DISC, MacroDiscs } from '@/components/diet/discs';
 import { DayLog } from '@/components/diet/day-log';
+import { landing } from '@/components/diet/landing';
 import { MealSheet } from '@/components/diet/meal-sheet';
 import { MealStack } from '@/components/diet/stack';
 import { TalkInvite } from '@/components/diet/talk/invite';
@@ -67,6 +68,19 @@ export default function DietaScreen() {
   // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
   useFocusEffect(useCallback(() => setNow(new Date()), []));
 
+  const screen = useRef<ComponentRef<typeof View>>(null);
+  const pile = useRef<ComponentRef<typeof View>>(null);
+  const leon = useRef<ComponentRef<typeof View>>(null);
+  /** Vai falar com o Leon. Na volta, as pastas e ele pulam para os lugares medidos agora, com a aba ainda à vista. */
+  const talk = (to: '/conversa' | '/mudar-dieta') => {
+    if (screen.current) {
+      pile.current?.measureLayout(screen.current, (x, y, wide) => void (landing.pile = wide > 0 ? { x, y } : null));
+      leon.current?.measureLayout(screen.current, (x, y, wide, tall) => void (landing.leon = wide > 0 ? { x: x + (LEON * 1.7) / 2, y: y + tall - LEON * 1.6 * 0.08 } : null));
+    }
+    // As medidas chegam antes de a aba sair da tela.
+    setTimeout(() => router.push(to), 0);
+  };
+
   const date = addDays(now, -ago);
   const day = dayId(date);
   const activities = useMyActivities(uid);
@@ -113,7 +127,7 @@ export default function DietaScreen() {
   };
 
   return (
-    <View style={styles.screen}>
+    <View ref={screen} style={styles.screen} collapsable={false}>
       <Light color={color} strength={0.14} />
       <ScrollView style={{ marginTop: insets.top }} contentContainerStyle={{ paddingTop: 11, paddingBottom: bottom }} onScrollBeginDrag={() => setSwiped(null)}>
         <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.column}>
@@ -123,7 +137,7 @@ export default function DietaScreen() {
             {/* Ele fica de pé no primeiro círculo. Tocar nele muda a dieta. */}
             {plan && (
               <>
-                <View style={[styles.leon, { left: FIRST_DISC * width - (LEON * 1.7) / 2 }]} aria-hidden>
+                <View ref={leon} collapsable={false} style={[styles.leon, { left: FIRST_DISC * width - (LEON * 1.7) / 2 }]} aria-hidden>
               <LeonMini size={LEON} mood={says} cues={HAPPY} />
               {says !== '' && (
                 <Animated.Text key={says} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.says} numberOfLines={1} maxFontSizeMultiplier={1.1}>
@@ -132,7 +146,7 @@ export default function DietaScreen() {
               )}
                 </View>
                 {/* O desenho sobe até a barra do dia. O toque, não: ali em cima é das setas e do calendário. */}
-                <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => router.push(blank ? '/conversa' : '/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. ${blank ? 'Montar' : 'Mudar'} a dieta`} />
+                <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => talk(blank ? '/conversa' : '/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. ${blank ? 'Montar' : 'Mudar'} a dieta`} />
               </>
             )}
           </View>
@@ -168,16 +182,18 @@ export default function DietaScreen() {
             {diet.status === 'error' ? (
               <Text style={card.text}>Não deu para carregar a sua dieta. Confira a internet.</Text>
             ) : diet.status === 'ready' && meals.length > 0 ? (
-              <MealStack
-                key={party?.key} again={party !== null}
-                uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} sorting={sorting && meals.length > 1} onSorting={setSorting} swiped={swiped} onSwiped={setSwiped}
-                onOpen={open} onCheck={check} onEdit={setEdit}
-              />
+              <View ref={pile} collapsable={false}>
+                <MealStack
+                  key={party?.key} again={party !== null && !party.landed}
+                  uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} sorting={sorting && meals.length > 1} onSorting={setSorting} swiped={swiped} onSwiped={setSwiped}
+                  onOpen={open} onCheck={check} onEdit={setEdit}
+                />
+              </View>
             ) : (
               diet.status === 'ready' && <TextButton label="Adicionar uma refeição" onPress={() => setSheet('meal')} />
             )}
 
-            {plan && blank && ago === 0 && <TalkInvite color={color} onPress={() => router.push('/conversa')} />}
+            {plan && blank && ago === 0 && <TalkInvite color={color} onPress={() => talk('/conversa')} />}
             {plan === null && diet.status === 'ready' && (
               <View style={styles.invite}>
                 <PlanInvite plan="plus" kcal={goals?.kcal} meals={meals.length} />
