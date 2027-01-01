@@ -93,7 +93,7 @@ export default function PerfilScreen() {
               first={{ value: count, label: count === 1 ? 'atividade' : 'atividades', open: () => setTab('Atividades') }}
             />
             <View style={styles.tabs}>
-              <SlidingTabs tabs={TABS} active={tab} onChange={setTab} />
+              <SlidingTabs even tabs={TABS} active={tab} onChange={setTab} />
             </View>
             {tab === 'Posts' ? (
               <PersonPosts key={demo ? 'exemplo' : 'real'} id={demo ? 'eu' : user?.uid} reach="mine" uid={user?.uid} now={now} />

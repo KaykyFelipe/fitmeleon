@@ -222,6 +222,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
+- **Foto do cabeçalho:** tocar nela a mostra grande, no próprio perfil e no dos outros. Tocar de novo fecha. No próprio perfil sem foto, o toque leva a Editar perfil.
 - **Números do cabeçalho:** atividades abre a aba Atividades, embaixo. Seguidores e seguindo abrem uma tela com as duas listas, lado a lado, para deixar de seguir, seguir de volta ou cancelar um pedido. Quem a pessoa deixa de seguir continua na lista até a tela fechar.
 - **Posts:** a primeira aba. Tudo o que a pessoa postou, do mais novo ao mais antigo, igual ao Início, 15 de cada vez, com "Ver mais".
 - **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
