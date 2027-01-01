@@ -1,6 +1,6 @@
-import { router } from 'expo-router';
 import { createContext, useContext } from 'react';
 
+import { goToTab } from '@/components/with-tabs';
 import { useAuth } from '@/lib/auth';
 import { openOnce } from '@/lib/leave';
 import { useDemo } from '@/profile/demo';
@@ -14,5 +14,5 @@ export function useOpenPerson(id: string | undefined): (() => void) | undefined 
   const me = useDemo() ? 'eu' : user?.uid;
   const here = useContext(PersonHere);
   if (!id || here === id) return undefined;
-  return () => (id === me ? router.navigate('/perfil') : openOnce({ pathname: '/pessoa/[id]', params: { id } }));
+  return () => (id === me ? goToTab('perfil') : openOnce({ pathname: '/pessoa/[id]', params: { id } }));
 }

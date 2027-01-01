@@ -3,12 +3,13 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { FollowButton } from '@/components/feed/follow-button';
 import { PersonRow } from '@/components/feed/person-row';
 import { usePages } from '@/components/feed/use-pages';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { useBarTop } from '@/components/pill-tab-bar';
+import { WithTabs } from '@/components/with-tabs';
 import { SlidingTabs } from '@/components/sliding-tabs';
 import { useCircle, useFollowers, useFollows } from '@/feed/follows';
 import { useAuth } from '@/lib/auth';
@@ -41,7 +42,7 @@ function useFollowing(uid: string | undefined): string[] | null {
 export default function Followers() {
   const { colors } = useTheme();
   const styles = useStyles();
-  const insets = useSafeAreaInsets();
+  const bottom = useBarTop();
   const { user } = useAuth();
   const uid = user?.uid;
   // Sem `de`, são as listas da própria pessoa.
@@ -70,43 +71,45 @@ export default function Followers() {
   };
 
   return (
-    <View style={styles.screen}>
-      <ScreenHeader title={tab} />
-      <View style={styles.tabs}>
-        <SlidingTabs
-          tabs={TABS}
-          active={tab}
-          position={pages.position}
-          onChange={(next) => {
-            go(TABS.indexOf(next));
-            setTab(next);
-          }}
-        />
+    <WithTabs>
+      <View style={styles.screen}>
+        <ScreenHeader title={tab} />
+        <View style={styles.tabs}>
+          <SlidingTabs
+            tabs={TABS}
+            active={tab}
+            position={pages.position}
+            onChange={(next) => {
+              go(TABS.indexOf(next));
+              setTab(next);
+            }}
+          />
+        </View>
+        <GestureDetector gesture={pages.gesture} touchAction="pan-y">
+          <Animated.View style={[styles.pages, { width: pages.width * TABS.length }, pages.slide]}>
+            {TABS.map((page) => {
+              const { ids, empty, failed } = lists[page];
+              const active = page === tab;
+              return (
+                <View key={page} style={{ width: pages.width }} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
+                  <ScrollView contentContainerStyle={[styles.list, { paddingBottom: bottom + 24 }]}>
+                    {failed ? (
+                      <Text style={styles.text}>Não deu para carregar. Confira a internet.</Text>
+                    ) : !ids ? (
+                      <ActivityIndicator color={colors.action} style={styles.loading} />
+                    ) : ids.length === 0 ? (
+                      <Text style={styles.text}>{empty}</Text>
+                    ) : (
+                      ids.map((id) => <Person key={id} id={id} uid={uid} back={!de && page === 'Seguidores'} />)
+                    )}
+                  </ScrollView>
+                </View>
+              );
+            })}
+          </Animated.View>
+        </GestureDetector>
       </View>
-      <GestureDetector gesture={pages.gesture} touchAction="pan-y">
-        <Animated.View style={[styles.pages, { width: pages.width * TABS.length }, pages.slide]}>
-          {TABS.map((page) => {
-            const { ids, empty, failed } = lists[page];
-            const active = page === tab;
-            return (
-              <View key={page} style={{ width: pages.width }} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
-                <ScrollView contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 24 }]}>
-                  {failed ? (
-                    <Text style={styles.text}>Não deu para carregar. Confira a internet.</Text>
-                  ) : !ids ? (
-                    <ActivityIndicator color={colors.action} style={styles.loading} />
-                  ) : ids.length === 0 ? (
-                    <Text style={styles.text}>{empty}</Text>
-                  ) : (
-                    ids.map((id) => <Person key={id} id={id} uid={uid} back={!de && page === 'Seguidores'} />)
-                  )}
-                </ScrollView>
-              </View>
-            );
-          })}
-        </Animated.View>
-      </GestureDetector>
-    </View>
+    </WithTabs>
   );
 }
 

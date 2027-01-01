@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Platform, Share, Text, View } from 'react-native';
 
 import { useConnect } from '@/components/health/connect';
@@ -17,6 +18,7 @@ import type { Profile } from '@/profile/types';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { BioText } from './bio-text';
 import { useCard } from './card';
+import { FaceViewer, type FaceSpot } from './face-viewer';
 import { Seal } from './seal';
 
 /** Aro de quatro cores da foto do perfil: corrida, academia, crossfit e casa. */
@@ -88,9 +90,15 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
   const edit = () => router.push('/editar-perfil');
   const handle = profile?.username ? `@${profile.username}` : name;
   const message = other ? `Olha o perfil de ${name} no Fitmeleon: ${handle}.` : `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${handle}.` : ''}`;
+  const photo = profile?.photoUrl;
+  const spot = useRef<ComponentRef<typeof View>>(null);
+  const [big, setBig] = useState<FaceSpot | null>(null);
+  const enlarge = () => spot.current?.measureInWindow((x, y, size) => setBig({ x, y, size }));
   const face = (
     <ModalityRing size={AVATAR + 10} colors={RING.map((m) => modalities[m].color)}>
-      <Face name={name} url={profile?.photoUrl} size={AVATAR} ground={colors.card} />
+      <View ref={spot} collapsable={false}>
+        <Face name={name} url={photo} size={AVATAR} ground={colors.card} />
+      </View>
     </ModalityRing>
   );
 
@@ -111,13 +119,14 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
       </View>
 
       <View style={styles.row}>
-        {other ? (
+        {other && !photo ? (
           face
         ) : (
-          <Tap onPress={edit} accessibilityLabel={profile?.photoUrl ? 'Sua foto. Editar perfil' : 'Colocar uma foto de perfil'}>
+          <Tap onPress={photo ? enlarge : edit} accessibilityLabel={photo ? `Ver a foto de ${name} maior` : 'Colocar uma foto de perfil'}>
             {face}
           </Tap>
         )}
+        {big && photo && <FaceViewer from={big} url={photo} name={name} onClose={() => setBig(null)} />}
         <View style={styles.counts}>
           {counts.map((c) => (
             <View key={c.label} style={styles.flex}>
@@ -201,5 +210,6 @@ const useStyles = themed(({ colors }) => ({
   healthTitle: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
   healthText: { fontFamily: fonts.body, fontSize: 12, lineHeight: 17, color: colors.textSecondary },
   buttons: { flexDirection: 'row', gap: 10 },
-  button: { flex: 1 },
+  /** Sem folga dos lados: ela deixaria este mais largo que o Seguir. */
+  button: { flex: 1, paddingHorizontal: 0 },
 }));

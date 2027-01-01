@@ -222,6 +222,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
+- **Foto do cabeçalho:** tocar nela a mostra grande, no próprio perfil e no dos outros. Tocar de novo fecha. No próprio perfil sem foto, o toque leva a Editar perfil.
 - **Números do cabeçalho:** atividades abre a aba Atividades, embaixo. Seguidores e seguindo abrem uma tela com as duas listas, lado a lado, para deixar de seguir, seguir de volta ou cancelar um pedido. Quem a pessoa deixa de seguir continua na lista até a tela fechar.
 - **Posts:** a primeira aba. Tudo o que a pessoa postou, do mais novo ao mais antigo, igual ao Início, 15 de cada vez, com "Ver mais".
 - **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
@@ -230,13 +231,14 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
 
 **Perfil de outra pessoa:** abre ao tocar na foto ou no nome dela no Início, no post, nos comentários, no Ranking, na busca, nas notificações e nas listas de seguidores. Tocar na própria foto leva à aba Perfil.
+- **Barra de baixo:** continua na tela, no perfil e nas listas de seguidores e seguindo. Tocar em uma aba fecha o que está por cima e vai direto para ela.
 - **Cabeçalho:** @, nome, selo, foto, bio, atividades, seguidores e seguindo, com os botões Seguir e Compartilhar. O cartão de saúde não aparece. Nos "…" ficam seguir ou deixar de seguir e Bloquear.
 - **Abas:** Posts, Atividades e Medalhas, sem Resumo.
 - **Posts:** só os que quem está vendo pode abrir: os de "Todos" e, para quem foi aceito, também os de "Só seguidores".
 - **Atividades:** só os treinos que a pessoa postou, separados por data. Tocar abre o post. O que não foi postado continua só com ela.
 - **Conta privada:** quem não foi aceito vê nome, @, foto, bio, o número de atividades, seguidores e seguindo, com as duas listas. No lugar das abas, o camaleão em neon perde as cores e fica só com o olho aceso: "Caio está em camuflagem". Os pedidos para seguir só quem os recebeu vê.
 - **Sem posts:** o mesmo camaleão, apagado, com a cor começando pela cauda. No próprio perfil, "Falta a sua primeira cor" e o botão para postar.
-- **Número de atividades:** o app de cada pessoa publica só o total (`users.activityCount`), sem as que vieram de um app de saúde. Por isso ele pode ser menor que o do próprio perfil. Quem ainda não abriu a versão nova aparece com "–".
+- **Número de atividades:** o app de cada pessoa publica só o total (`users.activityCount`), sem as que vieram de um app de saúde. Por isso ele pode ser menor que o do próprio perfil. Sem nenhuma, ou em quem ainda não abriu a versão nova, aparece 0.
 - **Bloqueio, suspensão ou conta excluída:** "Este perfil não está disponível".
 
 - **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
