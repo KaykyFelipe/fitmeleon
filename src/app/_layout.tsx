@@ -94,6 +94,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="notificacoes" />
         <Stack.Screen name="seguidores" />
         <Stack.Screen name="pessoa/[id]" />
+        <Stack.Screen name="u/[nome]" options={{ animation: 'none' }} />
         <Stack.Screen name="buscar" />
         {/* Deslizar para os lados troca de aba: voltar é só a partir da borda, e não da tela inteira, como no iOS 26. */}
         <Stack.Screen name="ranking" options={{ fullScreenGestureEnabled: false }} />

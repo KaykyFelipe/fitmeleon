@@ -2,7 +2,7 @@
 
 Página de apresentação do app, Termos de Uso, Política de Privacidade e página da LGPD, em **https://fitmeleon.com**.
 
-São arquivos prontos (HTML, CSS e JavaScript), sem banco de dados, sem bibliotecas e sem cookies. Os textos legais vêm do código do app: mudou lá, muda aqui na próxima publicação. O boneco e o corpo em linhas são só do site e ficam em `desenhos/`.
+São arquivos prontos (HTML, CSS e JavaScript), sem bibliotecas e sem cookies. Só as páginas de perfil (`/@nome`) e de post (`/p/id`) são feitas na hora, por um segundo contêiner, o `fitmeleon-links`, que lê o banco do app como um visitante sem conta. Os textos legais vêm do código do app: mudou lá, muda aqui na próxima publicação. O boneco e o corpo em linhas são só do site e ficam em `desenhos/`.
 
 ## Colocar no ar
 Domínio e VPS são da Hostinger. São três passos, todos pelo navegador.
@@ -64,6 +64,12 @@ Ver se o contêiner está ligado:
 docker ps --filter name=fitmeleon-site
 ```
 
+Se só os links de perfil e de post não abrem, ou abrem sem os dados, veja o que o contêiner deles diz. Sem as regras novas do banco publicadas, toda página diz "Abra no app para ver este perfil":
+
+```bash
+docker logs --tail 30 fitmeleon-links
+```
+
 Ver o que o servidor está dizendo:
 
 ```bash
@@ -110,6 +116,7 @@ npx serve site/pronto
 | `paginas/` | Textos e estrutura de cada página |
 | `publico/` | Estilo, animações, fontes e imagens, copiados como estão |
 | `Dockerfile`, `docker-compose*.yml` | O contêiner `fitmeleon-site` |
+| `links/` | As páginas de perfil e de post abertas por um link, sem senha nem dependência |
 | `servidor/` | Instalação na VPS e configuração do Caddy |
 | `config.mjs` | Endereço do site e links das lojas |
 | `montar.mjs` | Junta tudo em `pronto/`, que não vai para o git |

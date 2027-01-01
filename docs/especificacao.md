@@ -137,7 +137,7 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 - **Buscar pessoas:** a lupa no alto do Início procura pelo começo do @. É por ela que se chega a quem tem conta privada, que não aparece no Para você nem em Quem seguir.
 - **Quem seguir** fica depois do terceiro post do Para você e no Seguindo vazio: até três pessoas que postaram na semana e que a pessoa ainda não segue. É um painel com fundo próprio e um cartão por pessoa, lado a lado, para não parecer um post.
 - **Notificações**, no sino: os pedidos, com Aceitar e Recusar, e quem segue a pessoa, com o Seguir para seguir de volta.
-- **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
+- **Compartilhar** envia o link do post, `fitmeleon.com/p/…`, que abre a página dele no site e, dali, o post no app. O post de outra pessoa só para seguidores não tem esse botão; o da própria pessoa só abre no app, para quem ela aceitou.
 - **Novo post:** botão redondo verde com um lápis sobre um quadrado. Flutua acima da barra em Início e Perfil; fora do Início, some ao rolar para baixo e volta ao rolar para cima. Aparece e some no lugar, sem pular. Em Treinos, na Dieta e na Evolução ele não aparece: nas duas últimas, cobriria os números.
 
 | Tipo | O que o post mostra | Ação própria |
@@ -232,7 +232,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Perfil de outra pessoa:** abre ao tocar na foto ou no nome dela no Início, no post, nos comentários, no Ranking, na busca, nas notificações e nas listas de seguidores. Tocar na própria foto leva à aba Perfil.
 - **Barra de baixo:** continua na tela, no perfil e nas listas de seguidores e seguindo. Tocar em uma aba fecha o que está por cima e vai direto para ela.
-- **Cabeçalho:** @, nome, selo, foto, bio, atividades, seguidores e seguindo, com os botões Seguir e Compartilhar. O cartão de saúde não aparece. Nos "…" ficam seguir ou deixar de seguir e Bloquear.
+- **Cabeçalho:** @, nome, selo, foto, bio, atividades, seguidores e seguindo, com os botões Seguir e Compartilhar. Quem já segue vê "Seguindo" em verde, e tocar pergunta antes de deixar de seguir. O cartão de saúde não aparece. Nos "…" ficam seguir ou deixar de seguir e Bloquear.
 - **Abas:** Posts, Atividades e Medalhas, sem Resumo.
 - **Posts:** só os que quem está vendo pode abrir: os de "Todos" e, para quem foi aceito, também os de "Só seguidores".
 - **Atividades:** só os treinos que a pessoa postou, separados por data. Tocar abre o post. O que não foi postado continua só com ela.
@@ -248,7 +248,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
-- **Compartilhar perfil:** envia um texto. O link que abre o perfil fica para depois. No navegador que não sabe compartilhar, o botão some.
+- **Compartilhar perfil:** envia o link `fitmeleon.com/@nome`. Sem @, vai só um texto. No navegador que não sabe compartilhar, o botão some.
 
 **Nome de usuário (@):** um por pessoa, de 3 a 20 letras sem acento, números, ponto e _. No cadastro, vem logo depois do nome, já preenchido com um que está livre. Enquanto a pessoa digita, o app diz se está livre; se já tem dono, mostra três opções que estão, e não deixa continuar. Sem internet, ela segue, e a resposta vem ao salvar. Em Editar perfil dá para trocar, e o antigo fica livre na hora. Palavras que fariam alguém se passar pelo app, como "suporte", são reservadas.
 
@@ -985,6 +985,13 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
 **Aceite dos termos:** depois de criar a conta, por e-mail, Google ou Apple, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 16 anos ou mais e, com 16 ou 17, que o responsável sabe e concorda. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
+
+**Links de perfil e de post:** `fitmeleon.com/@nome` e `fitmeleon.com/p/id` mostram a página na hora, com o botão que abre o app direto naquela tela (`fitmeleon://u/nome` e `fitmeleon://post/id`).
+- **Perfil:** foto, nome, @, bio, atividades, seguidores e seguindo. Os dados vêm de `cards/{@}`, um cartão que o app de cada pessoa mantém igual ao perfil. Conta privada mostra só o @ e diz que é privada.
+- **Post:** nome, texto, foto e números do treino, só nos posts para "Todos". Os outros respondem "Este post está em camuflagem".
+- **Quem guarda o acesso são as regras do banco:** o servidor do site lê como um visitante sem conta. Conta que fica privada, troca de @ ou é suspensa some da página em até um minuto.
+- **Fora dos buscadores:** as páginas pedem para não ser indexadas, e as fotos passam pelo servidor do site.
+- **Abrir sem passar pela página** precisa da conta paga da Apple e da assinatura do Android: o site já tem onde pôr os dois (`site/config.mjs`).
 
 **Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 

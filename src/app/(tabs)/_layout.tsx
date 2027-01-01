@@ -8,6 +8,7 @@ import { SideMenu } from '@/components/menu/side-menu';
 import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
 import { useActivityCountSync } from '@/profile/activity-count';
+import { useCardSync } from '@/profile/public-card';
 import { useRankSync } from '@/profile/ranking';
 import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
@@ -20,6 +21,7 @@ export default function TabsLayout() {
   useSportSync(user?.uid);
   useRankSync(user?.uid);
   useActivityCountSync(user?.uid);
+  useCardSync(user?.uid);
   const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
   useEffect(() => {
     if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));

@@ -26,7 +26,7 @@ type Props = Opened & Done & {
   onDelete: () => void;
 };
 
-type Step = 'menu' | 'delete' | 'report' | 'reported' | 'block' | 'blocked';
+type Step = 'menu' | 'delete' | 'report' | 'reported' | 'block' | 'blocked' | 'unfollow';
 
 /** As opções de um post ou comentário: excluir o que é seu; seguir, denunciar e bloquear o que é dos outros. */
 export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, inside = false, onLeave, onClosed, onOpen, onDelete }: Props) {
@@ -67,7 +67,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
           {
             label: { none: 'Seguir', pending: 'Cancelar pedido', accepted: 'Deixar de seguir' }[follow.state],
             icon: follow.state === 'none' ? 'account-plus-outline' : 'account-minus-outline',
-            onPress: () => close(() => void follow.press(true)),
+            onPress: () => (follow.state === 'accepted' ? setStep('unfollow') : close(() => void follow.press(true))),
           } as const,
         ]
       : []),
@@ -79,7 +79,7 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
           { label: 'Bloquear', icon: 'account-cancel-outline', danger: !canDelete, onPress: () => go('block') },
         ] as const)),
   ];
-  const sheet = step !== 'menu' && step !== 'delete' && (
+  const sheet = step !== 'menu' && step !== 'delete' && step !== 'unfollow' && (
     <SheetBody title={TITLES[step](target.name)} onClose={done}>
       {failed && <Text style={card.text}>Não deu certo. Confira a internet e tente de novo.</Text>}
       <View style={styles.list}>
@@ -117,13 +117,13 @@ export function PostMenu({ spot, lifted, target, uid, mine, canDelete = mine, in
       options={options}
       inside={inside}
       open={{ label: `Abrir o ${what}`, onPress: onOpen }}
-      question={step === 'delete' ? <Question title={`Excluir ${what}`} text={`Tem certeza de que deseja excluir este ${what}?`} yes="Excluir" danger onYes={() => close(onDelete)} onNo={() => close()} /> : null}
+      question={step === 'unfollow' ? <Question title={`Deixar de seguir ${target.name}?`} text={follow?.warning} yes="Sim, deixar" danger onYes={() => close(() => void follow?.press(true))} onNo={() => close()} /> : step === 'delete' ? <Question title={`Excluir ${what}`} text={`Tem certeza de que deseja excluir este ${what}?`} yes="Excluir" danger onYes={() => close(onDelete)} onNo={() => close()} /> : null}
       sheet={sheet || null}
     />
   );
 }
 
-const TITLES: Record<Exclude<Step, 'menu' | 'delete'>, (name: string) => string> = {
+const TITLES: Record<Exclude<Step, 'menu' | 'delete' | 'unfollow'>, (name: string) => string> = {
   report: () => 'O que está errado?',
   reported: () => 'Denúncia enviada',
   block: (name) => `Bloquear ${name}?`,

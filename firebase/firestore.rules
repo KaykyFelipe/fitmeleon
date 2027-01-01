@@ -227,6 +227,42 @@ service cloud.firestore {
     }
 
     // ---------- @ de cada pessoa ----------
+    // ---------- Página do site ----------
+    // O que aparece para quem abre o link de um perfil, mesmo sem conta. Só o que está no perfil público, e em conta privada nada além de "é privada".
+    match /cards/{name} {
+      function holder() {
+        return getAfter(doc('usernames', name)).data.uid;
+      }
+      function isMine() {
+        return signedIn() && existsAfter(doc('usernames', name)) && holder() == request.auth.uid;
+      }
+      // Mudou para privada, trocou de @ ou foi suspensa: o cartão velho fecha na hora, antes de o app escrever o novo.
+      function isOpen() {
+        let who = get(doc('users', resource.data.uid)).data;
+        return exists(doc('usernames', name)) && holder() == resource.data.uid
+          && who.privateAccount == resource.data.private
+          && (who.get('suspendedUntil', null) == null || who.suspendedUntil < request.time);
+      }
+      function validCount(field) {
+        let n = request.resource.data[field];
+        return n is int && n >= 0 && n <= 1000000;
+      }
+      function sameAsProfile() {
+        let card = request.resource.data;
+        let who = getAfter(doc('users', request.auth.uid)).data;
+        return card.uid == request.auth.uid && card.at == request.time && card.private == who.privateAccount
+          && (card.private
+            ? card.keys().hasOnly(['uid', 'private', 'at'])
+            : card.keys().hasOnly(['uid', 'private', 'at', 'name', 'bio', 'photoUrl', 'activities', 'followers', 'following'])
+              && card.name == who.name && card.bio == who.get('bio', '') && card.photoUrl == who.get('photoUrl', null)
+              && validCount('activities') && validCount('followers') && validCount('following'));
+      }
+      allow get: if resource == null || (signedIn() && resource.data.uid == request.auth.uid) || isOpen();
+      allow list: if false;
+      allow create, update: if active() && isMine() && sameAsProfile();
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
     // O id é o próprio @: dois documentos não podem ter o mesmo id, e por isso ninguém repete o de outra pessoa.
     // Quem ainda não tem conta também consulta um de cada vez, para escolher o seu no cadastro. A lista inteira ninguém lê.
     match /usernames/{name} {
@@ -407,8 +443,14 @@ service cloud.firestore {
               || (request.resource.data.commentCount == resource.data.commentCount - 1 && exists(comment) && !existsAfter(comment)));
       }
 
+      function authorIsOpen() {
+        let who = get(doc('users', resource.data.authorId)).data;
+        return who.get('privateAccount', false) == false && (who.get('suspendedUntil', null) == null || who.suspendedUntil < request.time);
+      }
+
       // Os donos abrem um post pelo endereço, para conferir uma denúncia. A lista, não.
-      allow get: if canSeePost(resource.data) || isOwner();
+      // Um post para "Todos" também abre pelo link, na página do site, para quem não tem conta. Sem conta não há lista: só quem recebeu o endereço chega nele.
+      allow get: if canSeePost(resource.data) || isOwner() || (request.auth == null && resource.data.visibility == 'public' && authorIsOpen());
       // As listas trazem os posts públicos, os da própria pessoa ou, com `authorId` na busca, os de quem ela segue e a aceitou.
       // Pessoas bloqueadas são filtradas no app nas listas.
       allow list: if signedIn()

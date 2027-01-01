@@ -11,5 +11,12 @@ export default {
   appStore: '',
   googlePlay: '',
 
+  /**
+   * Para o link de um perfil ou post abrir direto no app, sem passar pela página. Precisam também de mudança no app.json.
+   * appleTeam: o Team ID da conta paga da Apple, com 10 letras e números. androidAssinaturas: os SHA-256 das chaves que assinam o app.
+   */
+  appleTeam: '',
+  androidAssinaturas: [],
+
   // O nome do responsável e o e-mail de contato ficam em src/legal/documents.ts, junto com os textos legais do app.
 };

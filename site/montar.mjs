@@ -88,6 +88,24 @@ const mapa = PAGINAS.filter((p) => !p.fora).map((p) => `<url><loc>${config.ender
 await writeFile(path.join(PRONTO, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${mapa}</urlset>\n`);
 await writeFile(path.join(PRONTO, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${config.endereco}/sitemap.xml\n`);
 
+// A página de um link de perfil ou de post: só o molde. Quem põe os dados é site/links/servidor.ts, fora da pasta pública.
+const MOLDES = path.join(AQUI, 'pronto-links');
+const loja = config.appStore.match(/id(\d+)/)?.[1];
+await rm(MOLDES, { recursive: true, force: true });
+await mkdir(MOLDES, { recursive: true });
+await writeFile(path.join(MOLDES, 'compartilhado.html'), encher(await ler('paginas/compartilhado.html'), { faixaDaLoja: loja ? `<meta name="apple-itunes-app" content="app-id=${loja}, app-argument=%%app%%">` : '' }));
+
+// Com a conta paga da Apple e a assinatura do Android, o celular abre o link direto no app, sem passar pela página.
+const SABIDO = path.join(PRONTO, '.well-known');
+await mkdir(SABIDO, { recursive: true });
+if (config.appleTeam)
+  await writeFile(path.join(SABIDO, 'apple-app-site-association'), JSON.stringify({ applinks: { details: [{ appIDs: [`${config.appleTeam}.com.fitmeleon.app`], components: [{ '/': '/@*' }, { '/': '/p/*' }] }] } }));
+if (config.androidAssinaturas.length)
+  await writeFile(
+    path.join(SABIDO, 'assetlinks.json'),
+    JSON.stringify([{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.fitmeleon.app', sha256_cert_fingerprints: config.androidAssinaturas } }]),
+  );
+
 console.log(`Site montado em ${path.relative(process.cwd(), PRONTO) || '.'}`);
 const avisos = [
   falta(CONTACT) && 'o e-mail de contato (CONTACT, em src/legal/documents.ts)',

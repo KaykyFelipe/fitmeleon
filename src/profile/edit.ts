@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp, where, writeBatch, type DocumentData } from 'firebase/firestore';
+import { deleteDoc, collection, doc, getDoc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp, where, writeBatch, type DocumentData } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
@@ -9,6 +9,8 @@ import type { Profile } from './types';
 
 /** O @ é o id do documento: por isso dois iguais não cabem no banco. */
 export const nameDoc = (username: string) => doc(firebase().db, 'usernames', username);
+/** O cartão que a página do site mostra a quem abre o link do perfil, mesmo sem conta. O id é o @. */
+export const cardDoc = (username: string) => doc(firebase().db, 'cards', username);
 const answers = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'onboarding');
 const body = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'body');
 
@@ -41,7 +43,7 @@ export async function saveProfile(uid: string, edit: ProfileEdit): Promise<void>
   // Antes do perfil: se falhar aqui, a conta não diz que é privada com um post ainda aberto.
   if (edit.privateAccount) await withTimeout(getDoc(me).then((saved) => (saved.data()?.privateAccount === true ? undefined : hidePosts(uid))));
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return withTimeout(
+  const left = await withTimeout(
     runTransaction(db, async (tx) => {
       const before = await tx.get(me);
       const old = text(before.data()?.username) || null;
@@ -54,8 +56,11 @@ export async function saveProfile(uid: string, edit: ProfileEdit): Promise<void>
       if (old && old !== username) tx.delete(nameDoc(old));
       if (before.exists()) tx.update(me, { ...edit, timeZone });
       else tx.set(me, { ...edit, timeZone, defaultPostVisibility: null, counts: { activities: 0, followers: 0, following: 0 }, createdAt: serverTimestamp() });
+      return old && old !== username ? old : null;
     }),
   );
+  // O link antigo já não abre, porque o @ não é mais dela. Aqui só sai o que sobrou.
+  if (left) deleteDoc(cardDoc(left)).catch(() => {});
 }
 
 /** Grava as respostas mudadas em Meus dados. */
