@@ -1,5 +1,5 @@
 /** O que a IA viu na foto do prato, pronto para a tela. Lógica pura, com testes em plate.test.ts. */
-import { foodOf, snap, valuesFor, type Item } from './foods.ts';
+import { allowed, foodOf, snap, valuesFor, type Avoid, type Food, type Item } from './foods.ts';
 
 /** Um alimento da foto: quanto parece ter e de quanto a quanto pode ser. */
 export type Seen = { item: Item; low: number; high: number };
@@ -45,6 +45,32 @@ export function toPlate(d: Record<string, unknown>): Plate {
     note: typeof d.note === 'string' ? d.note : '',
     sure: d.sure === 'alta' || d.sure === 'baixa' ? d.sure : 'media',
   };
+}
+
+/** O que se come recheado, e como o Leon diz que viu. */
+const HOLLOW: Record<string, string> = {
+  'pao-frances': 'um pão francês', 'pao-de-forma': 'um pão de forma', 'pao-integral': 'um pão integral', 'pao-de-aveia': 'um pão de aveia', 'pao-de-milho': 'um pão de milho', 'pao-sem-gluten': 'um pão sem glúten',
+  'pao-sovado': 'um pão sovado', 'pao-de-hamburguer': 'um pão de hambúrguer', 'pao-de-hot-dog': 'um pão de hot dog', bisnaguinha: 'uma bisnaguinha', 'pao-sirio': 'um pão sírio', wrap: 'um wrap',
+  'tortilha-de-milho': 'uma tortilha', croissant: 'um croissant', tapioca: 'uma tapioca', crepioca: 'uma crepioca', panqueca: 'uma panqueca',
+};
+/** O recheio de um pão no Brasil, do mais comum ao menos, com o que costuma caber em um. */
+const INSIDE: [food: string, grams: number][] = [
+  ['mucarela', 30], ['presunto', 30], ['ovo-frito', 50], ['manteiga', 10], ['requeijao', 20], ['queijo-minas', 30], ['frango-desfiado', 50], ['mortadela', 30], ['carne-moida', 60], ['peito-de-peru-fatiado', 30], ['atum-em-lata', 40], ['pasta-de-amendoim', 15], ['tofu', 45],
+];
+const MOST_INSIDE = 8;
+/** O que se põe dentro de um pão. Alface e tomate à vista não dizem que só há isso. */
+const fills = (f: Food) => f.group === 'proteina' || f.group === 'laticinio' || f.group === 'gordura' || f.id === 'pasta-de-amendoim';
+
+export type Inside = { /** "um pão francês". */ bread: string; options: Item[]; /** As perguntas da IA que esta já faz. */ covers: Doubt[] };
+/** A IA viu o pão e não viu o recheio: em vez de anotar só o pão, o Leon pergunta. `null` quando não há o que perguntar. */
+export function insideOf({ foods, doubts }: Plate, avoid: Avoid): Inside | null {
+  const bread = foods.find((f) => HOLLOW[f.item.food]);
+  if (!bread || foods.some((f) => f !== bread && fills(foodOf(f.item.food)!))) return null;
+  // O que a IA desconfia vem primeiro, com a quantidade dela.
+  const covers = doubts.filter((d) => fills(foodOf(d.item.food)!));
+  const usual = INSIDE.flatMap(([id, weight]): Item[] => (covers.some((d) => d.item.food === id) ? [] : [{ food: id, ...snap(foodOf(id)!, weight) }]));
+  const options = [...covers.map((d) => d.item).filter((x, i, all) => all.findIndex((y) => y.food === x.food) === i), ...usual].filter((i) => allowed(foodOf(i.food)!, avoid));
+  return { bread: HOLLOW[bread.item.food]!, options: options.slice(0, MOST_INSIDE), covers };
 }
 
 /** Entre quantas e quantas calorias o prato pode ter. Os erros de cada alimento não acontecem todos para o mesmo lado: somam-se em quadrado. */

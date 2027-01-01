@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Cta } from '@/components/onboarding/controls';
@@ -26,12 +26,14 @@ type Props = {
   meal?: Planned;
   color: string;
   onSave: (meal: Planned) => void;
+  /** Uma pergunta antes de salvar, na mesma folha: o iPhone não abre uma janela enquanto outra fecha. */
+  question?: (meal: Planned) => { title: string; view: ReactNode } | null;
   onRemove?: () => void;
   onClose: () => void;
 };
 
 /** Uma refeição: a escolha pronta ou o nome que a pessoa der, e a hora. */
-export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props) {
+export function MealForm({ have, meal, color, onSave, question, onRemove, onClose }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const ready = missingMeals(have);
@@ -39,6 +41,8 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
   const [name, setName] = useState(meal?.name ?? '');
   const [at, setAt] = useState(near(meal?.time ?? pick?.time ?? '10:00'));
   const writes = pick === null;
+  const [asked, setAsked] = useState<Planned | null>(null);
+  const ask = asked && question?.(asked);
   const swap = (to: Planned | null) => {
     haptic.select();
     setPick(to);
@@ -46,7 +50,9 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
   };
   const save = () => {
     const time = TIMES[at]!;
-    onSave(meal ? { ...meal, name: name.trim(), time } : pick ? { ...pick, time } : namedMeal(name, time));
+    const to = meal ? { ...meal, name: name.trim(), time } : pick ? { ...pick, time } : namedMeal(name, time);
+    if (question?.(to)) return setAsked(to);
+    onSave(to);
     onClose();
   };
   const remove = onRemove && (
@@ -60,8 +66,8 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
     </Pressable>
   );
 
-  return (
-    <Sheet visible title={meal ? 'Editar refeição' : 'Nova refeição'} right={remove} color={color} onClose={onClose}>
+  const form = (
+    <>
       {!writes && (
         <View style={styles.grid} accessibilityRole="radiogroup">
           {ready.map((p) => {
@@ -95,6 +101,12 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
         <Wheel key={pick?.name ?? 'nome'} labels={TIMES} start={at} onChange={setAt} color={color} accessibilityLabel="Horário" />
       </View>
       <Cta label={meal ? 'Salvar' : 'Adicionar'} color={color} disabled={writes && !name.trim()} onPress={save} />
+    </>
+  );
+
+  return (
+    <Sheet visible title={ask ? ask.title : meal ? 'Editar refeição' : 'Nova refeição'} right={remove} color={color} onClose={onClose}>
+      {ask ? ask.view : form}
     </Sheet>
   );
 }

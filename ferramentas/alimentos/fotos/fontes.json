@@ -807,7 +807,18 @@
 "autor": "Wikimedia Commons (PD12M)"
 },
 "man": {
-"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/570c7609-557a-5268-a5e3-adac9bec2209.jpeg",
+"arquivo": "https://upload.wikimedia.org/wikipedia/commons/1/17/Yuca_cocida.jpg",
+"licenca": "CC BY 4.0",
+"autor": "Juan Emilio Prades Bel (Wikimedia Commons)"
+},
+"manf": {
+"arquivo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Yuca_frita_in_Bolivia.jpg/960px-Yuca_frita_in_Bolivia.jpg",
+"licenca": "CC BY 2.0",
+"autor": "Jan Beck (Wikimedia Commons)",
+"selo": [50, 58.4, 2.2, 45.5, 60]
+},
+"nhoque": {
+"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/51a00712-1e43-52e1-8454-ecf605ccb3f6.jpeg",
 "licenca": "CC0 ou domínio público",
 "autor": "Wikimedia Commons (PD12M)"
 },
@@ -1004,10 +1015,11 @@
 "autor": "Wikimedia Commons (PD12M)"
 },
 "pat": {
-"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/354fa7cd-b695-5958-8955-0340327da0d3.jpeg",
+"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/c1b3a6ee-096b-59bc-a8c7-6a9d4316c223.jpeg",
 "licenca": "CC0 ou domínio público",
-"autor": "iNaturalist (PD12M)"
-},
+"autor": "Wikimedia Commons (PD12M)",
+  "selo": [[63.5, 62.9, 3.5, 62.8, 70.6], [35.6, 52.8, 1.7, 38.6, 54.6], [51, 64.4, 2.2, 51, 70], [56.5, 74.4, 1.7, 56.3, 78.6]]
+ },
 "peixe": {
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/c6c5ff75-bb65-5ae6-b2aa-5c3f68884a82.jpeg",
 "licenca": "CC0 ou domínio público",

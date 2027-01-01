@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { anotherOption, blankDiet, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, nextMeal, optionText, rebuild, sortMeals, type Change, type Day, type Meal, type MealKind } from './diet.ts';
+import { anotherOption, blankDiet, blankOption, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, nextMeal, optionText, overBy, rebalanced, rebuild, sortMeals, type Change, type Day, type Diet, type Meal, type MealKind } from './diet.ts';
 import { routineFrom } from './routine.ts';
-import { allowed, avoidOf, foodOf, sumOf } from './foods.ts';
+import { allowed, avoidOf, foodOf, OWN, sumOf, type Item } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
 
 const PERSON: Person = {
@@ -179,6 +179,14 @@ test('o Leon fala pela hora de agora e pelos horários da pessoa', () => {
   assert.equal(says({ ...ate(0), water: 200 }, 19), 'e a água, hein?');
   assert.equal(says(ate(0, 1), 23), 'e o jantar, comeu?');
   assert.equal(says(ate(0, 1, 2), 21), 'fechou o dia!');
+  // Passou da meta: isso vem antes de tudo, hoje e nos outros dias. Uma folga pequena não conta.
+  const big = (kcal: number): Day => ({ water: 0, eaten: { x: { name: '', items: [], v: [kcal, 60, 60, 20, 8], at: 1 } } });
+  const meta = { kcal: 2400, proteinG: 130, carbsG: 300, fatG: 70 };
+  assert.equal(leonSays(meals, big(2600), meta, 2800, at(13)), 'passou 200 kcal da meta');
+  assert.equal(leonSays(meals, big(2600), meta, 2800, null), 'passou 200 kcal da meta');
+  assert.equal(leonSays(meals, big(3650), meta, 2800, at(13)), 'passou 1.250 kcal da meta');
+  assert.equal(overBy(big(2460), meta), 0);
+  assert.equal(overBy(big(9000), null), 0);
   assert.equal(leonSays(meals, EMPTY_DAY, goals, 2800, null), 'nada anotado nesse dia');
   // Valem o nome e a hora que a pessoa deu.
   const own = [meals[2]!, { ...meals[1]!, name: 'Marmita', time: '11:00' }, { ...meals[0]!, time: '05:00' }];
@@ -196,4 +204,32 @@ test('sem plano, as refeições do cadastro vêm em branco e nada é escolhido p
   const made = rebuild(diet, ['cafe', 'jantar'], null, new Set(), []);
   assert.deepEqual(made.meals.map((m) => m.id), diet.meals.map((m) => m.id));
   assert.ok(made.meals.every((m) => !isBlank(m)));
+});
+
+test('uma refeição a mais: as porções das outras abrem espaço, e o dia fecha na meta', () => {
+  const goals = { kcal: 2400, proteinG: 140, carbsG: 290, fatG: 72 };
+  const diet = buildDiet(['cafe', 'almoco', 'lanche', 'jantar'], goals, NONE);
+  const ceia = buildDiet(['cafe', 'almoco', 'lanche', 'jantar', 'ceia'], goals, NONE).meals.find((m) => m.kind === 'ceia')!;
+  const own: Item = { food: OWN, name: 'Bolo da vó', v: [300, 5, 50, 9, 1], grams: 60, unit: null };
+  const more: Diet = { ...diet, meals: placed(diet.meals, { ...ceia, options: ceia.options.slice(0, 1) }) };
+  more.meals[0] = { ...more.meals[0]!, options: more.meals[0]!.options.map((o, k) => (k ? o : { ...o, items: [...o.items, own] })) };
+  more.meals[1] = { ...more.meals[1]!, options: [...more.meals[1]!.options, blankOption()] };
+  const day = (d: Diet, k: number) => sumOf(d.meals.flatMap((m) => (m.options.filter((o) => o.items.length)[k] ?? m.options[0]!).items));
+  const after = rebalanced(more, goals);
+  for (const k of [0, 1]) {
+    assert.ok(day(more, k)[0] > goals.kcal * 1.05, `antes: ${day(more, k)[0]}`);
+    [goals.kcal, goals.proteinG, goals.carbsG, goals.fatG].forEach((n, i) => assert.ok(Math.abs(day(after, k)[i]! / n - 1) < 0.08, `opção ${k + 1}, número ${i}: ${day(after, k)[i]} de ${n}`));
+  }
+  // As comidas, a ordem e as opções são as mesmas; o que ela cadastrou não muda de tamanho.
+  const shape = (d: Diet) => d.meals.map((m) => [m.id, m.name, m.time, m.options.map((o) => [o.id, o.items.map((i) => i.food)])]);
+  assert.deepEqual(shape(after), shape(more));
+  assert.deepEqual(after.meals[0]!.options[0]!.items.at(-1), own);
+});
+
+test('reorganizar usa os números da marca escolhida', () => {
+  const goals = { kcal: 700, proteinG: 45, carbsG: 80, fatG: 20 };
+  const meal: Meal = { id: 'm', kind: 'almoco', name: 'Almoço', time: '12:30', options: [{ id: 'o', items: [{ food: 'arroz-branco', grams: 300, unit: null }, { food: 'frango-grelhado', grams: 250, unit: null, brand: 'Marca', v: [250, 20, 0, 18, 0] }] }] };
+  const items = rebalanced({ meals: [meal], changes: [] }, goals).meals[0]!.options[0]!.items;
+  assert.equal(items[1]!.brand, 'Marca');
+  assert.ok(Math.abs(sumOf(items)[0] / goals.kcal - 1) < 0.08, `${sumOf(items)[0]}`);
 });

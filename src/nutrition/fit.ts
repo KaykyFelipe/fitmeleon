@@ -1,5 +1,5 @@
 /** As porções da dieta montada pela IA: ela escolhe as comidas, e a conta é daqui. Lógica pura, com testes em fit.test.ts. */
-import { foodOf, snap, sumOf, usualGrams, type Food, type Group, type Item } from './foods.ts';
+import { foodOf, snap, sumOf, usualGrams, type Food, type Group, type Item, type Values } from './foods.ts';
 
 /** Quantas porções comuns cabem em uma refeição, no máximo. Precisando de mais, entra outro alimento ou outra refeição. */
 const TIMES: Record<Group, number> = {
@@ -27,7 +27,7 @@ function roleOf(f: Food): Role {
   return (fat * 9) / kcal > 0.55 ? 3 : 2;
 }
 
-export type Picked = { food: string; grams: number };
+export type Picked = { food: string; grams: number; /** Os números da marca, quando há uma. */ v?: Values };
 type Part = { f: Food; role: Role; /** A porção da IA. */ from: number; grams: number; low: number; high: number };
 type Targets = { kcal: number; proteinG: number; carbsG: number; fatG: number };
 const between = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
@@ -138,9 +138,9 @@ export function fitDiet(meals: Picked[][][], goals: Targets | null, room?: Room)
     // Quem tem menos opções repete a última: ela já está resolvida.
     const fixed = meals.flatMap((m, i) => (m[k] ? [] : (done[i]!.at(-1) ?? [])));
     const had = sumOf(fixed);
-    let parts = meals.map((m) => (m[k] ?? []).flatMap(({ food, grams }): Part[] => {
+    let parts = meals.map((m) => (m[k] ?? []).flatMap(({ food, grams, v }): Part[] => {
       const f = foodOf(food);
-      return f ? [partOf(f, grams)] : [];
+      return f ? [partOf(v ? { ...f, v } : f, grams)] : [];
     }));
     if (goals) {
       /** `pairs` é a busca fina, só para o dia que vale: nas tentativas, a rápida basta. */

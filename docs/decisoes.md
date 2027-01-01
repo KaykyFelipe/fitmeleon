@@ -393,6 +393,10 @@
 | 01/01/2027 | Refazer a dieta traz outra dieta, completa e diferente, mesmo com as mesmas respostas, e fecha calorias, proteína, carboidrato e gordura do dia. | Cliente |
 | 01/01/2027 | Em Nova refeição, os símbolos aparecem inteiros e os botões ficam menores. | Cliente |
 | 01/01/2027 | Enquanto a dieta é montada, o Leon pega comida em todas as refeições, sem demorar no café da manhã, e recusa cada alimento na refeição em que ele apareceria. | Cliente |
+| 01/01/2027 | A foto da mandioca é dela cozida, e a das carnes é um bife grelhado. Mandioca frita e nhoque ganham foto própria. | Cliente |
+| 01/01/2027 | Ao adicionar uma refeição, o app pergunta se a pessoa quer reorganizar a dieta: as porções mudam para caber na meta, e a rotina é atualizada. | Cliente |
+| 01/01/2027 | Quando a pessoa passa da meta de calorias, o Leon avisa. | Cliente |
+| 01/01/2027 | Se a foto mostra só o pão, o app pergunta o que tem dentro. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

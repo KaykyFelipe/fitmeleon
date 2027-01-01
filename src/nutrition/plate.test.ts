@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { barcodeOf, failOf, rangeOf, toPlate } from './plate.ts';
+import { barcodeOf, failOf, insideOf, rangeOf, toPlate } from './plate.ts';
 
 test('a resposta da IA vira itens da tabela, e o que o app não conhece fica de fora', () => {
   const plate = toPlate({ foods: [{ food: 'arroz-branco', grams: 152, low: 120, high: 190 }, { food: 'do-futuro', grams: 80 }, { food: 'arroz-branco', grams: 139 }], doubts: [{ ask: 'Foi com azeite?', food: 'azeite', grams: 8 }], sure: 'alta', note: 'Confira o frango.' });
@@ -32,4 +32,23 @@ test('cada motivo do servidor vira um recado que a pessoa entende', () => {
   assert.equal(failOf('limite'), 'limite');
   assert.equal(failOf('fora-do-ar'), 'ocupada');
   assert.equal(failOf('sem-credito'), 'erro');
+});
+
+test('viu só o pão: pergunta o que tem dentro', () => {
+  const see = (foods: string[], doubts: [string, string, number][] = []) => toPlate({ foods: foods.map((food) => ({ food, grams: 50 })), doubts: doubts.map(([ask, food, grams]) => ({ ask, food, grams })) });
+  const none = new Set<never>();
+  const alone = insideOf(see(['pao-frances']), none)!;
+  assert.equal(alone.bread, 'um pão francês');
+  assert.deepEqual(alone.options.slice(0, 3).map((i) => i.food), ['mucarela', 'presunto', 'ovo-frito']);
+  assert.ok(alone.options.every((i) => i.grams > 0 && i.grams <= 60));
+  // A salada e o café do lado não contam como recheio; o ovo que apareceu, sim.
+  assert.ok(insideOf(see(['tapioca', 'alface', 'cafe']), none));
+  assert.equal(insideOf(see(['pao-frances', 'ovo-mexido']), none), null);
+  assert.equal(insideOf(see(['arroz-branco', 'frango-grelhado']), none), null);
+  // O palpite da IA vem primeiro e não vira outra pergunta; o açúcar do café continua.
+  const hint = insideOf(see(['pao-frances'], [['Tem requeijão?', 'requeijao', 25], ['O café tem açúcar?', 'acucar', 10]]), none)!;
+  assert.deepEqual([hint.options[0]!.food, hint.covers.map((d) => d.ask)], ['requeijao', ['Tem requeijão?']]);
+  // Quem não toma leite não vê queijo.
+  const safe = insideOf(see(['pao-frances']), new Set(['leite', 'ovo'] as const))!;
+  assert.ok(!safe.options.some((i) => ['mucarela', 'requeijao', 'manteiga', 'ovo-frito'].includes(i.food)));
 });

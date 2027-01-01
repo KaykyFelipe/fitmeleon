@@ -27,11 +27,13 @@ import { DayCards } from '@/components/training/day-cards';
 import { Light } from '@/components/training/light';
 import type { Cue } from '@/leon/engine';
 import { useAuth } from '@/lib/auth';
+import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useClock } from '@/lib/now';
-import { eatenSum, EMPTY_DAY, isBlank, leonSays, MAX_MEALS, type Meal, type Option } from '@/nutrition/diet';
+import { eatenSum, EMPTY_DAY, isBlank, leonSays, MAX_MEALS, overBy, type Meal, type Option } from '@/nutrition/diet';
 import { eat, uneat, useDiary, useDiet } from '@/nutrition/diet-store';
+import { sumOf } from '@/nutrition/foods';
 import { useParty } from '@/nutrition/talk-store';
 import { useMyActivities } from '@/profile/data';
 import { usePlan } from '@/profile/plan';
@@ -46,6 +48,9 @@ const NONE = new Set<never>();
 
 /** O que ele faz quando a frase muda. */
 const HAPPY: Cue[] = [{ do: 'look', x: 0.5, y: -0.1 }, { do: 'face', at: 0.25, face: 'happy' }, { do: 'hop', at: 0.35, power: 0.45 }, { do: 'face', at: 2.2, face: 'calm' }, { do: 'look', at: 2.3, x: 0.6, y: 0.4 }];
+
+/** Passou da meta: ele arregala os olhos, e pronto. */
+const OVER: Cue[] = [{ do: 'look', x: 0.5, y: -0.1 }, { do: 'face', at: 0.25, face: 'wow' }, { do: 'face', at: 1.8, face: 'calm' }, { do: 'look', at: 1.9, x: 0.6, y: 0.4 }];
 
 export default function DietaScreen() {
   const { colors, modalities } = useTheme();
@@ -113,7 +118,9 @@ export default function DietaScreen() {
   const ate = (meal: Meal, option: Option) => {
     haptic.success();
     eat(uid, day, meal.id, { name: meal.name, items: option.items, option: option.id });
-    notify(`${meal.name}: anotado`, { color, action: undo(meal.id) });
+    // Quem rolou a tela não vê o Leon lá em cima: o aviso vem junto, só na refeição em que passou.
+    const over = plan && !overBy(today, goals) ? overBy({ ...today, eaten: { ...today.eaten, [meal.id]: { name: meal.name, items: option.items, v: sumOf(option.items), at: 0 } } }, goals) : 0;
+    notify(over ? `Passou ${formatNumber(over)} kcal da meta` : `${meal.name}: anotado`, { color, action: undo(meal.id) });
   };
   const check = (meal: Meal) => {
     if (diary.status === 'loading') return;
@@ -146,7 +153,7 @@ export default function DietaScreen() {
             {plan && (
               <>
                 <View ref={leon} collapsable={false} style={[styles.leon, { left: FIRST_DISC * width - (LEON * 1.7) / 2 }]} aria-hidden>
-              {!inviting && <LeonMini size={LEON} mood={says} cues={HAPPY} />}
+              {!inviting && <LeonMini size={LEON} mood={says} cues={overBy(today, goals) ? OVER : HAPPY} />}
               {!inviting && says !== '' && (
                 <Animated.Text key={says} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.says} numberOfLines={1} maxFontSizeMultiplier={1.1}>
                   {says}
