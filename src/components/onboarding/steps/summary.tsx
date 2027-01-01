@@ -106,7 +106,7 @@ export function PlansStep() {
   const [needs] = useState(() => needsFromAnswers(answers, today));
   const tints = { plus: modalities.run.color, pro: modalities.meal.color };
   const tint = tints[plan];
-  const gives = planHighlights(plan, { meals: answers.meals.length, days: answers.days.length, kcal: needs?.kcal });
+  const gives = planHighlights(plan, { meals: answers.routine.length, days: answers.days.length, kcal: needs?.kcal });
   const [all, setAll] = useState(false);
   const pick = (to: PaidPlan) => {
     if (to === plan) return;
@@ -152,7 +152,7 @@ export function PlansStep() {
         <Pressable style={styles.all} onPress={() => setAll(true)} accessibilityRole="button">
           <Text style={[styles.allText, { color: tint }]}>Ver todas as vantagens</Text>
         </Pressable>
-        {all && <PlanSheet first={plan} meals={answers.meals.length} kcal={needs?.kcal} onClose={() => setAll(false)} />}
+        {all && <PlanSheet first={plan} meals={answers.routine.length} kcal={needs?.kcal} onClose={() => setAll(false)} />}
       </View>
     </Step>
   );

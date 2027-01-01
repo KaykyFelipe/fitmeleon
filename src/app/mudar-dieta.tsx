@@ -119,7 +119,7 @@ export default function MudarDietaScreen() {
             {why && why !== 'ajuda' && why !== 'fora' && chips.length > 0 && <TextButton label="Mudar com as refeições prontas" onPress={plainly} />}
           </>
         )}
-        {phase.at === 'working' && <Text style={[styles.says, { color }]}>{progressOf(parts)}</Text>}
+        {phase.at === 'working' && <Text style={[styles.says, { color }]}>{progressOf(parts, diet?.meals ?? [])}</Text>}
         {phase.at === 'new' && diet && <News before={diet} after={phase.diet} note={phase.note} reduce={reduce} color={color} />}
       </ScrollView>
       <View style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>

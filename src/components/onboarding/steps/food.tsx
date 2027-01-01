@@ -1,25 +1,19 @@
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
+import { RoutineList } from '@/components/diet/routine-list';
+import { moved } from '@/nutrition/routine';
 import { toggle } from '@/onboarding/flow';
-import { ALLERGIES, DIET_STYLES, MEALS, RESTRICTIONS } from '@/onboarding/options';
+import { ALLERGIES, DIET_STYLES, RESTRICTIONS } from '@/onboarding/options';
 import { fonts, themed, useTheme } from '@/theme';
 import { Chip, ChipRow } from '../controls';
 import { Reveal } from '../reveal';
 import { Step, useStep } from '../step';
 
 export function MealsStep() {
-  const styles = useStyles();
   const { answers, set, color } = useStep();
-  const count = answers.meals.length;
   return (
-    <Step eyebrow="Num dia comum" title="Quais refeições você faz?" cta={count === 0 ? 'Continuar' : count === 1 ? '1 refeição por dia' : `${count} refeições por dia`}>
-      <View style={styles.wrap}>
-        {MEALS.map((m, i) => (
-          <Reveal key={m.value} index={i + 2} pop>
-            <Chip label={m.label} icon={m.icon} color={color} selected={answers.meals.includes(m.value)} onPress={() => set({ meals: toggle(answers.meals, m.value) })} />
-          </Reveal>
-        ))}
-      </View>
+    <Step eyebrow="Que horas você come?" title="Fale sobre a sua rotina" cta="Continuar">
+      <RoutineList value={answers.routine} color={color} onMove={(move) => set({ routine: moved(answers.routine, move) })} />
     </Step>
   );
 }
@@ -63,6 +57,5 @@ export function DietStep() {
 }
 
 const useStyles = themed(({ colors }) => ({
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
   label: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.textSecondary, textAlign: 'center', marginBottom: 10 },
 }));

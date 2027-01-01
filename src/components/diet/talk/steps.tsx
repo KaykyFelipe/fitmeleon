@@ -7,16 +7,15 @@ import { Chip, ChipRow } from '@/components/onboarding/controls';
 import { Reveal } from '@/components/onboarding/reveal';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
-import type { Meal, MealKind, Wishes } from '@/nutrition/diet';
+import type { Wishes } from '@/nutrition/diet';
 import { foodOf } from '@/nutrition/foods';
 import { ANYTHING, likesFor, nosFor, type Eats, type StepId } from '@/nutrition/talk';
 import { fonts, themed, useTheme } from '@/theme';
 import { FoodArt } from '../art';
-import { ALL_KINDS, MealTiles } from '../meal-tiles';
 import type { From } from './plate';
 
 export const QUESTIONS: Record<StepId, string> = {
-  meals: 'Quais refeições você faz?', likes: 'O que não pode faltar?', no: 'E o que você não come?', shrimp: 'E camarão, pode?', fruit: 'Gosta de fruta?', sweet: 'E um chocolatinho?', day: 'Como é o seu dia?', more: 'Quer pedir mais alguma coisa?',
+  likes: 'O que não pode faltar?', no: 'E o que você não come?', shrimp: 'E camarão, pode?', fruit: 'Gosta de fruta?', sweet: 'E um chocolatinho?', day: 'Como é o seu dia?', more: 'Quer pedir mais alguma coisa?',
 };
 export const artOfFood = (id: string) => foodOf(id)?.art ?? 'prato';
 /** O recorte que voa para o prato, ou que o Leon come, em cada escolha. */
@@ -24,24 +23,16 @@ export const NO_ART: Record<string, string> = { peixe: 'tilapia', figado: 'figad
 
 type Props = {
   step: StepId; wishes: Wishes; who: Eats; color: string;
-  /** As refeições da conversa, que a primeira pergunta liga e desliga. */
-  meals: Meal[]; onMeal: (kind: MealKind) => void;
   /** `food` voa para o prato; `bite` é o que o Leon come. */
   onPick: (patch: Partial<Wishes>, more?: { food?: { id: string; food: string; off?: boolean }; bite?: string; from?: From; next?: boolean }) => void;
 };
 
 /** As respostas de toque de cada pergunta. */
-export function Answers({ step, wishes: w, who, color, meals, onMeal, onPick }: Props) {
+export function Answers({ step, wishes: w, who, color, onPick }: Props) {
   const { colors } = useTheme();
   const styles = useStyles();
   const { height, width } = useWindowDimensions();
   const small = height < 740;
-  if (step === 'meals')
-    return (
-      <Reveal index={2}>
-        <MealTiles multiple options={ALL_KINDS} on={who.kinds} note={(kind) => meals.find((m) => m.kind === kind)?.time} color={color} onPress={onMeal} />
-      </Reveal>
-    );
   if (step === 'likes') {
     const size = small ? 62 : 80;
     return (

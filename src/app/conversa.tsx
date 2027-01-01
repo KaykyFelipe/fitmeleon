@@ -24,7 +24,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { isBlank, type Diet, type Wishes } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
-import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, answeredFor, orderFor, progressOf, promisesOf, readyDiet, routineOf, shareOf, stepsOf, toggled, type DietFail, type Part, type StepId } from '@/nutrition/talk';
+import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, answeredFor, orderFor, progressOf, promisesOf, readyDiet, routineOf, shareOf, stepsOf, type DietFail, type Part, type StepId } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, celebrate, usePass, type Pass } from '@/nutrition/talk-store';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
@@ -87,11 +87,10 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   const typing = useKeyboardOpen();
   const { width, height } = useWindowDimensions();
   const { act, root } = useLeon();
-  // As refeições da conversa, com os nomes e os horários dela. Uma que ela apagou, mas está no cadastro, volta ligada: a primeira pergunta decide.
-  const [meals, setMeals] = useState(() => routineOf(diet?.meals ?? [], who.kinds));
+  const [meals] = useState(() => routineOf(diet?.meals ?? [], who.routine));
   const [w, setW] = useState<Wishes>(() => diet?.wishes ?? NO_WISHES);
   const [bits, setBits] = useState(() => bitsOf(w, who));
-  const [step, setStep] = useState<StepId>('meals');
+  const [step, setStep] = useState<StepId>('likes');
   const [way, setWay] = useState<1 | -1>(1);
   const [phase, setPhase] = useState<Phase>(() => (pass.diets === 0 ? { at: 'fail', why: 'limite' } : { at: 'ask' }));
   const [parts, setParts] = useState<Part[]>([]);
@@ -279,7 +278,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
       {asking ? (
         <DirectionContext.Provider value={way}>
           <View style={styles.skip}>
-            {step !== 'more' && step !== 'meals' && (
+            {step !== 'more' && (
               <Pressable style={styles.skipTouch} onPress={() => next()} accessibilityRole="button">
                 <Text style={styles.skipText}>Pular</Text>
               </Pressable>
@@ -291,10 +290,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
                 {QUESTIONS[step]}
               </Text>
             </Reveal>
-            <Answers step={step} wishes={w} who={eats} color={color} meals={meals} onPick={pick} onMeal={(kind) => {
-              haptic.select();
-              setMeals(toggled(meals, kind, diet?.meals ?? []));
-            }} />
+            <Answers step={step} wishes={w} who={eats} color={color} onPick={pick} />
           </ScrollView>
           {bitten && !reduce && <Bite key={bitten.key} art={artOfFood(NO_ART[bitten.id]!)} from={{ x: width / 2, y: insets.top + BITE_AT }} to={mouth} onDone={() => setBitten(null)} />}
           <View onLayout={(e) => last && setFoot(e.nativeEvent.layout.height)} style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>
@@ -325,7 +321,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
       ) : (
         <View style={styles.flex} pointerEvents="none">
           <Animated.Text key={`${phase.at} ${parts.length}`} entering={reduce ? undefined : FadeIn.duration(TIME.swap).delay(300)} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)} style={[styles.says, { color, top: center.y - center.radius - insets.top - 68 - 62 }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
-            {phase.at === 'served' ? phase.note || 'prontinho!' : progressOf(parts)}
+            {phase.at === 'served' ? phase.note || 'prontinho!' : progressOf(parts, meals)}
           </Animated.Text>
           <View style={[styles.promises, { top: center.y + center.radius - insets.top - 68 + 34 }]}>
             {promises.map((p, i) => {

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { missingKinds, namedMeal, timeFor, anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
+import { anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
+import { routineFrom } from './routine.ts';
 import { allowed, avoidOf, foodOf, sumOf } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
 
@@ -179,23 +180,12 @@ test('o Leon fala do que falta no dia, em poucas palavras', () => {
 });
 
 test('sem plano, as refeições do cadastro vêm em branco e nada é escolhido pela pessoa', () => {
-  const diet = blankDiet(['jantar', 'cafe', 'cafe']);
+  const diet = blankDiet(routineFrom(['jantar', 'cafe', 'cafe']));
   assert.deepEqual(diet.meals.map((m) => [m.kind, m.options.length, m.options[0]!.items.length]), [['cafe', 1, 0], ['jantar', 1, 0]]);
   assert.ok(diet.meals.every(isBlank));
-  assert.equal(blankDiet([]).meals.length, 3);
   // Assinou depois: o Leon se oferece para montar, e a dieta entra nas mesmas refeições.
   assert.equal(leonSays(diet.meals, EMPTY_DAY, null, null, 9, true), 'quer que eu monte?');
   const made = rebuild(diet, ['cafe', 'jantar'], null, new Set(), []);
   assert.deepEqual(made.meals.map((m) => m.id), diet.meals.map((m) => m.id));
   assert.ok(made.meals.every((m) => !isBlank(m)));
-});
-
-test('refeição nova: só o que falta, sem nome para escrever, a não ser em "Outra"', () => {
-  const { meals } = blankDiet(['cafe', 'almoco', 'lanche']);
-  assert.deepEqual(missingKinds(meals), ['lanche', 'pre_treino', 'pos_treino', 'jantar', 'ceia', 'outra']);
-  assert.deepEqual(namedMeal('jantar', 'sobrou do campo', '20:00', meals), { kind: 'jantar', name: 'Jantar' });
-  assert.equal(timeFor('lanche', meals), '10:00');
-  assert.equal(namedMeal('lanche', '', '10:00', meals).name, 'Lanche da manhã');
-  assert.equal(namedMeal('lanche', '', '16:00', []).name, 'Lanche');
-  assert.deepEqual(namedMeal('outra', ' Marmita ', '13:00', meals), { kind: 'almoco', name: 'Marmita' });
 });

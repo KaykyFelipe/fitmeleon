@@ -372,8 +372,9 @@
 | 01/01/2027 | A conversa da dieta e a foto do prato não pedem autorização nem dizem para onde vão os dados: vale o aceite da Política de Privacidade. A chave da foto sai de Configurações. | Cliente |
 | 01/01/2027 | A Política ganha o texto da dieta pela IA e da foto, e todos aceitam de novo ao abrir o app. | Cliente aprovou o texto; falta o advogado olhar o aceite das alergias, que são dado sensível |
 | 01/01/2027 | A regra do banco só aceita pedidos à IA de quem aceitou a Política de 01/01/2027 ou mais nova. Nome, e-mail, peso, altura e idade não vão. | Proposta do desenvolvimento |
-| 01/01/2027 | A conversa com o Leon começa perguntando quais refeições a pessoa faz. A refeição do cadastro que foi apagada volta marcada, e o chocolate depois da janta só some para quem não janta. | Cliente pediu que siga a rotina; a pergunta é proposta do desenvolvimento |
-| 01/01/2027 | Nova refeição em fichas, só com o que falta no dia. O nome só é pedido em Outra. | Cliente pediu para refazer |
+| 01/01/2027 | As refeições e os horários são perguntados no cadastro, em "Fale sobre a sua rotina", e não na conversa com o Leon. Já vêm as cinco comuns, para editar, excluir ou adicionar. Ficam salvas e servem para a dieta e a IA. | Cliente; mudar depois em Meus dados é proposta do desenvolvimento |
+| 01/01/2027 | A refeição que a pessoa apagou da dieta volta quando ela monta outra vez. Só some de vez se sair da rotina. | Cliente |
+| 01/01/2027 | Nova refeição em fichas, só com o que falta no dia. No lugar do botão Outra, um texto discreto: Dar outro nome. | Cliente pediu para refazer e não gostou do botão |
 | 01/01/2027 | Tocar na foto do alimento abre ela na tela inteira. As fotos grandes vão dentro do app, cerca de 21 MB a mais, para não buscar nada na internet. | Cliente; guardar no app é proposta do desenvolvimento |
 | 01/01/2027 | A dieta pela IA avisa que o pedido chegou e mostra cada refeição pronta. Cancelar interrompe o pedido, e o esforço de fábrica passa a Baixo, mais rápido e barato. | Correção: a tela ficava carregando sem fim |
 
