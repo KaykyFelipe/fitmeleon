@@ -2,6 +2,7 @@
 
 import type { Asked } from '@/lib/steps/types';
 import { formatNumber } from '../lib/format.ts';
+import { routineFrom, USUAL_ROUTINE, type Planned } from '../nutrition/routine.ts';
 import { usernameProblem } from '../profile/username.ts';
 
 export type Sex = 'masculino' | 'feminino' | 'outro' | 'nao_dizer';
@@ -40,7 +41,8 @@ export type Answers = {
   minutes: number;
   place: string | null;
   activity: string | null;
-  meals: string[];
+  /** As refeições do dia, com o horário de cada uma. */
+  routine: Planned[];
   dietStyle: string;
   restrictions: string[];
   allergies: string[];
@@ -71,7 +73,7 @@ export const EMPTY_ANSWERS: Answers = {
   minutes: 60,
   place: null,
   activity: null,
-  meals: ['cafe', 'almoco', 'jantar'],
+  routine: USUAL_ROUTINE,
   dietStyle: 'flexivel',
   restrictions: [],
   allergies: [],
@@ -155,8 +157,8 @@ export function durationText(minutes: number): string {
 }
 
 /** Respostas guardadas no aparelho, talvez por uma versão antiga do app: completa os campos novos e acerta o tempo, que antes podia ser 45. */
-export function restore(saved: Partial<Answers>): Answers {
-  const answers = { ...EMPTY_ANSWERS, ...saved };
+export function restore({ meals, ...saved }: Partial<Answers> & { meals?: string[] }): Answers {
+  const answers = { ...EMPTY_ANSWERS, ...(meals && { routine: routineFrom(meals) }), ...saved };
   return { ...answers, minutes: DURATIONS[durationIndex(answers.minutes)] ?? EMPTY_ANSWERS.minutes };
 }
 
@@ -239,7 +241,6 @@ export function canContinue(step: StepId, a: Answers, today: Date): boolean {
     case 'rotina': return a.days.length > 0;
     case 'local': return a.place !== null;
     case 'dia-a-dia': return a.activity !== null;
-    case 'refeicoes': return a.meals.length > 0;
     default: return true;
   }
 }
@@ -262,7 +263,9 @@ export function answersToSave(a: Answers) {
     minutes: a.minutes,
     place: a.place,
     activity: a.activity,
-    meals: a.meals,
+    routine: a.routine,
+    // Só os tipos: é o que as versões antigas do app leem.
+    meals: [...new Set(a.routine.map((m) => m.kind))],
     dietStyle: a.dietStyle,
     restrictions: a.restrictions,
     notifications: a.notifications,

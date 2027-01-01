@@ -11,7 +11,7 @@ import sys,os,io,json,time,re,unicodedata,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageOps
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,AQUI); import fotos as F
-SAIDA=f'{F.RAIZ}/assets/food/marcas'; LADO=216
+SAIDA=f'{F.RAIZ}/assets/food/marcas'; LADO=216; GRANDE=400
 OVAL=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 def lista(): return json.load(open(f'{AQUI}/marcas.json'))
 def nome(par): return re.sub(r'[^a-z0-9]+','-',''.join(c for c in unicodedata.normalize('NFD',par.lower()) if unicodedata.category(c)!='Mn')).strip('-')
@@ -74,7 +74,7 @@ def recortar(isnet,birefnet):
 def claro(im,a):
     # foto de cozinha costuma sair escura: a parte mais clara da embalagem sobe até perto do branco
     x=np.asarray(im).astype(np.float32); t=np.percentile(x[a>150].max(1),97); return Image.fromarray(np.clip(x*min(1.4,max(1,238/max(t,1))),0,255).astype(np.uint8))
-def adesivo(par,x):
+def adesivo(par,x,grande=False):
     c=x['codigo']; im=Image.open(f'marcas/fotos/{c}.jpg').convert('RGB')
     if x['corte']=='cantos': im,a=cantos(im,x['cantos']); m=Image.fromarray(a)
     else: m=Image.open(f'marcas/recortes/{c}.png').convert('L')
@@ -82,12 +82,15 @@ def adesivo(par,x):
     g=x['gira'] if 'gira' in x else 0 if x.get('quadro') or x['corte']=='cantos' else giro(np.asarray(m))
     if g: im=im.rotate(g,expand=True,resample=Image.BICUBIC); m=m.rotate(g,expand=True,resample=Image.BICUBIC)
     if x.get('espelha'): im=ImageOps.mirror(im); m=ImageOps.mirror(m)
-    a=F.limpa(np.asarray(m).copy()); F.cola(f'marcas/{nome(par)}',claro(im,a),a,LADO,q=76)
+    a=F.limpa(np.asarray(m).copy()); F.cola(f"marcas/{'g/' if grande else ''}{nome(par)}",claro(im,a),a,GRANDE if grande else LADO,q=74 if grande else 76)
 def montar(tudo=''):
     os.makedirs(SAIDA,exist_ok=True); L=lista(); certos={f'{nome(p)}.webp' for p in L}; assert len(certos)==len(L)
-    for f in set(os.listdir(SAIDA))-certos: os.remove(f'{SAIDA}/{f}')
+    os.makedirs(f'{SAIDA}/g',exist_ok=True)
+    for d in (SAIDA,f'{SAIDA}/g'):
+        for f in set(os.listdir(d))-certos-{'g'}: os.remove(f'{d}/{f}')
     with ProcessPoolExecutor(3) as e:
-        for f in [e.submit(adesivo,p,x) for p,x in L.items() if tudo or not os.path.exists(f'{SAIDA}/{nome(p)}.webp')]: f.result()
+        for f in [e.submit(adesivo,p,x,g) for p,x in L.items() for g in (False,True) if tudo or not os.path.exists(f"{SAIDA}/{'g/' if g else ''}{nome(p)}.webp")]: f.result()
+    F.grandes()
     with open(f'{F.RAIZ}/src/nutrition/brand-art.ts','w') as f:
         f.write('/** Gerado por ferramentas/alimentos/fotos/marcas.py. Não editar à mão. "alimento|marca" e a embalagem dela. Fotos do Open Food Facts (CC BY-SA 3.0). */\nexport const BRAND_ART: Record<string, number> = {\n'+''.join(f"  {json.dumps(p,ensure_ascii=False)}: require('../../assets/food/marcas/{nome(p)}.webp'),\n" for p in sorted(L))+'};\n')
 if __name__=='__main__': {'baixar':baixar,'recortar':recortar,'montar':montar}[sys.argv[1]](*sys.argv[2:])

@@ -14,11 +14,11 @@ import { useReduceMotion } from '@/lib/motion';
 import { fonts, GLIDE, SHUT, themed, TIME, useTheme } from '@/theme';
 
 /** Quanto de cada pasta de trás aparece: o nome inteiro, com a contagem ao lado, antes da orelha da pasta da frente. */
-const STEP = 56;
+export const STEP = 56;
 export const FRONT = 142;
-const BACK = 110;
+export const BACK = 110;
 /** Lugar da orelha. Só a última da pilha, que não tem ninguém atrás, usa a esquerda, embaixo de onde fica o nome. */
-const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
+export const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
 /** As outras começam a cair, e a ficha já abre por cima da escolhida. */
 const LEAVE_MS = 130;
 /** A que foi concluída desce, some e reaparece lá atrás. */

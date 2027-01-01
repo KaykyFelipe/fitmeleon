@@ -5,8 +5,9 @@ import { test } from 'node:test';
 import { orderOf } from '../../ponte/dieta.ts';
 import { LEGAL_VERSION } from '../legal/documents.ts';
 import { blankDiet, isBlank, type Diet, type Wishes } from './diet.ts';
+import { routineFrom } from './routine.ts';
 import { avoidOf, foodOf, OWN, sumOf } from './foods.ts';
-import { answered, answerOf, dietChanged, dietFrom, failOf, heard, leonLine, likesFor, lostOf, newsOf, nosFor, NO_WISHES, orderFor, promisesOf, readyDiet, shareOf, stepsOf, suits, type Eats } from './talk.ts';
+import { answered, answerOf, dietChanged, dietFrom, failOf, heard, answeredFor, leonLine, likesFor, partsOf, passing, lostOf, newsOf, nosFor, NO_WISHES, orderFor, readyDiet, refusals, shareOf, stepsOf, suits, type Eats } from './talk.ts';
 
 const NONE = new Set<never>();
 const WHO: Eats = { kinds: ['cafe', 'almoco', 'jantar'], goals: { kcal: 2000, proteinG: 120, carbsG: 240, fatG: 60 }, avoid: NONE };
@@ -20,7 +21,7 @@ const ANSWER = JSON.stringify({
   ],
   gone: [], never: ['beterraba'], note: 'anotado!',
 });
-const MEALS = blankDiet(WHO.kinds).meals;
+const MEALS = blankDiet(routineFrom(WHO.kinds)).meals;
 
 test('as perguntas acompanham as respostas', () => {
   assert.deepEqual(stepsOf(NO_WISHES, WHO), ['likes', 'no', 'fruit', 'sweet', 'day', 'more']);
@@ -62,7 +63,7 @@ test('só avança com alguma resposta', () => {
 test('o pedido leva só metas, refeições e gostos, e o servidor entende', () => {
   const w = wish({ likes: ['frango', 'arroz'], no: ['peixe', 'cebola'], fruit: 'almoco', sweet: 'jantar', day: 'marmita', cheap: true, said: { more: 'quero cuscuz no café' } });
   const text = orderFor(w, WHO, MEALS);
-  assert.deepEqual(Object.keys(JSON.parse(text)).sort(), ['avoid', 'fruit', 'goals', 'meals', 'mode', 'never', 'sweet', 'typed', 'wishes']);
+  assert.deepEqual(Object.keys(JSON.parse(text)).sort(), ['avoid', 'fruit', 'goals', 'live', 'meals', 'mode', 'never', 'sweet', 'typed', 'wishes']);
   assert.deepEqual(Object.keys(JSON.parse(text).meals[0]).sort(), ['kind', 'time']);
   const o = orderOf(text)!;
   assert.deepEqual([o.mode, o.goals, o.avoid, o.never, o.fruit, o.sweet], ['montar', { kcal: 2000, p: 120, c: 240, f: 60 }, ['peixe'], ['cebola'], 'almoco', 'jantar']);
@@ -83,11 +84,12 @@ test('a resposta vira a dieta dela, nas refeições que ela já tinha', () => {
   for (const bad of ['', 'oi', '{}', '{"meals":[]}']) assert.equal(answerOf(bad) && dietFrom(answerOf(bad)!, NO_WISHES, WHO, MEALS), null);
 });
 
-test('os certos da lista só aparecem no que a dieta cumpre', () => {
-  const w = wish({ likes: ['frango', 'arroz'], no: ['peixe'], fruit: 'almoco', sweet: 'jantar' });
-  const d = dietFrom(answerOf(ANSWER)!, w, WHO, MEALS)!;
-  assert.deepEqual(promisesOf(w, WHO).map((x) => [x.text, x.kept(d)]), [['Frango e arroz', true], ['Sem peixe', true], ['Fruta depois do almoço', true], ['Chocolate depois da janta', true], ['2.000 kcal por dia', true]]);
-  assert.deepEqual(promisesOf(wish({ fruit: 'nao', likes: ['tofu'] }), WHO).slice(0, 2).map((x) => x.kept(d)), [false, false]);
+test('enquanto a IA monta, só passa o que ela come', () => {
+  const w = wish({ no: ['peixe', 'cebola'], fruit: 'nao' });
+  const all = passing(readyDiet(NO_WISHES, WHO, MEALS), NONE, w, 'troca o feijão por batata');
+  assert.equal(all.length, MEALS.length);
+  assert.ok(all.every((foods) => foods.length > 0 && foods.every((id) => suits(foodOf(id)!, NONE, w) && !/feij|batata/.test(id))));
+  assert.deepEqual(refusals(w), [{ id: 'peixe', label: 'peixe' }, { id: 'cebola', label: 'cebola' }]);
 });
 
 test('mudar guarda o resto como estava', () => {
@@ -132,4 +134,15 @@ test('a pessoa nunca lê um motivo interno', () => {
 test('a Política de hoje passa na regra dos pedidos à IA', () => {
   const least = readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8').match(/textVersion >= '([\d-]+)'/)?.[1];
   assert.ok(least && LEGAL_VERSION >= least, `${LEGAL_VERSION} < ${least}`);
+});
+
+test('a resposta sobre uma refeição que ela não faz mais não vale', () => {
+  const w = answeredFor(wish({ sweet: 'jantar', fruit: 'almoco' }), ['cafe', 'almoco']);
+  assert.deepEqual([w.sweet, w.fruit], ['', 'almoco']);
+});
+
+test('as notícias do meio do caminho não são a resposta', () => {
+  const parts = partsOf('{"parts":[{"meal":"m1","kind":"cafe","foods":["cafe","nada"]},{"kind":"x"}]}')!;
+  assert.deepEqual(parts, [{ meal: 'm1', kind: 'cafe', foods: ['cafe'] }]);
+  for (const other of [ANSWER, '', 'oi']) assert.equal(partsOf(other), null);
 });

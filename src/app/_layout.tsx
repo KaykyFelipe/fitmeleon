@@ -73,6 +73,7 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="configuracoes" />
         <Stack.Screen name="senha" />
         <Stack.Screen name="meus-dados" />
+        <Stack.Screen name="rotina" />
         <Stack.Screen name="excluir-conta" />
         <Stack.Screen name="registrar-treino" />
         <Stack.Screen name="mais-esportes" />

@@ -238,7 +238,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Editar perfil:** só o que os outros veem e a Conta privada. A foto pequena fica no alto, com o nome e Trocar foto ao lado, e a cauda do camaleão desce dela ligando as linhas Nome, Usuário, Bio e Conta privada. Cada linha se edita ali mesmo, e Salvar fica no alto. Se o @ já tem dono, a linha avisa e mostra três livres. A bio cabe 300 letras e 8 linhas: o campo começa com três e cresce a cada Enter, empurrando o resto. No Perfil, a bio aparece com até três linhas e "ver mais".
 
-**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso) e Treino (objetivo, experiência e modalidades). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
+**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso), Treino (objetivo, experiência e modalidades) e Alimentação (a rotina de refeições). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
 **Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
 - **Preto, com o contorno dourado:** só os donos do aplicativo.
@@ -504,8 +504,8 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 
 | | Grátis | Plus, PRO e donos |
 |---|---|---|
-| Refeições | As que a pessoa disse no cadastro, **vazias**: ela monta | Vazias, com o convite **Montar com o Leon**: ele pergunta, e a IA monta duas opções para cada refeição |
-| Leon e as dicas | Não aparecem | Em pé no primeiro círculo; tocar nele muda a dieta |
+| Refeições | As da rotina, **vazias**: ela monta | Vazias, com o convite do Leon em cima de Minhas refeições: um campo de conversa de borda acesa, em que ele puxa assunto. Tocar abre a conversa, e a IA monta duas opções para cada refeição |
+| Leon e as dicas | Não aparecem | Com a dieta vazia, dentro do convite. Depois, em pé no primeiro círculo; tocar nele muda a dieta |
 | Dietas pela IA | Não | 4 novas por mês, e cinco mudanças para cada uma (20) |
 | Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
 | Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |
@@ -517,11 +517,13 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 1. **O que não pode faltar?** Nove comidas em foto. Quem não pode com uma vê outra no lugar.
 2. **E o que você não come?** O Leon come o que ela recusa. Recusou peixe, ele pergunta do camarão.
 3. **Gosta de fruta?** Depois do almoço, só no lanche ou não gosto.
-4. **E um chocolatinho?** Depois do almoço, depois da janta ou não precisa. Não aparece para quem não pode com leite.
+4. **E um chocolatinho?** Depois do almoço, depois da janta ou não precisa, conforme as refeições que ela faz. Não aparece para quem não pode com leite.
 5. **Como é o seu dia?** Marmita, na hora ou fora, e a chave Quero gastar pouco.
 6. **Quer pedir mais alguma coisa?** Só escrever, e o botão que monta.
 
-Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o certo se a dieta que chegou cumpre mesmo. O cadastro já tem objetivo, metas, refeições, restrições e alergias, e o Leon não pergunta de novo. As respostas ficam em `private/diet`, e refazer a conversa começa delas.
+**A espera** (`src/components/diet/talk/hunt.tsx`, aprovada em vídeo em 01/01/2027). O Leon fica em pé em uma pasta aberta, caça com a língua a comida que passa, pega a cor dela e joga na pasta. Cada pasta só fecha quando a IA termina aquela refeição: as comidas de verdade entram, as que só passaram saem, e a pasta vai para a fila de baixo. Por isso a animação serve para qualquer demora e mostra o andamento real. O que a pessoa disse que não come passa, e ele recusa ("cebola, não!"); com alergia ninguém brinca: ela não aparece. No fim, as pastas e o Leon pulam para os lugares deles na aba Dieta. Em **O que você quer mudar?** é a mesma cena, com uma pasta só. Com **Reduzir movimento**, nada voa: as pastas enchem e fecham paradas.
+
+O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tela diz que ele está fora do ar e oferece a dieta pronta. Cancelar ou pedir de novo interrompe o pedido anterior. O cadastro já tem objetivo, metas, refeições, restrições e alergias, e o Leon não pergunta de novo. Uma refeição apagada da dieta sem querer volta ao montar outra vez; a que saiu da rotina, não. As respostas ficam em `private/diet`, e refazer a conversa começa delas.
 
 **Como a IA monta** (`ponte/dieta.ts`): cada refeição tem as suas comidas. Café da manhã não leva arroz, feijão nem bife; almoço não leva pão, aveia nem iogurte; fruta no almoço, só se a pessoa pediu, e no jantar, nunca para completar calorias; lanche não é prato de almoço. Porções normais, repartidas pelo dia, sem repetir a mesma carne em tudo. Comida fora do lugar só entra se a pessoa pediu por escrito. **O servidor confere tudo antes de responder:** o que ela não pode nem chega à IA, e a resposta com alimento proibido, no lugar errado ou acima da porção máxima é corrigida. Se não der para aproveitar, a IA tenta mais uma vez, sabendo o que errou. No aparelho, as alergias são conferidas de novo e as porções são acertadas para a meta do dia (`src/nutrition/fit.ts`).
 
@@ -533,10 +535,12 @@ Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o ce
 
 **Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. A IA da dieta só recebe a lista do que a pessoa pode comer, e o app confere cada alimento de novo antes de mostrar.
 
+**A rotina** (`src/nutrition/routine.ts`). O cadastro pede **Fale sobre a sua rotina** e já traz café da manhã, lanche da manhã, almoço, lanche da tarde e jantar, com horário. Tocar em uma muda a hora e o nome, o X tira e **Adicionar refeição** põe outra, até 8. Fica salva, e a dieta e o Leon partem dela. Depois, muda em **Meus dados → Minha rotina**: a dieta acompanha na hora, com **Desfazer** ao excluir. Quem se cadastrou antes começa com os horários comuns das refeições que disse.
+
 **Refeição, opção e alimento**
 
-- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir.
-- A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas.
+- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir. **Nova refeição** mostra em fichas só o que falta no dia, e a hora. **Dar outro nome** troca as fichas por um campo de escrever.
+- A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas. Tocar na foto do alimento abre ela grande; tocar de novo fecha.
 - **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
 - Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
 
@@ -839,7 +843,7 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
 | `usernames/{nome}` | de quem é o @ (`uid`) e desde quando. O id é o próprio @, e por isso não há dois iguais | qualquer um, um de cada vez, para o cadastro saber se está livre | o dono, junto com o perfil |
-| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
+| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições com o horário, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |

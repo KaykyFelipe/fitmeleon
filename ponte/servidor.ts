@@ -4,10 +4,10 @@ import { readFile } from 'node:fs/promises';
 import Anthropic from '@anthropic-ai/sdk';
 import { Bytes, collection, deleteDoc, doc, getDocFromServer, onSnapshot, serverTimestamp, setDoc, type DocumentData } from 'firebase/firestore';
 
-import { ask, failOf, findModels, keyOf, worstOf, type Ask, type Found, type Reply } from './claude.ts';
+import { ask, brokenCost, failOf, findModels, keyOf, worstOf, type Ask, type Found, type Live, type Reply } from './claude.ts';
 import { BEAT_MS } from './cli.ts';
 import { enter, stop } from './conta.ts';
-import { askText, DIET_MS, DIET_SCHEMA, DIET_SYSTEM, DIET_TOKENS, dietOf, orderOf, RETRY_MS, type Checked } from './dieta.ts';
+import { askText, DIET_MS, DIET_SCHEMA, DIET_SYSTEM, DIET_TOKENS, dietOf, orderOf, partsOf, RETRY_MS, WORK_MS, type Checked } from './dieta.ts';
 import { aiStateOf, ANSWER_MAX, CHANGES_EACH, JOBS, monthOf, MOST, PROMPT_MAX, settingsOf, TEST_MS, type AiState, type Fail, type Job, type KeyState, type Settings } from './ia.ts';
 import { plainText, TALK_SCHEMA, TALK_SYSTEM, talkOf } from './guarda.ts';
 import { isJpeg, PLATE_MS, plateOf, PROMPT, SCHEMA, SYSTEM as PLATE_SYSTEM } from './prato.ts';
@@ -51,8 +51,9 @@ async function main() {
   }
 
   /** O teto vale antes de gastar: o pior caso é reservado no banco e, com a resposta, vira o custo de verdade. */
-  async function pay(a: Ask): Promise<Reply> {
+  async function pay(a: Ask, live: Live = {}): Promise<Reply> {
     const worst = worstOf(a);
+    const from = Date.now();
     if (today().spent + worst > (settings?.cap ?? 0) * 1_000_000) return { cost: 0, fail: 'teto' };
     const { month } = state;
     const add = (v: number, calls: number) => {
@@ -62,13 +63,13 @@ async function main() {
     await save();
     let reply: Reply;
     try {
-      reply = await ask(client!, a);
+      reply = await ask(client!, a, live);
     } catch (e) {
       const fail = failOf(e);
       console.error('Pedido sem resposta:', fail, e instanceof Anthropic.APIError ? `${e.status ?? ''} ${e.type ?? ''} ${e.requestID ?? ''}` : '');
       if (fail === 'recusada') setKey('recusada');
       // Quem desistiu de esperar não sabe se foi cobrado: conta o pior caso.
-      reply = { cost: e instanceof Anthropic.APIConnectionTimeoutError ? worst : 0, fail };
+      reply = { cost: e instanceof Anthropic.APIUserAbortError ? Math.min(worst, brokenCost(a, Date.now() - from)) : e instanceof Anthropic.APIConnectionTimeoutError ? worst : 0, fail };
     }
     add(reply.cost - worst, 0);
     await save();
@@ -108,7 +109,7 @@ async function main() {
    * Uma foto do prato. As regras do banco já conferiram o plano e a autorização; aqui entram o limite do mês e a foto em si. Só conta a foto
    * que voltou com comida: erro, foto sem comida e desistência não gastam. `waiting` diz se a pessoa ainda espera por esta.
    */
-  async function plate(who: string, asked: DocumentData, waiting: () => boolean) {
+  async function plate(who: string, asked: DocumentData, waiting: () => boolean, signal: AbortSignal) {
     const reply = (more: object) => setDoc(doc(db, 'plateAnswers', who), { id: asked.id, foods: [], doubts: [], note: '', sure: '', fail: '', ...more, at: serverTimestamp() });
     const { model: family, effort } = settings!.photo;
     const limit = asked.plan === 'owner' ? MOST.photos : asked.plan === 'pro' ? settings!.photosPro : settings!.photosPlus;
@@ -122,7 +123,8 @@ async function main() {
     const fail = down(family);
     if (fail) return reply({ fail });
     if (missesOf(who) >= MOST_MISSES) return reply({ fail: 'cheia' });
-    const said = await pay({ model: { id: models[family]!.id, family }, effort, system: PLATE_SYSTEM, prompt: PROMPT, maxTokens: MAX_TOKENS, image: Buffer.from(image).toString('base64'), schema: SCHEMA });
+    const said = await pay({ model: { id: models[family]!.id, family }, effort, system: PLATE_SYSTEM, prompt: PROMPT, maxTokens: MAX_TOKENS, image: Buffer.from(image).toString('base64'), schema: SCHEMA }, { signal });
+    if (signal.aborted) return void miss(who);
     const seen = 'text' in said ? plateOf(said.text) : null;
     if (!seen) return reply({ fail: 'fail' in said ? said.fail : 'erro' });
     // Quem desistiu não recebe a resposta, e por isso também não gasta a foto.
@@ -137,11 +139,14 @@ async function main() {
 
   /**
    * Uma dieta nova ou uma mudança na que ela tem. As regras do banco já conferiram o plano e a autorização. A resposta passa por dieta.ts: se
-   * não servir, a IA tenta mais uma vez sabendo o que errou. Só conta no mês o que chegou à pessoa.
+   * não servir, a IA tenta mais uma vez sabendo o que errou. Só conta no mês o que chegou à pessoa. Cada refeição pronta já vai para a tela.
    */
-  async function diet(who: string, asked: DocumentData, waiting: () => boolean) {
+  async function diet(who: string, asked: DocumentData, waiting: () => boolean, signal: AbortSignal) {
     const from = Date.now();
-    const reply = (more: object) => setDoc(doc(db, 'dietAnswers', who), { id: asked.id, answer: '', fail: '', ...more, at: serverTimestamp() });
+    const reply = (more: { answer?: string; fail?: string }) => {
+      console.log(`Dieta: ${more.fail ? `sem resposta (${more.fail})` : 'pronta'} em ${Math.round((Date.now() - from) / 1000)} s`);
+      return answerDiet(who, asked, more);
+    };
     const order = orderOf(asked.order);
     if (!order) return reply({ fail: 'erro' });
     const { model: family, effort } = settings!.diet;
@@ -159,8 +164,16 @@ async function main() {
     let best: (Checked & { about: 'dieta' }) | null = null;
     let wrong: string[] = [];
     let why = 'erro';
+    const due = AbortSignal.any([signal, AbortSignal.timeout(WORK_MS)]);
+    let shown = 0;
+    const onText = (soFar: string) => {
+      const parts = partsOf(soFar, order);
+      if (parts.length <= shown || !waiting()) return;
+      shown = parts.length;
+      void answerDiet(who, asked, { answer: JSON.stringify({ parts }) }).catch(() => {});
+    };
     for (let turn = 0; turn < 2; turn++) {
-      const said = await pay({ model, effort, system: DIET_SYSTEM, prompt: askText(order, wrong), maxTokens: DIET_TOKENS, schema: DIET_SCHEMA });
+      const said = await pay({ model, effort, system: DIET_SYSTEM, prompt: askText(order, wrong), maxTokens: DIET_TOKENS, schema: DIET_SCHEMA }, { signal: due, ...(order.live && { onText }) });
       const seen = 'text' in said ? dietOf(said.text, order) : null;
       if (!waiting()) return void miss(who);
       if (seen && seen.about !== 'dieta') {
@@ -175,7 +188,7 @@ async function main() {
         why = said.fail;
         break;
       }
-      if (Date.now() - from > RETRY_MS) break;
+      if (Date.now() - from > (best ? RETRY_MS.nearly : RETRY_MS.broken)) break;
     }
     if (!best) {
       miss(who);
@@ -184,6 +197,12 @@ async function main() {
     await count(order.mode === 'montar' ? { used: made + 1 } : { changed: changed + 1 });
     return reply({ answer: JSON.stringify(best.diet) });
   }
+
+  const answerDiet = (who: string, asked: DocumentData, more: object) => setDoc(doc(db, 'dietAnswers', who), { id: asked.id, answer: '', fail: '', ...more, at: serverTimestamp() });
+  /** Assim que o pedido chega, mesmo que ele vá esperar a vez: sem isso, o app não sabe se há alguém do outro lado. */
+  const received = (who: string, asked: DocumentData) => {
+    if (orderOf(asked.order)?.live) answerDiet(who, asked, {}).catch(() => {});
+  };
 
   await check();
   // Um de cada vez: o gasto de um pedido já conta para o seguinte.
@@ -204,28 +223,41 @@ async function main() {
       line = line.then(() => answer(t)).catch(stop);
     }, (e) => void stop(e));
     queue('plates', PLATE_MS, plate);
-    queue('dietAsks', DIET_MS, diet);
+    queue('dietAsks', DIET_MS, diet, received);
   }
   /**
    * Os pedidos de uma coleção, um documento por pessoa. Correm em paralelo, em poucas filas. Os de uma pessoa vão sempre na mesma, um depois
-   * do outro: é o que faz o limite do mês valer. O teto de gasto vale para todos: `pay` reserva antes de perguntar.
+   * do outro: é o que faz o limite do mês valer. Quem desiste ou pede de novo interrompe o anterior, para não esperar por ele. O teto de gasto vale para todos: `pay` reserva antes de perguntar.
    */
-  function queue(name: string, most: number, work: (who: string, asked: DocumentData, waiting: () => boolean) => Promise<unknown>) {
+  function queue(name: string, most: number, work: (who: string, asked: DocumentData, waiting: () => boolean, signal: AbortSignal) => Promise<unknown>, got?: (who: string, asked: DocumentData) => void) {
     const lines = Array.from({ length: AT_ONCE }, () => Promise.resolve());
     const seen = new Map<string, string>();
+    const running = new Map<string, AbortController>();
     onSnapshot(collection(db, name), { includeMetadataChanges: true }, (all) => {
       if (all.metadata.fromCache) return;
       for (const { type, doc: found } of all.docChanges()) {
         const asked = found.data();
-        if (type === 'removed') { seen.delete(found.id); continue; }
+        if (type === 'removed') {
+          seen.delete(found.id);
+          running.get(found.id)?.abort();
+          continue;
+        }
         if (!asked.at || seen.get(found.id) === asked.id) continue;
         seen.set(found.id, String(asked.id));
+        running.get(found.id)?.abort();
+        if (Date.now() - asked.at.toMillis() < most) got?.(found.id, asked);
         const slot = [...found.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 0) % AT_ONCE;
         // A pessoa pode ter pedido outra coisa enquanto este esperava.
         const waiting = () => seen.get(found.id) === asked.id;
         lines[slot] = lines[slot]!.then(async () => {
           if (!waiting()) return;
-          if (Date.now() - asked.at.toMillis() < most) await work(found.id, asked, waiting);
+          const stopper = new AbortController();
+          running.set(found.id, stopper);
+          try {
+            if (Date.now() - asked.at.toMillis() < most) await work(found.id, asked, waiting, stopper.signal);
+          } finally {
+            if (running.get(found.id) === stopper) running.delete(found.id);
+          }
           // O pedido não fica: respondido ou velho demais, ele sai.
           if (waiting()) await deleteDoc(found.ref);
         }).catch((e) => console.error('Pedido sem resposta:', name, String((e as { code?: unknown })?.code ?? e)));

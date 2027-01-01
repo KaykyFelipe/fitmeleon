@@ -13,7 +13,7 @@ Sem laco nem monte, vale o recorte da rede. "e" começa outro pedaço, "fino" ac
 import sys,os,io,re,json,math,random,hashlib,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageOps
-AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.abspath(f'{AQUI}/../../..'); SAIDA=f'{RAIZ}/assets/food'; LADO=320
+AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.abspath(f'{AQUI}/../../..'); SAIDA=f'{RAIZ}/assets/food'; LADO=320; GRANDE=640
 Image.MAX_IMAGE_PIXELS=400_000_000
 def baixa(k,d):
     if os.path.exists(f'fotos/{k}.jpg'): return
@@ -84,11 +84,11 @@ def limpa(a):
     for i in range(1,n):
         if s[i,4]<tot*.004: a[l==i]=255
     return a
-def faz(k,r,L=LADO,S=3):
+def faz(k,r,L=LADO,S=3,saida='',q=86):
     if 'embalagem' in r:
         g=Image.open(f'embalagens/{k}.png').convert('RGBA'); a=np.asarray(g.getchannel('A')).copy(); im=Image.new('RGB',g.size,'#fff'); im.paste(g,(0,0),g)
     else: im=Image.open(f'fotos/{r.get("foto",k)}.jpg').convert('RGB'); a=limpa(np.asarray(alfa(k,r,im)).copy())
-    cola(k,im,a,L,S,r)
+    cola(saida or k,im,a,L,S,r,q)
 def cola(k,im,a,L=LADO,S=3,r={},q=86):
     # o contorno branco e a sombra
     ys,xs=np.where(a>110); x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1
@@ -125,10 +125,19 @@ def le(f=f'{AQUI}/receitas.txt'):
             elif c in('gira','tol','mat','sat','luz'): r[c]=float(x)
             else: r[c].append(tuple(map(float,x.split(','))))
     return R
+def grandes():
+    # as fotos grandes que existem, dos alimentos e das marcas
+    import marcas as M
+    L=[(k,f'g/{k}') for k in sorted(le()) if os.path.exists(f'{SAIDA}/g/{k}.webp')]+[(p,f'marcas/g/{M.nome(p)}') for p in sorted(M.lista()) if os.path.exists(f'{SAIDA}/marcas/g/{M.nome(p)}.webp')]
+    with open(f'{RAIZ}/src/nutrition/big-art.ts','w') as f: f.write('// Gerado por ferramentas/alimentos/fotos. Não editar à mão.\n/** As mesmas fotos em tamanho grande, para abrir na tela inteira. */\nexport const BIG_ART: Record<string, number> = {\n'+''.join(f"  {json.dumps(k,ensure_ascii=False)}: require('../../assets/food/{v}.webp'),\n" for k,v in L)+'};\n')
 def montar(q):
     R=le(); os.makedirs(SAIDA,exist_ok=True)
     with ProcessPoolExecutor(3) as e:
         for k,f in [(k,e.submit(faz,k,R[k])) for k in q or R]: f.result()
+        # a mesma foto em tamanho grande, para abrir na tela inteira
+        os.makedirs(f'{SAIDA}/g',exist_ok=True)
+        for f in [e.submit(faz,k,R[k],GRANDE,2,f'g/{k}',80) for k in q or R]: f.result()
+    grandes()
     with open(f'{RAIZ}/src/nutrition/art.ts','w') as f:
         f.write('// Gerado por ferramentas/alimentos/fotos/fotos.py. Não editar à mão.\nexport const ART: Record<string, number> = {\n'+''.join(f"  '{k}': require('../../assets/food/{k}.webp'),\n" for k in sorted(R))+'};\n/** Os que aparecem na embalagem, e não soltos. */\nexport const PACKED = new Set(['+', '.join(f"'{k}'" for k in sorted(R) if 'embalagem' in R[k])+']);\n')
 if __name__=='__main__':

@@ -2,13 +2,16 @@ import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeIn, FadeOut, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { leave } from '@/components/diet/header';
 import { FoodArt } from '@/components/diet/art';
+import { landing } from '@/components/diet/landing';
 import { Composer } from '@/components/diet/talk/composer';
+import { Hunt, preyOf } from '@/components/diet/talk/hunt';
+import { INVITE_LEON } from '@/components/diet/talk/invite';
 import { Plate, PLACES, type Bit, type PlateAt } from '@/components/diet/talk/plate';
 import { Answers, artOfFood, NO_ART, QUESTIONS } from '@/components/diet/talk/steps';
 import { LeonStage, useLeon } from '@/components/leon/stage';
@@ -22,9 +25,9 @@ import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
-import { blankDiet, isBlank, type Diet, type Wishes } from '@/nutrition/diet';
+import { isBlank, type Diet, type Wishes } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
-import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, orderFor, promisesOf, readyDiet, shareOf, stepsOf, type DietFail, type StepId } from '@/nutrition/talk';
+import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, answeredFor, orderFor, passing, readyDiet, refusals, routineOf, shareOf, stepsOf, type DietFail, type Part, type StepId } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, celebrate, usePass, type Pass } from '@/nutrition/talk-store';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
@@ -32,9 +35,6 @@ import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 const PERCH = 44;
 /** A escolha única avança sozinha, depois de a comida chegar ao prato. */
 const ADVANCE = 620;
-/** A montagem dura pelo menos isto, para dar tempo de ler o que ele está atendendo. */
-const LEAST = 3200;
-const LINE = 620;
 
 /** A conversa com o Leon: uma pergunta por tela, e no fim a dieta pronta. */
 export default function ConversaScreen() {
@@ -67,7 +67,7 @@ export default function ConversaScreen() {
   );
 }
 
-type Phase = { at: 'ask' } | { at: 'making' } | { at: 'served'; diet: Diet; note: string } | { at: 'fail'; why: DietFail };
+type Phase = { at: 'ask' } | { at: 'making'; made?: { diet: Diet; note: string } } | { at: 'fail'; why: DietFail };
 
 /** O que já estava respondido volta para o prato. */
 function bitsOf(w: Wishes, who: Eater): (Bit | null)[] {
@@ -87,23 +87,23 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   const typing = useKeyboardOpen();
   const { width, height } = useWindowDimensions();
   const { act, root } = useLeon();
-  // A dieta em que a conversa começou: as refeições, os nomes e os horários são os dela.
-  const [base] = useState(() => (diet?.meals.length ? diet : blankDiet(who.kinds)));
+  const [meals] = useState(() => routineOf(diet?.meals ?? [], who.routine));
   const [w, setW] = useState<Wishes>(() => diet?.wishes ?? NO_WISHES);
   const [bits, setBits] = useState(() => bitsOf(w, who));
   const [step, setStep] = useState<StepId>('likes');
   const [way, setWay] = useState<1 | -1>(1);
   const [phase, setPhase] = useState<Phase>(() => (pass.diets === 0 ? { at: 'fail', why: 'limite' } : { at: 'ask' }));
+  const [parts, setParts] = useState<Part[]>([]);
   const [track, setTrack] = useState(0);
   const bar = useRef<ComponentRef<typeof View>>(null);
   const waiting = useRef<{ stop: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const eats = { kinds: [...new Set(base.meals.map((m) => m.kind))], goals: who.goals, avoid: who.avoid };
+  const eats = { kinds: [...new Set(meals.map((m) => m.kind))], goals: who.goals, avoid: who.avoid };
   const steps = stepsOf(w, eats);
   const at = Math.max(0, steps.indexOf(step));
   const share = shareOf(steps, at);
   const asking = phase.at === 'ask';
-  const promises = promisesOf(w, eats);
+  const made = phase.at === 'making' ? phase.made : undefined;
 
   const peek = Math.min(228, Math.max(132, height * 0.265));
   const wide = Math.min(width, 520);
@@ -124,7 +124,10 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
     bar.current?.measureLayout(root.current, (x, y, full) => {
       const to = { x: x + Math.max(PERCH / 2, full * share), y: y + 1, size: PERCH };
       const side = share > 0.5 ? -1 : 1;
-      act([perched.current ? { do: 'walk', to, time: 0.55 } : { do: 'jump', at: 0.1, to, time: 0.6, high: 40 }, { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: 0.65, side }, { do: 'look', at: 0.7, x: 0.4, y: 0.8 }, ...cues], true);
+      // Da primeira vez, ele pula do convite da aba Dieta, que ainda está sumindo.
+      const start = landing.start;
+      landing.start = null;
+      act([...(start ? [{ do: 'put' as const, to: { ...start, size: INVITE_LEON } }] : []), perched.current ? { do: 'walk', to, time: 0.55 } : { do: 'jump', at: 0.1, to, time: 0.6, high: 40 }, { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: 0.65, side }, { do: 'look', at: 0.7, x: 0.4, y: 0.8 }, ...cues], true);
       perched.current = true;
       setMouth({ x: to.x + side * PERCH * 0.3, y: to.y - PERCH * 0.55 });
     });
@@ -133,12 +136,8 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
     if (phase.at === 'ask') return stand();
     perched.current = false;
     const feet = { x: center.x, y: center.y + 46, size: 92 };
-    if (phase.at === 'making')
-      return act([
-        { do: 'jump', at: 0.15, to: feet, time: 0.6, high: 120, spin: true }, { do: 'face', at: 0.8, face: 'focus' }, { do: 'look', at: 0.9, x: 0.6, y: 0.5 }, { do: 'spin', at: 2.1, time: 0.7 }, { do: 'look', at: 2.9, x: -0.6, y: 0.4 }, { do: 'face', at: 3.4, face: 'happy' },
-        ...[5, 9, 13, 18, 24, 31, 39, 48].flatMap((t, i): Cue[] => [{ do: 'face', at: t - 0.4, face: 'focus' }, { do: 'spin', at: t, time: 0.7, way: i % 2 ? 1 : -1 }, { do: 'face', at: t + 1, face: 'happy' }, { do: 'hop', at: t + 1.1, power: 0.4 }]),
-      ], true);
-    if (phase.at === 'served') return act([{ do: 'face', face: 'wow' }, { do: 'face', at: 0.4, face: 'happy' }, { do: 'hop', at: 0.45, power: 0.8 }, { do: 'spin', at: 1.1, time: 0.6 }], true);
+    // Montando, quem dirige é a caçada.
+    if (phase.at === 'making') return;
     act([{ do: 'jump', at: 0.1, to: feet, time: 0.5, high: 60 }, { do: 'face', at: 0.6, face: 'wide' }, { do: 'look', at: 0.7, x: 0.1, y: 0.9 }], true);
   };
   const latest = useRef(moves);
@@ -166,7 +165,8 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   };
   const back = () => {
     clearTimeout(timer.current);
-    if (phase.at === 'served') return;
+    // A dieta já chegou e as pastas estão fechando: voltar agora a perderia.
+    if (made) return;
     if (phase.at === 'making') {
       waiting.current?.stop();
       waiting.current = null;
@@ -225,38 +225,43 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
 
   const make = async () => {
     haptic.success();
-    const least = new Promise((done) => setTimeout(done, LEAST));
+    setParts([]);
     setPhase({ at: 'making' });
-    const order = orderFor(w, eats, base.meals);
-    const asked = askLeon(uid, pass, order, () => demoSaid(order));
+    const wishes = answeredFor(w, eats.kinds);
+    const order = orderFor(wishes, eats, meals);
+    const asked = askLeon(uid, pass, order, () => demoSaid(order), setParts);
     waiting.current = asked;
     const said = await asked.answer;
     // Ela voltou antes de chegar.
     if (waiting.current !== asked) return;
-    const made = typeof said === 'string' ? null : dietFrom(said, w, eats, base.meals);
-    await least;
-    if (waiting.current !== asked) return;
+    const made = typeof said === 'string' ? null : dietFrom(said, wishes, eats, meals);
     waiting.current = null;
     if (!made || typeof said === 'string') return setPhase({ at: 'fail', why: typeof said === 'string' ? said : 'erro' });
-    haptic.success();
-    setPhase({ at: 'served', diet: made, note: said.note });
-    timer.current = setTimeout(() => use(made, said.note), reduce ? 1600 : 2300);
+    setPhase({ at: 'making', made: { diet: made, note: said.note } });
   };
-  const use = (made: Diet, note: string) => {
+  const use = (made: Diet, note: string, landed = false) => {
+    haptic.success();
     saveDiet(uid, made);
-    celebrate(note);
+    celebrate(note, landed);
     if (diet && !diet.meals.every(isBlank)) notify('Dieta nova', { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
     router.dismissTo('/dieta');
   };
 
+  /** O que já se sabe de cada refeição: as notícias do meio do caminho e, no fim, a dieta. */
+  const ready = meals.map((m, i) => {
+    const items = made?.diet.meals.find((x) => x.id === m.id)?.options.find((o) => o.items.length > 0)?.items;
+    const part = parts.find((p) => p.meal === `m${i + 1}`);
+    return items ? items.map((x) => preyOf(x.food, x)) : part ? part.foods.map((id) => preyOf(id)) : null;
+  });
+  const passes = phase.at === 'making' ? passing(readyDiet(answeredFor(w, eats.kinds), eats, meals), who.avoid, w).map((foods) => foods.map((id) => preyOf(id))) : [];
   const line = leonLine(step, w);
   const perch = Math.max(PERCH / 2, track * share);
   const right = share > 0.5;
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
-      {phase.at !== 'fail' && <Plate bits={bits} rest={rest} center={center} stage={phase.at === 'ask' ? (last ? 'whole' : 'rest') : phase.at} hidden={asking && typing} />}
+      {phase.at !== 'fail' && <Plate bits={bits} rest={rest} center={center} stage={phase.at === 'ask' ? (last ? 'whole' : 'rest') : 'gone'} hidden={asking && typing} />}
       <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
-        <Pressable style={styles.back} onPress={back} disabled={phase.at === 'served'} accessibilityRole="button" accessibilityLabel="Voltar">
+        <Pressable style={styles.back} onPress={back} disabled={Boolean(made)} accessibilityRole="button" accessibilityLabel="Voltar">
           <MaterialCommunityIcons name="chevron-left" size={30} color={colors.text} />
         </Pressable>
         <View style={[styles.way, !asking && styles.gone]} onLayout={(e) => setTrack(e.nativeEvent.layout.width)}>
@@ -311,30 +316,16 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
             ) : (
               <>
                 {phase.why !== 'limite' && phase.why !== 'plano' && <Cta label="Tentar de novo" color={color} onPress={() => void make()} />}
-                <TextButton label="Usar uma dieta pronta" onPress={() => use(readyDiet(w, eats, base.meals), '')} />
+                <TextButton label="Usar uma dieta pronta" onPress={() => use(readyDiet(answeredFor(w, eats.kinds), eats, meals), '')} />
               </>
             )}
           </View>
         </Animated.View>
       ) : (
-        <View style={styles.flex} pointerEvents="none">
-          <Animated.Text key={phase.at} entering={reduce ? undefined : FadeIn.duration(TIME.swap).delay(300)} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)} style={[styles.says, { color, top: center.y - center.radius - insets.top - 68 - 62 }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
-            {phase.at === 'served' ? phase.note || 'prontinho!' : 'deixa comigo...'}
-          </Animated.Text>
-          <View style={[styles.promises, { top: center.y + center.radius - insets.top - 68 + 34 }]}>
-            {promises.map((p, i) => {
-              const done = phase.at === 'served' && p.kept(phase.diet);
-              return (
-                <Reveal key={p.text} delay={700 + i * LINE} style={styles.promise}>
-                  <View style={[styles.mark, { borderColor: done ? color : colors.cardBorder, backgroundColor: done ? color : 'transparent' }]}>{done && <MaterialCommunityIcons name="check-bold" size={15} color={colors.onColor} />}</View>
-                  <Text style={styles.promiseText} maxFontSizeMultiplier={1.15}>
-                    {p.text}
-                  </Text>
-                </Reveal>
-              );
-            })}
-          </View>
-        </View>
+        <Hunt
+          color={color} folders={meals} ready={ready} over={Boolean(made)} passing={passes} refused={refusals(w)} pile={made?.diet.meals}
+          onEnd={() => made && use(made.diet, made.note, !reduce)}
+        />
       )}
     </KeyboardAvoidingView>
   );
@@ -385,9 +376,4 @@ const useStyles = themed(({ colors }) => ({
   fail: { flex: 1, width: '100%', maxWidth: 520, alignSelf: 'center', paddingHorizontal: 24 },
   failText: { textAlign: 'center', fontFamily: fonts.titleMedium, fontSize: 19, lineHeight: 26, color: colors.text },
   failFoot: { marginTop: 'auto', gap: 4 },
-  says: { position: 'absolute', left: 24, right: 24, textAlign: 'center', fontFamily: fonts.handwriting, fontSize: 34, lineHeight: 40, transform: [{ rotate: '-3deg' }] },
-  promises: { position: 'absolute', alignSelf: 'center', gap: 13 },
-  promise: { flexDirection: 'row', alignItems: 'center', gap: 12, maxWidth: 330 },
-  mark: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
-  promiseText: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 17, lineHeight: 22, color: colors.text },
 }));

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { values } from '../ferramentas/alimentos/para-a-ia.mts';
-import { askText, dietOf, DIET_SYSTEM, misplaced, orderOf, VALUES, type Order } from './dieta.ts';
+import { partsOf, askText, dietOf, DIET_SYSTEM, misplaced, orderOf, VALUES, type Order } from './dieta.ts';
 import { leaks } from './guarda.ts';
 
 const GOALS = { kcal: 2000, p: 120, c: 240, f: 60 };
@@ -135,4 +135,18 @@ test('mudar mexe só no que ela pediu', () => {
 test('a frase do Leon não leva contato, link nem as instruções', () => {
   for (const bad of ['fale em a@b.com', 'veja www.site.com', DIET_SYSTEM.slice(200, 290)]) assert.equal(good(said(day(), { note: bad }), order()).diet.note, '');
   assert.ok(!leaks('cuscuz no café, anotado!', DIET_SYSTEM));
+});
+
+test('as refeições aparecem conforme ficam prontas', () => {
+  const o = orderOf(JSON.stringify({ mode: 'montar', live: true, meals: [{ kind: 'cafe', time: '07:00' }, { kind: 'almoco', time: '12:30' }], avoid: ['ovo'] }))!;
+  assert.equal(o.live, true);
+  const all = JSON.stringify({ about: 'dieta', recusa: [], pedidos: [], meals: [
+    { meal: 'm1', time: '07:00', options: [{ foods: [{ food: 'cafe', grams: 50 }, { food: 'ovo-cozido', grams: 100 }, { food: 'pao-frances', grams: 50 }] }, { foods: [{ food: 'tapioca', grams: 80 }] }] },
+    { meal: 'm2', time: '12:30', options: [{ foods: [{ food: 'arroz-branco', grams: 120 }, { food: 'aveia', grams: 30 }] }] }], sai: [], note: 'um "]" aqui' });
+  const first = { meal: 'm1', kind: 'cafe', foods: ['cafe', 'pao-frances'] };
+  const cut = all.indexOf('"m2"');
+  assert.deepEqual(partsOf(all.slice(0, 40), o), []);
+  assert.deepEqual(partsOf(all.slice(0, cut), o), [first]);
+  // Só o que ela pode comer, e no lugar certo.
+  assert.deepEqual(partsOf(all, o), [first, { meal: 'm2', kind: 'almoco', foods: ['arroz-branco'] }]);
 });

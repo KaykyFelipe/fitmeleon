@@ -101,11 +101,13 @@ export function Answers({ step, wishes: w, who, color, onPick }: Props) {
     );
   }
   if (step === 'sweet') {
-    const tile = (id: 'almoco' | 'jantar', label: string, icon: IconName, tint: string) => who.kinds.includes(id) && (
+    const both = who.kinds.includes('almoco') && who.kinds.includes('jantar');
+    const choose = (id: 'almoco' | 'jantar') => (from: From) => onPick({ sweet: id }, { food: { id: 'doce', food: 'chocolate-ao-leite' }, from, next: true });
+    const tile = (id: 'almoco' | 'jantar', label: string, icon: IconName, tint: string) => (
       <Reveal index={3} style={styles.flex}>
         <Spot
           on={w.sweet === id} label={label} style={[styles.tile, w.sweet === id && { backgroundColor: color, borderColor: color }]}
-          onPress={(from) => onPick({ sweet: id }, { food: { id: 'doce', food: 'chocolate-ao-leite' }, from, next: true })}>
+          onPress={choose(id)}>
           <MaterialCommunityIcons name={icon} size={36} color={w.sweet === id ? colors.onColor : tint} />
           <Text style={[styles.tileText, w.sweet === id && { color: colors.onColor }]} maxFontSizeMultiplier={1.15}>
             {label}
@@ -120,10 +122,16 @@ export function Answers({ step, wishes: w, who, color, onPick }: Props) {
             <FoodArt art={artOfFood('chocolate-ao-leite')} size={128} />
           </Reveal>
         )}
-        <View style={styles.tiles}>
-          {tile('almoco', 'Depois do almoço', 'weather-sunny', colors.gold)}
-          {tile('jantar', 'Depois da janta', 'weather-night', '#8f9dff')}
-        </View>
+        {both ? (
+          <View style={styles.tiles}>
+            {tile('almoco', 'Depois do almoço', 'weather-sunny', colors.gold)}
+            {tile('jantar', 'Depois da janta', 'weather-night', '#8f9dff')}
+          </View>
+        ) : who.kinds.includes('almoco') ? (
+          <Row index={3} label="Depois do almoço" icon="weather-sunny" on={w.sweet === 'almoco'} color={color} onPress={choose('almoco')} />
+        ) : (
+          <Row index={3} label="Depois da janta" icon="weather-night" on={w.sweet === 'jantar'} color={color} onPress={choose('jantar')} />
+        )}
         <Reveal index={4} style={styles.center}>
           <Chip label="Não precisa" single selected={w.sweet === 'nao'} color={color} onPress={() => onPick({ sweet: 'nao' }, { food: { id: 'doce', food: '', off: true }, next: true })} />
         </Reveal>

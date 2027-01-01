@@ -45,7 +45,7 @@ function facts(a: Answers, today: Date): string[] {
     GOAL_PILL[a.goal ?? 'nao_sei'],
     trainings.length === 1 ? trainings[0]!.label : many(trainings.length, 'treino', 'tipos de treino'),
     `${many(a.days.length, 'dia', 'dias')} por semana`,
-    many(a.meals.length, 'refeição', 'refeições'),
+    many(a.routine.length, 'refeição', 'refeições'),
   ].filter((f) => f !== null);
 }
 
@@ -200,7 +200,7 @@ function Journey({ area, needs }: { area: Area; needs: Needs }) {
   const [landed, setLanded] = useState(false);
   const [lit, setLit] = useState(0);
   const origin = useRef<{ x: number; y: number } | null>(null);
-  const meals = Math.max(1, answers.meals.length);
+  const meals = Math.max(1, answers.routine.length);
   const water = cups(needs.waterMl);
 
   const scale = Math.min(area.width / WORLD_WIDTH, (area.height - HEAD - TAIL) / (SPAN.bottom - SPAN.top));
@@ -303,7 +303,7 @@ function Journey({ area, needs }: { area: Area; needs: Needs }) {
 
   // O nome de cada refeição entra no bloco quando ele pousa.
   useEffect(() => {
-    const eaten = MEALS.filter((m) => answers.meals.includes(m.value));
+    const eaten = answers.routine.map((r) => MEALS.find((m) => m.value === r.kind)!);
     const { x: ox, y: oy } = origin.current ?? { x: 0, y: 0 };
     const text = `${Math.round(needs.proteinG / meals)} g`;
     tag(stop === 1 ? blocks(meals).slice(0, lit).flatMap(({ x, width }, n) => (eaten[n] ? [{ icon: eaten[n].icon, text, x: ox + px(x), y: oy + py(BLOCK_TOP + 40), width: width * scale }] : [])) : []);

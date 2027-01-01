@@ -5,18 +5,9 @@
  */
 import { mostGrams, serve } from './fit.ts';
 import { allowed, foodOf, foodOfItem, nameOf, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
+import { isKind, isTime, MEAL_KINDS, sameMeal, type MealKind, type Move, type Planned } from './routine.ts';
 
-export type MealKind = 'cafe' | 'lanche' | 'pre_treino' | 'almoco' | 'pos_treino' | 'jantar' | 'ceia';
-export const MEAL_KINDS: Record<MealKind, { name: string; time: string }> = {
-  cafe: { name: 'Café da manhã', time: '07:00' },
-  almoco: { name: 'Almoço', time: '12:30' },
-  lanche: { name: 'Lanche', time: '16:00' },
-  pre_treino: { name: 'Pré-treino', time: '17:30' },
-  pos_treino: { name: 'Pós-treino', time: '19:00' },
-  jantar: { name: 'Jantar', time: '20:00' },
-  ceia: { name: 'Ceia', time: '22:00' },
-};
-export const isKind = (v: unknown): v is MealKind => typeof v === 'string' && Object.hasOwn(MEAL_KINDS, v);
+export { isKind, isTime, MEAL_KINDS, type MealKind };
 
 export type Option = { id: string; items: Item[] };
 export type Meal = { id: string; kind: MealKind; name: string; time: string; options: Option[] };
@@ -245,12 +236,9 @@ export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes
   return { meals: meals.sort(byTime), changes };
 }
 
-/** Sem nada dentro ainda: quem não tem plano monta a dieta do zero, nas refeições que disse no cadastro. */
+/** Sem nada dentro ainda: quem não tem plano monta a dieta do zero, nas refeições da rotina dela. */
 export const blankOption = (): Option => ({ id: newKey(), items: [] });
-export function blankDiet(kinds: MealKind[]): Diet {
-  const wanted = kinds.length ? [...new Set(kinds)] : (['cafe', 'almoco', 'jantar'] as MealKind[]);
-  return { meals: sortMeals(wanted.map((kind) => ({ id: newKey(), kind, ...MEAL_KINDS[kind], options: [blankOption()] }))), changes: [] };
-}
+export const blankDiet = (routine: Planned[]): Diet => ({ meals: sortMeals(routine.map((m) => ({ id: newKey(), ...m, options: [blankOption()] }))), changes: [] });
 export const isBlank = (meal: Meal) => meal.options.every((o) => o.items.length === 0);
 
 /** Mais uma opção pronta para a refeição, do tamanho das outras e diferente delas. `null` quando os modelos acabaram. */
@@ -313,6 +301,15 @@ export function placed(meals: Meal[], meal: Meal): Meal[] {
   return at < 0 ? [...rest, meal] : [...rest.slice(0, at), meal, ...rest.slice(at)];
 }
 
+/** A rotina mudou: a dieta vai junto. A refeição que continua não perde as comidas, nem o nome que a pessoa deu só na dieta. */
+export function follow(diet: Diet, { from, to }: Move): Diet {
+  const mine = from && (diet.meals.find((m) => m.kind === from.kind && m.name === from.name) ?? diet.meals.find((m) => sameMeal(m, from)));
+  if (!to) return mine ? { ...diet, meals: diet.meals.filter((m) => m !== mine) } : diet;
+  if (!mine) return diet.meals.length >= MAX_MEALS || diet.meals.some((m) => sameMeal(m, to) && m.name === to.name) ? diet : { ...diet, meals: placed(diet.meals, { id: newKey(), ...to, options: [blankOption()] }) };
+  const next = { ...mine, kind: to.kind, name: to.name === from.name ? mine.name : to.name, time: to.time };
+  return { ...diet, meals: to.time === mine.time ? diet.meals.map((m) => (m === mine ? next : m)) : placed(diet.meals, next) };
+}
+
 /** O mesmo alimento, ainda que em outra quantidade. */
 const sameFood = (a: Item, b: Item) => a.food === b.food && a.name === b.name;
 /** Marca ou desmarca só um alimento da opção. O que mudou de quantidade entra no lugar do antigo. */
@@ -340,7 +337,6 @@ export function logOf(meals: Meal[], day: Day): Logged[] {
 }
 
 export const sortMeals = (meals: Meal[]) => [...meals].sort(byTime);
-export const isTime = (v: unknown): v is string => typeof v === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
 
 /** A dieta nova contra a antiga: o que muda em cada refeição, para a pessoa ver antes de aceitar. */
 export function difference(before: Diet, after: Diet): { meal: string; was: Item | null; now: Item }[] {

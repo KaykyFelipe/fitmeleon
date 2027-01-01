@@ -9,7 +9,9 @@ import { INK } from '@/components/diet/folder';
 import { DietHeader } from '@/components/diet/header';
 import { Fill } from '@/components/diet/option-card';
 import { Composer } from '@/components/diet/talk/composer';
+import { Hunt, preyOf } from '@/components/diet/talk/hunt';
 import { LeonMini } from '@/components/leon/mini';
+import { LeonStage } from '@/components/leon/stage';
 import { Chip, ChipRow, Cta, TextButton } from '@/components/onboarding/controls';
 import { useCard } from '@/components/profile/card';
 import { notify } from '@/components/toast';
@@ -21,20 +23,21 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { CHANGES, isBlank, rebuild, type Change, type Diet } from '@/nutrition/diet';
-import { saveDiet, useEater, useSavedDiet } from '@/nutrition/diet-store';
+import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
 import { amountText, nameOf, valuesOf } from '@/nutrition/foods';
-import { avoidWith, DIET_FAILS, dietChanged, lostOf, MAX_SAID, newsOf, NO_WISHES, orderFor, type DietFail } from '@/nutrition/talk';
+import { avoidWith, DIET_FAILS, dietChanged, lostOf, MAX_SAID, newsOf, NO_WISHES, orderFor, passing, refusals, type DietFail } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, usePass } from '@/nutrition/talk-store';
 import { fonts, STAGGER, themed, useTheme } from '@/theme';
 
 const ASK: Cue[] = [{ do: 'look', x: 0.1, y: 0.7 }, { do: 'face', at: 0.4, face: 'wide' }, { do: 'hop', at: 0.5, power: 0.6 }, { do: 'face', at: 1.8, face: 'calm' }];
-const WORK: Cue[] = [{ do: 'face', face: 'focus' }, ...[0.3, 3, 6, 10, 15, 21, 28, 36, 45].flatMap((at, i): Cue[] => [{ do: 'spin', at, time: 0.7, way: i % 2 ? 1 : -1 }, { do: 'look', at: at + 0.9, x: i % 2 ? 0.6 : -0.6, y: 0.5 }])];
 const DONE: Cue[] = [{ do: 'face', at: 0.1, face: 'happy' }, { do: 'hop', at: 0.2 }, { do: 'look', at: 1.6, x: 0.1, y: 0.8 }];
 const SAD: Cue[] = [{ do: 'face', face: 'wide' }, { do: 'look', at: 0.1, x: 0.1, y: 0.8 }];
 const SHOWN = 8;
+/** Mudando, a pasta é uma só. */
+const FOLDER = [{ id: 'dieta', name: 'Sua dieta', kind: 'almoco' as const }];
 
-type Phase = { at: 'ask'; why?: DietFail } | { at: 'working' } | { at: 'new'; diet: Diet; note: string };
+type Phase = { at: 'ask'; why?: DietFail } | { at: 'working'; made?: { diet: Diet; note: string } } | { at: 'new'; diet: Diet; note: string };
 
 /** O que você quer mudar? Ela toca ou escreve, o Leon troca, e ela vê o antes e o depois antes de valer. */
 export default function MudarDietaScreen() {
@@ -65,15 +68,14 @@ export default function MudarDietaScreen() {
     haptic.success();
     setPhase({ at: 'working' });
     const order = orderFor(diet.wishes ?? NO_WISHES, who, diet.meals, { text, chips });
-    const asked = askLeon(uid, pass, order, () => demoSaid(order));
+    const asked = askLeon(uid, pass, order, () => demoSaid(order), () => {});
     waiting.current = asked;
     const said = await asked.answer;
     if (waiting.current !== asked) return;
     waiting.current = null;
     const next = typeof said === 'string' ? null : dietChanged(said, diet, who, chips);
     if (!next || typeof said === 'string') return setPhase({ at: 'ask', why: typeof said === 'string' ? said : 'erro' });
-    haptic.success();
-    setPhase({ at: 'new', diet: next, note: said.note });
+    setPhase({ at: 'working', made: { diet: next, note: said.note } });
   };
   const cancel = () => {
     waiting.current?.stop();
@@ -81,7 +83,8 @@ export default function MudarDietaScreen() {
     setPhase({ at: 'ask' });
   };
   /** Sem a IA, as opções de toque ainda refazem a dieta com as refeições prontas. */
-  const plainly = () => diet && who && setPhase({ at: 'new', diet: rebuild(diet, who.kinds, who.goals, avoidWith(who.avoid, diet.wishes), [...new Set([...diet.changes, ...chips])]), note: '' });
+  const plain = (diet: Diet, who: Eater) => rebuild(diet, who.kinds, who.goals, avoidWith(who.avoid, diet.wishes), [...new Set([...diet.changes, ...chips])]);
+  const plainly = () => diet && who && setPhase({ at: 'new', diet: plain(diet, who), note: '' });
   const use = (next: Diet) => {
     saveDiet(uid, next);
     notify('Dieta nova', { color, action: { label: 'Desfazer', onPress: () => diet && saveDiet(uid, diet) } });
@@ -91,6 +94,30 @@ export default function MudarDietaScreen() {
   if (pass === null) return <Redirect href="/dieta" />;
   if (diet && diet.meals.every(isBlank)) return <Redirect href="/conversa" />;
   const why = phase.at === 'ask' ? phase.why : undefined;
+  if (phase.at === 'working' && diet && who) {
+    const { made } = phase;
+    const news = made ? newsOf(diet, made.diet).map((x) => preyOf(x.now.food, x.now)) : null;
+    const pass = passing(plain(diet, who), who.avoid, diet.wishes ?? NO_WISHES, text).flat();
+    return (
+      <View style={styles.screen}>
+        <Light color={color} strength={0.14} />
+        <LeonStage>
+          <Hunt
+            color={color} folders={FOLDER} ready={[news]} over={Boolean(made)} passing={[[...new Set(pass)].map((id) => preyOf(id))]} refused={refusals(diet.wishes ?? NO_WISHES)}
+            opening="deixa comigo..." closing={() => 'achei!'} floor={Math.max(insets.bottom, 16) + 76}
+            onEnd={() => {
+              if (!made) return;
+              haptic.success();
+              setPhase({ at: 'new', ...made });
+            }}
+          />
+          <View style={[styles.foot, place.last, { paddingBottom: Math.max(insets.bottom, 16) + 8 }]}>
+            <TextButton label="Cancelar" onPress={cancel} />
+          </View>
+        </LeonStage>
+      </View>
+    );
+  }
   return (
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       <Light color={color} strength={0.14} />
@@ -98,7 +125,7 @@ export default function MudarDietaScreen() {
       <ScrollView style={place.flex} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {!typing && (
           <View style={place.leon}>
-            <LeonMini size={small ? 64 : 92} mood={why ?? phase.at} cues={why ? SAD : { ask: ASK, working: WORK, new: DONE }[phase.at]} />
+            <LeonMini size={small ? 64 : 92} mood={why ?? phase.at} cues={why ? SAD : phase.at === 'new' ? DONE : ASK} />
           </View>
         )}
         {phase.at === 'ask' && (
@@ -117,7 +144,6 @@ export default function MudarDietaScreen() {
             {why && why !== 'ajuda' && why !== 'fora' && chips.length > 0 && <TextButton label="Mudar com as refeições prontas" onPress={plainly} />}
           </>
         )}
-        {phase.at === 'working' && <Text style={[styles.says, { color }]}>deixa comigo...</Text>}
         {phase.at === 'new' && diet && <News before={diet} after={phase.diet} note={phase.note} reduce={reduce} color={color} />}
       </ScrollView>
       <View style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>
@@ -128,7 +154,6 @@ export default function MudarDietaScreen() {
             {!typing && <TextButton label="Responder tudo de novo" onPress={() => router.push('/conversa')} />}
           </>
         )}
-        {phase.at === 'working' && <TextButton label="Cancelar" onPress={cancel} />}
         {phase.at === 'new' && (
           <>
             <Cta label="Usar" color={color} onPress={() => use(phase.diet)} />
@@ -177,6 +202,7 @@ function News({ before, after, note, reduce, color }: { before: Diet; after: Die
 
 const place = StyleSheet.create({
   flex: { flex: 1 },
+  last: { marginTop: 'auto' },
   leon: { alignItems: 'center', marginTop: -30 },
   card: { flexDirection: 'row', alignItems: 'center', minHeight: 84, paddingRight: 8, borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden' },
   words: { flex: 1, paddingVertical: 10, paddingLeft: 16 },

@@ -8,6 +8,7 @@ import { list, num, remote, text, type Loaded, type Remote } from '@/profile/dat
 import { isDemo, useDemo } from '@/profile/demo';
 import { useMyWeights } from '@/profile/weight-store';
 import { blankDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind, type Wishes } from './diet';
+import { routineFrom, toRoutine, type Planned } from './routine';
 import { avoidOf, OWN, settled, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
 
@@ -66,8 +67,8 @@ function toDay(d: DocumentData | undefined): Day {
 // ---------- Exemplo ----------
 
 /** No desenvolvimento, com os dados de exemplo ligados, tudo fica só na memória. */
-type Memory = { diet: Diet | null; days: Record<string, Day>; foods: Record<string, OwnFood> };
-let memory: Memory = { diet: null, days: {}, foods: {} };
+type Memory = { routine: Planned[] | null; diet: Diet | null; days: Record<string, Day>; foods: Record<string, OwnFood> };
+let memory: Memory = { routine: null, diet: null, days: {}, foods: {} };
 const listeners = new Set<() => void>();
 const remember = (next: Partial<Memory>) => {
   memory = { ...memory, ...next };
@@ -86,16 +87,16 @@ const inMemory = (uid: string | undefined): uid is undefined => isDemo() || !uid
 
 // ---------- Quem é a pessoa ----------
 
-export type Eater = { kinds: MealKind[]; goals: Goals; waterMl: number | null; avoid: Avoid };
+export type Eater = { routine: Planned[]; kinds: MealKind[]; goals: Goals; waterMl: number | null; avoid: Avoid };
 /** Os números de exemplo são os mesmos do vídeo aprovado: não vêm de ninguém. */
 const DEMO_ANSWERS: Answers = {
   ...EMPTY_ANSWERS, bodyConsent: true, sex: 'masculino', birth: { day: 12, month: 4, year: 2000 }, heightCm: 176, weightKg: 78, goal: 'recomposicao', modalities: ['gym'], days: [0, 1, 3, 4], minutes: 60, activity: 'misto',
-  meals: ['cafe', 'almoco', 'lanche', 'jantar'],
+  routine: routineFrom(['cafe', 'almoco', 'lanche', 'jantar']),
 };
 function eaterFrom(a: Answers): Eater {
   const needs = needsFromAnswers(a, new Date());
   return {
-    kinds: a.meals.filter(isKind), avoid: avoidOf(a.dietStyle, a.restrictions, a.allergies), waterMl: needs?.waterMl ?? null,
+    routine: a.routine, kinds: [...new Set(a.routine.map((m) => m.kind))], avoid: avoidOf(a.dietStyle, a.restrictions, a.allergies), waterMl: needs?.waterMl ?? null,
     goals: needs && { kcal: needs.kcal, proteinG: needs.proteinG, carbsG: needs.carbsG, fatG: needs.fatG },
   };
 }
@@ -104,7 +105,7 @@ const words = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is s
 /** Sem altura e peso não há metas: as opções vêm na porção comum. */
 const toAnswersOf = (g: DocumentData, b: DocumentData) =>
   ({
-    ...EMPTY_ANSWERS, ...g, ...b, meals: words(g.meals), restrictions: words(g.restrictions), modalities: words(g.modalities), allergies: words(b.allergies),
+    ...EMPTY_ANSWERS, ...g, ...b, routine: toRoutine(g.routine, g.meals), restrictions: words(g.restrictions), modalities: words(g.modalities), allergies: words(b.allergies),
     birth: num(g.birth?.year) ? g.birth : EMPTY_ANSWERS.birth, bodyConsent: num(b.heightCm) !== null && num(b.weightKg) !== null,
   }) as Answers;
 
@@ -114,6 +115,7 @@ export function useEater(uid: string | undefined): Remote<Eater> {
   const [general, setGeneral] = useState<Loaded<DocumentData> | null>(null);
   const [body, setBody] = useState<Loaded<DocumentData> | null>(null);
   const weights = useMyWeights(uid);
+  const { routine } = useMemory();
   useEffect(() => {
     if (!uid) return;
     // Ao vivo: mudar o objetivo ou a altura em Meus dados muda as metas aqui.
@@ -124,7 +126,7 @@ export function useEater(uid: string | undefined): Remote<Eater> {
   }, [uid]);
   const latest = weights.status === 'ready' ? weights.value?.entries.at(-1)?.weightKg : undefined;
   const [g, b] = [remote(general, uid), remote(body, uid)];
-  const answers = useMemo(() => (demo ? DEMO_ANSWERS : g.status === 'ready' && b.status === 'ready' ? toAnswersOf(g.value, b.value) : null), [demo, g, b]);
+  const answers = useMemo(() => (demo ? { ...DEMO_ANSWERS, ...(routine && { routine }) } : g.status === 'ready' && b.status === 'ready' ? toAnswersOf(g.value, b.value) : null), [demo, routine, g, b]);
   const eater = useMemo(() => answers && eaterFrom(!demo && latest ? { ...answers, weightKg: latest } : answers), [answers, demo, latest]);
   if (eater) return { status: 'ready', value: eater };
   return g.status === 'error' || b.status === 'error' ? { status: 'error' } : { status: 'loading' };
@@ -156,6 +158,12 @@ export function saveDiet(uid: string | undefined, diet: Diet) {
   send(setDoc(dietDoc(uid), { ...diet, updatedAt: serverTimestamp() }));
 }
 
+/** A rotina nova. O cadastro também guarda os tipos: é o que as versões antigas do app leem. */
+export function saveRoutine(uid: string | undefined, routine: Planned[]) {
+  if (inMemory(uid)) return remember({ routine });
+  send(setDoc(doc(firebase().db, 'users', uid, 'private', 'onboarding'), { routine, meals: [...new Set(routine.map((m) => m.kind))] }, { merge: true }));
+}
+
 /** A dieta e quem a come. Na primeira vez, as refeições do cadastro vêm em branco: quem tem plano monta conversando com o Leon. */
 export function useDiet(uid: string | undefined): { diet: Remote<Diet>; eater: Remote<Eater> } {
   const saved = useSavedDiet(uid);
@@ -166,7 +174,7 @@ export function useDiet(uid: string | undefined): { diet: Remote<Diet>; eater: R
   useEffect(() => {
     if (!missing || !who || born.current) return;
     born.current = true;
-    saveDiet(uid, blankDiet(who.kinds));
+    saveDiet(uid, blankDiet(who.routine));
   }, [missing, uid, who]);
   const diet: Remote<Diet> = saved.status !== 'ready' ? saved : saved.value ? { status: 'ready', value: saved.value } : eater.status === 'error' ? { status: 'error' } : { status: 'loading' };
   return { diet, eater };

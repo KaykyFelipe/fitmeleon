@@ -15,6 +15,7 @@ import {
 } from '@/nutrition/foods';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
 import { artOf, FoodArt, looseArt } from './art';
+import { FoodPhoto } from './food-photo';
 import { FoodRow } from './food-row';
 import { ValuesRow } from './values';
 
@@ -87,12 +88,21 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
     setView('food');
   };
 
+  /** A foto aberta na tela inteira. */
+  const [photo, setPhoto] = useState<string | null>(null);
+  const see = (art: string) => {
+    haptic.tap();
+    setPhoto(art);
+  };
+
   const off = item.grams <= 0;
   const loose = looseArt(item);
   const main = (
     <>
       <View style={styles.head}>
-        <FoodArt art={artOf(item)} size={60} />
+        <Pressable style={({ pressed }) => pressed && styles.pressed} onPress={() => see(artOf(item))} accessibilityRole="button" accessibilityLabel={`Ver a foto de ${nameOf(item)}`}>
+          <FoodArt art={artOf(item)} size={60} />
+        </Pressable>
         <View style={styles.flex}>
           <Text style={styles.title} numberOfLines={2} accessibilityRole="header" maxFontSizeMultiplier={1.2}>
             {nameOf(item)}
@@ -127,7 +137,11 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
         })}
       </ScrollView>
 
-      {window.height > 700 && typed === null && loose && <Pieces art={loose} count={item.grams / (food.units[item.unit ?? 0]?.[1] ?? usualGrams(food))} />}
+      {window.height > 700 && typed === null && loose && (
+        <Pressable style={({ pressed }) => pressed && styles.pressed} onPress={() => see(loose)} accessible={false} aria-hidden>
+          <Pieces art={loose} count={item.grams / (food.units[item.unit ?? 0]?.[1] ?? usualGrams(food))} />
+        </Pressable>
+      )}
 
       <View style={styles.amount}>
         <Tap style={styles.round} onPress={() => step(-1)} accessibilityLabel="Menos">
@@ -259,7 +273,17 @@ export function FoodSheet({ item: first, avoid, color, action, onDone, other, on
 
   const close = () => onClose(off ? first : item);
   const props = { title: '', header: <View />, color, onClose: close };
-  return bare ? <SheetBody {...props}>{body}</SheetBody> : <Sheet visible {...props}>{body}</Sheet>;
+  const big = photo && <FoodPhoto art={photo} name={nameOf(item)} onClose={() => setPhoto(null)} />;
+  return bare ? (
+    <>
+      <SheetBody {...props}>{body}</SheetBody>
+      {big}
+    </>
+  ) : (
+    <Sheet visible over={big ? { view: big, onClose: () => setPhoto(null) } : null} {...props}>
+      {body}
+    </Sheet>
+  );
 }
 
 const MOST = 6;

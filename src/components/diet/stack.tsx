@@ -14,7 +14,9 @@ import { INK, MealFolder } from './folder';
 import { MealMenu } from './meal-menu';
 
 /** Mais alta que a dos treinos: o botão fica embaixo do nome, e a comida, livre ao lado. */
-const TALL = 168;
+export const TALL = 168;
+/** O que a pasta diz embaixo do nome. */
+export const metaOf = (meal: Meal) => (isBlank(meal) ? 'Vazia' : count(meal.options.filter((o) => o.items.length > 0).length, 'opção', 'opções'));
 /** As pastas só entram subindo na primeira vez que a aba abre. */
 let entered = false;
 
@@ -71,7 +73,7 @@ export function MealStack({ again = false, uid, diet, day, scene, width, color, 
     const done = Boolean(eaten);
     const blank = isBlank(meal);
     const full = meal.options.filter((o) => o.items.length > 0);
-    const meta = blank ? 'Vazia' : count(full.length, 'opção', 'opções');
+    const meta = metaOf(meal);
     const foods = eaten?.items ?? full[0]?.items ?? [];
     const waiting = meals.filter((x) => !day.eaten[x.id]);
     return {
