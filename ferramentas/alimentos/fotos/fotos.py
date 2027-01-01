@@ -17,7 +17,9 @@ AQUI=os.path.dirname(os.path.abspath(__file__)); RAIZ=os.path.abspath(f'{AQUI}/.
 Image.MAX_IMAGE_PIXELS=400_000_000
 def baixa(k,d):
     if os.path.exists(f'fotos/{k}.jpg'): return
-    im=ImageOps.exif_transpose(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(d['arquivo'],headers={'User-Agent':'image-research/1.0'}),timeout=60).read()))).convert('RGB'); im.thumbnail((1000,1000)); im.save(f'fotos/{k}.jpg',quality=93)
+    im=ImageOps.exif_transpose(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(d['arquivo'],headers={'User-Agent':'image-research/1.0'}),timeout=60).read()))).convert('RGB')
+    if 'corte' in d: W,H=im.size; a,b,c,e=d['corte']; im=im.crop((int(a*W/100),int(b*H/100),int(c*W/100),int(e*H/100)))
+    im.thumbnail((1000,1000)); im.save(f'fotos/{k}.jpg',quality=93)
 def limpa_selo(k,q):
     # a etiqueta da marca some da fruta: x, y e raio. Com mais dois números, entra um pedaço da própria comida, tirado daquele ponto
     im=cv2.imread(f'fotos/{k}.jpg'); h,w=im.shape[:2]

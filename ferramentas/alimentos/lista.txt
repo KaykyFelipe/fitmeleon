@@ -46,7 +46,7 @@ Pão sovado | t54 | 1 un 50 | franc | gluten,leite
 *Tapioca | m | 3 csopa 20; un 60 | tapioca | | goma de tapioca beiju
 *Pão de hambúrguer | m | 1 un 50 | burgerb | gluten,leite,soja,ovo | brioche
 Pão de hot dog | m | 1 un 50 | franc | gluten,leite,soja | cachorro quente
-Bisnaguinha | m | 2 un 20 | franc | gluten,leite,soja,ovo | bisnaga
+Bisnaguinha | m | 2 un 20 | bisnaguinha | gluten,leite,soja,ovo | bisnaga
 Pão sírio | m | 1 un 50 | sirio | gluten | pita arabe folha
 *Wrap | m | 1 un 40 | sirio | gluten | rap10 tortilha
 Tortilha de milho | u:Tortillas, ready-to-bake or -fry, corn | 1 un 30 | sirio | | taco
