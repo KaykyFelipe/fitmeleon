@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { FOODS } from './food-list.ts';
-import { allowed, amountText, avoidOf, foodOf, fullAmount, nameOf, OWN, quickSwaps, searchFoods, settled, snap, sumOf, swapsFor, unitName, usualItem, valuesOf, warningOf, withBrand } from './foods.ts';
+import { allowed, amountText, avoidOf, foodOf, fullAmount, nameOf, OWN, quickSwaps, searchFoods, settled, snap, sumOf, swapsFor, unitName, usualItem, valuesOf, warningOf, withBrand, type Item } from './foods.ts';
 import { ALLERGIES, DIET_STYLES, RESTRICTIONS } from '../onboarding/options.ts';
 
 const food = (id: string) => {
@@ -165,4 +165,64 @@ test('o que foi salvo com o peso antigo da medida guarda as gramas', () => {
   assert.equal(fullAmount(usualItem(food('queijo-coalho'))), '1 espeto · 60 g');
   assert.equal(old('frango-grelhado', 95, null).unit, null);
   assert.equal(old('arroz-branco', 50).unit, null);
+});
+
+test('a porção de cada marca é a do rótulo dela', () => {
+  const pick = (id: string, brand: string) => withBrand(usualItem(foodOf(id)!), foodOf(id)!, brand);
+  // Quatro M&M's não são 24 g.
+  const mm = pick('chocolate-ao-leite', "M&M's");
+  assert.equal(fullAmount(mm), '1 punhado · 25 g');
+  const four = { ...mm, unit: 2, grams: 4 };
+  assert.equal(amountText(four), '4 unidades');
+  assert.ok(valuesOf(four)[0] < 25);
+  assert.equal(fullAmount(pick('chocolate-ao-leite', 'Garoto')), '1 porção · 25 g');
+  assert.equal(fullAmount(pick('barra-de-proteina', 'Bold')), '1 unidade · 60 g');
+  assert.equal(fullAmount(pick('whey-protein', 'Max Titanium')), '1 medida · 40 g');
+  assert.equal(fullAmount(pick('energetico', 'TNT')), '1 lata · 269 ml');
+  assert.equal(fullAmount(pick('energetico-zero', 'TNT')), '1 lata · 269 ml');
+  assert.equal(fullAmount(pick('energetico', 'Monster')), '1 latão · 473 ml');
+});
+
+test('trocar de marca acerta a medida, e gramas escolhidas continuam iguais', () => {
+  const food = foodOf('chocolate-ao-leite')!;
+  const grams = { food: food.id, grams: 40, unit: null };
+  assert.equal(withBrand(grams, food, "M&M's").grams, 40);
+  assert.equal(withBrand({ food: food.id, grams: 90, unit: 2 }, food, "M&M's").grams, 90);
+  // Ida e volta.
+  assert.deepEqual(withBrand(withBrand(usualItem(food), food, "M&M's"), food, null), usualItem(food));
+});
+
+test("um M&M's salvo como 4 unidades de 6 g volta com as mesmas gramas e a medida certa", () => {
+  const old: Item = { food: 'chocolate-ao-leite', brand: "M&M's", grams: 24, unit: 0 };
+  assert.equal(settled(old).grams, 24);
+  assert.equal(amountText(settled(old)), '24 unidades');
+  assert.equal(amountText(settled({ food: 'chocolate-ao-leite', grams: 24, unit: 0 })), '4 quadradinhos');
+});
+
+test('toda medida de marca é de uma marca do alimento e tem peso possível', () => {
+  for (const f of FOODS)
+    for (const [brand, [n, units]] of Object.entries(f.own ?? {})) {
+      assert.ok(f.brands?.some(([b]) => b === brand), `${f.id} ${brand}`);
+      assert.ok(n >= 1 && units.length > 0 && units.every(([key, g]) => unitName(key) !== unitName('porc') || key === 'porc' ? g > 0 : false), `${f.id} ${brand}`);
+      assert.equal(new Set(units.map(([key]) => key)).size, units.length, `${f.id} ${brand}: medida repetida`);
+      const [mine, usual] = [n * units[0]![1], f.n * f.units[0]![1]];
+      assert.ok(mine >= usual * 0.3 && mine <= usual * 2.6, `${f.id} ${brand}: ${mine} g, e o comum são ${usual} g`);
+    }
+});
+
+test('as marcas mais conhecidas estão na lista', () => {
+  const has: Record<string, string[]> = {
+    energetico: ['Red Bull', 'Monster', 'TNT', 'Baly', 'Fusion'], 'energetico-zero': ['Red Bull', 'Monster', 'TNT', 'Baly'], 'creme-de-avela': ['Nutella'], 'chocolate-recheado': ['Snickers', 'Twix', 'Prestígio', 'Charge'],
+    'biscoito-wafer': ['Bis', 'KitKat', 'Trento'], 'biscoito-recheado': ['Oreo', 'Trakinas', 'Passatempo'], cerveja: ['Heineken', 'Budweiser', 'Corona', 'Amstel'], 'macarrao-instantaneo': ['Nissin', 'Cup Noodles'],
+  };
+  for (const [id, names] of Object.entries(has)) for (const name of names) assert.ok(foodOf(id)?.brands?.some(([b]) => b === name), `${id} ${name}`);
+});
+
+test("a busca acha M&M's de qualquer jeito que se escreva", () => {
+  for (const text of ['m&m', "M&M's", 'mm', 'mms', 'm&ms']) {
+    const hits = searchFoods(text);
+    assert.deepEqual([hits[0]?.food.id, hits[0]?.brand], ['chocolate-ao-leite', "M&M's"], text);
+  }
+  assert.equal(searchFoods('tnt')[0]?.brand, 'TNT');
+  assert.ok(searchFoods('hellmanns').some((h) => h.brand === "Hellmann's"));
 });

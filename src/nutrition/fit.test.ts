@@ -21,7 +21,7 @@ test('as porções chegam perto da meta do dia, nas duas opções', () => {
     }
     for (const item of fit.flat(2)) assert.ok(item.grams <= mostGrams(foodOf(item.food)!) * 1.35, `${item.food} ${item.grams}`);
     // O chocolate que ela pediu não vira uma barra.
-    assert.equal(fit[3]![0]!.find((i) => i.food === 'chocolate-ao-leite')!.grams, 24);
+    assert.equal(fit[3]![0]!.find((i) => i.food === 'chocolate-ao-leite')!.grams, 25);
   }
 });
 

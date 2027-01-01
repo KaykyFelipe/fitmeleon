@@ -387,6 +387,8 @@
 | 01/01/2027 | Todas as embalagens são revistas de perto: as cortadas ou com mão são refeitas, trocadas ou saem. Ficam 660. | Cliente viu uma embalagem cortada |
 | 01/01/2027 | Na opção da refeição, puxar um alimento da esquerda para a direita troca ele por outro. A tela de troca começa pelos que dão as mesmas calorias, com a lista toda embaixo. Nessa tela, voltar puxando é só a partir da borda. | Cliente |
 | 01/01/2027 | Na Dieta, abrir uma refeição não faz mais as fichas caírem: na volta elas demoravam a reaparecer. Em Treinos continua igual. | Cliente viu as fichas sumirem |
+| 01/01/2027 | Mais marcas nos alimentos e nas bebidas, começando pelas mais conhecidas (TNT e Red Bull no energético normal e no zero, Nutella, Snickers, Twix, Bis, KitKat, Oreo, Heineken). | Cliente |
+| 01/01/2027 | A porção de cada marca vem do rótulo dela. Quatro M&M's contavam 24 g porque a marca herdava o quadradinho do chocolate em barra. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

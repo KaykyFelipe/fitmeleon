@@ -7,7 +7,7 @@ import { usePlan, type Plan } from '@/profile/plan';
 import { firebase } from '@/lib/firebase';
 import { num } from '@/profile/data';
 import { monthNow, request, type Waiting } from './ask';
-import { usualItem, foodOf, type Item, type Values } from './foods';
+import { usualItem, foodOf, foodOfItem, type Item, type Values } from './foods';
 import { barcodeOf, failOf, toPlate, type Plate, type PlateFail } from './plate';
 import { ownItem, type OwnFood } from './diet-store';
 
@@ -88,5 +88,6 @@ export async function findBarcode(raw: string, own: Record<string, OwnFood>): Pr
   const food = found && foodOf(found[0]);
   if (!found || !food) return { code, item: null };
   const [, brand, ...v] = found;
-  return { code, item: { ...usualItem(food), ...(brand && { brand }), v } };
+  // A porção comum é a da marca: a lata de 269 ml, a barra de 60 g.
+  return { code, item: { ...usualItem(foodOfItem({ ...usualItem(food), ...(brand && { brand }) })), ...(brand && { brand }), v } };
 }

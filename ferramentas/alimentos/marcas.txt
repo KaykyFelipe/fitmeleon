@@ -53,7 +53,7 @@ Iogurte natural | (iogurt|yogurt).*(natural|integral|tradicional)|coalhada | mor
 Bebida láctea | bebida lactea | po$|prote|whey|choc|achoc | 40-100
 Iogurte de morango | iogurt.*(morango|vermelh|fruta)|activia.*(morango|fruta)|danone.*morango | granola|light|zero|desnat|barra | 55-120
 Leite achocolatado | achocolatado.*(ml|litro|caixa|pronto|uht|1l)|toddynho|nescau.*(ml|pronto|prontinho)|leite.*(achocolatad|chocolate) | po$|em po|barra|ao leite|biscoito|sorvete|composto|whey | 40-110
-Achocolatado | achocolatado|nescau|\btoddy\b|chocolate em po | cereal|barra|biscoito|cookie|ball|bebida|light|pronto|ml\b | 320-430
+Achocolatado | ovomaltine em po|achocolatado|nescau|\btoddy\b|chocolate em po | cereal|barra|biscoito|cookie|ball|bebida|light|pronto|ml\b | 320-430
 Leite condensado | leite condensado | zero|soja|coco|light|barra|sorvete|biscoito|desnat | 270-350
 Doce de leite | doce de leite | biscoito|wafer|sorvete|barra|bombom|alfajor|iogurt|churro|pao|zero|diet|cookie|bolo | 250-360
 Leite em pó | leite.*(em po|po integral)|\bninho\b.*(integral|po)|leite po | desnat|composto|semi|iogurt|condensado|biscoito|fases|barra | 440-530
@@ -97,14 +97,15 @@ Bolacha de arroz | (biscoito|bolacha|tortita).*arroz|rice cracker|snack de arroz
 Cream cracker | cream ?cracker | | 380-480
 Biscoito água e sal | (biscoito|bolacha).*(agua e sal|agua sal|salgado|club social)|agua e sal|club social | polvilho|arroz | 380-500
 Biscoito de maisena | (biscoito|bolacha).*(maisena|maizena|\bmaria\b)|maisena.*biscoit | amido | 390-480
-Biscoito wafer | wafer | choco.*barra|prote|bombom | 440-570
+Biscoito wafer | wafer|\bbis\b|kit ?kat|\btrento\b | choco.*barra|prote|bombom|cereal|sorvete|picole|ovo|miniovos|pascoa|gusto|nescafe|cookie|t-?pro|\bpro\b|trufa|alfajor|massimo|allegro|alegro|speciale|specials|creme |crunch | 440-570
 Biscoito recheado | (biscoito|bolacha).*rechead|rechead.*(biscoito|bolacha)|\boreo\b|trakinas|passatempo|negresco|bono\b|treloso | sorvete|choc.*barra|mini.*integral | 420-530
 Cookie | cookie | prote|whey|sorvete|zero|massa|^chocolate|barra de|cookies n |n creme | 400-540
 Biscoito integral | (biscoito|bolacha).*(integral|cereais|aveia|graos)|nesfit.*biscoito|belvita | arroz|polvilho | 380-490
+Chocolate recheado | snickers|\btwix\b|kinder (bueno|ovo|joy|surpresa)|\bprestigio\b|\bcharge\b|chocolate.*rechead|\bchokito\b|\blollo\b|\bsmash\b|milky ?way|\bmars\b | sorvete|biscoit|wafer|po$|bolo|bebida|achocolatado|cookie|ovo de pascoa|pascoa|cobertura|picole|bombom|creme|^(caixa|pack) | 400-600
 Chocolate branco | chocolate.*branco|barra.*branca | biscoito|sorvete|cookie|po$ | 500-600
 Chocolate amargo | chocolate.*(amargo|\d\d ?%)|\d\d ?% ?cacau|dark chocolate | biscoito|sorvete|cookie|em po|gotas|bebida|po$|bolo | 430-620
 Bombom | bombom|bombons|sonho de valsa|ouro branco|ferrero|serenata | sorvete | 440-620
-Chocolate ao leite | chocolate.*(ao leite|leite)|barra de chocolate|tablete.*chocolate | biscoito|sorvete|cookie|em po|zero|diet|bebida|wafer|cobertura|bolo|granola|cereal|ml\b|whey|cobert | 480-590
+Chocolate ao leite | \bm ?& ?m|\bm ms\b|\bbaton\b|\btalento\b|\bsuflair\b|\bmilka\b|chocolate.*(ao leite|leite)|barra de chocolate|tablete.*chocolate | biscoito|sorvete|dark|amargo|diet|branco|duo|ovo de|miniovos|sorvetes|chocottone|picole|bubbly|cookie|em po|zero|diet|bebida|wafer|cobertura|bolo|granola|cereal|ml\b|whey|cobert | 480-590
 Brigadeiro | brigadeiro | sorvete|bolo|biscoit|barra|cookie | 280-470
 Sorvete | sorvete|gelato | cone|casquinha|cobertura|po$|palito|picole | 90-300
 Picolé | picole|paleta | suin|bovin | 50-330
@@ -118,7 +119,7 @@ Geleia | gele[ei]a | mocoto|biscoit|real | 150-300
 Coco ralado | coco ralado|coco.*(ralado|flocos) | biscoit|bolo|barra | 350-760
 Cappuccino em pó | cap+uc+ino | ml\b|pronto|barra|biscoit|cookie|biscoit | 330-470
 Chá pronto | (\bcha\b|mate|ice tea|matte).*(ml|pessego|limao|litro|gelad)|ice ?tea|fuze | sache|infusao|erva|saq|sache | 0-45
-Cerveja sem álcool | cerveja.*(sem alcool|zero|0,0|0\.0) | | 10-35
+Cerveja sem álcool | (cerveja|\bbeer\b|heineken|budweiser|corona|brahma|itaipava|stella).*(sem alcool|zero|0[,.]0|cero) | | 10-35
 Refrigerante zero | (coca|pepsi|guarana|refrigerante|fanta|sprite|sukita|kuat|soda).*(zero|diet|sem acucar|light|black) | bala | 0-8
 Guaraná | guarana | po$|em po|acai|barra|xarope|energ|suco | 20-60
 Refrigerante de uva | (fanta|refrigerante|sukita).*uva | | 25-65
@@ -148,3 +149,20 @@ Sopa de legumes | sopa.*legum|legum.*sopa | po$|em po|macarrao|instant|mistura |
 Caldo verde | caldo verde | po$|instant | 20-120
 Torta de frango | torta.*frango|empadao.*frango | | 150-330
 Esfirra | esfi(r|h)|sfiha | | 170-330
+Cerveja | cervej|\bbeer\b|\blager\b|pilsen|chopp | alcool|zero|0[,.]0|cero|amendoim|fermento|limao|mostarda|molho | 28-60
+Macarrão instantâneo | macarrao.*instant|\blamen\b|\bmiojo\b|cup noodles|nissin | tempero|sopa | 380-500
+Aveia | ^aveia|(flocos|farelo) (finos |grossos )?(de |integral de )?aveia|aveia.*(flocos|fina) | mel|cacau|choc|banana|maca|farelo|bebida|barra|biscoit|cookie|granola|mingau|farinha|chia|pao|leite|coco | 320-420
+Azeite | \bazeite | azeitona|dende|maionese|torrada|molho|atum|sardinha|tomate|alho|pate|composto|biscoit|bacalhau|batata|berinjela | 780-905
+Óleo de soja | oleo de soja|^oleo soja|oleo vegetal.*soja | | 780-905
+Óleo de girassol | oleo.*girassol | | 780-905
+Óleo de canola | oleo.*canola | | 780-905
+Óleo de milho | oleo.*milho | | 780-905
+Mel | ^mel\b|^(puro )?mel (de|puro|silvestre)|mel de abelha | mostarda|melado|extrato|propolis|pao|biscoit|barra|amendoa|castanh|bala|sache de|cacau|limao|gengibre | 280-340
+Açaí com guaraná | acai.*(guarana|banana|tradicional|original|cremoso|morango|creme)|^acai$|(creme|sorbet|sorvete) de acai | barra|bebida|suco|granola|zero|po$|em po|energ|sem acucar|whey|cha|polpa|chips | 75-190
+Linguiça de frango | linguica.*frango | | 130-280
+Linguiça | linguica | frango|veg|plant|soja|peixe|pizza|feijao|farofa|molho | 180-380
+Milho | ^milho( verde)?( em conserva)?( lata)?|milho (verde|em conserva) | pipoca|farinha|oleo|flocos|flocao|creme|fuba|canjica|sopa|salgad|ervilha|snack|pamonha|amido|cuscuz|bolo | 50-130
+Ervilha | ^ervilhas?\b|ervilhas? (em conserva|congelad|fresca) | partida|seca|wasabi|sopa|milho|creme|crocante|snack|torta|proteina | 40-120
+Farofa | farofa | | 330-520
+Amendoim | ^amendoim | japon|crocante|ovinho|doce|pacoc|pasta|choc|cobert|caramel|acucar|creme|mel\b|pe de|colorid|cri ?cri|farinha | 520-660
+Panetone | panetone|panettone|chocotone|chocottone | mistura|sorvete|mini.*trufa|torrada | 300-460

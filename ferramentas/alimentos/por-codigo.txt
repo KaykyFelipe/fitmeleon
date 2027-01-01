@@ -2,3 +2,14 @@
 7891000084663 | Requeijão light | - | o nome no site é só "requeijão", e o rótulo diz light em gorduras e calorias
 7898786020144 | Whey isolado | 30 | valores por dose de 30 g
 7898786021615 | Proteína vegana | - | o nome no site não diz proteína
+7897395031626 | Energético | - | o nome no site é só "original"
+7897395031657 | Energético zero | - | o nome no site é só "zero açúcares"
+7897395001681 | Energético | - | o nome no site é só o sabor
+7891991011877 | Cerveja | - | o nome no site é só a marca
+7891991295055 | Cerveja | - | o nome no site é só a marca
+7622210575975 | Biscoito wafer | - | Bis: o nome no site é só "original"
+7891000004616 | Achocolatado | - | o nome no site é só a marca
+7898409951824 | Achocolatado | - | o nome no site não diz achocolatado
+7891991297424 | Cerveja | - | o nome no site é só a marca (Spaten)
+7896045506248 | Cerveja | - | o nome no site é só a marca (Heineken)
+7896045505357 | Cerveja | - | Heineken, com a tabela completa

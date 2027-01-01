@@ -25,6 +25,8 @@ export type Food = {
   also?: string;
   from: 'taco' | 'usda' | 'marcas' | 'receita';
   brands?: [name: string, ...Values][];
+  /** Medidas das marcas que não seguem as do alimento, pelo rótulo: `n` e `units` de cada uma. */
+  own?: Record<string, [n: number, units: [string, number][]]>;
 };
 
 /** Um alimento em uma refeição. `unit` é a medida escolhida; `null`, em gramas. */
@@ -47,7 +49,8 @@ const NOTHING: Food = { id: OWN, name: 'Alimento', group: 'prato', v: [0, 0, 0, 
 /** O alimento de um item, também o cadastrado pela pessoa ou o que saiu da tabela em uma versão nova. */
 export function foodOfItem(item: Item): Food {
   const food = foodOf(item.food) ?? { ...NOTHING, name: item.name ?? NOTHING.name };
-  return item.v ? { ...food, v: item.v } : food;
+  const own = item.brand === undefined ? undefined : food.own?.[item.brand];
+  return item.v || own ? { ...food, ...(item.v && { v: item.v }), ...(own && { n: own[0], units: own[1] }) } : food;
 }
 export const nameOf = (item: Item) => item.name ?? foodOf(item.food)?.name ?? NOTHING.name;
 
@@ -67,6 +70,7 @@ const UNITS: Record<string, [one: string, many: string, step: number]> = {
   xic: ['xícara', 'xícaras', 0.5], peg: ['pegador', 'pegadores', 0.5], prato: ['prato', 'pratos', 0.5], un: ['unidade', 'unidades', 0.5], fatia: ['fatia', 'fatias', 0.5], fatiaf: ['fatia fina', 'fatias finas', 0.5], rod: ['rodela', 'rodelas', 1],
   ped: ['pedaço', 'pedaços', 0.5], porc: ['porção', 'porções', 0.5], concha: ['concha', 'conchas', 0.5], lata: ['lata', 'latas', 0.5], pct: ['pacote', 'pacotes', 0.5], file: ['filé', 'filés', 0.5], bife: ['bife', 'bifes', 0.5],
   posta: ['posta', 'postas', 0.5], copo: ['copo', 'copos', 0.5], pote: ['pote', 'potes', 0.5], tig: ['tigela', 'tigelas', 0.5], gar: ['garrafa', 'garrafas', 0.5], taca: ['taça', 'taças', 0.5], dose: ['dose', 'doses', 0.5],
+  quad: ['quadradinho', 'quadradinhos', 1], latao: ['latão', 'latões', 0.5], long: ['long neck', 'long necks', 0.5],
   bola: ['bola', 'bolas', 0.5], med: ['medida', 'medidas', 0.5], esp: ['espiga', 'espigas', 0.5], espet: ['espeto', 'espetos', 0.5], punh: ['punhado', 'punhados', 0.5], folha: ['folha', 'folhas', 1], ramo: ['ramo', 'ramos', 1], barr: ['barra', 'barras', 0.5],
 };
 export const unitName = (key: string, count = 1) => (UNITS[key] ?? UNITS.porc!)[count > 1 ? 1 : 0];
@@ -113,8 +117,8 @@ export function snap(f: Food, grams: number): { grams: number; unit: number | nu
  * "1 fatia" viram "1 fatia fina", agora que a fatia tem 30 g.
  */
 export function settled(item: Item): Item {
-  const units = foodOf(item.food)?.units;
-  if (!units || item.unit === null) return item;
+  if (!foodOf(item.food) || item.unit === null) return item;
+  const { units } = foodOfItem(item);
   const times = (i: number, step: number) => {
     const n = item.grams / (units[i]?.[1] ?? 0) / step;
     return Number.isFinite(n) && n > 0.9 && Math.abs(n - Math.round(n)) < 0.02;
@@ -151,7 +155,8 @@ export function warningOf(f: Food, avoid: Avoid): string | null {
 
 // ---------- Busca ----------
 
-export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
+/** "M&M's" vira "mms": quem busca escreve "m&m", "mm" ou "mms". */
+export const plain = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f&'’]/g, '').toLowerCase().replace(/[^a-z0-9%]+/g, ' ').trim();
 
 export const FILTERS = [
   { id: 'tudo', label: 'Tudo', groups: null },
@@ -178,6 +183,9 @@ const indexed = () =>
     return { food, name, words: name.split(' '), also, brands };
   }));
 
+/** Duas letras já bastam quando não são começo de palavra: "mm", "i9", "88". */
+const SHORT = /^([^aeiou]{2}|[a-z]\d)$/;
+
 export type Hit = { food: Food; brand?: string };
 /** Sem texto, os mais comuns. O texto acha pelo nome, por outro nome do alimento e pela marca, sozinha ou junto. */
 export function searchFoods(text: string, filter: FilterId = 'tudo'): Hit[] {
@@ -194,7 +202,7 @@ export function searchFoods(text: string, filter: FilterId = 'tudo'): Hit[] {
     if (x.name === wanted) points = 100;
     else if (x.name.startsWith(wanted)) points = 80;
     else {
-      const at = x.brands.findIndex((b) => parts.some((p) => p.length > 2 && b.split(' ').some((w) => w.startsWith(p))));
+      const at = x.brands.findIndex((b) => parts.some((p) => (p.length > 2 || SHORT.test(p)) && b.split(' ').some((w) => w.startsWith(p))));
       const own = parts.filter((p) => x.words.some((w) => w.startsWith(p)) || x.also.split(' ').some((w) => w.startsWith(p)));
       if (own.length < parts.length && at >= 0) {
         rest = parts.filter((p) => !x.brands[at]!.split(' ').some((w) => w.startsWith(p)));
@@ -210,11 +218,18 @@ export function searchFoods(text: string, filter: FilterId = 'tudo'): Hit[] {
   return found.sort((a, b) => b.points - a.points).map(({ points: _, ...hit }) => hit);
 }
 
-/** O item de um alimento com a marca escolhida. */
+/** O item de um alimento com a marca escolhida. A porção comum vira a porção comum da marca; outra quantidade continua com as mesmas gramas. */
 export function withBrand(item: Item, food: Food, brand: string | null): Item {
   const { brand: _, v: __, ...rest } = item;
   const found = food.brands?.find(([b]) => b === brand);
-  return found ? { ...rest, brand: found[0], v: found.slice(1) as Values } : rest;
+  const made: Item = found ? { ...rest, brand: found[0], v: found.slice(1) as Values } : rest;
+  const [from, to] = [foodOfItem(item), foodOfItem(made)];
+  if (from.units === to.units || item.unit === null) return made;
+  if (item.unit === 0 && Math.abs(item.grams - usualGrams(from)) < 0.1) return { ...made, grams: usualGrams(to), unit: 0 };
+  const same = to.units.findIndex(([key, weight]) => key === from.units[item.unit!]?.[0] && weight === from.units[item.unit!]?.[1]);
+  if (same >= 0) return { ...made, unit: same };
+  const near = snap(to, item.grams);
+  return { ...made, unit: near.grams === item.grams ? near.unit : null };
 }
 
 // ---------- Trocas ----------
