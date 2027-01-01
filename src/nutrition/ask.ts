@@ -1,46 +1,19 @@
-import { collection, deleteDoc, doc, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where, writeBatch, type DocumentData } from 'firebase/firestore';
-import { useEffect, useState } from 'react';
+import { deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, writeBatch, type DocumentData } from 'firebase/firestore';
 
-import { LEGAL_VERSION } from '@/legal/documents';
+import { POLICY_RECORD } from '@/lib/consent';
 import { firebase } from '@/lib/firebase';
 import { withTimeout } from '@/workouts/save';
 import { newKey } from './diet';
 
 /**
  * Os pedidos à IA: um documento por pessoa, que o servidor responde em outro e apaga. O app nunca fala direto com a IA, e a chave fica só no
- * servidor. Aqui também fica a autorização da foto do prato. A dieta
- * não pede outra: vale o aceite da Política de Privacidade.
+ * servidor. Nenhum pede autorização na tela: o pedido leva o aceite da Política de Privacidade, e a regra do banco confere a versão.
  */
 
 export const monthNow = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
-
-const purpose = 'foto_ia';
-const consents = (uid: string) => collection(firebase().db, 'users', uid, 'consents');
-
-/** As autorizações que valem. Vazio: nunca deu, ou já retirou. `undefined`: lendo. */
-export function useGrants(uid: string | undefined): string[] | undefined {
-  const [found, setFound] = useState<{ uid: string; ids: string[] } | null>(null);
-  useEffect(() => {
-    if (!uid) return;
-    return onSnapshot(
-      query(consents(uid), where('purpose', '==', purpose)),
-      (s) => setFound({ uid, ids: s.docs.filter((d) => d.data().withdrawnAt === null).map((d) => d.id) }),
-      () => setFound({ uid, ids: [] }),
-    );
-  }, [uid]);
-  return found && found.uid === uid ? found.ids : undefined;
-}
-
-/** A pessoa autoriza uma vez, antes do primeiro pedido. */
-export async function grant(uid: string): Promise<string> {
-  const record = doc(consents(uid));
-  await withTimeout(setDoc(record, { purpose, textVersion: LEGAL_VERSION, grantedAt: serverTimestamp(), withdrawnAt: null }));
-  return record.id;
-}
-export const withdraw = (uid: string, ids: string[]) => withTimeout(Promise.all(ids.map((id) => updateDoc(doc(consents(uid), id), { withdrawnAt: serverTimestamp() }))).then(() => {}));
 
 export type Waiting<T> = { answer: Promise<T>; /** Desiste e apaga o pedido. */ stop: () => void };
 /** Por que não houve resposta, antes de o servidor dizer alguma coisa. */
@@ -81,7 +54,7 @@ export function request<T>(
         const d = snap.data();
         if (d?.id === id) end(read(d));
       }, () => end(early('erro')));
-      await withTimeout(setDoc(question, { id, ...more, at: serverTimestamp() }));
+      await withTimeout(setDoc(question, { id, ...more, consent: POLICY_RECORD, at: serverTimestamp() }));
     };
     send().catch((e) => end(early((e as { code?: string }).code === 'permission-denied' ? 'plano' : 'sem-rede')));
   });

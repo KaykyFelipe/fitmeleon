@@ -1,7 +1,6 @@
 import { doc, onSnapshot } from 'firebase/firestore';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import { POLICY_RECORD } from '@/lib/consent';
 import { firebase } from '@/lib/firebase';
 import { num } from '@/profile/data';
 import { isDemo, useDemo } from '@/profile/demo';
@@ -43,7 +42,7 @@ export type Said = NonNullable<ReturnType<typeof answerOf>>;
 export function askLeon(uid: string | undefined, { plan }: Pass, order: string, demo: () => Said): Waiting<Said | DietFail> {
   if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(demo()), 6500)), stop: () => {} };
   const change = (JSON.parse(order) as { mode: string }).mode === 'mudar';
-  return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan, consent: POLICY_RECORD }), (d) => (d.fail ? failOf(String(d.fail), change) : (answerOf(d.answer) ?? 'erro')), 'erro', (why) => why);
+  return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan }), (d) => (d.fail ? failOf(String(d.fail), change) : (answerOf(d.answer) ?? 'erro')), 'erro', (why) => why);
 }
 
 // ---------- A entrega ----------

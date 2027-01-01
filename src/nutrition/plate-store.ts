@@ -6,7 +6,7 @@ import { isDemo, useDemo } from '@/profile/demo';
 import { usePlan, type Plan } from '@/profile/plan';
 import { firebase } from '@/lib/firebase';
 import { num } from '@/profile/data';
-import { monthNow, request, useGrants, type Waiting } from './ask';
+import { monthNow, request, type Waiting } from './ask';
 import { usualItem, foodOf, type Item, type Values } from './foods';
 import { barcodeOf, failOf, toPlate, type Plate, type PlateFail } from './plate';
 import { ownItem, type OwnFood } from './diet-store';
@@ -21,10 +21,10 @@ const PATIENCE_MS = 80_000;
 /** Os mesmos números de fábrica do painel. O servidor diz os de verdade na primeira foto. */
 const LIMIT: Record<Plan, number> = { plus: 20, pro: 40, owner: 500 };
 
-export type Allowance = { plan: Plan; /** Quantas fotos restam no mês. */ left: number; /** O registro de que ela autorizou. `null`: ainda não. */ consent: string | null };
+export type Allowance = { plan: Plan; /** Quantas fotos restam no mês. */ left: number; };
 
 /** Só com os dados de exemplo ligados, no desenvolvimento: dá para ver a tela sem plano e sem gastar com a IA. */
-const DEMO: Allowance = { plan: 'plus', left: 17, consent: 'exemplo' };
+const DEMO: Allowance = { plan: 'plus', left: 17 };
 const DEMO_ANSWER = {
   foods: [{ food: 'arroz-branco', grams: 140, low: 110, high: 180 }, { food: 'feijao-carioca', grams: 100, low: 75, high: 125 }, { food: 'frango-grelhado', grams: 120, low: 100, high: 145 }, { food: 'alface', grams: 25, low: 15, high: 35 }],
   doubts: [{ ask: 'A salada tem azeite?', food: 'azeite', grams: 8 }], sure: 'media', note: '',
@@ -34,7 +34,6 @@ const DEMO_ANSWER = {
 export function useAllowance(uid: string | undefined): Allowance | null | undefined {
   const demo = useDemo();
   const plan = usePlan(uid);
-  const grants = useGrants(uid);
   const [found, setFound] = useState<{ uid: string; use: { month: string; used: number; limit: number } | null } | null>(null);
   useEffect(() => {
     if (!uid) return;
@@ -45,9 +44,9 @@ export function useAllowance(uid: string | undefined): Allowance | null | undefi
   }, [uid]);
   if (!plan) return plan;
   if (demo) return DEMO;
-  if (found?.uid !== uid || !grants) return undefined;
+  if (found?.uid !== uid) return undefined;
   const { use } = found!;
-  return { plan, consent: grants[0] ?? null, left: Math.max(0, use?.month === monthNow() ? use.limit - use.used : LIMIT[plan]) };
+  return { plan, left: Math.max(0, use?.month === monthNow() ? use.limit - use.used : LIMIT[plan]) };
 }
 
 /** Menor, em JPEG e sem os dados da câmera: hora, aparelho e lugar ficam no celular. */
@@ -64,12 +63,12 @@ async function shrink(photo: { uri: string; width: number; height: number }): Pr
 }
 
 /** Manda a foto e espera a IA. `stop` desiste e apaga o pedido. */
-export function readPhoto(uid: string | undefined, { plan, consent }: Allowance, photo: { uri: string; width: number; height: number }): Waiting<Plate | PlateFail> {
+export function readPhoto(uid: string | undefined, { plan }: Allowance, photo: { uri: string; width: number; height: number }): Waiting<Plate | PlateFail> {
   if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(toPlate(DEMO_ANSWER)), 2500)), stop: () => {} };
   return request<Plate | PlateFail>(uid, ['plates', 'plateAnswers'], PATIENCE_MS,
     async () => {
       const image = await shrink(photo);
-      return image && { image, plan, consent };
+      return image && { image, plan };
     },
     (d) => {
       const plate = toPlate(d);

@@ -991,8 +991,9 @@ describe('foto do prato', () => {
     seed(async (s) => {
       await setDoc(doc(s, 'users/ana'), profile());
       await setDoc(doc(s, 'subscriptions/ana'), { plan: 'plus', until: later(), ...change });
-      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'foto_ia', textVersion: '1', withdrawnAt: null });
-      await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'foto_ia', textVersion: '1', withdrawnAt: Timestamp.now() });
+      await setDoc(doc(s, 'users/ana/consents/c1'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: null });
+      await setDoc(doc(s, 'users/ana/consents/c2'), { purpose: 'privacidade', textVersion: '2027-01-01', withdrawnAt: Timestamp.now() });
+      await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'privacidade', textVersion: '2026-12-31', withdrawnAt: null });
       await setDoc(doc(s, 'users/ana/consents/c3'), { purpose: 'saude', textVersion: '1', withdrawnAt: null });
       await setDoc(doc(s, 'panel/bridge'), { uid: 'vps' });
     });

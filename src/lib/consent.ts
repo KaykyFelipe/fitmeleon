@@ -18,7 +18,7 @@ const PURPOSES = ['termos', 'privacidade', 'maior_de_18'] as const;
 
 const recordOf = (purpose: (typeof PURPOSES)[number]) => `${purpose}_${LEGAL_VERSION}`;
 const consentDoc = (uid: string, purpose: (typeof PURPOSES)[number]) => doc(firebase().db, 'users', uid, 'consents', recordOf(purpose));
-/** O registro do aceite da Política de hoje. A dieta pela IA vai com ele, e a regra do banco confere a versão. */
+/** O registro do aceite da Política de hoje. Os pedidos à IA vão com ele, e a regra do banco confere a versão. */
 export const POLICY_RECORD = recordOf('privacidade');
 
 /** Quem já aceitou esta versão neste aparelho. Com isso, o app abre na hora e também sem internet, em vez de pedir o aceite de novo. */

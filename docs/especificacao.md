@@ -549,7 +549,7 @@ Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o ce
 - **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
 - **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
 - O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
-- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a autorização `foto_ia`, pedida na primeira vez e retirada em **Configurações → Privacidade**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: fala em "um provedor de inteligência artificial".
+- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a Política de 01/01/2027 ou mais nova aceita. A tela não pede outra autorização: a foto só sai do celular depois de **Pode analisar?**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: a Política fala em "provedores de inteligência artificial".
 
 ### Compartilhar treino
 A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro tipos e para os outros esportes, na cor de cada um.
@@ -846,13 +846,13 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/private/diet` | as refeições, as opções, o que a pessoa pediu para mudar e o que respondeu na conversa com o Leon | o dono | o dono |
 | `users/{uid}/private/foods` | os alimentos que a pessoa cadastrou | o dono | o dono |
 | `users/{uid}/diary/{aaaa-mm-dd}` | a água e o que foi comido no dia, com os valores de quando foi anotado | o dono | o dono |
-| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e autorização |
+| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
 | `plateAnswers/{uid}` | o que a IA viu na foto. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
 | `plateUse/{uid}` | quantas fotos a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
 | `dietAsks/{uid}` | o pedido de dieta à espera da IA: metas, refeições, o que não come e as respostas. Apagado com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
 | `dietAnswers/{uid}` | as comidas que a IA escolheu. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
 | `dietUse/{uid}` | quantas dietas e mudanças a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
-| `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, foto_ia, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
+| `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo, quando houver servidor | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
 | `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |

@@ -24,7 +24,6 @@ import { inMeal } from '@/nutrition/diet';
 import { ownItem, saveOwnFood, useEater, useOwnFoods } from '@/nutrition/diet-store';
 import { nameOf, type Item } from '@/nutrition/foods';
 import { PLATE_FAILS, type Plate, type PlateFail } from '@/nutrition/plate';
-import { grant } from '@/nutrition/ask';
 import { findBarcode, readPhoto, useAllowance, type Allowance } from '@/nutrition/plate-store';
 import { fonts, MIN_TOUCH, TIME, useTheme } from '@/theme';
 
@@ -96,15 +95,13 @@ export default function EscanearScreen() {
     setFail(null);
     setAsking(shot);
   };
-  /** A pessoa viu a foto e deixou. Na primeira vez, é aqui que a autorização fica registrada. */
+  /** A pessoa viu a foto e deixou. */
   const allow = () => {
     if (!asking || !allowance) return;
     const shot = asking;
     haptic.tap();
     setAsking(null);
-    if (allowance.consent) return void analyse(shot, allowance);
-    setPhoto(shot);
-    grant(uid!).then((consent) => analyse(shot, { ...allowance, consent }), () => setFail('sem-rede'));
+    void analyse(shot, allowance);
   };
   const shoot = async () => {
     if (busy.current) return;
@@ -202,7 +199,6 @@ export default function EscanearScreen() {
           <Pressable style={styles.retake} onPress={again} accessibilityRole="button">
             <Text style={styles.retakeText}>Tirar outra</Text>
           </Pressable>
-          {!allowance?.consent && <Text style={styles.where}>A foto vai para um provedor de inteligência artificial reconhecer a comida. Aqui ela é apagada na hora; lá, pode ficar por até 30 dias.</Text>}
         </Animated.View>
       )}
 
@@ -320,7 +316,6 @@ const styles = StyleSheet.create({
   mayText: { fontFamily: fonts.handwriting, fontSize: 27, lineHeight: 34 },
   retake: { minHeight: MIN_TOUCH, paddingHorizontal: 18, justifyContent: 'center' },
   retakeText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: '#ffffff', textShadowColor: 'rgba(0, 0, 0, 0.8)', textShadowRadius: 8 },
-  where: { maxWidth: 340, textAlign: 'center', fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: '#c9ccd1', textShadowColor: 'rgba(0, 0, 0, 0.9)', textShadowRadius: 6 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   count: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: 15, color: '#ffffff', textShadowColor: 'rgba(0, 0, 0, 0.7)', textShadowRadius: 6 },
   round: { width: MIN_TOUCH, height: MIN_TOUCH, borderRadius: MIN_TOUCH / 2, alignItems: 'center', justifyContent: 'center' },

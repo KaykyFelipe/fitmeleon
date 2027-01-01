@@ -369,8 +369,9 @@
 | 01/01/2027 | A IA recebe instruções do que cabe em cada refeição, para não pôr laranja no almoço nem aveia no jantar sem a pessoa pedir. O servidor confere a resposta. | Cliente pediu a instrução; a conferência é proposta do desenvolvimento |
 | 01/01/2027 | Quem tem plano começa com as refeições vazias e o convite do Leon, no lugar da dieta pronta. A dieta pronta vira a saída para quando a IA não responde, sem fruta no jantar e com porções menores de arroz. | Cliente aprovou no vídeo; a saída é proposta do desenvolvimento |
 | 01/01/2027 | Limite de 4 dietas novas por pessoa por mês, e cinco mudanças para cada uma. Os donos mudam o número no painel. | Proposta do desenvolvimento |
-| 01/01/2027 | A conversa da dieta não pede autorização nem diz para onde vão as respostas: vale o aceite da Política de Privacidade. | Cliente |
-| 01/01/2027 | A regra do banco só aceita o pedido de quem aceitou uma Política que já fale da dieta pela IA. Nome, e-mail, peso, altura e idade não vão. | Proposta do desenvolvimento. Falta o cliente aprovar o texto novo da Política, e o advogado olhar o uso das alergias |
+| 01/01/2027 | A conversa da dieta e a foto do prato não pedem autorização nem dizem para onde vão os dados: vale o aceite da Política de Privacidade. A chave da foto sai de Configurações. | Cliente |
+| 01/01/2027 | A Política ganha o texto da dieta pela IA e da foto, e todos aceitam de novo ao abrir o app. | Cliente aprovou o texto; falta o advogado olhar o aceite das alergias, que são dado sensível |
+| 01/01/2027 | A regra do banco só aceita pedidos à IA de quem aceitou a Política de 01/01/2027 ou mais nova. Nome, e-mail, peso, altura e idade não vão. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

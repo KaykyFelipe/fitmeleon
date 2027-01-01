@@ -568,9 +568,10 @@ service cloud.firestore {
         ? exists(doc('owners', uid))
         : (exists(sub) && get(sub).data.plan == plan && (get(sub).data.until == null || get(sub).data.until > request.time));
     }
-    function agreed(uid, id, purpose) {
+    // Os pedidos à IA não pedem outra autorização: vale o aceite da Política, a partir da versão que fala da dieta e da foto.
+    function readPolicy(uid, id) {
       let record = /databases/$(database)/documents/users/$(uid)/consents/$(id);
-      return exists(record) && get(record).data.purpose == purpose && get(record).data.withdrawnAt == null;
+      return exists(record) && get(record).data.purpose == 'privacidade' && get(record).data.withdrawnAt == null && get(record).data.textVersion >= '2027-01-01';
     }
     match /plates/{uid} {
       allow get: if isUser(uid) || isBridge();
@@ -579,7 +580,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['id', 'image', 'plan', 'consent', 'at'])
         && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
         && request.resource.data.image is bytes && request.resource.data.image.size() > 0 && request.resource.data.image.size() <= 700000
-        && request.resource.data.consent is string && agreed(uid, request.resource.data.consent, 'foto_ia')
+        && request.resource.data.consent is string && readPolicy(uid, request.resource.data.consent)
         && hasPlan(uid, request.resource.data.plan)
         && request.resource.data.at == request.time;
       allow delete: if isUser(uid) || isBridge();
@@ -610,10 +611,6 @@ service cloud.firestore {
     }
     // ---------- Dieta pela IA ----------
     // O pedido leva as metas do dia, as refeições e o que a pessoa respondeu na conversa, em um texto que o servidor confere. Some com a resposta.
-    // A dieta não pede outra autorização: vale o aceite da Política, a partir da versão que fala da dieta pela IA.
-    function readPolicy(uid, id) {
-      return agreed(uid, id, 'privacidade') && get(/databases/$(database)/documents/users/$(uid)/consents/$(id)).data.textVersion >= '2027-01-01';
-    }
     match /dietAsks/{uid} {
       allow get: if isUser(uid) || isBridge();
       allow list: if isBridge();

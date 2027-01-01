@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { orderOf } from '../../ponte/dieta.ts';
+import { LEGAL_VERSION } from '../legal/documents.ts';
 import { blankDiet, isBlank, type Diet, type Wishes } from './diet.ts';
 import { avoidOf, foodOf, OWN, sumOf } from './foods.ts';
 import { answered, answerOf, dietChanged, dietFrom, failOf, heard, leonLine, likesFor, lostOf, newsOf, nosFor, NO_WISHES, orderFor, promisesOf, readyDiet, shareOf, stepsOf, suits, type Eats } from './talk.ts';
@@ -125,4 +127,9 @@ test('sem a IA, a dieta pronta também respeita a conversa', () => {
 test('a pessoa nunca lê um motivo interno', () => {
   assert.deepEqual(['teto', 'sem-chave', 'negada', 'limite', 'ajuda', 'toString'].map((f) => failOf(f, false)), ['ocupada', 'ocupada', 'erro', 'limite', 'ajuda', 'erro']);
   assert.equal(failOf('limite', true), 'limite-mudar');
+});
+
+test('a Política de hoje passa na regra dos pedidos à IA', () => {
+  const least = readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8').match(/textVersion >= '([\d-]+)'/)?.[1];
+  assert.ok(least && LEGAL_VERSION >= least, `${LEGAL_VERSION} < ${least}`);
 });

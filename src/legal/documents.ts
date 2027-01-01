@@ -3,8 +3,8 @@
  *
  * Ao mudar o conteúdo, aumente LEGAL_VERSION: o app pede um novo aceite a todas as pessoas.
  */
-export const LEGAL_VERSION = '2026-12-31';
-export const LEGAL_DATE = '31 de dezembro de 2026';
+export const LEGAL_VERSION = '2027-01-01';
+export const LEGAL_DATE = '1º de janeiro de 2027';
 
 /** O site (site/montar.mjs) usa os mesmos textos e o mesmo contato. */
 export const CONTACT = 'fitmeleon.app@gmail.com';
@@ -109,7 +109,8 @@ export const PRIVACY: LegalDocument = {
         'Corpo, só se você autorizar: silhueta, altura, peso, meta de peso, ritmo e alergias.',
         'Treinos: o que você registra no app.',
         'Alimentação: sua dieta, o que você anota que comeu, a água que bebeu e os alimentos que você cadastra.',
-        'Foto do prato, só se você tiver um plano e autorizar: a foto, os alimentos e pesos que a inteligência artificial estimou e quantas fotos você usou no mês. A foto vai em tamanho menor, sem a hora, o lugar e o modelo do celular.',
+        'Dieta pela inteligência artificial, só se você tiver um plano e usar: suas respostas, o que você não come, suas metas do dia, suas refeições e quantas dietas você usou no mês.',
+        'Foto do prato, só se você tiver um plano e usar: a foto, os alimentos e pesos que a inteligência artificial estimou e quantas fotos você usou no mês. A foto vai em tamanho menor, sem a hora, o lugar e o modelo do celular.',
         'Câmera: ao ler um código de barras, a imagem é lida no próprio celular e não sai dele.',
         'Ranking: sua sequência de dias treinando, seu recorde e o tipo de treino que você mais faz, calculados a partir dos treinos que você registra ou importa de um arquivo. Treinos vindos do Apple Saúde não entram na conta.',
         'Localização, só quando você grava uma corrida, caminhada, pedalada ou trilha: o GPS mostra a força do sinal quando você abre a tela de gravar. Depois que você começa, ele grava o percurso, a distância e o tempo até você terminar, também com a tela apagada. Você pode recusar e usar o resto do app.',
@@ -125,7 +126,8 @@ export const PRIVACY: LegalDocument = {
       title: '3. Para que usamos',
       paragraphs: [
         'Para criar e manter sua conta, mostrar suas atividades e seu conteúdo e fazer o app funcionar, conforme os Termos de Uso.',
-        'Para calcular suas metas do dia e montar sua dieta com as respostas do cadastro. Essa conta é feita no seu celular.',
+        'Para calcular suas metas do dia e montar as dietas prontas com as respostas do cadastro. Essa conta é feita no seu celular.',
+        'Para montar e mudar sua dieta com inteligência artificial, quando você pede. É uma sugestão, pode errar e não substitui um nutricionista.',
         'Para estimar, com inteligência artificial, os alimentos e as quantidades da foto do prato. É uma estimativa e pode errar: você confere e muda o que quiser antes de anotar.',
         'Para saber quantas pessoas usam o app e cuidar dos planos.',
         'Para montar o Ranking, que compara as sequências de treino de quem usa o app.',
@@ -137,9 +139,10 @@ export const PRIVACY: LegalDocument = {
     {
       title: '4. Dados de saúde e do corpo',
       paragraphs: [
-        'Dados de saúde e do corpo são sensíveis. Aceitar esta política não autoriza o uso deles. No cadastro, um aviso junto das perguntas sobre o seu corpo diz que responder autoriza o app a guardar silhueta, altura, peso, metas e alergias. Para ler a saúde do celular, o app pede a permissão quando você escolhe conectar. Você pode não informar ou recusar e continuar usando o app.',
+        'Dados de saúde e do corpo são sensíveis. Fora a dieta pela inteligência artificial e a foto do prato, explicadas abaixo, aceitar esta política não autoriza o uso deles. No cadastro, um aviso junto das perguntas sobre o seu corpo diz que responder autoriza o app a guardar silhueta, altura, peso, metas e alergias. Para ler a saúde do celular, o app pede a permissão quando você escolhe conectar. Você pode não informar ou recusar e continuar usando o app.',
         `Você pode retirar cada autorização quando quiser. A dos dados do corpo, escrevendo para ${CONTACT}, pelo e-mail da sua conta: apagamos silhueta, altura, peso, metas e alergias, e você continua usando o app. Excluir a conta também apaga tudo isso. Em Configurações, desligar as chaves de passos e, no iPhone, a de calorias faz o app parar de ler esses números.`,
-        'Foto do prato: aceitar esta política não autoriza o envio. Antes da primeira foto, o app explica e pede a sua autorização. Para retirar, desligue IA nas fotos do prato, em Configurações, na parte Privacidade. Sem ela, você continua anotando à mão.',
+        'Dieta pela inteligência artificial: ao aceitar esta política e pedir a dieta ao Leon, você autoriza o envio do que você não come, o que inclui alergias e intolerâncias. Se não quiser enviar, monte sua dieta à mão.',
+        'Foto do prato: ao aceitar esta política e tocar em Pode analisar?, você autoriza o envio daquela foto. Se não quiser enviar, anote à mão.',
         'As respostas das perguntas iniciais ficam só no seu aparelho até você criar a conta e aceitar os termos. Depois, ficam numa área privada que só a sua conta acessa pelo app. A exceção é o primeiro nome, que pode aparecer para outras pessoas como explica a seção 5.',
         'Peso, sono e batimentos são sempre privados. Nada importado da saúde é publicado sozinho: só aparece para outras pessoas quando você toca em Postar.',
       ],
@@ -163,8 +166,9 @@ export const PRIVACY: LegalDocument = {
       title: '6. Com quem compartilhamos',
       paragraphs: [
         'Com empresas que fazem o app funcionar: Google Firebase (contas, banco de dados e arquivos), Mapbox (mapas) e Expo (avisos no celular). Elas recebem só o necessário para o serviço.',
-        'Com provedores de inteligência artificial, só quando você tem um plano, autorizou e envia uma foto do prato. A foto passa pelo nosso servidor e é tratada por eles fora do Brasil. Não enviamos seu nome, e-mail, peso, alergias nem outros dados da conta. Evite rostos e documentos na foto.',
-        'Pelas regras desses provedores, a foto não é usada para treinar a inteligência artificial sem autorização, e nós não demos essa autorização. Ela pode ficar guardada com eles por até 30 dias, ou por mais tempo se houver suspeita de uso indevido ou se a lei mandar.',
+        'Com provedores de inteligência artificial, fora do Brasil, quando você pede a dieta. O pedido passa pelo nosso servidor. Não enviamos nome, e-mail, peso, altura nem idade.',
+        'Com esses mesmos provedores, quando você envia uma foto do prato. A foto passa pelo nosso servidor e é tratada por eles fora do Brasil. Não enviamos seu nome, e-mail, peso, alergias nem outros dados da conta. Evite rostos e documentos na foto.',
+        'Pelas regras desses provedores, o pedido da dieta e a foto não são usados para treinar a inteligência artificial sem autorização, e nós não demos essa autorização. Eles podem guardar os dois por até 30 dias, ou por mais tempo se houver suspeita de uso indevido ou se a lei mandar.',
         'Com autoridades, quando a lei obrigar.',
         'O banco de dados e os arquivos ficam em São Paulo. Algumas dessas empresas podem tratar dados, como os de login, em outros países.',
       ],
@@ -173,6 +177,7 @@ export const PRIVACY: LegalDocument = {
       title: '7. Por quanto tempo',
       paragraphs: [
         'Guardamos os dados enquanto sua conta existir. Se você pedir a exclusão, apagamos os dados, menos os que a lei mandar guardar. Os dados do corpo saem com a conta ou quando você retira a autorização.',
+        'O pedido à inteligência artificial e a resposta dela são apagados do Fitmeleon assim que a dieta chega ou quando o pedido falha. A dieta e o que você respondeu ao Leon ficam na sua conta.',
         'A foto do prato não fica guardada no Fitmeleon: ela é apagada quando a resposta chega ou quando a análise falha. O que você anotou a partir dela fica na sua alimentação.',
         `Os registros de denúncias e de suspensão podem continuar guardados depois que a conta é excluída, para a segurança do app. Os códigos do e-mail e do aparelho valem enquanto durar a suspensão e são apagados se a conta for reativada. Você pode pedir a revisão da suspensão ou a remoção desses registros pelo ${CONTACT}.`,
       ],
