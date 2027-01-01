@@ -392,6 +392,7 @@
 | 01/01/2027 | Dentro da refeição, puxar uma opção da direita para a esquerda mostra Excluir, igual aos alimentos. O aviso tem Desfazer. | Cliente |
 | 01/01/2027 | Refazer a dieta traz outra dieta, completa e diferente, mesmo com as mesmas respostas, e fecha calorias, proteína, carboidrato e gordura do dia. | Cliente |
 | 01/01/2027 | Em Nova refeição, os símbolos aparecem inteiros e os botões ficam menores. | Cliente |
+| 01/01/2027 | Enquanto a dieta é montada, o Leon pega comida em todas as refeições, sem demorar no café da manhã, e recusa cada alimento na refeição em que ele apareceria. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

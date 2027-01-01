@@ -5,6 +5,7 @@
 import { blankDiet, buildDiet, CHANGES, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MEAL_KINDS, newKey, placed, sortMeals, type Change, type Diet, type Goals, type Meal, type MealKind, type Wishes } from './diet.ts';
 import { sameMeal, type Planned } from './routine.ts';
 import { fitDiet, type Picked } from './fit.ts';
+import { FOODS } from './food-list.ts';
 import { allowed, foodOf, foodOfItem, OWN, snap, type Avoid, type Food, type Item, type Tag } from './foods.ts';
 
 // ---------- As perguntas ----------
@@ -251,7 +252,32 @@ export function readyDiet(w: Wishes, who: Eats, meals: Meal[]): Diet {
 // ---------- Enquanto a IA monta ----------
 
 /** O que ela não come e pode passar pelo Leon, para ele recusar. Só os gostos: com alergia ninguém brinca. */
-export const refusals = (w: Wishes): { id: string; label: string }[] => NOS.filter((n) => w.no.includes(n.id)).map((n) => ({ id: n.id, label: lower(n.label) }));
+export type Refusal = { id: string; label: string; food: string; /** As refeições que levariam aquilo: cebola no almoço, leite no café. */ kinds: MealKind[] };
+const MAIN: MealKind[] = ['almoco', 'jantar'];
+const LIGHT: MealKind[] = ['cafe', 'lanche', 'pre_treino', 'pos_treino', 'ceia'];
+/** As refeições em que esta comida costuma aparecer. */
+export function mealsOf(f: Food): MealKind[] {
+  if (f.has?.includes('ovo') || /^(tapioca|cuscuz-de-milho|suco-)/.test(f.id)) return [...LIGHT, ...MAIN];
+  if (['pao', 'laticinio', 'fruta', 'castanha', 'suplemento'].includes(f.group) || /^(aveia|granola|cafe|cereal|leite|iogurte|presunto|mortadela|peito-de-peru)/.test(f.id)) return LIGHT;
+  return f.group === 'doce' || f.group === 'bebida' || f.group === 'lanche' ? [...LIGHT, ...MAIN] : MAIN;
+}
+/** A foto de cada recusa de toque. */
+export const NO_FOOD: Record<string, string> = { peixe: 'tilapia', figado: 'figado-bovino', cebola: 'cebola', leite: 'leite-integral', jilo: 'jilo', camarao: 'camarao' };
+/** Outras comidas que ela escreveu que não come, pela palavra que usou. Só para o Leon recusar: quem entende o pedido de verdade é a IA. */
+function written(text: string, avoid: Avoid): Refusal[] {
+  const said = plain(text);
+  if (/\b(menos|exceto|so nao|adoro|amo)\b/.test(said)) return [];
+  return (text.match(/[\p{L}-]+(?=\s*(?:$|[,.;!/]|e\s|nem\s|ou\s))/giu) ?? []).flatMap((word): Refusal[] => {
+    const one = plain(word);
+    if (one.length < 4 || NOS.some((n) => n.word.test(one))) return [];
+    const f = FOODS.filter((x) => plain(x.name).split(' ')[0]!.replace(/s$/, '') === one.replace(/s$/, '')).sort((a, b) => a.name.length - b.name.length)[0];
+    return f && allowed(f, avoid) ? [{ id: f.id, label: word.toLowerCase(), food: f.id, kinds: mealsOf(f) }] : [];
+  });
+}
+export const refusals = (w: Wishes, avoid: Avoid): Refusal[] => [
+  ...NOS.filter((n) => w.no.includes(n.id)).map((n) => ({ id: n.id, label: lower(n.label), food: NO_FOOD[n.id]!, kinds: mealsOf(foodOf(NO_FOOD[n.id]!)!) })),
+  ...written(w.said.no ?? '', avoid),
+];
 /** As comidas que passam enquanto a resposta não chega, por refeição: nada que ela não coma, nem o que acabou de citar no pedido. */
 export function passing(diet: Diet, avoid: Avoid, w: Wishes, said = ''): string[][] {
   const text = plain(said);

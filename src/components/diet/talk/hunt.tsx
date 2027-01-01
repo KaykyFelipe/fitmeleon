@@ -16,8 +16,8 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { EMPTY_DAY, nextMeal, sortMeals, type Meal, type MealKind } from '@/nutrition/diet';
 import { foodOf, type Item } from '@/nutrition/foods';
+import type { Refusal } from '@/nutrition/talk';
 import { fonts, themed, TIME } from '@/theme';
-import { NO_ART } from './steps';
 
 /** Uma comida da caçada: a foto e a cor que o Leon pega dela. */
 export type Prey = { art: string; tint: string | null };
@@ -38,8 +38,8 @@ type Props = {
   over: boolean;
   /** O que passa enquanto a pasta não fica pronta. */
   passing: Prey[][];
-  /** O que ela não come: passa, e ele recusa. */
-  refused?: { id: string; label: string }[];
+  /** O que ela não come: passa em uma refeição que levaria aquilo, e ele recusa. */
+  refused?: Refusal[];
   /** As frases do começo e de uma pasta fechada. */
   opening?: string;
   closing?: (folder: Folder) => string;
@@ -59,7 +59,9 @@ const PULL = LICK.back * 1000;
 const TOSS = 340;
 const LANDED = CAUGHT + PULL + TOSS;
 /** De uma comida à outra: esperando a IA, e quando já se sabe o que é. */
-const [CALM, QUICK] = [1550, 660];
+const [CALM, QUICK] = [1050, 620];
+/** Quantas comidas ele pega em cada pasta antes de ir para a próxima: esperando, com ela pronta, e quando só falta mostrar muitas. */
+const [CATCHES, READY, HURRY] = [3, 2, 1];
 /** A pasta fecha, encolhe para a fila, e a próxima sobe. */
 const SHUT = 300;
 const QUEUE = 560;
@@ -72,7 +74,8 @@ type Point = { x: number; y: number };
 type Flyer = Prey & { key: number; at: Point; wait: number; to: Point; turn: number };
 type Kept = Prey & { key: number; slot: number; wait: number };
 type Stray = { key: number; art: string; y: number };
-type State = 'wait' | 'open' | 'shut' | 'queue';
+/** `done`: a IA terminou esta refeição. Uma pasta pode esperar na fila sem estar pronta. */
+type State = { at: 'wait' | 'open' | 'queue'; done: boolean };
 
 /** Onde fica cada coisa. Em tela baixa, a pasta e o Leon encolhem. */
 function planOf(width: number, height: number, top: number, floor: number, count: number) {
@@ -98,8 +101,9 @@ function planOf(width: number, height: number, top: number, floor: number, count
 type Plan = ReturnType<typeof planOf>;
 
 /**
- * A espera pela IA: o Leon fica em pé na pasta aberta, caça com a língua a comida que passa, pega a cor dela e joga na pasta. Cada pasta só
- * fecha quando a refeição fica pronta de verdade, com as comidas dela por cima. Precisa estar dentro de um LeonStage.
+ * A espera pela IA: o Leon fica em pé na pasta aberta, caça com a língua a comida que passa, pega a cor dela e joga na pasta. Ele passa por
+ * todas as refeições no mesmo ritmo, sem esperar parado em uma. Cada pasta só ganha o certo quando a refeição fica pronta de verdade, com as
+ * comidas dela por cima, mesmo que já esteja na fila. Precisa estar dentro de um LeonStage.
  */
 export function Hunt({ color, folders, ready, over, passing, refused = [], opening = 'deixa comigo...', closing = (f) => `${f.name.toLowerCase()}: feito!`, pile = null, floor, onEnd }: Props) {
   const styles = useStyles();
@@ -108,7 +112,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
   const { width, height } = useWindowDimensions();
   const { act } = useLeon();
   const plan = planOf(width, height, insets.top, floor ?? Math.max(insets.bottom, 16) + 26, folders.length);
-  const [states, setStates] = useState<State[]>(() => folders.map(() => 'wait'));
+  const [states, setStates] = useState<State[]>(() => folders.map(() => ({ at: 'wait', done: false })));
   const [kept, setKept] = useState<Kept[][]>(() => folders.map(() => []));
   const [flyers, setFlyers] = useState<Flyer[]>([]);
   const [stray, setStray] = useState<Stray | null>(null);
@@ -133,7 +137,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
       }, ms);
       timers.add(t);
     });
-    const mark = (i: number, to: State) => setStates((all) => all.map((s, k) => (k === i ? to : s)));
+    const mark = (i: number, to: Partial<State>) => setStates((all) => all.map((s, k) => (k === i ? { ...s, ...to } : s)));
     const keep = (i: number, change: (foods: Kept[]) => Kept[]) => setKept((all) => all.map((foods, k) => (k === i ? change(foods) : foods)));
     const put = (i: number, prey: Prey, slot: number, wait: number) => keep(i, (foods) => [...foods.filter((f) => f.slot !== slot), { ...prey, key: ++key, slot, wait }]);
     const jump = (high: number, time: number, at = 0): Cue => ({ do: 'jump', at, to: latest.current.plan.leon, time, high, keep: true });
@@ -151,72 +155,122 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
       act([
         { do: 'watch', at: Math.min(0.3, s / 3), x: at.x + DRIFT * s * 0.6, y: at.y }, { do: 'watch', at: s * 0.7, x: at.x, y: at.y }, { do: 'face', at: Math.max(0, s - 0.5), face: 'focus' },
         { do: 'lick', at: s, x: at.x, y: at.y }, { do: 'face', at: s + 0.4, face: 'calm' }, { do: 'kick', at: s + 0.42, to: { tail: 260, tilt: 40 } },
-        ...(prey.tint ? [{ do: 'paint' as const, at: s + 0.26, color: prey.tint, drops: wait === CALM }] : []),
+        ...(prey.tint ? [{ do: 'paint' as const, at: s + 0.26, color: prey.tint, drops: wait >= CALM }] : []),
       ]);
       await sleep(wait);
     };
     /** O que ela não come atravessa a tela, e ele só olha. */
-    const refuse = async (what: { id: string; label: string }) => {
+    const refuse = async (what: Refusal) => {
       const { top, bottom } = latest.current.plan.sky;
       const y = (top + bottom) / 2;
-      setStray({ key: ++key, art: foodOf(NO_ART[what.id] ?? '')?.art ?? 'prato', y });
-      act([0.3, 0.7, 1.1, 1.5].map((at, i): Cue => ({ do: 'watch', at, x: width * (0.85 - i * 0.2), y })));
-      act([{ do: 'face', at: 0.5, face: 'wide' }, { do: 'kick', at: 0.8, to: { tail: -420, shiftX: -120 } }, { do: 'kick', at: 1.05, to: { tail: 420 } }, { do: 'side', at: 2.1, side: 1 }, { do: 'face', at: 2.2, face: 'calm' }]);
-      await sleep(600);
+      setStray({ key: ++key, art: foodOf(what.food)?.art ?? 'prato', y });
+      act([0.2, 0.5, 0.8, 1.1].map((at, i): Cue => ({ do: 'watch', at, x: width * (0.85 - i * 0.2), y })));
+      act([{ do: 'face', at: 0.35, face: 'wide' }, { do: 'kick', at: 0.55, to: { tail: -420, shiftX: -120 } }, { do: 'kick', at: 0.8, to: { tail: 420 } }, { do: 'side', at: 1.5, side: 1 }, { do: 'face', at: 1.6, face: 'calm' }]);
+      await sleep(400);
       setSays(`${what.label}, não!`);
-      await sleep(1700);
+      await sleep(1250);
     };
 
     const run = async () => {
       if (!reduce) act([{ do: 'jump', at: 0.1, to: latest.current.plan.leon, time: 0.6, high: 130 }, { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: 0.72, side: 1 }], true);
       else act([{ do: 'put', to: latest.current.plan.leon }, { do: 'side', side: 1 }, { do: 'look', x: 0.5, y: -0.2 }], true);
       await sleep(250);
-      const left = folders.map((_, i) => i);
-      let shooed = 0;
-      while (left.length > 0) {
-        // A IA quase sempre vai na ordem. Se pular uma, ele vai junto.
-        const i = left.find((k) => latest.current.ready[k]) ?? left[0]!;
-        left.splice(left.indexOf(i), 1);
-        mark(i, 'open');
-        const first = left.length === folders.length - 1;
-        const swift = () => latest.current.over && left.length > 0;
-        if (!first) setSays(left.length ? `agora: ${folders[i]!.name.toLowerCase()}` : `por último: ${folders[i]!.name.toLowerCase()}`);
-        await sleep(swift() ? 120 : first ? 550 : 330);
-
-        for (let n = 0; !latest.current.ready[i]; n++) {
-          const foods = passing[i] ?? [];
-          const shoo = refused[shooed];
-          if (reduce || foods.length === 0) await sleep(300);
-          else if (shoo && n % 3 === 2) {
-            await refuse(shoo);
-            shooed++;
-            setSays(`${folders[i]!.name.toLowerCase()}...`);
-          } else await hunt(i, foods[n % foods.length]!, POCKET[n % POCKET.length]!, CALM);
-        }
-
-        // Agora se sabe o que é: as comidas de verdade entram, e as que só passaram saem.
+      const visits = folders.map(() => 0);
+      const done = folders.map(() => false);
+      const shooed = new Set<string>();
+      const alone = folders.length === 1;
+      const isReady = (i: number) => Boolean(latest.current.ready[i]);
+      /** As comidas de verdade ficam, e as que só passaram saem. `caught`: as que ele já pegou, pela ordem. */
+      const finish = (i: number, caught = new Set<number>()) => {
         const real = latest.current.ready[i]!.slice(0, POCKET.length);
-        const late = left.filter((k) => latest.current.ready[k]).length;
-        const catches = reduce || swift() ? 0 : Math.min(real.length, late > 1 ? 1 : 2);
-        for (let n = 0; n < catches; n++) await hunt(i, real[n]!, POCKET[n]!, QUICK);
-        if (catches) await sleep(LANDED - 200);
         keep(i, (foods) => [
-          ...foods.filter((f) => POCKET.indexOf(f.slot) < catches),
-          ...real.slice(catches).map((prey, n): Kept => ({ ...prey, key: ++key, slot: POCKET[catches + n]!, wait: n * 50 })),
+          ...foods.filter((f) => caught.has(POCKET.indexOf(f.slot))),
+          ...real.flatMap((prey, n): Kept[] => (caught.has(n) ? [] : [{ ...prey, key: ++key, slot: POCKET[n]!, wait: n * 50 }])),
         ]);
-        await sleep(swift() ? 130 : 280);
+        done[i] = true;
+      };
+      /** O que ficou pronto com a pasta já na fila ganha o certo ali mesmo. */
+      const settle = (but = -1) => folders.forEach((_, i) => {
+        if (i === but || done[i] || !visits[i] || !isReady(i)) return;
+        finish(i);
+        mark(i, { done: true });
+      });
 
-        mark(i, 'shut');
-        setSays(latest.current.closing(folders[i]!));
-        haptic.select();
-        const quick = swift();
-        if (!reduce) act([{ do: 'face', at: 0.05, face: 'happy' }, { do: 'paint', at: 0.1, color: null }, ...(left.length ? [jump(quick ? 60 : 150, quick ? 0.36 : 0.7, quick ? 0.1 : 0.3), { do: 'face' as const, at: 1.1, face: 'calm' as const }] : [{ do: 'hop' as const, at: 0.2, power: 0.6 }])]);
-        await sleep(quick ? 160 : SHUT);
-        if (folders.length > 1) mark(i, 'queue');
-        await sleep(quick ? 190 : left.length ? QUEUE - 120 : QUEUE);
+      /** Uma parada em uma refeição: algumas comidas e, no máximo, uma recusa. */
+      const visit = async (i: number) => {
+        const name = folders[i]!.name.toLowerCase();
+        const again = visits[i]! > 0;
+        const start = visits.every((n) => n === 0);
+        const waiting = visits.filter((n, k) => n === 0 && k !== i).length;
+        mark(i, { at: 'open' });
+        if (!start) setSays(again ? `mais um pouco: ${name}` : waiting ? `agora: ${name}` : `por último: ${name}`);
+        await sleep(start ? 450 : 260);
+
+        const caught = new Set<number>();
+        const shoo = refused.find((r) => !shooed.has(r.id) && (alone || r.kinds.includes(folders[i]!.kind)));
+        for (let n = 0; ; n++) {
+          const real = latest.current.ready[i];
+          if (reduce) {
+            if (real) break;
+            await sleep(200);
+            continue;
+          }
+          const most = !real ? (alone ? Infinity : CATCHES) : latest.current.over && waiting > 2 ? HURRY : READY;
+          // Chegou no meio: pelo menos uma comida de verdade ele ainda pega.
+          if (real ? caught.size >= Math.min(real.length, n >= most ? 1 : most) : n >= most) break;
+          if (shoo && !shooed.has(shoo.id) && n === 1 && !(latest.current.over && shooed.size)) {
+            shooed.add(shoo.id);
+            await refuse(shoo);
+            setSays(`${name}...`);
+          }
+          const now = latest.current.ready[i];
+          if (now) {
+            const next = now.findIndex((_, k) => !caught.has(k));
+            if (next < 0 || next >= POCKET.length) break;
+            caught.add(next);
+            await hunt(i, now[next]!, POCKET[next]!, QUICK);
+          } else {
+            const foods = passing[i] ?? [];
+            const at = visits[i]! * CATCHES + n;
+            if (foods.length) await hunt(i, foods[at % foods.length]!, POCKET[at % POCKET.length]!, CALM);
+            else await sleep(CALM);
+          }
+          settle(i);
+        }
+        if (!reduce) await sleep(LANDED - 200);
+        visits[i]!++;
+
+        const full = isReady(i);
+        if (full) {
+          finish(i, caught);
+          await sleep(reduce ? 200 : 140);
+          mark(i, { done: true });
+          setSays(latest.current.closing(folders[i]!));
+          haptic.select();
+        }
+        const last = done.every(Boolean);
+        const quick = latest.current.over;
+        if (!reduce) act([
+          ...(full ? [{ do: 'face' as const, at: 0.05, face: 'happy' as const }] : []), { do: 'paint', at: 0.1, color: null },
+          ...(last ? [{ do: 'hop' as const, at: 0.2, power: 0.6 }] : alone ? [] : [jump(quick ? 90 : 140, quick ? 0.45 : 0.6, 0.2), { do: 'face' as const, at: 0.9, face: 'calm' as const }]),
+        ]);
+        if (full) await sleep(quick ? 200 : SHUT);
+        if (!alone) mark(i, { at: 'queue' });
+        await sleep(last ? QUEUE : quick ? 240 : 360);
+        settle();
+      };
+
+      while (!done.every(Boolean)) {
+        // Na ordem do dia, e de novo nas que a IA ainda não terminou.
+        const open = folders.map((_, i) => i).filter((i) => !done[i]);
+        await visit(reduce ? open[0]! : open.reduce((a, b) => (visits[b]! < visits[a]! ? b : a)));
       }
-      // A resposta inteira pode chegar um pouco depois da última refeição.
-      while (!latest.current.over) await sleep(100);
+      // A resposta inteira pode chegar depois da última refeição: o servidor ainda está conferindo.
+      for (let n = 0; !latest.current.over; n++) {
+        await sleep(100);
+        if (n === 12) setSays('conferindo tudo...');
+        if (!reduce && n % 24 === 12) act([{ do: 'look', at: 0, x: n % 48 === 12 ? 0.7 : -0.4, y: 0.7 }, { do: 'kick', at: 0.2, to: { tail: 260 } }]);
+      }
       const { pile, plan } = latest.current;
       if (pile && !reduce) {
         const order = sortMeals(pile);
@@ -256,7 +310,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
           </Animated.View>
         );
       })}
-      {folders.map((f, i) => states[i] !== 'wait' && !landed && <OpenFolder key={f.id} folder={f} index={i} state={states[i]!} foods={kept[i]!} plan={plan} reduce={reduce} />)}
+      {folders.map((f, i) => states[i]!.at !== 'wait' && !landed && <OpenFolder key={f.id} folder={f} index={i} state={states[i]!} foods={kept[i]!} plan={plan} reduce={reduce} />)}
       {stray && !reduce && <Passing key={stray.key} art={stray.art} y={stray.y} width={width} />}
       {flyers.map((f) => <Flying key={f.key} flyer={f} mouth={plan.mouth} />)}
       {order.map((meal, slot) => {
@@ -282,12 +336,15 @@ function OpenFolder({ folder, index, state, foods, plan, reduce }: { folder: Fol
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
-    if (state === 'shut') {
-      shut.set(reduce ? 1 : withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }));
-      if (!reduce) squash.set(withSequence(withTiming(1, { duration: 90 }), withSpring(0, { damping: 8, stiffness: 260 })));
-    }
-    if (state === 'queue') away.set(reduce ? 1 : withTiming(1, { duration: QUEUE, easing: Easing.inOut(Easing.cubic) }));
-  }, [away, reduce, shut, squash, state]);
+    if (!state.done) return;
+    shut.set(reduce ? 1 : withTiming(1, { duration: 260, easing: Easing.out(Easing.cubic) }));
+    if (!reduce) squash.set(withSequence(withTiming(1, { duration: 90 }), withSpring(0, { damping: 8, stiffness: 260 })));
+  }, [reduce, shut, squash, state.done]);
+  useEffect(() => {
+    // Vai para a fila e, se a IA ainda não terminou, pode voltar.
+    const to = state.at === 'queue' ? 1 : 0;
+    away.set(reduce ? to : withTiming(to, { duration: QUEUE, easing: Easing.inOut(Easing.cubic) }));
+  }, [away, reduce, state.at]);
   const body = useAnimatedStyle(() => {
     const [k, s] = [away.get(), squash.get()];
     const [x, y] = [px + pw / 2, py + ph / 2 + (1 - rise.get()) * 420 + s * 6];
@@ -385,7 +442,7 @@ function Flying({ flyer, mouth }: { flyer: Flyer; mouth: Point }) {
 function Passing({ art, y, width }: { art: string; y: number; width: number }) {
   const k = useSharedValue(0);
   useEffect(() => {
-    k.set(withTiming(1, { duration: 2900, easing: Easing.linear }));
+    k.set(withTiming(1, { duration: 2100, easing: Easing.linear }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: width + 10 - (width + 110) * k.get() }, { translateY: y - SIZE / 2 + 9 * Math.sin(k.get() * 8) }, { rotate: `${-8 + 6 * Math.sin(k.get() * 11)}deg` }] }));
