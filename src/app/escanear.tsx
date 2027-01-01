@@ -28,7 +28,7 @@ import { findBarcode, readPhoto, useAllowance, type Allowance } from '@/nutritio
 import { fonts, MIN_TOUCH, TIME, useTheme } from '@/theme';
 
 type Mode = 'prato' | 'codigo';
-type Photo = { uri: string; width: number; height: number };
+type Photo = { uri: string };
 const GREEN = '#3ecb74';
 const PLEASE: Cue[] = [{ do: 'look', x: 0, y: -0.7 }, { do: 'face', at: 0.2, face: 'happy' }];
 const THINK: Cue[] = [{ do: 'look', x: 0.2, y: 0.6 }, { do: 'face', at: 0.2, face: 'focus' }, { do: 'hop', at: 0.4, power: 0.5 }];
@@ -80,7 +80,7 @@ export default function EscanearScreen() {
   const analyse = async (shot: Photo, who: Allowance) => {
     setPhoto(shot);
     setFail(null);
-    const job = readPhoto(uid, who, shot);
+    const job = readPhoto(uid, who, shot.uri);
     stop.current = job.stop;
     const said = await job.answer;
     if (stop.current !== job.stop) return;
@@ -109,13 +109,13 @@ export default function EscanearScreen() {
     haptic.tap();
     const shot = await camera.current?.takePictureAsync({ quality: 0.9, exif: false, shutterSound: false }).catch(() => null);
     busy.current = false;
-    if (shot) send({ uri: shot.uri, width: shot.width, height: shot.height });
+    if (shot) send({ uri: shot.uri });
     else setFail('foto');
   };
   const pick = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], exif: false, quality: 1 });
     const shot = result.assets?.[0];
-    if (shot) send({ uri: shot.uri, width: shot.width, height: shot.height });
+    if (shot) send({ uri: shot.uri });
   };
   const again = () => {
     const job = stop.current;

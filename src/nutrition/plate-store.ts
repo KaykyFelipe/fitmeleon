@@ -51,25 +51,36 @@ export function useAllowance(uid: string | undefined): Allowance | null | undefi
   return { plan, left: Math.max(0, use?.month === monthNow() ? use.limit - use.used : LIMIT[plan]) };
 }
 
-/** Menor, em JPEG e sem os dados da câmera: hora, aparelho e lugar ficam no celular. */
-async function shrink(photo: { uri: string; width: number; height: number }): Promise<Bytes | null> {
-  for (const [side, compress] of [[LONG_SIDE, 0.82], [LONG_SIDE, 0.6], [1000, 0.55]] as const) {
-    const work = ImageManipulator.manipulate(photo.uri);
-    if (Math.max(photo.width, photo.height) > side) work.resize(photo.width > photo.height ? { width: side } : { height: side });
-    const { base64 } = await (await work.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
-    if (!base64) return null;
-    const bytes = bytesOf(base64);
-    if (bytes.length <= MOST_BYTES) return Bytes.fromUint8Array(bytes);
+/**
+ * Menor, em JPEG e sem os dados da câmera: hora, aparelho e lugar ficam no celular. O limite vai já na leitura do arquivo: aberta inteira, a
+ * foto de uma câmera nova ocupa centenas de MB na memória, e o celular fecha o aplicativo.
+ */
+async function shrink(uri: string): Promise<Bytes | null> {
+  for (const [side, levels] of [[LONG_SIDE, [0.82, 0.6]], [1000, [0.55]]] as const) {
+    const work = ImageManipulator.manipulate(uri, { maxWidth: side, maxHeight: side });
+    const image = await work.renderAsync();
+    try {
+      for (const compress of levels) {
+        const { base64 } = await image.saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
+        if (!base64) return null;
+        const bytes = bytesOf(base64);
+        if (bytes.length <= MOST_BYTES) return Bytes.fromUint8Array(bytes);
+      }
+    } finally {
+      // Sem isto, a imagem fica na memória até o sistema resolver limpar.
+      image.release();
+      work.release();
+    }
   }
   return null;
 }
 
 /** Manda a foto e espera a IA. `stop` desiste e apaga o pedido. */
-export function readPhoto(uid: string | undefined, { plan }: Allowance, photo: { uri: string; width: number; height: number }): Waiting<Plate | PlateFail> {
+export function readPhoto(uid: string | undefined, { plan }: Allowance, uri: string): Waiting<Plate | PlateFail> {
   if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(toPlate(DEMO_ANSWERS[shots++ % DEMO_ANSWERS.length]!)), 2500)), stop: () => {} };
   return request<Plate | PlateFail>(uid, ['plates', 'plateAnswers'], PATIENCE_MS,
     async () => {
-      const image = await shrink(photo);
+      const image = await shrink(uri);
       return image && { image, plan };
     },
     (d) => {
