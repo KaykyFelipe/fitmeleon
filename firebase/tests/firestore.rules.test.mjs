@@ -80,6 +80,10 @@ describe('perfis', () => {
   test('não dá para alterar os próprios contadores', async () => {
     await seed((s) => setDoc(doc(s, 'users/ana'), profile()));
     await assertFails(updateDoc(doc(db('ana'), 'users/ana'), { 'counts.followers': 999 }));
+    await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana'), { activityCount: 12 }));
+    await assertFails(updateDoc(doc(db('ana'), 'users/ana'), { activityCount: -1 }));
+    await assertFails(updateDoc(doc(db('ana'), 'users/ana'), { activityCount: 'muitas' }));
+    await assertFails(updateDoc(doc(db('bia'), 'users/ana'), { activityCount: 3 }));
     await assertSucceeds(updateDoc(doc(db('ana'), 'users/ana'), { bio: 'corredora' }));
   });
   test('a bio cabe em 300 letras', async () => {

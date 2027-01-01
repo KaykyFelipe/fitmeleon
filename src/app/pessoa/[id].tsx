@@ -15,8 +15,7 @@ import { SlidingTabs } from '@/components/sliding-tabs';
 import { useBlocks } from '@/feed/data';
 import { useFollowerCount, useFollows } from '@/feed/follows';
 import { PersonHere } from '@/feed/open-person';
-import { usePerson, usePostCount } from '@/feed/person';
-import { useDemoFeed } from '@/feed/demo';
+import { usePerson } from '@/feed/person';
 import { useAuth } from '@/lib/auth';
 import { useClose } from '@/lib/leave';
 import { useClock } from '@/lib/now';
@@ -35,7 +34,6 @@ export default function Person() {
   const { user } = useAuth();
   const uid = user?.uid;
   const sample = useDemo();
-  const example = useDemoFeed();
   const now = useClock('minute');
   const { close } = useClose('/');
   const [tab, setTab] = useState<Tab>('Posts');
@@ -50,10 +48,9 @@ export default function Person() {
   const gone = person.status === 'ready' && (!person.value || blocked.hidden.has(id));
 
   const asked = sample || !ready || gone ? undefined : id;
-  const posts = usePostCount(locked ? undefined : asked, accepted);
   const followers = useFollowerCount(asked);
   const following = useFollowerCount(asked, 'followerId');
-  const count = sample ? example.posts.filter((p) => p.authorId === id).length : posts;
+  const count = profile?.activityCount ?? null;
 
   if (id === (sample ? 'eu' : uid)) return <Redirect href="/perfil" />;
   const name = profile?.name || 'Alguém';
@@ -84,10 +81,10 @@ export default function Person() {
           ) : (
             <>
               <ProfileHeader
-                other={{ id, uid, locked, followers: sample ? profile.followers : followers, following: sample ? profile.following : following }}
+                other={{ id, uid, followers: sample ? profile.followers : followers, following: sample ? profile.following : following }}
                 name={name}
                 profile={profile}
-                first={{ value: count, label: count === 1 ? 'post' : 'posts', open: () => setTab('Posts') }}
+                first={{ value: count, label: count === 1 ? 'atividade' : 'atividades', open: locked ? undefined : () => setTab('Atividades') }}
               />
               {locked ? (
                 <Camouflage

@@ -58,7 +58,7 @@ export const DEMO_PROFILE: Profile = {
   photoUrl: null,
   badge: 'owner',
   privateAccount: false,
-  followers: 1284,
+  activityCount: 129, followers: 1284,
   following: 312,
 };
 

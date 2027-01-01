@@ -72,6 +72,8 @@ export type Profile = {
   /** O selo ao lado do nome. Só o painel dos donos muda. */
   badge: Badge | null;
   privateAccount: boolean;
+  /** Quantas atividades os outros veem. Sem as que vieram de um app de saúde. `null` em quem ainda não abriu uma versão que conta. */
+  activityCount: number | null;
   followers: number;
   following: number;
 };

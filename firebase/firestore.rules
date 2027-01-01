@@ -87,11 +87,13 @@ service cloud.firestore {
         && request.resource.data.privateAccount is bool
         && !request.resource.data.keys().hasAny(['vip', 'owner', 'plan', 'planUntil', 'suspendedUntil'])
         && validBio()
+        && validActivityCount()
         && holdsName(request.resource.data.get('username', null));
       // Contadores e data de criação são do servidor; o selo e o plano, do painel dos donos. Trocar o @ guarda o novo e solta o antigo na mesma gravação.
       allow update: if isUser(uid) && active()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['counts', 'createdAt', 'vip', 'owner', 'plan', 'planUntil', 'suspendedUntil'])
         && validBio()
+        && validActivityCount()
         && (request.resource.data.get('username', null) == resource.data.get('username', null)
             || (holdsName(request.resource.data.get('username', null)) && freesName(resource.data.get('username', null))));
       // Os donos só mexem no selo, e ele nunca diz outra coisa: o de dono, só em quem está em `owners`; plano, igual ao de `subscriptions`.
@@ -107,6 +109,11 @@ service cloud.firestore {
       function validBio() {
         let bio = request.resource.data.get('bio', '');
         return bio is string && bio.size() <= 300;
+      }
+      // Só o número, que a própria pessoa publica: as atividades continuam dela.
+      function validActivityCount() {
+        let count = request.resource.data.get('activityCount', 0);
+        return count is int && count >= 0 && count <= 100000;
       }
       function sealIsTrue() {
         let next = request.resource.data;

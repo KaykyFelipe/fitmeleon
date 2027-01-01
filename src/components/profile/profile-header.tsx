@@ -31,8 +31,6 @@ export type Other = {
   id: string;
   /** Quem está vendo. */
   uid: string | undefined;
-  /** Conta privada que ainda não aceitou quem está vendo: sem o número de posts. */
-  locked: boolean;
   /** `null` enquanto não se sabe. */
   followers: number | null;
   following: number | null;
@@ -44,8 +42,8 @@ type Props = {
   name: string;
   /** `null`: a pessoa ainda não salvou o perfil. `undefined`: não deu para carregar. */
   profile: Profile | null | undefined;
-  /** O primeiro número: atividades, no próprio perfil; posts, no de outra pessoa. */
-  first: { value: number | null; label: string; open: () => void };
+  /** O número de atividades. Em conta privada de outra pessoa, ele não abre nada. */
+  first: { value: number | null; label: string; open?: () => void };
 };
 
 /** Desligado, o toque abre a tela de permissão do Apple Saúde ou a do contador do celular. Ligado, mostra os passos de hoje. Fica só no próprio perfil: ninguém mais vê. */
@@ -121,9 +119,9 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
           </Tap>
         )}
         <View style={styles.counts}>
-          {(other?.locked ? counts.slice(1) : counts).map((c) => (
+          {counts.map((c) => (
             <View key={c.label} style={styles.flex}>
-              <Tap style={styles.count} onPress={c.open} accessibilityLabel={`${c.value === null ? '' : `${formatNumber(c.value)} `}${c.label}`}>
+              <Tap style={styles.count} onPress={c.open} disabled={!c.open} accessibilityLabel={`${c.value === null ? '' : `${formatNumber(c.value)} `}${c.label}`}>
                 <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>
                 <Text style={styles.countLabel}>{c.label}</Text>
               </Tap>
