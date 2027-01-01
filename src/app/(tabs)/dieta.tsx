@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { router } from 'expo-router';
+import { useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +29,7 @@ import type { Cue } from '@/leon/engine';
 import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
+import { useClock } from '@/lib/now';
 import { eatenSum, EMPTY_DAY, isBlank, leonSays, MAX_MEALS, type Meal, type Option } from '@/nutrition/diet';
 import { eat, uneat, useDiary, useDiet } from '@/nutrition/diet-store';
 import { useParty } from '@/nutrition/talk-store';
@@ -59,14 +60,11 @@ export default function DietaScreen() {
   const { color } = modalities.meal;
   /** Quantos dias atrás a tela mostra; 0 é hoje. */
   const [ago, setAgo] = useState(0);
-  const [now, setNow] = useState(() => new Date());
+  const now = useClock('minute');
   const [sheet, setSheet] = useState<'more' | 'meal' | null>(null);
   const [edit, setEdit] = useState<Meal | null>(null);
-  const [sorting, setSorting] = useState(false);
   const [which, setWhich] = useState<Meal | null>(null);
   const [swiped, setSwiped] = useState<string | null>(null);
-  // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
-  useFocusEffect(useCallback(() => setNow(new Date()), []));
 
   const screen = useRef<ComponentRef<typeof View>>(null);
   const pile = useRef<ComponentRef<typeof View>>(null);
@@ -108,7 +106,7 @@ export default function DietaScreen() {
   const blank = diet.status === 'ready' && meals.every(isBlank);
   /** O convite do Leon. Enquanto ele aparece, é lá que o Leon está. */
   const inviting = Boolean(plan) && blank && ago === 0;
-  const usual = diet.status === 'ready' && diary.status === 'ready' ? leonSays(meals, today, goals, eater.status === 'ready' ? eater.value.waterMl : null, now.getHours(), ago === 0) : '';
+  const usual = diet.status === 'ready' && diary.status === 'ready' ? leonSays(meals, today, goals, eater.status === 'ready' ? eater.value.waterMl : null, ago === 0 ? now : null) : '';
   const says = (ago === 0 && party?.note) || usual;
 
   const undo = (id: string) => ({ label: 'Desfazer', onPress: () => uneat(uid, day, id) });
@@ -172,14 +170,7 @@ export default function DietaScreen() {
                 <Text style={styles.section} accessibilityRole="header" numberOfLines={1}>
                   Minhas refeições
                 </Text>
-                {sorting && <Text style={styles.tip}>Arraste. A da frente é a próxima.</Text>}
               </View>
-              {sorting ? (
-                <Tap style={[styles.ready, { backgroundColor: color }]} onPress={() => setSorting(false)}>
-                  <Text style={styles.readyText}>Pronto</Text>
-                </Tap>
-              ) : (
-                <>
               <Tap style={[styles.scan, { backgroundColor: color }]} onPress={() => go('/escanear')} accessibilityLabel="Escanear um prato ou um código de barras">
                 <MaterialCommunityIcons name="line-scan" size={17} color={colors.onColor} />
                 <Text style={styles.scanText} maxFontSizeMultiplier={1.1}>
@@ -191,16 +182,15 @@ export default function DietaScreen() {
                   <MaterialCommunityIcons name="plus" size={20} color={color} />
                 </View>
               </Tap>
-                </>
-              )}
             </View>
             {diet.status === 'error' ? (
               <Text style={card.text}>Não deu para carregar a sua dieta. Confira a internet.</Text>
             ) : diet.status === 'ready' && meals.length > 0 ? (
               <View ref={pile} collapsable={false}>
                 <MealStack
+                  now={ago === 0 ? now : null}
                   key={party?.key} again={party !== null && !party.landed}
-                  uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} sorting={sorting && meals.length > 1} onSorting={setSorting} swiped={swiped} onSwiped={setSwiped}
+                  uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} swiped={swiped} onSwiped={setSwiped}
                   onOpen={open} onCheck={check} onEdit={setEdit}
                 />
               </View>
@@ -266,9 +256,6 @@ const useStyles = themed(({ colors, modalities }) => ({
   body: { paddingHorizontal: SIDE, marginTop: 4 },
   head: { flexDirection: 'row', alignItems: 'center', minHeight: MIN_TOUCH, marginRight: -6, marginBottom: 2, gap: 4 },
   flex: { flex: 1 },
-  tip: { marginLeft: 4, fontFamily: fonts.body, fontSize: 13, lineHeight: 17, color: colors.textSecondary },
-  ready: { height: 36, paddingHorizontal: 18, marginRight: 6, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  readyText: { fontFamily: fonts.bodySemiBold, fontSize: 15, color: colors.onColor },
   section: { fontFamily: fonts.titleMedium, fontSize: 15, lineHeight: 20, color: colors.text, marginLeft: 4 },
   scan: { flexDirection: 'row', alignItems: 'center', gap: 7, height: 34, paddingHorizontal: 13, borderRadius: 17 },
   scanText: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 18, color: colors.onColor },

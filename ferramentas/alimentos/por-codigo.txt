@@ -1,0 +1,4 @@
+# Código de barras | alimento | porção, se o site tem os valores dela e não os de 100 g | por quê. Só entra depois de conferir o rótulo.
+7891000084663 | Requeijão light | - | o nome no site é só "requeijão", e o rótulo diz light em gorduras e calorias
+7898786020144 | Whey isolado | 30 | valores por dose de 30 g
+7898786021615 | Proteína vegana | - | o nome no site não diz proteína

@@ -16,9 +16,19 @@ import { fonts, GLIDE, SHUT, themed, TIME, useTheme } from '@/theme';
 /** Quanto de cada pasta de trás aparece: o nome inteiro, com a contagem ao lado, antes da orelha da pasta da frente. */
 export const STEP = 56;
 export const FRONT = 142;
-export const BACK = 110;
-/** Lugar da orelha. Só a última da pilha, que não tem ninguém atrás, usa a esquerda, embaixo de onde fica o nome. */
-export const sideAt = (depth: number, pile: number) => (depth % 2 === 1 ? 1 : depth >= 2 && depth === pile - 1 ? 0 : 2);
+const BACK = 110;
+/** Com a aberta no meio: quanto ela passa por baixo da seguinte, e a altura da última, que só mostra o nome. */
+const UNDER = 24;
+const TUCK = 14;
+const LOW = 70;
+/** O lugar de cada pasta. `slot` conta de cima para baixo, e `open` é a que aparece inteira. A altura da pilha é a mesma com qualquer uma aberta. */
+export function placeOf(slot: number, open: number, pile: number, tall: number) {
+  const depth = Math.abs(open - slot);
+  // Só a de cima, que não tem ninguém atrás, usa a orelha da esquerda, onde fica o nome da anterior. Embaixo da aberta, todas no meio: à direita fica a hora.
+  const side: 0 | 1 | 2 = slot > open || depth % 2 === 1 ? 1 : depth >= 2 && slot === 0 ? 0 : 2;
+  const last = slot === pile - 1;
+  return { depth, side, y: slot * STEP + (slot > open ? tall - TUCK - STEP : 0), height: depth === 0 ? tall + (last ? 0 : UNDER) : last ? LOW : BACK };
+}
 /** As outras começam a cair, e a ficha já abre por cima da escolhida. */
 const LEAVE_MS = 130;
 /** A que foi concluída desce, some e reaparece lá atrás. */
@@ -61,6 +71,8 @@ type ItemProps = {
   card: Card;
   /** Lugar de cima para baixo, com zero lá atrás. */
   slot: number;
+  /** O lugar da que aparece inteira. */
+  at: number;
   pile: number;
   width: number;
   /** Altura da pasta da frente. */
@@ -117,7 +129,7 @@ function Side({ way, label, icon, name, top, slide, front, tall, layer, on, onPr
   );
 }
 
-function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises, scene, from, drag, sorting, canSort, swiped, onSwiped, onErase, onOpen, onGrab, onMove, onRelease, menu }: ItemProps) {
+function Item({ card, slot, at, pile, width, tall, buttonLeft, picked, enters, rises, scene, from, drag, sorting, canSort, swiped, onSwiped, onErase, onOpen, onGrab, onMove, onRelease, menu }: ItemProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const reduce = useReduceMotion();
@@ -125,7 +137,8 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
   const [late] = useState(enters && !reduce);
   const enter = useSharedValue(late ? 0 : 1);
   const leave = useSharedValue(0);
-  const top = useSharedValue(slot * STEP);
+  const { depth, side, y: home, height } = placeOf(slot, at, pile, tall);
+  const top = useSharedValue(home);
   const seen = useSharedValue(1);
   const before = useRef({ slot, scene, done: card.done });
   const up = useSharedValue(0);
@@ -151,11 +164,11 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     if (held) return;
     const was = before.current;
     before.current = { slot, scene, done: card.done };
-    if (reduce || was.scene !== scene) return top.set(slot * STEP);
-    if (was.slot === slot || !card.done || was.done) return top.set(withSpring(slot * STEP, GLIDE));
-    top.set(withSequence(withTiming(was.slot * STEP + 170, { duration: DROP_MS, easing: Easing.in(Easing.quad) }), withTiming(slot * STEP - 40, { duration: 1 }), withSpring(slot * STEP, GLIDE)));
+    if (reduce || was.scene !== scene) return top.set(home);
+    if (was.slot === slot || !card.done || was.done) return top.set(withSpring(home, GLIDE));
+    top.set(withSequence(withTiming(was.slot * STEP + 170, { duration: DROP_MS, easing: Easing.in(Easing.quad) }), withTiming(home - 40, { duration: 1 }), withSpring(home, GLIDE)));
     seen.set(withSequence(withDelay(DROP_MS / 2, withTiming(0, { duration: DROP_MS / 2 })), withDelay(20, withTiming(1, { duration: TIME.fade }))));
-  }, [card.done, held, reduce, scene, seen, slot, top]);
+  }, [card.done, held, home, reduce, scene, seen, slot, top]);
   useEffect(() => {
     up.set(withTiming(held ? 1 : 0, { duration: TIME.fade }));
   }, [held, up]);
@@ -178,7 +191,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     [from, onMove, pile],
   );
 
-  const quick = slot < pile - 1 ? card.quick : undefined;
+  const quick = slot !== at ? card.quick : undefined;
   const right = quick ? ROOM : 0;
   const tilt = first % 2 ? 9 : -9;
   const place = useAnimatedStyle(() => {
@@ -249,10 +262,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     else onOpen();
   };
 
-  const depth = pile - 1 - slot;
   const front = depth === 0;
-  const height = front ? tall : BACK;
-  const side = sideAt(depth, pile);
   const beside = { name: card.name, top, slide, front, tall, layer: pile + 2 };
   return (
     <>
@@ -282,7 +292,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
             </Animated.View>
             {front && (
               // A posição fica por fora: dentro do Tap, a área de toque teria altura zero.
-              <Animated.View style={[buttonLeft ? styles.under : styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>{card.button(onOpen)}</Animated.View>
+              <Animated.View style={[buttonLeft ? [styles.under, { bottom: 15 + height - tall }] : styles.corner, { pointerEvents: sorting ? 'none' : 'auto' }, play]}>{card.button(onOpen)}</Animated.View>
             )}
           </Animated.View>
         </GestureDetector>
@@ -294,18 +304,20 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
 }
 
 type Props = {
-  /** De trás para a frente: a última é a da vez. */
+  /** De cima para baixo. */
   cards: Card[];
+  /** A que aparece inteira. Sem ela, é a última, na frente de todas. */
+  open?: string;
   width: number;
   /** Arrumando a pilha: as pastas andam com o dedo, e tocar nelas não abre. */
-  sorting: boolean;
+  sorting?: boolean;
   /** A pasta afastada, com um botão à mostra. Uma de cada vez; a tela a fecha quando rola. */
   swiped: string | null;
   onSwiped: (id: string | null) => void;
   onOpen: (id: string) => void;
   onErase: (id: string) => void;
-  /** A ordem nova, de trás para a frente. */
-  onArrange: (ids: string[]) => void;
+  /** A ordem nova, de trás para a frente. Sem isto, as pastas não trocam de lugar. */
+  onArrange?: (ids: string[]) => void;
   tall?: number;
   buttonLeft?: boolean;
   enters?: boolean;
@@ -314,7 +326,7 @@ type Props = {
 };
 
 /** Uma pilha de pastas. Segurar abre as opções; segurar e arrastar muda a ordem; puxar para a esquerda mostra o botão de excluir, e para a direita, a ação rápida. */
-export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase, onArrange, tall = FRONT, buttonLeft = false, enters = true, rises = true, scene = '' }: Props) {
+export function Pile({ cards, open: shown, width, sorting = false, swiped, onSwiped, onOpen, onErase, onArrange, tall = FRONT, buttonLeft = false, enters = true, rises = true, scene = '' }: Props) {
   const reduce = useReduceMotion();
   const [picked, setPicked] = useState<string | null>(null);
   const [hand, setHand] = useState<Hand | null>(null);
@@ -351,9 +363,11 @@ export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase,
     if (!done || hand.from === hand.to) return;
     const moved = cards.map((c) => c.id).filter((id) => id !== hand.id);
     moved.splice(hand.to, 0, hand.id);
-    onArrange(moved);
+    onArrange?.(moved);
   };
   // Sempre na mesma ordem na árvore: trocar de lugar só anima, sem montar de novo.
+  const found = cards.findIndex((c) => c.id === shown);
+  const at = found < 0 ? cards.length - 1 : found;
   const fixed = [...cards].sort((a, b) => (a.id < b.id ? -1 : 1));
 
   return (
@@ -362,8 +376,8 @@ export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase,
         const own = cards.indexOf(card);
         return (
           <Item
-            key={card.id} card={card} slot={slotOf(card.id)} pile={cards.length} width={width} tall={tall} buttonLeft={buttonLeft} picked={picked} enters={enters} rises={rises} scene={scene}
-            from={hand?.id === card.id ? hand.from : null} drag={drag} sorting={sorting} canSort={cards.length > 1}
+            key={card.id} card={card} slot={slotOf(card.id)} at={at} pile={cards.length} width={width} tall={tall} buttonLeft={buttonLeft} picked={picked} enters={enters} rises={rises} scene={scene}
+            from={hand?.id === card.id ? hand.from : null} drag={drag} sorting={sorting} canSort={onArrange !== undefined && cards.length > 1}
             swiped={swiped !== card.id ? 0 : way} onSwiped={(to) => {
               setWay(to);
               onSwiped(to ? card.id : null);
@@ -390,7 +404,7 @@ const useStyles = themed(({ colors }) => ({
   /** Na faixa que aparece de cada pasta. */
   grip: { position: 'absolute', right: 18, top: 35, pointerEvents: 'none' },
   corner: { position: 'absolute', right: 18, top: 63 },
-  under: { position: 'absolute', left: 18, bottom: 15 },
+  under: { position: 'absolute', left: 18 },
   /** Do lado de fora da pasta que se afastou, na altura da faixa que aparece dela. */
   bin: { position: 'absolute', top: 24, width: BIN },
   binRight: { right: 0 },

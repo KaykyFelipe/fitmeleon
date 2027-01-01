@@ -10,11 +10,11 @@ import { BACK, EAR, EAR_WIDTH, FACE, INK, MealFolder, MealMark } from '@/compone
 import { landing } from '@/components/diet/landing';
 import { metaOf, TALL as FRONT } from '@/components/diet/stack';
 import { useLeon } from '@/components/leon/stage';
-import { BACK as BEHIND, sideAt, STEP } from '@/components/pile';
+import { placeOf } from '@/components/pile';
 import { FEET, LICK, TALL, type Cue, type Place } from '@/leon/engine';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
-import { EMPTY_DAY, pileOf, type Meal, type MealKind } from '@/nutrition/diet';
+import { EMPTY_DAY, nextMeal, sortMeals, type Meal, type MealKind } from '@/nutrition/diet';
 import { foodOf, type Item } from '@/nutrition/foods';
 import { fonts, themed, TIME } from '@/theme';
 import { NO_ART } from './steps';
@@ -113,7 +113,9 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
   const [flyers, setFlyers] = useState<Flyer[]>([]);
   const [stray, setStray] = useState<Stray | null>(null);
   const [says, setSays] = useState(opening);
-  const [landed, setLanded] = useState(false);
+  /** As pastas vão para a pilha. O número é o lugar da que vai abrir: a da hora de agora. */
+  const [opens, setOpens] = useState<number | null>(null);
+  const landed = opens !== null;
   const now = { ready, over, pile, plan, onEnd, closing };
   const latest = useRef(now);
   useEffect(() => {
@@ -217,7 +219,8 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
       while (!latest.current.over) await sleep(100);
       const { pile, plan } = latest.current;
       if (pile && !reduce) {
-        setLanded(true);
+        const order = sortMeals(pile);
+        setOpens(Math.max(0, order.indexOf(nextMeal(order, EMPTY_DAY, new Date())!)));
         setSays('');
         const to = landing.leon;
         act([{ do: 'jump', at: 0.05, to: to ? { ...to, size: 46 } : plan.leon, time: 0.8, high: 110 }, { do: 'face', at: 0.1, face: 'happy' }, { do: 'hop', at: 1, power: 0.45 }]);
@@ -234,7 +237,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const order = landed && pile ? pileOf(pile, EMPTY_DAY) : [];
+  const order = landed && pile ? sortMeals(pile) : [];
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {says !== '' && (
@@ -258,7 +261,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
       {flyers.map((f) => <Flying key={f.key} flyer={f} mouth={plan.mouth} />)}
       {order.map((meal, slot) => {
         const i = folders.findIndex((f) => f.id === meal.id);
-        return <Landing key={meal.id} meal={meal} slot={slot} count={order.length} from={plan.queue(Math.max(0, i))} scale={plan.scale} delay={Math.max(0, i) * 60} />;
+        return <Landing key={meal.id} meal={meal} slot={slot} open={opens ?? 0} count={order.length} from={plan.queue(Math.max(0, i))} scale={plan.scale} delay={Math.max(0, i) * 60} />;
       })}
     </View>
   );
@@ -394,14 +397,13 @@ function Passing({ art, y, width }: { art: string; y: number; width: number }) {
 }
 
 /** A pasta pronta salta da fila e cresce até o lugar dela na aba Dieta. */
-function Landing({ meal, slot, count, from, scale, delay }: { meal: Meal; slot: number; count: number; from: Point; scale: number; delay: number }) {
+function Landing({ meal, slot, open, count, from, scale, delay }: { meal: Meal; slot: number; open: number; count: number; from: Point; scale: number; delay: number }) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const width = Math.min(window.width, 560) - 32;
-  const depth = count - 1 - slot;
-  const height = depth === 0 ? FRONT : BEHIND;
+  const { depth, side, y, height } = placeOf(slot, open, count, FRONT);
   const pile = landing.pile ?? { x: (window.width - width) / 2, y: insets.top + 226 };
-  const at = { x: pile.x + width / 2, y: pile.y + slot * STEP + height / 2 };
+  const at = { x: pile.x + width / 2, y: pile.y + y + height / 2 };
   const fly = useSharedValue(0);
   useEffect(() => {
     fly.set(withDelay(delay, withTiming(1, { duration: FLIGHT, easing: Easing.inOut(Easing.cubic) })));
@@ -415,7 +417,7 @@ function Landing({ meal, slot, count, from, scale, delay }: { meal: Meal; slot: 
   const full = meal.options.find((o) => o.items.length > 0);
   return (
     <Animated.View style={[look.folder, style]}>
-      <MealFolder name={meal.name} kind={meal.kind} time={meal.time} meta={metaOf(meal)} foods={full?.items ?? []} done={false} width={width} height={height} depth={depth} side={sideAt(depth, count)} />
+      <MealFolder name={meal.name} kind={meal.kind} time={meal.time} meta={metaOf(meal)} foods={full?.items ?? []} done={false} width={width} height={height} depth={depth} side={side} />
     </Animated.View>
   );
 }

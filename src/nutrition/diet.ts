@@ -281,19 +281,6 @@ export const EMPTY_DAY: Day = { water: 0, eaten: {} };
 export const MAX_WATER = 20_000;
 export const eatenSum = (day: Day) => Object.values(day.eaten).reduce<Values>((all, e) => all.map((n, i) => n + e.v[i]!) as Values, [0, 0, 0, 0, 0]);
 
-/** De trás para a frente na pilha de pastas: na frente a próxima, e as que ela já comeu lá atrás. A ordem é a que a pessoa deu. */
-export function pileOf(meals: Meal[], day: Day): Meal[] {
-  const next = meals.filter((x) => !day.eaten[x.id]);
-  return [...meals.filter((x) => day.eaten[x.id]), ...next.reverse()];
-}
-/** As refeições na ordem em que a pessoa deixou a pilha (`ids` vem de trás para a frente). As já comidas só trocam de lugar entre elas. */
-export function arranged(meals: Meal[], day: Day, ids: string[]): Meal[] {
-  const pile = ids.flatMap((id) => meals.find((x) => x.id === id) ?? []);
-  if (pile.length !== meals.length) return meals;
-  const done = pile.filter((x) => day.eaten[x.id]);
-  const next = pile.filter((x) => !day.eaten[x.id]).reverse();
-  return meals.map((x) => (day.eaten[x.id] ? done : next).shift()!);
-}
 /** Põe uma refeição na altura do horário dela, sem mexer na ordem das outras. */
 export function placed(meals: Meal[], meal: Meal): Meal[] {
   const rest = meals.filter((x) => x.id !== meal.id);
@@ -382,21 +369,42 @@ export function rebuild(diet: Diet, usual: MealKind[], goals: Goals, avoid: Avoi
 
 /** "no almoço", "na ceia" ou, em uma refeição com outro nome, "em Marmita". */
 export const inMeal = (meal: Meal) => (meal.name === MEAL_KINDS[meal.kind].name ? `${meal.kind === 'ceia' ? 'na' : 'no'} ${meal.name.toLowerCase()}` : `em ${meal.name}`);
-/** A refeição da vez: a primeira que ainda não foi comida. */
-export const nextMeal = (meals: Meal[], day: Day) => meals.find((x) => !day.eaten[x.id]);
+type Clock = { getHours(): number; getMinutes(): number };
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+const minuteOf = (now: Clock) => now.getHours() * 60 + now.getMinutes();
+/** A refeição da vez: das que ainda não foram comidas, a de horário mais perto de agora. Em outro dia (`now` é `null`), a primeira que falta. */
+export function nextMeal(meals: Meal[], day: Day, now: Clock | null): Meal | undefined {
+  const left = meals.filter((x) => !day.eaten[x.id]);
+  if (!now) return left[0];
+  const far = (x: Meal) => Math.abs(minutesOf(x.time) - minuteOf(now));
+  return left.reduce<Meal | undefined>((best, x) => (best && far(best) < far(x) ? best : x), undefined);
+}
 
-/** O que o Leon diz em cima dos círculos. Curto, para caber ao lado dele. */
-export function leonSays(meals: Meal[], day: Day, goals: Goals, waterGoal: number | null, hour: number, today: boolean): string {
-  if (!today) return Object.keys(day.eaten).length ? 'olha como foi esse dia!' : 'nada anotado nesse dia';
+/** "o almoço", "a ceia" ou, em uma refeição com outro nome, "Marmita". */
+const theMeal = (meal: Meal) => (meal.name === MEAL_KINDS[meal.kind].name ? `${meal.kind === 'ceia' ? 'a' : 'o'} ${meal.name.toLowerCase()}` : meal.name);
+/** Uma refeição está na hora de meia hora antes a uma hora e meia depois do horário dela. */
+const SOON = 30;
+const LATE = 90;
+/** Antes disso ainda é madrugada: ninguém ouve "bom dia". */
+const DAWN = 5 * 60;
+
+/** O que o Leon diz em cima dos círculos, sobre a refeição da vez. `now` é `null` em outro dia. Curto, para caber ao lado dele. */
+export function leonSays(meals: Meal[], day: Day, goals: Goals, waterGoal: number | null, now: Clock | null): string {
+  if (!now) return Object.keys(day.eaten).length ? 'olha como foi esse dia!' : 'nada anotado nesse dia';
   if (meals.every(isBlank)) return 'quer que eu monte?';
-  const next = nextMeal(meals, day);
-  const [, protein] = eatenSum(day);
-  if (!next) return goals && protein < goals.proteinG * 0.8 ? 'que tal mais proteína?' : 'fechou o dia!';
-  if (hour >= 18 && waterGoal && day.water < waterGoal * 0.5) return 'e a água, hein?';
-  if (!meals.some((x) => day.eaten[x.id])) {
-    if (next.kind === 'cafe') return hour < 12 ? 'bom dia! bora tomar café?' : 'pulou o café?';
-    return `bora? ${next.name.toLowerCase()} às ${next.time}`;
+  const at = minuteOf(now);
+  const next = nextMeal(meals, day, now);
+  if (!next) {
+    const [, protein] = eatenSum(day);
+    return goals && protein < goals.proteinG * 0.8 ? 'que tal mais proteína?' : 'fechou o dia!';
   }
-  const last = meals.filter((x) => day.eaten[x.id]).length === meals.length - 1;
-  return last ? `só falta: ${next.name.toLowerCase()}` : `boa! próximo: ${next.name.toLowerCase()}`;
+  if (at >= 18 * 60 && waterGoal && day.water < waterGoal * 0.5) return 'e a água, hein?';
+  const name = next.name.toLowerCase();
+  const fresh = !meals.some((x) => day.eaten[x.id]);
+  const hello = at < DAWN || at >= 18 * 60 ? 'boa noite!' : at < 12 * 60 ? 'bom dia!' : 'boa tarde!';
+  const wait = minutesOf(next.time) - at;
+  if (wait > SOON) return `${fresh ? hello : 'próximo:'} ${name} às ${next.time}`;
+  if (wait < -LATE) return `e ${theMeal(next)}, comeu?`;
+  if (!fresh) return `tá na hora: ${name}`;
+  return next.kind === 'cafe' && next.name === MEAL_KINDS.cafe.name && at < 12 * 60 ? 'bom dia! bora tomar café?' : `${hello} bora? ${name}`;
 }

@@ -8,4 +8,5 @@ export const phone: PhoneCounter = {
   count: async () => {},
   read: async () => null,
   stop: async () => {},
+  watch: () => () => {},
 };

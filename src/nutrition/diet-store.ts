@@ -7,7 +7,7 @@ import { EMPTY_ANSWERS, type Answers } from '@/onboarding/flow';
 import { list, num, remote, text, type Loaded, type Remote } from '@/profile/data';
 import { isDemo, useDemo } from '@/profile/demo';
 import { useMyWeights } from '@/profile/weight-store';
-import { blankDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind, type Wishes } from './diet';
+import { blankDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, sortMeals, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind, type Wishes } from './diet';
 import { routineFrom, toRoutine, type Planned } from './routine';
 import { avoidOf, OWN, settled, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
@@ -51,7 +51,8 @@ function toWishes(d: DocumentData): Wishes {
   };
 }
 const toDiet = (d: DocumentData): Diet => ({
-  meals: list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS),
+  // Quem arrumou a pilha à mão em uma versão antiga volta à ordem do relógio.
+  meals: sortMeals(list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS)),
   changes: (Array.isArray(d.changes) ? d.changes : []).filter((c): c is Change => CHANGES.some((x) => x.id === c)),
   ...(d.wishes && { wishes: toWishes(d.wishes as DocumentData) }),
 });

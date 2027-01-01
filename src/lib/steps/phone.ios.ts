@@ -10,4 +10,8 @@ export const phone: PhoneCounter = {
   count: async () => {},
   read: async (from, to) => (await Pedometer.getStepCountAsync(from, to)).steps,
   stop: async () => {},
+  watch: (onStep) => {
+    const steps = Pedometer.watchStepCount(() => onStep(null));
+    return () => steps.remove();
+  },
 };

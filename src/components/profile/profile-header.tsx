@@ -1,6 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { Platform, Share, Text, View } from 'react-native';
 
 import { useConnect } from '@/components/health/connect';
@@ -10,6 +9,7 @@ import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
+import { useClock } from '@/lib/now';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { Profile } from '@/profile/types';
@@ -41,7 +41,7 @@ function HealthCard() {
   const { user } = useAuth();
   const link = useHealthLink(user?.uid);
   const connect = useConnect(user?.uid);
-  const [now] = useState(() => new Date());
+  const now = useClock('day');
   const steps = useDaySteps(link, now);
   const health = link ? link.steps !== 'phone' : FIRST[0] === 'health';
   const name = health ? SOURCE : PHONE;

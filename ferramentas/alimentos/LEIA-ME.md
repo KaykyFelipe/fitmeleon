@@ -7,6 +7,7 @@ Gera `src/nutrition/food-list.ts` (os alimentos, com medidas e marcas) e `src/nu
 | `lista.txt` | Os alimentos do app: nome simples, de onde vêm os valores, medidas caseiras, foto e o que contém |
 | `marcas.txt` | Quais produtos de mercado entram em cada alimento |
 | `nomes-de-marcas.txt` | As marcas que aparecem na escolha, com o nome escrito certo |
+| `por-codigo.txt` | Produtos com o nome pela metade no arquivo aberto, postos no alimento certo pelo código de barras |
 | `filtra-marcas.py` | Separa os produtos brasileiros do arquivo aberto do Open Food Facts |
 | `gerar.py` | Junta tudo |
 | `para-a-ia.mts` | Tira da tabela a lista curta do servidor da IA (`ponte/alimentos.json`) |
@@ -52,7 +53,7 @@ python3 <repositório>/ferramentas/alimentos/fotos/fotos.py montar
 
 Para refazer só uma, passe o nome dela no fim de `montar`.
 
-As embalagens das marcas vêm do Open Food Facts. `marcas.json` diz o código de barras e a foto de cada uma, escolhidos à mão: só entra o produto inteiro, reto, de frente e sozinho. As de fundo branco saem por preenchimento; as outras, pelo [ISNet](https://github.com/xuebinqin/DIS) (Apache 2.0) ou pelo BiRefNet, os dois em ONNX. A embalagem torta é endireitada sozinha. Para acrescentar ou trocar uma marca, use a skill `embalagens`.
+As embalagens das marcas vêm do Open Food Facts. `marcas.json` diz o código de barras e a foto de cada uma, escolhidos à mão: só entra o produto inteiro, reto, de frente e sozinho. As de fundo branco saem por preenchimento; as outras, pelo [ISNet](https://github.com/xuebinqin/DIS) (Apache 2.0) ou pelo BiRefNet, os dois em ONNX. Embalagem boa segurada por uma mão entra pelo `contorno`, traçado ponto a ponto. A foto baixada é a original, e a imagem grande tem o tamanho que ela aguenta. A embalagem torta é endireitada sozinha. Para acrescentar ou trocar uma marca, use a skill `embalagens`.
 
 ```bash
 python3 <repositório>/ferramentas/alimentos/fotos/marcas.py baixar

@@ -27,6 +27,7 @@ import { RunButton } from '@/components/workouts/run/run-button';
 import { useAuth } from '@/lib/auth';
 import { isFirebaseConfigured } from '@/lib/firebase';
 import { useReduceMotion } from '@/lib/motion';
+import { useClock } from '@/lib/now';
 import { HEALTH_APP } from '@/lib/steps/device';
 import { useHealthLink, useHealthWorkouts } from '@/lib/steps/store';
 import { useMyActivities } from '@/profile/data';
@@ -148,7 +149,7 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
   const plan = usePlan(uid);
   /** Quantos dias atrás a tela mostra; 0 é hoje. */
   const [ago, setAgo] = useState(0);
-  const [now, setNow] = useState(() => new Date());
+  const now = useClock('day');
   /** O registro pela metade. O treino de musculação fica na barra em cima das abas. */
   const [draft, setDraft] = useState<Awaited<ReturnType<typeof openWorkout>>>(null);
   const live = useRunning();
@@ -165,11 +166,9 @@ function SportArea({ sport, pull, onPull }: AreaProps) {
     pull.set(withTiming(window.width, { duration: TIME.swap, easing: Easing.out(Easing.cubic) }, gone));
   }, [onPull, pull, reduce, window.width]);
 
-  // A aba fica aberta de um dia para o outro: ao voltar, "Hoje" precisa ser hoje.
   useFocusEffect(
     useCallback(() => {
       let alive = true;
-      setNow(new Date());
       setFailed(false);
       if (uid) openWorkout(uid, sport).then((w) => alive && setDraft(w));
       const back = BackHandler.addEventListener('hardwareBackPress', () => {

@@ -5,13 +5,13 @@ Rode dentro da mesma pasta de trabalho de fotos.py:
   python3 marcas.py recortar <isnet> <birefnet>     marcas/fotos/ -> marcas/recortes/
   python3 marcas.py montar [tudo]                   -> assets/food/marcas/*.webp (só as que faltam, ou tudo) e src/nutrition/brand-art.ts
 
-marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha?, quadro? }. Cortes: estudio (fundo branco), isnet, birefnet, cantos (a foto já é a embalagem de frente: os quatro cantos, em %).
+marcas.json: "alimento|marca": { codigo, foto, corte, gira?, espelha?, quadro? }. Cortes: estudio (fundo branco), isnet, birefnet, cantos (a foto já é a embalagem de frente: os quatro cantos, em %), contorno (traçado à mão em volta da embalagem, em %, quando o recortador leva junto a mão que segura).
 Só entra foto do produto inteiro, de frente e sozinho: sem mão, sem prateleira. A embalagem torta é endireitada. Marca sem foto assim fica com a imagem comum."""
 import sys,os,io,json,time,re,unicodedata,urllib.request,numpy as np,cv2
 from concurrent.futures import ProcessPoolExecutor,ThreadPoolExecutor
 from PIL import Image,ImageDraw,ImageOps
 AQUI=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,AQUI); import fotos as F
-SAIDA=f'{F.RAIZ}/assets/food/marcas'; LADO=216; GRANDE=400
+SAIDA=f'{F.RAIZ}/assets/food/marcas'; LADO=216; GRANDE=900; CORTE=400
 OVAL=lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(n,n))
 def lista(): return json.load(open(f'{AQUI}/marcas.json'))
 def nome(par): return re.sub(r'[^a-z0-9]+','-',''.join(c for c in unicodedata.normalize('NFD',par.lower()) if unicodedata.category(c)!='Mn')).strip('-')
@@ -20,7 +20,7 @@ def baixar():
     def um(x):
         f=f"marcas/fotos/{x['codigo']}.jpg"
         for k in range(0 if os.path.exists(f) else 3):
-            try: ImageOps.exif_transpose(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(x['foto'],headers={'User-Agent':'image-research/1.0'}),timeout=40).read()))).convert('RGB').save(f,quality=93); return
+            try: ImageOps.exif_transpose(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(x['foto'].replace('.400.jpg','.full.jpg'),headers={'User-Agent':'image-research/1.0'}),timeout=40).read()))).convert('RGB').save(f,quality=93); return
             except Exception: time.sleep(3*(k+1))
     with ThreadPoolExecutor(4) as e: list(e.map(um,lista().values()))
 def maior(b):
@@ -53,6 +53,9 @@ def cantos(im,C):
     """A foto já é a embalagem de frente: os quatro cantos, em % da foto, viram um retângulo de pontas levemente arredondadas."""
     P=np.float32([[x*im.width/100,y*im.height/100] for x,y in C]); n=np.linalg.norm; W=int((n(P[0]-P[1])+n(P[2]-P[3]))/2); H=int((n(P[0]-P[3])+n(P[1]-P[2]))/2)
     im=Image.fromarray(cv2.warpPerspective(np.asarray(im),cv2.getPerspectiveTransform(P,np.float32([[0,0],[W,0],[W,H],[0,H]])),(W,H),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)); m=Image.new('L',(W,H)); ImageDraw.Draw(m).rounded_rectangle([0,0,W-1,H-1],round(min(W,H)*.03),fill=255); return im,np.asarray(m)
+def contorno(im,P):
+    """Os pontos em volta da embalagem, em % da foto, com a beirada suave."""
+    m=Image.new('L',(im.width*3,im.height*3)); ImageDraw.Draw(m).polygon([(x*im.width*.03,y*im.height*.03) for x,y in P],fill=255); return m.resize(im.size,Image.LANCZOS)
 def recortar(isnet,birefnet):
     import onnxruntime as ort
     os.makedirs('marcas/recortes',exist_ok=True); S={}
@@ -61,8 +64,8 @@ def recortar(isnet,birefnet):
         i=S[m].get_inputs()[0]; return S[m].run(None,{i.name:x.transpose(2,0,1)[None].astype(np.float16 if 'float16' in i.type else np.float32)})
     for x in sorted(lista().values(),key=lambda x:x['corte']):
         q=f"marcas/recortes/{x['codigo']}.png"
-        if os.path.exists(q) or x['corte']=='cantos': continue
-        im=Image.open(f"marcas/fotos/{x['codigo']}.jpg").convert('RGB')
+        if os.path.exists(q) or x['corte'] in ('cantos','contorno'): continue
+        im=Image.open(f"marcas/fotos/{x['codigo']}.jpg").convert('RGB'); im.thumbnail((CORTE,CORTE),Image.LANCZOS)
         if x['corte']=='estudio': a=estudio(im)
         else:
             v=np.asarray(im.resize((1024,1024),Image.BILINEAR),dtype=np.float32)/255
@@ -77,12 +80,19 @@ def claro(im,a):
 def adesivo(par,x,grande=False):
     c=x['codigo']; im=Image.open(f'marcas/fotos/{c}.jpg').convert('RGB')
     if x['corte']=='cantos': im,a=cantos(im,x['cantos']); m=Image.fromarray(a)
-    else: m=Image.open(f'marcas/recortes/{c}.png').convert('L')
+    elif x['corte']=='contorno': m=contorno(im,x['contorno'])
+    else:
+        # o recorte sai da foto reduzida, em que as medidas do corte valem para todas, e cresce até a original
+        m=Image.open(f'marcas/recortes/{c}.png').convert('L')
+        if m.size!=im.size: e=im.width/m.width; m=Image.fromarray(cv2.GaussianBlur(np.asarray(m.resize(im.size,Image.BICUBIC)),(0,0),max(.1,e*.6)))
     if x.get('quadro'): im,a=quadro(im,np.asarray(m)); m=Image.fromarray(a)
     g=x['gira'] if 'gira' in x else 0 if x.get('quadro') or x['corte']=='cantos' else giro(np.asarray(m))
     if g: im=im.rotate(g,expand=True,resample=Image.BICUBIC); m=m.rotate(g,expand=True,resample=Image.BICUBIC)
     if x.get('espelha'): im=ImageOps.mirror(im); m=ImageOps.mirror(m)
-    a=F.limpa(np.asarray(m).copy()); F.cola(f"marcas/{'g/' if grande else ''}{nome(par)}",claro(im,a),a,GRANDE if grande else LADO,q=74 if grande else 76)
+    a=F.limpa(np.asarray(m).copy())
+    # a grande tem o tamanho que a foto aguenta: esticar só borra
+    ys,xs=np.where(a>110); L=min(GRANDE,round(max(np.ptp(ys),np.ptp(xs))/.93)) if grande else LADO
+    F.cola(f"marcas/{'g/' if grande else ''}{nome(par)}",claro(im,a),a,L,2 if grande else 3,q=72 if grande else 76)
 def montar(tudo=''):
     os.makedirs(SAIDA,exist_ok=True); L=lista(); certos={f'{nome(p)}.webp' for p in L}; assert len(certos)==len(L)
     os.makedirs(f'{SAIDA}/g',exist_ok=True)
