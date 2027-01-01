@@ -24,7 +24,8 @@ import { inMeal } from '@/nutrition/diet';
 import { ownItem, saveOwnFood, useEater, useOwnFoods } from '@/nutrition/diet-store';
 import { nameOf, type Item } from '@/nutrition/foods';
 import { PLATE_FAILS, type Plate, type PlateFail } from '@/nutrition/plate';
-import { allowPhotos, findBarcode, readPhoto, useAllowance, type Allowance } from '@/nutrition/plate-store';
+import { grant } from '@/nutrition/ask';
+import { findBarcode, readPhoto, useAllowance, type Allowance } from '@/nutrition/plate-store';
 import { fonts, MIN_TOUCH, TIME, useTheme } from '@/theme';
 
 type Mode = 'prato' | 'codigo';
@@ -103,7 +104,7 @@ export default function EscanearScreen() {
     setAsking(null);
     if (allowance.consent) return void analyse(shot, allowance);
     setPhoto(shot);
-    allowPhotos(uid!).then((consent) => analyse(shot, { ...allowance, consent }), () => setFail('sem-rede'));
+    grant(uid!).then((consent) => analyse(shot, { ...allowance, consent }), () => setFail('sem-rede'));
   };
   const shoot = async () => {
     if (busy.current) return;

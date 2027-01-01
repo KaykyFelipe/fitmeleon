@@ -365,6 +365,12 @@
 | 01/01/2027 | A muçarela é amarela na foto, e o queijo prato, mais amarelo que ela. | Cliente |
 | 01/01/2027 | Na pasta da refeição, o botão de confirmar fica embaixo do nome, e nada fica por cima da comida. | Cliente |
 | 01/01/2027 | Nas pastas de trás, deslizar para a direita mostra Comi; para a esquerda continua Excluir. Na que já foi comida, aparece Desfazer. O botão é preto, igual ao da pasta da frente. | Cliente; o Desfazer é proposta do desenvolvimento |
+| 01/01/2027 | No Plus e no PRO, a dieta é montada pela IA depois de uma conversa com o Leon, igual ao vídeo: o que não pode faltar, o que não come, fruta, chocolate, a rotina e um pedido livre. Em toda pergunta dá para tocar ou escrever. O treino do PRO vem depois. | Cliente |
+| 01/01/2027 | A IA recebe instruções do que cabe em cada refeição, para não pôr laranja no almoço nem aveia no jantar sem a pessoa pedir. O servidor confere a resposta. | Cliente pediu a instrução; a conferência é proposta do desenvolvimento |
+| 01/01/2027 | Quem tem plano começa com as refeições vazias e o convite do Leon, no lugar da dieta pronta. A dieta pronta vira a saída para quando a IA não responde, sem fruta no jantar e com porções menores de arroz. | Cliente aprovou no vídeo; a saída é proposta do desenvolvimento |
+| 01/01/2027 | Limite de 4 dietas novas por pessoa por mês, e cinco mudanças para cada uma. Os donos mudam o número no painel. | Proposta do desenvolvimento |
+| 01/01/2027 | A conversa da dieta não pede autorização nem diz para onde vão as respostas: vale o aceite da Política de Privacidade. | Cliente |
+| 01/01/2027 | A regra do banco só aceita o pedido de quem aceitou uma Política que já fale da dieta pela IA. Nome, e-mail, peso, altura e idade não vão. | Proposta do desenvolvimento. Falta o cliente aprovar o texto novo da Política, e o advogado olhar o uso das alergias |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

@@ -3,7 +3,8 @@
  *
  * As opções prontas saem de modelos simples, com as porções ajustadas aos números de needs.ts. São sugestão, e não prescrição: tudo dá para trocar.
  */
-import { allowed, foodOf, foodOfItem, nameOf, snap, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
+import { mostGrams, serve } from './fit.ts';
+import { allowed, foodOf, foodOfItem, nameOf, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
 
 export type MealKind = 'cafe' | 'lanche' | 'pre_treino' | 'almoco' | 'pos_treino' | 'jantar' | 'ceia';
 export const MEAL_KINDS: Record<MealKind, { name: string; time: string }> = {
@@ -20,7 +21,12 @@ export const isKind = (v: unknown): v is MealKind => typeof v === 'string' && Ob
 export type Option = { id: string; items: Item[] };
 export type Meal = { id: string; kind: MealKind; name: string; time: string; options: Option[] };
 export type Change = 'sem_frango' | 'barata' | 'rapida' | 'sem_leite' | 'noite' | 'menos' | 'outras';
-export type Diet = { meals: Meal[]; /** O que a pessoa pediu para mudar. */ changes: Change[] };
+/** O que ela respondeu na conversa com o Leon. `said`: o que escreveu em cada pergunta. `never`: alimentos que recusou por escrito. */
+export type Wishes = {
+  likes: string[]; no: string[]; fruit: 'almoco' | 'lanche' | 'nao' | ''; sweet: 'almoco' | 'jantar' | 'nao' | ''; day: 'marmita' | 'casa' | 'fora' | ''; cheap: boolean;
+  said: Partial<Record<'likes' | 'no' | 'shrimp' | 'fruit' | 'sweet' | 'day' | 'more', string>>; never: string[];
+};
+export type Diet = { meals: Meal[]; /** O que a pessoa pediu para mudar. */ changes: Change[]; wishes?: Wishes };
 /** Metas do dia. `null` para quem não informou o corpo. */
 export type Goals = { kcal: number; proteinG: number; carbsG: number; fatG: number } | null;
 
@@ -106,17 +112,9 @@ export const withChanges = (avoid: Avoid, changes: Change[]): Avoid => new Set([
 
 // ---------- Montar ----------
 
-/** Contados um a um: nada de meio ovo em uma sugestão. */
-const WHOLE = new Set(['un', 'fatia', 'pote', 'med', 'folha', 'lata']);
-function serve(f: Food, grams: number): Item {
-  const [key, weight] = f.units[0]!;
-  if (WHOLE.has(key) && f.group !== 'carbo') return { food: f.id, grams: Math.max(1, Math.round(grams / weight)) * weight, unit: 0 };
-  if (f.group === 'proteina' || f.group === 'carbo') return { food: f.id, grams: Math.max(20, Math.round(grams / 10) * 10), unit: null };
-  return { food: f.id, ...snap(f, grams) };
-}
 /** De quanto a quanto da porção comum a sugestão pode ir. O pão enjoa antes do arroz. */
 const RANGE: Record<Role, [number, number]> = { p: [0.4, 2.2], c: [0.35, 2.7], f: [0.5, 2.5], x: [0.5, 2] };
-const most = (role: Role, f: Food) => (f.group === 'pao' || f.group === 'fruta' ? Math.min(2, RANGE[role][1]) : RANGE[role][1]);
+const most = (role: Role, f: Food) => Math.min(mostGrams(f) / usualGrams(f), RANGE[role][1]);
 const AT: Record<Exclude<Role, 'x'>, 1 | 2 | 3> = { p: 1, c: 2, f: 3 };
 
 type Target = { p: number; c: number; f: number };
@@ -128,7 +126,7 @@ const between = (n: number, min: number, max: number) => Math.min(max, Math.max(
 /** Quem come bastante não resolve tudo com mais do mesmo: entra outro alimento. */
 const EXTRA: Record<'p' | 'c' | 'f', { small: string[]; big: string[] }> = {
   p: { small: ['iogurte-natural', 'proteina-vegana', 'ovo-cozido'], big: ['ovo-cozido', 'tofu-firme', 'edamame', 'grao-de-bico'] },
-  c: { small: ['banana', 'aveia', 'mamao', 'suco-de-laranja'], big: ['laranja', 'banana', 'suco-de-uva'] },
+  c: { small: ['banana', 'aveia', 'mamao', 'suco-de-laranja'], big: ['arroz-branco', 'batata', 'mandioca'] },
   f: { small: ['pasta-de-amendoim', 'castanha-de-caju', 'abacate'], big: ['abacate', 'azeite', 'castanha-de-caju'] },
 };
 const BIG: MealKind[] = ['almoco', 'jantar'];
@@ -163,11 +161,15 @@ function fill(kind: MealKind, model: Model, avoid: Avoid, target: Target | null,
   });
   if (!target) return parts.map((p) => ({ food: p.food.id, grams: usualGrams(p.food), unit: 0 }));
   solve(parts, target);
+  /** Arroz branco com integral, ou batata com purê, é a mesma coisa duas vezes. */
+  const fresh = (names: string[]) => names.filter((n) => !parts.some((p) => p.food.id.slice(0, 4) === n.slice(0, 4)));
+  const added = new Set<string>();
   for (let more = 0; more < 2; more++) {
     const lack = (role: 'p' | 'c' | 'f') => target[role] - parts.reduce((sum, p) => sum + amount(p, AT[role]), 0);
-    const need = (lack('p') > 9 && 'p') || (lack('c') > 22 && 'c') || (lack('f') > 7 && 'f');
-    const food = need && pick(EXTRA[need][BIG.includes(kind) ? 'big' : 'small']);
+    const need = (!added.has('p') && lack('p') > 9 && 'p') || (!added.has('c') && lack('c') > 22 && 'c') || (!added.has('f') && lack('f') > 7 && 'f');
+    const food = need && pick(fresh(EXTRA[need][BIG.includes(kind) ? 'big' : 'small']));
     if (!need || !food) break;
+    added.add(need);
     parts.push({ role: need, food, size: 1 });
     solve(parts, target);
   }
@@ -175,7 +177,7 @@ function fill(kind: MealKind, model: Model, avoid: Avoid, target: Target | null,
   const lead = parts.find((p) => p.role === 'c') ?? parts.find((p) => p.role === 'p');
   if (lead) {
     const off = kcalOf(target) - parts.reduce((sum, p) => sum + amount(p, 0), 0);
-    lead.size = between(lead.size + off / Math.max(1, amount({ ...lead, size: 1 }, 0)), RANGE.c[0], most('c', lead.food) * 1.1);
+    lead.size = between(lead.size + off / Math.max(1, amount({ ...lead, size: 1 }, 0)), RANGE.c[0], most('c', lead.food));
   }
   return parts.map((p) => serve(p.food, usualGrams(p.food) * p.size));
 }
@@ -379,7 +381,7 @@ export function rebuild(diet: Diet, usual: MealKind[], goals: Goals, avoid: Avoi
   // A ordem que a pessoa deu fica. Só o que é novo entra pela hora.
   const all = [...meals, ...twins];
   const kept = diet.meals.flatMap((x) => all.find((y) => y.id === x.id) ?? []);
-  return { meals: all.filter((x) => !kept.includes(x)).reduce(placed, kept).slice(0, MAX_MEALS), changes };
+  return { meals: all.filter((x) => !kept.includes(x)).reduce(placed, kept).slice(0, MAX_MEALS), changes, ...(diet.wishes && { wishes: diet.wishes }) };
 }
 
 /** "no almoço", "na ceia" ou, em uma refeição com outro nome, "em Marmita". */

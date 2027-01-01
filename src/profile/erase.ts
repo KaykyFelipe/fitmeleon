@@ -109,19 +109,18 @@ async function removeData(uid: string) {
   await deleteDoc(doc(db, 'usage', uid)).catch((e) => {
     if (!notPublished(e)) throw e;
   });
-  await removeAll([doc(db, 'plates', uid), doc(db, 'plateAnswers', uid)]).catch((e) => {
-    if (!notPublished(e)) throw e;
-  });
+  for (const waiting of [['plates', 'plateAnswers'], ['dietAsks', 'dietAnswers']])
+    await removeAll(waiting.map((name) => doc(db, name, uid))).catch((e) => {
+      if (!notPublished(e)) throw e;
+    });
   const me = doc(db, 'users', uid);
   const username = text((await getDoc(me)).data()?.username);
   await removeAll([doc(db, 'ranking', uid), ...(username ? [nameDoc(username)] : []), me]);
-  // A conta de fotos do mês e o plano só saem depois do perfil: com a conta em uso, a pessoa não mexe neles.
-  await deleteDoc(doc(db, 'plateUse', uid)).catch((e) => {
-    if (!notPublished(e)) throw e;
-  });
-  await deleteDoc(doc(db, 'subscriptions', uid)).catch((e) => {
-    if (!notPublished(e)) throw e;
-  });
+  // A conta de fotos e de dietas do mês e o plano só saem depois do perfil: com a conta em uso, a pessoa não mexe neles.
+  for (const last of ['plateUse', 'dietUse', 'subscriptions'])
+    await deleteDoc(doc(db, last, uid)).catch((e) => {
+      if (!notPublished(e)) throw e;
+    });
   await removeAll((await read(mine('consents'))).map((d) => d.ref));
 }
 

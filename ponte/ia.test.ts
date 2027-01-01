@@ -14,13 +14,13 @@ test('o que estiver errado no banco volta para a escolha inicial', () => {
 
 test('o custo de mil pedidos segue a tabela de preços', () => {
   assert.deepEqual((['haiku', 'sonnet', 'opus'] as const).map((m) => dollars(perThousand('photo', m))), ['US$ 2,20', 'US$ 44', 'US$ 88']);
-  assert.equal(dollars(perThousand('diet', 'sonnet')), 'US$ 70');
+  assert.equal(dollars(perThousand('diet', 'sonnet')), 'US$ 88');
 });
 
 test('o Registro diz só o que mudou e cabe no limite do banco', () => {
   assert.equal(changes(FIRST, FIRST), '');
   assert.equal(changes(FIRST, { ...FIRST, photosPlus: 30, cap: 10 }), 'Plus: 30 fotos. Teto: US$ 10');
   const job = { model: 'sonnet', effort: 'xhigh' } as const;
-  const all: Settings = { photo: job, diet: job, training: job, photosPlus: 500, photosPro: 499, cap: 1000 };
+  const all: Settings = { photo: job, diet: job, training: job, photosPlus: 500, photosPro: 499, diets: 100, cap: 1000 };
   assert.ok(changes(FIRST, all).length <= 200, String(changes(FIRST, all).length));
 });

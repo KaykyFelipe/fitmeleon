@@ -3,7 +3,7 @@
 Dois contêineres pequenos na VPS que conversam com o painel dos donos pelo Firebase:
 
 - **`fitmeleon-ponte`** cuida da **Claude CLI**, que os donos usam para programar: mostra se ela está ligada e aplica o modelo e o esforço escolhidos na aba **IA**.
-- **`fitmeleon-ia`** é o servidor da **IA do aplicativo**. Usa a API da Claude, com chave paga por uso. Analisa as fotos do prato e responde ao teste do painel.
+- **`fitmeleon-ia`** é o servidor da **IA do aplicativo**. Usa a API da Claude, com chave paga por uso. Monta e muda a dieta, analisa as fotos do prato e responde ao teste do painel.
 
 **A CLI não responde às pessoas do app.** A CLI usa a assinatura de quem fez o login, e a Anthropic não permite usá-la para atender os usuários de um produto. A IA do aplicativo usa a API.
 
@@ -57,10 +57,19 @@ docker exec -it claude-cli claude
 `prato.ts` tem a pergunta, o formato da resposta e a conferência; `servidor.ts` recebe a foto em `plates`, confere o limite do mês, pergunta e responde em `plateAnswers`. A foto é apagada logo depois.
 
 - O modelo, o esforço, as fotos por mês e o teto de gasto ficam no painel, na aba **IA**.
-- `alimentos.json` é a lista que a IA pode usar. Mudou `src/nutrition/food-list.ts`? Refaça, ou o teste acusa:
+- `alimentos.json` é a lista que a IA pode usar, e `valores.json`, as calorias, a porção máxima e o que cada alimento contém. Mudou `src/nutrition/food-list.ts` ou `fit.ts`? Refaça, ou o teste acusa:
 
 ```bash
 node ferramentas/alimentos/para-a-ia.mts
 ```
 
 - O registro nunca mostra a foto nem quem a mandou.
+
+## A dieta
+
+`dieta.ts` tem as instruções de como montar cada refeição, o formato da resposta e a conferência; `servidor.ts` recebe o pedido em `dietAsks` e responde em `dietAnswers`. O pedido é apagado logo depois.
+
+- O que a pessoa não come nem entra na lista que a IA lê. A resposta ainda é conferida: alimento proibido, fora do lugar ou acima da porção máxima não passa.
+- Se a resposta não serve, a IA tenta mais uma vez, com a lista do que errou. As duas contam no gasto; só a que chega à pessoa conta no limite dela.
+- O limite de dietas por mês fica no painel. Cada dieta dá direito a cinco mudanças.
+- O registro nunca mostra o pedido nem de quem ele é.

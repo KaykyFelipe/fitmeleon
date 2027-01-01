@@ -6,9 +6,8 @@ import { firebase, isFirebaseConfigured } from '@/lib/firebase';
 import { EMPTY_ANSWERS, type Answers } from '@/onboarding/flow';
 import { list, num, remote, text, type Loaded, type Remote } from '@/profile/data';
 import { isDemo, useDemo } from '@/profile/demo';
-import { usePlan } from '@/profile/plan';
 import { useMyWeights } from '@/profile/weight-store';
-import { blankDiet, buildDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind } from './diet';
+import { blankDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind, type Wishes } from './diet';
 import { avoidOf, OWN, settled, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
 
@@ -41,9 +40,19 @@ function toMeal(d: DocumentData): Meal | null {
     options: list(d.options).filter((o) => text(o.id)).slice(0, MAX_OPTIONS).map((o) => ({ id: text(o.id), items: toItems(o.items) })),
   };
 }
+const among = <T extends string>(all: readonly T[], v: unknown): T | '' => all.find((x) => x === v) ?? '';
+/** As respostas da conversa. Fora do formato, a pergunta fica sem resposta. */
+function toWishes(d: DocumentData): Wishes {
+  const said = Object.entries((d.said ?? {}) as Record<string, unknown>).filter(([, v]) => text(v)).map(([k, v]) => [k, text(v)]);
+  return {
+    likes: words(d.likes), no: words(d.no), never: words(d.never), cheap: d.cheap === true, said: Object.fromEntries(said) as Wishes['said'],
+    fruit: among(['almoco', 'lanche', 'nao'], d.fruit), sweet: among(['almoco', 'jantar', 'nao'], d.sweet), day: among(['marmita', 'casa', 'fora'], d.day),
+  };
+}
 const toDiet = (d: DocumentData): Diet => ({
   meals: list(d.meals).map(toMeal).filter((m): m is Meal => m !== null).slice(0, MAX_MEALS),
   changes: (Array.isArray(d.changes) ? d.changes : []).filter((c): c is Change => CHANGES.some((x) => x.id === c)),
+  ...(d.wishes && { wishes: toWishes(d.wishes as DocumentData) }),
 });
 function toDay(d: DocumentData | undefined): Day {
   const eaten: Record<string, Eaten> = {};
@@ -147,19 +156,18 @@ export function saveDiet(uid: string | undefined, diet: Diet) {
   send(setDoc(dietDoc(uid), { ...diet, updatedAt: serverTimestamp() }));
 }
 
-/** A dieta e quem a come. Na primeira vez, quem tem plano ganha as opções prontas; quem não tem, as refeições dele em branco. */
+/** A dieta e quem a come. Na primeira vez, as refeições do cadastro vêm em branco: quem tem plano monta conversando com o Leon. */
 export function useDiet(uid: string | undefined): { diet: Remote<Diet>; eater: Remote<Eater> } {
   const saved = useSavedDiet(uid);
   const eater = useEater(uid);
-  const plan = usePlan(uid);
   const born = useRef(false);
   const missing = saved.status === 'ready' && saved.value === null;
   const who = eater.status === 'ready' ? eater.value : null;
   useEffect(() => {
-    if (!missing || !who || plan === undefined || born.current) return;
+    if (!missing || !who || born.current) return;
     born.current = true;
-    saveDiet(uid, plan ? buildDiet(who.kinds, who.goals, who.avoid) : blankDiet(who.kinds));
-  }, [missing, plan, uid, who]);
+    saveDiet(uid, blankDiet(who.kinds));
+  }, [missing, uid, who]);
   const diet: Remote<Diet> = saved.status !== 'ready' ? saved : saved.value ? { status: 'ready', value: saved.value } : eater.status === 'error' ? { status: 'error' } : { status: 'loading' };
   return { diet, eater };
 }

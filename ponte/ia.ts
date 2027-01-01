@@ -7,13 +7,15 @@ export type Effort = keyof typeof EFFORTS;
 export type Job = keyof typeof JOBS;
 export const JOB_IDS = Object.keys(JOBS) as Job[];
 
-/** `cap` é o teto de gasto do mês, em dólares inteiros; com zero, a IA para. As fotos são por pessoa, por mês. */
-export type Settings = Record<Job, { model: Model; effort: Effort }> & { photosPlus: number; photosPro: number; cap: number };
+/** `cap` é o teto de gasto do mês, em dólares inteiros; com zero, a IA para. As fotos e as dietas são por pessoa, por mês. */
+export type Settings = Record<Job, { model: Model; effort: Effort }> & { photosPlus: number; photosPro: number; diets: number; cap: number };
 export const FIRST: Settings = {
-  photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'medium' }, training: { model: 'sonnet', effort: 'medium' }, photosPlus: 20, photosPro: 40, cap: 5,
+  photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'medium' }, training: { model: 'sonnet', effort: 'medium' }, photosPlus: 20, photosPro: 40, diets: 4, cap: 5,
 };
 /** Os mesmos limites das regras do banco. */
-export const MOST = { photos: 500, cap: 1000 };
+export const MOST = { photos: 500, diets: 100, cap: 1000 };
+/** Mudar uma comida custa bem menos do que montar: cada dieta do mês vale tantas mudanças. */
+export const CHANGES_EACH = 5;
 
 const pick = <T extends string>(all: Record<T, string>, v: unknown, first: T) => (typeof v === 'string' && Object.hasOwn(all, v) ? (v as T) : first);
 const whole = (v: unknown, most: number, first: number) => (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= most ? (v as number) : first);
@@ -26,14 +28,14 @@ export function settingsOf(d: Record<string, unknown> | undefined): Settings {
   };
   return {
     photo: job('photo'), diet: job('diet'), training: job('training'),
-    photosPlus: whole(d?.photosPlus, MOST.photos, FIRST.photosPlus), photosPro: whole(d?.photosPro, MOST.photos, FIRST.photosPro), cap: whole(d?.cap, MOST.cap, FIRST.cap),
+    photosPlus: whole(d?.photosPlus, MOST.photos, FIRST.photosPlus), photosPro: whole(d?.photosPro, MOST.photos, FIRST.photosPro), diets: whole(d?.diets, MOST.diets, FIRST.diets), cap: whole(d?.cap, MOST.cap, FIRST.cap),
   };
 }
 
 /** Dólares por milhão de tokens, na tabela da Anthropic de 30/12/2026. O Haiku custa cinco vezes mais acima de 100 mil tokens: `claude.ts` não deixa chegar lá. */
 export const PRICE: Record<Model, { read: number; write: number }> = { haiku: { read: 0.1, write: 0.5 }, sonnet: { read: 2, write: 10 }, opus: { read: 4, write: 20 } };
 /** Estimativa de tokens de cada pedido no esforço médio, até haver uso de verdade para medir. */
-const SIZE: Record<Job, { read: number; write: number }> = { photo: { read: 12000, write: 2000 }, diet: { read: 5000, write: 6000 }, training: { read: 5000, write: 6000 } };
+const SIZE: Record<Job, { read: number; write: number }> = { photo: { read: 12000, write: 2000 }, diet: { read: 14000, write: 6000 }, training: { read: 5000, write: 6000 } };
 
 /** Quanto custam mil pedidos, em dólares. */
 export const perThousand = (job: Job, model: Model) => (SIZE[job].read * PRICE[model].read + SIZE[job].write * PRICE[model].write) / 1000;
@@ -45,6 +47,7 @@ export function changes(from: Settings, to: Settings) {
     ...JOB_IDS.map((id) => (from[id].model !== to[id].model || from[id].effort !== to[id].effort) && `${JOBS[id]}: ${MODELS[to[id].model]}, esforço ${EFFORTS[to[id].effort].toLowerCase()}`),
     from.photosPlus !== to.photosPlus && `Plus: ${to.photosPlus} fotos`,
     from.photosPro !== to.photosPro && `PRO: ${to.photosPro} fotos`,
+    from.diets !== to.diets && `Dietas: ${to.diets} por mês`,
     from.cap !== to.cap && `Teto: ${dollars(to.cap)}`,
   ].filter(Boolean).join('. ');
 }

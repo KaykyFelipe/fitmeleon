@@ -19,6 +19,8 @@ const TALL = 168;
 let entered = false;
 
 type Props = {
+  /** Acabou de ser montada: as pastas chegam de novo. */
+  again?: boolean;
   uid: string | undefined;
   diet: Diet;
   day: Day;
@@ -36,8 +38,8 @@ type Props = {
 };
 
 /** As refeições do dia em uma pilha de pastas. A que a pessoa marca vai para trás, e a próxima aparece. */
-export function MealStack({ uid, diet, day, scene, width, color, sorting, onSorting, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
-  const [enters] = useState(() => !entered);
+export function MealStack({ again = false, uid, diet, day, scene, width, color, sorting, onSorting, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
+  const [enters] = useState(() => again || !entered);
   useEffect(() => {
     entered = true;
   }, []);
