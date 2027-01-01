@@ -7,6 +7,7 @@ import { LiquidTabs } from '@/components/liquid-tabs';
 import { SideMenu } from '@/components/menu/side-menu';
 import { PillTabBar } from '@/components/pill-tab-bar';
 import { useAuth } from '@/lib/auth';
+import { useActivityCountSync } from '@/profile/activity-count';
 import { useRankSync } from '@/profile/ranking';
 import { useReduceMotion } from '@/lib/motion';
 import { useTheme } from '@/theme';
@@ -18,6 +19,7 @@ export default function TabsLayout() {
   const { user } = useAuth();
   useSportSync(user?.uid);
   useRankSync(user?.uid);
+  useActivityCountSync(user?.uid);
   const { ready } = useRun(user?.uid ?? NO_ACCOUNT);
   useEffect(() => {
     if (ready && takeComeback()) screenOpening().then(() => router.push('/corrida'));

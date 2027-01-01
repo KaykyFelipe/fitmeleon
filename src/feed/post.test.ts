@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import type { Activity } from '@/profile/types';
 import { decodePolyline, distanceM, encodePolyline } from '../lib/geo.ts';
-import { attachmentOf, conversation, drawing, goesInPost, lastToPost, musclesOf, numbersOf, publicRoute, readyToPost, safeRoute, stampOf, timeAgo, trimSegments } from './post.ts';
+import { attachmentOf, conversation, drawing, goesInPost, lastToPost, lineOf, musclesOf, numbersOf, postedActivities, publicRoute, readyToPost, safeRoute, stampOf, timeAgo, trimSegments } from './post.ts';
 
 const now = new Date(2026, 11, 23, 18, 0);
 const ago = (hours: number) => new Date(now.getTime() - hours * 3_600_000);
@@ -166,4 +166,16 @@ test('outro esporte no post: o resultado e as escolhas vão, o esforço não', (
 
 test('o post aberto diz a hora e o dia em que saiu', () => {
   assert.equal(stampOf(new Date(2026, 11, 3, 9, 5)), '09:05 · 03/12/2026');
+});
+
+test('nas atividades de outra pessoa entram só os treinos postados, sem calorias', () => {
+  const attachment = attachmentOf(activity({ modality: 'run', title: 'No parque', durationS: 1500, run: { distanceM: 5000, elevationM: 40 } }));
+  const post = { id: 'p1', authorId: 'caio', name: 'Caio', type: 'run' as const, text: '', place: null, visibility: 'public' as const, attachment, photos: [], likes: 0, comments: 0, at: ago(3) };
+  const list = postedActivities([post, { ...post, id: 'p2', attachment: null }]);
+  assert.deepEqual(list.map((a) => a.id), ['p1']);
+  assert.equal(list[0].title, 'No parque');
+  assert.deepEqual(list[0].startAt, ago(3));
+  assert.equal(list[0].calories, null);
+  assert.equal(list[0].run?.elevationM, null);
+  assert.match(lineOf(attachment), /^5 km · .* · 25min$/);
 });

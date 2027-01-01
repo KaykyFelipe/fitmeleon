@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import type { IconName } from '@/components/onboarding/controls';
 import { Tap } from '@/components/tap';
 import { iconOf } from '@/components/workouts/activity-row';
-import { numbersOf, type Attachment } from '@/feed/post';
+import { lineOf, type Attachment } from '@/feed/post';
 import { fonts, MIN_TOUCH, mix, themed, useTheme } from '@/theme';
 import { RUN_KINDS } from '@/workouts/run-kinds';
 
@@ -23,7 +23,7 @@ type Props = {
 export function WorkoutChip({ attachment, color, onPress, onRemove }: Props) {
   const { colors, lift } = useTheme();
   const styles = useStyles();
-  const line = numbersOf(attachment).map((n) => (/^[\d,.]+$/.test(n.value) ? `${n.value} ${n.label}` : n.label === 'cardio' ? `${n.value} de cardio` : n.value)).join(' · ');
+  const line = lineOf(attachment);
   return (
     <View style={[styles.chip, { borderColor: `${color}88`, backgroundColor: mix(color, colors.background, 0.88) }]}>
       <View style={styles.words}>

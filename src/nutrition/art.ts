@@ -34,6 +34,7 @@ export const ART: Record<string, number> = {
   'bat': require('../../assets/food/bat.webp'),
   'berinjela': require('../../assets/food/berinjela.webp'),
   'beter': require('../../assets/food/beter.webp'),
+  'bisnaguinha': require('../../assets/food/bisnaguinha.webp'),
   'bolo': require('../../assets/food/bolo.webp'),
   'bolom': require('../../assets/food/bolom.webp'),
   'branco': require('../../assets/food/branco.webp'),

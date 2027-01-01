@@ -815,7 +815,13 @@
 "arquivo": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Yuca_frita_in_Bolivia.jpg/960px-Yuca_frita_in_Bolivia.jpg",
 "licenca": "CC BY 2.0",
 "autor": "Jan Beck (Wikimedia Commons)",
-"selo": [50, 58.4, 2.2, 45.5, 60]
+"selo": [
+50,
+58.4,
+2.2,
+45.5,
+60
+]
 },
 "maionsal": {
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/5d008092-36d0-5fcf-9500-70c966cf0df5.jpeg",
@@ -1028,8 +1034,37 @@
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/c1b3a6ee-096b-59bc-a8c7-6a9d4316c223.jpeg",
 "licenca": "CC0 ou domínio público",
 "autor": "Wikimedia Commons (PD12M)",
-  "selo": [[63.5, 62.9, 3.5, 62.8, 70.6], [35.6, 52.8, 1.7, 38.6, 54.6], [51, 64.4, 2.2, 51, 70], [56.5, 74.4, 1.7, 56.3, 78.6]]
- },
+"selo": [
+[
+63.5,
+62.9,
+3.5,
+62.8,
+70.6
+],
+[
+35.6,
+52.8,
+1.7,
+38.6,
+54.6
+],
+[
+51,
+64.4,
+2.2,
+51,
+70
+],
+[
+56.5,
+74.4,
+1.7,
+56.3,
+78.6
+]
+]
+},
 "peixe": {
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/c6c5ff75-bb65-5ae6-b2aa-5c3f68884a82.jpeg",
 "licenca": "CC0 ou domínio público",
@@ -1041,14 +1076,9 @@
 "autor": "Wikimedia Commons (PD12M)"
 },
 "pera": {
-"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/8fa2c7f3-2b99-5d4a-b0cc-514c725fc6f8.jpeg",
+"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/3908f2c1-d38b-5402-91f6-20e3dc73318b.jpeg",
 "licenca": "CC0 ou domínio público",
-"autor": "Wikimedia Commons (PD12M)",
-"selo": [
-63.7,
-27.1,
-3.6
-]
+"autor": "Wikimedia Commons (PD12M)"
 },
 "pessego": {
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/68a86d14-85bd-524f-bb02-feff288211be.jpeg",
@@ -1139,9 +1169,15 @@
 "autor": "Wikimedia Commons (PD12M)"
 },
 "pqueijo": {
-"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/6bab561f-f33e-5932-be27-1beafa336a49.jpeg",
+"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/88860322-3b75-5e10-9d35-962f8b2c4846.jpeg",
 "licenca": "CC0 ou domínio público",
-"autor": "Wikimedia Commons (PD12M)"
+"autor": "Wikimedia Commons (PD12M)",
+"corte": [
+18.75,
+46.67,
+56.25,
+96.67
+]
 },
 "prato": {
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/42a91f00-6337-529f-86aa-4cab6407ff14.jpeg",
@@ -1385,5 +1421,16 @@
 "arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/a1efe9be-250c-5fc7-8137-35a39fe5e3dd.jpeg",
 "licenca": "CC0 ou domínio público",
 "autor": "Wikimedia Commons (PD12M)"
+},
+"bisnaguinha": {
+"arquivo": "https://pd12m.s3.us-west-2.amazonaws.com/images/7c69408f-4784-5464-b086-a01f06ed45cc.jpeg",
+"licenca": "CC0 ou domínio público",
+"autor": "Wikimedia Commons (PD12M)",
+"corte": [
+28.2,
+2.9,
+75.0,
+83.9
+]
 }
 }

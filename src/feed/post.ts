@@ -192,6 +192,25 @@ export function numbersOf(a: Attachment): { value: string; label: string }[] {
   return list.filter((n) => typeof n === 'object' && n !== null);
 }
 
+/** Os números do treino em uma linha: "5,2 km · 5:10 ritmo /km · 27 min". */
+export const lineOf = (a: Attachment): string =>
+  numbersOf(a).map((n) => (/^[\d,.]+$/.test(n.value) ? `${n.value} ${n.label}` : n.label === 'cardio' ? `${n.value} de cardio` : n.value)).join(' · ');
+
+/** Os treinos que a pessoa postou, como atividades. É o que os outros veem na aba Atividades dela: o que não foi postado fica com ela. */
+export const postedActivities = (posts: Post[]): Activity[] =>
+  posts.flatMap(({ id, at, attachment: a }) =>
+    a
+      ? [
+          {
+            id, modality: a.modality, title: a.title, startAt: at, durationS: a.durationS, calories: null,
+            run: a.modality === 'run' ? { ...(a.kind && { kind: a.kind }), distanceM: a.distanceM, elevationM: null } : null,
+            ...(a.sport && { sport: { ...a.sport, effort: null } }),
+            sets: [], wod: null, moves: [], postId: id,
+          },
+        ]
+      : [],
+  );
+
 /** "Treino", "Caminhada", "Futebol": o post tem o nome do que foi feito. */
 export const labelOf = (type: PostType, labels: Record<PostType, { label: string }>, a: Attachment | null) =>
   type === 'run' && a?.kind ? RUN_KINDS[a.kind].label : type === 'sport' && a?.sport ? MORE_SPORTS[a.sport.id].label : labels[type].label;

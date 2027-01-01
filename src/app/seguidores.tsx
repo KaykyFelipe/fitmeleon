@@ -10,7 +10,7 @@ import { PersonRow } from '@/components/feed/person-row';
 import { usePages } from '@/components/feed/use-pages';
 import { ScreenHeader } from '@/components/profile/screen-header';
 import { SlidingTabs } from '@/components/sliding-tabs';
-import { useFollowers, useFollows } from '@/feed/follows';
+import { useCircle, useFollowers, useFollows } from '@/feed/follows';
 import { useAuth } from '@/lib/auth';
 import { useBio, useName } from '@/profile/faces';
 import { fonts, themed, useTheme } from '@/theme';
@@ -44,7 +44,8 @@ export default function Followers() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const uid = user?.uid;
-  const { aba } = useLocalSearchParams<{ aba?: string }>();
+  // Sem `de`, são as listas da própria pessoa.
+  const { aba, de, nome = 'Essa pessoa' } = useLocalSearchParams<{ aba?: string; de?: string; nome?: string }>();
   const [tab, setTab] = useState<Tab>(aba === 'Seguindo' ? 'Seguindo' : 'Seguidores');
   const pages = usePages(TABS.length, (index) => setTab(TABS[index]));
   const { go } = pages;
@@ -52,14 +53,20 @@ export default function Followers() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => go(first, true), []);
 
-  const followers = useFollowers(uid);
-  const following = useFollowing(uid);
-  const lists: Record<Tab, { ids: string[] | null; empty: string }> = {
+  const followers = useFollowers(de ? undefined : uid);
+  const following = useFollowing(de ? undefined : uid);
+  const theirs = { Seguidores: useCircle(de, 'followers', uid), Seguindo: useCircle(de, 'following', uid) };
+  const other = (page: Tab, empty: string) => ({ ids: theirs[page].status === 'ready' ? theirs[page].value : null, empty, failed: theirs[page].status === 'error' });
+  const lists: Record<Tab, { ids: string[] | null; empty: string; failed: boolean }> = de ? {
+    Seguidores: other('Seguidores', `Ninguém segue ${nome} ainda.`),
+    Seguindo: other('Seguindo', `${nome} ainda não segue ninguém.`),
+  } : {
     Seguidores: {
       ids: followers.status === 'ready' ? followers.value.filter((f) => f.status === 'accepted').map((f) => f.id) : null,
       empty: 'Ninguém segue você ainda.',
+      failed: followers.status === 'error',
     },
-    Seguindo: { ids: following, empty: 'Você ainda não segue ninguém.' },
+    Seguindo: { ids: following, empty: 'Você ainda não segue ninguém.', failed: false },
   };
 
   return (
@@ -79,8 +86,7 @@ export default function Followers() {
       <GestureDetector gesture={pages.gesture} touchAction="pan-y">
         <Animated.View style={[styles.pages, { width: pages.width * TABS.length }, pages.slide]}>
           {TABS.map((page) => {
-            const { ids, empty } = lists[page];
-            const failed = page === 'Seguidores' && followers.status === 'error';
+            const { ids, empty, failed } = lists[page];
             const active = page === tab;
             return (
               <View key={page} style={{ width: pages.width }} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
@@ -92,7 +98,7 @@ export default function Followers() {
                   ) : ids.length === 0 ? (
                     <Text style={styles.text}>{empty}</Text>
                   ) : (
-                    ids.map((id) => <Person key={id} id={id} uid={uid} back={page === 'Seguidores'} />)
+                    ids.map((id) => <Person key={id} id={id} uid={uid} back={!de && page === 'Seguidores'} />)
                   )}
                 </ScrollView>
               </View>

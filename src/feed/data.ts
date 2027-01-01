@@ -245,6 +245,56 @@ export function useFeed(uid: string | undefined): [Remote<Post[]>, () => Promise
   return [{ status: 'ready', value: [...found.values()].filter((p) => !blocked.hidden.has(p.authorId)).sort((a, b) => b.at.getTime() - a.at.getTime()) }, refresh];
 }
 
+/** Quantos posts o perfil traz de cada vez. */
+export const PAGE_POSTS = 15;
+/** O que dá para ver de quem está no perfil: tudo, no próprio; o aberto; ou também o que é só para seguidores. */
+export type Reach = 'mine' | 'open' | 'accepted';
+
+/** Os posts de uma pessoa, do mais novo ao mais antigo, até `size`. `more` diz se ainda há outros. Sem `id`, não busca nada. */
+export function usePersonPosts(id: string | undefined, reach: Reach, uid: string | undefined, size: number): { posts: Remote<Post[]>; more: boolean } {
+  const sample = useDemo();
+  const example = useDemoFeed();
+  const key = `${id} ${reach}`;
+  const [found, setFound] = useState<{ key: string; by: Record<string, Post[] | 'error'>; full: Record<string, boolean> } | null>(null);
+  useEffect(() => {
+    if (sample || !id) return;
+    const parts = reach === 'mine' ? ['all'] : reach === 'accepted' ? ['public', 'followers'] : ['public'];
+    const put = (part: string, value: Post[] | 'error', full: boolean) =>
+      setFound((f) => {
+        const same = f?.key === `${id} ${reach}` ? f : null;
+        // Numa busca que falhou, o que já estava na tela continua.
+        if (value === 'error' && Array.isArray(same?.by[part])) return same;
+        return { key: `${id} ${reach}`, by: { ...same?.by, [part]: value }, full: { ...same?.full, [part]: full } };
+      });
+    const stops = parts.map((part) => {
+      const ready = withLikes(uid);
+      return onSnapshot(
+        query(posts(), where('authorId', '==', id), ...(part === 'all' ? [] : [where('visibility', '==', part)]), orderBy('createdAt', 'desc'), limit(size)),
+        { includeMetadataChanges: true },
+        (snap) => {
+          // Sem internet, "nenhum post" pode ser só falta de cópia no aparelho.
+          if (snap.empty && snap.metadata.fromCache) return put(part, 'error', false);
+          const value = snap.docs.map(toPost).filter((p) => p !== null);
+          ready(value.map(likedPost), () => put(part, value, snap.size === size));
+        },
+        () => put(part, 'error', false),
+      );
+    });
+    return () => stops.forEach((stop) => stop());
+  }, [id, reach, sample, size, uid]);
+  return useMemo(() => {
+    if (sample) return { posts: { status: 'ready', value: example.posts.filter((p) => p.authorId === id) }, more: false };
+    const by = found?.key === key ? Object.values(found.by) : [];
+    const full = found?.key === key && Object.values(found.full).some(Boolean);
+    if (by.length < (reach === 'accepted' ? 2 : 1)) return { posts: { status: 'loading' }, more: false };
+    if (by.every((p) => p === 'error')) return { posts: { status: 'error' }, more: false };
+    const all = new Map(by.flatMap((p) => (p === 'error' ? [] : p)).map((p) => [p.id, p]));
+    const value = [...all.values()].sort((a, b) => b.at.getTime() - a.at.getTime());
+    // Cada busca traz até `size`: passar disso deixaria um buraco entre a mais curta e a mais longa.
+    return { posts: { status: 'ready', value: value.slice(0, size) }, more: full || value.length > size };
+  }, [example.posts, found, id, key, reach, sample, size]);
+}
+
 /** Um post só, para a tela dele. `null` quando foi apagado ou a pessoa não pode ver. */
 export function usePost(id: string, uid: string | undefined): Remote<Post | null> {
   const sample = useDemo();

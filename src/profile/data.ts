@@ -82,6 +82,7 @@ const toProfile = (d: DocumentData): Profile => ({
   photoUrl: toPhotoUrl(d.photoUrl),
   badge: badgeOf(d, Date.now()),
   privateAccount: d.privateAccount === true,
+  activityCount: num(d.activityCount),
   followers: num(d.counts?.followers) ?? 0,
   following: num(d.counts?.following) ?? 0,
 });

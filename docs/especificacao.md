@@ -17,7 +17,7 @@ Público inicial: quem já treina e combina modalidades (corrida, musculação, 
 | Compartilhar treino | Imagem do treino em oito modelos, sem fundo ou em cima da própria foto, para postar em qualquer rede | Tamanho 4:5 do feed do Instagram, envio direto para os Stories |
 | Registrar | Séries e cargas, WOD, treino em casa e refeição, em telas simples; dieta com refeições, água, código de barras e foto do prato | Plano semanal adaptativo |
 | Corrida | Gravar corrida, caminhada, pedalada e trilha pelo GPS do celular e importar do celular ou do relógio, com percurso no mapa | Corrida guiada pela ficha |
-| Perfil | Resumo, atividades, medalhas, seguidores e seguindo | |
+| Perfil | Posts, resumo, atividades, medalhas, seguidores e seguindo; perfil das outras pessoas | |
 | Evolução | Painel por período: tempo e dias de treino, medida de cada esporte, comparação, recordes, músculos e registro de peso à mão | Medidas do corpo, meta de peso no gráfico, passos, sono |
 | Saúde | Apple Saúde no iPhone e contador de passos do celular no Android | Health Connect, Garmin direto, envio de treino para o relógio |
 | Conta | Boas-vindas, perguntas iniciais (onboarding), criar conta e entrar com e-mail e senha, recuperar e trocar a senha, Google no Android e no navegador, Google e Apple no iPhone | Montar o treino a partir das respostas |
@@ -40,7 +40,7 @@ Na barra inferior: **Início, Treinos, Dieta, Evolução e Perfil**. O botão de
 
 - **Menu lateral**, pela foto no canto do Início ou deslizando para a direita → Ranking, Sequência, Conexões, Exercícios, Suporte e Configurações.
 - **Início** → Feed (Para você, Seguindo, Explorar) → Novo post (normal ou de um tipo, publica e volta ao feed) e post aberto, com comentários.
-- **Perfil** → Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
+- **Perfil** → Posts, Resumo, Atividades, Medalhas → Medalha aberta (ganha ou quanto falta) → Configurações, com o Apple Saúde ou o contador do celular (o que o app pode ler).
 - **Treinos** → página dos tipos → tela do tipo (dia, números do dia, Minhas fichas, Cards) → ficha aberta → treino ao vivo (Musculação) ou registro (Crossfit e Casa). O botão de quatro pontos, no canto da tela do tipo, volta para a página. A biblioteca de exercícios fica dentro de criar ficha.
 - **Evolução**: painel por período → recorde abre a evolução do exercício ou a atividade. Também tem os músculos treinados, o peso e a evolução por exercício.
 - **Dieta**: calorias, proteína, carboidrato e gordura do dia, as refeições em pastas, escanear prato ou código de barras e a água. Ver [Dieta](#dieta).
@@ -223,21 +223,30 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
 - **Números do cabeçalho:** atividades abre a aba Atividades, embaixo. Seguidores e seguindo abrem uma tela com as duas listas, lado a lado, para deixar de seguir, seguir de volta ou cancelar um pedido. Quem a pessoa deixa de seguir continua na lista até a tela fechar.
+- **Posts:** a primeira aba. Tudo o que a pessoa postou, do mais novo ao mais antigo, igual ao Início, 15 de cada vez, com "Ver mais".
 - **Resumo:** o card Esta semana, com seletor de modalidade, três números e gráfico de 12 semanas, e o card Sequência, com a chama, o número de dias seguidos e o recorde embaixo dela, e a grade do mês. Tocar na chama abre a tela da Sequência.
 - **Atividades:** lista separada por data: Hoje, Ontem, Esta semana, Semana passada e, depois, mês a mês. Cada parte mostra quantos treinos teve, o tempo somado e uma barra dividida nas cores dos tipos de treino. Tocar no nome da parte abre ou fecha. Os meses começam fechados. Cada treino tem miniatura, título, tipo, data e números principais.
 - **Foto de perfil:** em Editar perfil, da galeria ou da câmera, enquadrada na tela do próprio celular. Sobe um quadrado de até 512 pontos, sem os dados da câmera e do lugar. Aparece no Perfil, nas Configurações, nos posts e nos comentários; sem foto, fica a inicial do nome. O post não guarda a foto: quem troca a sua troca em todos os lugares.
 - **Medalhas:** progresso geral, próxima medalha e grade de três colunas. A conquistada abre com "Compartilhar no feed". A bloqueada aparece cinza, mostra quanto falta e tem o botão "Bora buscar".
 
-**Proposta:** no perfil de outra pessoa, os botões viram Seguir e Compartilhar, e o cartão de sincronização não aparece.
+**Perfil de outra pessoa:** abre ao tocar na foto ou no nome dela no Início, no post, nos comentários, no Ranking, na busca, nas notificações e nas listas de seguidores. Tocar na própria foto leva à aba Perfil.
+- **Cabeçalho:** @, nome, selo, foto, bio, atividades, seguidores e seguindo, com os botões Seguir e Compartilhar. O cartão de saúde não aparece. Nos "…" ficam seguir ou deixar de seguir e Bloquear.
+- **Abas:** Posts, Atividades e Medalhas, sem Resumo.
+- **Posts:** só os que quem está vendo pode abrir: os de "Todos" e, para quem foi aceito, também os de "Só seguidores".
+- **Atividades:** só os treinos que a pessoa postou, separados por data. Tocar abre o post. O que não foi postado continua só com ela.
+- **Conta privada:** quem não foi aceito vê nome, @, foto, bio, o número de atividades, seguidores e seguindo, com as duas listas. No lugar das abas, o camaleão em neon perde as cores e fica só com o olho aceso: "Caio está em camuflagem". Os pedidos para seguir só quem os recebeu vê.
+- **Sem posts:** o mesmo camaleão, apagado, com a cor começando pela cauda. No próprio perfil, "Falta a sua primeira cor" e o botão para postar.
+- **Número de atividades:** o app de cada pessoa publica só o total (`users.activityCount`), sem as que vieram de um app de saúde. Por isso ele pode ser menor que o do próprio perfil. Quem ainda não abriu a versão nova aparece com "–".
+- **Bloqueio, suspensão ou conta excluída:** "Este perfil não está disponível".
 
 - **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.
 
-**Estado atual (27/12/2026):** cabeçalho, Resumo, Atividades, Editar perfil e Configurações estão prontos. Falta:
+**Estado atual (01/01/2027):** cabeçalho, Posts, Resumo, Atividades, perfil das outras pessoas, Editar perfil e Configurações estão prontos. Falta:
 - **Medalhas:** a aba existe, mas ainda avisa que chega em breve.
 - **Miniatura da atividade:** por enquanto é o ícone da modalidade na cor dela. O mapa da corrida entra com o Mapbox.
 - **Detalhe da atividade:** mostra números, séries e movimentos, e permite postar, compartilhar a imagem e apagar. Na corrida gravada pelo app, também o mapa com o percurso e o tempo de cada quilômetro. Editar fica para depois.
 - **Cartão de saúde:** desligado, o toque abre a tela de permissão do Apple Saúde ou, no Android, a do contador do celular. Ligado, mostra o nome da fonte e os passos de hoje, e o toque leva às Configurações. Só aparece no próprio perfil.
-- **Compartilhar perfil:** envia um texto. O link chega quando o perfil puder ser aberto por outra pessoa. No navegador que não sabe compartilhar, o botão some.
+- **Compartilhar perfil:** envia um texto. O link que abre o perfil fica para depois. No navegador que não sabe compartilhar, o botão some.
 
 **Nome de usuário (@):** um por pessoa, de 3 a 20 letras sem acento, números, ponto e _. No cadastro, vem logo depois do nome, já preenchido com um que está livre. Enquanto a pessoa digita, o app diz se está livre; se já tem dono, mostra três opções que estão, e não deixa continuar. Sem internet, ela segue, e a resposta vem ao salvar. Em Editar perfil dá para trocar, e o antigo fica livre na hora. Palavras que fariam alguém se passar pelo app, como "suporte", são reservadas.
 

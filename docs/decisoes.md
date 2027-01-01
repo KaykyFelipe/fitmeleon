@@ -408,6 +408,11 @@
 | 01/01/2027 | Antes do primeiro envio à inteligência artificial, o app explica e pede autorização, uma vez só. Dá para retirar em Configurações. Substitui a decisão de não pedir nada na tela. | Cliente |
 | 01/01/2027 | Antes de montar a dieta, o app pergunta sobre gravidez, doença e transtorno alimentar. Com um sim, não monta. | Cliente |
 | 01/01/2027 | Termos e Política novos, sem o aviso de revisão jurídica. Todo mundo aceita de novo. O nome do responsável entra antes de abrir ao público. | Cliente |
+| 01/01/2027 | Tocar na foto de uma pessoa abre o perfil dela: foto, bio, seguidores, seguindo, Posts, Atividades e Medalhas, sem Resumo. | Cliente |
+| 01/01/2027 | O próprio perfil ganha a aba Posts, a primeira: Posts, Resumo, Atividades e Medalhas. | Cliente |
+| 01/01/2027 | Nas Atividades de outra pessoa aparecem só os treinos que ela postou. | Proposta, para o cliente confirmar |
+| 01/01/2027 | Conta privada mostra bio, seguidores e seguindo para todo mundo. Só as abas ficam fechadas. O aviso e a tela sem posts usam o camaleão em neon. | Cliente |
+| 01/01/2027 | No perfil de outra pessoa o primeiro número é o de atividades, e não o de posts, também em conta privada. A Política diz isso, e todo mundo aceita de novo. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
