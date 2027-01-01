@@ -505,7 +505,7 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 | | Grátis | Plus, PRO e donos |
 |---|---|---|
 | Refeições | As da rotina, **vazias**: ela monta | Vazias, com o convite do Leon em cima de Minhas refeições: um campo de conversa de borda acesa, em que ele puxa assunto. Tocar abre a conversa, e a IA monta duas opções para cada refeição |
-| Leon e as dicas | Não aparecem | Com a dieta vazia, dentro do convite. Depois, em pé no primeiro círculo; tocar nele muda a dieta. Ele fala pelo relógio e pelas refeições que a pessoa cadastrou: meia-noite é "boa noite", com o horário do café dela; na hora, "tá na hora: almoço" |
+| Leon e as dicas | Não aparecem | Com a dieta vazia, dentro do convite. Depois, em pé no primeiro círculo; tocar nele muda a dieta. Ele fala pelo relógio e pelas refeições que a pessoa cadastrou: meia-noite é "boa noite", com o horário do café dela; na hora, "tá na hora: almoço". Passando da meta de calorias (com 3% de folga), ele avisa quanto: "passou 200 kcal da meta" |
 | Dietas pela IA | Não | 4 novas por mês, e cinco mudanças para cada uma (20) |
 | Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
 | Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |
@@ -542,6 +542,7 @@ O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tel
 **Refeição, opção e alimento**
 
 - Cada refeição tem até 5 opções. **Deslizar a opção** para a esquerda mostra Excluir; até o fim, exclui direto. O aviso tem Desfazer. Dá para mudar nome e horário, adicionar e excluir. **Nova refeição** mostra só o que falta no dia, em botões baixos de duas colunas com o símbolo inteiro da refeição, e a hora. **Dar outro nome** troca as fichas por um campo de escrever.
+- **Uma refeição a mais** em uma dieta já montada, para quem tem plano: o app pergunta "Reorganizar com a ceia?". **Reorganizar a dieta** refaz as porções de todas as refeições, no aparelho e sem gastar mudança da IA, para o dia continuar na meta, e põe a refeição em Minha rotina; as comidas, as marcas e o que a pessoa cadastrou ficam, e o aviso tem Desfazer. **Só adicionar** não mexe nas outras nem na rotina (`rebalanced`, em `src/nutrition/diet.ts`).
 - A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas. Tocar na foto do alimento abre ela grande; tocar de novo fecha. **Deslizar o alimento** para a esquerda mostra Excluir, e para a direita, **Trocar**; até o fim, faz direto. Trocar abre a lista de alimentos, que começa pelos que dão as mesmas calorias; o escolhido entra no mesmo lugar, e o aviso tem Desfazer. Nessa tela, voltar puxando é só a partir da borda.
 - **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
 - Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
@@ -553,7 +554,7 @@ O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tel
 **Escanear**
 
 - **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
-- **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
+- **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). Quando só dá para ver o pão, a tapioca ou o wrap, o app pergunta "Vi um pão francês. O que tem dentro?", com os recheios comuns que a pessoa pode comer, **Outro**, para escrever, e **Nada**. A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
 - O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
 - A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a Política de 01/01/2027 ou mais nova aceita. A tela não pede outra autorização: a foto só sai do celular depois de **Pode analisar?**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: a Política fala em "provedores de inteligência artificial".
 

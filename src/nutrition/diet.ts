@@ -3,9 +3,10 @@
  *
  * As opções prontas saem de modelos simples, com as porções ajustadas aos números de needs.ts. São sugestão, e não prescrição: tudo dá para trocar.
  */
-import { mostGrams, serve } from './fit.ts';
-import { allowed, foodOf, foodOfItem, nameOf, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
-import { isKind, isTime, MEAL_KINDS, sameMeal, type MealKind, type Move, type Planned } from './routine.ts';
+import { formatNumber } from '../lib/format.ts';
+import { fitDiet, mostGrams, serve } from './fit.ts';
+import { allowed, foodOf, foodOfItem, nameOf, OWN, sumOf, usualGrams, type Avoid, type Food, type Item, type Tag, type Values } from './foods.ts';
+import { isKind, isTime, MEAL_KINDS, PRESETS, sameMeal, type MealKind, type Move, type Planned } from './routine.ts';
 
 export { isKind, isTime, MEAL_KINDS, type MealKind };
 
@@ -298,6 +299,27 @@ export function placed(meals: Meal[], meal: Meal): Meal[] {
   return at < 0 ? [...rest, meal] : [...rest.slice(0, at), meal, ...rest.slice(at)];
 }
 
+/**
+ * As mesmas comidas com as porções refeitas, para o dia fechar na meta: é o que abre espaço para uma refeição a mais. Ficam como estão as
+ * marcas, os alimentos que a pessoa cadastrou e o que já foi marcado nas opções. Cada opção `k` é um dia; quem tem menos repete a última.
+ */
+export function rebalanced(diet: Diet, goals: NonNullable<Goals>): Diet {
+  const full = diet.meals.map((m) => m.options.filter((o) => o.items.length > 0));
+  const done = new Map<string, Item[]>();
+  for (let k = 0; k < Math.max(0, ...full.map((o) => o.length)); k++) {
+    const day = full.flatMap((o) => o[k] ?? []);
+    // O que não muda de tamanho já ocupa uma parte da meta.
+    const had = sumOf([...full.flatMap((o) => (o[k] || !o.length ? [] : done.get(o.at(-1)!.id)!)), ...day.flatMap((o) => o.items.filter((i) => i.food === OWN))]);
+    const left = { kcal: goals.kcal - had[0], proteinG: goals.proteinG - had[1], carbsG: goals.carbsG - had[2], fatG: goals.fatG - had[3] };
+    const fit = fitDiet(day.map((o) => [o.items.filter((i) => i.food !== OWN)]), left);
+    day.forEach((o, i) => {
+      const next = [...fit[i]![0]!];
+      done.set(o.id, o.items.map((item) => (item.food === OWN ? item : { ...item, ...next.shift()! })));
+    });
+  }
+  return { ...diet, meals: diet.meals.map((m) => ({ ...m, options: m.options.map((o) => ({ ...o, items: done.get(o.id) ?? o.items })) })) };
+}
+
 /** A rotina mudou: a dieta vai junto. A refeição que continua não perde as comidas, nem o nome que a pessoa deu só na dieta. */
 export function follow(diet: Diet, { from, to }: Move): Diet {
   const mine = from && (diet.meals.find((m) => m.kind === from.kind && m.name === from.name) ?? diet.meals.find((m) => sameMeal(m, from)));
@@ -391,15 +413,23 @@ export function nextMeal(meals: Meal[], day: Day, now: Clock | null): Meal | und
 }
 
 /** "o almoço", "a ceia" ou, em uma refeição com outro nome, "Marmita". */
-const theMeal = (meal: Meal) => (meal.name === MEAL_KINDS[meal.kind].name ? `${meal.kind === 'ceia' ? 'a' : 'o'} ${meal.name.toLowerCase()}` : meal.name);
+export const theMeal = (meal: Planned) => (meal.name === MEAL_KINDS[meal.kind].name || PRESETS.some((p) => p.name === meal.name) ? `${meal.kind === 'ceia' ? 'a' : 'o'} ${meal.name.toLowerCase()}` : meal.name);
 /** Uma refeição está na hora de meia hora antes a uma hora e meia depois do horário dela. */
 const SOON = 30;
 const LATE = 90;
 /** Antes disso ainda é madrugada: ninguém ouve "bom dia". */
 const DAWN = 5 * 60;
 
+/** Quanto a pessoa passou da meta de calorias, de dez em dez; 0 se não passou. Uma folga de 3% não conta: porção nenhuma é exata. */
+export const overBy = (day: Day, goals: Goals) => {
+  const over = goals ? eatenSum(day)[0] - goals.kcal : 0;
+  return goals && over > goals.kcal * 0.03 ? Math.round(over / 10) * 10 : 0;
+};
+
 /** O que o Leon diz em cima dos círculos, sobre a refeição da vez. `now` é `null` em outro dia. Curto, para caber ao lado dele. */
 export function leonSays(meals: Meal[], day: Day, goals: Goals, waterGoal: number | null, now: Clock | null): string {
+  const over = overBy(day, goals);
+  if (over) return `passou ${formatNumber(over)} kcal da meta`;
   if (!now) return Object.keys(day.eaten).length ? 'olha como foi esse dia!' : 'nada anotado nesse dia';
   if (meals.every(isBlank)) return 'quer que eu monte?';
   const at = minuteOf(now);

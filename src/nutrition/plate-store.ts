@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 
 import { isDemo, useDemo } from '@/profile/demo';
 import { usePlan, type Plan } from '@/profile/plan';
+import { bytesOf } from '@/lib/base64';
 import { firebase } from '@/lib/firebase';
 import { num } from '@/profile/data';
 import { monthNow, request, type Waiting } from './ask';
@@ -25,10 +26,11 @@ export type Allowance = { plan: Plan; /** Quantas fotos restam no mês. */ left:
 
 /** Só com os dados de exemplo ligados, no desenvolvimento: dá para ver a tela sem plano e sem gastar com a IA. */
 const DEMO: Allowance = { plan: 'plus', left: 17 };
-const DEMO_ANSWER = {
+const DEMO_ANSWERS = [{
   foods: [{ food: 'arroz-branco', grams: 140, low: 110, high: 180 }, { food: 'feijao-carioca', grams: 100, low: 75, high: 125 }, { food: 'frango-grelhado', grams: 120, low: 100, high: 145 }, { food: 'alface', grams: 25, low: 15, high: 35 }],
   doubts: [{ ask: 'A salada tem azeite?', food: 'azeite', grams: 8 }], sure: 'media', note: '',
-};
+}, { foods: [{ food: 'pao-frances', grams: 50, low: 45, high: 60 }], doubts: [{ ask: 'Tem queijo dentro?', food: 'mucarela', grams: 30 }], sure: 'alta', note: '' }];
+let shots = 0;
 
 /** `undefined`: lendo. `null`: sem plano, ou com ele vencido. */
 export function useAllowance(uid: string | undefined): Allowance | null | undefined {
@@ -56,15 +58,15 @@ async function shrink(photo: { uri: string; width: number; height: number }): Pr
     if (Math.max(photo.width, photo.height) > side) work.resize(photo.width > photo.height ? { width: side } : { height: side });
     const { base64 } = await (await work.renderAsync()).saveAsync({ format: SaveFormat.JPEG, compress, base64: true });
     if (!base64) return null;
-    const bytes = Bytes.fromBase64String(base64.replace(/^data:[^,]*,/, ''));
-    if (bytes.toUint8Array().length <= MOST_BYTES) return bytes;
+    const bytes = bytesOf(base64);
+    if (bytes.length <= MOST_BYTES) return Bytes.fromUint8Array(bytes);
   }
   return null;
 }
 
 /** Manda a foto e espera a IA. `stop` desiste e apaga o pedido. */
 export function readPhoto(uid: string | undefined, { plan }: Allowance, photo: { uri: string; width: number; height: number }): Waiting<Plate | PlateFail> {
-  if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(toPlate(DEMO_ANSWER)), 2500)), stop: () => {} };
+  if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(toPlate(DEMO_ANSWERS[shots++ % DEMO_ANSWERS.length]!)), 2500)), stop: () => {} };
   return request<Plate | PlateFail>(uid, ['plates', 'plateAnswers'], PATIENCE_MS,
     async () => {
       const image = await shrink(photo);

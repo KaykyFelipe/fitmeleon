@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Text, useWindowDimensions, View } from 'react-native';
+import { Text, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { Pressable } from '@/components/pressable';
@@ -7,10 +7,10 @@ import { Sheet, SheetScroll } from '@/components/sheet';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { inMeal, type Meal } from '@/nutrition/diet';
-import { foodOfItem, fullAmount, nameOf, sumOf, valuesOf, warningOf, weightUnit, type Avoid, type Item } from '@/nutrition/foods';
-import { rangeOf, type Plate, type Seen } from '@/nutrition/plate';
+import { foodOfItem, fullAmount, nameOf, searchFoods, sumOf, usualItem, valuesOf, warningOf, weightUnit, type Avoid, type Item } from '@/nutrition/foods';
+import { insideOf, rangeOf, type Plate, type Seen } from '@/nutrition/plate';
 import { fonts, themed, useTheme } from '@/theme';
-import { artOf } from './art';
+import { artOf, FoodArt } from './art';
 import { FoodRow } from './food-row';
 import { FoodSheet } from './food-sheet';
 import { ValuesRow } from './values';
@@ -28,7 +28,20 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
   const [foods, setFoods] = useState<Seen[]>(plate.foods);
   const [said, setSaid] = useState<Record<number, boolean>>({});
   const [open, setOpen] = useState<number | null>(null);
-  const extra = plate.doubts.filter((_, i) => said[i]).map((d) => d.item);
+  const inside = insideOf(plate, avoid);
+  const doubts = plate.doubts.filter((d) => !inside?.covers.includes(d));
+  /** "Outro" abre o campo; o que ela escreve vira sugestão da nossa lista. */
+  const [other, setOther] = useState<string | null>(null);
+  const [plain, setPlain] = useState(false);
+  const listed = inside?.options ?? [];
+  const typed = other?.trim() ? searchFoods(other).filter((h) => !h.brand).slice(0, 4).map((h) => usualItem(h.food)) : [];
+  const has = (item: Item) => foods.some((f) => f.item.food === item.food);
+  const fill = (item: Item) => {
+    haptic.select();
+    setPlain(false);
+    setFoods(has(item) ? foods.filter((f) => f.item.food !== item.food) : [...foods, { item, low: item.grams, high: item.grams }]);
+  };
+  const extra = doubts.filter((_, i) => said[i]).map((d) => d.item);
   const items = [...foods.map((f) => f.item), ...extra];
   const [low, high] = rangeOf(foods, sumOf(extra)[0]);
 
@@ -37,6 +50,15 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
     // Acertado pela pessoa, o número é dela: a faixa some.
     if (JSON.stringify(item) !== JSON.stringify(foods[i]!.item)) setFoods(foods.map((f, k) => (k === i ? { item, low: item.grams, high: item.grams } : f)));
   };
+
+  const chip = (label: string, on: boolean, press: () => void, item?: Item) => (
+    <Pressable key={label} style={[styles.chip, on && { backgroundColor: color, borderColor: color }]} onPress={press} accessibilityRole="checkbox" aria-checked={on} accessibilityLabel={label}>
+      {item && <FoodArt art={artOf(item)} size={26} />}
+      <Text style={[styles.replyText, on && { color: colors.onColor }]} maxFontSizeMultiplier={1.2}>
+        {label}
+      </Text>
+    </Pressable>
+  );
 
   if (open !== null && foods[open])
     return (
@@ -54,6 +76,30 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
         <ValuesRow v={sumOf(items)} />
         {plate.sure === 'baixa' && <Text style={styles.note}>Não dá para ter certeza por esta foto. Confira as quantidades.</Text>}
         {plate.note !== '' && <Text style={styles.note}>{plate.note}</Text>}
+        {inside && (
+          <View style={styles.inside}>
+            <Text style={styles.ask}>{`Vi ${inside.bread}. O que tem dentro?`}</Text>
+            <View style={styles.chips}>
+              {listed.map((item) => chip(nameOf(item), has(item), () => fill(item), item))}
+              {chip('Outro', other !== null, () => setOther(other === null ? '' : null))}
+              {chip('Nada', plain, () => {
+                haptic.select();
+                setOther(null);
+                setPlain(!plain);
+                // Só sai o que entrou por aqui.
+                if (!plain) setFoods(foods.filter((f) => plate.foods.some((p) => p.item.food === f.item.food)));
+              })}
+            </View>
+            {other !== null && (
+              <>
+                <TextInput
+                  style={styles.input} value={other} onChangeText={setOther} autoFocus placeholder="O que mais?" placeholderTextColor={colors.placeholder} autoCorrect={false} returnKeyType="done" accessibilityLabel="Outro recheio"
+                />
+                {typed.length > 0 && <View style={styles.chips}>{typed.map((item) => chip(nameOf(item), has(item), () => fill(item), item))}</View>}
+              </>
+            )}
+          </View>
+        )}
         <View style={styles.list}>
           {foods.map(({ item, low: a, high: b }, i) => {
             const unit = weightUnit(foodOfItem(item));
@@ -65,7 +111,7 @@ export function PlateSheet({ plate, avoid, color, meal, onDone, onClose }: Props
             );
           })}
         </View>
-        {plate.doubts.map((d, i) => (
+        {doubts.map((d, i) => (
           <View key={d.ask} style={styles.doubt}>
             <View style={styles.flex}>
               <Text style={styles.ask}>{d.ask}</Text>
@@ -106,6 +152,10 @@ const useStyles = themed(({ colors }) => ({
   ask: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20, color: colors.text },
   more: { fontFamily: fonts.body, fontSize: 12.5, lineHeight: 17, color: colors.textSecondary },
   warning: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, lineHeight: 17, color: colors.alert },
+  inside: { gap: 10, padding: 14, borderRadius: 18, backgroundColor: colors.card },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 40, paddingHorizontal: 11, borderRadius: 20, borderWidth: 1, borderColor: colors.line },
+  input: { height: 46, paddingHorizontal: 15, borderRadius: 23, borderWidth: 1, borderColor: colors.line, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
   reply: { minWidth: 50, minHeight: 40, paddingHorizontal: 11, borderRadius: 20, borderWidth: 1, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
   replyText: { fontFamily: fonts.bodySemiBold, fontSize: 14, color: colors.text },
 }));
