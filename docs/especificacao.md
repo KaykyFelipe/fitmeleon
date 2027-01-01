@@ -145,10 +145,14 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 | "Fulano seguiu você" | Quando alguém começa a seguir | O perfil da pessoa, com **Seguir de volta** |
 | "Fulano quer seguir você" | Em conta privada, quando chega um pedido | As Notificações, com Aceitar e Recusar |
 | "Hora do almoço. Registre a refeição." | No horário de cada refeição da dieta ou, sem dieta, da rotina | A opção da refeição, com o **Comi tudo**. Com mais de uma opção, a refeição |
-| "Você ainda não registrou nenhuma água hoje. Registre agora." ou "Faltam 1,8 litros para bater a meta de água de hoje. Registre agora." | Perto de 10:30, 14:30, 17:30 e 20:30, sempre a 20 minutos ou mais de uma refeição | A folha da água, por cima de qualquer tela |
+| "Você ainda não registrou nenhuma água hoje. Registre agora." ou "Faltam 1,8 litros para bater a meta de água de hoje. Registre agora." | Uma vez por dia, perto das 17:00, a 20 minutos ou mais de uma refeição | A folha da água, por cima de qualquer tela |
 
 - **O que já foi feito não avisa:** refeição registrada e meta de água batida ficam quietas até o dia seguinte. Registrar qualquer coisa refaz os textos do dia.
 - **Lembretes** ficam marcados no próprio celular, para os próximos 6 dias, e funcionam sem internet. Cada vez que o app abre, os 6 dias recomeçam. Quem passa esse tempo sem abrir para de receber.
+- **Ilha Dinâmica:** no iPhone com iOS 26 ou mais novo, os lembretes de refeição e de água também abrem na ilha, no mesmo horário da notificação. Fechada, ela mostra o garfo de um lado e a hora da refeição do outro; na água, a gota e quanto já foi registrado no dia. Aberta e na tela bloqueada, mostra o lembrete inteiro. Em iPhone sem ilha, aparece só na tela bloqueada. Tocar abre o mesmo lugar da notificação.
+  - Sai da ilha quando a pessoa abre o app. Se ela não abrir, o app tenta tirar depois de uma hora, quando o sistema deixa, e o próprio iPhone tira depois de 8 horas.
+  - O iPhone aceita poucas marcadas: o app marca os 5 próximos lembretes e refaz a lista cada vez que abre. A notificação comum cobre o resto.
+  - Antes do iOS 26 o app só pode abrir a ilha estando na tela, e por isso ali chegam só as notificações. No Android também.
 - **Seguidores:** com o app aberto, o aviso chega na hora. Com ele fechado, o celular confere de tempos em tempos: o mínimo é 15 minutos, mas quem decide é o sistema, e o iPhone pode levar horas. Para chegar na hora com o app fechado, é preciso servidor e conta paga de desenvolvedor da Apple.
 - Quem já seguia quando a pessoa entrou neste celular não vira aviso. Deixar de seguir e voltar não avisa de novo. Mais de três pessoas de uma vez viram um aviso só.
 - **Configurações → Notificações:** uma chave para Novos seguidores, Hora das refeições e Beber água. A escolha vale só para aquele celular. Sem a permissão do sistema, todas aparecem desligadas, e ligar pede por ela.
@@ -972,7 +976,7 @@ Garmin Connect: depois da versão 1
 | Barra inferior | No iOS 26 ou superior, a nativa (`expo-router/native-tabs`), em `src/components/liquid-tabs.tsx`. Nos outros, a do app, em `src/components/pill-tab-bar.tsx`. A cápsula que encolhe até a casa é a mesma nos dois, em `src/components/tab-capsule.tsx` | A bolha de vidro que segue o dedo só existe na barra da Apple. O que falta no React Native está em `modules/fitmeleon-ios`: tirar a faixa lisa atrás dela. Precisa do Xcode 26 ou mais novo para compilar |
 | Servidor | Firebase (SDK JavaScript no app) | Decisão do cliente. Reúne contas, banco, arquivos e funções, com região em São Paulo |
 | Mapa | Mapbox | Imagem estática no feed; mapa nativo na corrida, no resumo e no detalhe |
-| Avisos | `expo-notifications`, marcados no próprio celular, e `expo-background-task` para conferir seguidores. Expo Push quando houver servidor | Funcionam hoje, sem servidor e sem a conta paga da Apple |
+| Avisos | `expo-notifications`, marcados no próprio celular, ActivityKit para a Ilha Dinâmica (`modules/fitmeleon-ios`, com a extensão montada pelo `plugin.js`), e `expo-background-task` para conferir seguidores. Expo Push quando houver servidor | Funcionam hoje, sem servidor e sem a conta paga da Apple |
 | Site | Páginas prontas (HTML, CSS e JavaScript) em `site/`, na VPS da Hostinger, no contêiner Docker `fitmeleon-site`, com Caddy | Sem banco e sem bibliotecas. Usa os textos legais do código do app. O boneco e o corpo em linhas ficam em `site/desenhos` |
 
 O app precisa de uma versão de desenvolvimento própria desde o primeiro dia, porque as bibliotecas de saúde não funcionam no Expo Go.

@@ -16,7 +16,7 @@ export const KINDS: Kind[] = ['follows', 'meals', 'water'];
 /** O que o toque abre. Vai junto com o aviso e volta de fora do app: por isso é conferido em `toTarget`. */
 export type Target = { open: 'person'; id: string } | { open: 'requests' } | { open: 'meal'; meal: string; day: string } | { open: 'water' };
 export type Notice = { id: string; title: string; body: string; target: Target };
-export type Reminder = Notice & { at: Date };
+export type Reminder = Notice & { at: Date; /** O que vai do lado direito da Ilha Dinâmica: a hora da refeição ou a água do dia. */ side: string };
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v !== '' && !v.includes('/');
 export function toTarget(data: unknown): Target | null {
@@ -27,6 +27,20 @@ export function toTarget(data: unknown): Target | null {
   return null;
 }
 
+const SCHEME = 'fitmeleon://aviso';
+/** O endereço que a Ilha Dinâmica abre: o mesmo destino da notificação. */
+export const linkOf = (target: Target) => `${SCHEME}?${Object.entries(target).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&')}`;
+/** `undefined` em um endereço que não é de aviso. */
+export function targetOfLink(address: string): Target | null | undefined {
+  const [, query] = address.match(/^(?:fitmeleon:\/{2,3}|\/)aviso\/?\?(.*)$/) ?? [];
+  if (query === undefined) return undefined;
+  try {
+    return toTarget(Object.fromEntries(query.split('&').map((part) => part.split('=').map(decodeURIComponent))));
+  } catch {
+    return null;
+  }
+}
+
 // ---------- Refeições e água ----------
 
 /** Só os lembretes que este arquivo marca têm este começo: os outros avisos ninguém apaga. */
@@ -34,14 +48,15 @@ export const REMINDER = 'lembrete-';
 const DAYS = 6;
 /** O iPhone guarda no máximo 64 avisos marcados por app. */
 const MOST = 60;
-const WATER_TIMES = ['10:30', '14:30', '17:30', '20:30'];
+/** Uma vez por dia: ainda dá tempo de beber o que falta. */
+const WATER_TIME = 17 * 60;
 /** A água não chega colada na refeição: são dois assuntos. */
 const APART = 20;
 
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
-function waterTimes(meals: readonly Planned[]): number[] {
+function waterTime(meals: readonly Planned[]): number {
   const busy = meals.map((m) => minutes(m.time));
-  return WATER_TIMES.map(minutes).map((at) => [0, 20, 40, -20, -40, 60].map((by) => at + by).find((t) => busy.every((b) => Math.abs(b - t) >= APART)) ?? at);
+  return [0, 20, 40, -20, -40, 60].map((by) => WATER_TIME + by).find((t) => busy.every((b) => Math.abs(b - t) >= APART)) ?? WATER_TIME;
 }
 
 /** "1,3 litro", "2 litros", "300 ml". Até 1,99 a unidade fica no singular. */
@@ -67,7 +82,7 @@ type Life = { meals: (Planned & Partial<Pick<Meal, 'id'>>)[]; today: Day; waterM
 /** Os lembretes dos próximos dias. Hoje, só do que ainda falta; nos outros dias nada foi registrado ainda. */
 export function remindersOf({ meals, today, waterMl }: Life, wanted: Wanted, now: Date): Reminder[] {
   const all: Reminder[] = [];
-  const times = waterTimes(meals);
+  const drink = waterTime(meals);
   for (let i = 0; i < DAYS; i++) {
     const date = addDays(now, i);
     const day = dayId(date);
@@ -75,13 +90,21 @@ export function remindersOf({ meals, today, waterMl }: Life, wanted: Wanted, now
     if (wanted.meals)
       meals.forEach((m, k) => {
         if (i === 0 && m.id && today.eaten[m.id]) return;
-        all.push({ id: `${REMINDER}${day}-refeicao-${m.id ?? k}`, at: at(minutes(m.time)), title: mealTitle(m), body: 'Registre a refeição.', target: { open: 'meal', meal: m.id ?? '', day } });
+        all.push({ id: `${REMINDER}${day}-refeicao-${m.id ?? k}`, at: at(minutes(m.time)), side: m.time, title: mealTitle(m), body: 'Registre a refeição.', target: { open: 'meal', meal: m.id ?? '', day } });
       });
-    const body = waterText(i === 0 ? today.water : 0, waterMl);
-    if (wanted.water && body) times.forEach((t, k) => all.push({ id: `${REMINDER}${day}-agua-${k}`, at: at(t), title: 'Água', body, target: { open: 'water' } }));
+    const water = i === 0 ? today.water : 0;
+    const body = waterText(water, waterMl);
+    if (wanted.water && body) all.push({ id: `${REMINDER}${day}-agua`, at: at(drink), side: `${formatNumber(water / 1000, 1)} L`, title: 'Água', body, target: { open: 'water' } });
   }
   return all.filter((r) => r.at > now).sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MOST);
 }
+
+/** O que a parte do iPhone recebe para marcar na Ilha Dinâmica. */
+export type IslandItem = { id: string; at: number; water: boolean; title: string; body: string; side: string; url: string };
+/** O iPhone aceita poucas ilhas marcadas: só as próximas. O resto entra quando o app abrir de novo. */
+const ISLANDS = 5;
+export const islandOf = (list: Reminder[]): IslandItem[] =>
+  list.slice(0, ISLANDS).map(({ id, at, title, body, side, target }) => ({ id, at: at.getTime(), water: target.open === 'water', title, body, side, url: linkOf(target) }));
 
 // ---------- Quem começou a seguir ----------
 

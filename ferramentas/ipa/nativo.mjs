@@ -48,7 +48,11 @@ export function diferencas(base, projeto) {
   return { graves, faltando: nomes.filter((nome) => eDoApp(nome) && projeto[nome]) };
 }
 
+/** A extensão da Ilha Dinâmica vem do plugin de modules/fitmeleon-ios. Sem ela o app abre igual, e ninguém notaria a falta. */
+const ILHA = join('PlugIns', 'FitmeleonIlha.appex');
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (!existsSync(join(process.argv[2], ILHA))) throw new Error(`O app saiu sem ${ILHA}: a Ilha Dinâmica não funcionaria.`);
   const versoes = versoesNativas();
   writeFileSync(join(process.argv[2], MARCA), JSON.stringify(versoes));
   console.log(`${Object.keys(versoes).length} bibliotecas nativas anotadas.`);

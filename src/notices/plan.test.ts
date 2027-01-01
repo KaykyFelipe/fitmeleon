@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY_DAY, type Day } from '../nutrition/diet.ts';
 import { USUAL_ROUTINE, type Planned } from '../nutrition/routine.ts';
-import { followNotices, mealTitle, newcomers, remindersOf, REMINDER, toTarget, waterText, type Came } from './plan.ts';
+import { followNotices, islandOf, linkOf, mealTitle, newcomers, remindersOf, REMINDER, targetOfLink, toTarget, waterText, type Came } from './plan.ts';
 
 const ALL = { follows: true, meals: true, water: true };
 const meals = USUAL_ROUTINE.map((m, i) => ({ ...m, id: `r${i}` }));
@@ -34,8 +34,8 @@ test('o título da refeição usa o nome dela', () => {
 
 test('hoje só lembra do que ainda falta e do que ainda vai chegar', () => {
   const list = today(remindersOf({ meals, today: ate('r2'), waterMl: 2700 }, ALL, noon));
-  assert.deepEqual(list.map((r) => `${r.at.getHours()}:${String(r.at.getMinutes()).padStart(2, '0')} ${r.title}`), ['14:30 Água', '16:00 Hora do lanche da tarde', '17:30 Água', '20:00 Hora do jantar', '20:30 Água']);
-  assert.deepEqual(list[1]!.target, { open: 'meal', meal: 'r3', day: '2027-01-01' });
+  assert.deepEqual(list.map((r) => `${r.at.getHours()}:${String(r.at.getMinutes()).padStart(2, '0')} ${r.title}`), ['16:00 Hora do lanche da tarde', '17:00 Água', '20:00 Hora do jantar']);
+  assert.deepEqual(list[0]!.target, { open: 'meal', meal: 'r3', day: '2027-01-01' });
 });
 
 test('com a meta de água batida, hoje fica quieto e amanhã volta', () => {
@@ -59,7 +59,24 @@ test('a água não cai em cima de uma refeição, e cabe no limite do iPhone', (
   assert.equal(new Set(list.map((r) => r.id)).size, 60);
   assert.ok(list.every((r) => r.id.startsWith(REMINDER)));
   const first = today(list);
+  assert.equal(first.filter((r) => r.target.open === 'water').length, 1);
   for (const w of first.filter((r) => r.target.open === 'water')) for (const m of first.filter((r) => r.target.open === 'meal')) assert.ok(Math.abs(w.at.getTime() - m.at.getTime()) >= 20 * 60_000);
+});
+
+test('a ilha leva só os próximos lembretes, com a hora ou a água do lado direito', () => {
+  const list = islandOf(remindersOf({ meals, today: { ...EMPTY_DAY, water: 1500 }, waterMl: 2700 }, ALL, noon));
+  assert.equal(list.length, 5);
+  assert.deepEqual(list.slice(0, 3).map((i) => [i.side, i.water]), [['12:30', false], ['16:00', false], ['1,5 L', true]]);
+  assert.equal(list[2]!.url, 'fitmeleon://aviso?open=water');
+  assert.equal(list[0]!.at, new Date(2027, 0, 1, 12, 30).getTime());
+});
+
+test('o endereço da ilha volta a ser o destino', () => {
+  for (const t of [{ open: 'meal', meal: 'a b&c', day: '2027-01-01' }, { open: 'water' }, { open: 'person', id: 'ana' }] as const) assert.deepEqual(targetOfLink(linkOf(t)), t);
+  assert.deepEqual(targetOfLink('/aviso?open=water'), { open: 'water' });
+  assert.equal(targetOfLink('fitmeleon://aviso?open=%'), null);
+  assert.equal(targetOfLink('fitmeleon://aviso?open=outro'), null);
+  assert.equal(targetOfLink('/@ana'), undefined);
 });
 
 test('quem já seguia não vira aviso, quem chega depois vira uma vez só', () => {

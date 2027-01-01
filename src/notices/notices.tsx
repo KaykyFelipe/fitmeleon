@@ -12,8 +12,10 @@ import { useDemo } from '@/profile/demo';
 import { dayId } from '@/workouts/form';
 import { keepChecking } from './background';
 import { watchNewFollowers } from './follows';
-import { remindersOf, type Target } from './plan';
+import { clearIsland, setIsland } from './island';
+import { islandOf, remindersOf, type Target } from './plan';
 import { useNoticePrefs, useWanted } from './prefs';
+import { forgetTap, onLink } from './taps';
 
 /** Junta os toques seguidos, mas acaba antes de o sistema parar o app que foi para trás. */
 const WAIT_MS = 400;
@@ -32,7 +34,9 @@ function useToday(): string {
 export function useSilence(out: boolean) {
   useEffect(() => {
     if (!out) return;
+    forgetTap();
     void silence().catch(() => {});
+    void setIsland([]).catch(() => {});
     void keepChecking(false).catch(() => {});
   }, [out]);
 }
@@ -54,17 +58,28 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
   const waterMl = ready ? eater.value.waterMl : null;
   useEffect(() => {
     if (!wanted || !meals) return;
-    const timer = setTimeout(() => void setReminders(remindersOf({ meals, today, waterMl }, wanted, new Date())).catch(() => {}), WAIT_MS);
+    const timer = setTimeout(() => {
+      const list = remindersOf({ meals, today, waterMl }, wanted, new Date());
+      void setReminders(list).catch(() => {});
+      void setIsland(islandOf(list)).catch(() => {});
+    }, WAIT_MS);
     return () => clearTimeout(timer);
   }, [day, meals, today, wanted, waterMl]);
 
-  const follows = wanted?.follows;
+  // Quem abriu o app já viu o lembrete: ele sai da ilha.
   useEffect(() => {
-    if (!demo && follows !== undefined) void keepChecking(follows).catch(() => {});
-  }, [demo, follows]);
+    const back = AppState.addEventListener('change', (s) => s === 'active' && void clearIsland(0).catch(() => {}));
+    return () => back.remove();
+  }, []);
+
+  const any = wanted && (wanted.follows || wanted.meals || wanted.water);
+  useEffect(() => {
+    if (!demo && any !== null) void keepChecking(any).catch(() => {});
+  }, [any, demo]);
   useEffect(() => (demo ? undefined : watchNewFollowers(uid)), [demo, uid]);
 
   useEffect(() => onTap(setTapped), []);
+  useEffect(() => onLink(setTapped), []);
   /** O último toque que já abriu a sua tela. */
   const done = useRef<Target | null>(null);
   const waiting = tapped?.open === 'meal' && diet.status === 'loading';

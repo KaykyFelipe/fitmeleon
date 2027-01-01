@@ -72,7 +72,7 @@ No fim aparece um link. Abra e baixe o `.ipa`. O plano grátis dá 15 compilaç�
 ## 3. Instalar
 1. Instale o [Sideloadly](https://sideloadly.io) e, no Windows, o iTunes e o iCloud baixados do site da Apple (não os da Microsoft Store).
 2. Ligue o iPhone no cabo e toque em **Confiar**.
-3. Arraste o `.ipa` para o Sideloadly, digite o seu Apple ID e clique em **Start**.
+3. Arraste o `.ipa` para o Sideloadly, digite o seu Apple ID e clique em **Start**. Não marque a opção de remover extensões: é uma extensão que desenha a Ilha Dinâmica.
 4. No iPhone, em **Ajustes → Privacidade e Segurança**, ligue o **Modo de Desenvolvedor** e reinicie.
 5. Em **Ajustes → Geral → VPN e Gerenciamento de Dispositivo**, confie no seu Apple ID.
 
