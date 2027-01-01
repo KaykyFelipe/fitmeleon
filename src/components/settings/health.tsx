@@ -7,6 +7,7 @@ import { NoAccess } from '@/components/health/no-access';
 import { Toggle } from '@/components/toggle';
 import { formatNumber } from '@/lib/format';
 import { health } from '@/lib/health';
+import { useClock } from '@/lib/now';
 import { HEALTH_APP, IOS, PHONE, SOURCE } from '@/lib/steps/device';
 import { disconnect, stepSources, useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { HealthPart, StepSource } from '@/lib/steps/types';
@@ -64,7 +65,7 @@ export function HealthSettings({ uid }: { uid: string | undefined }) {
   const can = useSources();
   const link = useHealthLink(uid);
   const open = useConnect(uid);
-  const [now] = useState(() => new Date());
+  const now = useClock('day');
   const today = useDaySteps(link, now);
   // A chave fica ligada enquanto a tela do celular está aberta. Se a pessoa não liberar, ela volta.
   const [asking, setAsking] = useState<string | null>(null);

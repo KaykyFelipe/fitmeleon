@@ -1,4 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
+import { Pedometer } from 'expo-sensors';
 import { PermissionsAndroid, Platform } from 'react-native';
 
 import type { PhoneCounter } from './types';
@@ -22,4 +23,16 @@ export const phone: PhoneCounter = {
   count: async () => recorder?.start(),
   read: async (from, to) => recorder?.read(from.getTime(), to.getTime()) ?? null,
   stop: async () => recorder?.stop(),
+  // O registro dos Serviços do Google chega atrasado. O sensor avisa na hora, e os passos dele completam o número.
+  watch: (onStep) => {
+    let last: number | null = null;
+    let more = 0;
+    const steps = Pedometer.watchStepCount(({ steps: n }) => {
+      // O primeiro aviso é só o ponto de partida. Ao voltar para o app, a contagem do sensor recomeça.
+      if (last !== null && n > last) more += n - last;
+      last = n;
+      onStep(more);
+    });
+    return () => steps.remove();
+  },
 };

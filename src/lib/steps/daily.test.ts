@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { caloriesDuring, dayRange, phoneKeeps } from './daily.ts';
+import { caloriesDuring, dayRange, liveSteps, phoneKeeps, readAgain } from './daily.ts';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 25, h, m);
 const lift = { startAt: at(18), durationS: 3600 };
@@ -39,4 +39,16 @@ test('de uma gravação bem mais longa que o treino, entra só a parte dele', ()
 test('a caminhada até a academia e o treino da manhã ficam de fora', () => {
   assert.equal(caloriesDuring(lift, [{ startAt: at(17, 30), durationS: 2400, calories: 120 }]), null);
   assert.equal(caloriesDuring(lift, [{ startAt: at(7), durationS: 3600, calories: 400 }]), null);
+});
+
+test('os passos andam com o sensor e não voltam quando o registro chega atrasado', () => {
+  const first = readAgain(null, 1000, 0);
+  assert.equal(liveSteps(first, 12), 1012);
+  // O registro ainda não tem os 12 passos.
+  const late = readAgain(first, 1000, 12);
+  assert.equal(liveSteps(late, 15), 1015);
+  // Chegou, com mais 30 que faltavam de antes: vale ele, e o sensor continua dali.
+  const caught = readAgain(late, 1045, 15);
+  assert.equal(liveSteps(caught, 15), 1045);
+  assert.equal(liveSteps(caught, 20), 1050);
 });

@@ -19,4 +19,6 @@ export interface PhoneCounter {
   /** `null` sem nenhum registro no período. */
   read(from: Date, to: Date): Promise<number | null>;
   stop(): Promise<void>;
+  /** Avisa a cada passo, com o app aberto. `more`: passos desde que começou a avisar, ou `null` quando `read` já traz o número certo na hora. Devolve como parar. */
+  watch(onStep: (more: number | null) => void): () => void;
 }

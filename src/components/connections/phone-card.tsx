@@ -9,6 +9,7 @@ import { Pressable } from '@/components/pressable';
 import { useSources } from '@/components/settings/health';
 import { Toggle } from '@/components/toggle';
 import { formatNumber } from '@/lib/format';
+import { useClock } from '@/lib/now';
 import { IOS, SOURCE } from '@/lib/steps/device';
 import { disconnect, useDaySteps, useHealthLink } from '@/lib/steps/store';
 import type { HealthPart } from '@/lib/steps/types';
@@ -49,7 +50,7 @@ export function PhoneCard({ uid, phone }: { uid: string | undefined; phone: Retu
   const styles = useStyles();
   const { can, link, health, on, color } = phone;
   const open = useConnect(uid, color);
-  const [now] = useState(() => new Date());
+  const now = useClock('day');
   const steps = useDaySteps(link, now);
   // A chave fica ligada enquanto a tela do celular está aberta. Se a pessoa não liberar, ela volta.
   const [asking, setAsking] = useState<HealthPart[]>([]);

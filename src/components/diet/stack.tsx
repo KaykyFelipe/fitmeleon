@@ -6,7 +6,7 @@ import { Pile, type Card } from '@/components/pile';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
 import { haptic } from '@/lib/haptics';
-import { arranged, isBlank, MAX_MEALS, newKey, nextMeal, pileOf, type Day, type Diet, type Meal } from '@/nutrition/diet';
+import { isBlank, MAX_MEALS, newKey, nextMeal, type Day, type Diet, type Meal } from '@/nutrition/diet';
 import { saveDiet } from '@/nutrition/diet-store';
 import { fonts } from '@/theme';
 import { count } from '@/workouts/describe';
@@ -26,12 +26,12 @@ type Props = {
   uid: string | undefined;
   diet: Diet;
   day: Day;
+  /** A hora de agora, quando o dia na tela é hoje. */
+  now: Date | null;
   /** O dia que a tela mostra: trocar de dia não anima nada. */
   scene: string;
   width: number;
   color: string;
-  sorting: boolean;
-  onSorting: (on: boolean) => void;
   swiped: string | null;
   onSwiped: (id: string | null) => void;
   onOpen: (meal: Meal) => void;
@@ -39,22 +39,16 @@ type Props = {
   onEdit: (meal: Meal) => void;
 };
 
-/** As refeições do dia em uma pilha de pastas. A que a pessoa marca vai para trás, e a próxima aparece. */
-export function MealStack({ again = false, uid, diet, day, scene, width, color, sorting, onSorting, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
+/** As refeições do dia em uma pilha de pastas, da mais cedo, em cima, à mais tarde. Aparece inteira a de horário mais perto de agora; quando a pessoa marca, abre a seguinte. */
+export function MealStack({ again = false, uid, diet, day, now, scene, width, color, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
   const [enters] = useState(() => again || !entered);
   useEffect(() => {
     entered = true;
   }, []);
   const { meals } = diet;
-  const pile = pileOf(meals, day);
   const mealOf = (id: string) => meals.find((x) => x.id === id)!;
-  const next = nextMeal(meals, day);
+  const next = nextMeal(meals, day, now) ?? meals.at(-1);
 
-  const arrange = (to: Meal[]) => {
-    if (to.map((x) => x.id).join() === meals.map((x) => x.id).join()) return;
-    haptic.success();
-    saveDiet(uid, { ...diet, meals: to });
-  };
   const erase = (meal: Meal) => {
     haptic.success();
     onSwiped(null);
@@ -68,14 +62,13 @@ export function MealStack({ again = false, uid, diet, day, scene, width, color, 
     notify('Refeição duplicada', { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
   };
 
-  const cards = pile.map((meal): Card => {
+  const cards = meals.map((meal): Card => {
     const eaten = day.eaten[meal.id];
     const done = Boolean(eaten);
     const blank = isBlank(meal);
     const full = meal.options.filter((o) => o.items.length > 0);
     const meta = metaOf(meal);
     const foods = eaten?.items ?? full[0]?.items ?? [];
-    const waiting = meals.filter((x) => !day.eaten[x.id]);
     return {
       id: meal.id,
       name: meal.name,
@@ -96,8 +89,6 @@ export function MealStack({ again = false, uid, diet, day, scene, width, color, 
         <MealMenu
           {...opened} {...leaving} meal={meal} done={done} blank={blank} onOpen={open} onCheck={() => onCheck(meal)} onEdit={() => onEdit(meal)} onErase={() => erase(meal)}
           onSome={blank ? undefined : open}
-          onSort={meals.length > 1 ? () => onSorting(true) : undefined}
-          onNext={done || meal === next ? undefined : () => arrange(arranged(meals, day, [...pile.filter((x) => day.eaten[x.id]), ...waiting.filter((x) => x !== meal).reverse(), meal].map((x) => x.id)))}
           onCopy={meals.length < MAX_MEALS ? () => copy(meal) : undefined}
         />
       ),
@@ -106,8 +97,8 @@ export function MealStack({ again = false, uid, diet, day, scene, width, color, 
 
   return (
     <Pile
-      cards={cards} width={width} sorting={sorting} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene} tall={TALL} buttonLeft
-      onOpen={(id) => onOpen(mealOf(id))} onErase={(id) => erase(mealOf(id))} onArrange={(ids) => arrange(arranged(meals, day, ids))}
+      cards={cards} open={next?.id} width={width} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene} tall={TALL} buttonLeft
+      onOpen={(id) => onOpen(mealOf(id))} onErase={(id) => erase(mealOf(id))}
     />
   );
 }

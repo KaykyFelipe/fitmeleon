@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 
 import { notify } from '@/components/toast';
 import { useAuth } from '@/lib/auth';
@@ -25,12 +26,14 @@ export function useTarget() {
   const uid = user?.uid;
   const saved = useSavedDiet(uid);
   const diet = saved.status === 'ready' ? saved.value : null;
-  const day = params.dia ?? dayId(new Date());
+  const [now] = useState(() => new Date());
+  const day = params.dia ?? dayId(now);
+  const clock = day === dayId(now) ? now : null;
   const diary = useDiary(uid, day);
   const { color } = modalities.meal;
   const meal = diet?.meals.find((m) => m.id === params.refeicao);
   const option = meal?.options.find((o) => o.id === params.opcao);
-  const next: Meal | undefined = diet && diary.status === 'ready' ? nextMeal(diet.meals, diary.value) : undefined;
+  const next: Meal | undefined = diet && diary.status === 'ready' ? nextMeal(diet.meals, diary.value, clock) : undefined;
 
   /** Põe na opção da refeição. */
   const put = (to: Meal, optionId: string, items: Item[]) => {

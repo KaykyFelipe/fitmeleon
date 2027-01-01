@@ -6,7 +6,7 @@ import { AppState } from 'react-native';
 import { grantHealth, withdrawHealth, type HealthGrant } from '@/lib/consent';
 import { health, type HealthWorkout } from '@/lib/health';
 import { addDays } from '@/profile/stats';
-import { dayRange, phoneKeeps } from './daily';
+import { dayRange, liveSteps, phoneKeeps, readAgain, type Live } from './daily';
 import { FIRST, HEALTH_APP } from './device';
 import { phoneOnly, toLink, type HealthLink } from './link';
 import { phone } from './phone';
@@ -144,9 +144,10 @@ async function readSteps(source: StepSource, day: Date): Promise<number | null> 
   return (source === 'health' ? health.readSteps(from, to) : phone.read(from, to)).catch(() => null);
 }
 
-const AGAIN_MS = 30_000;
+/** Entre uma leitura e outra. Com o contador do celular, cada passo também avisa na hora. */
+const AGAIN_MS = 5_000;
 
-/** Passos de um dia, da fonte ligada. Hoje, o número anda enquanto a tela está aberta. `null` é sem registro; `undefined`, ainda lendo. */
+/** Passos de um dia, da fonte ligada. Hoje, o número anda sozinho enquanto a pessoa caminha. `null` é sem registro; `undefined`, ainda lendo. */
 export function useDaySteps(link: HealthLink | null | undefined, day: Date): number | null | undefined {
   const source = link?.steps;
   const at = addDays(day, 0).getTime();
@@ -155,17 +156,39 @@ export function useDaySteps(link: HealthLink | null | undefined, day: Date): num
     useCallback(() => {
       if (!source) return;
       let alive = true;
+      let live: Live | null = null;
+      /** O que o sensor contou. `null` enquanto ele não conta: vale só a leitura. */
+      let more: number | null = null;
+      let turn = 0;
+      const show = (steps: number | null) => setRead((old) => (old && old.source === source && old.at === at && old.steps === steps ? old : { source, at, steps }));
       const look = async () => {
+        const mine = ++turn;
+        const before = more ?? 0;
         const steps = await readSteps(source, new Date(at));
-        if (alive) setRead({ source, at, steps });
+        // Uma leitura mais nova já está a caminho: só a última vale.
+        if (!alive || mine !== turn) return;
+        if (steps === null && live === null) return show(null);
+        if (steps !== null) live = more === null ? { steps, more: 0 } : readAgain(live, steps, before);
+        if (live) show(liveSteps(live, more ?? 0));
       };
       void look();
       const today = at === addDays(new Date(), 0).getTime();
       const timer = today ? setInterval(look, AGAIN_MS) : undefined;
+      const unwatch =
+        today && source === 'phone'
+          ? phone.watch((n) => {
+              if (!alive) return;
+              if (n === null) return void look();
+              more = n;
+              if (n > 0) live ??= { steps: 0, more: 0 };
+              if (live) show(liveSteps(live, n));
+            })
+          : undefined;
       const back = AppState.addEventListener('change', (s) => s === 'active' && void look());
       return () => {
         alive = false;
         clearInterval(timer);
+        unwatch?.();
         back.remove();
       };
     }, [at, source]),

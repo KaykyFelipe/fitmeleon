@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
+import { anotherOption, blankDiet, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, nextMeal, optionText, rebuild, sortMeals, type Change, type Day, type Meal, type MealKind } from './diet.ts';
 import { routineFrom } from './routine.ts';
 import { allowed, avoidOf, foodOf, sumOf } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
@@ -80,33 +80,26 @@ test('adicionar opção traz outra comida, e um dia acaba', () => {
   assert.fail('nunca acaba');
 });
 
-test('a próxima refeição fica na frente, e a que já foi vai para trás', () => {
+test('as refeições ficam pela hora, e a próxima é a primeira que falta', () => {
   const { meals } = buildDiet(['jantar', 'cafe', 'lanche', 'almoco'], null, NONE);
   assert.deepEqual(meals.map((m) => m.kind), ['cafe', 'almoco', 'lanche', 'jantar']);
-  assert.equal(pileOf(meals, EMPTY_DAY).at(-1)!.kind, 'cafe');
-  const cafe = meals[0]!;
+  const [cafe, almoco, lanche, jantar] = meals as [Meal, Meal, Meal, Meal];
+  assert.equal(nextMeal(meals, EMPTY_DAY, null), cafe);
   const day: Day = { water: 0, eaten: { [cafe.id]: { name: cafe.name, items: [], v: [300, 10, 40, 8, 3], at: 1 }, foto: { name: 'Prato', items: [], v: [500, 30, 50, 12, 4], at: 2 } } };
-  assert.deepEqual(pileOf(meals, day).map((m) => m.kind), ['cafe', 'jantar', 'lanche', 'almoco']);
+  assert.equal(nextMeal(meals, day, null), almoco);
+  // Hoje, abre a do horário mais perto, mesmo que uma tenha sido pulada.
+  const at = (h: number, m = 0) => new Date(2027, 0, 1, h, m);
+  assert.equal(nextMeal(meals, EMPTY_DAY, at(0, 4)), cafe);
+  assert.equal(nextMeal(meals, EMPTY_DAY, at(9, 30)), cafe);
+  assert.equal(nextMeal(meals, EMPTY_DAY, at(10)), almoco);
+  assert.equal(nextMeal(meals, EMPTY_DAY, at(15, 30)), lanche);
+  assert.equal(nextMeal(meals, day, at(7)), almoco);
+  assert.equal(nextMeal([cafe], day, at(7)), undefined);
   assert.deepEqual(eatenSum(day), [800, 40, 90, 20, 7]);
-});
-
-test('a pessoa ordena a pilha, e a ordem dela vale mais que o horário', () => {
-  const { meals } = buildDiet(['cafe', 'almoco', 'lanche', 'jantar'], null, NONE);
-  const [cafe, almoco, lanche, jantar] = meals.map((m) => m.id) as [string, string, string, string];
-  const ate = (...ids: string[]): Day => ({ water: 0, eaten: Object.fromEntries(ids.map((id, at) => [id, { name: '', items: [], v: [1, 0, 0, 0, 0] as const, at }])) }) as unknown as Day;
-  const ids = (x: typeof meals) => x.map((m) => m.id);
-  assert.deepEqual(ids(arranged(meals, EMPTY_DAY, [jantar, cafe, almoco, lanche])), [lanche, almoco, cafe, jantar]);
-  // Sem mexer em nada, nada muda, nem com refeições já comidas.
-  assert.deepEqual(ids(arranged(meals, ate(cafe), ids(pileOf(meals, ate(cafe))))), ids(meals));
-  // A já comida guarda o lugar dela; as outras se arrumam em volta.
-  assert.deepEqual(ids(arranged(meals, ate(cafe), [cafe, lanche, jantar, almoco])), [cafe, almoco, jantar, lanche]);
-  // Uma refeição apagada em outro aparelho no meio do gesto: fica como estava.
-  assert.deepEqual(arranged(meals, EMPTY_DAY, [cafe, almoco]), meals);
-  const mine = arranged(meals, EMPTY_DAY, [jantar, cafe, almoco, lanche]);
-  assert.equal(pileOf(mine, EMPTY_DAY).at(-1)!.id, lanche);
-  assert.deepEqual(ids(rebuild({ meals: mine, changes: [] }, ['cafe'], null, NONE, ['barata']).meals), ids(mine));
-  assert.deepEqual(placed(meals, { ...meals[0]!, id: 'nova', time: '13:00' }).map((m) => m.id), [cafe, almoco, 'nova', lanche, jantar]);
-  assert.deepEqual(ids(placed(meals, { ...meals[0]!, time: '23:00' })), [almoco, lanche, jantar, cafe]);
+  // Quem tinha arrumado a pilha à mão volta à ordem do relógio.
+  assert.deepEqual(sortMeals([lanche, jantar, cafe, almoco]), meals);
+  assert.deepEqual(placed(meals, { ...cafe, id: 'nova', time: '13:00' }).map((m) => m.id), [cafe.id, almoco.id, 'nova', lanche.id, jantar.id]);
+  assert.deepEqual(placed(meals, { ...cafe, time: '23:00' }).map((m) => m.id), [almoco.id, lanche.id, jantar.id, cafe.id]);
 });
 
 test('dá para anotar só alguns alimentos da opção', () => {
@@ -167,16 +160,31 @@ test('mudar a dieta guarda o nome, o horário e o lugar no diário de cada refei
   assert.equal(inMeal(before.meals[0]!), 'no café da manhã');
 });
 
-test('o Leon fala do que falta no dia, em poucas palavras', () => {
+test('o Leon fala pela hora de agora e pelos horários da pessoa', () => {
   const goals = dailyNeeds(PERSON);
   const { meals } = buildDiet(['cafe', 'almoco', 'jantar'], goals, NONE);
+  const at = (h: number, m = 0) => new Date(2027, 0, 1, h, m);
   const ate = (...ids: number[]): Day => ({ water: 3000, eaten: Object.fromEntries(ids.map((i) => [meals[i]!.id, { name: '', items: [], v: [700, 60, 60, 20, 8], at: i }])) });
-  assert.equal(leonSays(meals, EMPTY_DAY, goals, 2800, 7, true), 'bom dia! bora tomar café?');
-  assert.equal(leonSays(meals, ate(0), goals, 2800, 11, true), 'boa! próximo: almoço');
-  assert.equal(leonSays(meals, { ...ate(0), water: 200 }, goals, 2800, 19, true), 'e a água, hein?');
-  assert.equal(leonSays(meals, ate(0, 1), goals, 2800, 19, true), 'só falta: jantar');
-  assert.equal(leonSays(meals, ate(0, 1, 2), goals, 2800, 21, true), 'fechou o dia!');
-  assert.equal(leonSays(meals, EMPTY_DAY, goals, 2800, 21, false), 'nada anotado nesse dia');
+  const says = (day: Day, h: number, m = 0, list = meals) => leonSays(list, day, goals, 2800, at(h, m));
+  // De madrugada ninguém toma café.
+  assert.equal(says(EMPTY_DAY, 0, 4), 'boa noite! café da manhã às 07:00');
+  assert.equal(says(EMPTY_DAY, 5, 30), 'bom dia! café da manhã às 07:00');
+  assert.equal(says(EMPTY_DAY, 6, 30), 'bom dia! bora tomar café?');
+  assert.equal(says(EMPTY_DAY, 8, 30), 'bom dia! bora tomar café?');
+  assert.equal(says(EMPTY_DAY, 8, 31), 'e o café da manhã, comeu?');
+  assert.equal(says(EMPTY_DAY, 11), 'bom dia! almoço às 12:30');
+  assert.equal(says(ate(0), 11), 'próximo: almoço às 12:30');
+  assert.equal(says(ate(0), 12, 10), 'tá na hora: almoço');
+  assert.equal(says(ate(0), 15), 'e o almoço, comeu?');
+  assert.equal(says({ ...ate(0), water: 200 }, 19), 'e a água, hein?');
+  assert.equal(says(ate(0, 1), 23), 'e o jantar, comeu?');
+  assert.equal(says(ate(0, 1, 2), 21), 'fechou o dia!');
+  assert.equal(leonSays(meals, EMPTY_DAY, goals, 2800, null), 'nada anotado nesse dia');
+  // Valem o nome e a hora que a pessoa deu.
+  const own = [meals[2]!, { ...meals[1]!, name: 'Marmita', time: '11:00' }, { ...meals[0]!, time: '05:00' }];
+  assert.equal(says(EMPTY_DAY, 4, 40, own), 'bom dia! bora tomar café?');
+  assert.equal(says({ water: 3000, eaten: { [meals[0]!.id]: ate(0).eaten[meals[0]!.id]! } }, 9, 0, own), 'próximo: marmita às 11:00');
+  assert.equal(says({ water: 3000, eaten: { [meals[0]!.id]: ate(0).eaten[meals[0]!.id]! } }, 14, 0, own), 'e Marmita, comeu?');
 });
 
 test('sem plano, as refeições do cadastro vêm em branco e nada é escolhido pela pessoa', () => {
@@ -184,7 +192,7 @@ test('sem plano, as refeições do cadastro vêm em branco e nada é escolhido p
   assert.deepEqual(diet.meals.map((m) => [m.kind, m.options.length, m.options[0]!.items.length]), [['cafe', 1, 0], ['jantar', 1, 0]]);
   assert.ok(diet.meals.every(isBlank));
   // Assinou depois: o Leon se oferece para montar, e a dieta entra nas mesmas refeições.
-  assert.equal(leonSays(diet.meals, EMPTY_DAY, null, null, 9, true), 'quer que eu monte?');
+  assert.equal(leonSays(diet.meals, EMPTY_DAY, null, null, new Date(2027, 0, 1, 9)), 'quer que eu monte?');
   const made = rebuild(diet, ['cafe', 'jantar'], null, new Set(), []);
   assert.deepEqual(made.meals.map((m) => m.id), diet.meals.map((m) => m.id));
   assert.ok(made.meals.every((m) => !isBlank(m)));

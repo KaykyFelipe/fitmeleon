@@ -15,6 +15,12 @@ export function dayRange(day: Date, now: Date): { from: Date; to: Date } {
 /** O contador do aparelho só guarda os últimos dias. Antes disso, o zero dele não é um zero de verdade. */
 export const phoneKeeps = (from: Date, now: Date, days: number) => from >= addDays(now, 1 - days);
 
+/** O número na tela: o último lido, e os passos dados desde então. `more` é o que o sensor contou até agora. */
+export type Live = { steps: number; more: number };
+export const liveSteps = (live: Live, more: number) => live.steps + more - live.more;
+/** Uma leitura nova. O registro do celular pode chegar atrasado, sem os últimos passos: o número não anda para trás. */
+export const readAgain = (live: Live | null, steps: number, more: number): Live => (live && steps < liveSteps(live, more) ? live : { steps, more });
+
 type Span = { start: number; end: number };
 const span = (startAt: Date, durationS: number): Span => ({ start: startAt.getTime(), end: startAt.getTime() + durationS * 1000 });
 const shared = (a: Span, b: Span) => Math.max(0, Math.min(a.end, b.end) - Math.max(a.start, b.start));
