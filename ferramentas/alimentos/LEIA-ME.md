@@ -7,8 +7,9 @@ Gera `src/nutrition/food-list.ts` (os alimentos, com medidas e marcas) e `src/nu
 | `lista.txt` | Os alimentos do app: nome simples, de onde vêm os valores, medidas caseiras, foto e o que contém |
 | `marcas.txt` | Quais produtos de mercado entram em cada alimento |
 | `nomes-de-marcas.txt` | As marcas que aparecem na escolha, com o nome escrito certo |
+| `medidas-de-marcas.txt` | Medidas das marcas que fogem da medida comum do alimento, conferidas uma a uma: o punhado de M&M's, a lata de 269 ml do TNT |
 | `por-codigo.txt` | Produtos com o nome pela metade no arquivo aberto, postos no alimento certo pelo código de barras |
-| `filtra-marcas.py` | Separa os produtos brasileiros do arquivo aberto do Open Food Facts |
+| `filtra-marcas.py` | Separa os produtos vendidos no Brasil do arquivo aberto do Open Food Facts |
 | `gerar.py` | Junta tudo |
 | `para-a-ia.mts` | Tira da tabela a lista curta do servidor da IA (`ponte/alimentos.json`) |
 | `fotos/` | De onde vem cada foto, com licença e autor (`fontes.json`), como cada uma é recortada (`receitas.txt`) e o que faz o adesivo (`fotos.py`) |
@@ -71,6 +72,8 @@ python3 <repositório>/ferramentas/alimentos/fotos/marcas.py montar
 
 - **TACO primeiro.** Se ela tem o alimento do jeito que se come, a fonte é ela. O rótulo só entra no que ela não tem, no que só tem cru e no que mudou de receita (refrigerante, hambúrguer). A sardinha em lata da TACO conta o óleo.
 - **Confira também o peso da medida.** O valor por 100 g pode estar certo e a fatia, errada.
+- **Cada marca tem a porção do rótulo dela.** `measures`, no `gerar.py`, lê a porção escrita e, em "3 unidades (30 g)", tira o peso de uma. Quando isso dá errado, a medida certa vai em `medidas-de-marcas.txt`.
+- **Rótulo pela metade.** Linha em branco vira zero só se as calorias fecham; gordura zerada que não fecha sai da conta das calorias. Os rótulos completos mandam na média.
 - Se o peso de uma medida mudar, `settled`, em `src/nutrition/foods.ts`, acerta o que as pessoas já salvaram.
 - Marca com proteína ou carboidrato muito longe dos outros rótulos fica de fora: quase sempre é outro produto. As exceções conferidas estão em `CHECKED`, no `gerar.py`. Com `v`, ele lista as que saíram.
 - Um produto só entra quando o rótulo fecha: as calorias batem com proteína, carboidrato e gordura.

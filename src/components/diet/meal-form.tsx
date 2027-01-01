@@ -69,7 +69,7 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
             return (
               <View key={p.name} style={styles.place}>
                 <Tap style={[styles.tile, on && { backgroundColor: color, borderColor: color }]} onPress={() => swap(p)} accessibilityRole="radio" aria-checked={on} accessibilityLabel={p.name}>
-                  <MealMark kind={p.kind} color={on ? colors.onColor : color} size={38} />
+                  <MealMark kind={p.kind} color={on ? colors.onColor : color} size={21} />
                   <Text style={[styles.tileName, on && { color: colors.onColor }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
                     {p.name}
                   </Text>
@@ -101,10 +101,10 @@ export function MealForm({ have, meal, color, onSave, onRemove, onClose }: Props
 
 const place = StyleSheet.create({ wheel: { marginTop: -10, marginBottom: -6 } });
 const useStyles = themed(({ colors }) => ({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginHorizontal: -4, rowGap: 8 },
-  place: { width: '33.333%', paddingHorizontal: 4 },
-  tile: { height: 82, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 6, borderRadius: 18, borderCurve: 'continuous', borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card },
-  tileName: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, lineHeight: 17, color: colors.text, textAlign: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4, rowGap: 8 },
+  place: { width: '50%', paddingHorizontal: 4 },
+  tile: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, borderRadius: 16, borderCurve: 'continuous', borderWidth: 1.5, borderColor: colors.cardBorder, backgroundColor: colors.card },
+  tileName: { fontFamily: fonts.bodySemiBold, fontSize: 13.5, lineHeight: 16, flexShrink: 1, color: colors.text },
   input: { height: 50, paddingHorizontal: 16, borderRadius: 25, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card, fontFamily: fonts.bodyMedium, fontSize: 16, color: colors.text, outlineStyle: 'solid', outlineWidth: 0 },
   other: { alignSelf: 'center', minHeight: MIN_TOUCH, paddingHorizontal: 16, marginVertical: -8, justifyContent: 'center' },
   otherText: { fontFamily: fonts.bodySemiBold, fontSize: 15, lineHeight: 20 },

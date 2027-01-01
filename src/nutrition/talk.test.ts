@@ -126,6 +126,25 @@ test('sem a IA, a dieta pronta também respeita a conversa', () => {
   assert.ok(readyDiet(NO_WISHES, { ...WHO, goals: { kcal: 2832, proteinG: 156, carbsG: 381, fatG: 74 } }, MEALS).meals[2]!.options.every((o) => o.items.every((i) => foodOf(i.food)!.group !== 'fruta' && i.grams <= 300)));
 });
 
+test('montar de novo é outra dieta, mesmo com as mesmas respostas', () => {
+  const first = dietFrom(answerOf(ANSWER)!, NO_WISHES, WHO, MEALS)!;
+  const order = orderOf(orderFor(NO_WISHES, WHO, first.meals))!;
+  assert.equal(order.mode, 'montar');
+  assert.ok(order.meals[0]!.before[0]!.includes('cuscuz-de-milho') && order.meals.every((m) => m.now.length === 0));
+  // A dieta pronta também muda de prato.
+  const [a, b] = [readyDiet(NO_WISHES, WHO, MEALS), readyDiet(NO_WISHES, WHO, readyDiet(NO_WISHES, WHO, MEALS).meals)];
+  a.meals.forEach((m, i) => b.meals[i]!.options.forEach((o) => assert.ok(m.options.every((x) => x.items.filter((z) => o.items.some((y) => y.food === z.food)).length <= x.items.length / 2), m.name)));
+});
+
+test('pedir outra dieta inteira em Mudar também fecha os números', () => {
+  const diet = readyDiet(NO_WISHES, WHO, MEALS);
+  const other = JSON.parse(ANSWER) as { meals: { options: { food: string; grams: number }[][] }[] };
+  const half = { ...other, meals: other.meals.map((m) => ({ ...m, options: m.options.map((o) => o.map((i) => ({ ...i, grams: Math.round(i.grams * 0.7) }))) })) };
+  const before = { ...diet, meals: diet.meals.map((m) => ({ ...m, options: m.options.map((o) => ({ ...o, items: o.items.slice(0, 1).map((i) => ({ ...i, food: 'lentilha' })) })) })) };
+  const next = dietChanged(answerOf(JSON.stringify(half))!, before, WHO, ['outras'])!;
+  for (const k of [0, 1]) assert.ok(Math.abs(sumOf(next.meals.flatMap((m) => m.options[k]!.items))[0] / 2000 - 1) < 0.06);
+});
+
 test('a pessoa nunca lê um motivo interno', () => {
   assert.deepEqual(['teto', 'sem-chave', 'negada', 'limite', 'ajuda', 'toString'].map((f) => failOf(f, false)), ['ocupada', 'ocupada', 'erro', 'limite', 'ajuda', 'erro']);
   assert.equal(failOf('limite', true), 'limite-mudar');

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { ART, PACKED } from '@/nutrition/art';
 import { BRAND_ART } from '@/nutrition/brand-art';
 import { inCollage } from '@/nutrition/diet';
-import { foodOfItem, isDrink, type Item } from '@/nutrition/foods';
+import { foodOf, foodOfItem, isDrink, type Item } from '@/nutrition/foods';
 
 /** A foto de um alimento, recortada como um adesivo. */
 export const FoodArt = ({ art, size }: { art: string; size: number }) => <Image source={ART[art] ?? BRAND_ART[art] ?? ART.prato} style={{ width: size, height: size }} contentFit="contain" aria-hidden />;
@@ -47,6 +47,8 @@ export const artOf = (item: Item) => {
 const LOOSE: Record<string, string> = { pao: 'paof', paoI: 'paoa' };
 /** O alimento fora da embalagem, para contar as fatias. `null`: só faz sentido no pote. */
 export const looseArt = (item: Item): string | null => {
-  const { art } = foodOfItem(item);
+  const { art, units } = foodOfItem(item);
+  // O M&M's se conta em punhado e em bolinha: o quadradinho do chocolate em barra não serve.
+  if (units[0]?.[0] !== foodOf(item.food)?.units[0]?.[0]) return null;
   return LOOSE[art] ?? (PACKED.has(art) ? null : art);
 };

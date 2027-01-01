@@ -1,0 +1,92 @@
+# Medidas das marcas que fogem da medida comum do alimento, conferidas no rótulo. As outras saem sozinhas da porção escrita no rótulo.
+# alimento | marca | medidas (como em lista.txt: a primeira, com a quantidade, é a porção comum)
+Chocolate ao leite | M&M's | 1 punh 25; pct 45; un 1
+Chocolate ao leite | Baton | 1 un 16
+Chocolate ao leite | Talento | 1 porc 25; quad 8; un 25; barr 85
+Chocolate ao leite | Suflair | 1 porc 25; barr 80
+Chocolate ao leite | Milka | 1 porc 25; barr 100
+Chocolate ao leite | Lindt | 1 porc 25; barr 100
+Chocolate amargo | Talento | 1 porc 25; quad 8; barr 75
+Chocolate amargo | Lindt | 1 porc 25; quad 10; barr 100
+Chocolate branco | Laka | 1 porc 25; un 20; barr 80
+Chocolate branco | Suflair | 1 porc 25; barr 80
+Chocolate recheado | Snickers | 1 un 42
+Chocolate recheado | Twix | 1 un 40
+Chocolate recheado | Charge | 1 un 40
+Chocolate recheado | Prestígio | 1 un 33
+Chocolate recheado | Kinder | 1 un 20
+Bombom | Ferrero | 2 un 12.5
+Bombom | Serenata de Amor | 1 un 17
+Bombom | Flormel | 1 un 15
+Biscoito wafer | Bis | 4 un 6.3
+Biscoito wafer | Lacta | 4 un 6.3
+Biscoito wafer | KitKat | 1 un 41.5
+Biscoito wafer | Trento | 1 un 29
+Biscoito recheado | Oreo | 4 un 9; pct 36
+Biscoito água e sal | Club Social | 1 pct 24
+Biscoito integral | Belvita | 1 pct 25
+Torrada | Fhom | 1 porc 30; un 1.7
+Bolacha de arroz | Camil | 1 porc 30; un 2.3
+Cookie | Santa Edwiges | 1 porc 30; un 3.8
+Cookie | Nestlé | 2 un 17
+Batata chips | Pringles | 1 porc 25; un 1.6
+Bala | Halls | 1 pct 28
+Bala | Fruittella | 5 un 4
+Bala | Fini | 1 porc 20; un 5
+Bala | Haribo | 1 porc 20
+Macarrão instantâneo | Nissin | 1 pct 85
+Macarrão instantâneo | Renata | 1 pct 85
+Macarrão instantâneo | Qualitá | 1 pct 85
+Macarrão instantâneo | Maruchan | 1 pct 85
+Macarrão instantâneo | Cup Noodles | 1 un 68
+Wrap | Rap10 | 1 un 33
+Wrap | Wickbold | 1 un 45
+Energético | Baly | 1 lata 250; latao 473; copo 200
+Energético | Burn | 1 lata 260; copo 200
+Energético | Extra Power | 1 lata 270
+Energético | Fruki | 1 copo 200
+Energético | Furioso | 1 latao 473; copo 200
+Energético | Fusion | 1 copo 200; gar 500
+Energético | Infinity | 1 copo 200
+Energético | Monster | 1 latao 473; copo 200
+Energético | Red Bull | 1 lata 250; latao 473
+Energético | TNT | 1 lata 269; latao 473; copo 200
+Energético zero | Baly | 1 lata 250; latao 473; copo 200
+Energético zero | Extra Power | 1 lata 270
+Energético zero | Itts | 1 lata 269
+Energético zero | Locko | 1 latao 473; copo 200
+Energético zero | Monster | 1 latao 473; copo 200
+Energético zero | Red Bull | 1 lata 250; latao 473
+Energético zero | TNT | 1 lata 269; latao 473; copo 200
+Cerveja | Corona | 1 long 330; copo 200; lata 350
+Cerveja | Stella Artois | 1 long 330; copo 200; lata 350
+Cerveja sem álcool | Corona | 1 long 330
+Refrigerante zero | Wewi | 1 gar 255; copo 200
+Guaraná | Wewi | 1 gar 255; copo 200
+Água tônica | Wewi | 1 gar 255
+Água tônica | Prata | 1 lata 269
+Kombucha | Tao | 1 gar 275; copo 200
+Kombucha | K-Happy | 1 gar 355; copo 200
+Leite achocolatado | Nescau | 1 un 180
+Leite achocolatado | Quatá | 1 un 180
+Bebida proteica | Molico | 1 un 270
+Leite fermentado | Actimel | 1 un 100
+Leite fermentado | Activia | 1 un 100
+Leite fermentado | Danone | 1 un 100
+Leite fermentado | Sofyl | 1 un 110
+Hambúrguer vegetal | Liv Up | 1 un 100
+Hambúrguer vegetal | Veg Monkey | 1 un 100
+Salsicha | Hans | 1 un 50
+Polenguinho | Polenghi | 1 un 17
+Iogurte de morango | Paulista | 1 un 85
+Iogurte de morango | Itambé | 1 un 90
+Iogurte de morango | Elegê | 1 un 90
+Iogurte grego | Delicari | 1 pote 170
+Iogurte grego | Betânia | 1 pote 90
+Iogurte grego | Carolina | 1 pote 90
+Iogurte grego zero | Nestlé | 1 pote 90
+Barra de cereal | Banana Brasil | 1 un 25
+Wrap | Pancho Villa | 1 un 68
+Wrap | Tia Rosa | 1 un 50
+Lasanha | Aurora | 1 ped 250
+Lasanha | Swift | 1 ped 250

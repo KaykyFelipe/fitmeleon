@@ -445,9 +445,10 @@ Melado | t508 | 1 csopa 20 | melado | | melaco
 Geleia sem açúcar | m | 1 csopa 20 | geleia | | diet zero
 *Doce de leite | t501 | 1 csopa 20 | docel | leite
 *Leite condensado | t453 | 1 csopa 20 | condensado | leite
-*Chocolate ao leite | t495 | 4 un 6; barr 90 | choc | leite,soja,cast
-*Chocolate amargo | m | 4 un 6 | choca | soja,leite,cast | 70% meio amargo cacau
-Chocolate branco | m | 4 un 6 | chocb | leite,soja,cast
+*Chocolate ao leite | t495 | 1 porc 25; quad 6; barr 90 | choc | leite,soja,cast
+*Chocolate amargo | m | 1 porc 25; quad 6; barr 90 | choca | soja,leite,cast | 70% meio amargo cacau
+Chocolate branco | m | 1 porc 25; quad 6; barr 90 | chocb | leite,soja,cast
+Chocolate recheado | m | 1 un 45 | choc | leite,soja,cast,amend,gluten | barra snickers twix prestigio charge kinder
 Bombom | m | 1 un 20 | brig | leite,soja,cast,gluten
 *Achocolatado | t491 | 2 csopa 10 | achocp | leite,soja | nescau toddy em po
 *Cacau em pó | u:Cocoa, dry powder, unsweetened | 1 csopa 7 | cacau | | cacau 100%
@@ -459,7 +460,8 @@ Bolo de milho | t18 | 1 fatia 60 | bolom | ovo,leite,gluten
 Bolo de coco | t17 | 1 fatia 60 | bolom | gluten,ovo,leite
 Bolo de aipim | t15 | 1 fatia 60 | bolom | ovo,leite | mandioca
 Bolo pronto | m | 1 fatia 60 | bolom | gluten,ovo,leite,soja | bolinho
-*Biscoito recheado | t9 | 3 un 11 | recheado | gluten,soja,leite | bolacha recheada
+Panetone | m | 1 fatia 80 | bolom | gluten,ovo,leite,soja,cast | chocotone natal
+*Biscoito recheado | t9 | 3 un 10 | recheado | gluten,soja,leite | bolacha recheada
 Biscoito de maisena | t8 | 5 un 5 | maisena | gluten,soja,leite | maria
 Biscoito wafer | t11 | 4 un 8 | wafer | gluten,soja,leite
 Cookie | m | 3 un 13 | cookie | gluten,soja,leite,ovo,cast
@@ -484,9 +486,9 @@ Suco de maçã | m | 1 copo 200 | sucol
 Suco de tangerina | t252 | 1 copo 200 | sucol
 *Água de coco | t478 | 1 copo 200 | agua
 Caldo de cana | t473 | 1 copo 200 | cana | | garapa
-*Refrigerante de cola | m | 1 lata 350; copo 200 | refri | | coca pepsi
-Refrigerante zero | m | 1 lata 350; copo 200 | refri | | coca zero diet
-*Guaraná | m | 1 lata 350; copo 200 | refrig | | refrigerante
+*Refrigerante de cola | m | 1 lata 350; copo 200; gar 600 | refri | | coca pepsi
+Refrigerante zero | m | 1 lata 350; copo 200; gar 600 | refri | | coca zero diet
+*Guaraná | m | 1 lata 350; copo 200; gar 600 | refrig | | refrigerante
 Refrigerante de laranja | m | 1 lata 350; copo 200 | sucol | | fanta sukita
 Refrigerante de limão | m | 1 lata 350; copo 200 | agua | | sprite soda
 Refrigerante de uva | m | 1 lata 350; copo 200 | sucou | | fanta uva
@@ -500,8 +502,8 @@ Chimarrão | t476 | 1 un 500 | cha | | terere erva mate
 Kombucha | m | 1 gar 300 | cha
 Cappuccino em pó | t512 | 2 csopa 10 | cafel | leite | capuccino
 Leite achocolatado | t455 | 1 un 200 | achoc | leite,soja | toddynho achocolatado pronto
-*Cerveja | t474 | 1 lata 350; copo 200 | cerveja | gluten | pilsen
-Cerveja sem álcool | m | 1 lata 350 | cerveja | gluten | zero
+*Cerveja | t474 | 1 lata 350; copo 200; latao 473; long 330 | cerveja | gluten | pilsen
+Cerveja sem álcool | m | 1 lata 350; copo 200; long 330 | cerveja | gluten | zero
 *Vinho tinto | u:Alcoholic beverage, wine, table, red | 1 taca 150 | vinhot
 Vinho branco | u:Alcoholic beverage, wine, table, white | 1 taca 150 | vinhob
 Cachaça | t472 | 1 dose 50 | agua | | pinga aguardente

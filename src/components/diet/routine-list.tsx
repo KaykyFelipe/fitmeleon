@@ -26,7 +26,7 @@ export function RoutineList({ value, color, onMove }: { value: Planned[]; color:
         <Reveal key={`${m.name} ${m.time}`} index={Math.min(i + 2, 6)}>
           <View style={styles.row}>
             <Pressable style={({ pressed }) => [styles.meal, pressed && styles.pressed]} onPress={() => setOpen(m)} accessibilityRole="button" accessibilityLabel={`${m.name}, ${m.time}. Editar`}>
-              <MealMark kind={m.kind} color={color} size={36} />
+              <MealMark kind={m.kind} color={color} size={24} />
               <Text style={styles.name} numberOfLines={1} maxFontSizeMultiplier={1.2}>
                 {m.name}
               </Text>

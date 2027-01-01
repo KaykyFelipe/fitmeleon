@@ -98,7 +98,8 @@ function RootNavigator({ onReady }: { onReady: () => void }) {
         <Stack.Screen name="exercicio/[id]" />
         <Stack.Screen name="peso" />
         <Stack.Screen name="refeicao/[id]" />
-        <Stack.Screen name="opcao/[id]" />
+        {/* Puxar um alimento para a direita troca ele: voltar é só a partir da borda. */}
+        <Stack.Screen name="opcao/[id]" options={{ fullScreenGestureEnabled: false }} />
         <Stack.Screen name="alimentos" />
         <Stack.Screen name="mudar-dieta" />
         <Stack.Screen name="conversa" options={{ animation: 'fade', gestureEnabled: false }} />

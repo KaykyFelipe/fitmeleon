@@ -94,6 +94,7 @@ function wishLines(w: Wishes): string[] {
 }
 const saidLines = (w: Wishes) => ORDER.flatMap((id) => (w.said[id]?.trim() ? [`${ABOUT[id]}: ${w.said[id]!.trim()}`] : []));
 
+const beforeOf = (m: Meal) => m.options.map((o) => [...new Set(o.items.map((i) => i.food))].filter((id) => foodOf(id))).filter((ids) => ids.length > 0);
 /** O pedido à IA. Só leva as metas do dia, as refeições e o que ela come ou não: nada de nome, e-mail, peso, altura ou idade. */
 export function orderFor(w: Wishes, { goals, avoid }: Eats, meals: Meal[], change?: { text: string; chips: Change[] }): string {
   const tags = new Set<Tag>(avoidWith(avoid, w));
@@ -105,6 +106,8 @@ export function orderFor(w: Wishes, { goals, avoid }: Eats, meals: Meal[], chang
     goals: goals && { kcal: goals.kcal, p: goals.proteinG, c: goals.carbsG, f: goals.fatG },
     meals: meals.map((m) => ({
       kind: m.kind, time: m.time,
+      // Montando de novo, vai o que ela já tinha, para a dieta nova ser outra.
+      ...(!change && beforeOf(m).length > 0 && { before: beforeOf(m) }),
       ...(change && { now: m.options.map((o) => o.items.filter((i) => foodOf(i.food)).map(({ food, grams }) => ({ food, grams: Math.round(grams) }))) }),
     })),
     avoid: [...tags], never: neverOf(w),
@@ -150,14 +153,23 @@ export function partsOf(text: unknown): Part[] | null {
 export const routineOf = (meals: Meal[], routine: Planned[]): Meal[] =>
   blankDiet(routine).meals.filter((m) => !meals.some((x) => sameMeal(x, m))).reduce(placed, meals).slice(0, MAX_MEALS);
 
+const roomOf = (meals: { kind: MealKind }[], avoid: Avoid, w: Wishes) => ({ kinds: meals.map((m) => m.kind), ok: (f: Food) => suits(f, avoid, w) });
 /** A dieta nova, nas mesmas refeições que ela já tinha. `null` se a resposta não serve. */
 export function dietFrom(answer: Answer, w: Wishes, who: Eats, meals: Meal[]): Diet | null {
   const wishes: Wishes = { ...w, never: [...new Set([...w.never, ...answer.never])] };
   const found = meals.map((_, i) => answer.meals.find((m) => m.meal === `m${i + 1}`));
   if (found.some((m) => !m?.options.length)) return null;
-  const fit = fitDiet(found.map((m) => m!.options.map((o) => o.filter((x) => suits(foodOf(x.food)!, who.avoid, wishes)))), who.goals);
+  const fit = fitDiet(found.map((m) => m!.options.map((o) => o.filter((x) => suits(foodOf(x.food)!, who.avoid, wishes)))), who.goals, roomOf(meals, who.avoid, wishes));
   if (fit.some((options) => options.some((items) => items.length === 0))) return null;
   return { meals: sortMeals(meals.map((m, i) => ({ ...m, time: found[i]!.time || m.time, options: fit[i]!.map((items) => ({ id: newKey(), items })) }))), changes: [], wishes };
+}
+
+/** Pediu outra dieta inteira, e não só uma troca: quase nada é o que era. Aí as porções são acertadas para a meta, como em uma dieta nova. */
+function refit(before: Diet, meals: Meal[], goals: Goals, ok: (f: Food) => boolean): Meal[] {
+  const all = meals.flatMap((m) => m.options.flatMap((o) => o.items.map((i) => before.meals.some((x) => x.id === m.id && x.options.some((y) => y.items.some((z) => z.food === i.food))))));
+  if (!goals || all.filter(Boolean).length > all.length * 0.4 || meals.some((m) => m.options.some((o) => o.items.some((i) => i.food === OWN)))) return meals;
+  const fit = fitDiet(meals.map((m) => m.options.map((o) => o.items)), goals, { kinds: meals.map((m) => m.kind), ok });
+  return meals.map((m, i) => ({ ...m, options: m.options.map((o, k) => ({ ...o, items: fit[i]![k]! })) }));
 }
 
 /** A dieta com o que ela pediu para mudar. O que a IA não mexeu fica igual: marca, medida, nome e alimentos que ela mesma cadastrou. */
@@ -188,7 +200,7 @@ export function dietChanged(answer: Answer, diet: Diet, who: Eats, chips: Change
     const options = optionsOf(x.options);
     return options.length ? [{ id: newKey(), kind: x.kind, ...MEAL_KINDS[x.kind], ...(x.time && { time: x.time }), options }] : [];
   });
-  const meals = fresh.reduce(placed, kept).slice(0, MAX_MEALS);
+  const meals = refit(diet, fresh.reduce(placed, kept).slice(0, MAX_MEALS), who.goals, (f) => allowed(f, tags) && suits(f, who.avoid, wishes));
   return meals.length ? { meals, changes: [...new Set([...diet.changes, ...chips])], wishes } : null;
 }
 
@@ -228,11 +240,11 @@ export function lostOf(before: Diet, after: Diet): { meal: string; item: Item }[
 /** Sem a IA, as refeições prontas do aplicativo, já sem o que ela recusou. */
 export function readyDiet(w: Wishes, who: Eats, meals: Meal[]): Diet {
   const kinds = [...new Set(meals.map((m) => m.kind))];
-  const made = buildDiet(kinds, who.goals, avoidWith(who.avoid, w), w.cheap ? ['barata'] : []);
+  const made = buildDiet(kinds, who.goals, avoidWith(who.avoid, w), w.cheap ? ['barata'] : [], meals);
   // Dois lanches no dia: o segundo começa pela outra opção.
   const again = (m: Meal, i: number) => meals.findIndex((x) => x.kind === m.kind) < i;
   const mine = meals.map((m, i) => made.meals.find((x) => x.kind === m.kind)!.options.slice().sort(() => (again(m, i) ? -1 : 0)).map((o) => o.items.filter((i) => suits(foodOf(i.food)!, who.avoid, w))));
-  const fit = fitDiet(mine, who.goals);
+  const fit = fitDiet(mine, who.goals, roomOf(meals, who.avoid, w));
   return { meals: meals.map((m, i) => ({ ...m, options: fit[i]!.filter((items) => items.length > 0).map((items) => ({ id: newKey(), items })) })), changes: [], wishes: w };
 }
 

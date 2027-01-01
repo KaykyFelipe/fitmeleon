@@ -201,14 +201,24 @@ const byTime = (a: Meal, b: Meal) => (a.time < b.time ? -1 : a.time > b.time ? 1
 /** Quem sai primeiro quando a pessoa quer menos refeições. */
 const LEAVES: MealKind[] = ['ceia', 'pre_treino', 'pos_treino', 'lanche', 'cafe', 'jantar', 'almoco'];
 
-export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes: Change[] = []): Diet {
+export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes: Change[] = [], before: Meal[] = []): Diet {
   let wanted = kinds.length ? [...new Set(kinds)] : (['cafe', 'almoco', 'jantar'] as MealKind[]);
   if (changes.includes('menos') && wanted.length > 2) {
     const out = LEAVES.find((k) => wanted.includes(k));
     wanted = wanted.filter((k) => k !== out);
   }
   const no = withChanges(avoid, changes);
-  const models = wanted.map((kind) => modelsFor(kind, changes));
+  const models = wanted.map((kind) => {
+    const all = modelsFor(kind, changes);
+    const old = new Set(before.filter((m) => m.kind === kind).flatMap((m) => m.options.flatMap((o) => o.items.map((i) => i.food))));
+    if (!old.size) return all;
+    // Montando de novo, primeiro os pratos que menos repetem os que ela já tinha.
+    const again = (x: Model) => {
+      const foods = fill(kind, x, no, null, false).filter((i) => !DRESSING.has(i.food));
+      return foods.filter((i) => old.has(i.food)).length / Math.max(1, foods.length);
+    };
+    return all.map((x) => ({ x, n: again(x) })).sort((a, b) => a.n - b.n).map(({ x }) => x);
+  });
   const saving = changes.includes('barata');
   /** Um dia inteiro com a opção `k` de cada refeição, o mais perto que der dos números da pessoa. */
   const dayWith = (k: number): Item[][] => {

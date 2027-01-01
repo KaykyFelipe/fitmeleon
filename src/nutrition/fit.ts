@@ -28,7 +28,7 @@ function roleOf(f: Food): Role {
 }
 
 export type Picked = { food: string; grams: number };
-type Part = { f: Food; role: Role; grams: number; low: number; high: number };
+type Part = { f: Food; role: Role; /** A porção da IA. */ from: number; grams: number; low: number; high: number };
 type Targets = { kcal: number; proteinG: number; carbsG: number; fatG: number };
 const between = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
 const total = (parts: Part[], at: 0 | 1 | 2 | 3) => parts.reduce((sum, p) => sum + (p.f.v[at] * p.grams) / 100, 0);
@@ -46,24 +46,129 @@ function settle(parts: Part[], fixed: Item[], goals: Targets) {
   for (let turn = 0; turn < 10; turn++) for (const role of [1, 2, 3] as const) pull(role, between(aim[0]! / Math.max(1, total(parts, 0)), 0.9, 1.1));
 }
 
+/** O quanto o dia está longe da meta. As calorias pesam mais, e mudar muito a porção que a IA escolheu também custa um pouco. */
+function missed(parts: Part[], had: number[], goals: Targets): number {
+  const off = ([0, 1, 2, 3] as const).map((i) => (had[i]! + total(parts, i)) / Math.max(1, [goals.kcal, goals.proteinG, goals.carbsG, goals.fatG][i]!) - 1);
+  return 3 * off[0]! ** 2 + off[1]! ** 2 + off[2]! ** 2 + off[3]! ** 2 + parts.reduce((sum, p) => sum + (p.role ? 0.0004 * Math.log(p.grams / p.from) ** 2 : 0), 0);
+}
+const STEPS = [0.6, 0.75, 0.85, 0.93, 1.07, 1.15, 1.3, 1.6];
+/** Já em medidas de cozinha: mexe em um alimento por vez, ou em dois ao mesmo tempo, enquanto o dia chegar mais perto da meta. */
+function polish(parts: Part[], had: number[], goals: Targets, pairs: boolean) {
+  for (const p of parts) {
+    const from = p.grams;
+    p.grams = serve(p.f, from).grams;
+    // Arredondar não pode passar do que cabe em uma refeição: nada de dois mamões.
+    for (let by = 0.9; by > 0.3 && p.grams > p.high * 1.05; by -= 0.1) p.grams = serve(p.f, from * by).grams;
+  }
+  const free = parts.filter((p) => p.role);
+  const sizes = (p: Part) => [...new Set(STEPS.map((by) => serve(p.f, between(p.grams * by, p.low, p.high)).grams))].filter((g) => g !== p.grams && g <= p.high * 1.05);
+  let best = missed(parts, had, goals);
+  for (let turn = 0; turn < 12; turn++) {
+    const from = best;
+    for (const p of free) {
+      let keep = p.grams;
+      for (const grams of sizes(p)) {
+        p.grams = grams;
+        const now = missed(parts, had, goals);
+        if (now < best - 1e-6) [best, keep] = [now, grams];
+      }
+      p.grams = keep;
+    }
+    if (from - best > 1e-5) continue;
+    if (!pairs) break;
+    // Um sozinho não melhora mais: um sobe enquanto o outro desce.
+    for (const [i, a] of free.entries()) for (const b of free.slice(i + 1)) {
+      let keep = [a.grams, b.grams] as const;
+      const [as, bs] = [sizes(a), sizes(b)];
+      for (const x of as) for (const y of bs) {
+        [a.grams, b.grams] = [x, y];
+        const now = missed(parts, had, goals);
+        if (now < best - 1e-6) [best, keep] = [now, [x, y]];
+      }
+      [a.grams, b.grams] = keep;
+    }
+    if (from - best < 1e-5) break;
+  }
+  return best;
+}
+
+/** O que entra quando as porções chegam ao máximo e ainda falta. Só o que combina com a hora. */
+const MORE: Record<'light' | 'main', string[]> = {
+  light: ['iogurte-natural', 'ovo-cozido', 'queijo-minas', 'banana', 'maca', 'pao-integral', 'tapioca', 'suco-de-laranja', 'castanha-de-caju', 'pasta-de-amendoim', 'abacate', 'proteina-vegana'],
+  main: ['arroz-branco', 'batata', 'mandioca', 'feijao-carioca', 'ovo-cozido', 'frango-grelhado', 'tofu-firme', 'azeite'],
+};
+/** Dia nenhum precisa de mais do que isto. */
+const MOST_MORE = 4;
+/** Perto o bastante: 5% em cada número. */
+const near = (parts: Part[], had: number[], goals: Targets) => [goals.kcal, goals.proteinG, goals.carbsG, goals.fatG].every((n, i) => Math.abs((had[i]! + total(parts, i as 0)) / Math.max(1, n) - 1) <= 0.05);
+const family = (f: Food) => (f.has?.includes('ovo') ? 'ovo' : f.has?.includes('frango') ? 'frango' : f.group === 'feijao' ? 'feijao' : f.id.split('-')[0]!);
+const partOf = (f: Food, grams: number): Part => {
+  const most = mostGrams(f);
+  const from = between(grams, 1, most);
+  return { f, role: roleOf(f), from, grams: from, low: from * 0.5, high: Math.min(most, from * 2) };
+};
+
+/** Os alimentos que cabem neste prato: nada repetido, e um só pão ou acompanhamento no café e no lanche. */
+function fitting(parts: Part[], main: boolean, ok: (f: Food) => boolean): Food[] {
+  const has = new Set(parts.map((p) => family(p.f)));
+  const starch = parts.some((p) => p.f.group === 'pao' || p.f.group === 'carbo');
+  return MORE[main ? 'main' : 'light'].map((id) => foodOf(id)!).filter((f) => {
+    if (!f || !ok(f) || has.has(family(f))) return false;
+    // O pó vegetal é só para quem não pode com iogurte.
+    if (f.id === 'proteina-vegana' && ok(foodOf('iogurte-natural')!)) return false;
+    if (main) return f.group !== 'proteina' || !parts.some((p) => p.f.group === 'proteina' && p.f.has?.length && family(p.f) !== 'ovo') || f.id === 'ovo-cozido';
+    if (f.group === 'pao' || f.group === 'carbo') return !starch;
+    if (f.group === 'laticinio' || f.group === 'fruta') return !parts.some((p) => p.f.group === f.group);
+    return f.id !== 'pasta-de-amendoim' || starch;
+  });
+}
+
+/** Que refeições são estas e o que pode entrar nelas. Sem isto, só as porções mudam. */
+export type Room = { kinds: string[]; ok: (f: Food) => boolean };
+
 /**
- * Um dia por opção, com as comidas que a IA escolheu e as porções perto dos números da pessoa. As quantidades dela são o ponto de partida e
- * nunca mudam demais. Sem metas, valem as dela, arredondadas para medidas de cozinha.
+ * Um dia por opção, com as comidas que a IA escolheu e as porções que fecham calorias, proteína, carboidrato e gordura da pessoa. As
+ * quantidades dela são o ponto de partida e nunca mudam demais: quando não bastam, entra um alimento comum que combine com a refeição. Sem
+ * metas, valem as dela, arredondadas para medidas de cozinha.
  */
-export function fitDiet(meals: Picked[][][], goals: Targets | null): Item[][][] {
+export function fitDiet(meals: Picked[][][], goals: Targets | null, room?: Room): Item[][][] {
   const done: Item[][][] = meals.map(() => []);
   const days = Math.max(0, ...meals.map((m) => m.length));
   for (let k = 0; k < days; k++) {
     // Quem tem menos opções repete a última: ela já está resolvida.
     const fixed = meals.flatMap((m, i) => (m[k] ? [] : (done[i]!.at(-1) ?? [])));
-    const parts = meals.map((m) => (m[k] ?? []).flatMap(({ food, grams }): Part[] => {
+    const had = sumOf(fixed);
+    let parts = meals.map((m) => (m[k] ?? []).flatMap(({ food, grams }): Part[] => {
       const f = foodOf(food);
-      if (!f) return [];
-      const most = mostGrams(f);
-      const from = between(grams, 1, most);
-      return [{ f, role: roleOf(f), grams: from, low: from * 0.55, high: Math.min(most, from * 1.7) }];
+      return f ? [partOf(f, grams)] : [];
     }));
-    if (goals) settle(parts.flat(), fixed, goals);
+    if (goals) {
+      /** `pairs` é a busca fina, só para o dia que vale: nas tentativas, a rápida basta. */
+      const solve = (day: Part[][], pairs: boolean) => {
+        const all = day.flat();
+        settle(all, fixed, goals);
+        return polish(all, had, goals, pairs);
+      };
+      const copy = (day: Part[][]) => day.map((m) => m.map((p) => ({ ...p, grams: p.from })));
+      let best = solve(parts, true);
+      const grown = new Set<number>();
+      for (let more = 0; room && more < MOST_MORE && !near(parts.flat(), had, goals); more++) {
+        let found: { day: Part[][]; at: number; off: number } | null = null;
+        for (const [i, m] of parts.entries()) {
+          if (!m.length || grown.has(i)) continue;
+          for (const f of fitting(m, room.kinds[i] === 'almoco' || room.kinds[i] === 'jantar', room.ok)) {
+            const day = copy(parts);
+            day[i]!.push(partOf(f, usualGrams(f)));
+            const off = solve(day, false);
+            if (off < (found?.off ?? best * 0.8)) found = { day, at: i, off };
+          }
+        }
+        if (!found) break;
+        parts = found.day;
+        best = polish(parts.flat(), had, goals, true);
+        grown.add(found.at);
+      }
+    }
     meals.forEach((m, i) => m[k] && done[i]!.push(parts[i]!.map((p) => serve(p.f, p.grams))));
   }
   return done;

@@ -385,6 +385,13 @@
 | 01/01/2027 | As fotos grandes das embalagens são refeitas da foto original, e as que só existem pequenas abrem menores. O app fica uns 16 MB maior. | Cliente: a foto aberta estava sem qualidade |
 | 01/01/2027 | Entram as marcas que faltavam, como Nestlé no requeijão light e Growth no whey isolado, cada uma com o valor do próprio rótulo. Sem foto boa, a marca entra com a imagem comum. | Cliente |
 | 01/01/2027 | Todas as embalagens são revistas de perto: as cortadas ou com mão são refeitas, trocadas ou saem. Ficam 660. | Cliente viu uma embalagem cortada |
+| 01/01/2027 | Na opção da refeição, puxar um alimento da esquerda para a direita troca ele por outro. A tela de troca começa pelos que dão as mesmas calorias, com a lista toda embaixo. Nessa tela, voltar puxando é só a partir da borda. | Cliente |
+| 01/01/2027 | Na Dieta, abrir uma refeição não faz mais as fichas caírem: na volta elas demoravam a reaparecer. Em Treinos continua igual. | Cliente viu as fichas sumirem |
+| 01/01/2027 | Mais marcas nos alimentos e nas bebidas, começando pelas mais conhecidas (TNT e Red Bull no energético normal e no zero, Nutella, Snickers, Twix, Bis, KitKat, Oreo, Heineken). | Cliente |
+| 01/01/2027 | A porção de cada marca vem do rótulo dela. Quatro M&M's contavam 24 g porque a marca herdava o quadradinho do chocolate em barra. | Cliente |
+| 01/01/2027 | Dentro da refeição, puxar uma opção da direita para a esquerda mostra Excluir, igual aos alimentos. O aviso tem Desfazer. | Cliente |
+| 01/01/2027 | Refazer a dieta traz outra dieta, completa e diferente, mesmo com as mesmas respostas, e fecha calorias, proteína, carboidrato e gordura do dia. | Cliente |
+| 01/01/2027 | Em Nova refeição, os símbolos aparecem inteiros e os botões ficam menores. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
