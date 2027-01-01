@@ -379,6 +379,12 @@
 | 01/01/2027 | A dieta pela IA avisa que o pedido chegou e mostra cada refeição pronta. Cancelar interrompe o pedido, e o esforço de fábrica passa a Baixo, mais rápido e barato. | Correção: a tela ficava carregando sem fim |
 | 01/01/2027 | Enquanto a IA monta a dieta, o Leon caça a comida com a língua e joga nas pastas. Cada pasta só fecha com a refeição pronta. Sai a lista do que a pessoa pediu, que ficava nessa tela. | Cliente aprovou o vídeo |
 | 01/01/2027 | O convite para montar a dieta vira um campo de conversa com o Leon dentro, em cima das refeições e um pouco menor que no vídeo. Ele fica sempre de olho aberto ali. | Cliente: o botão antigo não chamava atenção nem parecia uma IA |
+| 01/01/2027 | O Leon fala pelo horário de verdade e pelas refeições que a pessoa cadastrou. | Cliente: à meia-noite ele dizia "bom dia" |
+| 01/01/2027 | Os passos andam sozinhos na tela, em todas as abas que os mostram. | Cliente |
+| 01/01/2027 | As refeições ficam na ordem do horário, com a mais cedo em cima, e a aberta é a da hora. Sai arrastar para ordenar na Dieta; em Treinos continua. | Cliente pediu a ordem e o foco; tirar o arrastar é consequência |
+| 01/01/2027 | As fotos grandes das embalagens são refeitas da foto original, e as que só existem pequenas abrem menores. O app fica uns 16 MB maior. | Cliente: a foto aberta estava sem qualidade |
+| 01/01/2027 | Entram as marcas que faltavam, como Nestlé no requeijão light e Growth no whey isolado, cada uma com o valor do próprio rótulo. Sem foto boa, a marca entra com a imagem comum. | Cliente |
+| 01/01/2027 | Todas as embalagens são revistas de perto: as cortadas ou com mão são refeitas, trocadas ou saem. Ficam 660. | Cliente viu uma embalagem cortada |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

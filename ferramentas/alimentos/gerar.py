@@ -62,6 +62,14 @@ for l in open(AQUI / 'nomes-de-marcas.txt', encoding='utf-8'):
 KNOWN = set(BRANDS.values())
 # Marca que só faz sentido em um tipo de alimento: fora dele é cadastro errado.
 ONLY = {**dict.fromkeys(['Pepsi', 'Antarctica', 'Coca-Cola', 'Fanta', 'Sprite', 'Sukita', 'Gatorade', 'Red Bull', 'Monster', 'Baly'], {'bebida', 'suplemento'}), "Kellogg's": {'pao', 'lanche', 'doce', 'suplemento', 'carbo'}}
+# Produto cadastrado com o nome pela metade ou com os valores da porção, conferido pelo rótulo: código de barras -> alimento, e quanto falta para 100 g.
+BY_CODE, SCALE = {}, {}
+for l in open(AQUI / 'por-codigo.txt', encoding='utf-8'):
+    if l.strip() and l[0] != '#':
+        code, food, portion = (c.strip() for c in l.split('|')[:3])
+        assert food in by_name, food
+        BY_CODE[code] = food
+        if portion != '-': SCALE[code] = 100 / float(portion)
 # A empresa dona e as marcas dela que a pessoa conhece pelo nome: no leite em pó da Nestlé está escrito Ninho.
 OWNERS = {'Nestlé', 'Danone', 'Elma Chips', 'Lacta', 'Garoto', 'Mondelez', 'Pepsico', 'Unilever', 'Coca-Cola', 'Ambev', 'Santa Helena', 'Bimbo', 'Marilan', 'Lactalis', 'M. Dias Branco'}
 CHILDREN = {'Ninho', 'Moça', 'Molico', 'Nescau', 'Nescafé', 'Nesfit', 'Passatempo', 'Chamyto', 'Alpino', 'Negresco', 'Bono', 'Chandelle', 'Prestígio', 'KitKat', 'Galak', 'Charge', 'Suflair', 'Activia', 'Danoninho', 'Danette', 'YoPRO', 'Cheetos', 'Doritos', 'Ruffles', "Lay's", 'Fandangos', 'Cebolitos', 'Torcida', 'Bis', 'Diamante Negro', 'Laka', 'Sonho de Valsa', 'Ouro Branco', 'Shot', 'Oreo', 'Trakinas', 'Club Social', 'Philadelphia', "Hellmann's", 'Kibon', 'Fanta', 'Sprite', 'Del Valle', 'Paçoquita', 'Pullman', 'Plusvita', 'Nutrella', 'Rap10', 'Teens', 'Batavo', 'Elegê', 'Parmalat', 'Président', 'Baton', 'Serenata de Amor', 'Talento'}
@@ -94,12 +102,13 @@ for x in csv.DictReader(open(FONTES / 'br.csv', encoding='utf-8', errors='replac
     k, p, c, f = (num(x[i]) for i in ('energy-kcal_100g', 'proteins_100g', 'carbohydrates_100g', 'fat_100g'))
     if k is None and num(x['energy-kj_100g']): k = num(x['energy-kj_100g']) / 4.184
     if None in (k, p, c, f): continue
+    k, p, c, f = (n * SCALE.get(x['code'], 1) for n in (k, p, c, f))
     # O rótulo precisa fechar: as calorias batem com proteína, carboidrato e gordura. Sem isso, falta algum número.
     math = 4 * p + 4 * c + 9 * f
     if abs(k - math) > max(12, 0.14 * k) or p + c + f > 101: dropped += 1; continue
     name = plain(x['product_name'])
     for food, inc, exc, lo, hi in rules:
-        if inc.search(name) and not (exc and exc.search(name)):
+        if BY_CODE[x['code']] == food if x['code'] in BY_CODE else inc.search(name) and not (exc and exc.search(name)):
             if lo <= k <= hi:
                 fib = num(x['fiber_100g']) or 0
                 products.setdefault(food, []).append(dict(code=x['code'], brand=brand_of(x['brands'], x['product_name']), title=x['product_name'], v=[r1(k), r1(p), r1(c), r1(f), r1(min(fib, 60))], ok=num(x['completeness']) or 0, at=int(x['last_modified_t'] or 0)))
@@ -113,7 +122,10 @@ def recipe(text):
     return [r1(sum(taco[a][i] * g for a, g in parts if a) / whole) for i in range(5)]
 
 # Diferentes dos outros rótulos, mas conferidos: são o próprio alimento.
-CHECKED = {('Hipercalórico', 'Growth'), ('Cheddar', 'Frimesa'), ('Cheddar', 'Catupiry'), ('Creme de ricota', 'Porto Alegre'), ('Lasanha', 'Liv Up'), ('Molho shoyu', 'Ajinomoto')}
+CHECKED = {('Hipercalórico', 'Growth'), ('Cheddar', 'Frimesa'), ('Cheddar', 'Catupiry'), ('Creme de ricota', 'Porto Alegre'), ('Lasanha', 'Liv Up'), ('Molho shoyu', 'Ajinomoto'), ('Iogurte natural', 'Yorgus'), ('Iogurte natural desnatado', 'Yorgus'), ('Iogurte grego', 'Yorgus'), ('Requeijão light', 'Verde Campo')}
+# Conferidos um a um: o rótulo fecha, mas é de outro produto da marca ou foi digitado errado. Ficam só no código de barras.
+WRONG = {('Pão de forma', 'Líder'), ('Pão de forma', 'Poços de Caldas'), ('Cereal de milho', 'Mucilon'), ('Cereal de milho', 'Superbom'), ('Leite integral', 'Selita'), ('Leite desnatado', 'Paulista'), ('Paçoca', 'Santa Helena'),
+         ('Bombom', 'Twix'), ('Mostarda', 'Hemmer'), ('Brigadeiro', 'Marilan'), ('Molho pesto', 'Liv Up'), ('Mortadela', 'Excelsior'), ('Chá pronto', 'Campo Largo'), ('Cookie', "M&M's"), ('Bebida de amêndoa', 'Casas Pedro')}
 out, scan, report, out_of = [], {}, [], {}
 def typical(products):
     """O produto que mais parece com os outros da marca. Com um ou dois, o de cadastro mais completo e recente."""
@@ -131,7 +143,7 @@ for f in foods:
     # Fora da curva dentro do próprio alimento: quase sempre número digitado errado.
     if len(mine) >= 5:
         mid = statistics.median(p['v'][0] for p in mine)
-        mine = [p for p in mine if abs(p['v'][0] - mid) <= max(25, 0.3 * mid)]
+        mine = [p for p in mine if abs(p['v'][0] - mid) <= max(25, 0.45 * mid)]
     # Marca com proteína ou carboidrato muito longe dos outros rótulos é outro produto (vegano, proteico, doce) ou digitação errada. O código de barras dele continua valendo.
     usual = [statistics.median(p['v'][i] for p in mine) for i in (1, 2)] if len(mine) >= 4 else None
     # Castanha e suplemento sem açúcar têm mesmo bem menos carboidrato que os adoçados: neles vale só a proteína.
@@ -140,7 +152,7 @@ for f in foods:
     brands = {}
     for p in sorted(mine, key=lambda p: (-round(p['ok'], 1), -p['at'])):
         if not fits(p): out_of.setdefault((f['name'], p['brand']), []).append(p); continue
-        if p['brand'] in KNOWN and f['group'] in ONLY.get(p['brand'], {f['group']}): brands.setdefault(p['brand'], []).append(p)
+        if p['brand'] in KNOWN and (f['name'], p['brand']) not in WRONG and f['group'] in ONLY.get(p['brand'], {f['group']}): brands.setdefault(p['brand'], []).append(p)
     ident = f['id'] or re.sub(r'[^a-z0-9]+', '-', plain(f['name'])).strip('-')
     entry = dict(id=ident, name=f['name'], group=f['group'], v=[tidy(n) for n in v], n=f['n'], units=f['units'], art=f['art'])
     if f['common']: entry['common'] = True
@@ -149,7 +161,7 @@ for f in foods:
     entry['from'] = {'t': 'taco', 'u': 'usda', 'm': 'marcas', 'r': 'receita'}[s[0]]
     if brands:
         # As marcas mais presentes primeiro; de cada uma, o produto mais típico.
-        order = sorted(brands, key=lambda b: (-len(brands[b]), plain(b)))[:24]
+        order = sorted(brands, key=lambda b: (-len(brands[b]), plain(b)))[:32]
         entry['brands'] = [[b, *[tidy(n) for n in typical(brands[b])]] for b in sorted(order, key=plain)]
     out.append(entry)
     for p in mine: scan.setdefault(p['code'], [ident, p['brand'], *[tidy(n) for n in p['v']]])

@@ -149,6 +149,13 @@ test('uma marca não traz a proteína de outro tipo de produto', () => {
   assert.ok(brands('manteiga').every(([, , p]) => p < 2));
 });
 
+test('o produto com cadastro pela metade entra no alimento certo, por 100 g', () => {
+  const brand = (id: string, name: string) => food(id).brands!.find(([b]) => b === name)!;
+  assert.equal(brand('requeijao-light', 'Nestlé')[1], 143.3);
+  assert.deepEqual(brand('whey-isolado', 'Growth').slice(1, 3), [386.7, 90]);
+  assert.ok(brand('whey-protein', 'Growth') && brand('whey-protein', 'Dux') && brand('whey-isolado', 'Dux'));
+});
+
 test('o que foi salvo com o peso antigo da medida guarda as gramas', () => {
   const old = (id: string, grams: number, unit: number | null = 0) => settled({ food: id, grams, unit });
   assert.equal(fullAmount(old('mucarela', 15)), '1 fatia fina · 15 g');
