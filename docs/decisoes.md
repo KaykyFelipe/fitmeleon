@@ -390,6 +390,8 @@
 | 01/01/2027 | Mais marcas nos alimentos e nas bebidas, começando pelas mais conhecidas (TNT e Red Bull no energético normal e no zero, Nutella, Snickers, Twix, Bis, KitKat, Oreo, Heineken). | Cliente |
 | 01/01/2027 | A porção de cada marca vem do rótulo dela. Quatro M&M's contavam 24 g porque a marca herdava o quadradinho do chocolate em barra. | Cliente |
 | 01/01/2027 | Dentro da refeição, puxar uma opção da direita para a esquerda mostra Excluir, igual aos alimentos. O aviso tem Desfazer. | Cliente |
+| 01/01/2027 | Refazer a dieta traz outra dieta, completa e diferente, mesmo com as mesmas respostas, e fecha calorias, proteína, carboidrato e gordura do dia. | Cliente |
+| 01/01/2027 | Em Nova refeição, os símbolos aparecem inteiros e os botões ficam menores. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

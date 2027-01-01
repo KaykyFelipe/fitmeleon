@@ -188,7 +188,7 @@ async function main() {
         why = said.fail;
         break;
       }
-      if (Date.now() - from > (best ? RETRY_MS.nearly : RETRY_MS.broken)) break;
+      if (Date.now() - from > (best && !best.same ? RETRY_MS.nearly : RETRY_MS.broken)) break;
     }
     if (!best) {
       miss(who);

@@ -25,6 +25,21 @@ test('as porções chegam perto da meta do dia, nas duas opções', () => {
   }
 });
 
+test('calorias, proteína, carboidrato e gordura fecham juntos, também em metas altas', () => {
+  const room = { kinds: ['cafe', 'almoco', 'lanche', 'jantar'], ok: () => true };
+  for (const [kcal, proteinG, carbsG, fatG] of [[1500, 110, 160, 47], [2100, 130, 250, 62], [2832, 156, 381, 74], [3200, 170, 440, 84]] as const) {
+    const fit = fitDiet([CAFE, ALMOCO, LANCHE, JANTAR], { kcal, proteinG, carbsG, fatG }, room);
+    for (const k of [0, 1]) {
+      const sum = sumOf(fit.flatMap((o) => o[k] ?? o.at(-1)!));
+      [kcal, proteinG, carbsG, fatG].forEach((n, i) => assert.ok(Math.abs(sum[i]! / n - 1) <= 0.06, `${kcal} kcal, opção ${k + 1}, número ${i}: ${Math.round(sum[i]!)} de ${n}`));
+    }
+    for (const item of fit.flat(2)) assert.ok(item.grams <= mostGrams(foodOf(item.food)!) * 1.35, `${item.food} ${item.grams}`);
+  }
+  // O que entra a mais respeita o que ela não come.
+  const fit = fitDiet([CAFE, ALMOCO, LANCHE, JANTAR], { kcal: 3200, proteinG: 170, carbsG: 440, fatG: 84 }, { ...room, ok: (f) => f.group !== 'fruta' && f.id !== 'batata' });
+  assert.ok(!fit.flat(2).some((i) => i.food === 'maca') && !fit[1]!.flat().some((i) => i.food === 'batata'));
+});
+
 test('sem metas, valem as quantidades da IA em medidas de cozinha', () => {
   const items = fitDiet([[p({ 'ovo-cozido': 90, 'arroz-branco': 153, inventado: 10 })]], null)[0]![0]!;
   assert.deepEqual(items.map((i) => [i.food, i.grams]), [['ovo-cozido', 100], ['arroz-branco', 150]]);

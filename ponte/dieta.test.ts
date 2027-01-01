@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { values } from '../ferramentas/alimentos/para-a-ia.mts';
-import { partsOf, askText, dietOf, DIET_SYSTEM, misplaced, orderOf, VALUES, type Order } from './dieta.ts';
+import { partsOf, askText, dietOf, DIET_SYSTEM, misplaced, orderOf, repeats, VALUES, type Order } from './dieta.ts';
 import { leaks } from './guarda.ts';
 
 const GOALS = { kcal: 2000, p: 120, c: 240, f: 60 };
@@ -149,4 +149,21 @@ test('as refeições aparecem conforme ficam prontas', () => {
   assert.deepEqual(partsOf(all.slice(0, cut), o), [first]);
   // Só o que ela pode comer, e no lugar certo.
   assert.deepEqual(partsOf(all, o), [first, { meal: 'm2', kind: 'almoco', foods: ['arroz-branco'] }]);
+});
+
+test('quem pede outra dieta não recebe os mesmos pratos', () => {
+  const ids = (options: Foods[]) => options.map((o) => Object.keys(o));
+  const again = (almoco: Foods[], cafe: Foods[]) => order({ meals: [{ kind: 'cafe', time: '07:00', before: ids(cafe) }, { kind: 'almoco', time: '12:30', before: ids(almoco) }, { kind: 'jantar', time: '20:00', before: ids(JANTAR) }] });
+  const o = again(ALMOCO, CAFE);
+  assert.match(askText(o), /na dieta anterior, não repita: arroz-branco, feijao-carioca, frango-grelhado/);
+  const d = good(said(day()), o);
+  // Continua servindo, se não der tempo de perguntar outra vez.
+  assert.deepEqual([d.usable, d.same, d.again], [true, true, true]);
+  assert.ok(d.wrong.some((w) => /repete a dieta anterior/.test(w)));
+  const other = order({ meals: ['cafe', 'almoco', 'jantar'].map((kind) => ({ kind, time: '', before: [['lentilha', 'tofu-firme', 'quinoa']] })) });
+  assert.deepEqual([good(said(day()), other).same, good(said(day()), order()).same], [false, false]);
+  // Arroz e feijão podem continuar; trocar só o preparo não é prato novo.
+  assert.ok(!repeats(['arroz-branco', 'feijao-carioca', 'patinho', 'brocolis'], ids(ALMOCO)));
+  assert.ok(repeats(['arroz-branco', 'feijao-carioca', 'frango-desfiado', 'brocolis'], ids(ALMOCO)));
+  assert.ok(repeats(['pao-frances', 'ovo-mexido', 'mamao'], ids(CAFE)));
 });

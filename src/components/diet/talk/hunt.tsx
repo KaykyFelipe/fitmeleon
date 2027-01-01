@@ -252,7 +252,7 @@ export function Hunt({ color, folders, ready, over, passing, refused = [], openi
         const tall = plan.ph * plan.scale;
         return (
           <Animated.View key={f.id} entering={reduce ? undefined : FadeIn.duration(TIME.swap).delay(i * 60)} exiting={FadeOut.duration(TIME.fade)} style={[styles.slot, { left: at.x - plan.slot / 2, top: at.y - tall / 2, width: plan.slot, height: tall }]}>
-            <MealMark kind={f.kind} color={styles.slotMark.color} size={plan.slot * 0.42} />
+            <MealMark kind={f.kind} color={styles.slotMark.color} size={plan.slot * 0.34} />
           </Animated.View>
         );
       })}
