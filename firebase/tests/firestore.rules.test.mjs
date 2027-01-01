@@ -647,6 +647,66 @@ describe('ranking', () => {
   });
 });
 
+describe('página do site', () => {
+  const now = () => serverTimestamp();
+  const open = (uid, more = {}) => ({ uid, private: false, name: 'X', bio: '', photoUrl: null, activities: 3, followers: 1, following: 0, at: now(), ...more });
+  const person = async (s, uid, name, closed = false) => {
+    await setDoc(doc(s, `users/${uid}`), { ...profile(closed), username: name });
+    await setDoc(doc(s, `usernames/${name}`), { uid });
+  };
+  test('cada pessoa publica só o próprio cartão, igual ao perfil', async () => {
+    await seed(async (s) => {
+      await person(s, 'ana', 'ana.treina');
+      await person(s, 'bia', 'bia.corre', true);
+    });
+    const mine = doc(db('ana'), 'cards/ana.treina');
+    await assertSucceeds(getDoc(mine));
+    await assertSucceeds(setDoc(mine, open('ana')));
+    for (const wrong of [{ name: 'Outra' }, { bio: 'x' }, { photoUrl: 'https://mal.com/a.jpg' }, { followers: -1 }, { followers: 'mil' }, { peso: 70 }, { private: true }, { uid: 'bia' }]) await assertFails(setDoc(mine, open('ana', wrong)));
+    await assertFails(setDoc(doc(db('ana'), 'cards/bia.corre'), open('ana')));
+    await assertFails(setDoc(doc(db('ana'), 'cards/ninguem'), open('ana')));
+    await assertFails(setDoc(doc(db(null), 'cards/ana.treina'), open('ana')));
+    // Conta privada: só diz que é privada.
+    await assertFails(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia')));
+    await assertFails(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia', { private: true })));
+    await assertSucceeds(setDoc(doc(db('bia'), 'cards/bia.corre'), { uid: 'bia', private: true, at: now() }));
+    await assertFails(deleteDoc(doc(db('bia'), 'cards/ana.treina')));
+    await assertSucceeds(deleteDoc(mine));
+  });
+  test('sem conta: um cartão por vez, e ele fecha quando a conta fica privada, troca de @ ou é suspensa', async () => {
+    await seed(async (s) => {
+      await person(s, 'ana', 'ana.treina');
+      await setDoc(doc(s, 'cards/ana.treina'), { ...open('ana'), at: Timestamp.now() });
+    });
+    const seen = () => getDoc(doc(db(null), 'cards/ana.treina'));
+    await assertSucceeds(seen());
+    await assertFails(getDocs(collection(db(null), 'cards')));
+    await assertFails(getDoc(doc(db(null), 'users/ana')));
+    for (const change of [{ privateAccount: true }, { suspendedUntil: Timestamp.fromMillis(Date.now() + 1e7) }]) {
+      await seed((s) => updateDoc(doc(s, 'users/ana'), change));
+      await assertFails(seen());
+      await seed((s) => updateDoc(doc(s, 'users/ana'), { privateAccount: false, suspendedUntil: null }));
+      await assertSucceeds(seen());
+    }
+    await seed((s) => setDoc(doc(s, 'usernames/ana.treina'), { uid: 'zeca' }));
+    await assertFails(seen());
+  });
+  test('sem conta: o post para todos abre pelo endereço, e nada mais', async () => {
+    await seed(async (s) => {
+      await person(s, 'ana', 'ana.treina');
+      await setDoc(doc(s, 'posts/aberto'), post('ana', 'public'));
+      await setDoc(doc(s, 'posts/fechado'), post('ana', 'followers'));
+      await setDoc(doc(s, 'posts/aberto/comments/c1'), { authorId: 'ana', text: 'oi' });
+    });
+    await assertSucceeds(getDoc(doc(db(null), 'posts/aberto')));
+    await assertFails(getDoc(doc(db(null), 'posts/fechado')));
+    await assertFails(getDoc(doc(db(null), 'posts/aberto/comments/c1')));
+    await assertFails(getDocs(query(collection(db(null), 'posts'), where('visibility', '==', 'public'), limit(5))));
+    await seed((s) => updateDoc(doc(s, 'users/ana'), { suspendedUntil: Timestamp.fromMillis(Date.now() + 1e7) }));
+    await assertFails(getDoc(doc(db(null), 'posts/aberto')));
+  });
+});
+
 describe('seguir', () => {
   test('conta aberta: o pedido já nasce aceito; conta privada: nasce pendente', async () => {
     await seed(async (s) => {

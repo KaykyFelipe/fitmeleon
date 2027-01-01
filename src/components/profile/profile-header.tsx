@@ -11,6 +11,8 @@ import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { useAuth } from '@/lib/auth';
 import { formatNumber } from '@/lib/format';
+import { profileLink } from '@/lib/links';
+import { shareLink } from '@/lib/share-link';
 import { useClock } from '@/lib/now';
 import { FIRST, PHONE, SOURCE } from '@/lib/steps/device';
 import { useDaySteps, useHealthLink } from '@/lib/steps/store';
@@ -89,7 +91,9 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
   ];
   const edit = () => router.push('/editar-perfil');
   const handle = profile?.username ? `@${profile.username}` : name;
+  // Sem @ não há página para abrir: vai só o texto.
   const message = other ? `Olha o perfil de ${name} no Fitmeleon: ${handle}.` : `Estou no Fitmeleon, o app em que cada treino tem a sua cor.${name ? ` Me procura por lá: ${handle}.` : ''}`;
+  const share = () => (profile?.username ? shareLink(profileLink(profile.username)) : Share.share({ message }));
   const photo = profile?.photoUrl;
   const spot = useRef<ComponentRef<typeof View>>(null);
   const [big, setBig] = useState<FaceSpot | null>(null);
@@ -176,7 +180,7 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
             style={[card.outline, styles.button]}
             onPress={() => {
               // Fechar a janela de compartilhar no navegador também cai no erro; não há o que avisar.
-              Share.share({ message }).catch(() => {});
+              share().catch(() => {});
             }}
             accessibilityRole="button">
             <Text style={card.outlineText}>{other ? 'Compartilhar' : 'Compartilhar perfil'}</Text>

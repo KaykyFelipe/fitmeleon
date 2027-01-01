@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%titulo%%</title>
+<meta name="description" content="%%descricao%%">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0c0d">
+<meta name="color-scheme" content="dark">
+{{faixaDaLoja}}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Fitmeleon">
+<meta property="og:title" content="%%titulo%%">
+<meta property="og:description" content="%%descricao%%">
+<meta property="og:url" content="{{endereco}}%%caminho%%">
+<meta property="og:image" content="{{endereco}}%%imagem%%">
+<meta name="twitter:card" content="%%cartao%%">
+<link rel="icon" href="/favicon.ico?v=4" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fontes/space-grotesk-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fontes/inter-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/compartilhado.css">
+</head>
+<body class="compartilhado">
+{{desenhos}}
+<header class="abrir">
+  <img src="/apple-touch-icon.png" width="180" height="180" alt="">
+  <p><b>Fitmeleon</b><span>Treino, dieta e comunidade</span></p>
+  <a class="botao" href="%%app%%">Abrir</a>
+</header>
+<main id="conteudo">
+%%corpo%%
+<a class="botao grande" href="%%app%%">%%acao%%</a>
+<p class="nota">Ainda não tem o app? <a href="/app/">Baixe o Fitmeleon</a>, grátis para iPhone e Android.</p>
+</main>
+<footer>
+  <a href="/"><img src="/img/marca/fitmeleon-neon.webp" width="618" height="100" alt="Fitmeleon, página inicial"></a>
+  <nav aria-label="Rodapé"><a href="/termos/">Termos</a><a href="/privacidade/">Privacidade</a></nav>
+</footer>
+</body>
+</html>

@@ -61,7 +61,7 @@ export type FollowState = FollowStatus | 'none';
 type Person = { id: string; name: string };
 
 /** O estado e o toque de Seguir. `null` na própria conta, enquanto não se sabe e em quem ainda não tem perfil. */
-export function useFollow({ id, name }: Person, uid: string | undefined): { state: FollowState; press: (told?: boolean) => Promise<void> } | null {
+export function useFollow({ id, name }: Person, uid: string | undefined): { state: FollowState; /** O que se perde ao deixar de seguir, se alguma coisa. */ warning: string | undefined; press: (told?: boolean) => Promise<void> } | null {
   const sample = useDemo();
   const all = useFollows(uid);
   const closed = useClosed(id);
@@ -87,7 +87,8 @@ export function useFollow({ id, name }: Person, uid: string | undefined): { stat
       if (!(error instanceof Error && error.message === 'tempo esgotado')) notify('Não deu certo. Tente de novo em instantes.', { bad: true });
     }
   };
-  return { state, press };
+  const warning = closed ? 'O perfil é privado: para voltar a seguir, vai ser preciso um novo pedido.' : undefined;
+  return { state, warning, press };
 }
 
 export type Follower = { id: string; status: FollowStatus; at: number };

@@ -1,17 +1,19 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useImperativeHandle, useRef, useState, type ComponentRef, type Ref, type RefObject } from 'react';
-import { Platform, Share, Text, View, type GestureResponderEvent } from 'react-native';
+import { Platform, Text, View, type GestureResponderEvent } from 'react-native';
 
 import { Pressable } from '@/components/pressable';
 import { Tap } from '@/components/tap';
 import { deletePost } from '@/feed/data';
 import { useLike } from '@/feed/likes';
 import { useOpenPerson } from '@/feed/open-person';
-import { labelOf, postTone, shareText, type Post } from '@/feed/post';
+import { labelOf, postTone, type Post } from '@/feed/post';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { openOnce } from '@/lib/leave';
+import { postLink } from '@/lib/links';
+import { shareLink } from '@/lib/share-link';
 import { isDemo } from '@/profile/demo';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { count } from '@/workouts/describe';
@@ -56,7 +58,6 @@ type Props = {
 /** Um post da lista contínua, nas medidas do X: foto com aro, conteúdo ao lado e uma linha fina embaixo. */
 export function PostCard({ post, uid, now, open = false, linked = false, handle, onReply, onDeleted }: Props) {
   const theme = useTheme();
-  const { modalities } = theme;
   const { type, attachment } = post;
   const color = postTone(type, attachment, theme);
   const mine = post.authorId === (isDemo() ? 'eu' : uid);
@@ -103,7 +104,7 @@ export function PostCard({ post, uid, now, open = false, linked = false, handle,
   const target = { postId: post.id, authorId: post.authorId, name: post.name };
   const reply = onReply ?? (() => openOnce({ pathname: '/responder/[id]', params: { id: post.id } }));
   // O que é só para seguidores não sai do app pela mão de outra pessoa.
-  const share = canShare && (mine || post.visibility === 'public') ? () => void Share.share({ message: shareText(post, labelOf(type, modalities, attachment)) }).catch(() => {}) : undefined;
+  const share = canShare && (mine || post.visibility === 'public') ? () => void shareLink(postLink(post.id)).catch(() => {}) : undefined;
   const look = { post, uid, now, open };
   return (
     <>

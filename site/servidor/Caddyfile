@@ -15,6 +15,10 @@
 	encode zstd gzip
 	file_server
 
+	# Links de perfil (/@nome) e de post (/p/id): a página é feita na hora, por outro contêiner.
+	@links path /@* /p/*
+	reverse_proxy @links links:8096
+
 	handle_errors {
 		rewrite * /404.html
 		file_server
@@ -23,7 +27,7 @@
 	# Fontes nunca mudam; imagens valem um dia; o resto o navegador confere a cada visita.
 	@fontes path /fontes/*
 	@imagens path /img/*
-	@resto not path /fontes/* /img/*
+	@resto not path /fontes/* /img/* /@* /p/*
 	header @resto Cache-Control no-cache
 	header @fontes Cache-Control "public, max-age=31536000, immutable"
 	header @imagens Cache-Control "public, max-age=86400"

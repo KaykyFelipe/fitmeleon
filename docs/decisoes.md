@@ -415,6 +415,9 @@
 | 01/01/2027 | No perfil de outra pessoa o primeiro número é o de atividades, e não o de posts, também em conta privada. A Política diz isso, e todo mundo aceita de novo. | Cliente |
 | 01/01/2027 | No perfil de outra pessoa, sem atividades aparece 0, e a barra de baixo não some. | Cliente |
 | 01/01/2027 | Tocar na foto de perfil mostra a foto grande. Trocar a foto fica em Editar perfil. | Cliente |
+| 01/01/2027 | Compartilhar perfil e post manda um link do site, com uma página que abre o app direto neles. | Cliente |
+| 01/01/2027 | Na página do site, a conta privada mostra só o @. Nome, foto, bio e números dela continuam só no app. | Proposta, para o cliente confirmar |
+| 01/01/2027 | "Seguindo" fica verde, e o app pergunta antes de deixar de seguir. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

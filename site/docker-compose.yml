@@ -7,7 +7,10 @@ services:
     build:
       context: ${CODIGO:-https://github.com/KaykyFelipe/fitmeleon.git#main}
       dockerfile: site/Dockerfile
+      target: site
     restart: unless-stopped
+    depends_on:
+      - links
     ports:
       - "80:80"
       - "443:443"
@@ -16,6 +19,19 @@ services:
       # Certificados HTTPS e registros de acesso sobrevivem às atualizações.
       - certificados:/data
       - registros:/var/log/caddy
+  # As páginas dos links de perfil e de post. Só o site fala com ele: nenhuma porta aberta na VPS.
+  links:
+    container_name: fitmeleon-links
+    image: fitmeleon-links
+    build:
+      context: ${CODIGO:-https://github.com/KaykyFelipe/fitmeleon.git#main}
+      dockerfile: site/Dockerfile
+      target: links
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
 volumes:
   certificados:
   registros:

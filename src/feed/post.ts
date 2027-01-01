@@ -281,9 +281,3 @@ export function timeAgo(at: Date, now: Date): string {
 const two = (n: number) => String(n).padStart(2, '0');
 /** "13:32 · 30/12/2026", no post aberto. */
 export const stampOf = (at: Date) => `${two(at.getHours())}:${two(at.getMinutes())} · ${two(at.getDate())}/${two(at.getMonth() + 1)}/${at.getFullYear()}`;
-
-/** Texto do compartilhar. */
-export function shareText(post: Post, label: string): string {
-  const numbers = post.attachment ? numbersOf(post.attachment).map((n) => `${n.value} ${n.label.replace(' /km', '')}`).join(' · ') : '';
-  return [`${post.name} no Fitmeleon${post.type === 'free' ? '' : ` (${label})`}`, post.text, numbers].filter(Boolean).join('\n');
-}

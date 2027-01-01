@@ -11,7 +11,7 @@ import { deleteFace } from '@/feed/photos';
 import { codeOf } from '@/lib/account';
 import { firebase } from '@/lib/firebase';
 import { notPublished, text } from './data';
-import { nameDoc } from './edit';
+import { cardDoc, nameDoc } from './edit';
 import { silenceRanking } from './ranking';
 
 /**
@@ -115,6 +115,11 @@ async function removeData(uid: string) {
     });
   const me = doc(db, 'users', uid);
   const username = text((await getDoc(me)).data()?.username);
+  // O cartão do site sai antes do @, que diz de quem ele é.
+  if (username)
+    await deleteDoc(cardDoc(username)).catch((e) => {
+      if (!notPublished(e)) throw e;
+    });
   await removeAll([doc(db, 'ranking', uid), ...(username ? [nameDoc(username)] : []), me]);
   // A conta de fotos e de dietas do mês e o plano só saem depois do perfil: com a conta em uso, a pessoa não mexe neles.
   for (const last of ['plateUse', 'dietUse', 'subscriptions'])
