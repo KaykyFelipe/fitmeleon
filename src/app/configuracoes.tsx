@@ -18,7 +18,7 @@ import { Seal } from '@/components/profile/seal';
 import { AppearancePicker } from '@/components/settings/appearance';
 import { Group, Row, Tile } from '@/components/settings/group';
 import { HealthSettings } from '@/components/settings/health';
-import { RankingSettings } from '@/components/settings/ranking';
+import { PrivacySettings } from '@/components/settings/privacy';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
 import { Light } from '@/components/training/light';
@@ -106,7 +106,7 @@ export default function ConfiguracoesScreen() {
           <AppearancePicker />
         </View>
         <HealthSettings uid={user?.uid} />
-        {user && <RankingSettings uid={user.uid} />}
+        {user && <PrivacySettings uid={user.uid} />}
         {user && blocked.length > 0 && (
           <Group title="Pessoas bloqueadas">
             {blocked.map((b) => (

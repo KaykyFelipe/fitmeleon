@@ -144,7 +144,7 @@ export function BirthStep() {
             <Wheel label="Ano" items={years} index={year - (lastYear - OLDEST)} onChange={(i) => change({ year: lastYear - OLDEST + i })} />
           </Animated.View>
         </View>
-        <Text style={styles.hint}>{age < MIN_AGE ? 'O Fitmeleon é para maiores de 18 anos.' : ' '}</Text>
+        <Text style={styles.hint}>{age < MIN_AGE ? 'O Fitmeleon é para quem tem 16 anos ou mais.' : ' '}</Text>
       </Reveal>
     </Step>
   );
@@ -263,6 +263,28 @@ export function CommunityStep() {
       <View style={styles.center}>
         <WriteOn text="cada um na sua cor" size={26} delay={1700} />
         <TailUnderline color={color} delay={2400} width={170} />
+      </View>
+    </Step>
+  );
+}
+
+const WHO_SEES = [
+  { value: true, label: 'Privada', hint: 'Só quem você aceitar vê seus posts', icon: 'lock-outline' },
+  { value: false, label: 'Pública', hint: 'Todo mundo do app pode ver e seguir você', icon: 'earth' },
+] as const;
+
+/** A mais protegida já vem marcada. Depois, muda em Editar perfil. */
+export function PrivacyStep() {
+  const styles = useStyles();
+  const { answers, set, color } = useStep();
+  return (
+    <Step eyebrow="Você escolhe" title="Quem pode ver seu perfil?" cta="Continuar">
+      <View style={styles.list}>
+        {WHO_SEES.map((o, i) => (
+          <Reveal key={o.label} index={i + 2}>
+            <OptionCard label={o.label} hint={o.hint} icon={o.icon} color={color} selected={answers.privateAccount === o.value} onPress={() => set({ privateAccount: o.value })} />
+          </Reveal>
+        ))}
       </View>
     </Step>
   );

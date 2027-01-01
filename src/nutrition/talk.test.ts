@@ -157,9 +157,9 @@ test('a pessoa nunca lê um motivo interno', () => {
   assert.equal(failOf('limite', true), 'limite-mudar');
 });
 
-test('a Política de hoje passa na regra dos pedidos à IA', () => {
-  const least = readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8').match(/textVersion >= '([\d-]+)'/)?.[1];
-  assert.ok(least && LEGAL_VERSION >= least, `${LEGAL_VERSION} < ${least}`);
+test('aceitar a Política de hoje não vale como autorização para a IA', () => {
+  const old = readFileSync(new URL('../../firebase/firestore.rules', import.meta.url), 'utf8').match(/textVersion == '([\d-]+)'/)?.[1];
+  assert.ok(old && LEGAL_VERSION > old, `${LEGAL_VERSION} e ${old}`);
 });
 
 test('a resposta sobre uma refeição que ela não faz mais não vale', () => {

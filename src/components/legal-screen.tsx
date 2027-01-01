@@ -46,7 +46,7 @@ export function LegalScreen({ document }: { document: LegalDocument }) {
         <Text style={styles.title} accessibilityRole="header">
           {document.title}
         </Text>
-        {!document.final && <Text style={styles.text}>Versão de teste, de {LEGAL_DATE}. O texto ainda vai passar por revisão jurídica.</Text>}
+        {!document.final && <Text style={styles.text}>Versão de {LEGAL_DATE}.</Text>}
         <Text style={styles.text}>{document.intro}</Text>
         {document.sections.map((section) => (
           <View key={section.title} style={styles.section}>

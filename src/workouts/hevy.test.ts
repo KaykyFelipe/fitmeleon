@@ -69,6 +69,17 @@ test('nomes: inglês, português com o aparelho entre parênteses e o que não c
   assert.equal(knownName('Meu exercício'), null);
 });
 
+test('nomes do Hevy em português que são outros aqui', () => {
+  const want: Record<string, string> = {
+    'Voador (Pec Deck)': 'Crucifixo na máquina', 'Supino Iso-Lateral (Máquina)': 'Supino articulado', 'Puxada Alta (Cabo)': 'Puxada na frente',
+    'Remada Sentada com Barra (Cabo)': 'Remada baixa', 'Remada Baixa Iso-Lateral': 'Remada articulada baixa', 'Agachamento Hack (Máquina)': 'Hack',
+    'Leg Press 45º (Máquina)': 'Leg press', 'Leg Press 45° (Máquina)': 'Leg press', 'Panturrilha Sentado (Máquina)': 'Panturrilha sentada',
+    'Extensão de Tríceps Acima da Cabeça (Cabo)': 'Tríceps francês na polia', 'Desenvolvimento de Ombros (Halter)': 'Desenvolvimento com halteres',
+    'Rosca Direta (Cabo)': 'Rosca na polia', 'Rosca Direta (Halter)': 'Rosca simultânea com halteres', 'Rosca Direta (Barra)': 'Rosca direta',
+  };
+  for (const [theirs, ours] of Object.entries(want)) assert.equal(knownName(theirs), ours, theirs);
+});
+
 test('importar: usa o nosso nome ou o escolhido, marca recordes e pula o que já veio', () => {
   const read = readHevy(file(
     line('B', ...B, 'Bench Press (Barbell)', { kg: '70', reps: '5' }),

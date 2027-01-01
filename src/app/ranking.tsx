@@ -19,7 +19,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { DEMO_ME, useDemo } from '@/profile/demo';
 import { useMe } from '@/profile/me';
 import type { Ranked } from '@/profile/rank';
-import { useRanking, type Circle } from '@/profile/ranking';
+import { useRanking, useRankMember, type Circle } from '@/profile/ranking';
 import { fonts, STAGGER, themed, useTheme } from '@/theme';
 
 const TABS = ['Geral', 'Seguindo'] as const;
@@ -52,19 +52,27 @@ function Line({ place, person, url, mine, order = 0 }: { place: number | null; p
 }
 
 /** Uma das abas: o pódio e, embaixo, os outros. As duas ficam prontas, para aparecerem inteiras enquanto o dedo desliza. */
-function Page({ circle, width, active }: { circle: Circle; width: number; active: boolean }) {
+function Page({ circle, width, active, member }: { circle: Circle; width: number; active: boolean; member: ReturnType<typeof useRankMember> }) {
   const { colors } = useTheme();
   const styles = useStyles();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const demo = useDemo();
   const me = useMe(user?.uid);
-  const { list, closed, mine, joined, place, leave, again } = useRanking(user?.uid, circle);
+  const { joined, join, leave } = member;
+  const { list, closed, mine, place, again } = useRanking(user?.uid, circle);
   const [leaving, setLeaving] = useState(false);
+  const [entering, setEntering] = useState(false);
 
   const id = demo ? DEMO_ME : (user?.uid ?? '');
   const people = list.status === 'ready' ? list.value : [];
   const listed = people.some((p) => p.id === id);
+  const enter = () => {
+    setEntering(true);
+    join()
+      .then(() => notify(mine?.days ? 'Você entrou no Ranking' : 'Você entrou. Treine para aparecer'), () => notify('Não deu para entrar agora. Tente de novo', { bad: true }))
+      .finally(() => setEntering(false));
+  };
   const quit = () => {
     setLeaving(false);
     leave().then(again, () => notify('Não deu para sair agora. Tente de novo', { bad: true }));
@@ -73,6 +81,12 @@ function Page({ circle, width, active }: { circle: Circle; width: number; active
   return (
     <View style={{ width }} aria-hidden={!active} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}>
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: insets.bottom + 28 }]} showsVerticalScrollIndicator={false}>
+        {joined === false && list.status !== 'loading' && (
+          <View style={styles.enter}>
+            <Cta label="Entrar no Ranking" busy={entering} onPress={enter} />
+            <Text style={styles.sees}>{mine?.private ? 'Seus seguidores veem' : 'Todo mundo do app vê'} seu nome, sua foto e seus dias seguidos.</Text>
+          </View>
+        )}
         {list.status === 'loading' && <ActivityIndicator style={styles.wait} color={colors.action} />}
         {list.status === 'error' && (
           <View style={styles.message}>
@@ -100,7 +114,7 @@ function Page({ circle, width, active }: { circle: Circle; width: number; active
             <Line place={demo ? 312 : place} person={{ id, name: mine.name, days: mine.days }} url={me.url} mine order={6} />
           </View>
         )}
-        {joined && !demo && <TextButton label="Sair do Ranking" onPress={() => setLeaving(true)} />}
+        {joined && <TextButton label="Sair do Ranking" onPress={() => setLeaving(true)} />}
       </ScrollView>
       {leaving && (
         <Dialog title="Sair do Ranking?" text="Sua sequência continua no seu perfil." onClose={() => setLeaving(false)}>
@@ -112,10 +126,12 @@ function Page({ circle, width, active }: { circle: Circle; width: number; active
   );
 }
 
-/** Quem está há mais dias seguidos treinando, em Geral e Seguindo, lado a lado. Todo mundo aparece, menos quem saiu ou desligou isso em Configurações. */
+/** Quem está há mais dias seguidos treinando, em Geral e Seguindo, lado a lado. Só aparece quem tocou em Entrar. */
 export default function Ranking() {
   const { modalities } = useTheme();
   const styles = useStyles();
+  const { user } = useAuth();
+  const member = useRankMember(user?.uid);
   const [circle, setCircle] = useState<Circle>('Geral');
   const pages = usePages(TABS.length, (index) => setCircle(TABS[index]));
 
@@ -144,7 +160,7 @@ export default function Ranking() {
       <GestureDetector gesture={pages.gesture} touchAction="pan-y">
         <Animated.View style={[styles.pages, { width: pages.width * TABS.length }, pages.slide]}>
           {TABS.map((tab) => (
-            <Page key={tab} circle={tab} width={pages.width} active={tab === circle} />
+            <Page key={tab} circle={tab} width={pages.width} active={tab === circle} member={member} />
           ))}
         </Animated.View>
       </GestureDetector>
@@ -162,6 +178,8 @@ const useStyles = themed(({ colors }) => ({
   wait: { marginTop: 120 },
   message: { alignItems: 'center', gap: 12, paddingVertical: 96 },
   empty: { fontFamily: fonts.titleMedium, fontSize: 18, lineHeight: 24, textAlign: 'center', color: colors.text },
+  enter: { gap: 8, marginBottom: 16 },
+  sees: { fontFamily: fonts.body, fontSize: 13.5, lineHeight: 19, textAlign: 'center', color: colors.textSecondary },
   list: { marginTop: 14 },
   line: { height: 60, flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, borderRadius: 18 },
   mine: { backgroundColor: `${colors.action}1f` },

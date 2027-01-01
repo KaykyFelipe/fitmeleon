@@ -2,10 +2,8 @@ import {
   collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, limit, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, where, writeBatch,
   type DocumentData,
 } from 'firebase/firestore';
-import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { notify } from '@/components/toast';
 import { NOBODY, useAuthor } from '@/feed/author';
 import { useBlocks } from '@/feed/data';
 import { firebase } from '@/lib/firebase';
@@ -66,8 +64,11 @@ function usePublished(uid: string | undefined, turn = 0): DocumentData | null | 
 
 const answers = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'onboarding');
 
-/** `hidden`: se a pessoa saiu do Ranking; `null` para quem nunca entrou nem saiu. Mora nas respostas privadas dela, e vale em qualquer celular. */
-type Choice = { hidden: boolean | null; named: boolean };
+/**
+ * `joined`: se ela tocou em Entrar. Mora nas respostas privadas dela (`rankingJoined`), e vale em qualquer celular. Antes todo mundo entrava sozinho,
+ * com `rankingHidden`: esse campo só continua sendo escrito para as versões antigas do app.
+ */
+type Choice = { joined: boolean; named: boolean };
 
 /** `undefined` enquanto o servidor não confirma: a cópia do aparelho pode não saber que ela saiu em outro celular. */
 function useChoice(uid: string | undefined): Choice | undefined {
@@ -79,9 +80,10 @@ function useChoice(uid: string | undefined): Choice | undefined {
       answers(uid),
       { includeMetadataChanges: true },
       (snap) => {
-        const hidden = snap.data()?.rankingHidden;
-        if (snap.metadata.fromCache && hidden !== true) return;
-        setState({ uid, choice: { hidden: typeof hidden === 'boolean' ? hidden : null, named: text(snap.data()?.name).trim() !== '' } });
+        // O que ela acabou de tocar já vale; o resto espera o servidor.
+        if (snap.metadata.fromCache && !snap.metadata.hasPendingWrites) return;
+        const joined = snap.data()?.rankingJoined === true;
+        setState({ uid, choice: { joined, named: text(snap.data()?.name).trim() !== '' } });
       },
       () => {},
     );
@@ -102,7 +104,7 @@ export function silenceRanking(uid: string): () => void {
 /** Sai do Ranking: a escolha e o que estava publicado mudam juntos. */
 async function leaveRanking(uid: string) {
   const batch = writeBatch(firebase().db);
-  batch.set(answers(uid), { rankingHidden: true }, { merge: true });
+  batch.set(answers(uid), { rankingJoined: false, rankingHidden: true }, { merge: true });
   batch.delete(mineDoc(uid));
   gone.add(uid);
   await withTimeout(batch.commit()).catch((e) => {
@@ -115,22 +117,25 @@ async function leaveRanking(uid: string) {
 export function useRankMember(uid: string | undefined) {
   const demo = useDemo();
   const choice = useChoice(uid);
+  const [sample, setSample] = useState(true);
   return {
     /** `undefined` enquanto carrega. */
-    joined: demo ? true : choice && choice.hidden !== true,
+    joined: demo ? sample : choice?.joined,
     // Quem publica é `useRankSync`, que está sempre ligado.
     join: async () => {
-      if (!uid || demo) return;
+      if (demo) return setSample(true);
+      if (!uid) return;
       gone.delete(uid);
-      await withTimeout(setDoc(answers(uid), { rankingHidden: false }, { merge: true }));
+      await withTimeout(setDoc(answers(uid), { rankingJoined: true, rankingHidden: false }, { merge: true }));
     },
     leave: async () => {
-      if (uid && !demo) await leaveRanking(uid);
+      if (demo) return setSample(false);
+      if (uid) await leaveRanking(uid);
     },
   };
 }
 
-/** Todo mundo com uma sequência entra no Ranking, menos quem saiu. Cada treino, troca de nome ou de privacidade atualiza o que os outros veem. */
+/** Só publica quem tocou em Entrar. Quem tinha entrado sozinho, em uma versão antiga, sai. Cada treino, troca de nome ou de privacidade atualiza o que os outros veem. */
 export function useRankSync(uid: string | undefined) {
   const demo = useDemo();
   const mine = useMine(uid);
@@ -139,7 +144,7 @@ export function useRankSync(uid: string | undefined) {
   const sent = useRef('');
   useEffect(() => {
     if (!uid || demo || !mine || !choice || shown === undefined) return;
-    if (choice.hidden) {
+    if (!choice.joined) {
       sent.current = '';
       if (shown) void deleteDoc(mineDoc(uid)).catch(() => {});
       return;
@@ -160,14 +165,7 @@ export function useRankSync(uid: string | undefined) {
     const key = JSON.stringify([uid, mine]);
     if (sent.current === key) return;
     sent.current = key;
-    void publish(uid, mine)
-      ?.then(() => {
-        // Na primeira vez, ela fica sabendo que apareceu e onde desligar.
-        if (choice.hidden !== null || gone.has(uid)) return;
-        notify('Você está no Ranking', { action: { label: 'Mudar', onPress: () => router.push('/configuracoes') } });
-        return setDoc(answers(uid), { rankingHidden: false }, { merge: true });
-      })
-      .catch(() => {});
+    void publish(uid, mine)?.catch(() => {});
   }, [choice, demo, mine, shown, uid]);
 }
 
@@ -202,12 +200,9 @@ export type Board = {
   /** O erro é do Firebase, que ainda não tem as regras ou os índices do Ranking. Tentar de novo não resolve. */
   closed: boolean;
   /** A sequência da própria pessoa, mesmo sem ter entrado. */
-  mine: { name: string; days: number } | null;
-  /** `undefined` enquanto não se sabe. */
-  joined: boolean | undefined;
+  mine: { name: string; private: boolean; days: number } | null;
   /** A posição de quem não coube na lista. */
   place: number | null;
-  leave: () => Promise<void>;
   again: () => void;
 };
 
@@ -262,12 +257,8 @@ export function useRanking(uid: string | undefined, circle: Circle): Board {
   return {
     list,
     closed,
-    mine: mine && { name: mine.name, days: rank?.days ?? 0 },
-    joined: demo ? true : shown === undefined ? undefined : shown !== null,
+    mine: mine && { name: mine.name, private: mine.private, days: rank?.days ?? 0 },
     place: far && far.key === key ? far.place : null,
-    leave: async () => {
-      if (uid) await leaveRanking(uid);
-    },
     again,
   };
 }

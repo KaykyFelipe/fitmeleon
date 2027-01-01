@@ -30,7 +30,7 @@ export const useHomeHeaderHeight = (): number => useSafeAreaInsets().top + TOP_G
 type Props = { me: { name: string; url: string | null }; active: HomeTab; onChange: (tab: HomeTab) => void; /** Onde as páginas estão, para a barrinha andar junto. */ position: SharedValue<number>; hidden: boolean; hasNotifications?: boolean };
 
 /**
- * Topo do Início, por cima do feed: a foto da pessoa, que abre o menu, à esquerda, logo nas cores do neon no centro, notificações com ponto verde à direita e as abas
+ * Topo do Início, por cima do feed: a foto da pessoa, que abre o menu, à esquerda, logo nas cores do neon no centro, a busca de pessoas e as notificações, com ponto verde, à direita e as abas
  * Para você, Seguindo e Explorar. Recolhido, sobe inteiro e fica só uma faixa lisa atrás do relógio do celular.
  * O ícone de mensagens fica oculto até existir mensagem direta (Proposta da especificação).
  */
@@ -56,6 +56,9 @@ export function HomeHeader({ me, active, onChange, position, hidden, hasNotifica
               </FaceRing>
             </Animated.View>
           </Pressable>
+          <Pressable style={styles.search} onPress={() => router.push('/buscar')} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel="Buscar pessoas">
+            <MaterialCommunityIcons name="magnify" size={25} color={colors.text} />
+          </Pressable>
           <Image source={dark ? NEON : INK} style={styles.logo} contentFit="contain" accessibilityLabel="Fitmeleon" />
           <Pressable style={styles.bell} onPress={() => router.push('/notificacoes')} disabled={hidden} tabIndex={hidden ? -1 : 0} accessibilityRole="button" accessibilityLabel={hasNotifications ? 'Notificações. Há pedidos para seguir você' : 'Notificações'}>
             <MaterialCommunityIcons name="bell-outline" size={24} color={colors.text} />
@@ -80,6 +83,7 @@ const useStyles = themed(({ colors }) => ({
   /** A foto fica na linha da margem, com o toque maior que ela. */
   me: { position: 'absolute', left: -4, width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   bell: { position: 'absolute', right: -8, width: MIN_TOUCH, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
+  search: { position: 'absolute', right: 32, width: MIN_TOUCH - 4, height: MIN_TOUCH, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',
     top: 10,

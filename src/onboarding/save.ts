@@ -49,7 +49,7 @@ export function useSaveOnboarding() {
         clear();
         // Separado das respostas: um @ que outra pessoa pegou no meio do caminho não pode segurar o cadastro.
         if (answers.username)
-          claimUsername(uid, answers.username, firstName(answers.name)).catch(() =>
+          claimUsername(uid, answers.username, firstName(answers.name), answers.privateAccount).catch(() =>
             notify(`Não deu para ficar com @${answers.username}`, { action: { label: 'Escolher', onPress: () => router.push('/editar-perfil') } }),
           );
         // A pessoa já liberou a leitura na tela do celular. Com o consentimento gravado, ela começa.

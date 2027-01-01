@@ -60,6 +60,10 @@ service cloud.firestore {
       return exists(f) && get(f).data.status == 'accepted';
     }
 
+    function hasPrivateAccount(uid) {
+      return exists(doc('users', uid)) && get(doc('users', uid)).data.get('privateAccount', false) == true;
+    }
+
     function canSeePost(post) {
       return signedIn()
         && !blockedEitherWay(request.auth.uid, post.authorId)
@@ -265,16 +269,13 @@ service cloud.firestore {
     // Só entra quem tocou em Entrar, e só com a sequência. Sem servidor, é o app quem escreve o próprio número: a regra segura o
     // formato, a privacidade do perfil e a validade, para ninguém ficar na lista sem treinar.
     match /ranking/{uid} {
-      function isPrivate() {
-        return exists(doc('users', uid)) && get(doc('users', uid)).data.get('privateAccount', false) == true;
-      }
       function validRank(r) {
         return r.keys().hasOnly(['name', 'days', 'record', 'modality', 'private', 'until', 'at'])
           && r.name is string && r.name.size() > 0 && r.name.size() <= 60
           && r.days is int && r.days > 0 && r.days <= 5000
           && r.record is int && r.record >= r.days && r.record <= 5000
           && r.modality in ['run', 'gym', 'crossfit', 'home', 'sport']
-          && r.private == isPrivate()
+          && r.private == hasPrivateAccount(uid)
           && r.until is timestamp && r.until <= request.time + duration.value(3, 'd')
           && r.at == request.time;
       }
@@ -284,7 +285,11 @@ service cloud.firestore {
             && (resource == null || resource.data.private == false || followsAccepted(request.auth.uid, uid)));
       // Pessoas bloqueadas são filtradas no app nas listas.
       allow list: if signedIn() && resource.data.private == false;
-      allow create, update: if isUser(uid) && active() && validRank(request.resource.data);
+      function joined() {
+        let said = /databases/$(database)/documents/users/$(uid)/private/onboarding;
+        return exists(said) && get(said).data.get('rankingJoined', false) == true;
+      }
+      allow create, update: if isUser(uid) && active() && joined() && validRank(request.resource.data);
       // Suspender tira a pessoa do Ranking.
       allow delete: if isUser(uid) || (isOwner() && existsAfter(doc('suspensions', uid)));
     }
@@ -391,15 +396,17 @@ service cloud.firestore {
 
       // Os donos abrem um post pelo endereço, para conferir uma denúncia. A lista, não.
       allow get: if canSeePost(resource.data) || isOwner();
-      // Listas (Para você, perfil) só trazem posts públicos ou os da própria pessoa.
-      // Posts "Só seguidores" chegam pela linha do tempo (users/{uid}/feed) e são lidos com get.
+      // As listas trazem os posts públicos, os da própria pessoa ou, com `authorId` na busca, os de quem ela segue e a aceitou.
       // Pessoas bloqueadas são filtradas no app nas listas.
       allow list: if signedIn()
-        && (resource.data.authorId == request.auth.uid || (resource.data.visibility == 'public' && active()));
+        && (resource.data.authorId == request.auth.uid
+          || (active() && (resource.data.visibility == 'public' || followsAccepted(request.auth.uid, resource.data.authorId))));
       allow create: if active()
         && request.resource.data.keys().hasOnly(['authorId', 'author', 'type', 'text', 'place', 'visibility', 'attachment', 'media',
           'likeCount', 'commentCount', 'lastComment', 'createdAt'])
         && request.resource.data.authorId == request.auth.uid
+        // Conta privada posta só para quem ela aceitou.
+        && (request.resource.data.visibility == 'followers' || !hasPrivateAccount(request.auth.uid))
         && request.resource.data.author.keys().hasOnly(['name'])
         && request.resource.data.author.name is string
         && request.resource.data.author.name.size() > 0
@@ -412,6 +419,7 @@ service cloud.firestore {
       allow update: if signedIn()
         && ((isUser(resource.data.authorId) && active()
               && changedOnly(['text', 'place', 'visibility', 'media'])
+              && (request.resource.data.visibility != 'public' || resource.data.visibility == 'public' || !hasPrivateAccount(request.auth.uid))
               && validContent(request.resource.data))
             || ((canSeePost(resource.data) || removes('likeCount') || removes('commentCount')) && (countsLike() || countsComment())));
       allow delete: if isUser(resource.data.authorId);
@@ -568,10 +576,12 @@ service cloud.firestore {
         ? exists(doc('owners', uid))
         : (exists(sub) && get(sub).data.plan == plan && (get(sub).data.until == null || get(sub).data.until > request.time));
     }
-    // Os pedidos à IA não pedem outra autorização: vale o aceite da Política, a partir da versão que fala da dieta e da foto.
-    function readPolicy(uid, id) {
+    // Nada vai para a IA sem a autorização própria dela, que a pessoa dá antes do primeiro envio e pode retirar.
+    // O aceite da Política de 01/01/2027 é o que as versões antigas do app mandam: naquele texto, ele ainda valia por ela.
+    function allowsAi(uid, id) {
       let record = /databases/$(database)/documents/users/$(uid)/consents/$(id);
-      return exists(record) && get(record).data.purpose == 'privacidade' && get(record).data.withdrawnAt == null && get(record).data.textVersion >= '2027-01-01';
+      return exists(record) && get(record).data.withdrawnAt == null
+        && (get(record).data.purpose == 'ia' || (get(record).data.purpose == 'privacidade' && get(record).data.textVersion == '2027-01-01'));
     }
     match /plates/{uid} {
       allow get: if isUser(uid) || isBridge();
@@ -580,7 +590,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['id', 'image', 'plan', 'consent', 'at'])
         && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
         && request.resource.data.image is bytes && request.resource.data.image.size() > 0 && request.resource.data.image.size() <= 700000
-        && request.resource.data.consent is string && readPolicy(uid, request.resource.data.consent)
+        && request.resource.data.consent is string && allowsAi(uid, request.resource.data.consent)
         && hasPlan(uid, request.resource.data.plan)
         && request.resource.data.at == request.time;
       allow delete: if isUser(uid) || isBridge();
@@ -618,7 +628,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['id', 'order', 'plan', 'consent', 'at'])
         && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
         && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 12000
-        && request.resource.data.consent is string && readPolicy(uid, request.resource.data.consent)
+        && request.resource.data.consent is string && allowsAi(uid, request.resource.data.consent)
         && hasPlan(uid, request.resource.data.plan)
         && request.resource.data.at == request.time;
       allow delete: if isUser(uid) || isBridge();

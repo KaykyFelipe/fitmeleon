@@ -8,6 +8,7 @@ import { Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-nati
 import Animated, { cancelAnimation, Easing, FadeIn, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAiGate } from '@/components/diet/ai-gate';
 import { FoodSheet } from '@/components/diet/food-sheet';
 import { OwnFoodSheet } from '@/components/diet/own-food-sheet';
 import { PlateSheet } from '@/components/diet/plate-sheet';
@@ -45,6 +46,7 @@ export default function EscanearScreen() {
   const { color } = modalities.meal;
   const eater = useEater(uid);
   const avoid = eater.status === 'ready' ? eater.value.avoid : new Set<never>();
+  const ai = useAiGate(uid, color);
   const own = useOwnFoods(uid);
   const allowance = useAllowance(uid);
   const [permission, request] = useCameraPermissions();
@@ -190,7 +192,7 @@ export default function EscanearScreen() {
 
       {asking && (
         <Animated.View entering={reduce ? undefined : FadeIn.duration(TIME.fade)} style={[styles.ask, { paddingBottom: Math.max(insets.bottom, 16) + 10 }]}>
-          <Pressable style={({ pressed }) => [styles.may, pressed && styles.off]} onPress={allow} accessibilityRole="button" accessibilityLabel="Pode analisar">
+          <Pressable style={({ pressed }) => [styles.may, pressed && styles.off]} onPress={() => ai.run(allow)} accessibilityRole="button" accessibilityLabel="Pode analisar">
             <LeonMini size={50} mood="pedindo" cues={PLEASE} />
             <Text style={[styles.mayText, { color }]} maxFontSizeMultiplier={1.2}>
               Pode analisar?
@@ -270,6 +272,7 @@ export default function EscanearScreen() {
           }}
         />
       )}
+      {ai.dialog}
       {invite && <PlanSheet first="plus" onClose={() => setInvite(false)} />}
     </View>
   );

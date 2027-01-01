@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 import {
   ageOn, answersToSave, canContinue, durationIndex, DURATIONS, durationText, EMPTY_ANSWERS, formatHeight, formatWeight, isFullName, minHealthyKg, nextStep, paceRange, previousStep, progress,
-  projection, restore, targetRange, toggle, visibleSteps, type Answers,
+  projection, restore, targetRange, toggle, visibleSteps, weightPlace, type Answers,
 } from './flow.ts';
 
 const today = new Date(2026, 11, 22);
@@ -17,10 +17,11 @@ test('nome precisa de sobrenome', () => {
   assert.equal(isFullName(' Marina Alves '), true);
 });
 
-test('18 anos conta a partir do dia do aniversário', () => {
-  assert.equal(ageOn({ day: 22, month: 12, year: 2008 }, today), 18);
-  assert.equal(ageOn({ day: 23, month: 12, year: 2008 }, today), 17);
-  assert.equal(canContinue('aniversario', answers({ birth: { day: 23, month: 12, year: 2008 } }), today), false);
+test('16 anos conta a partir do dia do aniversário', () => {
+  assert.equal(ageOn({ day: 22, month: 12, year: 2010 }, today), 16);
+  assert.equal(ageOn({ day: 23, month: 12, year: 2010 }, today), 15);
+  assert.equal(canContinue('aniversario', answers({ birth: { day: 22, month: 12, year: 2010 } }), today), true);
+  assert.equal(canContinue('aniversario', answers({ birth: { day: 23, month: 12, year: 2010 } }), today), false);
 });
 
 test('as perguntas do corpo vêm direto, e só somem para quem prefere não informar', () => {
@@ -56,10 +57,30 @@ test('a meta nunca fica abaixo do peso saudável', () => {
   assert.equal(targetRange({ goal: 'recomposicao', heightCm: 170, weightKg: 55 })?.min, 53.5);
 });
 
-test('ritmo de perda tem teto de 1% do peso e de 1 kg', () => {
-  assert.equal(paceRange({ weightKg: 60, targetKg: 55 }).max, 0.6);
-  assert.equal(paceRange({ weightKg: 140, targetKg: 100 }).max, 1);
-  assert.equal(paceRange({ weightKg: 60, targetKg: 65 }).max, 0.5);
+test('ritmo de perda tem teto de 1% do peso e de 1 kg, ou de meio quilo com menos de 18 anos', () => {
+  assert.equal(paceRange({ weightKg: 60, targetKg: 55 }, 18).max, 0.6);
+  assert.equal(paceRange({ weightKg: 140, targetKg: 100 }, 30).max, 1);
+  assert.equal(paceRange({ weightKg: 140, targetKg: 100 }, 17).max, 0.5);
+  assert.equal(paceRange({ weightKg: 60, targetKg: 65 }, 17).max, 0.5);
+});
+
+test('antes de emagrecer: acima da faixa saudável, nela ou com o peso já baixo', () => {
+  const at = (weightKg: number, more: Partial<Answers> = {}) => weightPlace(answers({ heightCm: 170, weightKg, sex: 'masculino', ...more }), today);
+  // IMC 25 em 1,70 m são 72,25 kg; a menor meta segura é 53,5 kg.
+  assert.deepEqual([at(72.5), at(72), at(54), at(53.5), at(45)], ['acima', 'faixa', 'faixa', 'baixo', 'baixo']);
+  // Aos 16 anos o limite de cima é menor: 23,5 (menino) e 24,1 (menina).
+  const birth = { day: 22, month: 12, year: 2010 };
+  assert.deepEqual([at(68, { birth }), at(67.5, { birth })], ['acima', 'faixa']);
+  assert.deepEqual([at(70, { birth, sex: 'feminino' }), at(69, { birth, sex: 'feminino' })], ['acima', 'faixa']);
+  assert.equal(at(69, { birth, sex: 'nao_dizer' }), 'faixa');
+  // No dia dos 18, vale o de adulto.
+  assert.equal(at(72, { birth: { day: 22, month: 12, year: 2008 } }), 'faixa');
+});
+
+test('a conta nasce privada, e a pergunta vale para todo mundo', () => {
+  assert.equal(EMPTY_ANSWERS.privateAccount, true);
+  assert.equal(restore({ name: 'Ana' }).privateAccount, true);
+  assert.ok(visibleSteps(EMPTY_ANSWERS).includes('privacidade'));
 });
 
 test('projeção em semanas e data', () => {
@@ -76,7 +97,7 @@ test('só corrida pula a tela de músculos', () => {
 });
 
 test('voltar pula os capítulos', () => {
-  assert.equal(previousStep('objetivo', EMPTY_ANSWERS), 'comunidade');
+  assert.equal(previousStep('objetivo', EMPTY_ANSWERS), 'privacidade');
   assert.equal(previousStep('nome', EMPTY_ANSWERS), null);
 });
 

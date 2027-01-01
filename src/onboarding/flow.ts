@@ -17,6 +17,8 @@ export type Answers = {
   /** O @, sem o @. */
   username: string;
   birth: BirthDate;
+  /** Só quem a pessoa aceita vê o perfil e os posts. Já vem ligado. */
+  privateAccount: boolean;
   sex: Sex | null;
   source: string | null;
   goal: Goal | null;
@@ -55,6 +57,7 @@ export const EMPTY_ANSWERS: Answers = {
   name: '',
   username: '',
   birth: { day: 15, month: 6, year: 2000 },
+  privateAccount: true,
   sex: null,
   source: null,
   goal: null,
@@ -82,7 +85,7 @@ export const EMPTY_ANSWERS: Answers = {
 };
 
 const ALL_STEPS = [
-  'cap-comeco', 'nome', 'usuario', 'aniversario', 'sexo', 'origem', 'sequencia', 'comunidade',
+  'cap-comeco', 'nome', 'usuario', 'aniversario', 'sexo', 'origem', 'sequencia', 'comunidade', 'privacidade',
   'cap-objetivo', 'objetivo', 'biotipo', 'altura', 'peso', 'meta', 'ritmo', 'projecao',
   'cap-treino', 'modalidades', 'experiencia', 'musculos', 'rotina', 'local', 'dia-a-dia',
   'cap-prato', 'refeicoes', 'alimentacao',
@@ -144,7 +147,10 @@ export function ageOn(birth: BirthDate, today: Date): number {
   return today.getFullYear() - birth.year - (hadBirthday ? 0 : 1);
 }
 
-export const MIN_AGE = 18;
+/** Como nos Termos de Uso. */
+export const MIN_AGE = 16;
+/** Até aqui valem a faixa de peso e a conta do repouso de adolescente. */
+export const ADULT_AGE = 18;
 
 // ---------- Tempo de treino ----------
 
@@ -172,6 +178,29 @@ export const minHealthyKg = (heightCm: number) => Math.ceil(HEALTHY_BMI_MIN * (h
 
 export type Range = { min: number; max: number };
 
+/**
+ * Onde a faixa saudável acaba. Adulto: IMC 25. Com 16 e 17 anos, o limite da OMS (IMC por idade, +1 desvio-padrão), de meio em meio ano, dos 16 aos 18:
+ * https://www.who.int/tools/growth-reference-data-for-5to19-years/indicators/bmi-for-age
+ */
+const ADULT_BMI_MAX = 25;
+const TEEN_BMI_MAX = { masculino: [23.5, 23.9, 24.3, 24.6, ADULT_BMI_MAX], feminino: [24.1, 24.3, 24.5, 24.6, ADULT_BMI_MAX] };
+function healthyBmiMax(sex: Sex | null, birth: BirthDate, today: Date): number {
+  const months = (today.getFullYear() - birth.year) * 12 + today.getMonth() + 1 - birth.month - (today.getDate() < birth.day ? 1 : 0);
+  if (months >= ADULT_AGE * 12) return ADULT_BMI_MAX;
+  const at = Math.max(0, (months - MIN_AGE * 12) / 6);
+  const on = (line: number[]) => line[Math.floor(at)]! + (line[Math.floor(at) + 1]! - line[Math.floor(at)]!) * (at % 1);
+  if (sex === 'masculino' || sex === 'feminino') return on(TEEN_BMI_MAX[sex]);
+  // Sem saber o sexo, vale o limite mais alto: o app prefere perguntar a mais.
+  return Math.max(on(TEEN_BMI_MAX.masculino), on(TEEN_BMI_MAX.feminino));
+}
+
+/** Antes de emagrecer: o peso passa da faixa saudável, já está nela, ou é baixo a ponto de não haver meta segura? */
+export type WeightPlace = 'acima' | 'faixa' | 'baixo';
+export function weightPlace(a: Pick<Answers, 'sex' | 'birth' | 'heightCm' | 'weightKg'>, today: Date): WeightPlace {
+  if (a.weightKg / (a.heightCm / 100) ** 2 >= healthyBmiMax(a.sex, a.birth, today)) return 'acima';
+  return targetRange({ goal: 'perder', heightCm: a.heightCm, weightKg: a.weightKg }) ? 'faixa' : 'baixo';
+}
+
 /** Metas possíveis para o objetivo. null = o objetivo não tem meta de peso ou não há meta segura. */
 export function targetRange(a: Pick<Answers, 'goal' | 'heightCm' | 'weightKg'>): Range | null {
   const floor = minHealthyKg(a.heightCm);
@@ -186,11 +215,14 @@ export function targetRange(a: Pick<Answers, 'goal' | 'heightCm' | 'weightKg'>):
   return null;
 }
 
-/** Ritmo por semana: perda de até 1% do peso (no máximo 1 kg); ganho de até 0,5 kg. */
-export function paceRange(a: Pick<Answers, 'weightKg' | 'targetKg'>): Range {
+/** Perda por semana, no máximo. Com menos de 18 anos, metade. */
+export const maxLossKg = (age: number) => (age < ADULT_AGE ? 0.5 : 1);
+
+/** Ritmo por semana: perda de até 1% do peso, sem passar de `maxLossKg`; ganho de até 0,5 kg. */
+export function paceRange(a: Pick<Answers, 'weightKg' | 'targetKg'>, age: number): Range {
   const losing = (a.targetKg ?? a.weightKg) < a.weightKg;
   if (!losing) return { min: 0.1, max: 0.5 };
-  return { min: 0.2, max: Math.min(1, Math.floor(a.weightKg * 0.01 * 10) / 10) };
+  return { min: 0.2, max: Math.min(maxLossKg(age), Math.floor(a.weightKg * 0.01 * 10) / 10) };
 }
 
 export const clamp = (n: number, { min, max }: Range) => Math.min(max, Math.max(min, n));

@@ -1,5 +1,6 @@
 /** O que a IA viu na foto do prato, pronto para a tela. Lógica pura, com testes em plate.test.ts. */
-import { allowed, foodOf, snap, valuesFor, type Avoid, type Food, type Item } from './foods.ts';
+import { allowed, foodOf, snap, valuesFor, type Avoid, type Food, type Item, type Tag } from './foods.ts';
+import { FOODS } from './food-list.ts';
 
 /** Um alimento da foto: quanto parece ter e de quanto a quanto pode ser. */
 export type Seen = { item: Item; low: number; high: number };
@@ -27,6 +28,19 @@ const made = (id: unknown, weight: number): Item | null => {
   const near = snap(food, weight);
   return { food: food.id, ...(Math.abs(near.grams - weight) <= weight * 0.04 ? near : { grams: Math.round(weight), unit: null }) };
 };
+/** O mesmo peso, em outro alimento: a IA acertou a quantidade e errou o nome. */
+export const sameWeight = (item: Item, to: Food): Item => made(to.id, item.grams) ?? item;
+const KIND: Tag[] = ['carne', 'porco', 'frango', 'peixe'];
+/** Com o que a IA pode ter confundido: carne com carne, e o resto com o que é do mesmo grupo. Os comuns primeiro, e nada que já esteja no prato. */
+export function lookalikes(item: Item, plate: Item[]): Food[] {
+  const food = foodOf(item.food);
+  if (!food) return [];
+  const meat = (f: Food) => f.has?.some((t) => KIND.includes(t)) === true;
+  const same = (f: Food) => KIND.some((t) => food.has?.includes(t) && f.has?.includes(t));
+  const near = FOODS.filter((f) => f.group === food.group && meat(f) === meat(food) && !plate.some((p) => p.food === f.id)).sort((a, b) => Number(b.common ?? false) - Number(a.common ?? false));
+  // Primeiro a mesma carne em outro corte; depois as outras, porque porco e boi também se confundem.
+  return [...near.filter(same).slice(0, 10), ...near.filter((f) => !same(f)).slice(0, 8)];
+}
 const rows = (v: unknown) => (Array.isArray(v) ? (v as Record<string, unknown>[]) : []);
 
 /** O que veio do banco. Alimento que esta versão do app não conhece fica de fora. */

@@ -63,10 +63,10 @@ export function BirthSheet({ value, onChange, onClose }: { value: BirthDate | nu
   const [today] = useState(() => new Date());
   const [birth, setBirth] = useState<BirthDate>(value ?? { day: 15, month: 6, year: 2000 });
   const oldest = today.getFullYear() - 100;
-  // Ninguém com menos de 18 usa o app: a roda acaba no ano em que dá.
+  // Ninguém com menos de 16 usa o app: a roda acaba no ano em que dá.
   const years = Array.from({ length: 100 - MIN_AGE + 1 }, (_, i) => String(oldest + i));
   const days = daysInMonth(birth.month, birth.year);
-  const adult = ageOn(birth, today) >= MIN_AGE;
+  const enough = ageOn(birth, today) >= MIN_AGE;
   // 31 de janeiro para fevereiro: o dia cai para o último do mês.
   const change = (patch: Partial<BirthDate>) =>
     setBirth((b) => {
@@ -87,9 +87,9 @@ export function BirthSheet({ value, onChange, onClose }: { value: BirthDate | nu
             <Wheel labels={years} start={Math.min(years.length - 1, Math.max(0, birth.year - oldest))} onChange={(i) => change({ year: oldest + i })} color={colors.action} accessibilityLabel="Ano" />
           </View>
         </View>
-        {!adult && <Text style={styles.error}>O Fitmeleon é para maiores de 18 anos.</Text>}
+        {!enough && <Text style={styles.error}>O Fitmeleon é para quem tem 16 anos ou mais.</Text>}
         <Cta
-          label="Pronto" disabled={!adult}
+          label="Pronto" disabled={!enough}
           onPress={() => {
             onChange(birth);
             onClose();

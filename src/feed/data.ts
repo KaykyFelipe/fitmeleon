@@ -15,6 +15,7 @@ import { toSport } from '@/workouts/more-sports';
 import { toKind } from '@/workouts/run-kinds';
 import { withTimeout } from '@/workouts/save';
 import { demo, useDemoFeed } from './demo';
+import { useFollows } from './follows';
 import { knowLikes, type Liked } from './likes';
 import { deleteMedia, uploadMedia, type LocalMedia } from './photos';
 import { DAY_MS, FEED_DAYS, safeRoute, type Attachment, type Clip, type Comment, type Photo, type Post } from './post';
@@ -130,11 +131,42 @@ export function useBlocks(uid: string | undefined): { hidden: Set<string>; mine:
   }, [mine, others, suspended, uid]);
 }
 
+/** Cada pessoa seguida é uma escuta no banco: sem servidor, é o app que junta os posts "Só seguidores". */
+const MAX_FOLLOWED = 60;
+const MAX_EACH = 10;
+
+/** Os posts "Só seguidores" de quem aceitou a pessoa. Cada um chega quando chegar: o resto do feed não espera por eles. */
+function useFollowedPosts(uid: string | undefined, turn: number): Post[] {
+  const sample = useDemo();
+  const follows = useFollows(uid);
+  const accepted = follows ? [...follows].flatMap(([id, status]) => (status === 'accepted' ? [id] : [])).slice(0, MAX_FOLLOWED).join(' ') : '';
+  const [found, setFound] = useState<{ uid: string; by: Record<string, Post[]> } | null>(null);
+  useEffect(() => {
+    if (sample || !uid || !accepted) return;
+    const since = Timestamp.fromMillis(Date.now() - FEED_DAYS * DAY_MS);
+    const put = (id: string, value: Post[]) => setFound((f) => ({ uid, by: { ...(f?.uid === uid ? f.by : {}), [id]: value } }));
+    const stops = accepted.split(' ').map((id) => {
+      const ready = withLikes(uid);
+      return onSnapshot(
+        query(posts(), where('authorId', '==', id), where('visibility', '==', 'followers'), where('createdAt', '>=', since), orderBy('createdAt', 'desc'), limit(MAX_EACH)),
+        (snap) => {
+          const value = snap.docs.map(toPost).filter((p) => p !== null);
+          ready(value.map(likedPost), () => put(id, value));
+        },
+        // Deixou de ser aceita, ou o banco ainda não tem a regra: os posts dessa pessoa saem da tela.
+        () => put(id, []),
+      );
+    });
+    return () => stops.forEach((stop) => stop());
+  }, [accepted, sample, turn, uid]);
+  return useMemo(() => (found?.uid === uid && accepted ? accepted.split(' ').flatMap((id) => found?.by[id] ?? []) : []), [accepted, found, uid]);
+}
+
 /** Sem resposta do servidor até aqui, a busca conta como falha. */
 const REFRESH_MS = 10_000;
 
 /**
- * Para você: os posts públicos da última semana e os da própria pessoa, do mais novo ao mais antigo.
+ * Para você: os posts públicos da última semana, os de quem a pessoa segue e os dela, do mais novo ao mais antigo.
  * O segundo item busca tudo de novo no servidor, com a lista de antes na tela. Responde falso se ele não respondeu.
  */
 export function useFeed(uid: string | undefined): [Remote<Post[]>, () => Promise<boolean>] {
@@ -144,6 +176,7 @@ export function useFeed(uid: string | undefined): [Remote<Post[]>, () => Promise
   const [everyone, setEveryone] = useState<Loaded<Post[]> | null>(null);
   const [mine, setMine] = useState<Loaded<Post[]> | null>(null);
   const [turn, setTurn] = useState(0);
+  const followed = useFollowedPosts(uid, turn);
   const waiting = useRef<((ok: boolean) => void) | null>(null);
   const local = sample || !uid;
   const refresh = useCallback(
@@ -208,7 +241,7 @@ export function useFeed(uid: string | undefined): [Remote<Post[]>, () => Promise
   const [all, own] = [remote(everyone, uid), remote(mine, uid)];
   if (all.status !== 'ready') return [own.status === 'ready' && own.value.length > 0 ? own : all, refresh];
   if (own.status === 'loading' || !blocked.ready) return [{ status: 'loading' }, refresh];
-  const found = new Map([...all.value, ...(own.status === 'ready' ? own.value : [])].map((p) => [p.id, p]));
+  const found = new Map([...all.value, ...followed, ...(own.status === 'ready' ? own.value : [])].map((p) => [p.id, p]));
   return [{ status: 'ready', value: [...found.values()].filter((p) => !blocked.hidden.has(p.authorId)).sort((a, b) => b.at.getTime() - a.at.getTime()) }, refresh];
 }
 

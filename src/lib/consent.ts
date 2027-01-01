@@ -13,14 +13,11 @@ import { firebase } from './firebase';
  */
 export type TermsStatus = 'loading' | 'pending' | 'accepted' | 'unavailable';
 
-/** O consentimento de saúde não entra aqui: ele é pedido separado, ao conectar a saúde. */
-const PURPOSES = ['termos', 'privacidade', 'maior_de_18'] as const;
+/** Os de saúde e de inteligência artificial não entram aqui: cada um é pedido à parte, na hora de usar. */
+const PURPOSES = ['termos', 'privacidade', 'idade_minima'] as const;
 
 const recordOf = (purpose: (typeof PURPOSES)[number]) => `${purpose}_${LEGAL_VERSION}`;
 const consentDoc = (uid: string, purpose: (typeof PURPOSES)[number]) => doc(firebase().db, 'users', uid, 'consents', recordOf(purpose));
-/** O registro do aceite da Política de hoje. Os pedidos à IA vão com ele, e a regra do banco confere a versão. */
-export const POLICY_RECORD = recordOf('privacidade');
-
 /** Quem já aceitou esta versão neste aparelho. Com isso, o app abre na hora e também sem internet, em vez de pedir o aceite de novo. */
 const KEY = 'fitmeleon.aceite';
 const mark = (uid: string) => `${uid} ${LEGAL_VERSION}`;
@@ -85,19 +82,17 @@ export function watchTerms(uid: string, onChange: (status: TermsStatus, newcomer
 export async function acceptTerms(uid: string) {
   const batch = writeBatch(firebase().db);
   for (const purpose of PURPOSES) {
-    batch.set(consentDoc(uid, purpose), {
-      purpose,
-      textVersion: LEGAL_VERSION,
-      grantedAt: serverTimestamp(),
-      withdrawnAt: null,
-    });
+    batch.set(consentDoc(uid, purpose), grantOf(purpose));
   }
   await batch.commit();
 }
 
+/** Um consentimento novo. Retirar é pôr a data em `withdrawnAt`. */
+export const grantOf = (purpose: string) => ({ purpose, textVersion: LEGAL_VERSION, grantedAt: serverTimestamp(), withdrawnAt: null });
+
 /** Como o consentimento de saúde fica registrado: o que a pessoa liberou e de onde vem. Um registro novo a cada mudança. */
 export type HealthGrant = { categories: HealthPart[]; sources: string[] };
-export const healthConsent = (grant: HealthGrant) => ({ purpose: 'saude', textVersion: LEGAL_VERSION, ...grant, grantedAt: serverTimestamp(), withdrawnAt: null });
+export const healthConsent = (grant: HealthGrant) => ({ ...grantOf('saude'), ...grant });
 
 /** `saved` termina quando o banco confirma. Sem internet, ele falha depois de um tempo. */
 export function grantHealth(uid: string, grant: HealthGrant): { id: string; saved: Promise<void> } {

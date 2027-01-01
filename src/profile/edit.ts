@@ -1,4 +1,4 @@
-import { doc, getDoc, getDocFromServer, onSnapshot, runTransaction, serverTimestamp, writeBatch, type DocumentData } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocFromServer, getDocsFromServer, limit, onSnapshot, query, runTransaction, serverTimestamp, where, writeBatch, type DocumentData } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 
 import { firebase } from '@/lib/firebase';
@@ -21,10 +21,25 @@ export type About = Answers & { heightCm: number | null };
 /** Respostas do cadastro que dá para mudar depois. */
 type Answers = { sex: Sex | null; birth: BirthDate | null; goal: Goal | null; level: Level | null; modalities: Modality[] };
 
+const AT_ONCE = 200;
+/** Quem fecha a conta fecha também o que já postou para todos. */
+async function hidePosts(uid: string) {
+  const { db } = firebase();
+  for (;;) {
+    const open = await getDocsFromServer(query(collection(db, 'posts'), where('authorId', '==', uid), where('visibility', '==', 'public'), limit(AT_ONCE)));
+    if (open.empty) return;
+    const batch = writeBatch(db);
+    open.docs.forEach((d) => batch.update(d.ref, { visibility: 'followers' }));
+    await batch.commit();
+  }
+}
+
 /** Perfil e @ entram juntos ou não entram. */
-export function saveProfile(uid: string, edit: ProfileEdit): Promise<void> {
+export async function saveProfile(uid: string, edit: ProfileEdit): Promise<void> {
   const { db } = firebase();
   const me = doc(db, 'users', uid);
+  // Antes do perfil: se falhar aqui, a conta não diz que é privada com um post ainda aberto.
+  if (edit.privateAccount) await withTimeout(getDoc(me).then((saved) => (saved.data()?.privateAccount === true ? undefined : hidePosts(uid))));
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return withTimeout(
     runTransaction(db, async (tx) => {
@@ -54,15 +69,19 @@ export async function saveAbout(uid: string, { heightCm, ...said }: Partial<Abou
   await withTimeout(batch.commit());
 }
 
-/** Guarda o @ escolhido no cadastro. Quem ainda não tem perfil ganha um, com o primeiro nome. */
-export async function claimUsername(uid: string, username: string, first: string) {
+/** Guarda o @ e a privacidade escolhidos no cadastro. Quem ainda não tem perfil ganha um, com o primeiro nome. */
+export async function claimUsername(uid: string, username: string, first: string, privateAccount: boolean) {
   const saved = (await getDocFromServer(doc(firebase().db, 'users', uid))).data();
-  await saveProfile(uid, {
-    username,
+  const edit = {
     name: text(saved?.name) || first,
     bio: text(saved?.bio),
     photoUrl: text(saved?.photoUrl) || null,
-    privateAccount: saved?.privateAccount === true,
+    privateAccount,
+  };
+  await saveProfile(uid, { ...edit, username }).catch(async (e) => {
+    // Sem o @, o perfil nasce do mesmo jeito: a privacidade escolhida não pode se perder.
+    if (e instanceof NameTaken) await saveProfile(uid, { ...edit, username: text(saved?.username) || null });
+    throw e;
   });
 }
 

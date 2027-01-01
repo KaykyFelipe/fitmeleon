@@ -1,4 +1,4 @@
-import { createContext, useContext, type ComponentProps, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, SlideInDown, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -46,7 +46,7 @@ export function Sheet({ visible, over, onClose, ...props }: Props) {
     <Modal visible={visible} transparent animationType="none" onRequestClose={over ? over.onClose : onClose}>
       {/* Uma janela é outra árvore de toques: sem isto, o Android não entende o gesto de puxar. */}
       <GestureHandlerRootView style={styles.fill}>
-        <SheetBody onClose={onClose} {...props} />
+        <SheetBody open={visible} onClose={onClose} {...props} />
         {over?.view}
         <HiddenLogo />
       </GestureHandlerRootView>
@@ -55,7 +55,7 @@ export function Sheet({ visible, over, onClose, ...props }: Props) {
 }
 
 /** A folha sem a janela, para quem já está dentro de um `Modal`: o iPhone não abre uma janela enquanto outra fecha. */
-export function SheetBody({ title, header, right, color, perch = false, onClose, children }: Omit<Props, 'visible' | 'over'>) {
+export function SheetBody({ title, header, right, color, perch = false, open = true, onClose, children }: Omit<Props, 'visible' | 'over'> & { open?: boolean }) {
   const { colors } = useTheme();
   const look = useStyles();
   const insets = useSafeAreaInsets();
@@ -70,12 +70,24 @@ export function SheetBody({ title, header, right, color, perch = false, onClose,
   const closing = useSharedValue(false);
   const native = Gesture.Native();
 
+  /** Quantas vezes a folha desceu até o fim. */
+  const [left, setLeft] = useState(0);
+  const gone = () => {
+    onClose();
+    setLeft((n) => n + 1);
+  };
   const leave = () => {
     if (closing.get()) return;
     closing.set(true);
-    if (reduce) return onClose();
-    down.set(withTiming(tall.get(), { duration: TIME.fade }, () => scheduleOnRN(onClose)));
+    if (reduce) return gone();
+    down.set(withTiming(tall.get(), { duration: TIME.fade }, () => scheduleOnRN(gone)));
   };
+  // Quem abriu pode não fechar: volta um passo ou ainda está gravando. A folha sobe de novo, senão a janela vazia fica por cima e trava o app.
+  useEffect(() => {
+    if (!open || !closing.get()) return;
+    closing.set(false);
+    down.set(withTiming(0, { duration: reduce ? 0 : TIME.swap }));
+  }, [left, open, closing, down, reduce]);
 
   const pull = Gesture.Pan()
     .activeOffsetY([-1000, 6])
@@ -138,6 +150,8 @@ export function SheetBody({ title, header, right, color, perch = false, onClose,
 export function SheetScroll({ children, ...props }: Omit<ComponentProps<typeof Animated.ScrollView>, 'onScroll'>) {
   const inside = useContext(Inside);
   const scrolled = inside?.scrolled;
+  // A lista saiu rolada: a folha não pode continuar achando que ainda há o que rolar.
+  useEffect(() => () => scrolled?.set(0), [scrolled]);
   const onScroll = useAnimatedScrollHandler((e) => {
     scrolled?.set(e.contentOffset.y);
   });

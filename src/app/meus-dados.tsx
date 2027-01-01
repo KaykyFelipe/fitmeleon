@@ -7,8 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable } from '@/components/pressable';
 import { BirthSheet, birthText, ChoiceSheet, HeightSheet, heightText, ModalitiesSheet } from '@/components/profile/about-sheets';
 import { ScreenHeader } from '@/components/profile/screen-header';
+import { LossDialog } from '@/components/profile/loss-dialog';
 import { notify } from '@/components/toast';
 import { useAuth } from '@/lib/auth';
+import { afterWindow } from '@/lib/leave';
+import { weightPlace, type Goal, type WeightPlace } from '@/onboarding/flow';
 import { GOALS, LEVELS, MODALITY_OPTIONS, SEXES } from '@/onboarding/options';
 import { useEater } from '@/nutrition/diet-store';
 import { useDemo } from '@/profile/demo';
@@ -61,6 +64,7 @@ export default function MeusDadosScreen() {
   const weights = useMyWeights(uid);
   const eater = useEater(uid);
   const [open, setOpen] = useState<keyof About | null>(null);
+  const [place, setPlace] = useState<WeightPlace | null>(null);
   const close = () => setOpen(null);
   const tell = (patch: Partial<About>) => {
     if (!uid || demo) return notify('Os dados de exemplo estão ligados');
@@ -69,6 +73,12 @@ export default function MeusDadosScreen() {
   const me = about.status === 'ready' ? about.value : null;
   const log = weights.status === 'ready' ? weights.value : null;
   const weight = log?.entries.at(-1);
+  /** Quem quer perder sem ter o que perder confirma antes. Sem nascimento, altura ou peso não dá para saber. */
+  const aim = (goal: Goal) => {
+    const at = goal === 'perder' && me?.birth && me.heightCm && weight ? weightPlace({ sex: me.sex, birth: me.birth, heightCm: me.heightCm, weightKg: weight.weightKg }, new Date()) : 'acima';
+    if (at === 'acima') tell({ goal });
+    else afterWindow(() => setPlace(at));
+  };
 
   return (
     <View style={styles.screen}>
@@ -94,7 +104,16 @@ export default function MeusDadosScreen() {
         </ScrollView>
       )}
       {me && open === 'sex' && <ChoiceSheet title="Gênero" options={SEXES} value={me.sex} onChange={(sex) => tell({ sex })} onClose={close} />}
-      {me && open === 'goal' && <ChoiceSheet title="Objetivo" options={GOALS} value={me.goal} onChange={(goal) => tell({ goal })} onClose={close} />}
+      {me && open === 'goal' && <ChoiceSheet title="Objetivo" options={GOALS} value={me.goal} onChange={aim} onClose={close} />}
+      {place && place !== 'acima' && (
+        <LossDialog
+          place={place} onClose={() => setPlace(null)}
+          onPick={(goal) => {
+            setPlace(null);
+            tell({ goal });
+          }}
+        />
+      )}
       {me && open === 'level' && <ChoiceSheet title="Experiência" options={LEVELS} value={me.level} onChange={(level) => tell({ level })} onClose={close} />}
       {me && open === 'modalities' && <ModalitiesSheet value={me.modalities} onChange={(modalities) => tell({ modalities })} onClose={close} />}
       {me && open === 'birth' && <BirthSheet value={me.birth} onChange={(birth) => tell({ birth })} onClose={close} />}

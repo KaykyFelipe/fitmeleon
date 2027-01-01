@@ -4,7 +4,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, useWindow
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useAiGate } from '@/components/diet/ai-gate';
 import { artOf, FoodArt } from '@/components/diet/art';
+import { Care } from '@/components/diet/care';
 import { INK } from '@/components/diet/folder';
 import { DietHeader } from '@/components/diet/header';
 import { Fill } from '@/components/diet/option-card';
@@ -22,6 +24,7 @@ import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
+import { useCare } from '@/nutrition/care';
 import { CHANGES, isBlank, rebuild, type Change, type Diet } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
 import { amountText, nameOf, valuesOf } from '@/nutrition/foods';
@@ -54,6 +57,8 @@ export default function MudarDietaScreen() {
   const saved = useSavedDiet(uid);
   const eater = useEater(uid);
   const pass = usePass(uid);
+  const care = useCare(uid);
+  const ai = useAiGate(uid, color);
   const [chips, setChips] = useState<Change[]>([]);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>({ at: 'ask' });
@@ -93,6 +98,13 @@ export default function MudarDietaScreen() {
 
   if (pass === null) return <Redirect href="/dieta" />;
   if (diet && diet.meals.every(isBlank)) return <Redirect href="/conversa" />;
+  if (care.clear !== true)
+    return (
+      <View style={styles.screen}>
+        <Light color={color} strength={0.14} />
+        {care.clear === false && <Care color={color} onClear={care.say} />}
+      </View>
+    );
   const why = phase.at === 'ask' ? phase.why : undefined;
   if (phase.at === 'working' && diet && who) {
     const { made } = phase;
@@ -150,7 +162,7 @@ export default function MudarDietaScreen() {
         {phase.at === 'ask' && (
           <>
             <Composer value={text} onChange={setText} color={color} most={MAX_SAID} placeholder="Ou escreva: troca o feijão por batata" />
-            <Cta label="Ver como fica" color={color} disabled={!ready} onPress={() => void make()} />
+            <Cta label="Ver como fica" color={color} disabled={!ready} onPress={() => ai.run(() => void make())} />
             {!typing && <TextButton label="Responder tudo de novo" onPress={() => router.push('/conversa')} />}
           </>
         )}
@@ -161,6 +173,7 @@ export default function MudarDietaScreen() {
           </>
         )}
       </View>
+      {ai.dialog}
     </KeyboardAvoidingView>
   );
 }

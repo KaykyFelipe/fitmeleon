@@ -5,10 +5,11 @@ import Svg, { Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { ARRIVE, LeonSpot, useLeon } from '@/components/leon/stage';
 import { Pressable } from '@/components/pressable';
+import { LossDialog } from '@/components/profile/loss-dialog';
 import type { Place } from '@/leon/engine';
 import { formatDay, formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
-import { clamp, EMPTY_ANSWERS, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, type Answers } from '@/onboarding/flow';
+import { ageOn, clamp, EMPTY_ANSWERS, firstName, formatHeight, formatWeight, LB_PER_KG, paceRange, projection, targetRange, weightPlace, type Answers, type WeightPlace } from '@/onboarding/flow';
 import { GOALS } from '@/onboarding/options';
 import { fonts, MIN_TOUCH, themed, useTheme } from '@/theme';
 import { BodyShape } from '../body-shape';
@@ -184,7 +185,8 @@ const LEON_KG = 0.1;
 
 export function WeightStep() {
   const styles = useStyles();
-  const { answers, set, color } = useStep();
+  const { answers, set, next, color, today } = useStep();
+  const [place, setPlace] = useState<WeightPlace | null>(null);
   const { act } = useLeon();
   const reduce = useReduceMotion();
   const { weightKg, weightUnit } = answers;
@@ -204,8 +206,14 @@ export function WeightStep() {
     set({ weightKg: kg });
     act([{ do: 'kick', to: { squash: kg > weightKg ? -1.2 : 0.9 } }]);
   };
+  /** Quem quer perder sem ter o que perder confirma antes de escolher a meta. */
+  const go = () => {
+    const at = answers.goal === 'perder' ? weightPlace(answers, today) : 'acima';
+    if (at === 'acima') next();
+    else setPlace(at);
+  };
   return (
-    <Step eyebrow="É só um número de partida" title="Quanto você pesa hoje?" cta="Esse é meu peso">
+    <Step eyebrow="É só um número de partida" title="Quanto você pesa hoje?" cta="Esse é meu peso" onCta={go}>
       <Reveal index={2}>
         <Segmented options={[{ value: 'kg', label: 'kg' }, { value: 'lb', label: 'lb' }]} value={weightUnit} onChange={(v) => set({ weightUnit: v })} />
       </Reveal>
@@ -233,6 +241,15 @@ export function WeightStep() {
       <Reveal index={4}>
         <WeightRuler label="peso" kg={weightKg} range={{ min: 35, max: 250 }} unit={weightUnit} color={color} onChange={change} />
       </Reveal>
+      {place && place !== 'acima' && (
+        <LossDialog
+          place={place} color={color} onClose={() => setPlace(null)}
+          onPick={(goal) => {
+            setPlace(null);
+            next({ goal });
+          }}
+        />
+      )}
     </Step>
   );
 }
@@ -275,8 +292,8 @@ const PACE_LEVELS = [
 export function PaceStep() {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { answers, set, next } = useStep();
-  const range = paceRange(answers);
+  const { answers, set, next, today } = useStep();
+  const range = paceRange(answers, ageOn(answers.birth, today));
   const pace = clamp(answers.paceKg ?? Number(((range.min + range.max) / 2).toFixed(1)), range);
   const levelOf = (v: number) => PACE_LEVELS.find((l) => (v - range.min) / (range.max - range.min || 1) <= l.until + 1e-6)!;
   const level = levelOf(pace);

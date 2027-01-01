@@ -11,7 +11,7 @@ import { Chapter } from '@/components/onboarding/chapter';
 import { Glow } from '@/components/onboarding/glow';
 import { DirectionContext } from '@/components/onboarding/reveal';
 import { StepContext } from '@/components/onboarding/step';
-import { BirthStep, CommunityStep, NameStep, SexStep, SourceStep, StreakStep, UsernameStep } from '@/components/onboarding/steps/about';
+import { BirthStep, CommunityStep, NameStep, PrivacyStep, SexStep, SourceStep, StreakStep, UsernameStep } from '@/components/onboarding/steps/about';
 import { GoalStep, HeightStep, PaceStep, ProjectionStep, ShapeStep, TargetStep, WeightStep } from '@/components/onboarding/steps/body';
 import { AccountStep, HealthStep, NotificationsStep } from '@/components/onboarding/steps/finish';
 import { DietStep, MealsStep } from '@/components/onboarding/steps/food';
@@ -32,7 +32,7 @@ const SCREENS: Partial<Record<StepId, ComponentType>> = {
   sexo: SexStep,
   origem: SourceStep,
   sequencia: StreakStep,
-  comunidade: CommunityStep,
+  comunidade: CommunityStep, privacidade: PrivacyStep,
   objetivo: GoalStep,
   biotipo: ShapeStep,
   altura: HeightStep,

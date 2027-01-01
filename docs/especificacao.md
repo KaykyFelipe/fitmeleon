@@ -69,9 +69,11 @@ Uma pergunta por tela, com animação a cada passagem. O Leon, o camaleão masco
 - **Google ou Apple sem conta:** em Entrar, quem ainda não tem conta cai no começo destas perguntas, já conectado, com um aviso. No fim, a última tela mostra o e-mail e só pede **Concluir**. Quem fecha o app no meio volta de onde parou, e voltar na primeira tela sai da conta.
 - **Conta salva:** em qualquer jeito de entrar, a conta continua aberta até a pessoa tocar em Sair. O aceite dos termos fica guardado no aparelho, então o app abre também sem internet.
 - **Telas que somem:** sem objetivo de peso (Manter, Ainda não sei), não há meta, ritmo nem projeção. Quem só corre não vê a tela de músculos.
-- **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
+- **Segurança:** a meta mínima é o peso do IMC 18,5 para a altura. O ritmo de perda vai até 1% do peso por semana, no máximo 1 kg, ou 0,5 kg com menos de 18 anos; o de ganho, até 0,5 kg. A projeção aparece como estimativa, com o aviso de procurar um profissional.
+- **Quem quer emagrecer sem precisar:** com o objetivo Perder gordura, o app compara peso e altura com a faixa saudável. Acima dela, segue normal. Dentro dela, pergunta "Quer mesmo emagrecer?", com Ganhar massa, Manter o peso e Sim. Com o peso já baixo (sem meta possível acima do IMC 18,5), avisa e só oferece ganhar ou manter. Vale também ao trocar o objetivo em Meus dados. O limite de cima é o IMC 25; com 16 e 17 anos, o da [OMS por idade e sexo](https://www.who.int/tools/growth-reference-data-for-5to19-years/indicators/bmi-for-age) (+1 desvio-padrão).
+- **Quem pode ver seu perfil:** a tela vem para todo mundo, com **Privada** já marcada ("Só quem você aceitar vê seus posts") e **Pública** ao lado. Muda em Editar perfil.
 - **Onde ficam as respostas:** só no aparelho até a conta ser criada e os termos aceitos. Depois vão para a área privada. Quem entra numa conta que já existe não leva junto as respostas de outra pessoa.
-- **Idade:** menores de 18 anos não passam da tela de nascimento.
+- **Idade:** menores de 16 anos não passam da tela de nascimento. Com 16 ou 17, o responsável precisa saber e concordar: a pessoa confirma isso no aceite, sem e-mail dele.
 - **Saúde:** no iPhone, "Conectar o Apple Saúde?"; no Android, "Posso contar seus passos?". A tela diz o que o app vai ler, e o botão abre direto a permissão do celular. O app só começa a ler depois de a conta existir e o consentimento estar registrado.
 - **Lembretes:** a escolha feita aqui é guardada. Eles ainda não são enviados (etapa 5).
 - As respostas viram os números do dia, no fim das perguntas. Na aba Dieta, eles são as metas dos círculos e da água, e o tamanho das refeições prontas. No treino, ainda não mudam nada.
@@ -83,6 +85,7 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 | Número | Regra | Fonte |
 |---|---|---|
 | Gasto em repouso | 10 × peso + 6,25 × altura − 5 × idade, mais 5 (homem) ou menos 161 (mulher). Quem não informa o sexo fica no meio das duas | [Mifflin-St Jeor, 1990](https://pubmed.ncbi.nlm.nih.gov/2305711/) |
+| Gasto em repouso, com menos de 18 anos | 17,686 × peso + 658,2 (homem) ou 13,384 × peso + 692,6 (mulher). A meta nunca fica abaixo dele, e a perda vai até 0,5 kg por semana | [FAO/OMS, 2001, tabela 5.2](https://www.fao.org/4/Y5686E/y5686e07.htm); o piso e o ritmo são escolha do app, a confirmar com nutricionista |
 | Gasto do dia | Repouso × 1,4 (mais sentado), 1,55 (um pouco de cada) ou 1,7 (em pé ou andando) | Faixas da [FAO, OMS e UNU](https://www.fao.org/4/y5686e/y5686e07.htm); o valor de cada resposta é escolha nossa |
 | Treino | O gasto de cada modalidade, igual ao das calorias dos treinos, pelo tempo e pelos dias da semana, dividido por sete | [Compendium 2024](https://pacompendium.com/) |
 | Calorias | Gasto mais ou menos o ritmo escolhido × 7.700 ÷ 7. Nunca abaixo de 1.200 (mulher) ou 1.500 (os demais). Se o piso segurar o ritmo, o prazo até a meta aumenta e a tela avisa | Piso da diretriz [AHA/ACC/TOS de 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC5819889/) |
@@ -130,6 +133,8 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 - **Comentário excluído** leva as curtidas dele. As respostas continuam, com o aviso "A mensagem respondida não está mais aqui".
 - **Seguir** aparece no post aberto, no vídeo aberto, na folha dos comentários, nas Notificações e em **Quem seguir**. Segurar um post, uma foto, um vídeo ou um comentário, ou tocar no "…", também traz Seguir ou Deixar de seguir, sem o nome da pessoa. Nos próprios posts ele não aparece.
 - **Conta pública** é seguida na hora. **Conta privada** recebe um pedido, e o botão diz **Pedido enviado** até ela aceitar. Tocar de novo cancela.
+- **Conta privada:** só quem ela aceitou vê os posts, e ela não consegue postar para Todos. Quem fecha a conta fecha também os posts que já tinha publicado. Nome, @, foto e bio continuam visíveis, para dar para achar a pessoa e pedir. O pedido aparece no sino, com Aceitar e Recusar.
+- **Buscar pessoas:** a lupa no alto do Início procura pelo começo do @. É por ela que se chega a quem tem conta privada, que não aparece no Para você nem em Quem seguir.
 - **Quem seguir** fica depois do terceiro post do Para você e no Seguindo vazio: até três pessoas que postaram na semana e que a pessoa ainda não segue. É um painel com fundo próprio e um cartão por pessoa, lado a lado, para não parecer um post.
 - **Notificações**, no sino: os pedidos, com Aceitar e Recusar, e quem segue a pessoa, com o Seguir para seguir de volta.
 - **Compartilhar** envia um texto. O post de outra pessoa só para seguidores não tem esse botão.
@@ -159,7 +164,7 @@ O desenho está em `docs/desenhos/ranking.html`. É por **sequência**, os dias 
 - **Abas:** Geral e Seguindo, lado a lado. Deslizar para os lados ou tocar no nome troca de aba, e a barrinha acompanha o dedo. Abre em Geral. Nesta tela, o gesto de voltar do iPhone sai só da borda. Seguindo mostra quem a pessoa segue e ela mesma.
 - **Pódio:** a cauda do camaleão desenha os três degraus em 1,3 s e termina enrolada embaixo do primeiro. Aro de ouro, prata e bronze. O camaleão fica atrás da foto do primeiro, na cor do treino que ele mais fez em duas semanas.
 - **Do quarto em diante:** posição, foto, nome e número. A própria linha fica em verde. No Geral aparecem 50 pessoas; quem está depois disso vê a própria posição no pé.
-- **Entrar e sair:** todo mundo com uma sequência entra sozinho. Na primeira vez, um aviso diz "Você está no Ranking", com o botão Mudar. A chave **Aparecer no Ranking**, em Configurações → Privacidade, começa ligada. Desligar, ou tocar em Sair do Ranking, apaga na hora, e a pessoa não volta sozinha, nem em outro celular. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
+- **Entrar e sair:** todo mundo começa fora e entra ao tocar em **Entrar no Ranking**, no alto da tela, ou na chave **Aparecer no Ranking**, em Configurações → Privacidade. Embaixo do botão, o app diz o que os outros veem. Sair apaga na hora, em qualquer celular. Quem tinha entrado sozinho em uma versão antiga sai ao atualizar. Quem não tem perfil salvo aparece com o primeiro nome do cadastro. Treino vindo de um app de saúde não entra na conta.
 - **Validade:** quem não treina some sozinho quando a sequência acaba, no fim do dia seguinte ao último treino, mesmo sem abrir o app.
 - **Empate:** fica na frente quem tem o maior recorde. Pessoas bloqueadas não aparecem.
 - **Fotos:** por enquanto, só a da própria pessoa; nas outras, a inicial do nome.
@@ -193,8 +198,8 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 **Editar o vídeo:** o trecho, pela faixa de quadros com duas alças; a capa, um quadro do vídeo ou uma foto da galeria; o corte da imagem, nos mesmos formatos; e o som, ligado ou não. Também tem **Voltar ao original**. Sair de um editor com mudança por salvar pede confirmação.
 
 **Estado atual (24/12/2026):** o feed Para você, o Novo post, o curtir, os comentários, o menu "…" e o Ver treino estão prontos. Falta:
-- **Post "Só seguidores":** por enquanto só aparece para quem o escreveu. Mostrar para quem segue pede o servidor, que monta a linha do tempo de cada pessoa.
-- **Explorar:** a busca de pessoas, os posts em alta e as sugestões.
+- **Post "Só seguidores" em grande escala:** sem servidor, é o app que busca os posts de cada pessoa seguida, até 60 pessoas. Com mais gente, a linha do tempo precisa do servidor.
+- **Explorar:** os posts em alta e as sugestões. A busca de pessoas está na lupa do Início.
 - **Antes e depois do Progresso.**
 - **Ver macros:** falta ligar o post de refeição ao que a Dieta já registra.
 - **Avisos** de curtida e comentário.
@@ -213,7 +218,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Decidido:** qualquer treino do histórico pode ser postado, de qualquer dia. O botão **Postar** fica no treino aberto e no menu de segurar da lista, e o treino já chega anexado. O limite de 24 horas vale só para a sugestão. Um treino já publicado mostra **Ver post** no lugar de Postar; apagado o post, ele volta a poder ser postado. O post leva a data em que foi publicado, e não a do treino.
 
-**Decidido:** quem pode ver ("Todos" ou "Só seguidores") se escolhe no alto do Novo post, sem pergunta na hora de postar. Começa em "Todos", e o app lembra a escolha no aparelho. Conta privada começa em "Só seguidores".
+**Decidido:** quem pode ver ("Todos" ou "Só seguidores") se escolhe no alto do Novo post, sem pergunta na hora de postar. Começa em "Todos", e o app lembra a escolha no aparelho. Conta privada só posta para "Só seguidores".
 
 ### Perfil
 - **Cabeçalho:** foto com aro de quatro cores, atividades, seguidores, seguindo, bio, estado da sincronização, Editar perfil e Compartilhar perfil. A engrenagem abre as configurações.
@@ -238,7 +243,7 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 
 **Editar perfil:** só o que os outros veem e a Conta privada. A foto pequena fica no alto, com o nome e Trocar foto ao lado, e a cauda do camaleão desce dela ligando as linhas Nome, Usuário, Bio e Conta privada. Cada linha se edita ali mesmo, e Salvar fica no alto. Se o @ já tem dono, a linha avisa e mostra três livres. A bio cabe 300 letras e 8 linhas: o campo começa com três e cresce a cada Enter, empurrando o resto. No Perfil, a bio aparece com até três linhas e "ver mais".
 
-**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso), Treino (objetivo, experiência e modalidades) e Alimentação (a rotina de refeições). Cada escolha fica salva na hora. Nascimento só aceita maiores de 18 anos. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
+**Meus dados:** em Configurações, no grupo Conta. São as respostas do cadastro que só o dono lê: Corpo (nascimento, gênero, altura e peso), Treino (objetivo, experiência e modalidades) e Alimentação (a rotina de refeições). Cada escolha fica salva na hora. Nascimento só aceita quem tem 16 anos ou mais. Altura e peso pedem a autorização dos dados do corpo a quem não deu no cadastro. O peso abre a tela de Registrar peso. Trocar o objetivo apaga a meta de peso e o ritmo, que eram do objetivo antigo.
 
 **Selos:** um selo com um visto, ao lado do nome, no Perfil, no menu lateral, nas Configurações, nos posts, nas fotos, nos comentários, nas respostas e no Ranking.
 - **Preto, com o contorno dourado:** só os donos do aplicativo.
@@ -533,7 +538,9 @@ O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tel
 
 **Sem a IA** (fora do ar, limite do mês ou sem internet), ela pode usar uma dieta pronta, montada no aparelho por modelos (`src/nutrition/diet.ts`), já sem o que recusou. É sugestão, não prescrição, e os modelos e as instruções da IA precisam da revisão de um nutricionista (CRN).
 
-**O que vai para a IA:** as metas do dia (calorias e macros), as refeições com o horário, o que ela não come, sem dizer se é alergia ou gosto, e as respostas. Ao mudar ou montar de novo, também a dieta de hoje. Não vão nome, e-mail, peso, altura, idade nem os alimentos que ela cadastrou. O pedido passa por `dietAsks/{uid}`, com plano em dia. A tela não pede autorização nem diz para onde vai: vale o aceite da Política de Privacidade, e a regra do banco só deixa passar quem aceitou uma versão que fala da dieta pela IA (2027-01-01 em diante). A resposta volta em `dietAnswers/{uid}`, e os dois são apagados. Só conta no mês o que chegou à pessoa.
+**O que vai para a IA:** as metas do dia (calorias e macros), as refeições com o horário, o que ela não come, sem dizer se é alergia ou gosto, e as respostas. Ao mudar ou montar de novo, também a dieta de hoje. Não vão nome, e-mail, peso, altura, idade nem os alimentos que ela cadastrou. O pedido passa por `dietAsks/{uid}`, com plano em dia. Antes do primeiro envio, da dieta ou da foto, o app diz o que vai e pede a autorização, uma vez só. Ela fica em `consents` (`purpose: ia`), a regra do banco confere, e a chave **Usar inteligência artificial**, em Configurações → Privacidade, retira. As versões antigas do app ainda passam com o aceite da Política de 01/01/2027. A resposta volta em `dietAnswers/{uid}`, e os dois são apagados. Só conta no mês o que chegou à pessoa.
+
+**Antes de montar** (`src/nutrition/care.ts`). O app pergunta se a pessoa está grávida ou amamentando, tem doença que muda o que pode comer ou tem ou já teve transtorno alimentar. Com um sim, ele não monta nem muda a dieta com o Leon, indica um nutricionista, e a resposta não é guardada. Com "Nenhuma destas", guarda só a data e pergunta de novo depois de 180 dias. Montar à mão continua liberado.
 
 **Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. A IA da dieta só recebe a lista do que a pessoa pode comer, e o app confere cada alimento de novo antes de mostrar.
 
@@ -549,14 +556,14 @@ O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tel
 
 **As fotos dos alimentos** são de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco e sombra leve. O que se compra embalado aparece na embalagem (ketchup, mostarda, maionese, azeite, requeijão, whey, pão de forma): é modelada em 3D, com o nome do produto e sem marca. **Quando a pessoa escolhe a marca, aparece a embalagem dela**, em foto do Open Food Facts: Ninho no leite em pó, Itambé, Nescau. A escolha da marca mostra a embalagem de cada uma. A foto é sempre do produto inteiro, reto, de frente e sozinho: sem mão, prateleira ou pedaço cortado. Marca sem foto assim usa a imagem comum. **Tocar na foto** abre ela grande, na resolução da foto original (até 900 pontos); as que só existem pequenas abrem menores, em vez de borradas. As fontes e as licenças estão em `ferramentas/alimentos/fotos/`, e os créditos, em Configurações → Créditos.
 
-**A lista de alimentos** tem 512 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO. O que ela não tem, ou só tem cru, vem do USDA ou dos rótulos brasileiros (Open Food Facts), de onde saem também os das marcas. Refrigerante, hambúrguer e sardinha em lata usam o rótulo mesmo estando na TACO, porque a receita mudou ou a tabela conta o óleo da lata. A fatia de muçarela, de queijo prato e de provolone tem 30 g, e a fina, 15 g; a colher de sopa de óleo, 12 g. **Cada marca usa a porção do rótulo dela:** o chocolate em barra conta 25 g, o M&M's tem punhado, pacote e unidade de 1 g, a barra da Bold tem 60 g, o whey da Max Titanium, 40 g, e a lata do TNT, 269 ml. Trocar de marca leva à porção comum da nova; se a pessoa escolheu outra quantidade, as gramas ficam. Ver `ferramentas/alimentos/LEIA-ME.md`.
+**A lista de alimentos** tem 514 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO. O que ela não tem, ou só tem cru, vem do USDA ou dos rótulos brasileiros (Open Food Facts), de onde saem também os das marcas. Refrigerante, hambúrguer e sardinha em lata usam o rótulo mesmo estando na TACO, porque a receita mudou ou a tabela conta o óleo da lata. A fatia de muçarela, de queijo prato e de provolone tem 30 g, e a fina, 15 g; a colher de sopa de óleo, 12 g. **Cada marca usa a porção do rótulo dela:** o chocolate em barra conta 25 g, o M&M's tem punhado, pacote e unidade de 1 g, a barra da Bold tem 60 g, o whey da Max Titanium, 40 g, e a lata do TNT, 269 ml. Trocar de marca leva à porção comum da nova; se a pessoa escolheu outra quantidade, as gramas ficam. Ver `ferramentas/alimentos/LEIA-ME.md`.
 
 **Escanear**
 
 - **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
-- **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). Quando só dá para ver o pão, a tapioca ou o wrap, o app pergunta "Vi um pão francês. O que tem dentro?", com os recheios comuns que a pessoa pode comer, **Outro**, para escrever, e **Nada**. A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
+- **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). Quando só dá para ver o pão, a tapioca ou o wrap, o app pergunta "Vi um pão francês. O que tem dentro?", com os recheios comuns que a pessoa pode comer, **Outro**, para escrever, e **Nada**. A pessoa acerta o que quiser antes de anotar: tocar em um alimento muda a quantidade, **Não é isso** troca por outro com o mesmo peso, começando pelos que a IA pode ter confundido, e **Faltou algo** acrescenta o que ela não viu. Sem reconhecer o corte, a IA diz só "Carne bovina", e não chuta alcatra. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
 - O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
-- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a Política de 01/01/2027 ou mais nova aceita. A tela não pede outra autorização: a foto só sai do celular depois de **Pode analisar?**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: a Política fala em "provedores de inteligência artificial".
+- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a autorização da IA. A foto só sai do celular depois de **Pode analisar?**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: a Política fala em "provedores de inteligência artificial".
 
 ### Compartilhar treino
 A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro tipos e para os outros esportes, na cor de cada um.
@@ -613,7 +620,7 @@ Aberta em "Registrar peso", na Evolução.
 ### Conexões
 O desenho está em `docs/desenhos/conexoes.html`. Cabos de neon ligam cada fonte à logo; o cabo acende quando ela está ligada, e uma luz corre por ele.
 - **Cartão do celular:** no iPhone, Apple Saúde, com Passos e Calorias; sem acesso nesta instalação, o contador do iPhone. No Android, de qualquer marca, o contador de passos.
-- **Hevy:** a folha ensina a exportar, e a pessoa escolhe o arquivo de treinos (CSV). Antes de gravar, o app mostra quantos treinos achou, o período e quantos exercícios reconheceu; para os outros, dá para escolher um parecido ou manter o nome. O arquivo é lido no aparelho e não é guardado.
+- **Hevy:** a folha ensina a exportar, e a pessoa escolhe o arquivo de treinos (CSV). Antes de gravar, o app mostra quantos treinos achou, o período e quantos exercícios reconheceu. Tocar nesse número abre a lista: primeiro os não reconhecidos, depois os reconhecidos com o nosso nome. Dá para trocar qualquer um; o que ficar sem par mantém o nome do Hevy. O arquivo é lido no aparelho e não é guardado.
 - **Importar de novo** só traz os treinos que faltam. **Apagar importados** tira todos os que vieram do Hevy.
 - **Strava e Garmin:** Em breve (seção 7).
 
@@ -846,23 +853,23 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/medalsEarned/{medalId}` | data e atividade que gerou | todos | só o servidor |
 | `users/{uid}/healthConnections/{fonte}` | reservado para a importação de treinos: fonte, dados ligados, última sincronização. A escolha da fonte dos passos fica só no aparelho | o dono | o dono |
 | `usernames/{nome}` | de quem é o @ (`uid`) e desde quando. O id é o próprio @, e por isso não há dois iguais | qualquer um, um de cada vez, para o cadastro saber se está livre | o dono, junto com o perfil |
-| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições com o horário, estilo, restrições, lembretes e se saiu do Ranking (`rankingHidden`) | o dono | o dono |
+| `users/{uid}/private/onboarding` | nome completo, nascimento, sexo, origem, objetivo, modalidades, experiência, músculos, rotina, lugar, dia a dia, refeições com o horário, estilo, restrições, lembretes se entrou no Ranking (`rankingJoined`; `rankingHidden` é das versões antigas) e quando respondeu que nenhum cuidado de saúde vale para ela (`dietClearAt`) | o dono | o dono |
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
 | `users/{uid}/private/diet` | as refeições, as opções, o que a pessoa pediu para mudar e o que respondeu na conversa com o Leon | o dono | o dono |
 | `users/{uid}/private/foods` | os alimentos que a pessoa cadastrou | o dono | o dono |
 | `users/{uid}/diary/{aaaa-mm-dd}` | a água e o que foi comido no dia, com os valores de quando foi anotado | o dono | o dono |
-| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
+| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a autorização da IA |
 | `plateAnswers/{uid}` | o que a IA viu na foto. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
 | `plateUse/{uid}` | quantas fotos a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
-| `dietAsks/{uid}` | o pedido de dieta à espera da IA: metas, refeições, o que não come e as respostas. Apagado com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
+| `dietAsks/{uid}` | o pedido de dieta à espera da IA: metas, refeições, o que não come e as respostas. Apagado com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a autorização da IA |
 | `dietAnswers/{uid}` | as comidas que a IA escolheu. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
 | `dietUse/{uid}` | quantas dietas e mudanças a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo, quando houver servidor | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |
-| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Não existe para quem saiu | quem usa o app; conta privada, só quem ela aceitou | o dono |
+| `ranking/{uid}` | nome, sequência, recorde, modalidade mais feita, se a conta é privada, validade. Só existe para quem entrou | quem usa o app; conta privada, só quem ela aceitou | o dono |
 | `posts/{id}` | autor (cópia do nome), tipo, texto, local, quem pode ver, cópia do treino anexado (sem batimento, peso, calorias nem esforço; na corrida, com o percurso sem as pontas, um texto em formato polyline por trecho), fotos e vídeos (o vídeo vai junto da foto que é a capa dele), curtidas, comentários, data | conforme a visibilidade | o autor; os números de curtidas e comentários mudam só junto com a curtida ou o comentário que contam |
 | `posts/{id}/likes/{uid}` (a curtida) | data | quem vê o post | a própria pessoa |
 | `posts/{id}/comments/{id}` | autor, nome, texto, data, comentário que responde, curtidas, respostas | quem vê o post | cria quem comenta; apaga quem comentou ou o autor do post; os números mudam só junto com a curtida ou a resposta que contam |
@@ -966,7 +973,7 @@ Dado de saúde é dado sensível na LGPD. O consentimento precisa ser específic
 | Declarar o serviço de localização em primeiro plano, com vídeo de uso | Google Play | Só o botão Iniciar treino usa, em atividade começada e terminada pela pessoa |
 | 12 pessoas testando por 14 dias seguidos | Google Play | Vale para conta pessoal nova. Juntar os testadores antes do lançamento |
 
-**Aceite dos termos:** depois de criar a conta, por e-mail, Google ou Apple, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 18 anos ou mais. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
+**Aceite dos termos:** depois de criar a conta, por e-mail, Google ou Apple, a pessoa aceita os Termos de Uso, confirma que leu a Política de Privacidade e declara ter 16 anos ou mais e, com 16 ou 17, que o responsável sabe e concorda. Sem isso, o app não abre. O registro fica em `users/{uid}/consents`, com a versão do texto e a data, e uma versão nova pede novo aceite. Os textos ficam em `src/legal/documents.ts` e abrem também pelo Perfil. O consentimento de saúde é pedido à parte, ao conectar.
 
 **Site:** `fitmeleon.com` apresenta o app e publica os Termos de Uso (`/termos/`), a Política de Privacidade (`/privacidade/`) e um resumo da LGPD com o caminho para pedir a exclusão da conta (`/lgpd/`). O botão **Baixar o app** abre `/app/`, uma página só com as lojas e um código QR. São os endereços a informar nas lojas. O site não usa cookies nem rastreamento; o servidor guarda os registros de acesso por cerca de seis meses. Como publicar: `site/LEIA-ME.md`.
 
@@ -984,7 +991,7 @@ Regras de segurança (**Proposta**):
 - A localização só é usada nas telas de Iniciar treino e enquanto a atividade grava. O percurso inteiro fica na área privada da pessoa.
 - Fotos perdem os dados de localização antes de subir.
 - A imagem de Compartilhar treino é feita no aparelho, e a foto escolhida ali não sobe. O percurso sai sem ruas e sem os primeiros e os últimos 200 m. Peso do corpo e batimentos nunca entram.
-- A idade mínima é 18 anos na versão 1. A LGPD tem regras próprias para crianças e adolescentes.
+- A idade mínima é 16 anos. O ECA Digital (Lei 15.211/2025) pede o padrão mais protegido para menores de 18: por isso a conta começa privada, para todo mundo, e ninguém entra no Ranking sem tocar em Entrar. A confirmar com advogado: se contas de 16 e 17 anos precisam ser ligadas à de um responsável.
 - Peso, sono e batimentos são sempre privados.
 
 A alimentação é registro e sugestão geral, calculada por fórmulas públicas: não é prescrição. As refeições prontas do Plus e do PRO precisam da revisão de um nutricionista antes do lançamento. Conteúdo de treino e dieta deve ser validado por profissionais com CREF e CRN. Um advogado deve revisar os termos antes do lançamento.

@@ -30,7 +30,9 @@ const DEMO: Allowance = { plan: 'plus', left: 17 };
 const DEMO_ANSWERS = [{
   foods: [{ food: 'arroz-branco', grams: 140, low: 110, high: 180 }, { food: 'feijao-carioca', grams: 100, low: 75, high: 125 }, { food: 'frango-grelhado', grams: 120, low: 100, high: 145 }, { food: 'alface', grams: 25, low: 15, high: 35 }],
   doubts: [{ ask: 'A salada tem azeite?', food: 'azeite', grams: 8 }], sure: 'media', note: '',
-}, { foods: [{ food: 'pao-frances', grams: 50, low: 45, high: 60 }], doubts: [{ ask: 'Tem queijo dentro?', food: 'mucarela', grams: 30 }], sure: 'alta', note: '' }];
+}, { foods: [{ food: 'pao-frances', grams: 50, low: 45, high: 60 }], doubts: [{ ask: 'Tem queijo dentro?', food: 'mucarela', grams: 30 }], sure: 'alta', note: '' }, {
+  foods: [{ food: 'salada-de-maionese', grams: 130, low: 95, high: 170 }, { food: 'carne-bovina', grams: 150, low: 120, high: 190 }, { food: 'costela-de-porco', grams: 35, low: 25, high: 50 }], doubts: [], sure: 'media', note: 'A fatia com gordura também pode ser panceta.',
+}];
 let shots = 0;
 
 /** `undefined`: lendo. `null`: sem plano, ou com ele vencido. */

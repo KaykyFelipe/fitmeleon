@@ -31,12 +31,12 @@ export default function AceiteScreen() {
   const insets = useSafeAreaInsets();
   const { user, terms, signOut } = useAuth();
   const [read, setRead] = useState(false);
-  const [adult, setAdult] = useState(false);
+  const [oldEnough, setOldEnough] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
 
   const unavailable = terms === 'unavailable';
-  const canAccept = read && adult && !busy && !unavailable;
+  const canAccept = read && oldEnough && !busy && !unavailable;
 
   const accept = async () => {
     if (!user) return;
@@ -70,8 +70,8 @@ export default function AceiteScreen() {
       <Checkbox checked={read} onChange={setRead}>
         Aceito os Termos de Uso e li a Política de Privacidade.
       </Checkbox>
-      <Checkbox checked={adult} onChange={setAdult}>
-        Tenho 18 anos ou mais.
+      <Checkbox checked={oldEnough} onChange={setOldEnough}>
+        Tenho 16 anos ou mais. Se tenho 16 ou 17, meu responsável sabe e concorda.
       </Checkbox>
 
       <Text style={styles.text}>
