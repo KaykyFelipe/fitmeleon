@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 
-import { ask, costOf, failOf, findModels, keyOf, worstOf, type Ask } from './claude.ts';
+import { ask, brokenCost, costOf, failOf, findModels, keyOf, worstOf, type Ask } from './claude.ts';
 import { aiStateOf, monthOf } from './ia.ts';
 
 /** Uma Anthropic de mentira: nenhum teste sai para a internet nem gasta crédito. */
@@ -50,4 +50,41 @@ test('o gasto recomeça a cada mês, no horário de São Paulo', () => {
   assert.deepEqual(aiStateOf(saved, new Date('2027-01-01T02:00:00Z')), saved);
   assert.deepEqual(aiStateOf(saved, new Date('2027-01-01T04:00:00Z')), { key: 'ok', month: '2027-01', spent: 0, calls: 0 });
   assert.deepEqual(aiStateOf({ key: 'toString', month: '2026-12', spent: -4, calls: 'x' }, new Date('2026-12-31T12:00:00Z')), { key: 'sem-chave', month: '2026-12', spent: 0, calls: 0 });
+});
+
+/** A mesma Anthropic de mentira, escrevendo aos poucos. */
+const slow = (pieces: string[], wait: number) => new Anthropic({ apiKey: 'chave-de-teste', maxRetries: 0, timeout: 60, fetch: async (_url, init) => {
+  const line = (type: string, more: object) => new TextEncoder().encode(`event: ${type}\ndata: ${JSON.stringify({ type, ...more })}\n\n`);
+  return new Response(new ReadableStream({
+    async start(c) {
+      init?.signal?.addEventListener('abort', () => { try { c.error(new DOMException('x', 'AbortError')); } catch { /* já fechou */ } });
+      try {
+        c.enqueue(line('message_start', { message: { ...said('', []), stop_reason: null } }));
+        c.enqueue(line('content_block_start', { index: 0, content_block: { type: 'text', text: '' } }));
+        for (const text of pieces) {
+          await new Promise((r) => setTimeout(r, wait));
+          c.enqueue(line('content_block_delta', { index: 0, delta: { type: 'text_delta', text } }));
+        }
+        c.enqueue(line('content_block_stop', { index: 0 }));
+        c.enqueue(line('message_delta', { delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 50 } }));
+        c.enqueue(line('message_stop', {}));
+        c.close();
+      } catch { /* interrompido */ }
+    },
+  }), { status: 200, headers: { 'content-type': 'text/event-stream' } });
+} });
+
+test('aos poucos, o texto chega em partes e uma resposta demorada não é cortada pelo tempo de conexão', async () => {
+  const seen: string[] = [];
+  const r = await ask(slow(['{"a":', '1', '}'], 50), order, { onText: (t) => seen.push(t) });
+  assert.deepEqual(seen, ['{"a":', '{"a":1', '{"a":1}']);
+  assert.deepEqual(r, { text: '{"a":1}', cost: 35 });
+});
+
+test('quem desiste interrompe o pedido, e o custo é contado pelo tempo', async () => {
+  const from = Date.now();
+  await assert.rejects(ask(slow(Array(40).fill('a'), 50), order, { onText: () => {}, signal: AbortSignal.timeout(120) }), (e) => failOf(e) === 'fora-do-ar');
+  assert.ok(Date.now() - from < 1000);
+  assert.ok(brokenCost(order, 5000) < brokenCost(order, 20_000));
+  assert.equal(brokenCost(order, 900_000), worstOf(order));
 });

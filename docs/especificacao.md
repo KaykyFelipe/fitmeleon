@@ -514,14 +514,15 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 
 **Montar com o Leon** (aprovada em vídeo em 01/01/2027). Uma pergunta por tela, com o Leon andando em cima da barra de progresso, e um prato que se enche com o que a pessoa escolhe. Toda pergunta tem respostas de toque, um campo para escrever e **Pular** (`src/app/conversa.tsx`, `src/nutrition/talk.ts`):
 
-1. **O que não pode faltar?** Nove comidas em foto. Quem não pode com uma vê outra no lugar.
-2. **E o que você não come?** O Leon come o que ela recusa. Recusou peixe, ele pergunta do camarão.
-3. **Gosta de fruta?** Depois do almoço, só no lanche ou não gosto.
-4. **E um chocolatinho?** Depois do almoço, depois da janta ou não precisa. Não aparece para quem não pode com leite.
-5. **Como é o seu dia?** Marmita, na hora ou fora, e a chave Quero gastar pouco.
-6. **Quer pedir mais alguma coisa?** Só escrever, e o botão que monta.
+1. **Quais refeições você faz?** Já vêm marcadas as da dieta e as do cadastro, mesmo uma que ela apagou sem querer. Desmarcar tira a refeição da dieta e das perguntas seguintes; pelo menos uma fica.
+2. **O que não pode faltar?** Nove comidas em foto. Quem não pode com uma vê outra no lugar.
+3. **E o que você não come?** O Leon come o que ela recusa. Recusou peixe, ele pergunta do camarão.
+4. **Gosta de fruta?** Depois do almoço, só no lanche ou não gosto.
+5. **E um chocolatinho?** Depois do almoço, depois da janta ou não precisa, conforme as refeições que ela faz. Não aparece para quem não pode com leite.
+6. **Como é o seu dia?** Marmita, na hora ou fora, e a chave Quero gastar pouco.
+7. **Quer pedir mais alguma coisa?** Só escrever, e o botão que monta.
 
-Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o certo se a dieta que chegou cumpre mesmo. O cadastro já tem objetivo, metas, refeições, restrições e alergias, e o Leon não pergunta de novo. As respostas ficam em `private/diet`, e refazer a conversa começa delas.
+Enquanto a IA monta, o Leon diz cada refeição que fica pronta, na hora em que ela sai, e a tela lista o que a pessoa pediu. O servidor avisa assim que recebe o pedido: sem esse aviso em 20 segundos, a tela diz que ele está fora do ar e oferece a dieta pronta. Cancelar ou pedir de novo interrompe o pedido anterior. Cada item só ganha o certo se a dieta que chegou cumpre mesmo. O cadastro já tem objetivo, metas, refeições, restrições e alergias, e o Leon não pergunta de novo. As respostas ficam em `private/diet`, e refazer a conversa começa delas.
 
 **Como a IA monta** (`ponte/dieta.ts`): cada refeição tem as suas comidas. Café da manhã não leva arroz, feijão nem bife; almoço não leva pão, aveia nem iogurte; fruta no almoço, só se a pessoa pediu, e no jantar, nunca para completar calorias; lanche não é prato de almoço. Porções normais, repartidas pelo dia, sem repetir a mesma carne em tudo. Comida fora do lugar só entra se a pessoa pediu por escrito. **O servidor confere tudo antes de responder:** o que ela não pode nem chega à IA, e a resposta com alimento proibido, no lugar errado ou acima da porção máxima é corrigida. Se não der para aproveitar, a IA tenta mais uma vez, sabendo o que errou. No aparelho, as alergias são conferidas de novo e as porções são acertadas para a meta do dia (`src/nutrition/fit.ts`).
 
@@ -535,8 +536,8 @@ Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o ce
 
 **Refeição, opção e alimento**
 
-- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir.
-- A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas.
+- Cada refeição tem até 5 opções. Dá para mudar nome e horário, adicionar e excluir. **Nova refeição** mostra em fichas só o que falta no dia, e a hora. O nome só se escreve em **Outra**; o segundo lanche vira Lanche da manhã, da tarde ou da noite, pela hora.
+- A opção mostra a comida em colagem, os quatro números e os alimentos. O círculo de cada alimento marca só ele: dá para anotar uma parte da refeição. Tocar em um abre a quantidade em medida caseira (fatia, colher, unidade) ou em gramas, a marca e as trocas. Tocar na foto do alimento abre ela grande; tocar de novo fecha.
 - **Trocar por:** quatro opções rápidas e **Mostrar mais**, em lista. São alimentos do mesmo papel (carboidrato por carboidrato, proteína por proteína), já na quantidade que dá as mesmas calorias.
 - Alimento que bate em uma alergia ou restrição da pessoa vem com aviso.
 

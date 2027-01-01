@@ -21,6 +21,12 @@ const EAR: Record<MealKind, string> = {
   ceia: 'M22 26C20 10 32 0 50 -1C42 6 41 16 49 22C57 28 68 25 73 18C74 21 74 24 73 26Z',
 };
 const EAR_WIDTH = 94;
+/** A orelha sozinha, como símbolo da refeição. */
+export const MealMark = ({ kind, color, size }: { kind: MealKind; color: string; size: number }) => (
+  <Svg width={size} height={(size * 34) / EAR_WIDTH} viewBox={`0 -6 ${EAR_WIDTH} 34`} aria-hidden>
+    <Path d={EAR[kind]} fill={color} fillRule="evenodd" />
+  </Svg>
+);
 /** Espaço em cima, para a orelha não ser cortada no Android. */
 const ROOM = 6;
 const BODY = 20;

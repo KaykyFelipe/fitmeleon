@@ -28,7 +28,13 @@ const IMAGE_TOKENS = 4784;
 /** O máximo que um pedido pode custar. Um token tem pelo menos um byte; a sobra é do que a API põe em volta. */
 export const worstOf = (a: Ask) => costOf(a.model.family, { input_tokens: Buffer.byteLength(a.system + a.prompt + (a.schema ? JSON.stringify(a.schema) : '')) + 1000 + (a.image ? IMAGE_TOKENS : 0), output_tokens: a.maxTokens });
 
+/** Quem desiste no meio não fica sabendo quanto a IA escreveu. Conta pelo tempo, acima do que os modelos escrevem por segundo. */
+const PACE = 200;
+export const brokenCost = (a: Ask, ms: number) => worstOf({ ...a, maxTokens: Math.min(a.maxTokens, Math.ceil((ms / 1000) * PACE)) });
+
 export function failOf(e: unknown): Fail {
+  // Desistência ou prazo nosso.
+  if (e instanceof Anthropic.APIUserAbortError) return 'fora-do-ar';
   if (e instanceof Anthropic.APIConnectionError) return 'fora-do-ar';
   if (!(e instanceof Anthropic.APIError)) return 'erro';
   if (e.type === 'billing_error' || e.status === 402) return 'sem-credito';
@@ -39,12 +45,16 @@ export function failOf(e: unknown): Fail {
 }
 export const keyOf = (e: unknown): KeyState => (failOf(e) === 'recusada' ? 'recusada' : 'sem-rede');
 
-export async function ask(client: Anthropic, a: Ask): Promise<Reply> {
-  const r = await client.messages.create({
+/** `signal` interrompe o pedido. `onText` recebe o que já foi escrito, enquanto a IA escreve. */
+export type Live = { signal?: AbortSignal; onText?: (soFar: string) => void };
+export async function ask(client: Anthropic, a: Ask, { signal, onText }: Live = {}): Promise<Reply> {
+  const body: Anthropic.MessageCreateParamsNonStreaming = {
     model: a.model.id, max_tokens: a.maxTokens, system: a.system,
     output_config: { effort: a.effort, ...(a.schema && { format: { type: 'json_schema' as const, schema: a.schema } }) },
     messages: [{ role: 'user', content: a.image ? [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: a.image } }, { type: 'text', text: a.prompt }] : a.prompt }],
-  });
+  };
+  // Aos poucos, a conexão não cai em uma resposta demorada, e dá para mostrar cada refeição que fica pronta.
+  const r = onText ? await client.messages.stream(body, { signal }).on('text', (_, soFar) => onText(soFar)).finalMessage() : await client.messages.create(body, { signal });
   const cost = costOf(a.model.family, r.usage);
   if (r.stop_reason === 'refusal') return { cost, fail: 'negada' };
   if (r.stop_reason === 'schema_enforcement_failed') return { cost, fail: 'erro' };

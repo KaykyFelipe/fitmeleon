@@ -71,5 +71,7 @@ node ferramentas/alimentos/para-a-ia.mts
 
 - O que a pessoa não come nem entra na lista que a IA lê. A resposta ainda é conferida: alimento proibido, fora do lugar ou acima da porção máxima não passa.
 - Se a resposta não serve, a IA tenta mais uma vez, com a lista do que errou. As duas contam no gasto; só a que chega à pessoa conta no limite dela.
+- Assim que recebe, o servidor avisa o aplicativo, e manda cada refeição quando ela fica pronta. Um pedido novo ou cancelado interrompe o anterior. Cada tentativa tem prazo: em 140 segundos, no total, há resposta ou motivo.
+- **A dieta só fica carregando?** `docker logs --tail 20 fitmeleon-ia` mostra `Dieta: pronta em N s` ou `Dieta: sem resposta (motivo)`. Sem nenhuma linha de dieta, a VPS está com um código antigo: rode a instalação de novo.
 - O limite de dietas por mês fica no painel. Cada dieta dá direito a cinco mudanças.
 - O registro nunca mostra o pedido nem de quem ele é.

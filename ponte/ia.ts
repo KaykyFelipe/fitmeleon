@@ -10,7 +10,7 @@ export const JOB_IDS = Object.keys(JOBS) as Job[];
 /** `cap` é o teto de gasto do mês, em dólares inteiros; com zero, a IA para. As fotos e as dietas são por pessoa, por mês. */
 export type Settings = Record<Job, { model: Model; effort: Effort }> & { photosPlus: number; photosPro: number; diets: number; cap: number };
 export const FIRST: Settings = {
-  photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'medium' }, training: { model: 'sonnet', effort: 'medium' }, photosPlus: 20, photosPro: 40, diets: 4, cap: 5,
+  photo: { model: 'haiku', effort: 'medium' }, diet: { model: 'sonnet', effort: 'low' }, training: { model: 'sonnet', effort: 'medium' }, photosPlus: 20, photosPro: 40, diets: 4, cap: 5,
 };
 /** Os mesmos limites das regras do banco. */
 export const MOST = { photos: 500, diets: 100, cap: 1000 };

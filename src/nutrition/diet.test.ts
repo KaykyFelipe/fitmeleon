@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
+import { missingKinds, namedMeal, timeFor, anotherOption, blankDiet, buildDiet, CHANGES, difference, arranged, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, optionText, pileOf, rebuild, type Change, type Day, type MealKind } from './diet.ts';
 import { allowed, avoidOf, foodOf, sumOf } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
 
@@ -188,4 +188,14 @@ test('sem plano, as refeições do cadastro vêm em branco e nada é escolhido p
   const made = rebuild(diet, ['cafe', 'jantar'], null, new Set(), []);
   assert.deepEqual(made.meals.map((m) => m.id), diet.meals.map((m) => m.id));
   assert.ok(made.meals.every((m) => !isBlank(m)));
+});
+
+test('refeição nova: só o que falta, sem nome para escrever, a não ser em "Outra"', () => {
+  const { meals } = blankDiet(['cafe', 'almoco', 'lanche']);
+  assert.deepEqual(missingKinds(meals), ['lanche', 'pre_treino', 'pos_treino', 'jantar', 'ceia', 'outra']);
+  assert.deepEqual(namedMeal('jantar', 'sobrou do campo', '20:00', meals), { kind: 'jantar', name: 'Jantar' });
+  assert.equal(timeFor('lanche', meals), '10:00');
+  assert.equal(namedMeal('lanche', '', '10:00', meals).name, 'Lanche da manhã');
+  assert.equal(namedMeal('lanche', '', '16:00', []).name, 'Lanche');
+  assert.deepEqual(namedMeal('outra', ' Marmita ', '13:00', meals), { kind: 'almoco', name: 'Marmita' });
 });

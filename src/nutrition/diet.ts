@@ -24,7 +24,7 @@ export type Change = 'sem_frango' | 'barata' | 'rapida' | 'sem_leite' | 'noite' 
 /** O que ela respondeu na conversa com o Leon. `said`: o que escreveu em cada pergunta. `never`: alimentos que recusou por escrito. */
 export type Wishes = {
   likes: string[]; no: string[]; fruit: 'almoco' | 'lanche' | 'nao' | ''; sweet: 'almoco' | 'jantar' | 'nao' | ''; day: 'marmita' | 'casa' | 'fora' | ''; cheap: boolean;
-  said: Partial<Record<'likes' | 'no' | 'shrimp' | 'fruit' | 'sweet' | 'day' | 'more', string>>; never: string[];
+  said: Partial<Record<'meals' | 'likes' | 'no' | 'shrimp' | 'fruit' | 'sweet' | 'day' | 'more', string>>; never: string[];
 };
 export type Diet = { meals: Meal[]; /** O que a pessoa pediu para mudar. */ changes: Change[]; wishes?: Wishes };
 /** Metas do dia. `null` para quem não informou o corpo. */
@@ -311,6 +311,23 @@ export function placed(meals: Meal[], meal: Meal): Meal[] {
   const rest = meals.filter((x) => x.id !== meal.id);
   const at = rest.findIndex((x) => x.time > meal.time);
   return at < 0 ? [...rest, meal] : [...rest.slice(0, at), meal, ...rest.slice(at)];
+}
+
+/** O tipo de uma refeição com nome próprio, pela hora: é o que decide as opções prontas e as trocas. */
+const kindAt = (time: string): MealKind => (time < '10:30' ? 'cafe' : time < '15:00' ? 'almoco' : time < '18:30' ? 'lanche' : time < '22:00' ? 'jantar' : 'ceia');
+/** O que ainda dá para criar: as refeições que faltam, mais um lanche e uma com nome próprio. */
+export const missingKinds = (meals: Meal[]): (MealKind | 'outra')[] => [...(Object.keys(MEAL_KINDS) as MealKind[]).filter((k) => k === 'lanche' || !meals.some((m) => m.kind === k)), 'outra'];
+/** A hora em que a refeição nova costuma ser. O segundo lanche vai para a outra metade do dia. */
+export function timeFor(pick: MealKind | 'outra', meals: Meal[]): string {
+  if (pick === 'outra') return '10:00';
+  const late = pick === 'lanche' && meals.some((m) => m.kind === 'lanche' && m.time >= '12:00');
+  return late ? '10:00' : MEAL_KINDS[pick].time;
+}
+/** O nome e o tipo da refeição nova. Só a "outra" tem nome escrito; o segundo lanche ganha a hora no nome. */
+export function namedMeal(pick: MealKind | 'outra', said: string, time: string, meals: Meal[]): { kind: MealKind; name: string } {
+  if (pick === 'outra') return { kind: kindAt(time), name: said.trim() };
+  const again = pick === 'lanche' && meals.some((m) => m.kind === 'lanche');
+  return { kind: pick, name: again ? `Lanche da ${time < '12:00' ? 'manhã' : time < '18:00' ? 'tarde' : 'noite'}` : MEAL_KINDS[pick].name };
 }
 
 /** O mesmo alimento, ainda que em outra quantidade. */

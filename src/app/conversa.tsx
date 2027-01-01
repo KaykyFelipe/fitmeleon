@@ -22,9 +22,9 @@ import { useAuth } from '@/lib/auth';
 import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
-import { blankDiet, isBlank, type Diet, type Wishes } from '@/nutrition/diet';
+import { isBlank, type Diet, type Wishes } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
-import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, orderFor, promisesOf, readyDiet, shareOf, stepsOf, type DietFail, type StepId } from '@/nutrition/talk';
+import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, answeredFor, orderFor, progressOf, promisesOf, readyDiet, routineOf, shareOf, stepsOf, toggled, type DietFail, type Part, type StepId } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, celebrate, usePass, type Pass } from '@/nutrition/talk-store';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
@@ -87,18 +87,19 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   const typing = useKeyboardOpen();
   const { width, height } = useWindowDimensions();
   const { act, root } = useLeon();
-  // A dieta em que a conversa começou: as refeições, os nomes e os horários são os dela.
-  const [base] = useState(() => (diet?.meals.length ? diet : blankDiet(who.kinds)));
+  // As refeições da conversa, com os nomes e os horários dela. Uma que ela apagou, mas está no cadastro, volta ligada: a primeira pergunta decide.
+  const [meals, setMeals] = useState(() => routineOf(diet?.meals ?? [], who.kinds));
   const [w, setW] = useState<Wishes>(() => diet?.wishes ?? NO_WISHES);
   const [bits, setBits] = useState(() => bitsOf(w, who));
-  const [step, setStep] = useState<StepId>('likes');
+  const [step, setStep] = useState<StepId>('meals');
   const [way, setWay] = useState<1 | -1>(1);
   const [phase, setPhase] = useState<Phase>(() => (pass.diets === 0 ? { at: 'fail', why: 'limite' } : { at: 'ask' }));
+  const [parts, setParts] = useState<Part[]>([]);
   const [track, setTrack] = useState(0);
   const bar = useRef<ComponentRef<typeof View>>(null);
   const waiting = useRef<{ stop: () => void } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const eats = { kinds: [...new Set(base.meals.map((m) => m.kind))], goals: who.goals, avoid: who.avoid };
+  const eats = { kinds: [...new Set(meals.map((m) => m.kind))], goals: who.goals, avoid: who.avoid };
   const steps = stepsOf(w, eats);
   const at = Math.max(0, steps.indexOf(step));
   const share = shareOf(steps, at);
@@ -226,14 +227,16 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
   const make = async () => {
     haptic.success();
     const least = new Promise((done) => setTimeout(done, LEAST));
+    setParts([]);
     setPhase({ at: 'making' });
-    const order = orderFor(w, eats, base.meals);
-    const asked = askLeon(uid, pass, order, () => demoSaid(order));
+    const wishes = answeredFor(w, eats.kinds);
+    const order = orderFor(wishes, eats, meals);
+    const asked = askLeon(uid, pass, order, () => demoSaid(order), setParts);
     waiting.current = asked;
     const said = await asked.answer;
     // Ela voltou antes de chegar.
     if (waiting.current !== asked) return;
-    const made = typeof said === 'string' ? null : dietFrom(said, w, eats, base.meals);
+    const made = typeof said === 'string' ? null : dietFrom(said, wishes, eats, meals);
     await least;
     if (waiting.current !== asked) return;
     waiting.current = null;
@@ -276,7 +279,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
       {asking ? (
         <DirectionContext.Provider value={way}>
           <View style={styles.skip}>
-            {step !== 'more' && (
+            {step !== 'more' && step !== 'meals' && (
               <Pressable style={styles.skipTouch} onPress={() => next()} accessibilityRole="button">
                 <Text style={styles.skipText}>Pular</Text>
               </Pressable>
@@ -288,7 +291,10 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
                 {QUESTIONS[step]}
               </Text>
             </Reveal>
-            <Answers step={step} wishes={w} who={eats} color={color} onPick={pick} />
+            <Answers step={step} wishes={w} who={eats} color={color} meals={meals} onPick={pick} onMeal={(kind) => {
+              haptic.select();
+              setMeals(toggled(meals, kind, diet?.meals ?? []));
+            }} />
           </ScrollView>
           {bitten && !reduce && <Bite key={bitten.key} art={artOfFood(NO_ART[bitten.id]!)} from={{ x: width / 2, y: insets.top + BITE_AT }} to={mouth} onDone={() => setBitten(null)} />}
           <View onLayout={(e) => last && setFoot(e.nativeEvent.layout.height)} style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>
@@ -311,15 +317,15 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
             ) : (
               <>
                 {phase.why !== 'limite' && phase.why !== 'plano' && <Cta label="Tentar de novo" color={color} onPress={() => void make()} />}
-                <TextButton label="Usar uma dieta pronta" onPress={() => use(readyDiet(w, eats, base.meals), '')} />
+                <TextButton label="Usar uma dieta pronta" onPress={() => use(readyDiet(answeredFor(w, eats.kinds), eats, meals), '')} />
               </>
             )}
           </View>
         </Animated.View>
       ) : (
         <View style={styles.flex} pointerEvents="none">
-          <Animated.Text key={phase.at} entering={reduce ? undefined : FadeIn.duration(TIME.swap).delay(300)} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)} style={[styles.says, { color, top: center.y - center.radius - insets.top - 68 - 62 }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
-            {phase.at === 'served' ? phase.note || 'prontinho!' : 'deixa comigo...'}
+          <Animated.Text key={`${phase.at} ${parts.length}`} entering={reduce ? undefined : FadeIn.duration(TIME.swap).delay(300)} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)} style={[styles.says, { color, top: center.y - center.radius - insets.top - 68 - 62 }]} numberOfLines={2} maxFontSizeMultiplier={1.1}>
+            {phase.at === 'served' ? phase.note || 'prontinho!' : progressOf(parts)}
           </Animated.Text>
           <View style={[styles.promises, { top: center.y + center.radius - insets.top - 68 + 34 }]}>
             {promises.map((p, i) => {

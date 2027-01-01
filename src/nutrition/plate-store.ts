@@ -74,7 +74,7 @@ export function readPhoto(uid: string | undefined, { plan }: Allowance, photo: {
       const plate = toPlate(d);
       return d.fail ? failOf(d.fail) : plate.foods.length ? plate : 'sem-comida';
     },
-    'foto', (why) => why);
+    'foto', (why) => (why === 'longe' ? 'ocupada' : why));
 }
 
 type Code = [food: string, brand: string, ...Values];

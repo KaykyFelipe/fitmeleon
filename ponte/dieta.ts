@@ -34,6 +34,8 @@ export type Order = {
   fruit: 'almoco' | 'lanche' | 'nao' | ''; sweet: 'almoco' | 'jantar' | 'nao' | '';
   /** As respostas de toque e o que ela escreveu. */
   wishes: string[]; typed: string[];
+  /** O app sabe acompanhar: avisa que chegou e manda cada refeição que fica pronta. */
+  live: boolean;
 };
 export const ORDER_MAX = 12_000;
 const MOST = { meals: 10, options: 5, foods: 20, lines: 12, line: 300, avoid: 20, never: 60 };
@@ -79,7 +81,7 @@ export function orderOf(text: unknown): Order | null {
   const typed = lines(d.typed);
   if (!meals.length || (mode === 'mudar' && !typed.length && !lines(d.wishes).length)) return null;
   return {
-    mode, meals, typed, wishes: lines(d.wishes), goals: kcal && p && c && f ? { kcal, p, c, f } : null,
+    mode, meals, typed, live: d.live === true, wishes: lines(d.wishes), goals: kcal && p && c && f ? { kcal, p, c, f } : null,
     avoid: list(d.avoid, MOST.avoid).filter((t): t is string => typeof t === 'string' && Object.hasOwn(TAGS, t)),
     never: list(d.never, MOST.never).filter((t): t is string => typeof t === 'string' && TABLE.has(t)),
     fruit: has(['almoco', 'lanche', 'nao', ''] as const, d.fruit, ''), sweet: has(['almoco', 'jantar', 'nao', ''] as const, d.sweet, ''),
@@ -106,7 +108,7 @@ Uma comida fora do lugar só entra se a pessoa pediu por escrito. Aí o id dela 
 Porções:
 - Porções normais, do tamanho que se serve em casa. A lista tem a medida caseira e o máximo de cada alimento em uma refeição. Não passe dele.
 - Para quem precisa de muitas calorias, distribua pelo dia: aumente um pouco cada refeição e inclua outro alimento que combine. Nunca empilhe arroz ou banana.
-- Some as calorias com os valores da lista. O dia com a primeira opção de cada refeição fica perto da meta, e o dia com a segunda também. Proteína em todas as refeições principais.
+- Mire as calorias de cada refeição, por alto. Não faça contas longas: o aplicativo acerta as porções para a meta. Proteína em todas as refeições principais.
 - Conte o azeite, a manteiga e o que vai no pão.
 - Chocolate ou outro doce só se ela pediu, na hora que pediu, em porção pequena e dentro das calorias.
 
@@ -279,9 +281,40 @@ export function dietOf(said: string, o: Order): Checked | null {
   return { about: 'dieta', wrong: [...wrong], usable, again: !usable || missing, diet: { meals: [...made.values()], gone, never, note: leaks(note, DIET_SYSTEM) || leaks(note, SCOPE) ? '' : note } };
 }
 
+/** Uma refeição que já ficou pronta, com as comidas da primeira opção. Só para a pessoa ir vendo: a conferência de verdade é no fim. */
+export type Part = { meal: string; kind: Kind; foods: string[] };
+/** As refeições completas em uma resposta que ainda está sendo escrita. */
+export function partsOf(soFar: string, o: Order): Part[] {
+  const from = /"meals"\s*:\s*\[/.exec(soFar);
+  if (!from) return [];
+  const allowed = new Set(allowedFor(o).map((f) => f.id));
+  const parts: Part[] = [];
+  let [depth, start, quoted] = [0, 0, false];
+  for (let i = from.index + from[0].length; i < soFar.length; i++) {
+    const c = soFar[i];
+    if (quoted) {
+      if (c === '\\') i++;
+      else if (c === '"') quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === '{' || c === '[') { if (depth++ === 0) start = i; }
+    else if (c === '}' || c === ']') {
+      if (--depth < 0) break;
+      if (depth > 0) continue;
+      const m = parsed(soFar.slice(start, i + 1));
+      const kind = o.meals.find((x) => x.key === m?.meal)?.kind ?? (Object.hasOwn(KINDS, String(m?.meal)) ? (m!.meal as Kind) : null);
+      const first = list(m?.options, 1)[0] as Record<string, unknown> | undefined;
+      const foods = kind ? [...new Set(picked(first?.foods, MOST.foods).map((x) => x.food))].filter((id) => allowed.has(id) && !misplaced(id, kind, o)) : [];
+      if (kind && foods.length) parts.push({ meal: String(m!.meal), kind, foods });
+    }
+  }
+  return parts;
+}
+
 /** Um pedido que esperou mais do que isso: a pessoa já desistiu. */
 export const DIET_MS = 150_000;
-/** Depois disso não dá tempo de perguntar de novo. */
-export const RETRY_MS = 75_000;
+/** O prazo de um pedido, com as duas tentativas. O aplicativo espera um pouco mais. */
+export const WORK_MS = 140_000;
+/** Até quando vale perguntar de novo: se a resposta não serviu, ou se serviu e só faltou um detalhe. */
+export const RETRY_MS = { broken: 75_000, nearly: 35_000 };
 /** O que a resposta pode ocupar, com o raciocínio. */
 export const DIET_TOKENS = 14_000;

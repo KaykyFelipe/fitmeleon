@@ -6,12 +6,14 @@ import { num } from '@/profile/data';
 import { isDemo, useDemo } from '@/profile/demo';
 import { usePlan, type Plan } from '@/profile/plan';
 import { monthNow, request, type Waiting } from './ask';
-import { answerOf, failOf, type DietFail } from './talk';
+import { answerOf, failOf, partsOf, type DietFail, type Part } from './talk';
 
 /** O pedido da dieta vai em `dietAsks/{uid}`, e a resposta volta em `dietAnswers/{uid}`. O caminho está em ask.ts. */
 
 /** Depois disso, a tela desiste e apaga o pedido. O servidor pode perguntar duas vezes. */
 const PATIENCE_MS = 170_000;
+/** O servidor avisa na hora que recebeu. Sem esse aviso, ele está fora do ar. */
+const QUIET_MS = 20_000;
 /** Os mesmos números de fábrica do servidor. Ele diz os de verdade na primeira dieta. */
 const [DIETS, CHANGES_EACH] = [4, 5];
 
@@ -38,11 +40,24 @@ export function usePass(uid: string | undefined): Pass | null | undefined {
 }
 
 export type Said = NonNullable<ReturnType<typeof answerOf>>;
-/** Manda a conversa e espera o Leon. No modo de exemplo, `demo` faz o papel do servidor. */
-export function askLeon(uid: string | undefined, { plan }: Pass, order: string, demo: () => Said): Waiting<Said | DietFail> {
-  if (isDemo() || !uid) return { answer: new Promise((done) => setTimeout(() => done(demo()), 6500)), stop: () => {} };
+/** Manda a conversa e espera o Leon. `onParts` recebe as refeições que já ficaram prontas. No modo de exemplo, `demo` faz o papel do servidor. */
+export function askLeon(uid: string | undefined, { plan }: Pass, order: string, demo: () => Said, onParts: (parts: Part[]) => void): Waiting<Said | DietFail> {
+  if (isDemo() || !uid) {
+    const said = demo();
+    const parts = said.meals.map((m): Part => ({ meal: m.meal, kind: m.kind, foods: (m.options[0] ?? []).map((x) => x.food) }));
+    const wait = 7000 / (parts.length + 1);
+    const timers = parts.map((_, i) => setTimeout(() => onParts(parts.slice(0, i + 1)), wait * (i + 1)));
+    return { answer: new Promise((done) => timers.push(setTimeout(() => done(said), 7000))), stop: () => timers.forEach(clearTimeout) };
+  }
   const change = (JSON.parse(order) as { mode: string }).mode === 'mudar';
-  return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan }), (d) => (d.fail ? failOf(String(d.fail), change) : (answerOf(d.answer) ?? 'erro')), 'erro', (why) => why);
+  return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan }), (d) => {
+    if (d.fail) return failOf(String(d.fail), change);
+    // Sem nada dentro, o servidor só avisou que recebeu.
+    if (!d.answer) return undefined;
+    const parts = partsOf(d.answer);
+    if (!parts) return answerOf(d.answer) ?? 'erro';
+    onParts(parts);
+  }, 'erro', (why) => why, QUIET_MS);
 }
 
 // ---------- A entrega ----------

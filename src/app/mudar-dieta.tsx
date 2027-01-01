@@ -23,7 +23,7 @@ import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { CHANGES, isBlank, rebuild, type Change, type Diet } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet } from '@/nutrition/diet-store';
 import { amountText, nameOf, valuesOf } from '@/nutrition/foods';
-import { avoidWith, DIET_FAILS, dietChanged, lostOf, MAX_SAID, newsOf, NO_WISHES, orderFor, type DietFail } from '@/nutrition/talk';
+import { avoidWith, DIET_FAILS, dietChanged, lostOf, MAX_SAID, newsOf, NO_WISHES, orderFor, progressOf, type DietFail, type Part } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, usePass } from '@/nutrition/talk-store';
 import { fonts, STAGGER, themed, useTheme } from '@/theme';
@@ -54,6 +54,7 @@ export default function MudarDietaScreen() {
   const [chips, setChips] = useState<Change[]>([]);
   const [text, setText] = useState('');
   const [phase, setPhase] = useState<Phase>({ at: 'ask' });
+  const [parts, setParts] = useState<Part[]>([]);
   const waiting = useRef<{ stop: () => void } | null>(null);
   useEffect(() => () => waiting.current?.stop(), []);
   const diet = saved.status === 'ready' ? saved.value : null;
@@ -63,9 +64,10 @@ export default function MudarDietaScreen() {
   const make = async () => {
     if (!diet || !who || !pass) return;
     haptic.success();
+    setParts([]);
     setPhase({ at: 'working' });
     const order = orderFor(diet.wishes ?? NO_WISHES, who, diet.meals, { text, chips });
-    const asked = askLeon(uid, pass, order, () => demoSaid(order));
+    const asked = askLeon(uid, pass, order, () => demoSaid(order), setParts);
     waiting.current = asked;
     const said = await asked.answer;
     if (waiting.current !== asked) return;
@@ -117,7 +119,7 @@ export default function MudarDietaScreen() {
             {why && why !== 'ajuda' && why !== 'fora' && chips.length > 0 && <TextButton label="Mudar com as refeições prontas" onPress={plainly} />}
           </>
         )}
-        {phase.at === 'working' && <Text style={[styles.says, { color }]}>deixa comigo...</Text>}
+        {phase.at === 'working' && <Text style={[styles.says, { color }]}>{progressOf(parts)}</Text>}
         {phase.at === 'new' && diet && <News before={diet} after={phase.diet} note={phase.note} reduce={reduce} color={color} />}
       </ScrollView>
       <View style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>

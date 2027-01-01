@@ -18,7 +18,16 @@ test('toda embalagem é de um alimento e de uma marca da tabela', () => {
 
 test('nenhuma foto falta nem sobra na pasta', () => {
   for (const { file } of lines) assert.ok(existsSync(new URL(file, root)), file);
-  assert.equal(readdirSync(new URL('assets/food/marcas/', root)).length, lines.length);
+  assert.equal(readdirSync(new URL('assets/food/marcas/', root)).filter((f) => f.endsWith('.webp')).length, lines.length);
+});
+
+test('toda foto tem a versão grande, para abrir na tela inteira', () => {
+  const keys = (file: string) => [...readFileSync(new URL(`src/nutrition/${file}`, root), 'utf8').matchAll(/^ {2}['"](.+)['"]: require\('\.\.\/\.\.\/(.+)'\),$/gm)].map((m) => [m[1]!, m[2]!] as const);
+  const big = new Map(keys('big-art.ts'));
+  const small = [...keys('art.ts'), ...keys('brand-art.ts')].map(([k]) => k);
+  assert.ok(small.length > 750);
+  assert.deepEqual(small.filter((k) => !big.has(k)), []);
+  for (const file of big.values()) assert.ok(existsSync(new URL(file, root)), file);
 });
 
 test('o leite em pó Ninho mostra o Ninho', () => {

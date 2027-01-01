@@ -17,14 +17,15 @@ export const monthNow = () => {
 
 export type Waiting<T> = { answer: Promise<T>; /** Desiste e apaga o pedido. */ stop: () => void };
 /** Por que não houve resposta, antes de o servidor dizer alguma coisa. */
-type Early = 'ocupada' | 'erro' | 'plano' | 'sem-rede';
+type Early = 'ocupada' | 'erro' | 'plano' | 'sem-rede' | 'longe';
 
 /**
- * Manda o pedido e espera. `body` prepara o que vai junto; `null` ali desiste com `broken`. `read` entende o que o servidor respondeu.
+ * Manda o pedido e espera. `body` prepara o que vai junto; `null` ali desiste com `broken`. `read` entende o que o servidor respondeu;
+ * `undefined` ali é notícia do meio do caminho. `quiet`: depois de quanto tempo sem notícia nenhuma não há ninguém do outro lado.
  */
 export function request<T>(
   uid: string, [asked, answered]: [string, string], patience: number,
-  body: () => Promise<Record<string, unknown> | null>, read: (d: DocumentData) => T, broken: T, early: (why: Early) => T,
+  body: () => Promise<Record<string, unknown> | null>, read: (d: DocumentData) => T | undefined, broken: T, early: (why: Early) => T, quiet?: number,
 ): Waiting<T> {
   const { db } = firebase();
   const [question, reply] = [doc(db, asked, uid), doc(db, answered, uid)];
@@ -32,12 +33,15 @@ export function request<T>(
   let end: (said: T) => void = () => {};
   const answer = new Promise<T>((resolve) => {
     let over = false;
+    let heard = false;
     let listening = () => {};
     const timer = setTimeout(() => end(early('ocupada')), patience);
+    let silence: ReturnType<typeof setTimeout> | undefined;
     end = (said) => {
       if (over) return;
       over = true;
       clearTimeout(timer);
+      clearTimeout(silence);
       listening();
       resolve(said);
       // Lidos ou não, nem o pedido nem a resposta precisam ficar no banco.
@@ -52,9 +56,14 @@ export function request<T>(
       if (over) return;
       listening = onSnapshot(reply, (snap) => {
         const d = snap.data();
-        if (d?.id === id) end(read(d));
+        if (d?.id !== id) return;
+        clearTimeout(silence);
+        heard = true;
+        const said = read(d);
+        if (said !== undefined) end(said);
       }, () => end(early('erro')));
       await withTimeout(setDoc(question, { id, ...more, consent: POLICY_RECORD, at: serverTimestamp() }));
+      if (quiet && !over && !heard) silence = setTimeout(() => end(early('longe')), quiet);
     };
     send().catch((e) => end(early((e as { code?: string }).code === 'permission-denied' ? 'plano' : 'sem-rede')));
   });

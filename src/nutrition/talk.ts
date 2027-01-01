@@ -3,13 +3,13 @@
  * talk.test.ts. O servidor confere a resposta antes (ponte/dieta.ts); aqui as alergias são conferidas de novo e as porções, acertadas.
  */
 import { formatNumber } from '../lib/format.ts';
-import { buildDiet, CHANGES, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MEAL_KINDS, newKey, placed, sortMeals, type Change, type Diet, type Goals, type Meal, type MealKind, type Wishes } from './diet.ts';
+import { blankDiet, buildDiet, CHANGES, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MEAL_KINDS, newKey, placed, sortMeals, type Change, type Diet, type Goals, type Meal, type MealKind, type Wishes } from './diet.ts';
 import { fitDiet, type Picked } from './fit.ts';
 import { allowed, foodOf, foodOfItem, OWN, snap, type Avoid, type Food, type Item, type Tag } from './foods.ts';
 
 // ---------- As perguntas ----------
 
-export type StepId = 'likes' | 'no' | 'shrimp' | 'fruit' | 'sweet' | 'day' | 'more';
+export type StepId = 'meals' | 'likes' | 'no' | 'shrimp' | 'fruit' | 'sweet' | 'day' | 'more';
 export const NO_WISHES: Wishes = { likes: [], no: [], fruit: '', sweet: '', day: '', cheap: false, said: {}, never: [] };
 export const MAX_SAID = 200;
 
@@ -44,7 +44,7 @@ export type Eats = { kinds: MealKind[]; goals: Goals; avoid: Avoid };
 const CHOCOLATE = ['chocolate-ao-leite', 'chocolate-amargo'];
 /** As perguntas desta pessoa. A do camarão só aparece para quem não come peixe; a do chocolate, para quem pode. */
 export function stepsOf(w: Wishes, { kinds, avoid }: Eats): StepId[] {
-  const steps: StepId[] = ['likes', 'no'];
+  const steps: StepId[] = ['meals', 'likes', 'no'];
   if (w.no.includes('peixe') && !avoid.has('mar')) steps.push('shrimp');
   steps.push('fruit');
   if ((kinds.includes('almoco') || kinds.includes('jantar')) && CHOCOLATE.some((c) => allowed(foodOf(c)!, avoidWith(avoid, w)))) steps.push('sweet');
@@ -53,9 +53,14 @@ export function stepsOf(w: Wishes, { kinds, avoid }: Eats): StepId[] {
 /** Quanto da conversa já foi. */
 export const shareOf = (steps: StepId[], at: number) => 0.06 + (0.86 * at) / Math.max(1, steps.length - 1);
 
+/** Uma resposta sobre uma refeição que ela não faz não vale mais. */
+export const answeredFor = (w: Wishes, kinds: MealKind[]): Wishes => ({
+  ...w, sweet: (w.sweet === 'almoco' || w.sweet === 'jantar') && !kinds.includes(w.sweet) ? '' : w.sweet, fruit: w.fruit === 'almoco' && !kinds.includes('almoco') ? '' : w.fruit,
+});
+
 /** Nada escolhido nem escrito ainda: a seta não leva a lugar nenhum. */
 export function answered(w: Wishes, step: StepId): boolean {
-  if (w.said[step]?.trim()) return true;
+  if (step === 'meals' || w.said[step]?.trim()) return true;
   if (step === 'likes') return w.likes.length > 0;
   if (step === 'no') return w.no.length > 0;
   if (step === 'day') return w.day !== '' || w.cheap;
@@ -73,8 +78,8 @@ const isFruit = (f: Food) => f.group === 'fruta' && f.id !== 'limao';
 export const suits = (f: Food, avoid: Avoid, w: Wishes) => allowed(f, avoidWith(avoid, w)) && !neverOf(w).includes(f.id) && !(w.fruit === 'nao' && isFruit(f));
 
 const DAY = { marmita: 'Faz marmita', casa: 'Cozinha na hora', fora: 'Come fora' } as const;
-const ABOUT: Record<StepId, string> = { likes: 'O que não pode faltar', no: 'O que não come', shrimp: 'Sobre camarão', fruit: 'Sobre fruta', sweet: 'Sobre chocolate', day: 'Sobre o dia', more: 'Pediu também' };
-const ORDER: StepId[] = ['likes', 'no', 'shrimp', 'fruit', 'sweet', 'day', 'more'];
+const ABOUT: Record<StepId, string> = { meals: 'Sobre as refeições', likes: 'O que não pode faltar', no: 'O que não come', shrimp: 'Sobre camarão', fruit: 'Sobre fruta', sweet: 'Sobre chocolate', day: 'Sobre o dia', more: 'Pediu também' };
+const ORDER: StepId[] = ['meals', 'likes', 'no', 'shrimp', 'fruit', 'sweet', 'day', 'more'];
 const labels = (all: { id: string; label: string }[], ids: string[]) => all.filter((c) => ids.includes(c.id)).map((c) => c.label);
 const and = (names: string[]) => (names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${names.at(-1)}` : (names[0] ?? ''));
 const lower = (s: string) => (s[0] ?? '').toLowerCase() + s.slice(1);
@@ -96,7 +101,7 @@ export function orderFor(w: Wishes, { goals, avoid }: Eats, meals: Meal[], chang
   if (change?.chips.includes('sem_leite')) tags.add('leite').add('leiteSL');
   const asked = change ? labels(CHANGES, change.chips) : [];
   return JSON.stringify({
-    mode: change ? 'mudar' : 'montar',
+    live: true, mode: change ? 'mudar' : 'montar',
     goals: goals && { kcal: goals.kcal, p: goals.proteinG, c: goals.carbsG, f: goals.fatG },
     meals: meals.map((m) => ({
       kind: m.kind, time: m.time,
@@ -127,6 +132,36 @@ export function answerOf(text: unknown): Answer | null {
   } catch {
     return null;
   }
+}
+
+/** O que o Leon diz enquanto monta: a última refeição que ficou pronta. */
+export const progressOf = (parts: Part[]) => {
+  const last = parts.at(-1);
+  return last ? `${MEAL_KINDS[last.kind].name.toLowerCase()}: feito!` : 'deixa comigo...';
+};
+/** Uma refeição que já ficou pronta enquanto a IA monta o resto. */
+export type Part = { meal: string; kind: MealKind; foods: string[] };
+/** As notícias do meio do caminho. `null`: já é a resposta. */
+export function partsOf(text: unknown): Part[] | null {
+  try {
+    const d = JSON.parse(String(text)) as Record<string, unknown>;
+    return Array.isArray(d.parts) ? list(d.parts).flatMap((p) => (isKind(p.kind) ? [{ meal: String(p.meal), kind: p.kind, foods: words(p.foods).filter((id) => foodOf(id)) }] : [])) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** As refeições para a conversa: as que ela tem e as do cadastro, mesmo que tenha apagado alguma. É a primeira pergunta que decide. */
+export function routineOf(meals: Meal[], kinds: MealKind[]): Meal[] {
+  const base = blankDiet(kinds).meals;
+  return meals.length ? base.filter((m) => !meals.some((x) => x.kind === m.kind)).reduce(placed, meals).slice(0, MAX_MEALS) : base;
+}
+/** Liga ou desliga uma refeição. A que volta traz o nome e a hora que tinha. */
+export function toggled(meals: Meal[], kind: MealKind, before: Meal[]): Meal[] {
+  const rest = meals.filter((m) => m.kind !== kind);
+  if (rest.length < meals.length) return rest.length ? rest : meals;
+  const had = before.filter((m) => m.kind === kind);
+  return (had.length ? had : blankDiet([kind]).meals).reduce(placed, meals).slice(0, MAX_MEALS);
 }
 
 /** A dieta nova, nas mesmas refeições que ela já tinha. `null` se a resposta não serve. */
@@ -245,6 +280,7 @@ export function promisesOf(w: Wishes, { goals }: Eats): Ask[] {
 
 /** O que o Leon diz em cada pergunta, antes e depois da resposta. */
 export function leonLine(step: StepId, w: Wishes): string {
+  if (step === 'meals') return 'bora montar!';
   if (!answered(w, step) || step === 'shrimp') return { likes: 'toca no que você gosta', no: 'pode falar, eu anoto', shrimp: 'peixe, não? então...', fruit: 'eu adoro manga!', sweet: 'guarda um pra mim', day: 'me conta', more: 'pode pedir!' }[step];
   if (step === 'likes') return w.likes.length > 2 ? 'que fome!' : 'boa!';
   if (step === 'no') return w.no.includes(ANYTHING) ? 'assim que eu gosto!' : 'deixa que eu como!';
@@ -260,6 +296,7 @@ export const DIET_FAILS = {
   limite: 'Você já usou as dietas deste mês. Dia 1º tem mais.',
   'limite-mudar': 'Você já usou as mudanças deste mês. Ainda dá para trocar cada comida tocando nela.',
   'sem-rede': 'Não deu para enviar. Confira a internet.',
+  longe: 'O Leon está fora do ar agora. Tente de novo mais tarde.',
   ocupada: 'O Leon demorou demais. Tente de novo em alguns minutos.',
   fora: 'Aqui eu só entendo de comida. Escreva de outro jeito?',
   ajuda: 'Isso é mais importante do que qualquer dieta, e você não precisa passar por isso sem ajuda. Em uma emergência, ligue 192 (SAMU). Para conversar com alguém agora, ligue 188 (CVV), de graça e a qualquer hora.',
