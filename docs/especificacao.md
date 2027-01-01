@@ -504,8 +504,8 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 
 | | Grátis | Plus, PRO e donos |
 |---|---|---|
-| Refeições | As da rotina, **vazias**: ela monta | Vazias, com o convite **Montar com o Leon**: ele pergunta, e a IA monta duas opções para cada refeição |
-| Leon e as dicas | Não aparecem | Em pé no primeiro círculo; tocar nele muda a dieta |
+| Refeições | As da rotina, **vazias**: ela monta | Vazias, com o convite do Leon em cima de Minhas refeições: um campo de conversa de borda acesa, em que ele puxa assunto. Tocar abre a conversa, e a IA monta duas opções para cada refeição |
+| Leon e as dicas | Não aparecem | Com a dieta vazia, dentro do convite. Depois, em pé no primeiro círculo; tocar nele muda a dieta |
 | Dietas pela IA | Não | 4 novas por mês, e cinco mudanças para cada uma (20) |
 | Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
 | Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |

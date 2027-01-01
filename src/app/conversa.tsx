@@ -8,8 +8,10 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { leave } from '@/components/diet/header';
 import { FoodArt } from '@/components/diet/art';
+import { landing } from '@/components/diet/landing';
 import { Composer } from '@/components/diet/talk/composer';
 import { Hunt, preyOf } from '@/components/diet/talk/hunt';
+import { INVITE_LEON } from '@/components/diet/talk/invite';
 import { Plate, PLACES, type Bit, type PlateAt } from '@/components/diet/talk/plate';
 import { Answers, artOfFood, NO_ART, QUESTIONS } from '@/components/diet/talk/steps';
 import { LeonStage, useLeon } from '@/components/leon/stage';
@@ -122,7 +124,10 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
     bar.current?.measureLayout(root.current, (x, y, full) => {
       const to = { x: x + Math.max(PERCH / 2, full * share), y: y + 1, size: PERCH };
       const side = share > 0.5 ? -1 : 1;
-      act([perched.current ? { do: 'walk', to, time: 0.55 } : { do: 'jump', at: 0.1, to, time: 0.6, high: 40 }, { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: 0.65, side }, { do: 'look', at: 0.7, x: 0.4, y: 0.8 }, ...cues], true);
+      // Da primeira vez, ele pula do convite da aba Dieta, que ainda está sumindo.
+      const start = landing.start;
+      landing.start = null;
+      act([...(start ? [{ do: 'put' as const, to: { ...start, size: INVITE_LEON } }] : []), perched.current ? { do: 'walk', to, time: 0.55 } : { do: 'jump', at: 0.1, to, time: 0.6, high: 40 }, { do: 'face', at: 0.1, face: 'calm' }, { do: 'side', at: 0.65, side }, { do: 'look', at: 0.7, x: 0.4, y: 0.8 }, ...cues], true);
       perched.current = true;
       setMouth({ x: to.x + side * PERCH * 0.3, y: to.y - PERCH * 0.55 });
     });

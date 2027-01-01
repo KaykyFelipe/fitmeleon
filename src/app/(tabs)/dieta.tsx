@@ -11,7 +11,7 @@ import { DayLog } from '@/components/diet/day-log';
 import { landing } from '@/components/diet/landing';
 import { MealSheet } from '@/components/diet/meal-sheet';
 import { MealStack } from '@/components/diet/stack';
-import { TalkInvite } from '@/components/diet/talk/invite';
+import { INVITE_FEET, INVITE_ROOM, TalkInvite } from '@/components/diet/talk/invite';
 import { WhichSheet } from '@/components/diet/which-sheet';
 import { LeonMini } from '@/components/leon/mini';
 import { PlanInvite } from '@/components/plan-invite';
@@ -71,10 +71,18 @@ export default function DietaScreen() {
   const screen = useRef<ComponentRef<typeof View>>(null);
   const pile = useRef<ComponentRef<typeof View>>(null);
   const leon = useRef<ComponentRef<typeof View>>(null);
+  const invite = useRef<ComponentRef<typeof View>>(null);
   /** Vai falar com o Leon. Na volta, as pastas e ele pulam para os lugares medidos agora, com a aba ainda à vista. */
   const talk = (to: '/conversa' | '/mudar-dieta') => {
+    landing.start = null;
     if (screen.current) {
-      pile.current?.measureLayout(screen.current, (x, y, wide) => void (landing.pile = wide > 0 ? { x, y } : null));
+      // Com a dieta pronta, o convite some e a pilha sobe para o lugar dele.
+      let gone = 0;
+      invite.current?.measureLayout(screen.current, (x, y, _, tall) => {
+        gone = tall;
+        landing.start = { x: x + INVITE_FEET.x, y: y + tall - INVITE_ROOM - INVITE_FEET.y };
+      });
+      pile.current?.measureLayout(screen.current, (x, y, wide) => void (landing.pile = wide > 0 ? { x, y: y - gone } : null));
       leon.current?.measureLayout(screen.current, (x, y, wide, tall) => void (landing.leon = wide > 0 ? { x: x + (LEON * 1.7) / 2, y: y + tall - LEON * 1.6 * 0.08 } : null));
     }
     // As medidas chegam antes de a aba sair da tela.
@@ -98,6 +106,8 @@ export default function DietaScreen() {
   const goals = eater.status === 'ready' ? eater.value.goals : null;
   const party = useParty();
   const blank = diet.status === 'ready' && meals.every(isBlank);
+  /** O convite do Leon. Enquanto ele aparece, é lá que o Leon está. */
+  const inviting = Boolean(plan) && blank && ago === 0;
   const usual = diet.status === 'ready' && diary.status === 'ready' ? leonSays(meals, today, goals, eater.status === 'ready' ? eater.value.waterMl : null, now.getHours(), ago === 0) : '';
   const says = (ago === 0 && party?.note) || usual;
 
@@ -138,20 +148,25 @@ export default function DietaScreen() {
             {plan && (
               <>
                 <View ref={leon} collapsable={false} style={[styles.leon, { left: FIRST_DISC * width - (LEON * 1.7) / 2 }]} aria-hidden>
-              <LeonMini size={LEON} mood={says} cues={HAPPY} />
-              {says !== '' && (
+              {!inviting && <LeonMini size={LEON} mood={says} cues={HAPPY} />}
+              {!inviting && says !== '' && (
                 <Animated.Text key={says} entering={reduce ? undefined : FadeIn.duration(TIME.swap)} style={styles.says} numberOfLines={1} maxFontSizeMultiplier={1.1}>
                   {says}
                 </Animated.Text>
               )}
                 </View>
                 {/* O desenho sobe até a barra do dia. O toque, não: ali em cima é das setas e do calendário. */}
-                <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => talk(blank ? '/conversa' : '/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. ${blank ? 'Montar' : 'Mudar'} a dieta`} />
+                {!inviting && <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => talk(blank ? '/conversa' : '/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. ${blank ? 'Montar' : 'Mudar'} a dieta`} />}
               </>
             )}
           </View>
 
           <View style={styles.body}>
+            {inviting && (
+              <View ref={invite} collapsable={false}>
+                <TalkInvite width={width - SIDE * 2} onPress={() => talk('/conversa')} />
+              </View>
+            )}
             <View style={styles.head}>
               <View style={styles.flex}>
                 <Text style={styles.section} accessibilityRole="header" numberOfLines={1}>
@@ -193,7 +208,6 @@ export default function DietaScreen() {
               diet.status === 'ready' && <TextButton label="Adicionar uma refeição" onPress={() => setSheet('meal')} />
             )}
 
-            {plan && blank && ago === 0 && <TalkInvite color={color} onPress={() => talk('/conversa')} />}
             {plan === null && diet.status === 'ready' && (
               <View style={styles.invite}>
                 <PlanInvite plan="plus" kcal={goals?.kcal} meals={meals.length} />
@@ -246,7 +260,7 @@ const useStyles = themed(({ colors, modalities }) => ({
   /** Espaço para o Leon em cima dos círculos. */
   discs: { marginTop: 26 },
   alone: { marginTop: 4 },
-  leon: { position: 'absolute', top: 24 - LEON * 1.6, flexDirection: 'row', alignItems: 'flex-end', right: 12, pointerEvents: 'none' },
+  leon: { position: 'absolute', top: 24 - LEON * 1.6, height: LEON * 1.6, flexDirection: 'row', alignItems: 'flex-end', right: 12, pointerEvents: 'none' },
   touch: { position: 'absolute', top: -20, height: MIN_TOUCH, right: 12 },
   says: { flex: 1, marginLeft: -6, marginBottom: 24, fontFamily: fonts.handwriting, fontSize: 21, lineHeight: 26, color: modalities.meal.color, transform: [{ rotate: '-2deg' }] },
   body: { paddingHorizontal: SIDE, marginTop: 4 },

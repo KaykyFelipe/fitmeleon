@@ -378,6 +378,7 @@
 | 01/01/2027 | Tocar na foto do alimento abre ela na tela inteira. As fotos grandes vão dentro do app, cerca de 21 MB a mais, para não buscar nada na internet. | Cliente; guardar no app é proposta do desenvolvimento |
 | 01/01/2027 | A dieta pela IA avisa que o pedido chegou e mostra cada refeição pronta. Cancelar interrompe o pedido, e o esforço de fábrica passa a Baixo, mais rápido e barato. | Correção: a tela ficava carregando sem fim |
 | 01/01/2027 | Enquanto a IA monta a dieta, o Leon caça a comida com a língua e joga nas pastas. Cada pasta só fecha com a refeição pronta. Sai a lista do que a pessoa pediu, que ficava nessa tela. | Cliente aprovou o vídeo |
+| 01/01/2027 | O convite para montar a dieta vira um campo de conversa com o Leon dentro, em cima das refeições e um pouco menor que no vídeo. Ele fica sempre de olho aberto ali. | Cliente: o botão antigo não chamava atenção nem parecia uma IA |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

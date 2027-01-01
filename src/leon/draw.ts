@@ -118,13 +118,14 @@ function eye(canvas: SkCanvas, kit: Kit, l: Leon) {
   const smile = Math.min(1.1, v[AT.smile]);
   const tight = Math.min(1.1, v[AT.squeeze]);
   if (smile > 0.06) {
-    const a = 13.5 * size * smile;
+    // O traço já nasce quase inteiro: pequeno demais, ele parecia sem olho no meio da troca.
+    const a = 13.5 * size * Math.max(0.8, smile);
     const h = (v[AT.curve] > 0 ? -13 : 9) * size * smile;
     canvas.drawPath(quad([x - a, y - h * 0.42, x, y + h * 1.15, x + a, y - h * 0.42]), lined(kit, INK, 6.4 * size));
     return;
   }
   if (tight > 0.06) {
-    const a = 9 * size * tight;
+    const a = 9 * size * Math.max(0.8, tight);
     canvas.drawPath(Skia.PathBuilder.Make().moveTo(x - a, y - a * 1.05).lineTo(x + a, y).lineTo(x - a, y + a * 1.05).detach(), lined(kit, INK, 6.4 * size));
     return;
   }

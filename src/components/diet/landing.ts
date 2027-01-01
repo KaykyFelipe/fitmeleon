@@ -3,4 +3,5 @@
  * estes lugares, e a aba aparece por baixo sem nada sair do lugar.
  */
 type Spot = { x: number; y: number };
-export const landing: { pile: Spot | null; leon: Spot | null } = { pile: null, leon: null };
+/** `start`: os pés do Leon no convite, de onde ele pula para a conversa. */
+export const landing: { pile: Spot | null; leon: Spot | null; start: Spot | null } = { pile: null, leon: null, start: null };
