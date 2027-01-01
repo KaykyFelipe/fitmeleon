@@ -103,6 +103,20 @@ export function WaterCard({ uid, day, goalMl, width }: Props) {
   );
 }
 
+/** Só a folha de digitar, por cima de qualquer tela: é o que o lembrete de água abre. */
+export function WaterNow({ uid, day, goalMl, onClose }: Omit<Props, 'uid' | 'width'> & { uid: string; onClose: () => void }) {
+  const diary = useDiary(uid, day);
+  const failed = diary.status === 'error';
+  useEffect(() => {
+    if (!failed) return;
+    notify('Não deu para ler a água. Confira a internet.', { bad: true });
+    onClose();
+  }, [failed, onClose]);
+  if (diary.status !== 'ready') return null;
+  const { water } = diary.value;
+  return <WaterSheet water={water} goalMl={goalMl} onAdd={(ml) => addWater(uid, day, ml, water)} onUndo={(ml) => addWater(uid, day, -ml, water + ml)} onClose={onClose} />;
+}
+
 function WaterSheet({ water, goalMl, onAdd, onUndo, onClose }: { water: number; goalMl: number | null; onAdd: (ml: number) => void; onUndo: (ml: number) => void; onClose: () => void }) {
   const { colors, dark } = useTheme();
   const look = useStyles();

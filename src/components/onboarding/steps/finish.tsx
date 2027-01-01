@@ -22,7 +22,7 @@ import { Step, useStep } from '../step';
 export function NotificationsStep() {
   const { colors } = useTheme();
   const styles = useStyles();
-  const { answers, next, color } = useStep();
+  const { next, color } = useStep();
   const [asking, setAsking] = useState(false);
   const allow = async () => {
     if (asking) return;
@@ -35,20 +35,20 @@ export function NotificationsStep() {
   return (
     <Step
       eyebrow="Prometo não encher"
-      title="Posso te lembrar de treinar?"
+      title="Posso te lembrar de comer e beber água?"
       cta="Pode lembrar"
       onCta={allow}
       skip={{ label: 'Agora não', onPress: () => next({ notifications: false }) }}>
       <View style={styles.phone}>
-        <Text style={styles.clock}>18:30</Text>
+        <Text style={styles.clock}>12:30</Text>
         <Reveal delay={600} pop>
           <View style={styles.push}>
             <View style={[styles.pushIcon, { backgroundColor: colors.background }]}>
               <Chameleon size={26} color={color} />
             </View>
             <View style={styles.flex}>
-              <Text style={styles.pushTitle}>Fitmeleon</Text>
-              <Text style={styles.pushText}>{firstName(answers.name)}, hoje é dia de treino. Bora manter a chama?</Text>
+              <Text style={styles.pushTitle}>Hora do almoço</Text>
+              <Text style={styles.pushText}>Registre a refeição.</Text>
             </View>
           </View>
         </Reveal>

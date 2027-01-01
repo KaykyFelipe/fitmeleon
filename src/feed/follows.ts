@@ -150,6 +150,19 @@ export function answerFollow(uid: string | undefined, id: string, yes: boolean, 
   return withTimeout(yes ? updateDoc(followDoc(id, uid), { status: 'accepted' }) : deleteDoc(followDoc(id, uid)));
 }
 
+/** Se esta pessoa já segue quem está vendo: é o que troca Seguir por Seguir de volta. */
+export function useFollowsMe(id: string | undefined, uid: string | undefined): boolean {
+  const sample = useDemo();
+  const example = useDemoFeed();
+  const [state, setState] = useState<{ key: string; yes: boolean } | null>(null);
+  const key = `${id} ${uid}`;
+  useEffect(() => {
+    if (sample || !id || !uid || id === uid) return;
+    return onSnapshot(followDoc(id, uid), (snap) => setState({ key, yes: snap.data()?.status === 'accepted' }), () => {});
+  }, [id, key, sample, uid]);
+  return sample ? example.followers.some((f) => f.id === id && f.status === 'accepted') : state?.key === key && state.yes;
+}
+
 /** Quantas pessoas seguem esta ou, com `followerId`, quantas ela segue. Sem servidor para guardar a conta, ela é feita ao abrir o perfil. */
 export function useFollowerCount(uid: string | undefined, side: 'followeeId' | 'followerId' = 'followeeId'): number | null {
   const [state, setState] = useState<{ uid: string; count: number } | null>(null);

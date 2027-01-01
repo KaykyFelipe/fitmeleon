@@ -18,6 +18,7 @@ import { Seal } from '@/components/profile/seal';
 import { AppearancePicker } from '@/components/settings/appearance';
 import { Group, Row, Tile } from '@/components/settings/group';
 import { HealthSettings } from '@/components/settings/health';
+import { NoticeSettings } from '@/components/settings/notices';
 import { PrivacySettings } from '@/components/settings/privacy';
 import { Tap } from '@/components/tap';
 import { Toggle } from '@/components/toggle';
@@ -106,6 +107,7 @@ export default function ConfiguracoesScreen() {
           <AppearancePicker />
         </View>
         <HealthSettings uid={user?.uid} />
+        {user && <NoticeSettings uid={user.uid} />}
         {user && <PrivacySettings uid={user.uid} />}
         {user && blocked.length > 0 && (
           <Group title="Pessoas bloqueadas">
