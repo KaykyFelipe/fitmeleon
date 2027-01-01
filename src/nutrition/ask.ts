@@ -1,4 +1,5 @@
-import { deleteDoc, doc, onSnapshot, serverTimestamp, setDoc, writeBatch, type DocumentData } from 'firebase/firestore';
+import { deleteDoc, doc, onSnapshot, writeBatch, type DocumentData } from 'firebase/firestore';
+import { doc as liteDoc, serverTimestamp, setDoc } from 'firebase/firestore/lite';
 
 import { POLICY_RECORD } from '@/lib/consent';
 import { firebase } from '@/lib/firebase';
@@ -19,6 +20,9 @@ export type Waiting<T> = { answer: Promise<T>; /** Desiste e apaga o pedido. */ 
 /** Por que não houve resposta, antes de o servidor dizer alguma coisa. */
 type Early = 'ocupada' | 'erro' | 'plano' | 'sem-rede' | 'longe';
 
+/** O último pedido de cada tipo: o documento é um só por pessoa, e quem desistiu não pode apagar o que veio depois. */
+const latest: Record<string, string> = {};
+
 /**
  * Manda o pedido e espera. `body` prepara o que vai junto; `null` ali desiste com `broken`. `read` entende o que o servidor respondeu;
  * `undefined` ali é notícia do meio do caminho. `quiet`: depois de quanto tempo sem notícia nenhuma não há ninguém do outro lado.
@@ -27,9 +31,10 @@ export function request<T>(
   uid: string, [asked, answered]: [string, string], patience: number,
   body: () => Promise<Record<string, unknown> | null>, read: (d: DocumentData) => T | undefined, broken: T, early: (why: Early) => T, quiet?: number,
 ): Waiting<T> {
-  const { db } = firebase();
+  const { db, lite } = firebase();
   const [question, reply] = [doc(db, asked, uid), doc(db, answered, uid)];
   const id = newKey();
+  latest[asked] = id;
   let end: (said: T) => void = () => {};
   const answer = new Promise<T>((resolve) => {
     let over = false;
@@ -44,7 +49,10 @@ export function request<T>(
       clearTimeout(silence);
       listening();
       resolve(said);
-      // Lidos ou não, nem o pedido nem a resposta precisam ficar no banco.
+      clean();
+    };
+    // Lidos ou não, nem o pedido nem a resposta precisam ficar no banco.
+    const clean = () => {
       const batch = writeBatch(db);
       batch.delete(question);
       batch.delete(reply);
@@ -62,7 +70,10 @@ export function request<T>(
         const said = read(d);
         if (said !== undefined) end(said);
       }, () => end(early('erro')));
-      await withTimeout(setDoc(question, { id, ...more, consent: POLICY_RECORD, at: serverTimestamp() }));
+      const sent = setDoc(liteDoc(lite, asked, uid), { id, ...more, consent: POLICY_RECORD, at: serverTimestamp() });
+      // Desistiu com o pedido no caminho: ele chega depois de ser apagado, e a IA responderia para ninguém.
+      sent.then(() => over && latest[asked] === id && clean(), () => {});
+      await withTimeout(sent);
       if (quiet && !over && !heard) silence = setTimeout(() => end(early('longe')), quiet);
     };
     send().catch((e) => end(early((e as { code?: string }).code === 'permission-denied' ? 'plano' : 'sem-rede')));
