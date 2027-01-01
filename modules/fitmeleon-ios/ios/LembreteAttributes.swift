@@ -1,4 +1,5 @@
 import ActivityKit
+import Foundation
 
 /// O lembrete que aparece na Ilha Dinâmica. Este arquivo entra no app e na extensão da ilha (plugin.js copia): o sistema liga os dois pelo nome do tipo.
 struct LembreteAttributes: ActivityAttributes {
