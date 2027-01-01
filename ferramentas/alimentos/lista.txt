@@ -15,14 +15,14 @@ Batata frita | t93 | 1 porc 100; un 5 | fritas | | fritas
 Batata sauté | t94 | 4 csopa 30 | bat | leite | batata saute
 Batata-baroa | t86 | 3 csopa 35 | bat | | mandioquinha batata salsa
 *Mandioca | t129 | 1 ped 100; csopa 30 | man | | aipim macaxeira cozida
-Mandioca frita | t132 | 1 porc 100; ped 25 | man | | aipim macaxeira
+Mandioca frita | t132 | 1 porc 100; ped 25 | manf | | aipim macaxeira
 *Cuscuz de milho | t533 | 1 fatia 135; xic 140 | cus | | cuscuz nordestino flocao
 Cuscuz marroquino | u:Couscous, cooked | 1 xic 157; csopa 25 | cus | gluten
 *Quinoa | u:Quinoa, cooked | 1 xic 185; csopa 25 | int | | quinua cozida
 Inhame | t126 | 1 xic 135; ped 60 | man | | cozido
 Cará | t102 | 1 xic 135; ped 60 | man | | cozido
 Polenta | t62 | 1 fatia 100; csopa 35 | cus | | angu
-Nhoque | t136 | 1 prato 200; un 8 | man | gluten,ovo | gnocchi
+Nhoque | t136 | 1 prato 200; un 8 | nhoque | gluten,ovo | gnocchi
 Lasanha (massa) | t37 | 1 porc 100 | mac | gluten,ovo | massa de lasanha
 *Milho | t45 | 2 csopa 25; lata 170 | milho | | milho verde em lata enlatado
 Milho cozido | u:Corn, sweet, yellow, cooked, boiled, drained, without salt | 1 esp 100 | milho | | espiga

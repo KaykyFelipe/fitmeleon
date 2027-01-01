@@ -18,6 +18,15 @@ Image.MAX_IMAGE_PIXELS=400_000_000
 def baixa(k,d):
     if os.path.exists(f'fotos/{k}.jpg'): return
     im=ImageOps.exif_transpose(Image.open(io.BytesIO(urllib.request.urlopen(urllib.request.Request(d['arquivo'],headers={'User-Agent':'image-research/1.0'}),timeout=60).read()))).convert('RGB'); im.thumbnail((1000,1000)); im.save(f'fotos/{k}.jpg',quality=93)
+def limpa_selo(k,q):
+    # a etiqueta da marca some da fruta: x, y e raio. Com mais dois números, entra um pedaço da própria comida, tirado daquele ponto
+    im=cv2.imread(f'fotos/{k}.jpg'); h,w=im.shape[:2]
+    for x,y,r,*o in (q if isinstance(q[0],list) else [q]):
+        X,Y,R=int(x*w/100),int(y*h/100),int(r*w/100)
+        if o:
+            a,b=int(o[0]*w/100),int(o[1]*h/100); t=im[b-R:b+R,a-R:a+R]; m=cv2.circle(np.zeros(t.shape[:2],np.uint8),(R,R),R-2,255,-1); im=cv2.seamlessClone(t,im,m,(X,Y),cv2.NORMAL_CLONE)
+        else: im=cv2.inpaint(im,cv2.circle(np.zeros((h,w),np.uint8),(X,Y),R,255,-1),9,cv2.INPAINT_TELEA)
+    cv2.imwrite(f'fotos/{k}.jpg',im,[1,94])
 def corta(k,d):
     # um pedaço de outra foto: a rede recorta melhor sem a borda do prato
     if os.path.exists(f'fotos/{k}.jpg'): return
@@ -27,8 +36,7 @@ def baixar():
     with ThreadPoolExecutor(4) as e: list(e.map(lambda x:baixa(*x),[x for x in F.items() if 'arquivo' in x[1]]))
     for k,d in F.items():
         if 'selo' in d:
-            # a etiqueta da marca some da fruta
-            im=cv2.imread(f'fotos/{k}.jpg'); h,w=im.shape[:2]; m=np.zeros((h,w),np.uint8); x,y,r=d['selo']; cv2.circle(m,(int(x*w/100),int(y*h/100)),int(r*w/100),255,-1); cv2.imwrite(f'fotos/{k}.jpg',cv2.inpaint(im,m,9,cv2.INPAINT_TELEA),[1,94])
+            limpa_selo(k,d['selo'])
         if 'de' in d: corta(k,d)
 def recortar(modelo):
     import onnxruntime as ort
