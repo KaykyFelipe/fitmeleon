@@ -422,6 +422,8 @@
 | 01/01/2027 | O app lembra na hora de cada refeição e lembra da água, dizendo que nada foi registrado ou quanto falta para a meta. | Cliente |
 | 01/01/2027 | O lembrete da água é um só por dia. | Cliente |
 | 01/01/2027 | Refeição e água também aparecem na Ilha Dinâmica: o garfo de um lado e a hora do outro. O toque abre o app. | Cliente |
+| 01/01/2027 | O treino ao vivo vai para a Ilha Dinâmica ao sair do app, com exercício, série, carga, repetições e confirmar. A refeição ganha o botão Comi, e a água mostra o total e soma 250 ml. Só no iOS 26 ou mais novo. | Cliente, com vídeo de referência |
+| 01/01/2027 | Com mais de uma comida na refeição, o Comi da ilha abre o app para escolher. O treino é concluído e salvo só no app. | Proposta do desenvolvimento |
 | 01/01/2027 | Enquanto não há servidor nem conta paga da Apple, as notificações saem do próprio celular: a de seguidor pode atrasar com o app fechado. | Proposta |
 
 ## Ainda em aberto

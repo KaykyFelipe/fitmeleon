@@ -66,7 +66,8 @@ export function useLiveSession(uid: string | undefined) {
   useEffect(() => open(uid), [uid]);
   return {
     session: whose === uid ? session : null,
-    apply: (step: (s: LiveSession) => LiveSession) => {
+    /** A promessa termina com o passo já guardado no aparelho. */
+    apply: async (step: (s: LiveSession) => LiveSession) => {
       // Dois toques antes de a tela redesenhar partem da sessão mais nova.
       const old = held.session;
       if (!old || held.uid !== uid) return;
@@ -74,7 +75,7 @@ export function useLiveSession(uid: string | undefined) {
       if (next === old) return;
       change({ session: next });
       if (!uid) return;
-      (next.items.length > 0 ? AsyncStorage.setItem(key(uid), JSON.stringify(next)) : AsyncStorage.removeItem(key(uid))).catch(() => {});
+      await (next.items.length > 0 ? AsyncStorage.setItem(key(uid), JSON.stringify(next)) : AsyncStorage.removeItem(key(uid))).catch(() => {});
     },
     clear: async () => {
       if (uid) await AsyncStorage.removeItem(key(uid)).catch(() => {});

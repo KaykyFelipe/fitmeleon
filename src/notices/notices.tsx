@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { WaterNow } from '@/components/training/water';
@@ -7,15 +7,16 @@ import { goToTab } from '@/components/with-tabs';
 import { openOnce } from '@/lib/leave';
 import { onTap, setReminders, silence } from '@/lib/notifications';
 import { EMPTY_DAY } from '@/nutrition/diet';
-import { useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
+import { addWater, eat, useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
 import { useDemo } from '@/profile/demo';
 import { dayId } from '@/workouts/form';
 import { keepChecking } from './background';
 import { watchNewFollowers } from './follows';
-import { clearIsland, setIsland } from './island';
-import { islandOf, remindersOf, type Target } from './plan';
+import { clearIsland, setIsland, setWorkout, watchTaps } from './island';
+import { islandOf, onlyOption, remindersOf, type FoodTap, type Target } from './plan';
 import { useNoticePrefs, useWanted } from './prefs';
 import { forgetTap, onLink } from './taps';
+import { WorkoutIsland } from './workout-island';
 
 /** Junta os toques seguidos, mas acaba antes de o sistema parar o app que foi para trás. */
 const WAIT_MS = 400;
@@ -37,6 +38,7 @@ export function useSilence(out: boolean) {
     forgetTap();
     void silence().catch(() => {});
     void setIsland([]).catch(() => {});
+    void setWorkout(null).catch(() => {});
     void keepChecking(false).catch(() => {});
   }, [out]);
 }
@@ -59,12 +61,35 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
   useEffect(() => {
     if (!wanted || !meals) return;
     const timer = setTimeout(() => {
-      const list = remindersOf({ meals, today, waterMl }, wanted, new Date());
+      const now = new Date();
+      const life = { meals, today, waterMl };
+      const list = remindersOf(life, wanted, now);
       void setReminders(list).catch(() => {});
-      void setIsland(islandOf(list)).catch(() => {});
+      void setIsland(islandOf(list, life, uid, now)).catch(() => {});
     }, WAIT_MS);
     return () => clearTimeout(timer);
-  }, [day, meals, today, wanted, waterMl]);
+  }, [day, meals, today, uid, wanted, waterMl]);
+
+  /** O Comi e o +250 ml tocados na ilha. */
+  const note = useEffectEvent(async (taps: FoodTap[]) => {
+    const drank = new Map<string, number>();
+    const saving: Promise<void>[] = [];
+    for (const tap of taps) {
+      if (tap.what === 'water') {
+        drank.set(tap.day, (drank.get(tap.day) ?? 0) + tap.ml);
+        continue;
+      }
+      const meal = diet.status === 'ready' ? diet.value?.meals.find((m) => m.id === tap.meal) : undefined;
+      const option = meal?.options.find((o) => o.id === tap.option && o.items.length > 0) ?? onlyOption(meal);
+      // Já anotada no app, talvez com outra comida: vale a de lá.
+      if (!meal || !option || (tap.day === day && today.eaten[meal.id])) continue;
+      saving.push(eat(uid, tap.day, meal.id, { name: meal.name, items: option.items, option: option.id, at: tap.at }));
+    }
+    drank.forEach((ml, date) => saving.push(addWater(uid, date, ml, date === day ? today.water : 0)));
+    await Promise.all(saving);
+  });
+  const known = !demo && diet.status === 'ready' && diary.status === 'ready';
+  useEffect(() => (known ? watchTaps(uid, 'food', note) : undefined), [known, uid]);
 
   // Quem abriu o app já viu o lembrete: ele sai da ilha.
   useEffect(() => {
@@ -88,6 +113,7 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
     done.current = tapped;
     if (tapped.open === 'person') openOnce({ pathname: '/pessoa/[id]', params: { id: tapped.id } });
     else if (tapped.open === 'requests') openOnce('/notificacoes');
+    else if (tapped.open === 'workout') router.navigate('/treino-ao-vivo');
     else {
       const meal = diet.status === 'ready' ? diet.value?.meals.find((m) => m.id === tapped.meal) : undefined;
       const only = meal?.options.length === 1 ? meal.options[0] : undefined;
@@ -98,5 +124,10 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
     }
   }, [diet, tapped, waiting]);
 
-  return opened && tapped?.open === 'water' ? <WaterNow uid={uid} day={day} goalMl={eater.status === 'ready' ? eater.value.waterMl : null} onClose={() => setTapped(null)} /> : null;
+  return (
+    <>
+      {!demo && <WorkoutIsland uid={uid} />}
+      {opened && tapped?.open === 'water' && <WaterNow uid={uid} day={day} goalMl={eater.status === 'ready' ? eater.value.waterMl : null} onClose={() => setTapped(null)} />}
+    </>
+  );
 }

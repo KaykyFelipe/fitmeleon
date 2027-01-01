@@ -1,12 +1,19 @@
 // Põe no projeto do iPhone a extensão que desenha a Ilha Dinâmica. Ela é um programa à parte, dentro do app, só com código da Apple:
 // sem bibliotecas e sem grupo de dados, para funcionar também no .ipa assinado com Apple ID grátis.
 /* global __dirname */
-const { withDangerousMod, withInfoPlist, withXcodeProject } = require('expo/config-plugins');
+const { IOSConfig, withDangerousMod, withInfoPlist, withXcodeProject } = require('expo/config-plugins');
 const { cpSync, mkdirSync, writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 
 const NAME = 'FitmeleonIlha';
-const SOURCES = ['LembreteAttributes.swift', `${NAME}.swift`];
+/** O que a extensão divide com o app, da pasta ios, e o que é só dela, da pasta ios/ilha. */
+const SHARED = ['LembreteAttributes.swift', 'TreinoAttributes.swift'];
+/** Os botões da ilha. Entra também no alvo do app, que é quem o sistema acorda quando alguém toca: em uma biblioteca, ele poderia não achar. */
+const TAP = 'ToqueDaIlha.swift';
+const OWN = [TAP, 'TreinoIlha.swift', `${NAME}.swift`];
+const SOURCES = [...SHARED, ...OWN];
+/** Os botões e os lembretes com hora marcada são do iOS 26. */
+const IOS = '26.0';
 
 const plist = (version) => `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -46,8 +53,9 @@ const withFiles = (config) =>
       const from = join(__dirname, 'ios');
       const to = join(mod.modRequest.platformProjectRoot, NAME);
       mkdirSync(to, { recursive: true });
-      cpSync(join(from, SOURCES[0]), join(to, SOURCES[0]));
-      cpSync(join(from, 'ilha', SOURCES[1]), join(to, SOURCES[1]));
+      for (const file of SHARED) cpSync(join(from, file), join(to, file));
+      for (const file of OWN) cpSync(join(from, 'ilha', file), join(to, file));
+      cpSync(join(from, 'ilha', TAP), join(mod.modRequest.platformProjectRoot, mod.modRequest.projectName, TAP));
       writeFileSync(join(to, 'Info.plist'), plist(mod.version ?? '1.0.0'));
       return mod;
     },
@@ -63,6 +71,9 @@ const withTarget = (config) =>
     const { objects } = project.hash.project;
     objects.PBXTargetDependency ??= {};
     objects.PBXContainerItemProxy ??= {};
+
+    const app = mod.modRequest.projectName;
+    IOSConfig.XcodeUtils.addBuildSourceFileToGroup({ filepath: join(app, TAP), groupName: app, project });
 
     const group = project.addPbxGroup([...SOURCES, 'Info.plist'], NAME, NAME);
     const root = project.getFirstProject().firstProject.mainGroup;
@@ -80,7 +91,8 @@ const withTarget = (config) =>
         CURRENT_PROJECT_VERSION: mine('CURRENT_PROJECT_VERSION') ?? 1,
         GENERATE_INFOPLIST_FILE: 'NO',
         INFOPLIST_FILE: `${NAME}/Info.plist`,
-        IPHONEOS_DEPLOYMENT_TARGET: mine('IPHONEOS_DEPLOYMENT_TARGET') ?? '16.4',
+        IPHONEOS_DEPLOYMENT_TARGET: IOS,
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: '"$(inherited) ILHA"',
         SWIFT_VERSION: '5.0',
         TARGETED_DEVICE_FAMILY: '"1"',
       });

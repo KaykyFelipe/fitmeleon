@@ -5,7 +5,7 @@
  */
 import { addDays } from '../profile/stats.ts';
 import { formatNumber } from '../lib/format.ts';
-import { theMeal, type Day, type Meal } from '../nutrition/diet.ts';
+import { theMeal, type Day, type Meal, type Option } from '../nutrition/diet.ts';
 import type { Planned } from '../nutrition/routine.ts';
 import { dayId } from '../workouts/form.ts';
 
@@ -14,14 +14,14 @@ export type Wanted = Record<Kind, boolean>;
 export const KINDS: Kind[] = ['follows', 'meals', 'water'];
 
 /** O que o toque abre. Vai junto com o aviso e volta de fora do app: por isso é conferido em `toTarget`. */
-export type Target = { open: 'person'; id: string } | { open: 'requests' } | { open: 'meal'; meal: string; day: string } | { open: 'water' };
+export type Target = { open: 'person'; id: string } | { open: 'requests' } | { open: 'meal'; meal: string; day: string } | { open: 'water' } | { open: 'workout' };
 export type Notice = { id: string; title: string; body: string; target: Target };
 export type Reminder = Notice & { at: Date; /** O que vai do lado direito da Ilha Dinâmica: a hora da refeição ou a água do dia. */ side: string };
 
 const isText = (v: unknown): v is string => typeof v === 'string' && v !== '' && !v.includes('/');
 export function toTarget(data: unknown): Target | null {
   const d = (data ?? {}) as Record<string, unknown>;
-  if (d.open === 'requests' || d.open === 'water') return { open: d.open };
+  if (d.open === 'requests' || d.open === 'water' || d.open === 'workout') return { open: d.open };
   if (d.open === 'person' && isText(d.id)) return { open: 'person', id: d.id };
   if (d.open === 'meal' && typeof d.meal === 'string' && !d.meal.includes('/') && typeof d.day === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.day)) return { open: 'meal', meal: d.meal, day: d.day };
   return null;
@@ -78,7 +78,7 @@ export function mealTitle(meal: Planned): string {
   return name === meal.name ? `Hora de comer: ${name}` : `Hora d${name}`;
 }
 
-type Life = { meals: (Planned & Partial<Pick<Meal, 'id'>>)[]; today: Day; waterMl: number | null };
+type Life = { meals: (Planned & Partial<Pick<Meal, 'id' | 'options'>>)[]; today: Day; waterMl: number | null };
 /** Os lembretes dos próximos dias. Hoje, só do que ainda falta; nos outros dias nada foi registrado ainda. */
 export function remindersOf({ meals, today, waterMl }: Life, wanted: Wanted, now: Date): Reminder[] {
   const all: Reminder[] = [];
@@ -100,11 +100,37 @@ export function remindersOf({ meals, today, waterMl }: Life, wanted: Wanted, now
 }
 
 /** O que a parte do iPhone recebe para marcar na Ilha Dinâmica. */
-export type IslandItem = { id: string; at: number; water: boolean; title: string; body: string; side: string; url: string };
+export type IslandItem = {
+  id: string; at: number; water: boolean; title: string; body: string; side: string; url: string;
+  /** De quem é e de que dia: volta com o toque nos botões da ilha. */
+  owner: string;
+  day: string;
+  /** A refeição e a única comida dela. Sem uma só pronta, o Comi da ilha abre o app para a pessoa escolher. */
+  meal: string;
+  option: string;
+  /** Só na água: o que já foi bebido no dia e a meta, zero sem ela. */
+  ml: number;
+  goalMl: number;
+};
 /** O iPhone aceita poucas ilhas marcadas: só as próximas. O resto entra quando o app abrir de novo. */
 const ISLANDS = 5;
-export const islandOf = (list: Reminder[]): IslandItem[] =>
-  list.slice(0, ISLANDS).map(({ id, at, title, body, side, target }) => ({ id, at: at.getTime(), water: target.open === 'water', title, body, side, url: linkOf(target) }));
+export const islandOf = (list: Reminder[], { meals, today, waterMl }: Life, owner: string, now: Date): IslandItem[] =>
+  list.slice(0, ISLANDS).map(({ id, at, title, body, side, target }) => {
+    const day = dayId(at);
+    const meal = target.open === 'meal' ? target.meal : '';
+    const only = meal ? onlyOption(meals.find((m) => m.id === meal)) : undefined;
+    const water = target.open === 'water';
+    return { id, at: at.getTime(), water, title, body, side, url: linkOf(target), owner, day, meal, option: only?.id ?? '', ml: water && day === dayId(now) ? today.water : 0, goalMl: waterMl ?? 0 };
+  });
+
+/** A comida da refeição, quando só uma opção tem comida: aí o Comi não precisa perguntar qual. */
+export function onlyOption(meal: Partial<Pick<Meal, 'options'>> | undefined): Option | undefined {
+  const full = (meal?.options ?? []).filter((o) => o.items.length > 0);
+  return full.length === 1 ? full[0] : undefined;
+}
+
+/** Um toque nos botões dos lembretes, com a hora em que aconteceu. */
+export type FoodTap = { n: number; owner: string; at: number; day: string } & ({ what: 'ate'; meal: string; option: string } | { what: 'water'; ml: number });
 
 // ---------- Quem começou a seguir ----------
 

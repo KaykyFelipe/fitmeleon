@@ -6,10 +6,49 @@ import WidgetKit
 struct FitmeleonIlhaBundle: WidgetBundle {
   var body: some Widget {
     LembreteLiveActivity()
+    TreinoLiveActivity()
   }
 }
 
-private let ink = Color(red: 11 / 255, green: 12 / 255, blue: 13 / 255)
+// MARK: - Peças das duas ilhas
+
+let ink = Color(red: 11 / 255, green: 12 / 255, blue: 13 / 255)
+let soft = Color.white.opacity(0.72)
+
+/// O número ou o relógio do lado direito.
+struct Side<Content: View>: View {
+  let color: Color
+  @ViewBuilder let content: Content
+
+  var body: some View {
+    content
+      .font(.system(size: 24, weight: .bold, design: .rounded))
+      .monospacedDigit()
+      .foregroundStyle(color)
+      .lineLimit(1)
+      .minimumScaleFactor(0.7)
+  }
+}
+
+/// O texto de um botão cheio, na cor da ilha.
+struct Pill: View {
+  let text: String
+  let color: Color
+  var filled = true
+
+  var body: some View {
+    Text(text)
+      .font(.system(size: 16, weight: .bold))
+      .lineLimit(1)
+      .foregroundStyle(filled ? ink : .white)
+      .padding(.horizontal, 18)
+      .frame(height: 40)
+      .background(filled ? color : .white.opacity(0.16), in: Capsule())
+      .contentShape(Capsule())
+  }
+}
+
+// MARK: - Refeição e água
 
 private extension LembreteAttributes {
   var symbol: String { water ? "drop.fill" : "fork.knife" }
@@ -17,15 +56,18 @@ private extension LembreteAttributes {
   var color: Color { water ? Color(red: 61 / 255, green: 139 / 255, blue: 1) : Color(red: 1, green: 156 / 255, blue: 46 / 255) }
 }
 
-/// A ilha fechada: o garfo de um lado e a hora do outro. Aberta e na tela bloqueada, o lembrete inteiro. Tocar em qualquer uma abre o app.
+/// Fechada: o garfo de um lado e a hora do outro. Aberta e na tela bloqueada, o lembrete inteiro com o botão dele. Tocar fora do botão abre o app.
 struct LembreteLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: LembreteAttributes.self) { context in
-      HStack(spacing: 14) {
-        Badge(of: context.attributes)
-        Words(state: context.state)
-        Spacer(minLength: 8)
-        Side(text: context.state.side, color: context.attributes.color)
+      VStack(spacing: 12) {
+        HStack(spacing: 14) {
+          Badge(of: context.attributes)
+          Words(title: context.state.title, text: context.state.body)
+          Spacer(minLength: 8)
+          Side(color: context.attributes.color) { Text(context.state.side) }
+        }
+        Answer(context: context)
       }
       .padding(16)
       .activityBackgroundTint(ink)
@@ -37,12 +79,12 @@ struct LembreteLiveActivity: Widget {
           Badge(of: context.attributes).padding(.leading, 4)
         }
         DynamicIslandExpandedRegion(.trailing) {
-          Side(text: context.state.side, color: context.attributes.color).padding(.trailing, 6).frame(maxHeight: .infinity)
+          Side(color: context.attributes.color) { Text(context.state.side) }.padding(.trailing, 6).frame(maxHeight: .infinity)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          HStack {
-            Words(state: context.state)
-            Spacer(minLength: 0)
+          VStack(alignment: .leading, spacing: 10) {
+            Words(title: context.state.title, text: context.state.body)
+            Answer(context: context)
           }
           .padding(.horizontal, 6)
           .padding(.top, 4)
@@ -75,21 +117,62 @@ private struct Badge: View {
 }
 
 private struct Words: View {
-  let state: LembreteAttributes.ContentState
+  let title: String
+  let text: String
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      Text(state.title).font(.system(size: 18, weight: .bold)).foregroundStyle(.white).lineLimit(1)
-      Text(state.body).font(.system(size: 15)).foregroundStyle(.white.opacity(0.72)).lineLimit(2)
+      Text(title).font(.system(size: 18, weight: .bold)).foregroundStyle(.white).lineLimit(1)
+      Text(text).font(.system(size: 15)).foregroundStyle(soft).lineLimit(2).contentTransition(.numericText())
     }
   }
 }
 
-private struct Side: View {
-  let text: String
+/// O Comi da refeição ou, na água, quanto já foi e mais um copo.
+private struct Answer: View {
+  let context: ActivityViewContext<LembreteAttributes>
+
+  var body: some View {
+    let about = context.attributes
+    let state = context.state
+    if about.water {
+      HStack(spacing: 14) {
+        if state.goalMl > 0 {
+          Level(share: Double(state.ml) / Double(state.goalMl), color: about.color)
+        } else {
+          Spacer(minLength: 0)
+        }
+        if !state.done {
+          Button(intent: ToqueDaIlha("agua", context.activityID)) { Pill(text: "+250 ml", color: about.color) }.buttonStyle(.plain)
+        }
+      }
+      .frame(height: 40)
+    } else if !state.done {
+      HStack {
+        Spacer(minLength: 0)
+        // Com mais de uma comida, ou nenhuma, a pessoa escolhe no app.
+        if about.option.isEmpty, let url = URL(string: about.url) {
+          Link(destination: url) { Pill(text: "Comi", color: about.color) }
+        } else {
+          Button(intent: ToqueDaIlha("comi", context.activityID)) { Pill(text: "Comi", color: about.color) }.buttonStyle(.plain)
+        }
+      }
+    }
+  }
+}
+
+private struct Level: View {
+  let share: Double
   let color: Color
 
   var body: some View {
-    Text(text).font(.system(size: 24, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.7)
+    GeometryReader { box in
+      ZStack(alignment: .leading) {
+        Capsule().fill(color.opacity(0.24))
+        Capsule().fill(color).frame(width: max(share > 0 ? 10 : 0, box.size.width * min(1, share)))
+      }
+    }
+    .frame(height: 10)
+    .accessibilityHidden(true)
   }
 }

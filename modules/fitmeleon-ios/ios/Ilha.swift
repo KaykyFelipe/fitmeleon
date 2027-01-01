@@ -1,5 +1,6 @@
 import ActivityKit
 import ExpoModulesCore
+import UIKit
 
 struct IlhaItem: Record {
   @Field var id: String = ""
@@ -10,8 +11,21 @@ struct IlhaItem: Record {
   @Field var body: String = ""
   @Field var side: String = ""
   @Field var url: String = ""
+  @Field var owner: String = ""
+  @Field var day: String = ""
+  @Field var meal: String = ""
+  @Field var option: String = ""
+  @Field var ml: Int = 0
+  @Field var goalMl: Int = 0
 
-  var key: String { "\(id)|\(at)|\(title)|\(body)|\(side)" }
+  var key: String { "\(id)|\(at)|\(title)|\(body)|\(side)|\(option)|\(goalMl)|\(owner)" }
+
+  /// Na água, a ilha mostra quanto já foi bebido no lugar da frase da notificação.
+  var state: LembreteAttributes.ContentState {
+    var state = LembreteAttributes.ContentState(title: title, body: body, side: side, ml: ml, goalMl: goalMl, done: false)
+    if water { state.drink(0) }
+    return state
+  }
 }
 
 /// Marca os lembretes na Ilha Dinâmica. Antes do iOS 26, o app só consegue abrir a ilha estando na tela, e por isso nada é marcado.
@@ -22,8 +36,11 @@ enum Ilha {
 
   /// Deixa marcados exatamente estes. O que já está certo fica como está.
   static func set(_ items: [IlhaItem]) async {
+    // Um toque na ilha acorda o app por trás: o lembrete que está à vista continua, para a pessoa somar mais um copo.
+    let open = await MainActor.run { UIApplication.shared.applicationState == .active }
     var kept = Set<String>()
     for activity in Activity<LembreteAttributes>.activities {
+      if !open, activity.activityState != .pending { continue }
       let key = activity.attributes.key
       if activity.activityState == .pending, !kept.contains(key), items.contains(where: { $0.key == key }) {
         kept.insert(key)
@@ -37,8 +54,10 @@ enum Ilha {
       guard start > Date() else { continue }
       do {
         _ = try Activity<LembreteAttributes>.request(
-          attributes: LembreteAttributes(key: item.key, water: item.water, at: start, url: item.url),
-          content: ActivityContent(state: LembreteAttributes.ContentState(title: item.title, body: item.body, side: item.side), staleDate: nil),
+          attributes: LembreteAttributes(
+            key: item.key, water: item.water, at: start, url: item.url, owner: item.owner, day: item.day, meal: item.meal, option: item.option
+          ),
+          content: ActivityContent(state: item.state, staleDate: nil),
           pushType: nil,
           style: .standard,
           alertConfiguration: AlertConfiguration(
