@@ -666,10 +666,11 @@ describe('página do site', () => {
     await assertFails(setDoc(doc(db('ana'), 'cards/bia.corre'), open('ana')));
     await assertFails(setDoc(doc(db('ana'), 'cards/ninguem'), open('ana')));
     await assertFails(setDoc(doc(db(null), 'cards/ana.treina'), open('ana')));
-    // Conta privada: só diz que é privada.
+    // Conta privada: os mesmos dados, dizendo que é privada, e legível sem conta.
     await assertFails(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia')));
-    await assertFails(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia', { private: true })));
-    await assertSucceeds(setDoc(doc(db('bia'), 'cards/bia.corre'), { uid: 'bia', private: true, at: now() }));
+    await assertFails(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia', { private: true, posts: [] })));
+    await assertSucceeds(setDoc(doc(db('bia'), 'cards/bia.corre'), open('bia', { private: true })));
+    await assertSucceeds(getDoc(doc(db(null), 'cards/bia.corre')));
     await assertFails(deleteDoc(doc(db('bia'), 'cards/ana.treina')));
     await assertSucceeds(deleteDoc(mine));
   });

@@ -18,7 +18,9 @@ const texto = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
 const numero = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, v) : 0);
 const curto = (v: string, max: number) => (v.length > max ? `${v.slice(0, max - 1).trimEnd()}…` : v);
 const umaLinha = (v: string) => v.replace(/\s+/g, ' ');
-const conta = (n: number) => n.toLocaleString('pt-BR');
+const curtos = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 });
+/** A partir de 10 mil, abreviado, para os três caberem ao lado da foto. */
+const conta = (n: number) => (n < 10_000 ? n.toLocaleString('pt-BR') : curtos.format(n));
 const arquivo = (v: unknown) => (texto(v).startsWith(ARQUIVOS) ? texto(v) : null);
 const numeros = (lista: [string, string][]) => `<dl class="numeros">${lista.map(([valor, nome]) => `<div><dt>${seguro(nome)}</dt><dd>${seguro(valor)}</dd></div>`).join('')}</dl>`;
 const camuflado = (titulo: string, frase: string) => `<section class="camuflado"><svg aria-hidden="true"><use href="#camaleao"/></svg><h1>${seguro(titulo)}</h1><p>${seguro(frase)}</p></section>`;
@@ -32,14 +34,13 @@ export function valor(v: Dados): unknown {
 }
 export const campos = (f: Record<string, Dados> | undefined): Dados => Object.fromEntries(Object.entries(f ?? {}).map(([k, v]) => [k, valor(v)]));
 
-export const fotoDoPerfil = (d: Dados | null) => (d && d.private === false ? arquivo(d.photoUrl) : null);
+export const fotoDoPerfil = (d: Dados | null) => (d ? arquivo(d.photoUrl) : null);
 export const fotoDoPost = (d: Dados | null) => (d && Array.isArray(d.media) ? arquivo((d.media[0] as Dados | undefined)?.url) : null);
 
 /** A página de um perfil. Sem cartão: o @ não existe, a pessoa ainda não abriu a versão que publica ou a conta foi suspensa. */
 export function perfil(nome: string, d: Dados | null): Pagina {
   const base = { caminho: `/@${nome}`, imagem: MARCA, cartao: 'summary_large_image', app: `fitmeleon://u/${nome}`, acao: 'Ver perfil no Fitmeleon' } as const;
   if (!d) return { ...base, titulo: `@${nome} | Fitmeleon`, descricao: 'Abra este perfil no Fitmeleon.', corpo: camuflado(`@${nome}`, 'Abra no app para ver este perfil.') };
-  if (d.private !== false) return { ...base, titulo: `@${nome} | Fitmeleon`, descricao: 'Este perfil é privado. Peça para seguir no Fitmeleon.', corpo: camuflado(`@${nome} está em camuflagem`, 'Perfil privado: só quem é aceito vê os posts e os treinos.') };
   const quem = texto(d.name) || `@${nome}`;
   const [atividades, seguidores, seguindo] = [d.activities, d.followers, d.following].map(numero);
   const lista: [string, string][] = [
@@ -54,8 +55,7 @@ export function perfil(nome: string, d: Dados | null): Pagina {
     ...(foto && { imagem: `${base.caminho}/foto`, cartao: 'summary' as const }),
     titulo: `${quem} (@${nome}) | Fitmeleon`,
     descricao: curto(umaLinha(bio || lista.map((l) => l.join(' ')).join(' · ')), 160),
-    corpo: `<section class="pessoa"><div class="aro">${foto ? `<img src="${seguro(base.caminho)}/foto" width="100" height="100" alt="Foto de ${seguro(quem)}">` : `<span aria-hidden="true">${seguro([...quem.replace('@', '')][0]?.toUpperCase())}</span>`}</div>
-<div><h1>${seguro(quem)}</h1><p>@${seguro(nome)}</p></div></section>${bio ? `<p class="bio">${seguro(bio)}</p>` : ''}${numeros(lista)}`,
+    corpo: `<section class="pessoa"><h1>${seguro(quem)}</h1><p>@${seguro(nome)}</p><div class="resumo-pessoa"><div class="aro">${foto ? `<img src="${seguro(base.caminho)}/foto" width="100" height="100" alt="Foto de ${seguro(quem)}">` : `<span aria-hidden="true">${seguro([...quem.replace('@', '')][0]?.toUpperCase())}</span>`}</div>${numeros(lista)}</div></section>${bio ? `<p class="bio">${seguro(bio)}</p>` : ''}${d.private === false ? '' : '<p class="privado"><svg aria-hidden="true"><use href="#camaleao"/></svg>Perfil privado. Só quem é aceito vê os posts.</p>'}`,
   };
 }
 
