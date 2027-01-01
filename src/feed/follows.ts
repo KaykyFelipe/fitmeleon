@@ -93,7 +93,7 @@ export function useFollow({ id, name }: Person, uid: string | undefined): { stat
 export type Follower = { id: string; status: FollowStatus; at: number };
 const MAX_FOLLOWERS = 100;
 
-/** Quem segue outra pessoa, ou quem ela segue: só quem já foi aceito. Em conta privada, a regra do banco só responde a quem ela aceitou. */
+/** Quem segue outra pessoa, ou quem ela segue: só quem já foi aceito. Vale também para conta privada. */
 export function useCircle(id: string | undefined, side: 'followers' | 'following', viewer: string | undefined): Remote<string[]> {
   const sample = useDemo();
   const { hidden } = useBlocks(sample ? undefined : viewer);

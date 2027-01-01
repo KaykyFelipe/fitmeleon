@@ -234,7 +234,8 @@ O protótipo tem busca de pessoas, treinos e receitas, Desafios da semana, Em al
 - **Abas:** Posts, Atividades e Medalhas, sem Resumo.
 - **Posts:** só os que quem está vendo pode abrir: os de "Todos" e, para quem foi aceito, também os de "Só seguidores".
 - **Atividades:** só os treinos que a pessoa postou, separados por data. Tocar abre o post. O que não foi postado continua só com ela.
-- **Conta privada:** quem não foi aceito vê nome, @, foto e bio, sem números, posts nem listas. A regra do banco também recusa a lista de quem segue e de quem é seguido.
+- **Conta privada:** quem não foi aceito vê nome, @, foto, bio, seguidores e seguindo, com as duas listas. No lugar das abas, o camaleão em neon perde as cores e fica só com o olho aceso: "Caio está em camuflagem". Os pedidos para seguir só quem os recebeu vê.
+- **Sem posts:** o mesmo camaleão, apagado, com a cor começando pela cauda. No próprio perfil, "Falta a sua primeira cor" e o botão para postar.
 - **Bloqueio, suspensão ou conta excluída:** "Este perfil não está disponível".
 
 - **Configurações:** no alto, a foto e o nome, que levam ao Editar perfil. Depois Aparência, Passos e calorias (no Android, só Passos), Pessoas bloqueadas (se houver), Conta (**Meus dados** e a senha), Sobre o app, Sair da conta, que pergunta antes, e Excluir conta. Cada linha tem um ícone colorido e só o nome: explicação, apenas quando sem ela a pessoa não saberia o que fazer.

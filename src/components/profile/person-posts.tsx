@@ -10,21 +10,17 @@ import { PAGE_POSTS, usePersonPosts, type Reach } from '@/feed/data';
 import { lineOf, postedActivities, type Post } from '@/feed/post';
 import { openOnce } from '@/lib/leave';
 import { fonts, themed, useTheme } from '@/theme';
+import { Camouflage } from './camouflage';
 import { useCard } from './card';
 
 /** Um recado no lugar do que a aba mostraria. */
-export function Note({ title, text, action }: { title: string; text?: string; action?: { label: string; onPress: () => void } }) {
+export function Note({ title, text }: { title: string; text?: string }) {
   const card = useCard();
   const styles = useStyles();
   return (
     <View style={[card.box, styles.note]}>
       <Text style={styles.title}>{title}</Text>
       {text && <Text style={[card.text, styles.center]}>{text}</Text>}
-      {action && (
-        <Tap style={[card.outline, styles.action]} onPress={action.onPress}>
-          <Text style={card.outlineText}>{action.label}</Text>
-        </Tap>
-      )}
     </View>
   );
 }
@@ -32,13 +28,13 @@ export function Note({ title, text, action }: { title: string; text?: string; ac
 type Props = { id: string | undefined; reach: Reach; uid: string | undefined; now: Date };
 
 /** As atividades de outra pessoa são os treinos que ela postou. Tocar abre o post. */
-function Posted({ posts, now, more }: { posts: Post[]; now: Date; more: boolean }) {
+function Posted({ posts, now, more, name }: { posts: Post[]; now: Date; more: boolean; name: string }) {
   const byId = new Map(posts.map((p) => [p.id, p]));
   return (
     <ActivityList
       activities={postedActivities(posts)}
       now={now}
-      empty={more ? <></> : <Note title="Nenhum treino postado" />}
+      empty={more ? <></> : <Camouflage mode="waiting" title={`${name} ainda não postou treinos`} />}
       row={(activity, _, dated) => {
         const attachment = byId.get(activity.id)?.attachment;
         return (
@@ -52,7 +48,7 @@ function Posted({ posts, now, more }: { posts: Post[]; now: Date; more: boolean 
 }
 
 /** O que uma pessoa postou: a aba Posts ou, com `workouts`, só os treinos, na aba Atividades do perfil dos outros. */
-export function PersonPosts({ id, reach, uid, now, workouts = false }: Props & { workouts?: boolean }) {
+export function PersonPosts({ id, reach, uid, now, name = '', workouts = false }: Props & { /** De quem é, no perfil dos outros. */ name?: string; workouts?: boolean }) {
   const { colors } = useTheme();
   const card = useCard();
   const styles = useStyles();
@@ -64,9 +60,13 @@ export function PersonPosts({ id, reach, uid, now, workouts = false }: Props & {
   return (
     <>
       {workouts ? (
-        <Posted posts={list} now={now} more={more} />
+        <Posted posts={list} now={now} more={more} name={name} />
       ) : list.length === 0 ? (
-        reach === 'mine' ? <Note title="Nenhum post ainda" action={{ label: 'Novo post', onPress: () => router.push('/novo-post') }} /> : <Note title="Nenhum post ainda" />
+        reach === 'mine' ? (
+          <Camouflage mode="waiting" title="Falta a sua primeira cor" text="Cada post tem a cor do seu treino." action={{ label: 'Fazer o primeiro post', onPress: () => router.push('/novo-post') }} />
+        ) : (
+          <Camouflage mode="waiting" title={`${name} ainda não mostrou as cores`} text="Os posts aparecem aqui." />
+        )
       ) : (
         <View style={styles.posts}>
           {list.map((post) => (
@@ -87,7 +87,6 @@ const useStyles = themed(({ colors }) => ({
   note: { alignItems: 'center', paddingVertical: 32, gap: 6 },
   title: { fontFamily: fonts.titleMedium, fontSize: 18, color: colors.text, textAlign: 'center' },
   center: { textAlign: 'center' },
-  action: { marginTop: 8, paddingHorizontal: 20 },
   loading: { marginTop: 48 },
   /** Os posts vão de uma borda à outra da tela, como no Início. */
   posts: { marginHorizontal: -16, marginTop: -14 },

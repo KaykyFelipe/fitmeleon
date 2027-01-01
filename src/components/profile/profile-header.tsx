@@ -31,7 +31,7 @@ export type Other = {
   id: string;
   /** Quem está vendo. */
   uid: string | undefined;
-  /** Conta privada que ainda não aceitou quem está vendo: sem números. */
+  /** Conta privada que ainda não aceitou quem está vendo: sem o número de posts. */
   locked: boolean;
   /** `null` enquanto não se sabe. */
   followers: number | null;
@@ -121,7 +121,7 @@ export function ProfileHeader({ other, name, profile, first }: Props) {
           </Tap>
         )}
         <View style={styles.counts}>
-          {(other?.locked ? [] : counts).map((c) => (
+          {(other?.locked ? counts.slice(1) : counts).map((c) => (
             <View key={c.label} style={styles.flex}>
               <Tap style={styles.count} onPress={c.open} accessibilityLabel={`${c.value === null ? '' : `${formatNumber(c.value)} `}${c.label}`}>
                 <Text style={styles.countValue}>{c.value === null ? '–' : formatNumber(c.value)}</Text>

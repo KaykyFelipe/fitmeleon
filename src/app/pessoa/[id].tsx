@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Spot } from '@/components/hold/drop';
 import { Pressable } from '@/components/pressable';
+import { Camouflage } from '@/components/profile/camouflage';
 import { PersonMenu } from '@/components/profile/person-menu';
 import { Note, PersonPosts } from '@/components/profile/person-posts';
 import { ProfileHeader } from '@/components/profile/profile-header';
@@ -48,15 +49,15 @@ export default function Person() {
   const ready = person.status !== 'loading' && follows !== null && (sample || blocked.ready);
   const gone = person.status === 'ready' && (!person.value || blocked.hidden.has(id));
 
-  const asked = sample || !ready || locked || gone ? undefined : id;
-  const posts = usePostCount(asked, accepted);
+  const asked = sample || !ready || gone ? undefined : id;
+  const posts = usePostCount(locked ? undefined : asked, accepted);
   const followers = useFollowerCount(asked);
   const following = useFollowerCount(asked, 'followerId');
   const count = sample ? example.posts.filter((p) => p.authorId === id).length : posts;
 
   if (id === (sample ? 'eu' : uid)) return <Redirect href="/perfil" />;
   const name = profile?.name || 'Alguém';
-  const view = { id, uid, now, reach: accepted ? 'accepted' : 'open' } as const;
+  const view = { id, uid, now, name, reach: accepted ? 'accepted' : 'open' } as const;
   return (
     <PersonHere.Provider value={id}>
       <View style={styles.screen}>
@@ -89,7 +90,11 @@ export default function Person() {
                 first={{ value: count, label: count === 1 ? 'post' : 'posts', open: () => setTab('Posts') }}
               />
               {locked ? (
-                <Note title="Conta privada" text={follows?.get(id) === 'pending' ? `Os posts aparecem aqui quando ${name} aceitar o seu pedido.` : 'Siga para ver os posts e as atividades.'} />
+                <Camouflage
+                  mode="hidden"
+                  title={`${name} está em camuflagem`}
+                  text={follows?.get(id) === 'pending' ? `Pedido enviado. As cores aparecem quando ${name} aceitar.` : `Perfil privado: só quem ${name} aceita vê os posts e os treinos.`}
+                />
               ) : (
                 <>
                   <View style={styles.tabs}>

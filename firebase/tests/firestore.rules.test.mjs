@@ -658,7 +658,7 @@ describe('seguir', () => {
     await assertFails(updateDoc(doc(db('caio'), 'follows/caio_bia'), { status: 'accepted' }));
     await assertSucceeds(updateDoc(doc(db('bia'), 'follows/caio_bia'), { status: 'accepted' }));
   });
-  test('o perfil dos outros: quem segue e os posts, só de conta aberta ou de quem aceitou', async () => {
+  test('o perfil dos outros: quem segue e os posts, os pedidos e os posts fechados não', async () => {
     await seed(async (s) => {
       for (const [id, closed] of [['ana', false], ['bia', true], ['caio', false], ['davi', true]]) await setDoc(doc(s, `users/${id}`), profile(closed));
       await setDoc(doc(s, 'follows/davi_ana'), { followerId: 'davi', followeeId: 'ana', status: 'accepted' });
@@ -673,15 +673,17 @@ describe('seguir', () => {
     await assertSucceeds(getCountFromServer(list('caio', 'followeeId', 'ana')));
     await assertFails(getDocs(query(collection(db('ana'), 'follows'), where('followeeId', '==', 'bia'))));
     await assertSucceeds(getDocs(query(collection(db('bia'), 'follows'), where('followeeId', '==', 'bia'))));
-    // Conta privada: só quem ela aceitou.
-    await assertFails(getDocs(list('caio', 'followeeId', 'bia')));
-    await assertFails(getCountFromServer(list('caio', 'followeeId', 'bia')));
-    await assertSucceeds(getDocs(list('davi', 'followeeId', 'bia')));
+    // Conta privada também mostra quem segue e quem é seguido, mas não os posts.
+    await assertSucceeds(getDocs(list('caio', 'followeeId', 'bia')));
+    await assertSucceeds(getCountFromServer(list('caio', 'followerId', 'bia')));
+    await assertFails(getDocs(query(collection(db('caio'), 'posts'), where('authorId', '==', 'bia'), where('visibility', '==', 'followers'))));
     await assertFails(getDocs(list(null, 'followeeId', 'ana')));
     // Bloqueio fecha o perfil dos dois lados.
     await seed((s) => setDoc(doc(s, 'blocks/ana_zeca'), { blockerId: 'ana', blockedId: 'zeca' }));
     await seed((s) => setDoc(doc(s, 'users/zeca'), profile(false)));
     await assertFails(getDoc(doc(db('zeca'), 'posts/aberto')));
+    await assertFails(getDocs(list('zeca', 'followeeId', 'ana')));
+    await assertFails(getDocs(list('ana', 'followeeId', 'zeca')));
     const of = (who, seen) => query(collection(db(who), 'posts'), where('authorId', '==', 'ana'), where('visibility', '==', seen), orderBy('createdAt', 'desc'), limit(15));
     await assertSucceeds(getDocs(of('caio', 'public')));
     await assertFails(getDocs(of('caio', 'followers')));

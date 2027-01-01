@@ -249,13 +249,13 @@ service cloud.firestore {
     // ---------- Seguir ----------
     // id do documento: {seguidor}_{seguido}
     match /follows/{followId} {
-      // Cada pessoa lê os seus. Os de outra, só os já aceitos e só de quem ela pode ver: conta privada não mostra quem segue nem quem a segue.
+      // Cada pessoa lê os seus. Os de outra, mesmo em conta privada, só os já aceitos, e não os de quem a bloqueou ou foi bloqueado. Os pedidos ninguém mais vê.
       allow read: if signedIn()
         && (resource == null
           || resource.data.followerId == request.auth.uid
           || resource.data.followeeId == request.auth.uid
           || (active() && resource.data.status == 'accepted'
-              && (canSeeProfileDetails(resource.data.followeeId) || canSeeProfileDetails(resource.data.followerId))));
+              && (!blockedEitherWay(request.auth.uid, resource.data.followeeId) || !blockedEitherWay(request.auth.uid, resource.data.followerId))));
       allow create: if active()
         && request.resource.data.followerId == request.auth.uid
         && followId == request.auth.uid + '_' + request.resource.data.followeeId
