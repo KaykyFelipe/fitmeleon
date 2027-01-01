@@ -19,7 +19,6 @@ export const QUESTIONS: Record<StepId, string> = {
 };
 export const artOfFood = (id: string) => foodOf(id)?.art ?? 'prato';
 /** O recorte que voa para o prato, ou que o Leon come, em cada escolha. */
-export const NO_ART: Record<string, string> = { peixe: 'tilapia', figado: 'figado-bovino', cebola: 'cebola', leite: 'leite-integral', jilo: 'jilo', camarao: 'camarao' };
 
 type Props = {
   step: StepId; wishes: Wishes; who: Eats; color: string;

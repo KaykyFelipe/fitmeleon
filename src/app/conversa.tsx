@@ -13,7 +13,7 @@ import { Composer } from '@/components/diet/talk/composer';
 import { Hunt, preyOf } from '@/components/diet/talk/hunt';
 import { INVITE_LEON } from '@/components/diet/talk/invite';
 import { Plate, PLACES, type Bit, type PlateAt } from '@/components/diet/talk/plate';
-import { Answers, artOfFood, NO_ART, QUESTIONS } from '@/components/diet/talk/steps';
+import { Answers, artOfFood, QUESTIONS } from '@/components/diet/talk/steps';
 import { LeonStage, useLeon } from '@/components/leon/stage';
 import { Cta, TextButton } from '@/components/onboarding/controls';
 import { Glow } from '@/components/onboarding/glow';
@@ -27,7 +27,7 @@ import { useReduceMotion } from '@/lib/motion';
 import { useKeyboardOpen } from '@/lib/use-keyboard-open';
 import { isBlank, type Diet, type Wishes } from '@/nutrition/diet';
 import { saveDiet, useEater, useSavedDiet, type Eater } from '@/nutrition/diet-store';
-import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_WISHES, answeredFor, orderFor, passing, readyDiet, refusals, routineOf, shareOf, stepsOf, type DietFail, type Part, type StepId } from '@/nutrition/talk';
+import { answered, DIET_FAILS, dietFrom, heard, leonLine, likesFor, MAX_SAID, NO_FOOD, NO_WISHES, answeredFor, orderFor, passing, readyDiet, refusals, routineOf, shareOf, stepsOf, type DietFail, type Part, type StepId } from '@/nutrition/talk';
 import { demoSaid } from '@/nutrition/talk-demo';
 import { askLeon, celebrate, usePass, type Pass } from '@/nutrition/talk-store';
 import { fonts, MIN_TOUCH, themed, TIME, useTheme } from '@/theme';
@@ -253,7 +253,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
     const part = parts.find((p) => p.meal === `m${i + 1}`);
     return items ? items.map((x) => preyOf(x.food, x)) : part ? part.foods.map((id) => preyOf(id)) : null;
   });
-  const passes = phase.at === 'making' ? passing(readyDiet(answeredFor(w, eats.kinds), eats, meals), who.avoid, w).map((foods) => foods.map((id) => preyOf(id))) : [];
+  const passes = phase.at === 'making' ? passing(readyDiet(answeredFor(w, eats.kinds), eats, meals), who.avoid, w, w.said.no).map((foods) => foods.map((id) => preyOf(id))) : [];
   const line = leonLine(step, w);
   const perch = Math.max(PERCH / 2, track * share);
   const right = share > 0.5;
@@ -295,7 +295,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
             </Reveal>
             <Answers step={step} wishes={w} who={eats} color={color} onPick={pick} />
           </ScrollView>
-          {bitten && !reduce && <Bite key={bitten.key} art={artOfFood(NO_ART[bitten.id]!)} from={{ x: width / 2, y: insets.top + BITE_AT }} to={mouth} onDone={() => setBitten(null)} />}
+          {bitten && !reduce && <Bite key={bitten.key} art={artOfFood(NO_FOOD[bitten.id]!)} from={{ x: width / 2, y: insets.top + BITE_AT }} to={mouth} onDone={() => setBitten(null)} />}
           <View onLayout={(e) => last && setFoot(e.nativeEvent.layout.height)} style={[styles.foot, { paddingBottom: typing ? 10 : Math.max(insets.bottom, 16) + 8 }]}>
             {step === 'more' ? (
               <>
@@ -323,7 +323,7 @@ function Talk({ uid, pass, who, diet, color }: { uid: string | undefined; pass: 
         </Animated.View>
       ) : (
         <Hunt
-          color={color} folders={meals} ready={ready} over={Boolean(made)} passing={passes} refused={refusals(w)} pile={made?.diet.meals}
+          color={color} folders={meals} ready={ready} over={Boolean(made)} passing={passes} refused={refusals(w, who.avoid)} pile={made?.diet.meals}
           onEnd={() => made && use(made.diet, made.note, !reduce)}
         />
       )}

@@ -103,7 +103,7 @@ export default function MudarDietaScreen() {
         <Light color={color} strength={0.14} />
         <LeonStage>
           <Hunt
-            color={color} folders={FOLDER} ready={[news]} over={Boolean(made)} passing={[[...new Set(pass)].map((id) => preyOf(id))]} refused={refusals(diet.wishes ?? NO_WISHES)}
+            color={color} folders={FOLDER} ready={[news]} over={Boolean(made)} passing={[[...new Set(pass)].map((id) => preyOf(id))]} refused={refusals(diet.wishes ?? NO_WISHES, who.avoid)}
             opening="deixa comigo..." closing={() => 'achei!'} floor={Math.max(insets.bottom, 16) + 76}
             onEnd={() => {
               if (!made) return;

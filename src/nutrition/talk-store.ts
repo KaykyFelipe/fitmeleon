@@ -45,9 +45,10 @@ export function askLeon(uid: string | undefined, { plan }: Pass, order: string, 
   if (isDemo() || !uid) {
     const said = demo();
     const parts = said.meals.map((m): Part => ({ meal: m.meal, kind: m.kind, foods: (m.options[0] ?? []).map((x) => x.food) }));
-    const wait = 15_000 / (parts.length + 1);
-    const timers = parts.map((_, i) => setTimeout(() => onParts(parts.slice(0, i + 1)), wait * (i + 1)));
-    return { answer: new Promise((done) => timers.push(setTimeout(() => done(said), 15_000))), stop: () => timers.forEach(clearTimeout) };
+    // Como a IA de verdade: pensa bastante antes da primeira refeição, e as outras vêm em seguida.
+    const at = (i: number) => 10_000 + 1200 * i;
+    const timers = parts.map((_, i) => setTimeout(() => onParts(parts.slice(0, i + 1)), at(i)));
+    return { answer: new Promise((done) => timers.push(setTimeout(() => done(said), at(parts.length)))), stop: () => timers.forEach(clearTimeout) };
   }
   const change = (JSON.parse(order) as { mode: string }).mode === 'mudar';
   return request<Said | DietFail>(uid, ['dietAsks', 'dietAnswers'], PATIENCE_MS, async () => ({ order, plan }), (d) => {

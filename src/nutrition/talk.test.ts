@@ -89,7 +89,14 @@ test('enquanto a IA monta, só passa o que ela come', () => {
   const all = passing(readyDiet(NO_WISHES, WHO, MEALS), NONE, w, 'troca o feijão por batata');
   assert.equal(all.length, MEALS.length);
   assert.ok(all.every((foods) => foods.length > 0 && foods.every((id) => suits(foodOf(id)!, NONE, w) && !/feij|batata/.test(id))));
-  assert.deepEqual(refusals(w), [{ id: 'peixe', label: 'peixe' }, { id: 'cebola', label: 'cebola' }]);
+  // Cada recusa aparece na refeição que levaria aquilo.
+  const no = (x: Wishes, avoid = NONE as Eats['avoid']) => refusals(x, avoid).map((r) => [r.label, r.kinds.includes('cafe'), r.kinds.includes('almoco')]);
+  assert.deepEqual(no(w), [['peixe', false, true], ['cebola', false, true]]);
+  assert.deepEqual(no(wish({ no: ['leite', 'figado', 'jilo'] })), [['fígado', false, true], ['leite', true, false], ['jiló', false, true]]);
+  assert.deepEqual(no(wish({ said: { no: 'Beterraba, mamão e aveia' } })), [['beterraba', false, true], ['mamão', true, false], ['aveia', true, false]]);
+  assert.deepEqual(no(wish({ said: { no: 'como tudo menos beterraba' } })), []);
+  // Com alergia ninguém brinca.
+  assert.deepEqual(no(wish({ said: { no: 'amendoim' } }), avoidOf('', [], ['amendoim'])), []);
 });
 
 test('mudar guarda o resto como estava', () => {
