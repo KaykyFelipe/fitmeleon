@@ -1,4 +1,5 @@
-import { Bytes, doc, onSnapshot } from 'firebase/firestore';
+import { doc, onSnapshot } from 'firebase/firestore';
+import { Bytes } from 'firebase/firestore/lite';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { useEffect, useState } from 'react';
 

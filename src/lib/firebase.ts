@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, initializeAuth, type Auth, type Persistence } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
+import { getFirestore as getLite, type Firestore as Lite } from 'firebase/firestore/lite';
 import { getStorage, type FirebaseStorage } from 'firebase/storage';
 import { Platform } from 'react-native';
 
@@ -21,7 +22,15 @@ const firebaseConfig = {
 /** O app abre mesmo sem Firebase configurado, mostrando um aviso no lugar das telas que dependem dele. */
 export const isFirebaseConfigured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 
-type FirebaseServices = { app: FirebaseApp; auth: Auth; db: Firestore; storage: FirebaseStorage };
+type FirebaseServices = {
+  app: FirebaseApp; auth: Auth; db: Firestore;
+  /**
+   * O mesmo banco, sem guardar cópia no celular. Arquivo dentro de um documento, como a foto do prato, só pode ir por aqui: para medir a
+   * cópia, o `db` refaz o arquivo de um jeito que não cabe na memória de chamadas do celular, e o aplicativo fecha.
+   */
+  lite: Lite;
+  storage: FirebaseStorage;
+};
 
 let services: FirebaseServices | null = null;
 
@@ -55,6 +64,7 @@ export function firebase(): FirebaseServices {
       app,
       auth,
       db: getFirestore(app),
+      lite: getLite(app),
       storage: getStorage(app),
     };
   }

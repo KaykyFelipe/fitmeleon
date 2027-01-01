@@ -23,3 +23,11 @@ test('ninguém volta a usar a conversão que só quebra no celular', () => {
   const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !f.includes('base64'));
   assert.deepEqual(files.filter((f) => readFileSync(join('src', f), 'utf8').includes('fromBase64String')), []);
 });
+
+test('arquivo dentro de documento só vai pelo banco sem cópia no celular', () => {
+  // Com a cópia, o próprio Firestore refaz o arquivo para medir o tamanho dela, e o aplicativo fecha no celular.
+  const files = readdirSync('src', { recursive: true, encoding: 'utf8' }).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
+  const wrong = files.filter((f) => /import\s*(?:type\s*)?\{[^}]*\bBytes\b[^}]*\}\s*from 'firebase\/firestore'/.test(readFileSync(join('src', f), 'utf8')));
+  assert.deepEqual(wrong, []);
+  assert.match(readFileSync('src/nutrition/ask.ts', 'utf8'), /setDoc\(liteDoc\(lite, /);
+});
