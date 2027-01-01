@@ -87,6 +87,7 @@ export function MealStack({ uid, diet, day, scene, width, color, sorting, onSort
           </Text>
         </Tap>
       ),
+      quick: { label: done ? 'Desfazer' : blank ? 'Montar' : 'Comi', icon: done ? 'undo-variant' : blank ? 'plus' : 'check-bold', onPress: () => onCheck(meal) },
       menu: (opened, leaving, open) => (
         <MealMenu
           {...opened} {...leaving} meal={meal} done={done} blank={blank} onOpen={open} onCheck={() => onCheck(meal)} onEdit={() => onEdit(meal)} onErase={() => erase(meal)}

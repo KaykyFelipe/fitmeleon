@@ -364,6 +364,7 @@
 | 01/01/2027 | Uma fatia de muçarela tem 30 g, e não 15 g: dá cerca de 7 g de proteína, como um ovo. Vale também para queijo prato e provolone, que ganham a "fatia fina", de 15 g. | Cliente; os outros queijos e a fatia fina são proposta do desenvolvimento |
 | 01/01/2027 | A muçarela é amarela na foto, e o queijo prato, mais amarelo que ela. | Cliente |
 | 01/01/2027 | Na pasta da refeição, o botão de confirmar fica embaixo do nome, e nada fica por cima da comida. | Cliente |
+| 01/01/2027 | Nas pastas de trás, deslizar para a direita mostra Comi; para a esquerda continua Excluir. Na que já foi comida, aparece Desfazer. O botão é preto, igual ao da pasta da frente. | Cliente; o Desfazer é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

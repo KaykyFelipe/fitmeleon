@@ -1,6 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, FadeOut, useAnimatedReaction, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
@@ -24,7 +24,7 @@ const LEAVE_MS = 130;
 /** A que foi concluída desce, some e reaparece lá atrás. */
 const DROP_MS = 260;
 
-/** Largura do botão de excluir e o vão até a pasta que se afastou. */
+/** Largura do botão que aparece ao lado e o vão até a pasta que se afastou. */
 const BIN = 84;
 const ROOM = BIN + 8;
 /** Com que pressa o dedo sai para a pasta abrir ou fechar sozinha, mesmo sem chegar à metade. */
@@ -50,7 +50,12 @@ export type Card = {
   /** O botão da pasta da frente. `open` abre a ficha como um toque nela. */
   button: (open: () => void) => ReactNode;
   menu: (opened: Opened, done: Done, open: () => void) => ReactNode;
+  /** O que as pastas de trás, sem botão, mostram ao deslizar para a direita. */
+  quick?: Quick;
 };
+type Quick = { label: string; icon: ComponentProps<typeof MaterialCommunityIcons>['name']; onPress: () => void };
+/** Para que lado a pasta se afastou: -1 mostra Excluir, à direita; 1 mostra a ação rápida, à esquerda. */
+type Way = -1 | 0 | 1;
 
 type ItemProps = {
   card: Card;
@@ -74,9 +79,8 @@ type ItemProps = {
   drag: SharedValue<number>;
   sorting: boolean;
   canSort: boolean;
-  /** Afastada para a esquerda, com o botão de excluir à mostra. */
-  swiped: boolean;
-  onSwiped: (on: boolean) => void;
+  swiped: Way;
+  onSwiped: (way: Way) => void;
   onErase: () => void;
   onOpen: () => void;
   onGrab: () => void;
@@ -90,22 +94,23 @@ const clamp = (n: number, max: number) => {
   return Math.min(max, Math.max(0, n));
 };
 
-/** O botão que aparece à direita quando a pasta se afasta. Fica por cima da pilha, para a orelha da pasta da frente não cobrir. */
-function Bin({ name, top, slide, front, tall, layer, on, onPress }: { name: string; top: SharedValue<number>; slide: SharedValue<number>; front: boolean; tall: number; layer: number; on: boolean; onPress: () => void }) {
+/** O botão que aparece ao lado quando a pasta se afasta. Fica por cima da pilha, para a orelha da pasta da frente não cobrir. */
+type SideProps = { way: -1 | 1; label: string; icon: Quick['icon']; name: string; top: SharedValue<number>; slide: SharedValue<number>; front: boolean; tall: number; layer: number; on: boolean; onPress: () => void };
+function Side({ way, label, icon, name, top, slide, front, tall, layer, on, onPress }: SideProps) {
   const { colors } = useTheme();
   const styles = useStyles();
   const place = useAnimatedStyle(() => {
-    const k = Math.min(1, -slide.get() / ROOM);
+    const k = Math.min(1, (way * slide.get()) / ROOM);
     // Indo embora de vez, a pasta leva o botão junto.
-    const gone = Math.max(0, Math.min(1, -slide.get() / ROOM - 1.5));
-    return { opacity: Math.max(0, Math.min(1, k * 1.6)) * (1 - gone), transform: [{ translateY: top.get() }, { translateX: (1 - k) * 28 }, { scale: 0.8 + 0.2 * k }] };
+    const gone = Math.max(0, Math.min(1, (way * slide.get()) / ROOM - 1.5));
+    return { opacity: Math.max(0, Math.min(1, k * 1.6)) * (1 - gone), transform: [{ translateY: top.get() }, { translateX: way * (k - 1) * 28 }, { scale: 0.8 + 0.2 * k }] };
   });
   return (
-    <Animated.View style={[styles.bin, front ? { height: tall - 28 } : styles.binLow, { zIndex: layer, pointerEvents: on ? 'auto' : 'none' }, place]} aria-hidden={!on}>
-      <Tap style={[styles.binButton, front ? { height: tall - 28 } : styles.binLow]} onPress={onPress} accessibilityLabel={`Excluir: ${name}`}>
-        <MaterialCommunityIcons name="trash-can-outline" size={front ? 26 : 21} color={colors.onColor} />
-        <Text style={styles.binText} maxFontSizeMultiplier={1.1}>
-          Excluir
+    <Animated.View style={[styles.bin, way < 0 ? styles.binRight : styles.binLeft, front ? { height: tall - 28 } : styles.binLow, { zIndex: layer, pointerEvents: on ? 'auto' : 'none' }, place]} aria-hidden={!on}>
+      <Tap style={[styles.binButton, way < 0 ? styles.binErase : styles.binQuick, front ? { height: tall - 28 } : styles.binLow]} onPress={onPress} accessibilityLabel={`${label}: ${name}`}>
+        <MaterialCommunityIcons name={icon} size={front ? 26 : 21} color={way < 0 ? colors.onColor : '#ff9d2e'} />
+        <Text style={[styles.binText, way > 0 && styles.quickText]} maxFontSizeMultiplier={1.1}>
+          {label}
         </Text>
       </Tap>
     </Animated.View>
@@ -158,7 +163,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     sort.set(withTiming(sorting ? 1 : 0, { duration: TIME.fade }));
   }, [sort, sorting]);
   useEffect(() => {
-    slide.set(withSpring(swiped ? -ROOM : 0, SHUT));
+    slide.set(withSpring(swiped * ROOM, SHUT));
   }, [slide, swiped]);
   useAnimatedReaction(
     () => (from === null ? null : from * STEP + drag.get()),
@@ -173,6 +178,8 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     [from, onMove, pile],
   );
 
+  const quick = slot < pile - 1 ? card.quick : undefined;
+  const right = quick ? ROOM : 0;
   const tilt = first % 2 ? 9 : -9;
   const place = useAnimatedStyle(() => {
     const [e, l] = [1 - enter.get(), leave.get()];
@@ -201,10 +208,11 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
 
   const away = useAnimatedStyle(() => ({ transform: [{ translateX: slide.get() }] }));
   const settle = () => setTimeout(() => dragged.set(false), 60);
-  // Fechada, só puxar para a esquerda é com ela: para a direita, o gesto é da tela, que volta para os tipos de treino.
+  // A da frente, onde há ação rápida nas outras, só não sai do lugar: o gesto não pode valer como toque.
+  // Sem ação rápida, só puxar para a esquerda é com ela: para a direita, o gesto é da tela, que volta para os tipos de treino.
   const swipe = Gesture.Pan()
     .enabled(!sorting && picked === null)
-    .activeOffsetX(swiped ? [-10, 10] : -10)
+    .activeOffsetX(swiped || card.quick ? [-10, 10] : -10)
     .failOffsetY([-14, 14])
     .onStart(() => {
       grabbed.set(slide.get());
@@ -212,18 +220,24 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
     })
     .onUpdate((e) => {
       const x = grabbed.get() + e.translationX;
-      // Passando do botão, ela cede só um pouco. Para a direita, não passa do lugar.
-      slide.set(x > 0 ? 0 : x < -ROOM ? -ROOM + (x + ROOM) * 0.2 : x);
+      // Passando do botão, ela cede só um pouco. Sem nada daquele lado, não passa do lugar.
+      slide.set(x < -ROOM ? -ROOM + (x + ROOM) * 0.2 : x <= right ? x : right && right + (x - right) * 0.2);
     })
     .onEnd((e) => {
-      const open = Math.abs(e.velocityX) > FLICK ? e.velocityX < 0 : slide.get() < -ROOM / 2;
-      slide.set(withSpring(open ? -ROOM : 0, { ...SHUT, velocity: e.velocityX }));
-      if (open !== swiped) scheduleOnRN(onSwiped, open);
+      const [x, was, v] = [slide.get(), grabbed.get(), e.velocityX];
+      // Um gesto rápido fecha a que estava aberta do outro lado, sem abrir o botão oposto.
+      const to: Way = Math.abs(v) > FLICK ? (v < 0 ? (was > 0 ? 0 : -1) : was < 0 || !right ? 0 : 1) : x < -ROOM / 2 ? -1 : right && x > ROOM / 2 ? 1 : 0;
+      slide.set(withSpring(to * ROOM, { ...SHUT, velocity: v }));
+      if (to !== swiped) scheduleOnRN(onSwiped, to);
     })
     .onFinalize((_, done) => {
-      if (!done) slide.set(withSpring(swiped ? -ROOM : 0, SHUT));
+      if (!done) slide.set(withSpring(swiped * ROOM, SHUT));
       scheduleOnRN(settle);
     });
+  const act = () => {
+    onSwiped(0);
+    quick?.onPress();
+  };
   const erase = () => {
     if (!reduce) slide.set(withTiming(-width - 40, { duration: 240, easing: Easing.in(Easing.quad) }));
     setTimeout(onErase, reduce ? 0 : 160);
@@ -231,7 +245,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
   /** Com o botão à mostra, o toque na pasta só a devolve ao lugar. */
   const tapped = () => {
     if (dragged.get()) return;
-    if (swiped) onSwiped(false);
+    if (swiped) onSwiped(0);
     else onOpen();
   };
 
@@ -239,6 +253,7 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
   const front = depth === 0;
   const height = front ? tall : BACK;
   const side = sideAt(depth, pile);
+  const beside = { name: card.name, top, slide, front, tall, layer: pile + 2 };
   return (
     <>
       <Animated.View style={[styles.item, { zIndex: held ? pile + 1 : slot }, place]} exiting={reduce ? undefined : FadeOut.duration(TIME.fade)}>
@@ -253,8 +268,8 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
               {(row) => (
                 <Tap
                   onPress={row.tapped(sorting ? undefined : tapped)}
-                  accessibilityActions={[{ name: 'delete', label: `Excluir: ${card.name}` }]}
-                  onAccessibilityAction={erase}
+                  accessibilityActions={[{ name: 'delete', label: `Excluir: ${card.name}` }, ...(quick ? [{ name: 'quick', label: `${quick.label}: ${card.name}` }] : [])]}
+                  onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'quick' ? act() : erase())}
                   accessibilityHint={sorting ? 'Arraste para mudar de lugar' : 'Segure para ver as opções. Deslize para a esquerda para excluir'}
                   accessibilityLabel={card.label}>
                   {card.face({ width, height, depth, side, gap: front ? (buttonLeft ? 0 : 62) : sorting ? 34 : 0 })}
@@ -272,7 +287,8 @@ function Item({ card, slot, pile, width, tall, buttonLeft, picked, enters, rises
           </Animated.View>
         </GestureDetector>
       </Animated.View>
-      {!sorting && picked === null && <Bin name={card.name} top={top} slide={slide} front={front} tall={tall} layer={pile + 2} on={swiped} onPress={erase} />}
+      {!sorting && picked === null && <Side way={-1} label="Excluir" icon="trash-can-outline" {...beside} on={swiped < 0} onPress={erase} />}
+      {!sorting && picked === null && quick && <Side way={1} label={quick.label} icon={quick.icon} {...beside} on={swiped > 0} onPress={act} />}
     </>
   );
 }
@@ -283,7 +299,7 @@ type Props = {
   width: number;
   /** Arrumando a pilha: as pastas andam com o dedo, e tocar nelas não abre. */
   sorting: boolean;
-  /** A pasta afastada, com o botão de excluir à mostra. Uma de cada vez; a tela a fecha quando rola. */
+  /** A pasta afastada, com um botão à mostra. Uma de cada vez; a tela a fecha quando rola. */
   swiped: string | null;
   onSwiped: (id: string | null) => void;
   onOpen: (id: string) => void;
@@ -297,11 +313,12 @@ type Props = {
   scene?: string;
 };
 
-/** Uma pilha de pastas. Segurar abre as opções; segurar e arrastar muda a ordem; puxar para a esquerda mostra o botão de excluir. */
+/** Uma pilha de pastas. Segurar abre as opções; segurar e arrastar muda a ordem; puxar para a esquerda mostra o botão de excluir, e para a direita, a ação rápida. */
 export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase, onArrange, tall = FRONT, buttonLeft = false, enters = true, rises = true, scene = '' }: Props) {
   const reduce = useReduceMotion();
   const [picked, setPicked] = useState<string | null>(null);
   const [hand, setHand] = useState<Hand | null>(null);
+  const [way, setWay] = useState<Way>(0);
   const drag = useSharedValue(0);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useFocusEffect(
@@ -347,7 +364,10 @@ export function Pile({ cards, width, sorting, swiped, onSwiped, onOpen, onErase,
           <Item
             key={card.id} card={card} slot={slotOf(card.id)} pile={cards.length} width={width} tall={tall} buttonLeft={buttonLeft} picked={picked} enters={enters} rises={rises} scene={scene}
             from={hand?.id === card.id ? hand.from : null} drag={drag} sorting={sorting} canSort={cards.length > 1}
-            swiped={swiped === card.id} onSwiped={(on) => onSwiped(on ? card.id : null)} onErase={() => onErase(card.id)} onOpen={() => open(card.id)}
+            swiped={swiped !== card.id ? 0 : way} onSwiped={(to) => {
+              setWay(to);
+              onSwiped(to ? card.id : null);
+            }} onErase={() => onErase(card.id)} onOpen={() => open(card.id)}
             onGrab={() => {
               haptic.select();
               setHand({ id: card.id, from: own, to: own });
@@ -372,8 +392,14 @@ const useStyles = themed(({ colors }) => ({
   corner: { position: 'absolute', right: 18, top: 63 },
   under: { position: 'absolute', left: 18, bottom: 15 },
   /** Do lado de fora da pasta que se afastou, na altura da faixa que aparece dela. */
-  bin: { position: 'absolute', right: 0, top: 24, width: BIN },
+  bin: { position: 'absolute', top: 24, width: BIN },
+  binRight: { right: 0 },
+  binLeft: { left: 0 },
   binLow: { height: 48 },
-  binButton: { width: BIN, borderRadius: 18, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 1, backgroundColor: colors.danger },
+  binButton: { width: BIN, borderRadius: 18, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', gap: 1 },
+  binErase: { backgroundColor: colors.danger },
+  /** Igual ao botão da pasta da frente. O contorno o separa do fundo preto no modo escuro. */
+  binQuick: { backgroundColor: '#0b0c0d', borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.24)' },
+  quickText: { color: '#ffffff' },
   binText: { fontFamily: fonts.bodySemiBold, fontSize: 12.5, lineHeight: 16, color: colors.onColor },
 }));
