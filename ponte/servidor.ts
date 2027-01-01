@@ -1,4 +1,4 @@
-// O servidor da IA do aplicativo. Só ele tem a chave da API. Responde aos testes do painel e às fotos do prato; a dieta e o treino entram aqui.
+// O servidor da IA do aplicativo. Só ele tem a chave da API. Responde aos testes do painel, às fotos do prato e aos pedidos de dieta; o treino entra aqui.
 // Todo pedido passa por guarda.ts, que prende a IA nos assuntos do Fitmeleon.
 import { readFile } from 'node:fs/promises';
 import Anthropic from '@anthropic-ai/sdk';
@@ -7,16 +7,17 @@ import { Bytes, collection, deleteDoc, doc, getDocFromServer, onSnapshot, server
 import { ask, failOf, findModels, keyOf, worstOf, type Ask, type Found, type Reply } from './claude.ts';
 import { BEAT_MS } from './cli.ts';
 import { enter, stop } from './conta.ts';
-import { aiStateOf, ANSWER_MAX, JOBS, monthOf, MOST, PROMPT_MAX, settingsOf, TEST_MS, type AiState, type Fail, type Job, type KeyState, type Settings } from './ia.ts';
+import { askText, DIET_MS, DIET_SCHEMA, DIET_SYSTEM, DIET_TOKENS, dietOf, orderOf, RETRY_MS, type Checked } from './dieta.ts';
+import { aiStateOf, ANSWER_MAX, CHANGES_EACH, JOBS, monthOf, MOST, PROMPT_MAX, settingsOf, TEST_MS, type AiState, type Fail, type Job, type KeyState, type Settings } from './ia.ts';
 import { plainText, TALK_SCHEMA, TALK_SYSTEM, talkOf } from './guarda.ts';
 import { isJpeg, PLATE_MS, plateOf, PROMPT, SCHEMA, SYSTEM as PLATE_SYSTEM } from './prato.ts';
 
 const CHAVE = process.env.CHAVE || '/run/ponte/chave';
 const CHECK_MS = 10 * 60_000;
 const MAX_TOKENS = 8000;
-/** Quantas fotos são analisadas ao mesmo tempo. */
-const PHOTOS_AT_ONCE = 4;
-/** Fotos sem resultado que uma pessoa pode mandar em um dia. */
+/** Quantas fotos são analisadas ao mesmo tempo, e quantas dietas. */
+const AT_ONCE = 4;
+/** Pedidos sem resultado que uma pessoa pode fazer em um dia. */
 const MOST_MISSES = 20;
 
 async function main() {
@@ -94,7 +95,7 @@ async function main() {
   /** `null` com a IA de pé; senão, por que ela não responde. */
   const down = (family: Settings['photo']['model']): Fail | null => (state.key === 'sem-chave' || state.key === 'recusada' ? state.key : models[family] ? null : state.key === 'ok' ? 'modelo' : 'fora-do-ar');
 
-  /** Fotos que não deram em nada, por pessoa, no dia. Elas não contam no mês, mas custam: depois de muitas, só amanhã. */
+  /** Pedidos que não deram em nada, por pessoa, no dia. Elas não contam no mês, mas custam: depois de muitas, só amanhã. */
   let misses = { day: '', of: new Map<string, number>() };
   const missesOf = (who: string) => {
     const day = new Date().toISOString().slice(0, 10);
@@ -134,6 +135,56 @@ async function main() {
     return reply(seen);
   }
 
+  /**
+   * Uma dieta nova ou uma mudança na que ela tem. As regras do banco já conferiram o plano e a autorização. A resposta passa por dieta.ts: se
+   * não servir, a IA tenta mais uma vez sabendo o que errou. Só conta no mês o que chegou à pessoa.
+   */
+  async function diet(who: string, asked: DocumentData, waiting: () => boolean) {
+    const from = Date.now();
+    const reply = (more: object) => setDoc(doc(db, 'dietAnswers', who), { id: asked.id, answer: '', fail: '', ...more, at: serverTimestamp() });
+    const order = orderOf(asked.order);
+    if (!order) return reply({ fail: 'erro' });
+    const { model: family, effort } = settings!.diet;
+    const limit = asked.plan === 'owner' ? MOST.diets : settings!.diets;
+    const month = monthOf(new Date());
+    const saved = (await getDocFromServer(doc(db, 'dietUse', who))).data();
+    const had = (v: unknown) => (saved?.month === month && Number.isInteger(v) ? (v as number) : 0);
+    const [made, changed] = [had(saved?.used), had(saved?.changed)];
+    const count = (more: object) => setDoc(doc(db, 'dietUse', who), { month, used: made, changed, limit, ...more, at: serverTimestamp() });
+    if (order.mode === 'montar' ? made >= limit : changed >= limit * CHANGES_EACH) return Promise.all([count({}), reply({ fail: 'limite' })]);
+    const fail = down(family);
+    if (fail) return reply({ fail });
+    if (missesOf(who) >= MOST_MISSES) return reply({ fail: 'cheia' });
+    const model = { id: models[family]!.id, family };
+    let best: (Checked & { about: 'dieta' }) | null = null;
+    let wrong: string[] = [];
+    let why = 'erro';
+    for (let turn = 0; turn < 2; turn++) {
+      const said = await pay({ model, effort, system: DIET_SYSTEM, prompt: askText(order, wrong), maxTokens: DIET_TOKENS, schema: DIET_SCHEMA });
+      const seen = 'text' in said ? dietOf(said.text, order) : null;
+      if (!waiting()) return void miss(who);
+      if (seen && seen.about !== 'dieta') {
+        miss(who);
+        return reply({ fail: seen.about });
+      }
+      if (seen?.about === 'dieta') {
+        if (seen.usable) best = seen;
+        ({ wrong } = seen);
+        if (!seen.again) break;
+      } else if ('fail' in said) {
+        why = said.fail;
+        break;
+      }
+      if (Date.now() - from > RETRY_MS) break;
+    }
+    if (!best) {
+      miss(who);
+      return reply({ fail: why });
+    }
+    await count(order.mode === 'montar' ? { used: made + 1 } : { changed: changed + 1 });
+    return reply({ answer: JSON.stringify(best.diet) });
+  }
+
   await check();
   // Um de cada vez: o gasto de um pedido já conta para o seguinte.
   let line = Promise.resolve();
@@ -152,24 +203,32 @@ async function main() {
       if (Date.now() - (t.at?.toMillis?.() ?? 0) > TEST_MS) return;
       line = line.then(() => answer(t)).catch(stop);
     }, (e) => void stop(e));
-    // As fotos correm em paralelo, em poucas filas. As de uma pessoa vão sempre na mesma, uma depois da outra: é o que faz o limite do mês valer. O teto de gasto vale para todas: `pay` reserva antes de perguntar.
-    const lines = Array.from({ length: PHOTOS_AT_ONCE }, () => Promise.resolve());
+    queue('plates', PLATE_MS, plate);
+    queue('dietAsks', DIET_MS, diet);
+  }
+  /**
+   * Os pedidos de uma coleção, um documento por pessoa. Correm em paralelo, em poucas filas. Os de uma pessoa vão sempre na mesma, um depois
+   * do outro: é o que faz o limite do mês valer. O teto de gasto vale para todos: `pay` reserva antes de perguntar.
+   */
+  function queue(name: string, most: number, work: (who: string, asked: DocumentData, waiting: () => boolean) => Promise<unknown>) {
+    const lines = Array.from({ length: AT_ONCE }, () => Promise.resolve());
     const seen = new Map<string, string>();
-    onSnapshot(collection(db, 'plates'), { includeMetadataChanges: true }, (all) => {
+    onSnapshot(collection(db, name), { includeMetadataChanges: true }, (all) => {
       if (all.metadata.fromCache) return;
       for (const { type, doc: found } of all.docChanges()) {
         const asked = found.data();
         if (type === 'removed') { seen.delete(found.id); continue; }
         if (!asked.at || seen.get(found.id) === asked.id) continue;
         seen.set(found.id, String(asked.id));
-        const slot = [...found.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 0) % PHOTOS_AT_ONCE;
+        const slot = [...found.id].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 0) % AT_ONCE;
+        // A pessoa pode ter pedido outra coisa enquanto este esperava.
+        const waiting = () => seen.get(found.id) === asked.id;
         lines[slot] = lines[slot]!.then(async () => {
-          // A pessoa pode ter pedido outra enquanto esta esperava.
-          if (seen.get(found.id) !== asked.id) return;
-          if (Date.now() - asked.at.toMillis() < PLATE_MS) await plate(found.id, asked, () => seen.get(found.id) === asked.id);
-          // A foto não fica: respondida ou velha demais, ela sai.
-          if (seen.get(found.id) === asked.id) await deleteDoc(found.ref);
-        }).catch((e) => console.error('Foto sem resposta:', String((e as { code?: unknown })?.code ?? e)));
+          if (!waiting()) return;
+          if (Date.now() - asked.at.toMillis() < most) await work(found.id, asked, waiting);
+          // O pedido não fica: respondido ou velho demais, ele sai.
+          if (waiting()) await deleteDoc(found.ref);
+        }).catch((e) => console.error('Pedido sem resposta:', name, String((e as { code?: unknown })?.code ?? e)));
       }
     }, (e) => void stop(e));
   }

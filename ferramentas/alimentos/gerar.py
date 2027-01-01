@@ -42,7 +42,7 @@ for line in open(AQUI / 'lista.txt', encoding='utf-8'):
         bits = part.split()
         if i == 0: n, bits = int(bits[0]), bits[1:]
         units.append([bits[0], tidy(float(bits[1]))])
-    foods.append(dict(name=name, group=group, common=p[0][0] == '*', source=source, n=n, units=units, art=art, has=[h for h in has.split(',') if h], also=also))
+    foods.append(dict(name=name, group=group, common=p[0][0] == '*', source=source, n=n, units=units, art=art, has=[h for h in has.split(',') if h], also=also, id=p[6]))
 by_name = {f['name']: f for f in foods}
 assert len(by_name) == len(foods), [f['name'] for f in foods if by_name[f['name']] is not f]
 
@@ -112,7 +112,14 @@ def recipe(text):
     whole = sum(g for _, g in parts)
     return [r1(sum(taco[a][i] * g for a, g in parts if a) / whole) for i in range(5)]
 
-out, scan, report = [], {}, []
+# Diferentes dos outros rótulos, mas conferidos: são o próprio alimento.
+CHECKED = {('Hipercalórico', 'Growth'), ('Cheddar', 'Frimesa'), ('Cheddar', 'Catupiry'), ('Creme de ricota', 'Porto Alegre'), ('Lasanha', 'Liv Up'), ('Molho shoyu', 'Ajinomoto')}
+out, scan, report, out_of = [], {}, [], {}
+def typical(products):
+    """O produto que mais parece com os outros da marca. Com um ou dois, o de cadastro mais completo e recente."""
+    if len(products) < 3: return products[0]['v']
+    mid = [statistics.median(p['v'][i] for p in products) for i in range(4)]
+    return min(products, key=lambda p: sum(abs(p['v'][i] - m) * w for i, (m, w) in enumerate(zip(mid, (1, 4, 4, 9)))))['v']
 for f in foods:
     s = f['source']
     mine = products.get(f['name'], [])
@@ -125,19 +132,25 @@ for f in foods:
     if len(mine) >= 5:
         mid = statistics.median(p['v'][0] for p in mine)
         mine = [p for p in mine if abs(p['v'][0] - mid) <= max(25, 0.3 * mid)]
+    # Marca com proteína ou carboidrato muito longe dos outros rótulos é outro produto (vegano, proteico, doce) ou digitação errada. O código de barras dele continua valendo.
+    usual = [statistics.median(p['v'][i] for p in mine) for i in (1, 2)] if len(mine) >= 4 else None
+    # Castanha e suplemento sem açúcar têm mesmo bem menos carboidrato que os adoçados: neles vale só a proteína.
+    looked = (1,) if f['group'] in ('castanha', 'suplemento') else (1, 2)
+    def fits(p): return not usual or (f['name'], p['brand']) in CHECKED or all(abs(p['v'][i] - usual[i - 1]) <= max((3.5, 9)[i - 1], 0.45 * usual[i - 1]) for i in looked)
     brands = {}
     for p in sorted(mine, key=lambda p: (-round(p['ok'], 1), -p['at'])):
+        if not fits(p): out_of.setdefault((f['name'], p['brand']), []).append(p); continue
         if p['brand'] in KNOWN and f['group'] in ONLY.get(p['brand'], {f['group']}): brands.setdefault(p['brand'], []).append(p)
-    ident = re.sub(r'[^a-z0-9]+', '-', plain(f['name'])).strip('-')
+    ident = f['id'] or re.sub(r'[^a-z0-9]+', '-', plain(f['name'])).strip('-')
     entry = dict(id=ident, name=f['name'], group=f['group'], v=[tidy(n) for n in v], n=f['n'], units=f['units'], art=f['art'])
     if f['common']: entry['common'] = True
     if f['has']: entry['has'] = f['has']
     if f['also']: entry['also'] = f['also']
     entry['from'] = {'t': 'taco', 'u': 'usda', 'm': 'marcas', 'r': 'receita'}[s[0]]
     if brands:
-        # As marcas mais presentes primeiro; de cada uma, o produto com o cadastro mais completo e recente.
+        # As marcas mais presentes primeiro; de cada uma, o produto mais típico.
         order = sorted(brands, key=lambda b: (-len(brands[b]), plain(b)))[:24]
-        entry['brands'] = [[b, *[tidy(n) for n in brands[b][0]['v']]] for b in sorted(order, key=plain)]
+        entry['brands'] = [[b, *[tidy(n) for n in typical(brands[b])]] for b in sorted(order, key=plain)]
     out.append(entry)
     for p in mine: scan.setdefault(p['code'], [ident, p['brand'], *[tidy(n) for n in p['v']]])
 
@@ -148,3 +161,7 @@ print('\n'.join(report))
 if len(sys.argv) > 2:
     for e in out:
         if e['from'] == 'marcas': print(e['name'], e['v'], len(products.get(e['name'], [])), ', '.join(b[0] for b in e.get('brands', []))[:150])
+    have = {(e['name'], b[0]) for e in out for b in e.get('brands', [])}
+    print('\nMARCAS QUE SAÍRAM')
+    for (food, brand), ps in out_of.items():
+        if brand in KNOWN and (food, brand) not in have: print(food, '|', brand, '|', '; '.join(f"{p['title']} {p['v'][:4]}" for p in ps[:3]))

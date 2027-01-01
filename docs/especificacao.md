@@ -255,7 +255,7 @@ Tocar no selo abre uma folha que explica o que ele quer dizer. No do Plus e no d
 
 **Monitoramento:** ao abrir, testa na hora o banco, a entrada nas contas e os arquivos. Com a conta do Google que tem acesso ao projeto, mostra também o espaço do banco contra a cota grátis de 1 GB, com a previsão de quando enche, as leituras por dia, o uso em 24 horas, os erros, os acessos recusados e o tamanho das fotos e dos vídeos.
 
-**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Ele responde às fotos do prato do app (ver [Dieta](#dieta)) e aos testes que os donos fazem no painel. A dieta e o treino montados pela IA ainda não existem. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
+**IA:** o servidor dela é um contêiner na VPS (`ponte/servidor.ts`), o único que tem a chave da API da Claude. Ele monta e muda a dieta, responde às fotos do prato (ver [Dieta](#dieta)) e aos testes que os donos fazem no painel. O treino montado pela IA ainda não existe. O painel mostra se ela está conectada, quanto gastou no mês e, em **Testar a IA**, faz uma pergunta de verdade com o modelo de uma das funções. Os donos escolhem o modelo (Haiku, Sonnet ou Opus) e o esforço da foto do prato, da dieta e do treino, as fotos por mês de cada pessoa no Plus (20) e no PRO (40), as dietas novas por mês (4) e o teto de gasto do mês (US$ 5). O servidor usa sempre o modelo mais novo de cada nome. Antes de cada pedido ele reserva o maior custo possível, e recusa o que passaria do teto; teto zero desliga. A IA é para quem tem Plus ou PRO; o plano grátis não tem. A chave nunca fica no painel, no app, no banco nem no repositório. Como ligar: `ponte/LEIA-ME.md`.
 
 **Do que a IA fala:** só de treino, alimentação, rotina no que mexe com os dois e o próprio aplicativo. Programação, relatórios, trabalhos, traduções e qualquer outro assunto ficam de fora, mesmo disfarçados de treino ou dieta. As travas ficam no servidor (`ponte/guarda.ts`), valem para todo pedido à IA e não dependem do app:
 1. **Ela não recebe o que não pode contar:** e-mail, senha, chave, dados de outras pessoas e do banco não entram em nenhum pedido.
@@ -263,7 +263,7 @@ Tocar no selo abre uma folha que explica o que ele quer dizer. No do Plus e no d
 3. **Assunto antes da resposta:** fora do Fitmeleon, a resposta dela é descartada e entra uma frase nossa. Se a pessoa fala em se machucar ou em uma emergência, entram o 188 (CVV) e o 192 (SAMU).
 4. **Filtro na saída:** texto com e-mail, link, chave, código ou trecho das instruções não chega à pessoa.
 
-Hoje isso vale na foto do prato e em **Testar a IA**, onde os donos podem tentar burlar. A dieta e o treino pela IA e a conversa só entram usando as mesmas travas. A conversa também vai precisar de limite de mensagens, histórico guardado só no servidor e um jeito de denunciar uma resposta. Nenhuma trava de IA é perfeita: a primeira é a que garante o sigilo.
+Hoje isso vale na foto do prato, na dieta e em **Testar a IA**, onde os donos podem tentar burlar. O treino pela IA e a conversa livre só entram usando as mesmas travas. A conversa também vai precisar de limite de mensagens, histórico guardado só no servidor e um jeito de denunciar uma resposta. Nenhuma trava de IA é perfeita: a primeira é a que garante o sigilo.
 
 **Claude CLI na VPS:** na mesma aba, o painel mostra se a VPS e a Claude CLI estão ligadas e a versão dela, e escolhe o modelo e o esforço. É a ferramenta com que os donos programam, e não a IA do aplicativo: a assinatura dela não pode atender as pessoas do app. Quem leva a escolha é a ponte, um contêiner na VPS com acesso só a isso. Como ligar e o que protege: `ponte/LEIA-ME.md`.
 
@@ -494,8 +494,8 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 
 - A barra do dia, igual à de Treinos: as setas voltam aos dias anteriores, e tocar no dia abre o calendário.
 - Quatro círculos em uma barra de metal: **Calorias, Proteína, Carboidrato e Gordura**, com o que já foi comido e a meta. As metas são as do cadastro (`src/nutrition/needs.ts`). Sem os dados do corpo, os círculos só somam.
-- **Minhas refeições:** pastas empilhadas, com nome e horário. Na frente fica a próxima; a que foi comida vai para trás. A da frente mostra a comida em colagem; as outras, em miniatura. O botão da pasta marca **comi** e, com mais de uma opção, pergunta qual. Ao lado, **Escanear** e **+** (comi outra coisa ou nova refeição).
-  - As pastas funcionam como as fichas de Treinos (`src/components/pile.tsx`, a mesma peça nas duas abas). **Segurar** abre as opções: comi essa, comi só uma parte, pôr como a próxima, ordenar, nome e horário, duplicar e apagar. **Segurar e arrastar** muda a ordem, e **deslizar para a esquerda** mostra Excluir. A ordem é a que a pessoa deu, não a do relógio.
+- **Minhas refeições:** pastas empilhadas, com nome e horário. Na frente fica a próxima; a que foi comida vai para trás. A da frente mostra a comida em colagem; as outras, em miniatura. O botão **Comi** fica embaixo do nome, com a comida livre ao lado, e, com mais de uma opção, pergunta qual. Ao lado, **Escanear** e **+** (comi outra coisa ou nova refeição).
+  - As pastas funcionam como as fichas de Treinos (`src/components/pile.tsx`, a mesma peça nas duas abas). **Segurar** abre as opções: comi essa, comi só uma parte, pôr como a próxima, ordenar, nome e horário, duplicar e apagar. **Segurar e arrastar** muda a ordem, **deslizar para a direita**, nas pastas de trás, mostra Comi (ou Desfazer, na que já foi comida), e **deslizar para a esquerda** mostra Excluir. A ordem é a que a pessoa deu, não a do relógio.
   - As pastas só entram subindo na primeira vez que a aba abre. Trocar de dia não anima nada.
 - **O que comi:** cada alimento do dia, com a quantidade e as calorias, separado por refeição; o que ficou fora delas vai em **Fora das refeições**. Tocar acerta a quantidade, e deslizar exclui.
 - **Cards** em duas colunas, os mesmos em Treinos e na Dieta: Passos, Sequência e, embaixo de Passos, **Água**. O botão soma 250 ml. Tocar no resto do cartão abre 250 ml, 500 ml e 1 litro prontos, e o campo para digitar os ml. O teclado só abre quando a pessoa toca no campo.
@@ -504,16 +504,34 @@ Aprovada em vídeo em 31/12/2026. Laranja vivo, sem marrom.
 
 | | Grátis | Plus, PRO e donos |
 |---|---|---|
-| Refeições | As que a pessoa disse no cadastro, **vazias**: ela monta | Já vêm com duas opções prontas, no tamanho das metas |
+| Refeições | As que a pessoa disse no cadastro, **vazias**: ela monta | Vazias, com o convite **Montar com o Leon**: ele pergunta, e a IA monta duas opções para cada refeição |
 | Leon e as dicas | Não aparecem | Em pé no primeiro círculo; tocar nele muda a dieta |
+| Dietas pela IA | Não | 4 novas por mês, e cinco mudanças para cada uma (20) |
 | Foto do prato | Não | 20 por mês no Plus, 40 no PRO |
 | Lista de alimentos, marcas, trocas, código de barras e água | Sim | Sim |
 
 Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Treinos, quem não tem o PRO vê o do **Fitmeleon PRO**. O nome do plano usa a letra da marca. Tocar mostra as [vantagens](#vantagens-dos-planos), com **em breve**: a venda não existe, e nada é cobrado. Se o plano acaba, a dieta que já está lá continua da pessoa.
 
-**A dieta pronta** é montada no aparelho, por modelos de refeição e contas (`src/nutrition/diet.ts`), respeitando estilo, restrições e alergias. **Ainda não é a IA que monta.** É sugestão, não prescrição, e os modelos precisam da revisão de um nutricionista (CRN). Tocar no Leon abre **O que você quer mudar?** (sem frango, mais barata, rápida de fazer, sem leite, mais comida à noite, menos refeições, outras comidas), e a dieta nova aparece antes de valer.
+**Montar com o Leon** (aprovada em vídeo em 01/01/2027). Uma pergunta por tela, com o Leon andando em cima da barra de progresso, e um prato que se enche com o que a pessoa escolhe. Toda pergunta tem respostas de toque, um campo para escrever e **Pular** (`src/app/conversa.tsx`, `src/nutrition/talk.ts`):
 
-**Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. Quando a IA montar a dieta, ela recebe essas respostas, e o app confere cada alimento antes de mostrar.
+1. **O que não pode faltar?** Nove comidas em foto. Quem não pode com uma vê outra no lugar.
+2. **E o que você não come?** O Leon come o que ela recusa. Recusou peixe, ele pergunta do camarão.
+3. **Gosta de fruta?** Depois do almoço, só no lanche ou não gosto.
+4. **E um chocolatinho?** Depois do almoço, depois da janta ou não precisa. Não aparece para quem não pode com leite.
+5. **Como é o seu dia?** Marmita, na hora ou fora, e a chave Quero gastar pouco.
+6. **Quer pedir mais alguma coisa?** Só escrever, e o botão que monta.
+
+Enquanto a IA monta, a tela lista o que a pessoa pediu. Cada item só ganha o certo se a dieta que chegou cumpre mesmo. O cadastro já tem objetivo, metas, refeições, restrições e alergias, e o Leon não pergunta de novo. As respostas ficam em `private/diet`, e refazer a conversa começa delas.
+
+**Como a IA monta** (`ponte/dieta.ts`): cada refeição tem as suas comidas. Café da manhã não leva arroz, feijão nem bife; almoço não leva pão, aveia nem iogurte; fruta no almoço, só se a pessoa pediu, e no jantar, nunca para completar calorias; lanche não é prato de almoço. Porções normais, repartidas pelo dia, sem repetir a mesma carne em tudo. Comida fora do lugar só entra se a pessoa pediu por escrito. **O servidor confere tudo antes de responder:** o que ela não pode nem chega à IA, e a resposta com alimento proibido, no lugar errado ou acima da porção máxima é corrigida. Se não der para aproveitar, a IA tenta mais uma vez, sabendo o que errou. No aparelho, as alergias são conferidas de novo e as porções são acertadas para a meta do dia (`src/nutrition/fit.ts`).
+
+**Mudar:** tocar no Leon abre **O que você quer mudar?**, com as opções de toque (sem frango, mais barata, rápida de fazer, sem leite, mais comida à noite, menos refeições, outras comidas) e o campo de escrever ("troca o feijão da janta por batata"). Antes de valer, aparecem a comida antiga e a nova, com as calorias. Só muda o que foi pedido: nomes, horários, marcas e alimentos que a pessoa cadastrou ficam.
+
+**Sem a IA** (fora do ar, limite do mês ou sem internet), ela pode usar uma dieta pronta, montada no aparelho por modelos (`src/nutrition/diet.ts`), já sem o que recusou. É sugestão, não prescrição, e os modelos e as instruções da IA precisam da revisão de um nutricionista (CRN).
+
+**O que vai para a IA:** as metas do dia (calorias e macros), as refeições com o horário, o que ela não come, sem dizer se é alergia ou gosto, e as respostas. Ao mudar, também a dieta de hoje. Não vão nome, e-mail, peso, altura, idade nem os alimentos que ela cadastrou. O pedido passa por `dietAsks/{uid}`, com plano em dia. A tela não pede autorização nem diz para onde vai: vale o aceite da Política de Privacidade, e a regra do banco só deixa passar quem aceitou uma versão que fala da dieta pela IA (2027-01-01 em diante). A resposta volta em `dietAnswers/{uid}`, e os dois são apagados. Só conta no mês o que chegou à pessoa.
+
+**Estilo, restrições e intolerâncias** do cadastro valem em tudo: refeições prontas, trocas, dieta refeita e avisos na busca, no código de barras e na foto. Low-carb muda as metas. Enquanto essas respostas não carregam, nada vem pronto. A IA da dieta só recebe a lista do que a pessoa pode comer, e o app confere cada alimento de novo antes de mostrar.
 
 **Refeição, opção e alimento**
 
@@ -524,14 +542,14 @@ Sem plano, um convite do **Fitmeleon Plus** fica embaixo das refeições. Em Tre
 
 **As fotos dos alimentos** são de verdade, recortadas como adesivos: só a comida, sem prato, com contorno branco e sombra leve. O que se compra embalado aparece na embalagem (ketchup, mostarda, maionese, azeite, requeijão, whey, pão de forma): é modelada em 3D, com o nome do produto e sem marca. **Quando a pessoa escolhe a marca, aparece a embalagem dela**, em foto do Open Food Facts: Ninho no leite em pó, Itambé, Nescau. A escolha da marca mostra a embalagem de cada uma. A foto é sempre do produto inteiro, reto, de frente e sozinho: sem mão, prateleira ou pedaço cortado. Marca sem foto assim usa a imagem comum. As fontes e as licenças estão em `ferramentas/alimentos/fotos/`, e os créditos, em Configurações → Créditos.
 
-**A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO, do USDA e, nas marcas, do Open Food Facts. Ver `ferramentas/alimentos/LEIA-ME.md`.
+**A lista de alimentos** tem 510 nomes simples, um por alimento: há um só "Pão de forma", e a marca se escolhe ao tocar. Os valores vêm da TACO. O que ela não tem, ou só tem cru, vem do USDA ou dos rótulos brasileiros (Open Food Facts), de onde saem também os das marcas. Refrigerante, hambúrguer e sardinha em lata usam o rótulo mesmo estando na TACO, porque a receita mudou ou a tabela conta o óleo da lata. A fatia de muçarela, de queijo prato e de provolone tem 30 g, e a fina, 15 g; a colher de sopa de óleo, 12 g. Ver `ferramentas/alimentos/LEIA-ME.md`.
 
 **Escanear**
 
 - **Código:** procura na nossa lista (6.106 códigos), sem internet. Produto que não está nela, a pessoa cadastra uma vez com o que diz o rótulo.
 - **Foto do prato:** a foto tirada aparece na tela, com o botão **Pode analisar?** e **Tirar outra**. Só depois ela é enviada. A IA diz os alimentos, o peso de cada um e **de quanto a quanto** pode ser, e pergunta o que a foto não mostra ("Foi com azeite?"). A pessoa acerta o que quiser antes de anotar. É estimativa: gordura do preparo e o que está por baixo não aparecem em foto.
 - O que bate em uma intolerância ou restrição da pessoa vem com aviso, nos alimentos e nas perguntas. As alergias dela não são enviadas à IA: quem confere é o app.
-- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a autorização `foto_ia`, pedida na primeira vez e retirada em **Configurações → Privacidade**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: fala em "um provedor de inteligência artificial".
+- A foto vai menor e sem os dados da câmera, em `plates/{uid}`, só com plano em dia e com a Política de 01/01/2027 ou mais nova aceita. A tela não pede outra autorização: a foto só sai do celular depois de **Pode analisar?**. O servidor responde em `plateAnswers/{uid}` e apaga a foto. Só conta no mês a foto que volta com comida: erro, foto sem comida e desistência não gastam. Para isso não virar brecha, o servidor aceita até 20 fotos sem comida por pessoa em um dia. O app não diz o nome da empresa da IA: a Política fala em "provedores de inteligência artificial".
 
 ### Compartilhar treino
 A imagem do resultado, para a pessoa pôr em cima da própria foto e postar onde quiser. Vale para os quatro tipos e para os outros esportes, na cor de cada um.
@@ -825,12 +843,15 @@ A atividade é separada do post: ela existe no perfil mesmo sem ser publicada, e
 | `users/{uid}/private/settings` | último tipo de treino aberto e quando | o dono | o dono |
 | `users/{uid}/weights/{aaaa-mm-dd}` | peso em kg, origem, data da gravação. Só pode ser gravado se `private/body` existir | o dono | o dono |
 | `users/{uid}/private/body` | silhueta, altura, peso do começo, unidade, meta, ritmo, alergias. Só existe com o consentimento `dados_corpo`. Quem autoriza depois começa só com a unidade | o dono | o dono |
-| `users/{uid}/private/diet` | as refeições, as opções e o que a pessoa pediu para mudar | o dono | o dono |
+| `users/{uid}/private/diet` | as refeições, as opções, o que a pessoa pediu para mudar e o que respondeu na conversa com o Leon | o dono | o dono |
 | `users/{uid}/private/foods` | os alimentos que a pessoa cadastrou | o dono | o dono |
 | `users/{uid}/diary/{aaaa-mm-dd}` | a água e o que foi comido no dia, com os valores de quando foi anotado | o dono | o dono |
-| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e autorização |
+| `plates/{uid}` | a foto do prato à espera da IA. Apagada com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
 | `plateAnswers/{uid}` | o que a IA viu na foto. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
 | `plateUse/{uid}` | quantas fotos a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
+| `dietAsks/{uid}` | o pedido de dieta à espera da IA: metas, refeições, o que não come e as respostas. Apagado com a resposta | o dono e o servidor da IA | o dono, com plano em dia e a Política de 01/01/2027 ou mais nova aceita |
+| `dietAnswers/{uid}` | as comidas que a IA escolheu. Apagada pelo app depois de lida | o dono e o servidor da IA | o servidor da IA |
+| `dietUse/{uid}` | quantas dietas e mudanças a pessoa já usou no mês, e o limite | o dono e o servidor da IA | o servidor da IA |
 | `users/{uid}/consents/{id}` | finalidade (termos, privacidade, maior_de_18, dados_corpo, saude com as categorias), versão do texto, data, retirada | o dono | o dono (sem apagar) |
 | `users/{uid}/feed/{postId}` | linha do tempo de Seguindo, quando houver servidor | o dono | só o servidor |
 | `follows/{seguidor_seguido}` | quem segue, quem é seguido, estado do pedido | os dois | o seguidor cria; o seguido aceita |

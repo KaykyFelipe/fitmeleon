@@ -587,12 +587,12 @@ async function ai() {
     h('div', { class: 'funcoes' }, ...JOB_IDS.map((id) => h('div', { class: 'funcao' }, h('div', {}, h('b', {}, JOBS[id]), costs[id]),
       choice<Model>(`${id}-modelo`, `Modelo: ${JOBS[id]}`, MODELS, saved[id].model), choice<Effort>(`${id}-esforco`, `Esforço: ${JOBS[id]}`, EFFORTS, saved[id].effort)))),
     h('p', { class: 'nota' }, 'Custo estimado no esforço médio. Um esforço maior custa mais.')),
-  panel('Limites', null, h('div', { class: 'limites' }, amount('plus', 'Fotos por mês no Plus', saved.photosPlus, MOST.photos), amount('pro', 'Fotos por mês no PRO', saved.photosPro, MOST.photos), amount('teto', 'Teto de gasto por mês, em US$', saved.cap, MOST.cap))),
+  panel('Limites', null, h('div', { class: 'limites' }, amount('plus', 'Fotos por mês no Plus', saved.photosPlus, MOST.photos), amount('pro', 'Fotos por mês no PRO', saved.photosPro, MOST.photos), amount('dietas', 'Dietas novas por mês, por pessoa', saved.diets, MOST.diets), amount('teto', 'Teto de gasto por mês, em US$', saved.cap, MOST.cap))),
   save);
   function chosen(): Settings {
     const data = new FormData(form);
     const job = (id: Job) => ({ model: data.get(`${id}-modelo`) as Model, effort: data.get(`${id}-esforco`) as Effort });
-    return { photo: job('photo'), diet: job('diet'), training: job('training'), photosPlus: Number(data.get('plus')), photosPro: Number(data.get('pro')), cap: Number(data.get('teto')) };
+    return { photo: job('photo'), diet: job('diet'), training: job('training'), photosPlus: Number(data.get('plus')), photosPro: Number(data.get('pro')), diets: Number(data.get('dietas')), cap: Number(data.get('teto')) };
   }
   const refresh = () => {
     const now = chosen();

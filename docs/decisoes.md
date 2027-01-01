@@ -360,6 +360,18 @@
 | 31/12/2026 | Na foto da marca aparece só o produto: inteiro, reto, de frente e de perto. Foto com alguém segurando, de longe, de lado ou com a embalagem cortada não entra; sem uma boa, fica a imagem comum. | Cliente |
 | 31/12/2026 | A marca é a que está escrita na embalagem, e não a empresa dona: Ninho e Moça, não Nestlé. | Cliente deu o exemplo do Ninho; a regra é proposta do desenvolvimento |
 | 31/12/2026 | Na Água, o teclado só abre quando a pessoa toca no campo, e o botão "Done" do iPhone sai. | Cliente |
+| 01/01/2027 | Os valores dos alimentos seguem a TACO sempre que ela tem o alimento. Ficam com o rótulo os refrigerantes, o hambúrguer e a sardinha em lata. | Cliente; as exceções são proposta do desenvolvimento |
+| 01/01/2027 | Uma fatia de muçarela tem 30 g, e não 15 g: dá cerca de 7 g de proteína, como um ovo. Vale também para queijo prato e provolone, que ganham a "fatia fina", de 15 g. | Cliente; os outros queijos e a fatia fina são proposta do desenvolvimento |
+| 01/01/2027 | A muçarela é amarela na foto, e o queijo prato, mais amarelo que ela. | Cliente |
+| 01/01/2027 | Na pasta da refeição, o botão de confirmar fica embaixo do nome, e nada fica por cima da comida. | Cliente |
+| 01/01/2027 | Nas pastas de trás, deslizar para a direita mostra Comi; para a esquerda continua Excluir. Na que já foi comida, aparece Desfazer. O botão é preto, igual ao da pasta da frente. | Cliente; o Desfazer é proposta do desenvolvimento |
+| 01/01/2027 | No Plus e no PRO, a dieta é montada pela IA depois de uma conversa com o Leon, igual ao vídeo: o que não pode faltar, o que não come, fruta, chocolate, a rotina e um pedido livre. Em toda pergunta dá para tocar ou escrever. O treino do PRO vem depois. | Cliente |
+| 01/01/2027 | A IA recebe instruções do que cabe em cada refeição, para não pôr laranja no almoço nem aveia no jantar sem a pessoa pedir. O servidor confere a resposta. | Cliente pediu a instrução; a conferência é proposta do desenvolvimento |
+| 01/01/2027 | Quem tem plano começa com as refeições vazias e o convite do Leon, no lugar da dieta pronta. A dieta pronta vira a saída para quando a IA não responde, sem fruta no jantar e com porções menores de arroz. | Cliente aprovou no vídeo; a saída é proposta do desenvolvimento |
+| 01/01/2027 | Limite de 4 dietas novas por pessoa por mês, e cinco mudanças para cada uma. Os donos mudam o número no painel. | Proposta do desenvolvimento |
+| 01/01/2027 | A conversa da dieta e a foto do prato não pedem autorização nem dizem para onde vão os dados: vale o aceite da Política de Privacidade. A chave da foto sai de Configurações. | Cliente |
+| 01/01/2027 | A Política ganha o texto da dieta pela IA e da foto, e todos aceitam de novo ao abrir o app. | Cliente aprovou o texto; falta o advogado olhar o aceite das alergias, que são dado sensível |
+| 01/01/2027 | A regra do banco só aceita pedidos à IA de quem aceitou a Política de 01/01/2027 ou mais nova. Nome, e-mail, peso, altura e idade não vão. | Proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

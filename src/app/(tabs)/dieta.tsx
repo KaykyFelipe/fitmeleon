@@ -10,6 +10,7 @@ import { FIRST_DISC, MacroDiscs } from '@/components/diet/discs';
 import { DayLog } from '@/components/diet/day-log';
 import { MealSheet } from '@/components/diet/meal-sheet';
 import { MealStack } from '@/components/diet/stack';
+import { TalkInvite } from '@/components/diet/talk/invite';
 import { WhichSheet } from '@/components/diet/which-sheet';
 import { LeonMini } from '@/components/leon/mini';
 import { PlanInvite } from '@/components/plan-invite';
@@ -29,6 +30,7 @@ import { haptic } from '@/lib/haptics';
 import { useReduceMotion } from '@/lib/motion';
 import { eatenSum, EMPTY_DAY, isBlank, leonSays, MAX_MEALS, type Meal, type Option } from '@/nutrition/diet';
 import { eat, uneat, useDiary, useDiet } from '@/nutrition/diet-store';
+import { useParty } from '@/nutrition/talk-store';
 import { useMyActivities } from '@/profile/data';
 import { usePlan } from '@/profile/plan';
 import { addDays } from '@/profile/stats';
@@ -80,7 +82,10 @@ export default function DietaScreen() {
   const today = shown.value;
   const meals = diet.status === 'ready' ? diet.value.meals : [];
   const goals = eater.status === 'ready' ? eater.value.goals : null;
-  const says = diet.status === 'ready' && diary.status === 'ready' ? leonSays(meals, today, goals, eater.status === 'ready' ? eater.value.waterMl : null, now.getHours(), ago === 0) : '';
+  const party = useParty();
+  const blank = diet.status === 'ready' && meals.every(isBlank);
+  const usual = diet.status === 'ready' && diary.status === 'ready' ? leonSays(meals, today, goals, eater.status === 'ready' ? eater.value.waterMl : null, now.getHours(), ago === 0) : '';
+  const says = (ago === 0 && party?.note) || usual;
 
   const undo = (id: string) => ({ label: 'Desfazer', onPress: () => uneat(uid, day, id) });
   const ate = (meal: Meal, option: Option) => {
@@ -127,7 +132,7 @@ export default function DietaScreen() {
               )}
                 </View>
                 {/* O desenho sobe até a barra do dia. O toque, não: ali em cima é das setas e do calendário. */}
-                <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => router.push('/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. Mudar a dieta`} />
+                <Pressable style={[styles.touch, { left: FIRST_DISC * width - LEON / 2 }]} onPress={() => router.push(blank ? '/conversa' : '/mudar-dieta')} accessibilityRole="button" accessibilityLabel={`Leon: ${says}. ${blank ? 'Montar' : 'Mudar'} a dieta`} />
               </>
             )}
           </View>
@@ -164,6 +169,7 @@ export default function DietaScreen() {
               <Text style={card.text}>Não deu para carregar a sua dieta. Confira a internet.</Text>
             ) : diet.status === 'ready' && meals.length > 0 ? (
               <MealStack
+                key={party?.key} again={party !== null}
                 uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} sorting={sorting && meals.length > 1} onSorting={setSorting} swiped={swiped} onSwiped={setSwiped}
                 onOpen={open} onCheck={check} onEdit={setEdit}
               />
@@ -171,6 +177,7 @@ export default function DietaScreen() {
               diet.status === 'ready' && <TextButton label="Adicionar uma refeição" onPress={() => setSheet('meal')} />
             )}
 
+            {plan && blank && ago === 0 && <TalkInvite color={color} onPress={() => router.push('/conversa')} />}
             {plan === null && diet.status === 'ready' && (
               <View style={styles.invite}>
                 <PlanInvite plan="plus" kcal={goals?.kcal} meals={meals.length} />

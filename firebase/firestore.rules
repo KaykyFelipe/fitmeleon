@@ -179,8 +179,9 @@ service cloud.firestore {
                   && request.resource.data.sport in ['gym', 'run', 'crossfit', 'home']
                   && request.resource.data.sportAt is timestamp)
               || (docId == 'diet'
-                  && request.resource.data.keys().hasOnly(['meals', 'changes', 'updatedAt'])
+                  && request.resource.data.keys().hasOnly(['meals', 'changes', 'wishes', 'updatedAt'])
                   && request.resource.data.meals is list && request.resource.data.meals.size() <= 10
+                  && request.resource.data.get('wishes', {}) is map && request.resource.data.get('wishes', {}).size() <= 10
                   && request.resource.data.changes is list && request.resource.data.changes.size() <= 10)
               || (docId == 'foods'
                   && request.resource.data.keys().hasOnly(['items', 'updatedAt'])
@@ -561,25 +562,26 @@ service cloud.firestore {
     }
     // ---------- Foto do prato ----------
     // O pedido leva a foto, já pequena, e some assim que a IA responde. Só pede quem tem plano em dia (ou é dono do app) e autorizou.
+    function hasPlan(uid, plan) {
+      let sub = doc('subscriptions', uid);
+      return plan == 'owner'
+        ? exists(doc('owners', uid))
+        : (exists(sub) && get(sub).data.plan == plan && (get(sub).data.until == null || get(sub).data.until > request.time));
+    }
+    // Os pedidos à IA não pedem outra autorização: vale o aceite da Política, a partir da versão que fala da dieta e da foto.
+    function readPolicy(uid, id) {
+      let record = /databases/$(database)/documents/users/$(uid)/consents/$(id);
+      return exists(record) && get(record).data.purpose == 'privacidade' && get(record).data.withdrawnAt == null && get(record).data.textVersion >= '2027-01-01';
+    }
     match /plates/{uid} {
-      function hasPlan(plan) {
-        let sub = doc('subscriptions', uid);
-        return plan == 'owner'
-          ? exists(doc('owners', uid))
-          : (exists(sub) && get(sub).data.plan == plan && (get(sub).data.until == null || get(sub).data.until > request.time));
-      }
-      function agreed(id) {
-        let record = /databases/$(database)/documents/users/$(uid)/consents/$(id);
-        return exists(record) && get(record).data.purpose == 'foto_ia' && get(record).data.withdrawnAt == null;
-      }
       allow get: if isUser(uid) || isBridge();
       allow list: if isBridge();
       allow create, update: if isUser(uid) && active()
         && request.resource.data.keys().hasOnly(['id', 'image', 'plan', 'consent', 'at'])
         && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
         && request.resource.data.image is bytes && request.resource.data.image.size() > 0 && request.resource.data.image.size() <= 700000
-        && request.resource.data.consent is string && agreed(request.resource.data.consent)
-        && hasPlan(request.resource.data.plan)
+        && request.resource.data.consent is string && readPolicy(uid, request.resource.data.consent)
+        && hasPlan(uid, request.resource.data.plan)
         && request.resource.data.at == request.time;
       allow delete: if isUser(uid) || isBridge();
     }
@@ -603,6 +605,42 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['month', 'used', 'limit', 'at'])
         && request.resource.data.month is string && request.resource.data.month.matches('[0-9]{4}-[0-9]{2}')
         && request.resource.data.used is int && request.resource.data.used >= 0
+        && request.resource.data.limit is int && request.resource.data.limit >= 0
+        && request.resource.data.at == request.time;
+      allow delete: if isUser(uid) && !exists(doc('users', uid));
+    }
+    // ---------- Dieta pela IA ----------
+    // O pedido leva as metas do dia, as refeições e o que a pessoa respondeu na conversa, em um texto que o servidor confere. Some com a resposta.
+    match /dietAsks/{uid} {
+      allow get: if isUser(uid) || isBridge();
+      allow list: if isBridge();
+      allow create, update: if isUser(uid) && active()
+        && request.resource.data.keys().hasOnly(['id', 'order', 'plan', 'consent', 'at'])
+        && request.resource.data.id is string && request.resource.data.id.size() > 0 && request.resource.data.id.size() <= 64
+        && request.resource.data.order is string && request.resource.data.order.size() > 0 && request.resource.data.order.size() <= 12000
+        && request.resource.data.consent is string && readPolicy(uid, request.resource.data.consent)
+        && hasPlan(uid, request.resource.data.plan)
+        && request.resource.data.at == request.time;
+      allow delete: if isUser(uid) || isBridge();
+    }
+    // As comidas que a IA escolheu. O app lê, acerta as porções e apaga.
+    match /dietAnswers/{uid} {
+      allow get, delete: if isUser(uid) || isBridge();
+      allow create, update: if isBridge()
+        && request.resource.data.keys().hasOnly(['id', 'answer', 'fail', 'at'])
+        && request.resource.data.id is string && request.resource.data.id.size() <= 64
+        && request.resource.data.answer is string && request.resource.data.answer.size() <= 40000
+        && request.resource.data.fail is string && request.resource.data.fail.size() <= 20
+        && request.resource.data.at == request.time;
+    }
+    // Quantas dietas e quantas mudanças no mês. Só o servidor da IA conta.
+    match /dietUse/{uid} {
+      allow get: if isUser(uid) || isBridge();
+      allow create, update: if isBridge()
+        && request.resource.data.keys().hasOnly(['month', 'used', 'changed', 'limit', 'at'])
+        && request.resource.data.month is string && request.resource.data.month.matches('[0-9]{4}-[0-9]{2}')
+        && request.resource.data.used is int && request.resource.data.used >= 0
+        && request.resource.data.changed is int && request.resource.data.changed >= 0
         && request.resource.data.limit is int && request.resource.data.limit >= 0
         && request.resource.data.at == request.time;
       allow delete: if isUser(uid) && !exists(doc('users', uid));
@@ -671,9 +709,9 @@ service cloud.firestore {
       function upTo(v, most) { return v is int && v >= 0 && v <= most; }
       allow read: if isOwner() || isBridge();
       allow create, update: if isOwner()
-        && request.resource.data.keys().hasOnly(['photo', 'diet', 'training', 'photosPlus', 'photosPro', 'cap', 'by', 'at'])
+        && request.resource.data.keys().hasOnly(['photo', 'diet', 'training', 'photosPlus', 'photosPro', 'diets', 'cap', 'by', 'at'])
         && validJob(request.resource.data.photo) && validJob(request.resource.data.diet) && validJob(request.resource.data.training)
-        && upTo(request.resource.data.photosPlus, 500) && upTo(request.resource.data.photosPro, 500) && upTo(request.resource.data.cap, 1000)
+        && upTo(request.resource.data.photosPlus, 500) && upTo(request.resource.data.photosPro, 500) && upTo(request.resource.data.diets, 100) && upTo(request.resource.data.cap, 1000)
         && request.resource.data.by == request.auth.uid
         && request.resource.data.at == request.time;
       allow delete: if false;
