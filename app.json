@@ -128,7 +128,8 @@
         "expo-notifications",
         {
           "icon": "./assets/images/android-icon-monochrome.png",
-          "color": "#12803d"
+          "color": "#12803d",
+          "sounds": ["./assets/sounds/silencio.wav"]
         }
       ],
       "./modules/fitmeleon-ios/plugin.js"

@@ -11,7 +11,12 @@ import type { Permission } from './notifications';
 export const canNotify = true;
 
 // Com o app aberto, o aviso desce do mesmo jeito, mas sem som.
-setNotificationHandler({ handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }) });
+setNotificationHandler({
+  handleNotification: async ({ request }) => {
+    const shown = Boolean(request.content.title);
+    return { shouldShowBanner: shown, shouldShowList: shown, shouldPlaySound: false, shouldSetBadge: false };
+  },
+});
 
 const REMINDERS = 'lembretes';
 const PEOPLE = 'pessoas';
@@ -44,12 +49,18 @@ export async function permission(): Promise<Permission> {
 
 const contentOf = ({ title, body, target }: Notice) => ({ title, body, data: { ...target }, sound: true });
 
-/** Deixa marcados exatamente estes lembretes. Um de cada vez: duas trocas ao mesmo tempo deixariam lembrete repetido ou apagado. */
+/**
+ * Para o lembrete que aparece na Ilha Dinâmica: ela toca o som, mas pode não vibrar. Um aviso sem texto não aparece no iPhone, e o som dele,
+ * um arquivo mudo, só faz o celular vibrar.
+ */
+const touchOf = () => ({ sound: 'silencio.wav' });
+
+/** Deixa marcados exatamente estes lembretes, e os de `island` só como vibração. Um de cada vez: duas trocas ao mesmo tempo deixariam lembrete repetido ou apagado. */
 let turn: Promise<void> = Promise.resolve();
 let marked = '';
-export function setReminders(list: Reminder[]): Promise<void> {
+export function setReminders(list: Reminder[], island: string[]): Promise<void> {
   const next = turn.then(async () => {
-    const all = JSON.stringify(list);
+    const all = JSON.stringify([list, island]);
     if (all === marked) return;
     marked = '';
     await ready();
@@ -57,7 +68,7 @@ export function setReminders(list: Reminder[]): Promise<void> {
     const old = (await getAllScheduledNotificationsAsync()).map((n) => n.identifier).filter((id) => id.startsWith(REMINDER) && !keep.has(id));
     await Promise.all(old.map((id) => cancelScheduledNotificationAsync(id)));
     // O mesmo nome troca o texto do que já estava marcado.
-    for (const r of list) if (r.at.getTime() > Date.now()) await scheduleNotificationAsync({ identifier: r.id, content: contentOf(r), trigger: { type: SchedulableTriggerInputTypes.DATE, date: r.at, channelId: REMINDERS } });
+    for (const r of list) if (r.at.getTime() > Date.now()) await scheduleNotificationAsync({ identifier: r.id, content: island.includes(r.id) ? touchOf() : contentOf(r), trigger: { type: SchedulableTriggerInputTypes.DATE, date: r.at, channelId: REMINDERS } });
     marked = all;
   });
   turn = next.catch(() => {});
@@ -72,7 +83,7 @@ export async function showNow(notice: Notice): Promise<void> {
 /** Saiu da conta: nada do que era dela continua a chegar, nem fica na tela do celular. */
 export async function silence(): Promise<void> {
   clearLastNotificationResponse();
-  await setReminders([]);
+  await setReminders([], []);
   await dismissAllNotificationsAsync();
 }
 

@@ -139,7 +139,7 @@ enum Ilha {
     }
   }
 
-  /// Depois de um toque na ilha, a próxima da lista ocupa o lugar que vagou, mesmo com o app fechado, e a notificação dela sai.
+  /// Depois de um toque na ilha, a próxima da lista ocupa o lugar que vagou, mesmo com o app fechado, e a notificação dela vira só o toque.
   static func refill() async {
     guard ActivityAuthorizationInfo().areActivitiesEnabled, let data = UserDefaults.standard.data(forKey: listKey),
       let list = try? JSONDecoder().decode([Marca].self, from: data)
@@ -148,7 +148,12 @@ enum Ilha {
     for item in list where !there.contains(item.id) && item.attributes.at > Date() {
       // Aqui ninguém dá o lugar: sem o JavaScript, a que saísse ficaria sem aviso nenhum.
       guard (try? item.request()) != nil else { return }
-      UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [item.id])
+      // O mesmo de `touchOf`, em src/lib/notifications.native.ts.
+      let touch = UNMutableNotificationContent()
+      touch.sound = UNNotificationSound(named: UNNotificationSoundName("silencio.wav"))
+      let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(1, item.attributes.at.timeIntervalSinceNow), repeats: false)
+      // O mesmo nome troca a que estava marcada.
+      try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: item.id, content: touch, trigger: trigger))
     }
   }
 

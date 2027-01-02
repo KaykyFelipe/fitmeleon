@@ -71,10 +71,10 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
       const now = new Date();
       const life = { meals, today, waterMl };
       const list = remindersOf(life, wanted, now);
-      // Um aviso só para cada lembrete: o que vai para a ilha não vira notificação também.
+      // Um aviso só para cada lembrete: o que vai para a ilha, no lugar da notificação, só vibra.
       void setIsland(islandOf(list, life, uid, now), islandOf(standingOf(life, wanted, now), life, uid, now))
         .catch((): string[] => [])
-        .then((there) => setReminders(list.filter((r) => !there.includes(r.id))))
+        .then((there) => setReminders(list, there))
         .catch(() => {});
     };
     const timer = setTimeout(mark, WAIT_MS);
