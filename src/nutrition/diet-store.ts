@@ -21,7 +21,8 @@ const foodsDoc = (uid: string) => doc(firebase().db, 'users', uid, 'private', 'f
 const dayDoc = (uid: string, day: string) => doc(firebase().db, 'users', uid, 'diary', day);
 
 const failed = () => notify('Não deu para salvar. Confira a internet.', { bad: true });
-const send = (work: Promise<void>) => void work.catch(failed);
+/** Termina quando o servidor responde. As telas não esperam: o Firestore já mostra a mudança. */
+const send = (work: Promise<void>): Promise<void> => work.catch(failed);
 
 // ---------- Ler do banco ----------
 
@@ -156,13 +157,13 @@ export function useSavedDiet(uid: string | undefined): Remote<Diet | null> {
 /** Troca a dieta inteira: é um documento só, pequeno. A ordem das refeições é a que a pessoa deu. */
 export function saveDiet(uid: string | undefined, diet: Diet) {
   if (inMemory(uid)) return remember({ diet });
-  send(setDoc(dietDoc(uid), { ...diet, updatedAt: serverTimestamp() }));
+  void send(setDoc(dietDoc(uid), { ...diet, updatedAt: serverTimestamp() }));
 }
 
 /** A rotina nova. O cadastro também guarda os tipos: é o que as versões antigas do app leem. */
 export function saveRoutine(uid: string | undefined, routine: Planned[]) {
   if (inMemory(uid)) return remember({ routine });
-  send(setDoc(doc(firebase().db, 'users', uid, 'private', 'onboarding'), { routine, meals: [...new Set(routine.map((m) => m.kind))] }, { merge: true }));
+  void send(setDoc(doc(firebase().db, 'users', uid, 'private', 'onboarding'), { routine, meals: [...new Set(routine.map((m) => m.kind))] }, { merge: true }));
 }
 
 /** A dieta e quem a come. Na primeira vez, as refeições do cadastro vêm em branco: quem tem plano monta conversando com o Leon. */
@@ -198,23 +199,23 @@ export function useDiary(uid: string | undefined, day: string): Remote<Day> {
 const changeDay = (day: string, change: (d: Day) => Day) => remember({ days: { ...memory.days, [day]: change(memory.days[day] ?? EMPTY_DAY) } });
 
 /** `now` é quanto já havia: o total não passa do limite nem fica negativo. */
-export function addWater(uid: string | undefined, day: string, ml: number, now: number) {
+export async function addWater(uid: string | undefined, day: string, ml: number, now: number): Promise<void> {
   const by = Math.round(Math.min(MAX_WATER - now, Math.max(-now, ml)));
   if (by === 0) return;
   if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, water: d.water + by }));
-  send(setDoc(dayDoc(uid, day), { water: increment(by), updatedAt: serverTimestamp() }, { merge: true }));
+  await send(setDoc(dayDoc(uid, day), { water: increment(by), updatedAt: serverTimestamp() }, { merge: true }));
 }
 
 /** Marca o que a pessoa comeu, com os valores de agora. `id` é o da refeição ou, fora delas, um novo. */
-export function eat(uid: string | undefined, day: string, id: string, meal: Pick<Eaten, 'name' | 'items' | 'option'> & { at?: number }) {
+export async function eat(uid: string | undefined, day: string, id: string, meal: Pick<Eaten, 'name' | 'items' | 'option'> & { at?: number }): Promise<void> {
   // Vazio, e não ausente: o que já estava gravado no lugar precisa sair.
   const eaten: Eaten = { ...meal, option: meal.option ?? '', v: sumOf(meal.items).map((n) => Math.round(n * 10) / 10) as Values, at: meal.at ?? Date.now() };
   if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, eaten: { ...d.eaten, [id]: eaten } }));
-  send(setDoc(dayDoc(uid, day), { eaten: { [id]: eaten }, updatedAt: serverTimestamp() }, { merge: true }));
+  await send(setDoc(dayDoc(uid, day), { eaten: { [id]: eaten }, updatedAt: serverTimestamp() }, { merge: true }));
 }
 export function uneat(uid: string | undefined, day: string, id: string) {
   if (inMemory(uid)) return changeDay(day, (d) => ({ ...d, eaten: Object.fromEntries(Object.entries(d.eaten).filter(([k]) => k !== id)) }));
-  send(updateDoc(dayDoc(uid, day), { [`eaten.${id}`]: deleteField(), updatedAt: serverTimestamp() }));
+  void send(updateDoc(dayDoc(uid, day), { [`eaten.${id}`]: deleteField(), updatedAt: serverTimestamp() }));
 }
 
 // ---------- Alimentos da pessoa ----------
@@ -244,7 +245,7 @@ export function useOwnFoods(uid: string | undefined): Record<string, OwnFood> {
 }
 export function saveOwnFood(uid: string | undefined, id: string, food: OwnFood) {
   if (inMemory(uid)) return remember({ foods: { ...memory.foods, [id]: food } });
-  send(setDoc(foodsDoc(uid), { items: { [id]: food }, updatedAt: serverTimestamp() }, { merge: true }));
+  void send(setDoc(foodsDoc(uid), { items: { [id]: food }, updatedAt: serverTimestamp() }, { merge: true }));
 }
 export const ownItem = (food: OwnFood, grams = 100): Item => ({ food: OWN, name: food.name, v: food.v, grams, unit: null });
 

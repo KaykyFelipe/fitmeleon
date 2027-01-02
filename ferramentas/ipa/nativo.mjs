@@ -50,9 +50,13 @@ export function diferencas(base, projeto) {
 
 /** A extensão da Ilha Dinâmica vem do plugin de modules/fitmeleon-ios. Sem ela o app abre igual, e ninguém notaria a falta. */
 const ILHA = join('PlugIns', 'FitmeleonIlha.appex');
+/** A lista de ações que o Xcode tira do código. Sem a da ilha no app, os botões dela aparecem e não fazem nada. */
+const ACOES = join('Metadata.appintents', 'extract.actionsdata');
+const temBotoes = (pasta) => existsSync(join(pasta, ACOES)) && readFileSync(join(pasta, ACOES), 'utf8').includes('ToqueDaIlha');
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!existsSync(join(process.argv[2], ILHA))) throw new Error(`O app saiu sem ${ILHA}: a Ilha Dinâmica não funcionaria.`);
+  if (!temBotoes(process.argv[2])) throw new Error(`O app saiu sem a ação ToqueDaIlha em ${ACOES}: os botões da Ilha Dinâmica não funcionariam.`);
   const versoes = versoesNativas();
   writeFileSync(join(process.argv[2], MARCA), JSON.stringify(versoes));
   console.log(`${Object.keys(versoes).length} bibliotecas nativas anotadas.`);

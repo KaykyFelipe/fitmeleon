@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY_DAY, type Day } from '../nutrition/diet.ts';
 import { USUAL_ROUTINE, type Planned } from '../nutrition/routine.ts';
-import { followNotices, islandOf, linkOf, mealTitle, newcomers, remindersOf, REMINDER, targetOfLink, toTarget, waterText, type Came } from './plan.ts';
+import { followNotices, islandOf, linkOf, mealTitle, newcomers, onlyOption, remindersOf, REMINDER, targetOfLink, toTarget, waterText, type Came } from './plan.ts';
 
 const ALL = { follows: true, meals: true, water: true };
 const meals = USUAL_ROUTINE.map((m, i) => ({ ...m, id: `r${i}` }));
@@ -64,11 +64,26 @@ test('a água não cai em cima de uma refeição, e cabe no limite do iPhone', (
 });
 
 test('a ilha leva só os próximos lembretes, com a hora ou a água do lado direito', () => {
-  const list = islandOf(remindersOf({ meals, today: { ...EMPTY_DAY, water: 1500 }, waterMl: 2700 }, ALL, noon));
+  const life = { meals, today: { ...EMPTY_DAY, water: 1500 }, waterMl: 2700 };
+  const list = islandOf(remindersOf(life, ALL, noon), life, 'ana', noon);
   assert.equal(list.length, 5);
   assert.deepEqual(list.slice(0, 3).map((i) => [i.side, i.water]), [['12:30', false], ['16:00', false], ['1,5 L', true]]);
   assert.equal(list[2]!.url, 'fitmeleon://aviso?open=water');
   assert.equal(list[0]!.at, new Date(2027, 0, 1, 12, 30).getTime());
+  assert.deepEqual([list[2]!.ml, list[2]!.goalMl, list[2]!.day, list[0]!.ml], [1500, 2700, '2027-01-01', 0]);
+});
+
+test('o Comi da ilha só registra direto quando a refeição tem uma comida só', () => {
+  const food = { id: 'a', items: [{ food: 'arroz', grams: 100, unit: null }] };
+  const blank = { id: 'b', items: [] };
+  const other = { ...food, id: 'c' };
+  assert.equal(onlyOption({ options: [food, blank] })?.id, 'a');
+  assert.equal(onlyOption({ options: [food, other] }), undefined);
+  assert.equal(onlyOption({ options: [blank] }), undefined);
+  assert.equal(onlyOption(undefined), undefined);
+  const life = { meals: meals.map((m) => (m.id === 'r2' ? { ...m, options: [food] } : m)), today: EMPTY_DAY, waterMl: null };
+  const [lunch, snack] = islandOf(remindersOf(life, ALL, noon), life, 'ana', noon);
+  assert.deepEqual([lunch!.meal, lunch!.option, lunch!.owner, snack!.option], ['r2', 'a', 'ana', '']);
 });
 
 test('o endereço da ilha volta a ser o destino', () => {
