@@ -79,24 +79,40 @@ export function mealTitle(meal: Planned): string {
 }
 
 type Life = { meals: (Planned & Partial<Pick<Meal, 'id' | 'options'>>)[]; today: Day; waterMl: number | null };
+const atMinute = (date: Date, minute: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(minute / 60), minute % 60);
+const byTime = (a: Reminder, b: Reminder) => a.at.getTime() - b.at.getTime();
+const mealsOn = (date: Date, meals: Life['meals']): Reminder[] => {
+  const day = dayId(date);
+  return meals.map((m, k) => ({ id: `${REMINDER}${day}-refeicao-${m.id ?? k}`, at: atMinute(date, minutes(m.time)), side: m.time, title: mealTitle(m), body: 'Registre a refeição.', target: { open: 'meal', meal: m.id ?? '', day } }));
+};
+const waterOn = (date: Date, meals: Life['meals'], water: number, body: string): Reminder => ({
+  id: `${REMINDER}${dayId(date)}-agua`, at: atMinute(date, waterTime(meals)), side: `${formatNumber(water / 1000, 1)} L`, title: 'Água', body, target: { open: 'water' },
+});
+const ateToday = (r: Reminder, today: Day, now: Date) => r.target.open === 'meal' && r.target.day === dayId(now) && Boolean(today.eaten[r.target.meal]);
+
 /** Os lembretes dos próximos dias. Hoje, só do que ainda falta; nos outros dias nada foi registrado ainda. */
 export function remindersOf({ meals, today, waterMl }: Life, wanted: Wanted, now: Date): Reminder[] {
   const all: Reminder[] = [];
-  const drink = waterTime(meals);
   for (let i = 0; i < DAYS; i++) {
     const date = addDays(now, i);
-    const day = dayId(date);
-    const at = (minute: number) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), Math.floor(minute / 60), minute % 60);
-    if (wanted.meals)
-      meals.forEach((m, k) => {
-        if (i === 0 && m.id && today.eaten[m.id]) return;
-        all.push({ id: `${REMINDER}${day}-refeicao-${m.id ?? k}`, at: at(minutes(m.time)), side: m.time, title: mealTitle(m), body: 'Registre a refeição.', target: { open: 'meal', meal: m.id ?? '', day } });
-      });
+    if (wanted.meals) all.push(...mealsOn(date, meals).filter((r) => !ateToday(r, today, now)));
     const water = i === 0 ? today.water : 0;
     const body = waterText(water, waterMl);
-    if (wanted.water && body) all.push({ id: `${REMINDER}${day}-agua`, at: at(drink), side: `${formatNumber(water / 1000, 1)} L`, title: 'Água', body, target: { open: 'water' } });
+    if (wanted.water && body) all.push(waterOn(date, meals, water, body));
   }
-  return all.filter((r) => r.at > now).sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, MOST);
+  return all.filter((r) => r.at > now).sort(byTime).slice(0, MOST);
+}
+
+/**
+ * Os que já chegaram e ainda valem na ilha: a última refeição que passou da hora, se falta registrar, e a água de hoje até bater a meta.
+ * A refeição seguinte toma o lugar da anterior. A da noite continua valendo depois da meia-noite.
+ */
+export function standingOf({ meals, today, waterMl }: Life, wanted: Wanted, now: Date): Reminder[] {
+  const last = wanted.meals ? [...mealsOn(addDays(now, -1), meals), ...mealsOn(now, meals)].filter((r) => r.at <= now).sort(byTime).at(-1) : undefined;
+  const water = waterOn(now, meals, today.water, '');
+  const all = last && !ateToday(last, today, now) ? [last] : [];
+  if (wanted.water && water.at <= now && !(waterMl && today.water >= waterMl)) all.push(water);
+  return all;
 }
 
 /** O que a parte do iPhone recebe para marcar na Ilha Dinâmica. */

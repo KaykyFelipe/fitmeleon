@@ -25,12 +25,13 @@ public final class FitmeleonIosModule: Module {
       Task { @MainActor in Folego.listening = false }
     }
 
-    AsyncFunction("setIsland") { (items: [IlhaItem]) async -> Void in
-      if #available(iOS 26.0, *) { await Ilha.set(items) }
+    AsyncFunction("setIsland") { (coming: [IlhaItem], standing: [IlhaItem]) async -> [String] in
+      if #available(iOS 26.0, *) { return await Ilha.set(coming, standing: standing) }
+      return []
     }
 
-    AsyncFunction("clearIsland") { (minutes: Double) async -> Void in
-      if #available(iOS 26.0, *) { await Ilha.clear(after: minutes) }
+    AsyncFunction("tidyIsland") { () async -> Void in
+      if #available(iOS 26.0, *) { await Ilha.tidy() }
     }
 
     AsyncFunction("setWorkout") { (workout: String?) async throws -> Void in

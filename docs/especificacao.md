@@ -149,11 +149,13 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
 
 - **O que já foi feito não avisa:** refeição registrada e meta de água batida ficam quietas até o dia seguinte. Registrar qualquer coisa refaz os textos do dia.
 - **Lembretes** ficam marcados no próprio celular, para os próximos 6 dias, e funcionam sem internet. Cada vez que o app abre, os 6 dias recomeçam. Quem passa esse tempo sem abrir para de receber.
-- **Ilha Dinâmica:** no iPhone com iOS 26 ou mais novo, os lembretes de refeição e de água também abrem na ilha, no mesmo horário da notificação. Fechada, ela mostra o garfo de um lado e a hora da refeição do outro; na água, a gota e quanto já foi registrado no dia. Em iPhone sem ilha, aparece só na tela bloqueada. Tocar fora dos botões abre o mesmo lugar da notificação.
+- **Ilha Dinâmica:** no iPhone com iOS 26 ou mais novo, os lembretes de refeição e de água abrem na ilha, com som, **no lugar da notificação**: é um aviso só. Fechada, ela mostra o garfo de um lado e a hora da refeição do outro; na água, a gota e quanto já foi registrado no dia. Em iPhone sem ilha, aparece na tela bloqueada. Tocar fora dos botões abre o mesmo lugar da notificação.
   - **Comi:** ao segurar a ilha, ou na tela bloqueada, o botão registra a refeição sem abrir o app, mostra "Anotado" e sai. Vale quando a refeição tem uma comida só; com mais de uma, ou nenhuma, ele abre o app para a pessoa escolher.
   - **+250 ml:** soma um copo sem abrir o app. Mostra o que já foi bebido, a meta e uma barra. Dá para tocar mais de uma vez, e com a meta batida ela sai.
-  - Sai da ilha quando a pessoa abre o app. Se ela não abrir, o app tenta tirar depois de uma hora, quando o sistema deixa, e o próprio iPhone tira depois de 8 horas.
-  - O iPhone aceita poucas marcadas: o app marca os 5 próximos lembretes e refaz a lista cada vez que abre. A notificação comum cobre o resto.
+  - **Agora não:** tira da ilha sem registrar. Na água, é um X ao lado do +250 ml.
+  - **Fica fixa** até a pessoa registrar, tocar em Agora não ou apagar na tela bloqueada. Abrir o app não tira: ela some enquanto ele está na tela, porque o iPhone não mostra a ilha do app aberto, e volta ao sair. A refeição seguinte toma o lugar da anterior, e a água sai com a meta batida. O próprio iPhone tira depois de 8 horas.
+  - **Os gestos são do iPhone,** iguais em todos os apps: deslizar para o lado na ilha esconde e traz de volta, segurar abre com os botões, e na tela bloqueada deslizar apaga.
+  - O iPhone aceita poucas marcadas: o app marca os 5 próximos lembretes e refaz a lista cada vez que abre. O resto vai como notificação comum, e também tudo de quem desligou as Atividades ao Vivo.
   - Antes do iOS 26 chegam só as notificações. No Android também.
 - **Seguidores:** com o app aberto, o aviso chega na hora. Com ele fechado, o celular confere de tempos em tempos: o mínimo é 15 minutos, mas quem decide é o sistema, e o iPhone pode levar horas. Para chegar na hora com o app fechado, é preciso servidor e conta paga de desenvolvedor da Apple.
 - Quem já seguia quando a pessoa entrou neste celular não vira aviso. Deixar de seguir e voltar não avisa de novo. Mais de três pessoas de uma vez viram um aviso só.
