@@ -15,10 +15,12 @@ type Props = Opened & Done & {
   onEdit: () => void;
   onCopy?: () => void;
   onErase: () => void;
+  /** O Apagar já abre uma pergunta própria: aqui não se pergunta também. */
+  asks: boolean;
 };
 
 /** As opções de uma refeição, ao segurar a pasta dela. */
-export function MealMenu({ meal, done, blank, onOpen, onCheck, onSome, onEdit, onCopy, onErase, onLeave, onClosed, ...opened }: Props) {
+export function MealMenu({ meal, done, blank, onOpen, onCheck, onSome, onEdit, onCopy, onErase, asks, onLeave, onClosed, ...opened }: Props) {
   const menu = useMenu({ onLeave, onClosed, dropped: opened.dropped });
   const [asking, setAsking] = useState(false);
   const { close } = menu;
@@ -27,7 +29,7 @@ export function MealMenu({ meal, done, blank, onOpen, onCheck, onSome, onEdit, o
     ...(onSome ? [{ label: 'Comi só uma parte', icon: 'format-list-checks', onPress: () => close(onSome) } as const] : []),
     { label: 'Nome e horário', icon: 'form-textbox', onPress: () => close(onEdit) },
     ...(onCopy ? [{ label: 'Duplicar', icon: 'content-copy', onPress: () => close(onCopy) } as const] : []),
-    { label: 'Apagar refeição', icon: 'trash-can-outline', danger: true, onPress: () => setAsking(true) },
+    { label: 'Apagar refeição', icon: 'trash-can-outline', danger: true, onPress: () => (asks ? close(onErase) : setAsking(true)) },
   ];
   return (
     <HoldMenu

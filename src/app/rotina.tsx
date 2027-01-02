@@ -1,13 +1,14 @@
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useEraseMeal } from '@/components/diet/erase-meal';
 import { RoutineList } from '@/components/diet/routine-list';
 import { ScreenHeader } from '@/components/profile/screen-header';
-import { notify } from '@/components/toast';
 import { useAuth } from '@/lib/auth';
 import { follow } from '@/nutrition/diet';
 import { saveDiet, useDiet } from '@/nutrition/diet-store';
 import type { Move } from '@/nutrition/routine';
+import { usePlan } from '@/profile/plan';
 import { fonts, themed, useTheme } from '@/theme';
 
 /** As refeições do dia, as mesmas da aba Dieta: é uma lista só. */
@@ -18,19 +19,15 @@ export default function RotinaScreen() {
   const { user } = useAuth();
   const uid = user?.uid;
   const { color } = modalities.meal;
-  const { diet } = useDiet(uid);
+  const { diet, eater } = useDiet(uid);
+  const plan = usePlan(uid);
   const before = diet.status === 'ready' ? diet.value : null;
+  const { erase, sheet } = useEraseMeal({ uid, diet: before, goals: plan && eater.status === 'ready' ? eater.value.goals : null, color });
   const move = (m: Move) => {
     if (!before) return;
-    saveDiet(uid, follow(before, m));
-    if (!m.to)
-      notify(`${m.from!.name}: fora da rotina`, {
-        color,
-        action: {
-          label: 'Desfazer',
-          onPress: () => saveDiet(uid, before),
-        },
-      });
+    if (m.to) return saveDiet(uid, follow(before, m));
+    const gone = before.meals.find((x) => x === m.from);
+    if (gone) erase(gone);
   };
   return (
     <View style={styles.screen}>
@@ -44,6 +41,7 @@ export default function RotinaScreen() {
       ) : (
         <ActivityIndicator style={styles.wait} color={color} />
       )}
+      {sheet}
     </View>
   );
 }

@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useEraseMeal } from '@/components/diet/erase-meal';
 import { DietHeader, leave } from '@/components/diet/header';
 import { MealSheet } from '@/components/diet/meal-sheet';
 import { OptionCard } from '@/components/diet/option-card';
@@ -62,11 +63,10 @@ export default function RefeicaoScreen() {
     saveDiet(uid, withoutOption(diet, id, option.id));
     notify(`${name} excluída`, { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
   };
+  const out = useEraseMeal({ uid, diet, goals: plan && who ? who.goals : null, color, onGone: leave });
   const erase = () => {
-    if (!diet || !meal) return;
-    saveDiet(uid, { ...diet, meals: diet.meals.filter((m) => m.id !== id) });
-    notify(`${meal.name} saiu da dieta`, { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
-    leave();
+    setSheet(null);
+    if (meal) out.erase(meal);
   };
 
   return (
@@ -101,6 +101,7 @@ export default function RefeicaoScreen() {
         {ready && <OptionCard small option={ready} name="Pronta" onPress={() => add(ready)} />}
         <DialogOption label="Montar do zero" onPress={() => add(blankOption())} />
       </Sheet>
+      {out.sheet}
       {sheet === 'edit' && diet && meal && <MealSheet uid={uid} diet={diet} eater={who} filled={Boolean(plan)} meal={meal} color={color} onClose={() => setSheet(null)} />}
     </View>
   );

@@ -320,6 +320,8 @@ export function rebalanced(diet: Diet, goals: NonNullable<Goals>): Diet {
   return { ...diet, meals: diet.meals.map((m) => ({ ...m, options: m.options.map((o) => ({ ...o, items: done.get(o.id) ?? o.items })) })) };
 }
 
+export const without = (diet: Diet, meal: Meal): Diet => ({ ...diet, meals: diet.meals.filter((m) => m.id !== meal.id) });
+
 /** Uma mudança feita em Minha rotina. A refeição que continua não perde as comidas; a que já existe com o mesmo nome só muda de hora. */
 export function follow(diet: Diet, { from, to }: Move): Diet {
   const named = ({ kind, name }: Planned) => diet.meals.find((m) => m.kind === kind && m.name === name);

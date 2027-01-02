@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { anotherOption, blankDiet, blankOption, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, nextMeal, optionText, overBy, rebalanced, rebuild, sortMeals, type Change, type Day, type Diet, type Meal, type MealKind } from './diet.ts';
+import { anotherOption, blankDiet, blankOption, buildDiet, CHANGES, difference, eatenSum, EMPTY_DAY, isTicked, logOf, placed, tick, inMeal, isBlank, isTime, leonSays, nextMeal, optionText, overBy, rebalanced, rebuild, sortMeals, without, type Change, type Day, type Diet, type Meal, type MealKind } from './diet.ts';
 import { routineFrom } from './routine.ts';
 import { allowed, avoidOf, foodOf, OWN, sumOf, type Item } from './foods.ts';
 import { dailyNeeds, type Person } from './needs.ts';
@@ -224,6 +224,18 @@ test('uma refeição a mais: as porções das outras abrem espaço, e o dia fech
   const shape = (d: Diet) => d.meals.map((m) => [m.id, m.name, m.time, m.options.map((o) => [o.id, o.items.map((i) => i.food)])]);
   assert.deepEqual(shape(after), shape(more));
   assert.deepEqual(after.meals[0]!.options[0]!.items.at(-1), own);
+});
+
+test('uma refeição a menos: as outras ocupam o lugar dela, e o dia volta à meta', () => {
+  const goals = { kcal: 2400, proteinG: 140, carbsG: 290, fatG: 72 };
+  const diet = buildDiet(['cafe', 'almoco', 'lanche', 'jantar', 'ceia'], goals, NONE);
+  const less = without(diet, diet.meals.at(-1)!);
+  const day = (d: Diet, k: number) => sumOf(d.meals.flatMap((m) => m.options[k]!.items))[0];
+  assert.equal(less.meals.length, 4);
+  for (const k of [0, 1]) {
+    assert.ok(day(less, k) < goals.kcal * 0.95, `antes: ${day(less, k)}`);
+    assert.ok(Math.abs(day(rebalanced(less, goals), k) / goals.kcal - 1) < 0.08, `depois: ${day(rebalanced(less, goals), k)}`);
+  }
 });
 
 test('reorganizar usa os números da marca escolhida', () => {

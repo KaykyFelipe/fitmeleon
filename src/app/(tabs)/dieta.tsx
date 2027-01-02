@@ -197,7 +197,7 @@ export default function DietaScreen() {
                 <MealStack
                   now={ago === 0 ? now : null}
                   key={party?.key} again={party !== null && !party.landed}
-                  uid={uid} diet={diet.value} day={today} scene={shown.day} width={width - SIDE * 2} color={color} swiped={swiped} onSwiped={setSwiped}
+                  uid={uid} diet={diet.value} goals={plan ? goals : null} day={today} scene={shown.day} width={width - SIDE * 2} color={color} swiped={swiped} onSwiped={setSwiped}
                   onOpen={open} onCheck={check} onEdit={setEdit}
                 />
               </View>

@@ -426,6 +426,7 @@
 | 01/01/2027 | Com mais de uma comida na refeição, o Comi da ilha abre o app para escolher. O treino é concluído e salvo só no app. | Proposta do desenvolvimento |
 | 01/01/2027 | Enquanto não há servidor nem conta paga da Apple, as notificações saem do próprio celular: a de seguidor pode atrasar com o app fechado. | Proposta |
 | 01/01/2027 | Minha rotina e a dieta são uma lista só: o que muda em uma muda na outra. Onde as duas já estavam diferentes, vale o horário da dieta. | Cliente; qual das duas vale é proposta do desenvolvimento |
+| 01/01/2027 | Excluir uma refeição, na dieta ou na rotina, pergunta se a pessoa quer atualizar a dieta. | Cliente |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
