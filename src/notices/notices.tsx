@@ -12,8 +12,8 @@ import { useDemo } from '@/profile/demo';
 import { dayId } from '@/workouts/form';
 import { keepChecking } from './background';
 import { watchNewFollowers } from './follows';
-import { clearIsland, setIsland, setWorkout, watchTaps } from './island';
-import { islandOf, onlyOption, remindersOf, type FoodTap, type Target } from './plan';
+import { setIsland, setWorkout, watchTaps } from './island';
+import { islandOf, onlyOption, remindersOf, standingOf, type FoodTap, type Target } from './plan';
 import { useNoticePrefs, useWanted } from './prefs';
 import { forgetTap, onLink } from './taps';
 import { WorkoutIsland } from './workout-island';
@@ -21,14 +21,19 @@ import { WorkoutIsland } from './workout-island';
 /** Junta os toques seguidos, mas acaba antes de o sistema parar o app que foi para trás. */
 const WAIT_MS = 400;
 
-/** Hoje, acertado ao voltar para o app. */
-function useToday(): string {
+/** Hoje, acertado ao voltar para o app, e quantas vezes ele voltou. */
+function useToday() {
   const [day, setDay] = useState(() => dayId(new Date()));
+  const [backs, setBacks] = useState(0);
   useEffect(() => {
-    const back = AppState.addEventListener('change', (s) => s === 'active' && setDay(dayId(new Date())));
+    const back = AppState.addEventListener('change', (s) => {
+      if (s !== 'active') return;
+      setDay(dayId(new Date()));
+      setBacks((n) => n + 1);
+    });
     return () => back.remove();
   }, []);
-  return day;
+  return { day, backs };
 }
 
 /** Ninguém na conta: os lembretes de quem saiu param. */
@@ -37,7 +42,7 @@ export function useSilence(out: boolean) {
     if (!out) return;
     forgetTap();
     void silence().catch(() => {});
-    void setIsland([]).catch(() => {});
+    void setIsland([], []).catch(() => {});
     void setWorkout(null).catch(() => {});
     void keepChecking(false).catch(() => {});
   }, [out]);
@@ -46,7 +51,7 @@ export function useSilence(out: boolean) {
 /** Os avisos de quem está na conta: marca os lembretes, olha quem começou a seguir e abre a tela do aviso tocado. */
 export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do app já saiu da frente. */ opened: boolean }) {
   const demo = useDemo();
-  const day = useToday();
+  const { day, backs } = useToday();
   useNoticePrefs(uid);
   const { wanted } = useWanted(uid);
   const eater = useEater(uid);
@@ -64,11 +69,14 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
       const now = new Date();
       const life = { meals, today, waterMl };
       const list = remindersOf(life, wanted, now);
-      void setReminders(list).catch(() => {});
-      void setIsland(islandOf(list, life, uid, now)).catch(() => {});
+      // Um aviso só para cada lembrete: o que vai para a ilha não vira notificação também.
+      void setIsland(islandOf(list, life, uid, now), islandOf(standingOf(life, wanted, now), life, uid, now))
+        .catch((): string[] => [])
+        .then((there) => setReminders(list.filter((r) => !there.includes(r.id))))
+        .catch(() => {});
     }, WAIT_MS);
     return () => clearTimeout(timer);
-  }, [day, meals, today, uid, wanted, waterMl]);
+  }, [backs, day, meals, today, uid, wanted, waterMl]);
 
   /** O Comi e o +250 ml tocados na ilha. */
   const note = useEffectEvent(async (taps: FoodTap[]) => {
@@ -90,12 +98,6 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
   });
   const known = !demo && diet.status === 'ready' && diary.status === 'ready';
   useEffect(() => (known ? watchTaps(uid, 'food', note) : undefined), [known, uid]);
-
-  // Quem abriu o app já viu o lembrete: ele sai da ilha.
-  useEffect(() => {
-    const back = AppState.addEventListener('change', (s) => s === 'active' && void clearIsland(0).catch(() => {}));
-    return () => back.remove();
-  }, []);
 
   const any = wanted && (wanted.follows || wanted.meals || wanted.water);
   useEffect(() => {

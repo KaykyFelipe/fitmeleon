@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EMPTY_DAY, type Day } from '../nutrition/diet.ts';
 import { USUAL_ROUTINE, type Planned } from '../nutrition/routine.ts';
-import { followNotices, islandOf, linkOf, mealTitle, newcomers, onlyOption, remindersOf, REMINDER, targetOfLink, toTarget, waterText, type Came } from './plan.ts';
+import { followNotices, islandOf, linkOf, mealTitle, newcomers, onlyOption, remindersOf, REMINDER, standingOf, targetOfLink, toTarget, waterText, type Came } from './plan.ts';
 
 const ALL = { follows: true, meals: true, water: true };
 const meals = USUAL_ROUTINE.map((m, i) => ({ ...m, id: `r${i}` }));
@@ -71,6 +71,34 @@ test('a ilha leva só os próximos lembretes, com a hora ou a água do lado dire
   assert.equal(list[2]!.url, 'fitmeleon://aviso?open=water');
   assert.equal(list[0]!.at, new Date(2027, 0, 1, 12, 30).getTime());
   assert.deepEqual([list[2]!.ml, list[2]!.goalMl, list[2]!.day, list[0]!.ml], [1500, 2700, '2027-01-01', 0]);
+});
+
+test('na ilha fica a última refeição que passou da hora, até ser registrada ou chegar a próxima', () => {
+  const at = (hour: number, minute = 0) => new Date(2027, 0, 1, hour, minute);
+  const left = (day: Day, now: Date, wanted = ALL) => standingOf({ meals, today: day, waterMl: 2700 }, wanted, now).map((r) => `${r.at.getDate()} ${r.title}`);
+  assert.deepEqual(left(EMPTY_DAY, at(12, 30)), ['1 Hora do almoço']);
+  assert.deepEqual(left(EMPTY_DAY, at(15, 59)), ['1 Hora do almoço']);
+  assert.deepEqual(left(EMPTY_DAY, at(16)), ['1 Hora do lanche da tarde']);
+  assert.deepEqual(left(ate('r2'), at(13)), []);
+  // A anterior, sem registro, não volta quando a última já foi.
+  assert.deepEqual(left(ate('r3'), at(16, 30)), []);
+  // Depois da meia-noite, o jantar de ontem continua.
+  assert.deepEqual(left(EMPTY_DAY, at(0, 30)), ['31 Hora do jantar']);
+  assert.deepEqual(left(EMPTY_DAY, at(13), { ...ALL, meals: false }), []);
+});
+
+test('a água fica na ilha até bater a meta', () => {
+  const left = (water: number, waterMl: number | null) => standingOf({ meals, today: { ...EMPTY_DAY, water }, waterMl }, { ...ALL, meals: false }, new Date(2027, 0, 1, 18, 0)).map((r) => r.side);
+  assert.deepEqual(left(1500, 2700), ['1,5 L']);
+  assert.deepEqual(left(2700, 2700), []);
+  assert.deepEqual(left(500, null), ['0,5 L']);
+  assert.deepEqual(standingOf({ meals, today: EMPTY_DAY, waterMl: 2700 }, { ...ALL, meals: false }, noon), []);
+});
+
+test('o que já está na ilha tem o mesmo nome de quando foi marcado', () => {
+  const life = { meals, today: EMPTY_DAY, waterMl: 2700 };
+  const marked = remindersOf(life, ALL, noon).map((r) => r.id);
+  for (const r of standingOf(life, ALL, new Date(2027, 0, 1, 21, 0))) assert.ok(marked.includes(r.id));
 });
 
 test('o Comi da ilha só registra direto quando a refeição tem uma comida só', () => {

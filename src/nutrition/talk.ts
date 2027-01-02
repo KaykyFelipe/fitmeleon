@@ -3,7 +3,7 @@
  * talk.test.ts. O servidor confere a resposta antes (ponte/dieta.ts); aqui as alergias são conferidas de novo e as porções, acertadas.
  */
 import { blankDiet, buildDiet, CHANGES, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MEAL_KINDS, newKey, placed, sortMeals, type Change, type Diet, type Goals, type Meal, type MealKind, type Wishes } from './diet.ts';
-import { sameMeal, type Planned } from './routine.ts';
+import { type Planned } from './routine.ts';
 import { fitDiet, type Picked } from './fit.ts';
 import { FOODS } from './food-list.ts';
 import { allowed, foodOf, foodOfItem, OWN, snap, type Avoid, type Food, type Item, type Tag } from './foods.ts';
@@ -150,9 +150,9 @@ export function partsOf(text: unknown): Part[] | null {
   }
 }
 
-/** As refeições para a conversa: as da dieta e as da rotina. A que ela apagou da dieta sem querer volta; a que saiu da rotina, não. */
+/** As refeições para a conversa: as da dieta. Sem nenhuma lá, as da última rotina. */
 export const routineOf = (meals: Meal[], routine: Planned[]): Meal[] =>
-  blankDiet(routine).meals.filter((m) => !meals.some((x) => sameMeal(x, m))).reduce(placed, meals).slice(0, MAX_MEALS);
+  meals.length ? meals : blankDiet(routine).meals;
 
 const roomOf = (meals: { kind: MealKind }[], avoid: Avoid, w: Wishes) => ({ kinds: meals.map((m) => m.kind), ok: (f: Food) => suits(f, avoid, w) });
 /** A dieta nova, nas mesmas refeições que ela já tinha. `null` se a resposta não serve. */

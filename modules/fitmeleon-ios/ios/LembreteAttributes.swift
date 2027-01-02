@@ -33,8 +33,9 @@ struct LembreteAttributes: ActivityAttributes {
     }
   }
 
-  /// Muda quando o horário ou o texto muda.
+  /// Muda quando o horário ou o texto muda. Começa com o nome do lembrete.
   var key: String
+  var id: String { key.prefix { $0 != "|" }.description }
   var water: Bool
   var at: Date
   var url: String

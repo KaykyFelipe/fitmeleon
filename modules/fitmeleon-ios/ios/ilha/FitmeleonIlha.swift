@@ -128,7 +128,7 @@ private struct Words: View {
   }
 }
 
-/// O Comi da refeição ou, na água, quanto já foi e mais um copo.
+/// O Comi da refeição ou, na água, quanto já foi e mais um copo. Agora não tira da ilha sem registrar.
 private struct Answer: View {
   let context: ActivityViewContext<LembreteAttributes>
 
@@ -144,12 +144,22 @@ private struct Answer: View {
         }
         if !state.done {
           Button(intent: ToqueDaIlha("agua", context.activityID)) { Pill(text: "+250 ml", color: about.color) }.buttonStyle(.plain)
+          Button(intent: ToqueDaIlha("agora-nao", context.activityID)) {
+            Image(systemName: "xmark")
+              .font(.system(size: 15, weight: .bold))
+              .foregroundStyle(.white)
+              .frame(width: 40, height: 40)
+              .background(.white.opacity(0.16), in: Circle())
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel("Agora não")
         }
       }
       .frame(height: 40)
     } else if !state.done {
-      HStack {
+      HStack(spacing: 10) {
         Spacer(minLength: 0)
+        Button(intent: ToqueDaIlha("agora-nao", context.activityID)) { Pill(text: "Agora não", color: about.color, filled: false) }.buttonStyle(.plain)
         // Com mais de uma comida, ou nenhuma, a pessoa escolhe no app.
         if about.option.isEmpty, let url = URL(string: about.url) {
           Link(destination: url) { Pill(text: "Comi", color: about.color) }

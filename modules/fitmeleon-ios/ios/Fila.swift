@@ -96,6 +96,7 @@ public actor Fila {
   public static func tap(_ action: String, _ target: String) async {
     switch action {
     case "comi", "agua": await shared.food(target)
+    case "agora-nao": await shared.leave(target)
     default: await shared.workout(action, target)
     }
   }
@@ -274,6 +275,23 @@ public actor Fila {
   private static let glass = 250
   /// Como cada lembrete ficou: dois toques seguidos somam, mesmo antes de o sistema desenhar o primeiro.
   private var latest: [String: LembreteAttributes.ContentState] = [:]
+
+  /// Agora não: sai da ilha sem registrar nada.
+  private func leave(_ target: String) async {
+    latest[target] = nil
+    await Activity<LembreteAttributes>.activities.first { $0.id == target }?.end(nil, dismissalPolicy: .immediate)
+  }
+
+  /// A água registrada dentro do app também aparece na ilha. Com um toque ainda por guardar, a conta da ilha é a mais nova.
+  func settle(_ activity: Activity<LembreteAttributes>, ml: Int, goalMl: Int) async {
+    var state = latest[activity.id] ?? activity.content.state
+    guard queue.isEmpty, state.ml != ml || state.goalMl != goalMl else { return }
+    state.ml = ml
+    state.goalMl = goalMl
+    state.drink(0)
+    latest[activity.id] = state
+    await activity.update(ActivityContent(state: state, staleDate: nil))
+  }
 
   private func food(_ target: String) async {
     guard let activity = Activity<LembreteAttributes>.activities.first(where: { $0.id == target }) else { return }

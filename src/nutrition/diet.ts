@@ -320,12 +320,15 @@ export function rebalanced(diet: Diet, goals: NonNullable<Goals>): Diet {
   return { ...diet, meals: diet.meals.map((m) => ({ ...m, options: m.options.map((o) => ({ ...o, items: done.get(o.id) ?? o.items })) })) };
 }
 
-/** A rotina mudou: a dieta vai junto. A refeição que continua não perde as comidas, nem o nome que a pessoa deu só na dieta. */
+export const without = (diet: Diet, meal: Meal): Diet => ({ ...diet, meals: diet.meals.filter((m) => m.id !== meal.id) });
+
+/** Uma mudança feita em Minha rotina. A refeição que continua não perde as comidas; a que já existe com o mesmo nome só muda de hora. */
 export function follow(diet: Diet, { from, to }: Move): Diet {
-  const mine = from && (diet.meals.find((m) => m.kind === from.kind && m.name === from.name) ?? diet.meals.find((m) => sameMeal(m, from)));
+  const named = ({ kind, name }: Planned) => diet.meals.find((m) => m.kind === kind && m.name === name);
+  const mine = from ? (diet.meals.find((m) => m.kind === from.kind && m.name === from.name && m.time === from.time) ?? named(from) ?? diet.meals.find((m) => sameMeal(m, from))) : to && named(to);
   if (!to) return mine ? { ...diet, meals: diet.meals.filter((m) => m !== mine) } : diet;
-  if (!mine) return diet.meals.length >= MAX_MEALS || diet.meals.some((m) => sameMeal(m, to) && m.name === to.name) ? diet : { ...diet, meals: placed(diet.meals, { id: newKey(), ...to, options: [blankOption()] }) };
-  const next = { ...mine, kind: to.kind, name: to.name === from.name ? mine.name : to.name, time: to.time };
+  if (!mine) return diet.meals.length >= MAX_MEALS ? diet : { ...diet, meals: placed(diet.meals, { id: newKey(), ...to, options: [blankOption()] }) };
+  const next = { ...mine, kind: to.kind, name: to.name === from?.name ? mine.name : to.name, time: to.time };
   return { ...diet, meals: to.time === mine.time ? diet.meals.map((m) => (m === mine ? next : m)) : placed(diet.meals, next) };
 }
 

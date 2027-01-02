@@ -5,11 +5,11 @@ import { StyleSheet, Text } from 'react-native';
 import { Pile, type Card } from '@/components/pile';
 import { Tap } from '@/components/tap';
 import { notify } from '@/components/toast';
-import { haptic } from '@/lib/haptics';
-import { isBlank, MAX_MEALS, newKey, nextMeal, type Day, type Diet, type Meal } from '@/nutrition/diet';
+import { isBlank, MAX_MEALS, newKey, nextMeal, type Day, type Diet, type Goals, type Meal } from '@/nutrition/diet';
 import { saveDiet } from '@/nutrition/diet-store';
 import { fonts } from '@/theme';
 import { count } from '@/workouts/describe';
+import { useEraseMeal } from './erase-meal';
 import { INK, MealFolder } from './folder';
 import { MealMenu } from './meal-menu';
 
@@ -25,6 +25,8 @@ type Props = {
   again?: boolean;
   uid: string | undefined;
   diet: Diet;
+  /** As metas de quem tem plano. */
+  goals: Goals;
   day: Day;
   /** A hora de agora, quando o dia na tela é hoje. */
   now: Date | null;
@@ -40,7 +42,7 @@ type Props = {
 };
 
 /** As refeições do dia em uma pilha de pastas, da mais cedo, em cima, à mais tarde. Aparece inteira a de horário mais perto de agora; quando a pessoa marca, abre a seguinte. */
-export function MealStack({ again = false, uid, diet, day, now, scene, width, color, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
+export function MealStack({ again = false, uid, diet, goals, day, now, scene, width, color, swiped, onSwiped, onOpen, onCheck, onEdit }: Props) {
   const [enters] = useState(() => again || !entered);
   useEffect(() => {
     entered = true;
@@ -49,11 +51,10 @@ export function MealStack({ again = false, uid, diet, day, now, scene, width, co
   const mealOf = (id: string) => meals.find((x) => x.id === id)!;
   const next = nextMeal(meals, day, now) ?? meals.at(-1);
 
+  const out = useEraseMeal({ uid, diet, goals, color });
   const erase = (meal: Meal) => {
-    haptic.success();
     onSwiped(null);
-    saveDiet(uid, { ...diet, meals: meals.filter((x) => x.id !== meal.id) });
-    notify(`${meal.name} saiu da dieta`, { color, action: { label: 'Desfazer', onPress: () => saveDiet(uid, diet) } });
+    out.erase(meal);
   };
   const copy = (meal: Meal) => {
     const at = meals.indexOf(meal) + 1;
@@ -87,7 +88,7 @@ export function MealStack({ again = false, uid, diet, day, now, scene, width, co
       quick: { label: done ? 'Desfazer' : blank ? 'Montar' : 'Comi', icon: done ? 'undo-variant' : blank ? 'plus' : 'check-bold', onPress: () => onCheck(meal) },
       menu: (opened, leaving, open) => (
         <MealMenu
-          {...opened} {...leaving} meal={meal} done={done} blank={blank} onOpen={open} onCheck={() => onCheck(meal)} onEdit={() => onEdit(meal)} onErase={() => erase(meal)}
+          {...opened} {...leaving} meal={meal} done={done} blank={blank} onOpen={open} onCheck={() => onCheck(meal)} onEdit={() => onEdit(meal)} onErase={() => erase(meal)} asks={out.asks(meal)}
           onSome={blank ? undefined : open}
           onCopy={meals.length < MAX_MEALS ? () => copy(meal) : undefined}
         />
@@ -96,10 +97,13 @@ export function MealStack({ again = false, uid, diet, day, now, scene, width, co
   });
 
   return (
-    <Pile
-      cards={cards} open={next?.id} width={width} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene} tall={TALL} buttonLeft
-      onOpen={(id) => onOpen(mealOf(id))} onErase={(id) => erase(mealOf(id))}
-    />
+    <>
+      <Pile
+        cards={cards} open={next?.id} width={width} swiped={swiped} onSwiped={onSwiped} enters={enters} rises={false} scene={scene} tall={TALL} buttonLeft
+        onOpen={(id) => onOpen(mealOf(id))} onErase={(id) => erase(mealOf(id))}
+      />
+      {out.sheet}
+    </>
   );
 }
 

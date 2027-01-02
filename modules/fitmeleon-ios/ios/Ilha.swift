@@ -31,25 +31,28 @@ struct IlhaItem: Record {
 /// Marca os lembretes na Ilha Dinâmica. Antes do iOS 26, o app só consegue abrir a ilha estando na tela, e por isso nada é marcado.
 @available(iOS 26.0, *)
 enum Ilha {
-  /// O som já vem com a notificação do mesmo horário: aqui toca um arquivo mudo.
-  private static let quiet = AlertConfiguration.AlertSound.named("silencio.wav")
-
-  /// Deixa marcados exatamente estes. O que já está certo fica como está.
-  static func set(_ items: [IlhaItem]) async {
-    // Um toque na ilha acorda o app por trás: o lembrete que está à vista continua, para a pessoa somar mais um copo.
+  /// Deixa marcados exatamente os próximos. Dos que já apareceram, ficam só os que ainda valem: abrir o app não tira nenhum.
+  /// Devolve os que ficaram marcados: para esses, a ilha é o aviso, com som, e o app não manda notificação.
+  static func set(_ coming: [IlhaItem], standing: [IlhaItem]) async -> [String] {
     let open = await MainActor.run { UIApplication.shared.applicationState == .active }
     var kept = Set<String>()
     for activity in Activity<LembreteAttributes>.activities {
-      if !open, activity.activityState != .pending { continue }
-      let key = activity.attributes.key
-      if activity.activityState == .pending, !kept.contains(key), items.contains(where: { $0.key == key }) {
-        kept.insert(key)
-      } else {
+      let about = activity.attributes
+      if activity.activityState == .pending {
+        if !kept.contains(about.key), coming.contains(where: { $0.key == about.key }) {
+          kept.insert(about.key)
+        } else {
+          await activity.end(nil, dismissalPolicy: .immediate)
+        }
+      } else if let item = standing.first(where: { $0.id == about.id && $0.owner == about.owner }) {
+        if item.water { await Fila.shared.settle(activity, ml: item.ml, goalMl: item.goalMl) }
+      } else if open || !activity.content.state.done {
+        // Com o app por trás, o "Anotado" ainda está à vista: quem tira é a Fila.
         await activity.end(nil, dismissalPolicy: .immediate)
       }
     }
-    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-    for item in items where !kept.contains(item.key) {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else { return [] }
+    for item in coming where !kept.contains(item.key) {
       let start = Date(timeIntervalSince1970: item.at / 1000)
       guard start > Date() else { continue }
       do {
@@ -63,23 +66,25 @@ enum Ilha {
           alertConfiguration: AlertConfiguration(
             title: LocalizedStringResource(stringLiteral: item.title),
             body: LocalizedStringResource(stringLiteral: item.body),
-            sound: quiet
+            sound: .default
           ),
           start: start
         )
+        kept.insert(item.key)
       } catch {
         // O iPhone tem um limite de ilhas marcadas, que ele não diz qual é. As mais próximas já entraram; a notificação comum cobre o resto.
-        return
+        break
       }
     }
+    return coming.filter { kept.contains($0.key) }.map(\.id)
   }
 
-  /// Tira da ilha os lembretes que já apareceram há pelo menos estes minutos.
-  static func clear(after minutes: Double) async {
-    for activity in Activity<LembreteAttributes>.activities where activity.activityState != .pending {
-      if Date().timeIntervalSince(activity.attributes.at) >= minutes * 60 {
-        await activity.end(nil, dismissalPolicy: .immediate)
-      }
+  /// Com o app fechado, a refeição nova entra ao lado da anterior, que ninguém registrou: fica só a mais nova.
+  static func tidy() async {
+    let meals = Activity<LembreteAttributes>.activities.filter { $0.activityState != .pending && !$0.attributes.water }
+    guard let last = meals.map(\.attributes.at).max() else { return }
+    for activity in meals where activity.attributes.at < last {
+      await activity.end(nil, dismissalPolicy: .immediate)
     }
   }
 }

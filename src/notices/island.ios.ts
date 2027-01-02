@@ -6,8 +6,8 @@ import type { FoodTap, IslandItem } from './plan';
 
 /** A peça nativa fica em modules/fitmeleon-ios. Um app montado antes dela segue só com as notificações. */
 type Native = {
-  setIsland?: (list: IslandItem[]) => Promise<void>;
-  clearIsland?: (minutes: number) => Promise<void>;
+  setIsland?: (next: IslandItem[], standing: IslandItem[]) => Promise<string[]>;
+  tidyIsland?: () => Promise<void>;
   setWorkout?: (workout: string | null) => Promise<void>;
   taps?: () => Promise<string>;
   dropTaps?: (list: number[]) => Promise<void>;
@@ -17,16 +17,19 @@ const native = requireOptionalNativeModule<Native>('FitmeleonIos');
 
 /** Um de cada vez: duas trocas juntas marcariam o mesmo lembrete duas vezes. */
 let turn: Promise<unknown> = Promise.resolve();
-const next = (run: () => Promise<void> | undefined): Promise<void> => {
+const next = <T>(run: () => Promise<T> | undefined): Promise<T | undefined> => {
   const mine = turn.then(run);
   turn = mine.catch(() => {});
   return mine;
 };
 
-/** Marca estes lembretes na ilha e tira os que não estão na lista. Precisa do iOS 26 e do app na tela. */
-export const setIsland = async (list: IslandItem[]): Promise<void> => next(() => native?.setIsland?.(list));
-/** Tira os que já apareceram há pelo menos estes minutos. */
-export const clearIsland = async (minutes: number): Promise<void> => next(() => native?.clearIsland?.(minutes));
+/**
+ * Marca `coming` na ilha e, dos que já apareceram, deixa só os de `standing`. Devolve os que ficaram marcados: esses não precisam de notificação.
+ * Precisa do iOS 26 e do app na tela.
+ */
+export const setIsland = async (coming: IslandItem[], standing: IslandItem[]): Promise<string[]> => (await next(() => native?.setIsland?.(coming, standing))) ?? [];
+/** Com duas refeições na ilha, fica só a mais nova. */
+export const tidyIsland = async (): Promise<void> => next(() => native?.tidyIsland?.());
 
 /** Põe o treino na ilha ou, sem treino, tira. Ela só aparece com o app fora da tela. */
 export const setWorkout = async (workout: IslandWorkout | null): Promise<void> => next(() => native?.setWorkout?.(workout && JSON.stringify(workout)));
