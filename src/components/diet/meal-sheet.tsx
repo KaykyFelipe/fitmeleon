@@ -6,8 +6,8 @@ import { notify } from '@/components/toast';
 import { formatNumber } from '@/lib/format';
 import { haptic } from '@/lib/haptics';
 import { anotherOption, blankOption, buildDiet, isBlank, newKey, placed, rebalanced, theMeal, type Diet, type Meal } from '@/nutrition/diet';
-import { saveDiet, saveRoutine, type Eater } from '@/nutrition/diet-store';
-import { MAX_ROUTINE, moved, sameMeal, type Planned } from '@/nutrition/routine';
+import { saveDiet, type Eater } from '@/nutrition/diet-store';
+import type { Planned } from '@/nutrition/routine';
 import { fonts, themed } from '@/theme';
 import { MealForm } from './meal-form';
 
@@ -34,21 +34,15 @@ export function MealSheet({ uid, diet, eater, filled, meal, color, onClose }: Pr
   const goals = eater?.goals;
   const question = (to: Planned) => {
     if (meal || !filled || !eater || !goals || diet.meals.every(isBlank)) return null;
-    const listed = eater.routine.some((m) => sameMeal(m, to) && m.name === to.name);
-    const joins = !listed && eater.routine.length < MAX_ROUTINE;
     const what = theMeal(to);
     const redo = () => {
       haptic.success();
       saveDiet(uid, rebalanced(added(to), goals));
-      if (joins) saveRoutine(uid, moved(eater.routine, { from: null, to }));
       notify('Dieta reorganizada', {
         color,
         action: {
           label: 'Desfazer',
-          onPress: () => {
-            saveDiet(uid, diet);
-            if (joins) saveRoutine(uid, eater.routine);
-          },
+          onPress: () => saveDiet(uid, diet),
         },
       });
       onClose();
@@ -57,7 +51,7 @@ export function MealSheet({ uid, diet, eater, filled, meal, color, onClose }: Pr
       title: `Reorganizar com ${what}?`,
       view: (
         <>
-          <Text style={styles.text}>{`As porções das outras refeições mudam, e o dia continua em ${formatNumber(Math.round(goals.kcal))} kcal.${joins ? ' A sua rotina é atualizada.' : ''}`}</Text>
+          <Text style={styles.text}>{`As porções das outras refeições mudam, e o dia continua em ${formatNumber(Math.round(goals.kcal))} kcal.`}</Text>
           <Cta label="Reorganizar a dieta" color={color} onPress={redo} />
           <DialogOption
             label="Só adicionar"

@@ -425,6 +425,7 @@
 | 01/01/2027 | O treino ao vivo vai para a Ilha Dinâmica ao sair do app, com exercício, série, carga, repetições e confirmar. A refeição ganha o botão Comi, e a água mostra o total e soma 250 ml. Só no iOS 26 ou mais novo. | Cliente, com vídeo de referência |
 | 01/01/2027 | Com mais de uma comida na refeição, o Comi da ilha abre o app para escolher. O treino é concluído e salvo só no app. | Proposta do desenvolvimento |
 | 01/01/2027 | Enquanto não há servidor nem conta paga da Apple, as notificações saem do próprio celular: a de seguidor pode atrasar com o app fechado. | Proposta |
+| 01/01/2027 | Minha rotina e a dieta são uma lista só: o que muda em uma muda na outra. Onde as duas já estavam diferentes, vale o horário da dieta. | Cliente; qual das duas vale é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |

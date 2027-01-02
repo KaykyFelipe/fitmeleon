@@ -13,7 +13,7 @@ import { useAuth } from '@/lib/auth';
 import { afterWindow } from '@/lib/leave';
 import { weightPlace, type Goal, type WeightPlace } from '@/onboarding/flow';
 import { GOALS, LEVELS, MODALITY_OPTIONS, SEXES } from '@/onboarding/options';
-import { useEater } from '@/nutrition/diet-store';
+import { useDiet } from '@/nutrition/diet-store';
 import { useDemo } from '@/profile/demo';
 import { saveAbout, useAbout, type About } from '@/profile/edit';
 import { weightText } from '@/profile/weight';
@@ -62,7 +62,7 @@ export default function MeusDadosScreen() {
   const demo = useDemo();
   const about = useAbout(uid);
   const weights = useMyWeights(uid);
-  const eater = useEater(uid);
+  const { diet } = useDiet(uid);
   const [open, setOpen] = useState<keyof About | null>(null);
   const [place, setPlace] = useState<WeightPlace | null>(null);
   const close = () => setOpen(null);
@@ -99,7 +99,7 @@ export default function MeusDadosScreen() {
             <Line label="Modalidades" value={MODALITY_OPTIONS.filter((m) => me.modalities.includes(m.value)).map((m) => m.label).join(', ') || null} onPress={() => setOpen('modalities')} />
           </Part>
           <Part title="Alimentação">
-            <Line first label="Minha rotina" value={eater.status === 'ready' ? `${eater.value.routine.length} ${eater.value.routine.length === 1 ? 'refeição' : 'refeições'}` : ' '} onPress={() => router.push('/rotina')} />
+            <Line first label="Minha rotina" value={diet.status === 'ready' ? `${diet.value.meals.length} ${diet.value.meals.length === 1 ? 'refeição' : 'refeições'}` : ' '} onPress={() => router.push('/rotina')} />
           </Part>
         </ScrollView>
       )}

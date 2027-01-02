@@ -50,6 +50,9 @@ export function toRoutine(saved: unknown, kinds: unknown): Planned[] {
   });
   return list.length ? sortRoutine(list).slice(0, MAX_ROUTINE) : routineFrom(Array.isArray(kinds) ? kinds : []);
 }
+/** A rotina que as refeições da dieta formam, no formato em que é guardada. */
+export const plannedOf = (meals: Planned[]): Planned[] => toRoutine(meals, []);
+export const sameRoutine = (a: Planned[], b: Planned[]) => a.length === b.length && a.every((x, i) => x.kind === b[i]!.kind && x.name === b[i]!.name && x.time === b[i]!.time);
 /** Uma mudança: sem `from`, é nova; sem `to`, saiu. */
 export type Move = { from: Planned | null; to: Planned | null };
 export function moved(list: Planned[], { from, to }: Move): Planned[] {

@@ -8,7 +8,7 @@ import { list, num, remote, text, type Loaded, type Remote } from '@/profile/dat
 import { isDemo, useDemo } from '@/profile/demo';
 import { useMyWeights } from '@/profile/weight-store';
 import { blankDiet, CHANGES, EMPTY_DAY, isKind, isTime, MAX_ITEMS, MAX_MEALS, MAX_OPTIONS, MAX_WATER, MEAL_KINDS, sortMeals, type Change, type Day, type Diet, type Eaten, type Goals, type Meal, type MealKind, type Wishes } from './diet';
-import { routineFrom, toRoutine, type Planned } from './routine';
+import { plannedOf, routineFrom, sameRoutine, toRoutine, type Planned } from './routine';
 import { avoidOf, OWN, settled, sumOf, type Avoid, type Item, type Values } from './foods';
 import { needsFromAnswers } from './needs';
 
@@ -178,6 +178,17 @@ export function useDiet(uid: string | undefined): { diet: Remote<Diet>; eater: R
     born.current = true;
     saveDiet(uid, blankDiet(who.routine));
   }, [missing, uid, who]);
+  // As refeições da dieta são a rotina: o que muda em uma tela vale na outra, e o cadastro guarda a cópia. Uma tentativa por mudança.
+  const copied = useRef('');
+  const meals = saved.status === 'ready' ? saved.value?.meals : undefined;
+  useEffect(() => {
+    if (!who || !meals?.length) return;
+    const routine = plannedOf(meals);
+    const mark = JSON.stringify(routine);
+    if (sameRoutine(routine, who.routine) || copied.current === mark) return;
+    copied.current = mark;
+    saveRoutine(uid, routine);
+  }, [meals, uid, who]);
   const diet: Remote<Diet> = saved.status !== 'ready' ? saved : saved.value ? { status: 'ready', value: saved.value } : eater.status === 'error' ? { status: 'error' } : { status: 'loading' };
   return { diet, eater };
 }
