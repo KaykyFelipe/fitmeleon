@@ -9,7 +9,6 @@ import { useEraseMeal } from '@/components/diet/erase-meal';
 import { DietHeader, leave } from '@/components/diet/header';
 import { MealSheet } from '@/components/diet/meal-sheet';
 import { OptionCard } from '@/components/diet/option-card';
-import { withoutOption } from '@/components/diet/target';
 import { DialogOption } from '@/components/dialog';
 import { useCard } from '@/components/profile/card';
 import { Sheet } from '@/components/sheet';
@@ -19,7 +18,7 @@ import { Light } from '@/components/training/light';
 import { SwipeRow } from '@/components/workouts/swipe-row';
 import { useAuth } from '@/lib/auth';
 import { useReduceMotion } from '@/lib/motion';
-import { anotherOption, blankOption, MAX_OPTIONS, type Option } from '@/nutrition/diet';
+import { anotherOption, blankOption, MAX_OPTIONS, withoutOption, type Option } from '@/nutrition/diet';
 import { saveDiet, useDiary, useEater, useSavedDiet } from '@/nutrition/diet-store';
 import { usePlan } from '@/profile/plan';
 import { fonts, themed, useTheme } from '@/theme';
@@ -98,7 +97,7 @@ export default function RefeicaoScreen() {
         <DialogOption label="Excluir refeição" danger onPress={erase} />
       </Sheet>
       <Sheet visible={sheet === 'add'} title="Adicionar opção" color={color} onClose={() => setSheet(null)}>
-        {ready && <OptionCard small option={ready} name="Pronta" onPress={() => add(ready)} />}
+        {ready && <OptionCard small option={ready} name="Pronta" onPress={() => add({ ...ready, own: true })} />}
         <DialogOption label="Montar do zero" onPress={() => add(blankOption())} />
       </Sheet>
       {out.sheet}

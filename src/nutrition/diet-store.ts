@@ -39,7 +39,7 @@ function toMeal(d: DocumentData): Meal | null {
   if (!text(d.id) || !isKind(d.kind)) return null;
   return {
     id: text(d.id), kind: d.kind, name: text(d.name) || MEAL_KINDS[d.kind].name, time: isTime(d.time) ? d.time : MEAL_KINDS[d.kind].time,
-    options: list(d.options).filter((o) => text(o.id)).slice(0, MAX_OPTIONS).map((o) => ({ id: text(o.id), items: toItems(o.items) })),
+    options: list(d.options).filter((o) => text(o.id)).slice(0, MAX_OPTIONS).map((o) => ({ id: text(o.id), items: toItems(o.items), ...(o.own === true && { own: true as const }) })),
   };
 }
 const among = <T extends string>(all: readonly T[], v: unknown): T | '' => all.find((x) => x === v) ?? '';

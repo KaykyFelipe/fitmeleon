@@ -4,7 +4,7 @@ import { test } from 'node:test';
 
 import { orderOf } from '../../ponte/dieta.ts';
 import { LEGAL_VERSION } from '../legal/documents.ts';
-import { blankDiet, isBlank, type Diet, type Wishes } from './diet.ts';
+import { blankDiet, blankOption, isBlank, rebuild, withOption, type Diet, type Wishes } from './diet.ts';
 import { routineFrom } from './routine.ts';
 import { avoidOf, foodOf, OWN, sumOf } from './foods.ts';
 import { answered, answerOf, dietChanged, dietFrom, failOf, heard, answeredFor, leonLine, likesFor, partsOf, passing, lostOf, newsOf, nosFor, NO_WISHES, orderFor, readyDiet, refusals, shareOf, stepsOf, suits, type Eats } from './talk.ts';
@@ -131,6 +131,53 @@ test('sem a IA, a dieta pronta também respeita a conversa', () => {
   for (const i of d.meals.flatMap((m) => m.options.flatMap((o) => o.items))) assert.ok(suits(foodOf(i.food)!, NONE, w), i.food);
   // Nada de fruta no jantar das refeições prontas.
   assert.ok(readyDiet(NO_WISHES, { ...WHO, goals: { kcal: 2832, proteinG: 156, carbsG: 381, fatG: 74 } }, MEALS).meals[2]!.options.every((o) => o.items.every((i) => foodOf(i.food)!.group !== 'fruta' && i.grams <= 300)));
+});
+
+test('a opção que a pessoa fez não some quando a dieta é refeita', () => {
+  const built = dietFrom(answerOf(ANSWER)!, NO_WISHES, WHO, MEALS)!;
+  const at = built.meals[1]!;
+  const blank = blankOption();
+  const empty: Diet = { ...built, meals: built.meals.map((m) => (m === at ? { ...m, options: [...m.options, blank] } : m)) };
+  const mineOf = (d: Diet | null) => d!.meals.find((m) => m.id === at.id)!.options.find((o) => o.id === blank.id);
+  // Vazia, não há o que guardar.
+  assert.equal(mineOf(readyDiet(NO_WISHES, WHO, empty.meals)), undefined);
+  const diet = withOption(empty, at.id, blank.id, () => [{ food: 'lasanha', grams: 300, unit: null }, { food: 'alface', grams: 40, unit: null }]);
+  const mine = mineOf(diet)!;
+  assert.equal(mine.own, true);
+  // Mudar uma opção pronta não faz dela uma opção da pessoa.
+  assert.equal(withOption(built, at.id, at.options[0]!.id, (now) => now.slice(1)).meals[1]!.options[0]!.own, undefined);
+  const again = [dietFrom(answerOf(ANSWER)!, NO_WISHES, WHO, diet.meals), readyDiet(NO_WISHES, WHO, diet.meals), rebuild(diet, WHO.kinds, WHO.goals, NONE, ['barata'])];
+  for (const d of again) {
+    assert.deepEqual(mineOf(d), mine);
+    assert.equal(d!.meals.find((m) => m.id === at.id)!.options.length, 3);
+  }
+  // Com as cinco cheias, as da pessoa têm lugar e as novas ocupam o resto.
+  const full = { ...diet, meals: diet.meals.map((m) => (m.id === at.id ? { ...m, options: [1, 2, 3, 4].map((n) => ({ ...mine, id: `minha${n}` })) } : m)) };
+  assert.deepEqual(readyDiet(NO_WISHES, WHO, full.meals).meals[1]!.options.map((o) => o.own ?? false), [false, true, true, true, true]);
+  // Menos refeições: sai uma que não tenha opção dela.
+  const night = { ...built, meals: built.meals.map((m) => (m.kind === 'cafe' ? { ...m, options: [...m.options, mine] } : m)) };
+  assert.deepEqual(rebuild(night, WHO.kinds, WHO.goals, NONE, ['menos']).meals.map((m) => m.kind), ['cafe', 'almoco']);
+});
+
+test('ao mudar, a opção da pessoa aceita uma troca, mas não some nem vira outro prato', () => {
+  const built = dietFrom(answerOf(ANSWER)!, NO_WISHES, WHO, MEALS)!;
+  const at = built.meals[1]!;
+  const mine = { id: 'minha', own: true as const, items: [{ food: 'lasanha', grams: 300, unit: null }, { food: 'alface', grams: 40, unit: null }, { food: 'feijao-carioca', grams: 100, unit: null }] };
+  const diet: Diet = { ...built, meals: built.meals.map((m) => (m === at ? { ...m, options: [...m.options, mine] } : m)) };
+  const said = (...options: { food: string; grams: number }[][]) => dietChanged({ meals: [{ meal: 'm2', kind: 'almoco', time: '', options }], gone: [], never: [], note: '' }, diet, WHO, [])!;
+  const [one, two] = at.options.map((o) => o.items);
+  const mineOf = (d: Diet) => d.meals[1]!.options.at(-1)!;
+  assert.deepEqual(mineOf(said(one!, two!)), mine);
+  assert.deepEqual(mineOf(said(one!, two!, foods({ tilapia: 150, batata: 200 }))), mine);
+  const swapped = said(one!, two!, foods({ lasanha: 300, alface: 40, batata: 150 }));
+  assert.deepEqual([mineOf(swapped).own, mineOf(swapped).items.map((i) => i.food)], [true, ['lasanha', 'alface', 'batata']]);
+  assert.deepEqual(newsOf(diet, swapped).map((n) => [n.was?.food, n.now.food]), [['feijao-carioca', 'batata']]);
+  // Outra dieta inteira: os pratos do Leon mudam, e o dela continua.
+  const other = JSON.parse(ANSWER) as { meals: { options: { food: string; grams: number }[][] }[] };
+  const old = { ...diet, meals: diet.meals.map((m) => ({ ...m, options: m.options.map((o) => ('own' in o ? o : { ...o, items: [{ food: 'lentilha', grams: 100, unit: null }] })) })) };
+  const next = dietChanged(answerOf(JSON.stringify(other))!, old, WHO, ['outras'])!;
+  assert.deepEqual(next.meals[1]!.options.find((o) => o.id === 'minha'), mine);
+  for (const k of [0, 1]) assert.ok(Math.abs(sumOf(next.meals.flatMap((m) => m.options[k]!.items))[0] / 2000 - 1) < 0.06);
 });
 
 test('montar de novo é outra dieta, mesmo com as mesmas respostas', () => {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 import { notify } from '@/components/toast';
 import { useAuth } from '@/lib/auth';
-import { inMeal, MAX_ITEMS, newKey, nextMeal, type Diet, type Meal } from '@/nutrition/diet';
+import { inMeal, MAX_ITEMS, newKey, nextMeal, withOption, type Meal } from '@/nutrition/diet';
 import { eat, saveDiet, uneat, useDiary, useSavedDiet } from '@/nutrition/diet-store';
 import { nameOf, type Item } from '@/nutrition/foods';
 import { useTheme } from '@/theme';
@@ -11,17 +11,6 @@ import { dayId } from '@/workouts/form';
 
 /** Para onde vai o alimento escolhido: uma opção de uma refeição ou, sem ela, o diário do dia. Com `troca`, entra no lugar do alimento daquela posição. */
 export type Target = { refeicao?: string; opcao?: string; dia?: string; troca?: string };
-
-export function withOption(diet: Diet, mealId: string, optionId: string, change: (items: Item[]) => Item[]): Diet {
-  return {
-    ...diet,
-    meals: diet.meals.map((m) => (m.id !== mealId ? m : { ...m, options: m.options.map((o) => (o.id !== optionId ? o : { ...o, items: change(o.items).slice(0, MAX_ITEMS) })) })),
-  };
-}
-
-export const withoutOption = (diet: Diet, mealId: string, optionId: string): Diet => ({
-  ...diet, meals: diet.meals.map((m) => (m.id !== mealId ? m : { ...m, options: m.options.filter((o) => o.id !== optionId) })),
-});
 
 export function useTarget() {
   const params = useLocalSearchParams<Target>();
