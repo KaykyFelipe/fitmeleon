@@ -10,7 +10,7 @@ import { isKind, isTime, MEAL_KINDS, PRESETS, sameMeal, type MealKind, type Move
 
 export { isKind, isTime, MEAL_KINDS, type MealKind };
 
-export type Option = { id: string; items: Item[] };
+export type Option = { id: string; items: Item[]; /** Foi a pessoa que fez ou acrescentou: refazer a dieta não tira. */ own?: true };
 export type Meal = { id: string; kind: MealKind; name: string; time: string; options: Option[] };
 export type Change = 'sem_frango' | 'barata' | 'rapida' | 'sem_leite' | 'noite' | 'menos' | 'outras';
 /** O que ela respondeu na conversa com o Leon. `said`: o que escreveu em cada pergunta. `never`: alimentos que recusou por escrito. */
@@ -202,10 +202,10 @@ const byTime = (a: Meal, b: Meal) => (a.time < b.time ? -1 : a.time > b.time ? 1
 /** Quem sai primeiro quando a pessoa quer menos refeições. */
 const LEAVES: MealKind[] = ['ceia', 'pre_treino', 'pos_treino', 'lanche', 'cafe', 'jantar', 'almoco'];
 
-export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes: Change[] = [], before: Meal[] = []): Diet {
+export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes: Change[] = [], before: Meal[] = [], keep: MealKind[] = []): Diet {
   let wanted = kinds.length ? [...new Set(kinds)] : (['cafe', 'almoco', 'jantar'] as MealKind[]);
   if (changes.includes('menos') && wanted.length > 2) {
-    const out = LEAVES.find((k) => wanted.includes(k));
+    const out = LEAVES.find((k) => wanted.includes(k) && !keep.includes(k)) ?? LEAVES.find((k) => wanted.includes(k));
     wanted = wanted.filter((k) => k !== out);
   }
   const no = withChanges(avoid, changes);
@@ -250,6 +250,10 @@ export function buildDiet(kinds: MealKind[], goals: Goals, avoid: Avoid, changes
 /** Sem nada dentro ainda: quem não tem plano monta a dieta do zero, nas refeições da rotina dela. */
 export const blankOption = (): Option => ({ id: newKey(), items: [] });
 export const blankDiet = (routine: Planned[]): Diet => ({ meals: sortMeals(routine.map((m) => ({ id: newKey(), ...m, options: [blankOption()] }))), changes: [] });
+/** As opções que a pessoa fez, com comida dentro. */
+export const ownOptions = (meal: Meal) => meal.options.filter((o) => o.own && o.items.length > 0);
+/** As opções novas e, no fim, as da pessoa, que têm lugar garantido. */
+export const withOwn = (fresh: Option[], mine: Option[]): Option[] => [...fresh.slice(0, MAX_OPTIONS - mine.length), ...mine];
 export const isBlank = (meal: Meal) => meal.options.every((o) => o.items.length === 0);
 
 /** Mais uma opção pronta para a refeição, do tamanho das outras e diferente delas. `null` quando os modelos acabaram. */
@@ -358,6 +362,18 @@ export function logOf(meals: Meal[], day: Day): Logged[] {
   ].filter((g) => g.foods.length > 0);
 }
 
+/** O que a pessoa muda à mão. Encher uma opção vazia faz dela uma opção da pessoa. */
+export function withOption(diet: Diet, mealId: string, optionId: string, change: (items: Item[]) => Item[]): Diet {
+  return {
+    ...diet,
+    meals: diet.meals.map((m) => (m.id !== mealId ? m : { ...m, options: m.options.map((o) => (o.id !== optionId ? o : { ...o, ...(o.items.length === 0 && { own: true as const }), items: change(o.items).slice(0, MAX_ITEMS) })) })),
+  };
+}
+
+export const withoutOption = (diet: Diet, mealId: string, optionId: string): Diet => ({
+  ...diet, meals: diet.meals.map((m) => (m.id !== mealId ? m : { ...m, options: m.options.filter((o) => o.id !== optionId) })),
+});
+
 export const sortMeals = (meals: Meal[]) => [...meals].sort(byTime);
 
 /** A dieta nova contra a antiga: o que muda em cada refeição, para a pessoa ver antes de aceitar. */
@@ -379,20 +395,20 @@ export function difference(before: Diet, after: Diet): { meal: string; was: Item
 
 /**
  * A dieta de novo, com o que a pessoa pediu. As refeições dela ficam: mesmo nome, mesmo horário e o mesmo lugar no diário. Só as comidas
- * mudam, e uma refeição sai (ou volta) quando ela pede menos refeições (ou desiste disso). `usual`: as refeições do cadastro.
+ * mudam, menos as opções que ela fez, e uma refeição sai (ou volta) quando ela pede menos refeições (ou desiste disso). `usual`: as refeições do cadastro.
  */
 export function rebuild(diet: Diet, usual: MealKind[], goals: Goals, avoid: Avoid, changes: Change[]): Diet {
   const [had, wants] = [diet.changes.includes('menos'), changes.includes('menos')];
   const now = diet.meals.map((x) => x.kind);
   const kinds = [...new Set((had && !wants) || now.length === 0 ? [...now, ...usual] : now)];
   // Quem já tirou uma refeição não perde outra a cada mudança.
-  const built = buildDiet(kinds, goals, avoid, had ? changes.filter((c) => c !== 'menos') : changes);
+  const built = buildDiet(kinds, goals, avoid, had ? changes.filter((c) => c !== 'menos') : changes, [], diet.meals.filter((m) => ownOptions(m).length).map((m) => m.kind));
   const used = new Set<string>();
   const meals = built.meals.map((meal) => {
     const old = diet.meals.find((x) => x.kind === meal.kind);
     if (!old) return meal;
     used.add(old.id);
-    return { ...meal, id: old.id, name: old.name, time: old.time };
+    return { ...meal, id: old.id, name: old.name, time: old.time, options: withOwn(meal.options, ownOptions(old)) };
   });
   // Duas refeições do mesmo tipo: a segunda fica como está.
   const twins = diet.meals.filter((x) => !used.has(x.id) && meals.some((y) => y.kind === x.kind));

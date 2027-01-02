@@ -429,6 +429,7 @@
 | 01/01/2027 | Excluir uma refeição, na dieta ou na rotina, pergunta se a pessoa quer atualizar a dieta. | Cliente |
 | 01/01/2027 | O lembrete que vai para a Ilha Dinâmica não vira notificação também. A ilha fica fixa até a pessoa registrar ou dispensar. | Cliente; o botão Agora não, e a refeição seguinte no lugar da anterior, são proposta do desenvolvimento |
 | 02/01/2027 | A Ilha Dinâmica aberta mostra os botões inteiros, e o lembrete também faz o celular vibrar. | Cliente |
+| 02/01/2027 | A opção que a pessoa adiciona à mão em uma refeição não é apagada quando a dieta é refeita. | Cliente. Aceitar nela a troca que a pessoa pede ao Leon é proposta do desenvolvimento |
 
 ## Ainda em aberto
 | Decisão | Recomendação |
