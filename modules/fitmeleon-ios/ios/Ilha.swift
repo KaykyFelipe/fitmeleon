@@ -76,6 +76,7 @@ enum Ilha {
     let open = await MainActor.run { UIApplication.shared.applicationState != .background }
     UserDefaults.standard.set(try? JSONEncoder().encode(coming.map(Marca.init)), forKey: listKey)
     var kept = Set<String>()
+    var freed = false
     for activity in Activity<LembreteAttributes>.activities {
       let about = activity.attributes
       if activity.activityState == .pending {
@@ -87,44 +88,76 @@ enum Ilha {
           kept.insert(about.id)
         } else {
           await activity.end(nil, dismissalPolicy: .immediate)
+          freed = true
         }
       } else if let item = standing.first(where: { $0.id == about.id && $0.owner == about.owner }) {
         if item.water { await Fila.shared.settle(activity, ml: item.ml, goalMl: item.goalMl) }
       } else if open || !activity.content.state.done {
         // Com o app por trás, o "Anotado" ainda está à vista: quem tira é a Fila.
         await activity.end(nil, dismissalPolicy: .immediate)
+        freed = true
       }
     }
     guard ActivityAuthorizationInfo().areActivitiesEnabled else { return [] }
-    if open { kept.formUnion(mark(coming.map(Marca.init), but: kept)) }
+    if open { kept = await mark(coming.map(Marca.init), kept: kept, freed: freed) }
     return coming.map(\.id).filter { kept.contains($0) }
   }
 
   /// O iPhone tem um limite de ilhas marcadas, que ele não diz qual é. As mais próximas entram primeiro, e a notificação comum cobre o resto.
-  private static func mark(_ list: [Marca], but kept: Set<String>) -> [String] {
-    var done: [String] = []
-    for item in list where !kept.contains(item.id) && item.attributes.at > Date() {
-      do { try item.request() } catch { break }
-      done.append(item.id)
+  /// Com tudo cheio, a mais distante dá o lugar. Recebe e devolve os nomes das que estão marcadas.
+  private static func mark(_ list: [Marca], kept: Set<String>, freed: Bool) async -> Set<String> {
+    var kept = kept
+    var freed = freed
+    for item in list where !kept.contains(item.id) {
+      while item.attributes.at > Date() {
+        do {
+          try item.request()
+          kept.insert(item.id)
+          break
+        } catch {
+          // Sem ser por falta de lugar, tirar outra não resolve: a pessoa saiu do app ou desligou a ilha.
+          guard isFull(error) else { return kept }
+        }
+        // O lugar de uma ilha que acabou de sair pode demorar um instante para vagar.
+        if freed {
+          freed = false
+          try? await Task.sleep(for: .milliseconds(400))
+          continue
+        }
+        guard let out = await makeRoom(after: item.attributes.at) else { return kept }
+        kept.remove(out)
+        freed = true
+      }
     }
-    return done
+    return kept
+  }
+
+  static func isFull(_ error: Error) -> Bool {
+    switch error as? ActivityAuthorizationError {
+    case .targetMaximumExceeded, .globalMaximumExceeded: return true
+    default: return false
+    }
   }
 
   /// Depois de um toque na ilha, a próxima da lista ocupa o lugar que vagou, mesmo com o app fechado, e a notificação dela sai.
-  static func refill() {
+  static func refill() async {
     guard ActivityAuthorizationInfo().areActivitiesEnabled, let data = UserDefaults.standard.data(forKey: listKey),
       let list = try? JSONDecoder().decode([Marca].self, from: data)
     else { return }
     let there = Set(Activity<LembreteAttributes>.activities.filter { $0.activityState == .pending }.map(\.attributes.id))
-    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: mark(list, but: there))
+    for item in list where !there.contains(item.id) && item.attributes.at > Date() {
+      // Aqui ninguém dá o lugar: sem o JavaScript, a que saísse ficaria sem aviso nenhum.
+      guard (try? item.request()) != nil else { return }
+      UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [item.id])
+    }
   }
 
-  /// Abre lugar para o treino: a mais distante sai. Ela volta para a lista quando o app abrir de novo.
-  static func makeRoom() async -> Bool {
-    let waiting = Activity<LembreteAttributes>.activities.filter { $0.activityState == .pending }
-    guard let last = waiting.max(by: { $0.attributes.at < $1.attributes.at }) else { return false }
+  /// Tira a marcada mais distante, se for depois desta hora, e diz qual foi.
+  static func makeRoom(after: Date = .distantPast) async -> String? {
+    let waiting = Activity<LembreteAttributes>.activities.filter { $0.activityState == .pending && $0.attributes.at > after }
+    guard let last = waiting.max(by: { $0.attributes.at < $1.attributes.at }) else { return nil }
     await last.end(nil, dismissalPolicy: .immediate)
-    return true
+    return last.attributes.id
   }
 
   /// Com o app fechado, a refeição nova entra ao lado da anterior, que ninguém registrou: fica só a mais nova.
