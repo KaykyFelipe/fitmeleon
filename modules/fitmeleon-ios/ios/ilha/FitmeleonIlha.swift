@@ -48,6 +48,23 @@ struct Pill: View {
   }
 }
 
+/// Nome e detalhe em uma linha só, para a ilha aberta. O iPhone corta o que passa de 160 pontos de altura: embaixo do símbolo sobram uns 77,
+/// e esta linha (22), o espaço (8) e os botões (até 44) cabem neles.
+struct OneLine: View {
+  let title: String
+  let detail: String
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 8) {
+      Text(title).font(.system(size: 18, weight: .bold)).foregroundStyle(.white).minimumScaleFactor(0.8)
+      Spacer(minLength: 0)
+      Text(detail).font(.system(size: 15, weight: .medium)).foregroundStyle(soft).contentTransition(.numericText()).fixedSize()
+    }
+    .lineLimit(1)
+    .frame(height: 22)
+  }
+}
+
 // MARK: - Refeição e água
 
 private extension LembreteAttributes {
@@ -82,12 +99,12 @@ struct LembreteLiveActivity: Widget {
           Side(color: context.attributes.color) { Text(context.state.side) }.padding(.trailing, 6).frame(maxHeight: .infinity)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          VStack(alignment: .leading, spacing: 10) {
-            Words(title: context.state.title, text: context.state.body)
+          VStack(spacing: 8) {
+            // Na refeição, os botões já dizem o que fazer: o detalhe só entra depois do toque.
+            OneLine(title: context.state.title, detail: context.attributes.water || context.state.done ? context.state.body : "")
             Answer(context: context)
           }
           .padding(.horizontal, 6)
-          .padding(.top, 4)
         }
       } compactLeading: {
         Image(systemName: context.attributes.symbol).foregroundStyle(context.attributes.color)

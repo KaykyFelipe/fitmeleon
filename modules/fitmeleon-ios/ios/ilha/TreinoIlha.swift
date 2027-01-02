@@ -40,8 +40,8 @@ struct TreinoLiveActivity: Widget {
             .padding(.trailing, 6)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          VStack(alignment: .leading, spacing: 8) {
-            Names(now: now)
+          VStack(spacing: 8) {
+            OneLine(title: context.state.name, detail: context.state.stage == .paused ? "Pausado" : context.state.line)
             Controls(now: now)
           }
           .padding(.horizontal, 6)
