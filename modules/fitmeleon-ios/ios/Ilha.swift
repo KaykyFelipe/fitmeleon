@@ -1,6 +1,7 @@
 import ActivityKit
 import ExpoModulesCore
 import UIKit
+import UserNotifications
 
 struct IlhaItem: Record {
   @Field var id: String = ""
@@ -28,19 +29,62 @@ struct IlhaItem: Record {
   }
 }
 
+/// Um lembrete pronto para marcar. Fica guardado no aparelho, para a ilha se completar sem o JavaScript.
+@available(iOS 26.0, *)
+private struct Marca: Codable {
+  var id: String
+  var title: String
+  var body: String
+  var attributes: LembreteAttributes
+  var state: LembreteAttributes.ContentState
+
+  init(_ item: IlhaItem) {
+    id = item.id
+    title = item.title
+    body = item.body
+    attributes = LembreteAttributes(
+      key: item.key, water: item.water, at: Date(timeIntervalSince1970: item.at / 1000), url: item.url, owner: item.owner, day: item.day, meal: item.meal,
+      option: item.option
+    )
+    state = item.state
+  }
+
+  func request() throws {
+    _ = try Activity<LembreteAttributes>.request(
+      attributes: attributes,
+      content: ActivityContent(state: state, staleDate: nil),
+      pushType: nil,
+      style: .standard,
+      alertConfiguration: AlertConfiguration(
+        title: LocalizedStringResource(stringLiteral: title),
+        body: LocalizedStringResource(stringLiteral: body),
+        sound: .default
+      ),
+      start: attributes.at
+    )
+  }
+}
+
 /// Marca os lembretes na Ilha Dinâmica. Antes do iOS 26, o app só consegue abrir a ilha estando na tela, e por isso nada é marcado.
 @available(iOS 26.0, *)
 enum Ilha {
-  /// Deixa marcados exatamente os próximos. Dos que já apareceram, ficam só os que ainda valem: abrir o app não tira nenhum.
+  private static let listKey = "fitmeleon.ilha.lembretes"
+
+  /// Deixa marcados os próximos, até onde o iPhone aceitar. Dos que já apareceram, ficam só os que ainda valem: abrir o app não tira nenhum.
   /// Devolve os que ficaram marcados: para esses, a ilha é o aviso, com som, e o app não manda notificação.
   static func set(_ coming: [IlhaItem], standing: [IlhaItem]) async -> [String] {
-    let open = await MainActor.run { UIApplication.shared.applicationState == .active }
+    let open = await MainActor.run { UIApplication.shared.applicationState != .background }
+    UserDefaults.standard.set(try? JSONEncoder().encode(coming.map(Marca.init)), forKey: listKey)
     var kept = Set<String>()
     for activity in Activity<LembreteAttributes>.activities {
       let about = activity.attributes
       if activity.activityState == .pending {
-        if !kept.contains(about.key), coming.contains(where: { $0.key == about.key }) {
-          kept.insert(about.key)
+        // Por trás, o iPhone não deixa marcar outra no lugar: a do mesmo horário fica, mesmo com o texto antigo.
+        let same = coming.contains {
+          $0.key == about.key || (!open && $0.id == about.id && $0.owner == about.owner && $0.at / 1000 == about.at.timeIntervalSince1970)
+        }
+        if same, !kept.contains(about.id) {
+          kept.insert(about.id)
         } else {
           await activity.end(nil, dismissalPolicy: .immediate)
         }
@@ -52,31 +96,35 @@ enum Ilha {
       }
     }
     guard ActivityAuthorizationInfo().areActivitiesEnabled else { return [] }
-    for item in coming where !kept.contains(item.key) {
-      let start = Date(timeIntervalSince1970: item.at / 1000)
-      guard start > Date() else { continue }
-      do {
-        _ = try Activity<LembreteAttributes>.request(
-          attributes: LembreteAttributes(
-            key: item.key, water: item.water, at: start, url: item.url, owner: item.owner, day: item.day, meal: item.meal, option: item.option
-          ),
-          content: ActivityContent(state: item.state, staleDate: nil),
-          pushType: nil,
-          style: .standard,
-          alertConfiguration: AlertConfiguration(
-            title: LocalizedStringResource(stringLiteral: item.title),
-            body: LocalizedStringResource(stringLiteral: item.body),
-            sound: .default
-          ),
-          start: start
-        )
-        kept.insert(item.key)
-      } catch {
-        // O iPhone tem um limite de ilhas marcadas, que ele não diz qual é. As mais próximas já entraram; a notificação comum cobre o resto.
-        break
-      }
+    if open { kept.formUnion(mark(coming.map(Marca.init), but: kept)) }
+    return coming.map(\.id).filter { kept.contains($0) }
+  }
+
+  /// O iPhone tem um limite de ilhas marcadas, que ele não diz qual é. As mais próximas entram primeiro, e a notificação comum cobre o resto.
+  private static func mark(_ list: [Marca], but kept: Set<String>) -> [String] {
+    var done: [String] = []
+    for item in list where !kept.contains(item.id) && item.attributes.at > Date() {
+      do { try item.request() } catch { break }
+      done.append(item.id)
     }
-    return coming.filter { kept.contains($0.key) }.map(\.id)
+    return done
+  }
+
+  /// Depois de um toque na ilha, a próxima da lista ocupa o lugar que vagou, mesmo com o app fechado, e a notificação dela sai.
+  static func refill() {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled, let data = UserDefaults.standard.data(forKey: listKey),
+      let list = try? JSONDecoder().decode([Marca].self, from: data)
+    else { return }
+    let there = Set(Activity<LembreteAttributes>.activities.filter { $0.activityState == .pending }.map(\.attributes.id))
+    UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: mark(list, but: there))
+  }
+
+  /// Abre lugar para o treino: a mais distante sai. Ela volta para a lista quando o app abrir de novo.
+  static func makeRoom() async -> Bool {
+    let waiting = Activity<LembreteAttributes>.activities.filter { $0.activityState == .pending }
+    guard let last = waiting.max(by: { $0.attributes.at < $1.attributes.at }) else { return false }
+    await last.end(nil, dismissalPolicy: .immediate)
+    return true
   }
 
   /// Com o app fechado, a refeição nova entra ao lado da anterior, que ninguém registrou: fica só a mais nova.

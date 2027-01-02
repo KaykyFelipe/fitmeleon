@@ -66,7 +66,7 @@ test('a água não cai em cima de uma refeição, e cabe no limite do iPhone', (
 test('a ilha leva só os próximos lembretes, com a hora ou a água do lado direito', () => {
   const life = { meals, today: { ...EMPTY_DAY, water: 1500 }, waterMl: 2700 };
   const list = islandOf(remindersOf(life, ALL, noon), life, 'ana', noon);
-  assert.equal(list.length, 5);
+  assert.equal(list.length, 20);
   assert.deepEqual(list.slice(0, 3).map((i) => [i.side, i.water]), [['12:30', false], ['16:00', false], ['1,5 L', true]]);
   assert.equal(list[2]!.url, 'fitmeleon://aviso?open=water');
   assert.equal(list[0]!.at, new Date(2027, 0, 1, 12, 30).getTime());

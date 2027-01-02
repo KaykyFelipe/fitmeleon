@@ -128,8 +128,8 @@ export type IslandItem = {
   ml: number;
   goalMl: number;
 };
-/** O iPhone aceita poucas ilhas marcadas: só as próximas. O resto entra quando o app abrir de novo. */
-const ISLANDS = 5;
+/** O iPhone aceita poucas ilhas marcadas. A parte nativa marca até ele recusar e completa com o resto da lista. */
+const ISLANDS = 20;
 export const islandOf = (list: Reminder[], { meals, today, waterMl }: Life, owner: string, now: Date): IslandItem[] =>
   list.slice(0, ISLANDS).map(({ id, at, title, body, side, target }) => {
     const day = dayId(at);
