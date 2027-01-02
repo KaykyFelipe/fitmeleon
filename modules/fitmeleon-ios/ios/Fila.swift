@@ -161,12 +161,22 @@ public actor Fila {
       return await show()
     }
     guard ActivityAuthorizationInfo().areActivitiesEnabled, store.string(forKey: Self.shownKey) != next.id else { return }
+    do {
+      try Self.start(next)
+    } catch {
+      // Os lembretes marcados contam no limite de ilhas do iPhone: o treino, que é agora, passa na frente.
+      guard await Ilha.makeRoom() else { throw error }
+      try Self.start(next)
+    }
+    store.set(next.id, forKey: Self.shownKey)
+  }
+
+  private static func start(_ plan: Plano) throws {
     _ = try Activity<TreinoAttributes>.request(
-      attributes: TreinoAttributes(id: next.id, url: "fitmeleon://aviso?open=workout"),
-      content: Self.content(next),
+      attributes: TreinoAttributes(id: plan.id, url: "fitmeleon://aviso?open=workout"),
+      content: content(plan),
       pushType: nil
     )
-    store.set(next.id, forKey: Self.shownKey)
   }
 
   private func show() async {
@@ -280,6 +290,7 @@ public actor Fila {
   private func leave(_ target: String) async {
     latest[target] = nil
     await Activity<LembreteAttributes>.activities.first { $0.id == target }?.end(nil, dismissalPolicy: .immediate)
+    Ilha.refill()
   }
 
   /// A água registrada dentro do app também aparece na ilha. Com um toque ainda por guardar, a conta da ilha é a mais nova.
@@ -314,6 +325,7 @@ public actor Fila {
     guard state.done else { return }
     try? await Task.sleep(for: .seconds(Self.doneS))
     await activity.end(nil, dismissalPolicy: .immediate)
+    Ilha.refill()
   }
 }
 

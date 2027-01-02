@@ -155,7 +155,7 @@ Há uma conta só, em `src/nutrition/needs.ts`, feita no próprio aparelho, sem 
   - **Agora não:** tira da ilha sem registrar. Na água, é um X ao lado do +250 ml.
   - **Fica fixa** até a pessoa registrar, tocar em Agora não ou apagar na tela bloqueada. Abrir o app não tira: ela some enquanto ele está na tela, porque o iPhone não mostra a ilha do app aberto, e volta ao sair. A refeição seguinte toma o lugar da anterior, e a água sai com a meta batida. O próprio iPhone tira depois de 8 horas.
   - **Os gestos são do iPhone,** iguais em todos os apps: deslizar para o lado na ilha esconde e traz de volta, segurar abre com os botões, e na tela bloqueada deslizar apaga.
-  - O iPhone aceita poucas marcadas: o app marca os 5 próximos lembretes e refaz a lista cada vez que abre. O resto vai como notificação comum, e também tudo de quem desligou as Atividades ao Vivo.
+  - O iPhone aceita poucas marcadas: o app marca os próximos lembretes até ele recusar e refaz a lista cada vez que abre. Comi e Agora não também abrem lugar para o próximo, mesmo com o app fechado. O resto vai como notificação comum, e também tudo de quem desligou as Atividades ao Vivo.
   - Antes do iOS 26 chegam só as notificações. No Android também.
 - **Seguidores:** com o app aberto, o aviso chega na hora. Com ele fechado, o celular confere de tempos em tempos: o mínimo é 15 minutos, mas quem decide é o sistema, e o iPhone pode levar horas. Para chegar na hora com o app fechado, é preciso servidor e conta paga de desenvolvedor da Apple.
 - Quem já seguia quando a pessoa entrou neste celular não vira aviso. Deixar de seguir e voltar não avisa de novo. Mais de três pessoas de uma vez viram um aviso só.
