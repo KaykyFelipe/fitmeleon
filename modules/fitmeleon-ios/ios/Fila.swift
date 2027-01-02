@@ -165,7 +165,8 @@ public actor Fila {
       try Self.start(next)
     } catch {
       // Os lembretes marcados contam no limite de ilhas do iPhone: o treino, que é agora, passa na frente.
-      guard await Ilha.makeRoom() else { throw error }
+      guard Ilha.isFull(error), await Ilha.makeRoom() != nil else { throw error }
+      try? await Task.sleep(for: .milliseconds(400))
       try Self.start(next)
     }
     store.set(next.id, forKey: Self.shownKey)
@@ -290,7 +291,7 @@ public actor Fila {
   private func leave(_ target: String) async {
     latest[target] = nil
     await Activity<LembreteAttributes>.activities.first { $0.id == target }?.end(nil, dismissalPolicy: .immediate)
-    Ilha.refill()
+    await Ilha.refill()
   }
 
   /// A água registrada dentro do app também aparece na ilha. Com um toque ainda por guardar, a conta da ilha é a mais nova.
@@ -325,7 +326,7 @@ public actor Fila {
     guard state.done else { return }
     try? await Task.sleep(for: .seconds(Self.doneS))
     await activity.end(nil, dismissalPolicy: .immediate)
-    Ilha.refill()
+    await Ilha.refill()
   }
 }
 

@@ -65,7 +65,9 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
   const waterMl = ready ? eater.value.waterMl : null;
   useEffect(() => {
     if (!wanted || !meals) return;
-    const timer = setTimeout(() => {
+    const mark = () => {
+      clearTimeout(timer);
+      leaving.remove();
       const now = new Date();
       const life = { meals, today, waterMl };
       const list = remindersOf(life, wanted, now);
@@ -74,8 +76,14 @@ export function NoticeCenter({ uid, opened }: { uid: string; /** A abertura do a
         .catch((): string[] => [])
         .then((there) => setReminders(list.filter((r) => !there.includes(r.id))))
         .catch(() => {});
-    }, WAIT_MS);
-    return () => clearTimeout(timer);
+    };
+    const timer = setTimeout(mark, WAIT_MS);
+    // Quem muda a hora e já sai do app: com ele fora da tela, o iPhone não deixa mais marcar a ilha.
+    const leaving = AppState.addEventListener('change', (s) => s !== 'active' && mark());
+    return () => {
+      clearTimeout(timer);
+      leaving.remove();
+    };
   }, [backs, day, meals, today, uid, wanted, waterMl]);
 
   /** O Comi e o +250 ml tocados na ilha. */
